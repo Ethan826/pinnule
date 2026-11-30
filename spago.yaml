@@ -1,12 +1,31 @@
 package:
   name: pinnule
-  dependencies: []
+  dependencies:
+    - arrays
+    - either
+    - foldable-traversable
+    - integers
+    - js-bigints
+    - maybe
+    - numbers
+    - prelude
+    - strings
+    - variant
   test:
     main: Test.Main
     dependencies:
+      - arrays
       - effect
+      - either
+      - integers
+      - js-bigints
+      - maybe
+      - prelude
+      - quickcheck
+      - quickcheck-laws
       - spec
       - spec-node
+      - variant
     strict: true
   build:
     pedanticPackages: true

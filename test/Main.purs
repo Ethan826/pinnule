@@ -3,9 +3,15 @@ module Test.Main (main) where
 import Prelude
 
 import Effect (Effect)
-import Test.Spec.Runner.Node (runSpecAndExitProcess)
+import Test.Domain.Geometry (geometrySpec)
+import Test.Domain.Primitive (primitiveSpec)
+import Test.Format.Svg (svgSpec)
 import Test.Spec.Reporter (consoleReporter)
+import Test.Spec.Runner.Node (runSpecAndExitProcess)
 
--- | Runs every spec. Empty until the first slice adds one.
+-- | Runs every spec.
 main ∷ Effect Unit
-main = runSpecAndExitProcess [ consoleReporter ] (pure unit)
+main = runSpecAndExitProcess [ consoleReporter ] do
+  geometrySpec
+  primitiveSpec
+  svgSpec

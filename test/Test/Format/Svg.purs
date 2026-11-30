@@ -1,0 +1,211 @@
+module Test.Format.Svg (svgSpec) where
+
+import Prelude
+
+import Data.Either (Either(..), isRight)
+import Data.Int (fromNumber)
+import Data.Maybe (Maybe(..))
+import Domain.Geometry (boxOf, fromInt, negateUnits)
+import Domain.Primitive (Pattern(..))
+import Format.Svg (serialize)
+import Format.Svg.Number (formatUnits)
+import Test.Format.Svg.Fixtures
+  ( documentOf
+  , emptyDrawing
+  , emptyViewport
+  , header
+  , invalid
+  , labelDocumentWith
+  , labelDrawing
+  , laterInvalid
+  , lineDrawing
+  , mixedDrawing
+  , render
+  , style
+  , wideBounds
+  )
+import Test.Generators (at, pastDoublePrecision)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (shouldEqual)
+import Test.Spec.Assertions.String (shouldContain, shouldNotContain)
+
+svgSpec ∷ Spec Unit
+svgSpec = describe "Format.Svg" do
+  unitsSpec
+  documentSpec
+  viewportSpec
+  characterSpec
+  whitespaceSpec
+  labelSpec
+
+unitsSpec ∷ Spec Unit
+unitsSpec = describe "formatUnits" do
+  it "prints hundredths exactly, with two decimals" do
+    map (formatUnits <<< fromInt) [ 0, 5, -5, 100, 1234, -1234, 10000 ]
+      `shouldEqual`
+        [ "0.00", "0.05", "-0.05", "1.00", "12.34", "-12.34", "100.00" ]
+  it "prints 2^53 + 1 units without rounding" do
+    formatUnits pastDoublePrecision `shouldEqual` "90071992547409.93"
+    formatUnits (negateUnits pastDoublePrecision)
+      `shouldEqual` "-90071992547409.93"
+
+documentSpec ∷ Spec Unit
+documentSpec = describe "serialize" do
+  it "writes a drawing with one solid segment" do
+    render style (lineDrawing Solid) `shouldEqual` Just
+      ( Right $ header
+          <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
+          <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
+          <> "</svg>\n"
+      )
+  it "gives a dotted stroke a dash and gap of its width" do
+    documentOf (render style (lineDrawing Dotted))
+      `shouldContain` "stroke-dasharray=\"1.50 1.50\""
+  it "gives a solid stroke no dash array" do
+    documentOf (render style (lineDrawing Solid))
+      `shouldContain` "stroke-width=\"1.50\"/>"
+    documentOf (render style (lineDrawing Solid))
+      `shouldNotContain` "stroke-dasharray"
+  it "writes the same drawing the same way twice" do
+    render style (lineDrawing Dotted)
+      `shouldEqual` render style (lineDrawing Dotted)
+  it "writes every primitive of a mixed drawing, in order" do
+    render style mixedDrawing `shouldEqual` Just
+      ( Right $ header
+          <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
+          <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
+          <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
+          <> " font-size=\"12.00\">first</text>\n"
+          <> "<line x1=\"10.00\" y1=\"5.00\" x2=\"0.00\" y2=\"0.00\""
+          <> " stroke=\"black\" stroke-width=\"1.50\""
+          <> " stroke-dasharray=\"1.50 1.50\"/>\n"
+          <> "<text x=\"1.00\" y=\"2.00\""
+          <> " transform=\"rotate(90.00 1.00 2.00)\" font-family=\"serif\""
+          <> " font-size=\"12.00\">second</text>\n"
+          <> "</svg>\n"
+      )
+
+viewportSpec ∷ Spec Unit
+viewportSpec = describe "the viewport" do
+  it "is the bounds grown by the margin" do
+    documentOf (render style (Just (emptyDrawing wideBounds)))
+      `shouldContain` "viewBox=\"-1.00 -1.00 12.00 7.00\""
+  it "refuses bounds of zero height with no margin" do
+    serialize (style { margin = fromInt 0 }) (emptyDrawing flatBounds)
+      `shouldEqual` emptyViewport 1000 0
+  it "accepts the same bounds with a margin of one unit" do
+    documentOf (render (style { margin = fromInt 1 }) (Just flat))
+      `shouldContain` "viewBox=\"-0.01 -0.01 10.02 0.02\""
+  it "refuses a margin that shrinks the bounds to nothing" do
+    serialize (style { margin = fromInt (-250) }) (emptyDrawing wideBounds)
+      `shouldEqual` emptyViewport 500 0
+  it "moves the origin inward under a negative margin" do
+    render (style { margin = fromInt (-100) }) (Just (emptyDrawing wideBounds))
+      `shouldEqual` Just
+        ( Right $ "<svg xmlns=\"http://www.w3.org/2000/svg\""
+            <> " viewBox=\"1.00 1.00 8.00 3.00\">\n"
+            <> "</svg>\n"
+        )
+  it "refuses bounds of zero width with no margin" do
+    serialize (style { margin = fromInt 0 }) (emptyDrawing narrowBounds)
+      `shouldEqual` emptyViewport 0 500
+  it "refuses a margin that takes the height below zero" do
+    serialize (style { margin = fromInt (-300) }) (emptyDrawing wideBounds)
+      `shouldEqual` emptyViewport 400 (-100)
+  it "refuses a margin that takes the width below zero" do
+    serialize (style { margin = fromInt (-300) }) (emptyDrawing tallBounds)
+      `shouldEqual` emptyViewport (-100) 400
+  where
+  flatBounds = boxOf (at 0 0) (at 1000 0)
+  narrowBounds = boxOf (at 0 0) (at 0 500)
+  tallBounds = boxOf (at 0 0) (at 500 1000)
+  flat = emptyDrawing flatBounds
+
+characterSpec ∷ Spec Unit
+characterSpec = describe "characters XML forbids" do
+  it "refuses NUL, U+FFFE and a lone surrogate in label text" do
+    map labelled [ "a\x0", "\xFFFE", "b\xD800" ] `shouldEqual`
+      [ Just (invalid "a\x0" "\x0")
+      , Just (invalid "\xFFFE" "\xFFFE")
+      , Just (invalid "b\xD800" "\xD800")
+      ]
+  it "refuses NUL in the font family" do
+    serialize (style { fontFamily = "se\x0rif" }) (emptyDrawing wideBounds)
+      `shouldEqual` invalid "se\x0rif" "\x0"
+  it "accepts tab, newline and U+10000" do
+    map accepted [ "\t", "\n", "\x10000" ] `shouldEqual`
+      [ Just true, Just true, Just true ]
+  it "escapes the font family" do
+    documentOf (render (style { fontFamily = "A & \"B\"" }) quoted)
+      `shouldContain` "font-family=\"A &amp; &quot;B&quot;\""
+  it "escapes label text" do
+    documentOf (render style quoted)
+      `shouldContain` ">a &lt; b &amp; &quot;c&quot;</text>"
+  it "escapes a greater-than sign in label text and the font family" do
+    render (style { fontFamily = "A > B" }) (labelDrawing "c > d" 1 0)
+      `shouldEqual` Just
+        (Right (labelDocumentWith "A &gt; B" "c &gt; d"))
+  it "refuses a forbidden character in a label after a valid one" do
+    render style laterInvalid `shouldEqual` Just (invalid "b\x0" "\x0")
+  where
+  labelled text = render style (labelDrawing text 1 0)
+  accepted text = isRight <$> labelled text
+  quoted = labelDrawing "a < b & \"c\"" 1 0
+
+-- | XML turns a carriage return in text into a line feed, and a tab, line
+-- | feed or carriage return in an attribute value into a space, so those
+-- | are written as character references where the parser would change them.
+whitespaceSpec ∷ Spec Unit
+whitespaceSpec = describe "whitespace a parser would change" do
+  it "writes a carriage return in label text as a reference" do
+    labelled "a\rb" `shouldEqual` printed "serif" "a&#13;b"
+  it "writes tab and line feed in label text unchanged" do
+    labelled "a\tb\nc" `shouldEqual` printed "serif" "a\tb\nc"
+  it "writes tab, line feed and carriage return in the font family" do
+    render spaced (labelDrawing "word" 1 0)
+      `shouldEqual` printed "A&#9;B&#10;C&#13;D" "word"
+  where
+  labelled text = render style (labelDrawing text 1 0)
+  spaced = style { fontFamily = "A\tB\nC\rD" }
+  printed fontFamily text = Just (Right (labelDocumentWith fontFamily text))
+
+labelSpec ∷ Spec Unit
+labelSpec = describe "labels" do
+  it "writes horizontal text with no transform" do
+    labelDocument 1 0 `shouldEqual`
+      ( header
+          <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
+          <> " font-size=\"12.00\">word</text>\n"
+          <> "</svg>\n"
+      )
+  it "rotates text that reads downward by 90 degrees" do
+    labelDocument 0 1 `shouldContain` rotation "90.00"
+  it "rotates text along a diagonal by 45 degrees" do
+    labelDocument 1 1 `shouldContain` rotation "45.00"
+  it "rotates text that reads leftward by 180 degrees" do
+    labelDocument (-1) 0 `shouldContain` rotation "180.00"
+  it "rotates leftward text with a negative zero y by 180 degrees" do
+    render style (labelDrawing "word" (-1) =<< negativeZero)
+      `shouldEqual` rotatedDocument "180.00"
+  it "rotates downward text with a negative zero x by 90 degrees" do
+    render style (flip (labelDrawing "word") 1 =<< negativeZero)
+      `shouldEqual` rotatedDocument "90.00"
+  it "writes rightward text with a negative zero y with no transform" do
+    render style (labelDrawing "word" 1 =<< negativeZero)
+      `shouldEqual` Just (Right (labelDocumentWith "serif" "word"))
+  where
+  labelDocument dx dy = documentOf (render style (labelDrawing "word" dx dy))
+  rotation degrees = "<text x=\"1.00\" y=\"2.00\" transform=\"rotate("
+    <> degrees
+    <> " 1.00 2.00)\" font-family=\"serif\""
+  rotatedDocument degrees = Just
+    ( Right $ header
+        <> rotation degrees
+        <> " font-size=\"12.00\">word</text>\n"
+        <> "</svg>\n"
+    )
+
+-- | The integer negative zero: `fromNumber` keeps the sign of a zero, and
+-- | `atan2` tells the two zeros apart.
+negativeZero ∷ Maybe Int
+negativeZero = fromNumber (-0.0)

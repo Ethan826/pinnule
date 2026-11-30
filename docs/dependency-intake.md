@@ -6,8 +6,56 @@ named in `spago.yaml`; `spago.lock` pins the rest.
 
 ## Library
 
-None. The library depends on nothing yet; `prelude` arrives with the first
-module that imports it.
+T01 (exact geometry, primitives and SVG) gave the library its first
+dependencies, each declared because a module in `src/` imports it (the
+build is pedantic). All are in the package set and add no npm package.
+
+### Core libraries: prelude 6.0.2, arrays 7.3.0, either 6.1.0, foldable-traversable 6.0.0, integers 6.0.0, maybe 6.0.0, numbers 9.0.1, strings 6.0.1
+
+- Why: the standard library that every module stands on. `prelude` for
+  the classes and operators; `maybe` for the smart constructors
+  (`mkStroke`, `mkDirection`); `either` for `serialize`'s
+  `Either (Variant r) String`, which ruling 5 of T01 requires (added with
+  the owner's approval of 2026-11-30); `arrays` and `foldable-traversable`
+  for the primitives of a drawing and folds over them; `strings` for
+  escaping and the XML character check; `integers` and `numbers` for the
+  one inexact step, the label angle from `atan2` printed with two decimals.
+- Alternatives: none worth weighing. These are the `purescript` core
+  libraries, which any other choice would itself depend on.
+- Footprint: each is already a dependency of `spec` or
+  `language-cst-parser`, so none adds a package to `.spago/p`. Their
+  foreign files use only the JavaScript standard library; no npm
+  packages.
+- License: BSD-3-Clause.
+
+### js-bigints 2.2.1
+
+- Why: `Units` holds a whole number of hundredths of a user unit. An
+  `Int` is 32 bits and wraps, and a `Number` stops holding every whole
+  number past 2^53, so a bound on each length would not bound a sum.
+  `JS.BigInt` binds the engine's own `BigInt`, which is exact at any size.
+- Alternatives: `bigints` (its `Data.BigInt` imports the npm package
+  `big-integer`; skill purescript-gotchas); an `Int` or `Number`
+  representation (rejected above); a hand-written arbitrary-precision
+  integer (no published source, and unneeded when the engine has one).
+- Footprint: depends only on `integers`, `maybe` and `prelude`, so it adds
+  one package to `.spago/p`. Its foreign file `JS/BigInt.js` imports
+  nothing; it calls the global `BigInt` (ES2020, in Node 24) and the
+  native operators. No npm packages.
+- License: MIT.
+
+### variant 8.0.0
+
+- Why: failures are values with open rows (AGENTS.md), so `serialize`
+  returns `Variant (SvgErrors r)` with the labels `emptyViewport` and
+  `invalidCharacter`, and a caller unions them with its own.
+- Alternatives: a closed sum type per module (closed rows, which the
+  project's error rule rejects); `checked-exceptions` (builds on
+  `variant` and adds effects the pure core does not need).
+- Footprint: its dependencies (`lists`, `enums`, `type-equality` and the
+  like) were already present for `spec`, so it adds one package to
+  `.spago/p`. No npm packages.
+- License: MIT.
 
 ## Tests: spec 8.1.2 and spec-node 0.0.3
 
@@ -19,8 +67,8 @@ module that imports it.
 - Footprint: test-only, 71 packages in `.spago/p` in all, every one from
   the package set and none from npm. `spec-node` brings the most: `optparse`
   and the `argonaut` codecs for its command line, and the `node-*` bindings.
-  None reaches the library, whose dependency list is empty, and
-  `pedanticPackages` keeps it that way.
+  None reaches the library, which declares only the packages listed
+  under "Library", and `pedanticPackages` keeps it that way.
 - License: MIT.
 
 ## Style checker: language-cst-parser 0.14.1
@@ -47,7 +95,28 @@ module that imports it.
   recorded under `toolchain` in `package.json`. The gates in `scripts/` use
   only Node's standard library (Node 24.2 or later, for `import.meta.main`).
 
-## Planned
+## Tests: quickcheck 8.0.1 and quickcheck-laws 7.0.0
 
-`quickcheck` and `quickcheck-laws` (with the `Gen` law checkers, per
-purescript-gotchas), with the first property or law test.
+- Why: T01's facts are laws and properties over generated values (the
+  units, offset and box semigroups, the point and offset laws, segment
+  bounds in any order). `quickcheck` supplies `Gen` and `quickCheckGen`;
+  `quickcheck-laws` supplies `checkSemigroupGen` and `checkMonoidGen`,
+  the `Gen` variants that take a generator instead of an `Arbitrary`
+  instance (purescript-gotchas), so `Units` needs no orphan instance and
+  its generator can reach past 2^53.
+- Alternatives: hand-written law properties over `quickcheck` alone
+  (repeats what `quickcheck-laws` already publishes); one hand-picked
+  example per law (the counterexample T01's test table rejects).
+- Footprint: test-only. `quickcheck` adds `console` 6.1.0, `lcg` and
+  `random` to the lockfile; `console` is a dependency of both
+  `quickcheck` and `quickcheck-laws`, and its foreign file calls the
+  host's `console` and imports nothing. Their other dependencies were
+  already there for `spec`. `quickcheck-laws` adds nothing further.
+  Every one is from the package set; `random`'s foreign file calls
+  `Math.random` and imports nothing. No
+  npm packages, and `pedanticPackages` keeps both out of the library.
+- License: BSD-3-Clause (`quickcheck`); MIT (`quickcheck-laws`).
+
+The test build also declares `prelude`, `arrays`, `either`, `integers`,
+`js-bigints`, `maybe`, `effect` and `variant`, which the specs import
+directly; each has its entry above or is part of `spec`'s footprint.
