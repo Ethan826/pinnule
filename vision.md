@@ -370,6 +370,18 @@ Structural validation cannot establish the linguistic correctness of an analysis
 
 The grammatical representation should be sufficiently expressive and readable that a human can inspect and correct it.
 
+### The analysis skill
+
+Pinnule ships an agent skill that teaches a language model to encode an English sentence in Pinnule's grammatical representation. It covers:
+
+- The analysis procedure of traditional grammar: find the finite verbs and their clauses, then subjects, predicates, objects and complements, then modifiers, working outward.
+- The representation itself, construct by construct, using the project's documented conventions.
+- How to mark understood elements, ellipsis and genuine ambiguity, and when to supply alternative analyses instead of choosing one.
+- How to check an encoding with Pinnule's own decoder and validator, and the limit of that check: a well-formed analysis is not necessarily a correct one.
+- Worked examples, from simple sentences to the stress test.
+
+Every example in the skill must decode, validate and render, and a gate checks this, so the skill cannot drift from the format. The first version ships with Phase 1, covering that slice's constructs, and the skill grows with each phase, covering exactly the constructs the engine supports. It comes from the same design work as the representation: a format a language model can write reliably is a requirement on the grammatical AST, not something added afterwards.
+
 ## Non-goals
 
 - Building a general-purpose English parser in the initial implementation.
