@@ -5,11 +5,9 @@
 
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync }
-  from "node:fs"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { rmSync } from "node:fs"
 import { describe, it } from "node:test"
+import { fixtureWorkspace } from "./fixture-workspace.mjs"
 import * as negative from "./negative.mjs"
 
 const hiddenModule = [
@@ -32,22 +30,13 @@ const compilingCase = caseText("Unknown data constructor Hidden.T",
   ["fine ∷ Hidden.T → Hidden.T", "fine t = t"])
 
 const wrongErrorCase = caseText("Unknown data constructor Hidden.T",
-  ["wrong ∷ Int → Hidden.T", "wrong n = Hidden.make \"n\""])
+  ["wrong ∷ Int → Hidden.T", "wrong _ = Hidden.make \"n\""])
 
-const fixtureWith = (cases) => {
-  const root = mkdtempSync(join(tmpdir(), "pinnule-negative-"))
-  for (const name of ["spago.yaml", "spago.lock"]) {
-    copyFileSync(name, join(root, name))
-  }
-  mkdirSync(join(root, "src/Fixture"), { recursive: true })
-  mkdirSync(join(root, "test"), { recursive: true })
-  mkdirSync(join(root, "negative"), { recursive: true })
-  writeFileSync(join(root, "src/Fixture/Hidden.purs"), hiddenModule)
-  for (const [name, text] of Object.entries(cases)) {
-    writeFileSync(join(root, "negative", `${name}.purs`), text)
-  }
-  return root
-}
+const fixtureWith = (cases) => fixtureWorkspace(Object.fromEntries([
+  ["src/Fixture/Hidden.purs", hiddenModule],
+  ...Object.entries(cases).map(([name, text]) =>
+    [`negative/${name}.purs`, text]),
+]))
 
 const runGate = (root) =>
   spawnSync("node", ["scripts/negative.mjs", root], { encoding: "utf8" })
