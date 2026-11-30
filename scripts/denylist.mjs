@@ -18,7 +18,8 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 
 export const listPath = join(homedir(), ".config/pinnule/denylist")
-const skippedDirectories = new Set([".git", ".spago", "output",
+// Git metadata and git-ignored build caches (third-party package data).
+const skippedDirectories = new Set([".git", ".spago", ".build", "output",
   "node_modules"])
 
 /** The non-blank entries of a list's text, lower-cased. */
