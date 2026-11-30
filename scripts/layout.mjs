@@ -3,13 +3,14 @@
 // script file under the given roots.
 //
 // Width counts code points, not bytes, so `∷` is one column. Comments and
-// blank lines count toward length. Blind spot: it does not judge the 100-line
+// blank lines count toward length. A root that does not exist is a finding,
+// so a mistyped root fails. Blind spot: it does not judge the 100-line
 // target, only the hard limit.
 //
 //   node scripts/layout.mjs [root ...]
 //   (default: src test scripts tools/style/src)
 
-import { readdirSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 
 export const maxWidth = 80
@@ -47,13 +48,18 @@ export const findingsIn = (path, text) => {
   return [...wide, ...long]
 }
 
+const missingRootFinding = (root) => `${root}: root does not exist`
+
 /** Every finding under the roots, and how many files were read. */
 export const scan = (roots) => {
-  const files = roots.flatMap(filesUnder)
+  const present = roots.filter((root) => existsSync(root))
+  const missing = roots.filter((root) => !existsSync(root))
+  const files = present.flatMap(filesUnder)
   const findings = files.flatMap((path) =>
     findingsIn(path, readFileSync(path, "utf8"))
   )
-  return { files: files.length, findings }
+  return { files: files.length,
+    findings: [...missing.map(missingRootFinding), ...findings] }
 }
 
 if (import.meta.main) {

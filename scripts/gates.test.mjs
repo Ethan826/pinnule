@@ -58,6 +58,11 @@ describe("layout gate", () => {
     assert.deepEqual(layout.findingsIn("a", text), [])
   })
 
+  it("reports a missing root as a finding", () => {
+    assert.deepEqual(layout.scan(["no-such-root"]).findings,
+      ["no-such-root: root does not exist"])
+  })
+
   it("reads real files", () => {
     assert.ok(layout.scan(["scripts"]).files >= 4)
   })
