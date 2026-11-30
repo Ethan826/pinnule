@@ -5,10 +5,10 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "spago build",
-    "check": "spago build && purs-tidy check src test && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/vendored.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && purs-tidy check src test tools/style/src && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/style.mjs && node scripts/vendored.mjs",
     "denylist": "node scripts/denylist.mjs tree",
-    "test": "spago test && node --test scripts/gates.test.mjs",
+    "test": "spago test && node --test scripts/*.test.mjs",
     "verify": "npm run check && npm run test"
   },
   "engines": {

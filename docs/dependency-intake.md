@@ -23,6 +23,24 @@ module that imports it.
   `pedanticPackages` keeps it that way.
 - License: MIT.
 
+## Style checker: language-cst-parser 0.14.1
+
+- Why: the style checker in `tools/style` (package `pinnule-style`) decides
+  readable-functional-code's rules on a real syntax tree. A text match
+  cannot tell code from a comment or a string, and misses a construct
+  split across lines.
+- Alternatives: the compiler's own parser through `purs` (no library
+  interface); regular expressions (rejected above); copying Waxwing's
+  `tools/style` (owner's code, no license file, rules stricter than the
+  skill; its CST approach was taken, not its code).
+- Footprint: tooling only, in its own workspace package. Its direct
+  dependencies are core package-set libraries (`free`, `lazy`, `lists`, `st` and the
+  like), adding one package to `.spago/p`; no npm packages. The
+  library package `pinnule` does not depend on it.
+- Fit: `parseModule`, the monoidal folds in `PureScript.CST.Traversal`
+  and `rangeOf`. A recovered parse is refused, never checked.
+- License: MIT.
+
 ## Tooling
 
 - purs 0.15.16, spago 1.0.4 and purs-tidy 0.11.1, installed on the host and

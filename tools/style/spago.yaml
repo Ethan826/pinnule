@@ -1,0 +1,14 @@
+package:
+  name: pinnule-style
+  dependencies:
+    - arrays
+    - either
+    - foldable-traversable
+    - language-cst-parser
+    - maybe
+    - prelude
+    - strings
+    - tuples
+  build:
+    pedanticPackages: true
+    strict: true
