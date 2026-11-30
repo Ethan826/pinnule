@@ -11,8 +11,9 @@ place, with no source modules yet. Next: Phase 0 research (a reference
 corpus of the notation, outside tarlatan), then Phase 1 in tarlatan cycles.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
-`verify` runs `check` (strict build, purs-tidy, layout, imports, vendored
-skills) and `test` (the PureScript specs and the gates' own tests).
+`verify` runs `check` (strict build, purs-tidy, layout, imports, negative
+cases, style, vendored skills) and `test` (the PureScript specs and the
+gates' own tests).
 `denylist` is separate because its list exists only on the owner's
 machine; there it also runs from the git hooks and as a tarlatan check.
 
@@ -84,6 +85,11 @@ abbreviations. `purs-tidy` formats with `.tidyrc.json` (unicode, width 80).
 The build is strict: warnings fail it.
 
 ## Gates
+
+A guarantee that some program does not compile (a hidden constructor, an
+absent instance) is tested by a case in `negative/`, which
+`scripts/negative.mjs` builds and requires to fail with the error its
+`-- expect:` line names. Its header gives the rules for writing a case.
 
 Each gate in `scripts/` states what it checks and its blind spot in its
 header, and `scripts/gates.test.mjs` holds its must-fail cases. A new gate

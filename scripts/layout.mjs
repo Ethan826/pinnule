@@ -8,7 +8,7 @@
 // target, only the hard limit.
 //
 //   node scripts/layout.mjs [root ...]
-//   (default: src test scripts tools/style/src)
+//   (default: src test negative scripts tools/style/src)
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
@@ -64,7 +64,8 @@ export const scan = (roots) => {
 
 if (import.meta.main) {
   const args = process.argv.slice(2)
-  const defaults = ["src", "test", "scripts", "tools/style/src"]
+  const defaults = ["src", "test", "negative", "scripts",
+    "tools/style/src"]
   const roots = args.length > 0 ? args : defaults
   const { files, findings } = scan(roots)
   for (const finding of findings) console.error(finding)
