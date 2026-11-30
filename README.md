@@ -1,5 +1,14 @@
 # pinnule
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="assets/branding/pinnule-fern-panel.svg">
+    <img src="assets/branding/pinnule-fern.svg" width="380"
+      alt="A finely divided fern frond, drawn in dark ink">
+  </picture>
+</p>
+
 The geometry of grammar.
 
 Pinnule is a purely functional engine for rendering Reed–Kellogg sentence
