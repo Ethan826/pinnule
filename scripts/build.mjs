@@ -9,7 +9,12 @@
 // write the home directory, so spago runs with its home under .build/
 // (scripts/spago-home.mjs).
 //
-//   node scripts/build.mjs [root]   (default: the current directory)
+// Plain `spago test` never applies `strict` to test modules (seen
+// 2026-11-30: two warnings, exit 0); spago.yaml sets `test.strict`, and the
+// test run goes through this wrapper for the same pruning and home.
+//
+//   node scripts/build.mjs [root] [build|test]
+//   (defaults: the current directory, build)
 
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs"
@@ -35,12 +40,18 @@ export const pruneOutput = (root) => {
   }
 }
 
-/** Prune, then run the strict build in a root; returns its exit status. */
-export const build = (root) => {
+const commands = ["build", "test"]
+
+/** Prune, then run a strict spago command in a root; returns its status. */
+export const build = (root, command = "build") => {
+  if (!commands.includes(command)) {
+    console.error(`unknown command ${command}; expected build or test`)
+    return 2
+  }
   pruneOutput(root)
   mkdirSync(join(root, ".build/home"), { recursive: true })
   const options = process.env.NODE_OPTIONS ?? ""
-  const result = spawnSync("spago", ["build"], {
+  const result = spawnSync("spago", [command], {
     cwd: root,
     stdio: "inherit",
     env: { ...process.env,
@@ -51,5 +62,5 @@ export const build = (root) => {
 }
 
 if (import.meta.main) {
-  process.exit(build(resolve(process.argv[2] ?? ".")))
+  process.exit(build(resolve(process.argv[2] ?? "."), process.argv[3]))
 }
