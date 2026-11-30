@@ -2,10 +2,12 @@ module Test.Domain.Primitive (primitiveSpec) where
 
 import Prelude
 
+import Data.Foldable (traverse_)
 import Data.Maybe (Maybe(..), isJust)
 import Domain.Geometry (Box, Point, boxHeight, boxOf, fromInt)
 import Domain.Primitive
-  ( Pattern(..)
+  ( Direction
+  , Pattern(..)
   , directionX
   , directionY
   , mkDirection
@@ -47,10 +49,44 @@ directionSpec = describe "mkDirection" do
   it "accepts a pair with one zero component" do
     (directionX <$> mkDirection 0 (-3)) `shouldEqual` Just 0
     (directionY <$> mkDirection 0 (-3)) `shouldEqual` Just (-3)
+  describe "accepts the unit vector along each axis" do
+    traverse_ acceptsPair axes
+  describe "accepts the largest and smallest components, on and off the axes"
+    do
+      traverse_ acceptsPair extremes
   where
-  component = chooseInt (-5) 5
+  component = chooseInt bottom top
   keeps dx dy = (pairOf <$> mkDirection dx dy) === expectedPair dx dy
-  pairOf direction = [ directionX direction, directionY direction ]
+
+-- | One test that `mkDirection` accepts the pair and keeps it.
+acceptsPair ∷ Array Int → Spec Unit
+acceptsPair pair = it (show pair) do
+  keptPair `shouldEqual` Just pair
+  where
+  keptPair = pairOf <$> directionOfPair
+  directionOfPair = case pair of
+    [ dx, dy ] → mkDirection dx dy
+    _ → Nothing
+
+pairOf ∷ Direction → Array Int
+pairOf direction = [ directionX direction, directionY direction ]
+
+-- | The unit vector along each axis, in each sense.
+axes ∷ Array (Array Int)
+axes = [ [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ] ]
+
+-- | `top` and `bottom` on each axis and in every off-axis combination.
+extremes ∷ Array (Array Int)
+extremes =
+  [ [ top, 0 ]
+  , [ bottom, 0 ]
+  , [ 0, top ]
+  , [ 0, bottom ]
+  , [ top, top ]
+  , [ top, bottom ]
+  , [ bottom, top ]
+  , [ bottom, bottom ]
+  ]
 
 expectedPair ∷ Int → Int → Maybe (Array Int)
 expectedPair dx dy

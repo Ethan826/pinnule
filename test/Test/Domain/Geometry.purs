@@ -47,10 +47,8 @@ unitsSpec ∷ Spec Unit
 unitsSpec = describe "Units" do
   it "the generator reaches past 2^53 in both directions" do
     sample ← liftEffect (randomSample' 400 genUnits)
-    Array.any (_ > doublePrecisionLimit) (map toBigInt sample)
-      `shouldEqual` true
-    Array.any (_ < negate doublePrecisionLimit) (map toBigInt sample)
-      `shouldEqual` true
+    Array.any abovePrecision (map toBigInt sample) `shouldEqual` true
+    Array.any belowNegativePrecision (map toBigInt sample) `shouldEqual` true
   it "builds 2^53 + 1 units exactly" do
     toBigInt pastDoublePrecision `shouldEqual` doublePrecisionLimit
   it "has a lawful Semigroup and Monoid" do
@@ -65,6 +63,8 @@ unitsSpec = describe "Units" do
       `shouldEqual` false
   where
   cancels units = units <> negateUnits units === mempty
+  abovePrecision count = count > doublePrecisionLimit
+  belowNegativePrecision count = count < negate doublePrecisionLimit
 
 -- | 2^53 + 1, written as a literal so that the range check does not rest
 -- | on the `Units` arithmetic it checks.

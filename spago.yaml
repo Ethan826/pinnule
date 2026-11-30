@@ -25,6 +25,7 @@ package:
       - quickcheck-laws
       - spec
       - spec-node
+      - strings
       - variant
     strict: true
   build:

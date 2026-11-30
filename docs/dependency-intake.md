@@ -120,3 +120,10 @@ build is pedantic). All are in the package set and add no npm package.
 The test build also declares `prelude`, `arrays`, `either`, `integers`,
 `js-bigints`, `maybe`, `effect` and `variant`, which the specs import
 directly; each has its entry above or is part of `spec`'s footprint.
+
+T02 (grammar AST, diagram AST, notation rules) adds `strings` 6.0.1 to
+the test build: the analysis generators join a tree's words into the
+sentence they validate against (`Data.String.joinWith`). It is already a
+library dependency (entry above), so it adds nothing to `.spago/p` or the
+lockfile's package list. T02 declares no new library package; its modules
+use only `arrays`, `either`, `maybe`, `prelude`, `strings` and `variant`.

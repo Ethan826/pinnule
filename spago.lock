@@ -30,6 +30,7 @@
             "quickcheck-laws",
             "spec",
             "spec-node",
+            "strings",
             "variant"
           ]
         }

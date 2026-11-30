@@ -1,0 +1,83 @@
+module Test.Features.NotationProperties (notationPropertiesSpec) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either(..))
+import Data.Maybe (maybe)
+import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
+import Domain.Grammar (NounPhrase, Sentence(..))
+import Domain.Grammar.Head (headWord)
+import Domain.Grammar.Modifier (modifierWord)
+import Effect.Class (liftEffect)
+import Features.Notation (diagrams)
+import Test.Analyses (validated)
+import Test.GrammarGenerators (genAnalysis, treeWords)
+import Test.QuickCheck (quickCheckGen, (===))
+import Test.Spec (Spec, describe, it)
+
+-- | What the property compares for each alternative: its words, sorted so
+-- | that equal arrays mean equal multisets; each slot's words and branch
+-- | words, in order; and its dividers, in order.
+type Summary =
+  { words ∷ Array String
+  , slots ∷ Array SlotSummary
+  , dividers ∷ Array Divider
+  }
+
+-- | A slot's words on the baseline and the words on its slants, in order.
+type SlotSummary = { onLine ∷ Array String, slanted ∷ Array String }
+
+notationPropertiesSpec ∷ Spec Unit
+notationPropertiesSpec = describe "Features.Notation, generated" do
+  it "draws each word once, in its slot and order, with dividers" do
+    liftEffect (quickCheckGen (drawsFaithfully <$> genAnalysis))
+  where
+  drawsFaithfully analysis = drawnSummaries analysis
+    === Right (expectedSummary <$> analysis.alternatives)
+  drawnSummaries analysis = map (map diagramSummary)
+    (diagrams <$> validated analysis)
+
+diagramSummary ∷ Diagram → Summary
+diagramSummary (ClauseDiagram baseline) =
+  { words: Array.sort (Array.concatMap allWords slots)
+  , slots: map slotSummary slots
+  , dividers: map _.divider baseline.rest
+  }
+  where
+  slots = Array.cons baseline.first (map _.slot baseline.rest)
+  allWords slot = (slotSummary slot).onLine <> (slotSummary slot).slanted
+
+slotSummary ∷ Slot → SlotSummary
+slotSummary slot =
+  { onLine: NonEmptyArray.toArray slot.words
+  , slanted: map branchWord slot.branches
+  }
+  where
+  branchWord (Slant slant) = slant.word
+
+-- | The alternative's words; the subject's slot, the verb's slot with the
+-- | predicate's modifiers, and the object's slot when there is one, each
+-- | in the analysis's order; and `SubjectPredicate` then `DirectObject`
+-- | exactly when it has a direct object.
+expectedSummary ∷ Sentence → Summary
+expectedSummary sentence@(SimpleSentence clause) =
+  { words: Array.sort (treeWords sentence)
+  , slots: [ phraseSummary clause.subject, verbSummary ]
+      <> maybe [] (Array.singleton <<< phraseSummary) object
+  , dividers: [ SubjectPredicate Primary ]
+      <> maybe [] (const [ DirectObject Primary ]) object
+  }
+  where
+  object = clause.predicate.directObject
+  verbSummary =
+    { onLine: NonEmptyArray.toArray clause.predicate.verb
+    , slanted: map modifierWord clause.predicate.modifiers
+    }
+
+phraseSummary ∷ NounPhrase → SlotSummary
+phraseSummary phrase =
+  { onLine: [ headWord phrase.head ]
+  , slanted: map modifierWord phrase.modifiers
+  }
