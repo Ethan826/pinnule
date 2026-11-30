@@ -13,6 +13,7 @@
 import { execFileSync } from "node:child_process"
 import { readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
+import { spagoEnvironment } from "./spago.mjs"
 
 /** Which layers each layer may import, besides itself. */
 export const allowedEdges = {
@@ -91,7 +92,8 @@ const sourceModulesOf = (graph, sourceRoot) =>
   ))
 
 const spagoGlobs = () =>
-  execFileSync("spago", ["sources", "--quiet"], { encoding: "utf8" })
+  execFileSync("spago", ["sources", "--quiet"],
+    { encoding: "utf8", env: spagoEnvironment(".") })
     .split("\n")
     .filter((line) => line.startsWith(".spago/"))
 

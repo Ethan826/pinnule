@@ -5,9 +5,7 @@
 // project-prefixed module whose source is gone, before building, so every
 // build recompiles them. Dependency output stays cached.
 //
-// Spago has no cache override on macOS, and an agent's sandbox may not
-// write the home directory, so spago runs with its home under .build/
-// (scripts/spago-home.mjs).
+// Spago runs with its home under .build/ (scripts/spago.mjs).
 //
 // Plain `spago test` never applies `strict` to test modules (seen
 // 2026-11-30: two warnings, exit 0); spago.yaml sets `test.strict`, and the
@@ -17,13 +15,12 @@
 //   (defaults: the current directory, build)
 
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs"
+import { existsSync, readdirSync, rmSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 import { allowedEdges } from "./imports.mjs"
+import { spagoEnvironment } from "./spago.mjs"
 
 const projectPrefixes = [...Object.keys(allowedEdges), "Test"]
-const homeShim = fileURLToPath(new URL("spago-home.mjs", import.meta.url))
 
 const isProjectModule = (name) =>
   projectPrefixes.includes(name.split(".")[0])
@@ -49,13 +46,10 @@ export const build = (root, command = "build") => {
     return 2
   }
   pruneOutput(root)
-  mkdirSync(join(root, ".build/home"), { recursive: true })
-  const options = process.env.NODE_OPTIONS ?? ""
   const result = spawnSync("spago", [command], {
     cwd: root,
     stdio: "inherit",
-    env: { ...process.env,
-      NODE_OPTIONS: `${options} --import=${homeShim}` },
+    env: spagoEnvironment(root),
   })
   if (result.error) console.error(result.error.message)
   return result.status ?? 1

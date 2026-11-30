@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync }
+  from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
@@ -16,6 +17,18 @@ const fixtures = "scripts/fixtures/imports"
 const stubs = [`${fixtures}/lib/*.purs`]
 
 describe("imports gate", () => {
+  it("runs spago with its home under .build, not the user's home", () => {
+    const home = mkdtempSync(join(tmpdir(), "imports-home-"))
+    chmodSync(home, 0o500)
+    try {
+      execFileSync("node", ["scripts/imports.mjs"],
+        { env: { ...process.env, HOME: home }, stdio: "pipe" })
+    } finally {
+      chmodSync(home, 0o700)
+      rmSync(home, { recursive: true, force: true })
+    }
+  })
+
   it("reports every violation class in the bad tree", () => {
     const { modules, findings } = imports.scan(`${fixtures}/bad`, stubs)
     assert.equal(modules, 6)

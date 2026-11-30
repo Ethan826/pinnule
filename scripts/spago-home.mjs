@@ -1,4 +1,4 @@
-// Loaded into spago's Node process by scripts/build.mjs. Spago 1.0.4 has
+// Loaded into spago's Node process through scripts/spago.mjs. Spago 1.0.4 has
 // no cache override on macOS, so this points its home, and with it the
 // package cache, at .build/home under the working directory. It is scoped
 // to that one process. Taken from Waxwing's scripts/cache.mjs.
