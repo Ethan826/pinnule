@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit whose staged files hold a denylisted string.
+exec node scripts/denylist.mjs staged

@@ -1,0 +1,22 @@
+{
+  "name": "pinnule",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "spago build",
+    "check": "spago build && purs-tidy check src test && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/vendored.mjs",
+    "denylist": "node scripts/denylist.mjs tree",
+    "test": "spago test && node --test scripts/gates.test.mjs",
+    "verify": "npm run check && npm run test"
+  },
+  "engines": {
+    "node": ">=24.2.0"
+  },
+  "toolchain": {
+    "purescript": "0.15.16",
+    "spago": "1.0.4",
+    "purs-tidy": "0.11.1"
+  }
+}

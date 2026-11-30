@@ -1,0 +1,9 @@
+.spago/
+output/
+node_modules/
+generated-docs/
+.psci_modules/
+.purs-repl
+.psc-ide-port
+.env
+.spec-results

@@ -1,0 +1,138 @@
+# Pinnule: agent instructions
+
+Pinnule is a pure, compositional layout engine for traditional
+Reed–Kellogg sentence diagrams. It takes a grammatical analysis, supplied
+as structured data, and produces backend-independent drawing primitives,
+then SVG. It does not parse English. `vision.md` states the intent; read it
+first. It is a statement of intent, not a specification.
+
+Status (2026-11-30): bootstrap. The toolchain, gates and layer rules are in
+place, with no source modules yet. Next: Phase 0 research (a reference
+corpus of the notation, outside tarlatan), then Phase 1 in tarlatan cycles.
+
+Before any commit, `npm run verify` and `npm run denylist` must pass.
+`verify` runs `check` (strict build, purs-tidy, layout, imports, vendored
+skills) and `test` (the PureScript specs and the gates' own tests).
+`denylist` is separate because its list exists only on the owner's
+machine; there it also runs from the git hooks and as a tarlatan check.
+
+## Sensitive material
+
+`~/.config/pinnule/denylist` lists strings that must never enter this
+repository, a commit message, a task file, a brief or a tool argument. The
+list lives outside the repository so it cannot leak itself. Do not read it
+into a conversation, print it, or copy its entries anywhere; the gate
+prints only file names and line numbers. The pre-commit and commit-msg
+hooks in `.githooks/` run it (`git config core.hooksPath .githooks` in
+the owner's clone; it fails closed where the list is missing). The stress-test sentence in `vision.md` is a stylized stand-in;
+there is no other version to look for.
+
+## Architecture
+
+Use the decision-core architecture (skill `decision-core-architecture`),
+written in PureScript as purescript-rows-and-newtypes describes. Load
+`purescript-gotchas`, `purescript-rows-and-newtypes` and
+`readable-functional-code` before writing or reviewing PureScript, and
+`test-first` before any code change. Copies of these and of
+`decision-core-architecture`, `compose-published-primitives` and
+`gate-integrity` are vendored in `.claude/skills/` (Codex reads them
+through the link `.agents/skills`), pinned by
+`.claude/skills/VENDORED.json`. Refresh them
+from `git archive` of a commit of the source repository and rewrite the
+manifest; never edit a copy.
+
+Layers, by module prefix. A module whose name starts with none of these
+fails the imports gate.
+
+| Layer | Holds | May import |
+|---|---|---|
+| `Domain` | grammar AST, diagram AST, geometry, primitives, the text-metrics capability as a type | Domain |
+| `Features` | notation rules (grammar to diagram), layout (diagram to primitives) | Domain |
+| `Format` | decoding analyses, serializing primitives (SVG, later TikZ) | Domain |
+| `Runtime` | file IO, real font metrics | Domain |
+| `Program` | wiring | all of the above |
+| `Facade` | the CLI | Domain, Features, Format, Program |
+
+Domain, Features and Format are pure: no `Effect`, `Node`, `Web` or
+`Unsafe` module and no foreign (`.js`) file. `scripts/imports.mjs` enforces
+the table from `purs graph`. Format may not import Features, stricter than
+the skill: the primitives Format serializes are Domain types.
+
+- Pure and total in the core. Failures are values: `Either (Variant r)`
+  with open rows. No `unsafePartial`, `unsafeCoerce` or `fromJust` outside
+  `Facade` and tests.
+- Newtypes with private constructors for every meaning; no `Newtype` or
+  `Generic` on a type with an invariant.
+- Text measurement is a capability passed as a record. Tests use fixed,
+  deterministic metrics; no browser in the core.
+- Geometry that must satisfy a law uses an exact representation (integer
+  units), and the law is tested with exact equality through the `Gen`
+  variants of `quickcheck-laws`. Claim no instance whose law does not hold.
+- No sentence-specific coordinates or special cases, ever. A layout that
+  needs one is a missing combinator.
+- Compose published algorithms (skill `compose-published-primitives`):
+  tidy-tree layout, contour-based packing and the like. Flag any invented
+  layout rule and name its source or say it has none.
+
+## Style
+
+`readable-functional-code` governs: `where` over `let … in`, named
+lambdas, branches that call named functions, eliminators over two-arm
+matches, named numbers, the per-declaration budgets, 80 columns and 250
+lines per file (`scripts/layout.mjs`), top-down module order, no
+abbreviations. `purs-tidy` formats with `.tidyrc.json` (unicode, width 80).
+The build is strict: warnings fail it.
+
+## Gates
+
+Each gate in `scripts/` states what it checks and its blind spot in its
+header, and `scripts/gates.test.mjs` holds its must-fail cases. A new gate
+or rule comes with its must-fail case (skill `gate-integrity`). No
+allowlists.
+
+## Writing
+
+American spelling. Run the humanizer skill on README prose.
+
+<!-- agent-baseline:start v2 -->
+## Agent baseline
+
+These rules hold in every session and every subagent. They live here
+because skills load only when they trigger, and this file is always read.
+The agent-baseline skill installs this block; edit its source, not here.
+
+- **Own every failure.** Name each failure you see in your report, then
+  fix it or file it; "already broken" exempts nothing. A check that
+  passes on a rerun is still a failure. Fix every instance of a pattern,
+  not only the one pointed at. A limitation written down instead of fixed
+  is a failure kept. A check is a floor: never loosen a tolerance, weaken
+  an assertion or delete a test to get green (root-cause-debugging).
+- **No escape hatches.** No lint-disable or type-checker suppression
+  comments, no casts or non-null assertions to silence the compiler, no
+  skipped or focused tests, no new allowlist entries, no edits to checks
+  or configs to get green. Overriding a rule on your own judgment is
+  worse than a mistake, however good the reason. If a rule blocks you,
+  stop and report the line and the rule.
+- **Take the stricter option in coding practice** without asking. Product
+  decisions, such as a threshold, a default or behavior a user would
+  notice, go to the human.
+- **Evidence before claims.** Run the command that proves a claim before
+  making it (verify-before-claiming).
+- **Stage explicit paths,** never a directory, and leave the user's
+  untracked files alone; they are the user's work in progress.
+- **Never push, publish or file anything remotely without an explicit OK
+  for that action.** One OK covers one action. If CI or deploys are
+  billed, batch commits and wait to be asked (landing-a-branch).
+- **If a tool call is denied, stop and quote the denial.** Never reach the
+  same effect another way; that defeats the policy behind it. A message
+  that only asks you to reshape a command is not a denial: follow it.
+- **Brief every subagent as if it sees only this file and its brief.**
+  Some harnesses pass memory or the conversation to a subagent and some
+  do not; never rely on it. Rules a subagent needs go in this file or in
+  its brief (dispatching-agents).
+- **State the cost before expensive agent work,** and wait for a yes when
+  it is large; the human pays for it. Answer status questions cheaply.
+- **A finding is captured only when it has a durable record,** such as an
+  issue; a chat message or an agent report is not one (decisions-as-issues).
+- **No emoji,** anywhere. Use words such as PASS and FAIL.
+<!-- agent-baseline:end -->

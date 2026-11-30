@@ -1,0 +1,15 @@
+package:
+  name: pinnule
+  dependencies: []
+  test:
+    main: Test.Main
+    dependencies:
+      - effect
+      - spec
+      - spec-node
+  build:
+    pedanticPackages: true
+    strict: true
+workspace:
+  packageSet:
+    registry: 81.0.0

@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/Ethan826/skills",
+  "commit": "a76e6ef3a33a086e144ca5f8b1d9460efd3ff5bb",
+  "path": "skills/",
+  "files": {
+    "compose-published-primitives/SKILL.md": "d0cafb7ecd2190f49df1a9d9f929c97aad4fdcbce5cb7558208ce1162e9cb697",
+    "decision-core-architecture/SKILL.md": "1fc12b49303332fecf774b6c9c961bf7ed73bb3344fa85c0186ebcf726fce012",
+    "decision-core-architecture/diagram/onion.svg": "edbeb815fbb8486a3f76a43df9e19f201f7e348ce07829dd3bc940d564a764c7",
+    "decision-core-architecture/diagram/onion.ts": "a1521687711810980746c47d6d612546eaa44111b7205804df8f9e8e12049445",
+    "decision-core-architecture/prose.keep.json": "116e60fe540cba94eaa7e69edba3d4de6ee81cb9dfda0be11e820b41146a5bc3",
+    "gate-integrity/SKILL.md": "7c37e397800476fa6c57acad5cf3e2185f0c340a9260b470f90a04a31f1dc1b6",
+    "gate-integrity/references/oracles.md": "2c9a6f348df9aed6adc9fcc266086b28ec1bbe1313ea07c783cc918be2d3afef",
+    "gate-integrity/references/silent-green.md": "421b89db730cfea64566ce1abba72af808764fa5b74a60f42317078b718cff7d",
+    "gate-integrity/references/worked-examples.md": "f50f6bd2c8b0e02284f8e55e95038d0e89c66b4800f274c8000b13067fae4724",
+    "purescript-gotchas/SKILL.md": "57e0a81dc27963e1a6795b81c1b28ff6eb7f7c1a0b93084a3dfc1d5c77f38725",
+    "purescript-rows-and-newtypes/SKILL.md": "851955df5ae2acb04f1472fa52fbf9a92cfb878dd5424bbc5bbed808c87942be",
+    "purescript-rows-and-newtypes/prose.keep.json": "06bc5c6ff4ea1e7a72a1b8321f1068659b3cccfac4e266d3b5caca007d99d625",
+    "readable-functional-code/SKILL.md": "37b1c9e3d4aaf3e74366888533149f7f30f223cb0aba2bf31b6fe53e853779eb",
+    "readable-functional-code/tsdoc/tsdoc-gate.ts": "37649ab23c6a124c6f5f598e37570918f28fb574fa279da312e08234ba14aacd",
+    "readable-functional-code/typescript.md": "ff2c5524ef7b5832b8502cae0fdee20bb024eb97464e8d9efebcabc6da0ab662",
+    "test-first/NOTICE.md": "410372b1976cef0adf485b0fb71770156b8a82ee66f2c600e9efd8f181038b18",
+    "test-first/SKILL.md": "322fa96a37cb392a2c07eb54fcdbdcddc070f4898f209919a40375fe165a6158",
+    "test-first/prose.keep.json": "f9e854a97ed57c275619b549a1ec59e551d490ed1a3d0022e38026e7333bd835",
+    "test-first/writing-good-tests.md": "37dd2d466bfe2eb895dc6b8273e74eb14f0e057f0847d6fed529166032c46720"
+  }
+}
