@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>pinnule: the geometry of grammar</title>
+<meta name="description" content="Pinnule is a purely functional engine for drawing Reed–Kellogg sentence diagrams from a grammatical analysis, written in PureScript. Pre-release.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="masthead">
+  <p class="name">pinnule</p>
+  <h1>The geometry of grammar</h1>
+  <p class="release">Pre-release</p>
+</header>
+
+<main id="main">
+<figure class="art">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="pinnule-fern-panel.svg">
+    <img src="pinnule-fern.svg" width="760" height="860"
+      alt="A finely divided fern frond, drawn in dark ink">
+  </picture>
+</figure>
+
+<p class="lede">Pinnule draws traditional Reed–Kellogg sentence diagrams. You give it a grammatical analysis of a sentence as structured data; it lays out the diagram and writes it as SVG.</p>
+
+<section aria-labelledby="what-title">
+  <h2 id="what-title">What it does</h2>
+  <p>Pinnule does not parse English. The analysis comes from a person, or later from a parser or a language model, and the engine checks only that it is well formed: that it is a structure the notation can draw, and that it uses every word of the sentence. A well-formed analysis is not necessarily a correct one.</p>
+  <p>The layout is pure and compositional. Each part of a sentence is measured on its own and placed without knowing where it will end up, so the same rules draw a two-word sentence and a long, nested one, with no coordinates written by hand. Geometry is exact: lengths are whole numbers, so the laws the layout relies on hold with exact equality.</p>
+</section>
+
+<section aria-labelledby="status-title">
+  <h2 id="status-title">Status</h2>
+  <p>Pre-release. The first piece of the engine is in place: exact geometry, the drawing primitives and their SVG output. The grammar, the notation rules and the layout come next, then reading an analysis from JSON and a command line. Nothing draws a sentence yet.</p>
+  <p>Pinnule will also ship an agent skill that teaches a language model to write an analysis in Pinnule's format, with every example in it checked against the engine.</p>
+</section>
+
+<section aria-labelledby="more-title">
+  <h2 id="more-title">Read more</h2>
+  <p>The source, the vision and the plans are on <a href="https://github.com/Ethan826/pinnule">GitHub</a>. Pinnule is MIT-licensed.</p>
+</section>
+</main>
+</body>
+</html>
