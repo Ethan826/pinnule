@@ -30,6 +30,25 @@ Scan checks done:
   corrects notation reference 2.7, which said the offset was to the
   right. C02 to C04 have no printed diagram in HL; the reference
   analyses follow C01's construct.
+- C05 to C09 (2026-12-01): HL p. 32 (scan n47) for C05, p. 33 (scan n48)
+  for C06 to C09. Wording matches all five. Printed diagrams:
+  - C05: each phrase hangs on a slant carrying the preposition, from the
+    word it modifies ("of" under "pitch", "upon" under "depends"); the
+    object stands on a horizontal leaving the slant's foot to the right;
+    the slant runs on a little below that horizontal; the object's own
+    modifiers and phrases hang under the horizontal ("of vibration" under
+    "rapidity"), so phrases nest.
+  - C07 ("only in the atmosphere", printed beside sentence 8): "only",
+    modifying the whole phrase, hangs below the junction of the
+    preposition's slant and the phrase's horizontal, on a slant parallel
+    to the preposition's, joined to the horizontal by a short leg.
+  - C08 ("just below the Falls"): "just", modifying the preposition
+    alone, hangs from the preposition's slant exactly as a modifier of a
+    modifier does (2.7: parallel slant, leg to the left).
+  - C08's "Suspension Bridge" and "Niagara river" have no printed
+    diagram; the reference analysis treats "Suspension" and "Niagara" as
+    attributive nouns (as HL Lesson 12 treats "November"), since names
+    as one label arrive in P2-T05.
 
 ## Sentences
 
