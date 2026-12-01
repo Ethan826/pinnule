@@ -127,3 +127,43 @@ sentence they validate against (`Data.String.joinWith`). It is already a
 library dependency (entry above), so it adds nothing to `.spago/p` or the
 lockfile's package list. T02 declares no new library package; its modules
 use only `arrays`, `either`, `maybe`, `prelude`, `strings` and `variant`.
+
+## Tests: node-fs 9.2.0, node-buffer 9.0.0 and aff 8.0.0 (T03)
+
+- Why: T03 ruling 9 has a test write the three reference sentences' SVGs
+  to `.build/previews/` for the owner to judge. `node-fs` supplies
+  `Node.FS.Sync` (`mkdir'`, `writeTextFile`, `readTextFile`) and
+  `Node.FS.Perms`; `node-buffer` supplies the `Encoding` those take
+  (`UTF8`); `aff` supplies the `Aff` type that a spec's body runs in,
+  named in the preview writer's signature. They are declared because
+  the build is pedantic and `Test.Previews` imports them directly.
+- Alternatives: writing the files from a Node script in `scripts/`
+  (outside this task's scope, and it would need its own copy of the
+  drawing); printing the SVGs to the console (no file for the owner to
+  open).
+- Footprint: test-only, and the library declares none of them. All three
+  were already in `.spago/p` and the lockfile's package list as
+  dependencies of `spec` and `spec-node`, so nothing new is downloaded.
+  The foreign files of `node-fs` and `node-buffer` import only Node's
+  built-ins (`node:fs`, `node:buffer`, `util`); no npm packages.
+- License: MIT (`node-fs`, `node-buffer`); Apache-2.0 (`aff`).
+
+## Library: ordered-collections 3.2.0 (T03, round 1)
+
+- Why: owner ruling R3 measures each slot as an extent in Kennedy's
+  sense, one x-interval per horizontal band, and joins extents band by
+  band (`Domain.Extent`). `Data.Map` keys the intervals by band index, so
+  `fit` intersects two extents and `merge` unites them with the
+  library's `intersectionWith` and `unionWith`, each in time linear in
+  the bands.
+- Alternatives: a sorted `Array` of bands with a hand-written merge of
+  two sorted arrays (more code to get right, and an array copied per
+  step); `Data.List` from `lists` (not on the task's package list).
+- Footprint: already in `.spago/p` and the lockfile's package list as a
+  dependency of packages the build already uses, so nothing new is
+  downloaded. It has no foreign files.
+- License: BSD-3-Clause.
+
+Apart from that, T03's modules use `arrays`, `either`,
+`foldable-traversable`, `js-bigints`, `maybe`, `prelude`, `strings` and
+`variant`, all listed under "Library".

@@ -11,6 +11,8 @@ module Domain.Primitive
   , mkStroke
   , strokeWidth
   , strokePattern
+  , rightward
+  , threeFour
   , mkDirection
   , directionX
   , directionY
@@ -64,10 +66,24 @@ data Primitive = SegmentPrimitive Segment | LabelPrimitive Label
 
 derive instance Eq Primitive
 
+instance Show Primitive where
+  show primitive = case primitive of
+    SegmentPrimitive segment → shownWith "SegmentPrimitive" (show segment)
+    LabelPrimitive label → shownWith "LabelPrimitive" (show label)
+
 -- | Primitives with the box the caller says holds them. A label's box
 -- | needs text metrics, so the caller supplies the bounds; whether the
 -- | primitives lie inside them is the caller's contract.
 type Drawing = { bounds ∷ Box, primitives ∷ Array Primitive }
+
+-- | The direction (1, 0), along which horizontal text reads.
+rightward ∷ Direction
+rightward = directionOf 1 0
+
+-- | The direction (3, 4), down and to the right. Its length is 5, so a
+-- | whole number of steps along it ends on a whole point.
+threeFour ∷ Direction
+threeFour = directionOf 3 4
 
 -- | A stroke, or `Nothing` for a width of zero or less.
 mkStroke ∷ Units → Pattern → Maybe Stroke
@@ -106,3 +122,7 @@ strokeOf width pattern = Stroke { width, pattern }
 
 directionOf ∷ Int → Int → Direction
 directionOf dx dy = Direction { dx, dy }
+
+-- | How `show` writes a constructor applied to one shown argument.
+shownWith ∷ String → String → String
+shownWith constructor argument = "(" <> constructor <> " " <> argument <> ")"

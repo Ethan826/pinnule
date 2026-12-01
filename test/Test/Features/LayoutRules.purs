@@ -1,0 +1,165 @@
+module Test.Features.LayoutRules (layoutRulesSpec) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Either (Either(..))
+import Data.Foldable (any)
+import Data.Maybe (fromMaybe, maybe)
+import Domain.Diagram (Diagram)
+import Domain.Geometry (Point(..), Units, fromInt, toBigInt)
+import Domain.Primitive
+  ( Drawing
+  , Pattern(..)
+  , mkStroke
+  , rightward
+  , strokeWidth
+  )
+import Features.Layout.Style (Settings, referenceSettings)
+import JS.BigInt (BigInt)
+import Test.Analyses (clearThinking, loveConquers)
+import Test.LayoutDiagrams
+  ( clause
+  , farthestSlantedReach
+  , isLevel
+  , isSlanted
+  , isSlantedLabel
+  , isUpright
+  , labelsOf
+  , placementOf
+  , segmentsOf
+  , slotOf
+  , uprights
+  )
+import Test.LayoutFixtures
+  ( box
+  , drawn
+  , drawnDiagram
+  , level
+  , line
+  , withStrokes
+  )
+import Test.Overlap
+  ( inTenths
+  , interiorsMeet
+  , strokeRectangle
+  , textQuadrilateral
+  )
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (shouldEqual)
+
+layoutRulesSpec ∷ Spec Unit
+layoutRulesSpec = describe "Features.Layout, rules" do
+  it "the subject divider crosses the baseline; the object one rises" do
+    -- From the hand-worked "Clear thinking" drawing: the subject divider
+    -- at 8955 runs from 1400 above the line to 1400 below; the object
+    -- divider at 15505 from the line to 1400 above, and no lower.
+    (map uprights <$> drawn referenceSettings clearThinking)
+      `shouldEqual` (pure <$> withStrokes dividers)
+  it "draws baselines and dividers at 150 and slants at 75" do
+    (map widths <$> drawn referenceSettings clearThinking)
+      `shouldEqual` pure
+        [ { level: map fromInt [ 150 ]
+          , upright: map fromInt [ 150, 150 ]
+          , slanted: map fromInt [ 75, 75 ]
+          }
+        ]
+  it "takes the Primary stroke from the style, and fits dividers to it" do
+    -- Primary at 100: the divider occupies x - 50 to x + 50, so it stands
+    -- at 4240 + 800 + 50 = 5090; "conquers" starts at 5140 + 800 - 400 =
+    -- 5540, its words at 5940, its stretch ending at 5540 + 8480 =
+    -- 14020. Bounds: x from -50 to 14070, y from -1680 to 1450.
+    drawn narrowPrimary loveConquers `shouldEqual` narrowLove
+  it "a different Primary leaves every slant and its label as they were" do
+    (map slantShapes <$> drawn narrowPrimary clearThinking)
+      `shouldEqual`
+        (map slantShapes <$> drawn referenceSettings clearThinking)
+  it "keeps a long modifier's text clear of the next slot" do
+    (longModifierReach <$> drawnDiagram referenceSettings longModifier)
+      `shouldEqual` pure
+        { meetsDivider: false, meetsWords: false, runsPast: true }
+  where
+  dividers { heavy } =
+    [ line heavy 8955 (-1400) 8955 1400, line heavy 15505 0 15505 (-1400) ]
+
+narrowPrimary ∷ Settings
+narrowPrimary = referenceSettings
+  { lines { primary { width = fromInt 100 } } }
+
+-- | "Love conquers." with a Primary of 100, worked by hand above.
+narrowLove ∷ Either String (Array Drawing)
+narrowLove = maybe (Left "a 100 stroke was refused") Right narrow
+  where
+  narrow = drawingWith <$> mkStroke (fromInt 100) Solid
+  drawingWith thin =
+    [ { bounds: box (-50) (-1680) 14070 1450
+      , primitives:
+          [ line thin 0 0 14020 0
+          , level "Love" 400 (-400)
+          , line thin 5090 (-1400) 5090 1400
+          , level "conquers" 5940 (-400)
+          ]
+      }
+    ]
+
+-- | Each slant as its displacement and width, and its label's start less
+-- | its attachment.
+slantShapes ∷ Drawing → Array String
+slantShapes drawing = Array.zipWith shape slants slantedLabels
+  where
+  slants = Array.filter isSlanted (segmentsOf drawing)
+  slantedLabels = Array.filter isSlantedLabel (labelsOf drawing)
+  shape slant label = show (difference slant.from slant.to)
+    <> show (strokeWidth slant.stroke)
+    <> show (difference slant.from label.start)
+  difference (Point a) (Point b) =
+    { x: toBigInt b.x - toBigInt a.x, y: toBigInt b.y - toBigInt a.y }
+
+widths
+  ∷ Drawing
+  → { level ∷ Array Units, upright ∷ Array Units, slanted ∷ Array Units }
+widths drawing =
+  { level: widthsOf isLevel
+  , upright: widthsOf isUpright
+  , slanted: widthsOf isSlanted
+  }
+  where
+  widthsOf keep = map widthOf (Array.filter keep (segmentsOf drawing))
+  widthOf segment = strokeWidth segment.stroke
+
+-- | "The extraordinarily magnificent dog barks." as a diagram: three
+-- | slants under "dog", the longest 15 code points, beside the short
+-- | "barks".
+longModifier ∷ Diagram
+longModifier = clause
+  (slotOf "dog" [ "The", "extraordinarily", "magnificent" ])
+  (slotOf "barks" [])
+  []
+
+-- | Whether any slanted label's exact text box meets the divider's
+-- | stroke or the next slot's words' box, and whether the farthest label
+-- | runs on past the divider (under the next slot's line, as R3 allows),
+-- | so that the first two are not decided by distance alone.
+longModifierReach
+  ∷ Drawing
+  → { meetsDivider ∷ Boolean, meetsWords ∷ Boolean, runsPast ∷ Boolean }
+longModifierReach drawing =
+  { meetsDivider: any (meetsAny dividerStrokes) slantedBoxes
+  , meetsWords: any (meetsAny nextWords) slantedBoxes
+  , runsPast: reach > dividerX
+  }
+  where
+  dividers = Array.filter isUpright (segmentsOf drawing)
+  dividerStrokes = Array.mapMaybe strokeRectangle dividers
+  dividerX = maxOr zero (map (_.x <<< inTenths <<< _.from) dividers)
+  boxOf label = textQuadrilateral (placementOf label)
+  slantedBoxes = Array.mapMaybe boxOf
+    (Array.filter isSlantedLabel (labelsOf drawing))
+  nextWords = Array.mapMaybe boxOf
+    (Array.drop 1 (Array.filter isLevelLabel (labelsOf drawing)))
+  isLevelLabel label = label.direction == rightward
+  meetsAny polygons polygon = any (interiorsMeet polygon) polygons
+  reach = fromMaybe zero (farthestSlantedReach drawing)
+
+maxOr ∷ BigInt → Array BigInt → BigInt
+maxOr fallback values = Array.foldl max fallback values

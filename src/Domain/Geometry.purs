@@ -7,9 +7,13 @@ module Domain.Geometry
   , Offset(..)
   , Box
   , fromInt
+  , fromBigInt
   , toBigInt
   , negateUnits
   , halfRoundedUp
+  , times
+  , divideRoundingUp
+  , divideRoundingDown
   , displace
   , offsetBetween
   , boxOf
@@ -87,6 +91,11 @@ instance Semigroup Box where
 fromInt ∷ Int → Units
 fromInt count = Units (BigInt.fromInt count)
 
+-- | A whole number of units given as a `BigInt`, for exact arithmetic
+-- | done outside this module.
+fromBigInt ∷ BigInt → Units
+fromBigInt = Units
+
 -- | The whole number of units, for printing.
 toBigInt ∷ Units → BigInt
 toBigInt (Units count) = count
@@ -98,6 +107,23 @@ negateUnits (Units count) = Units (negate count)
 -- | is the floor of (n + 1) / 2, an arithmetic shift right by one.
 halfRoundedUp ∷ Units → Units
 halfRoundedUp (Units count) = Units (shr (count + one) one)
+
+-- | A length taken a whole number of times.
+times ∷ Int → Units → Units
+times count (Units length) = Units (BigInt.fromInt count * length)
+
+-- | The least whole number q with divisor × q at or above the length,
+-- | for a positive divisor. A divisor of 0 gives 0, as `div` does.
+divideRoundingUp ∷ Units → Int → Units
+divideRoundingUp (Units length) divisor = Units
+  (negate (negate length / BigInt.fromInt divisor))
+
+-- | The greatest whole number q with divisor × q at or below the length,
+-- | for a positive divisor (`div` on `BigInt` is Euclidean, so it rounds
+-- | down for a positive divisor). A divisor of 0 gives 0, as `div` does.
+divideRoundingDown ∷ Units → Int → Units
+divideRoundingDown (Units length) divisor = Units
+  (length / BigInt.fromInt divisor)
 
 displace ∷ Point → Offset → Point
 displace (Point point) (Offset offset) =

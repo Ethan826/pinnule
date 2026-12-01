@@ -12,9 +12,11 @@ import Domain.Primitive
   , directionY
   , mkDirection
   , mkStroke
+  , rightward
   , segmentBounds
   , strokePattern
   , strokeWidth
+  , threeFour
   )
 import Effect.Class (liftEffect)
 import Test.Generators (at, genPoint)
@@ -42,6 +44,9 @@ strokeSpec = describe "mkStroke" do
 
 directionSpec ∷ Spec Unit
 directionSpec = describe "mkDirection" do
+  it "has rightward (1, 0) and the slope (3, 4) as constants" do
+    [ directionX rightward, directionY rightward ] `shouldEqual` [ 1, 0 ]
+    [ directionX threeFour, directionY threeFour ] `shouldEqual` [ 3, 4 ]
   it "refuses the zero vector" do
     isJust (mkDirection 0 0) `shouldEqual` false
   it "accepts every other pair and keeps it" do

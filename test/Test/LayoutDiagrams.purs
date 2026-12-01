@@ -1,0 +1,119 @@
+-- | Helpers for the layout rule specs: diagrams built by hand, skipping
+-- | the grammar, and the parts of a drawing picked out by shape.
+module Test.LayoutDiagrams
+  ( clause
+  , slotOf
+  , segmentsOf
+  , labelsOf
+  , isLevel
+  , isUpright
+  , isSlanted
+  , isSlantedLabel
+  , uprights
+  , lastDividerAndWords
+  , placementOf
+  , farthestSlantedReach
+  ) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Foldable (maximum)
+import Data.Maybe (Maybe(..))
+import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
+import Domain.Geometry (Point(..), toBigInt)
+import Domain.Primitive
+  ( Drawing
+  , Label
+  , Primitive(..)
+  , Segment
+  , rightward
+  , threeFour
+  )
+import Domain.TextMetrics (lengthUnits)
+import JS.BigInt (BigInt)
+import Test.Metrics (referenceMetrics)
+import Test.Overlap (TextPlacement, textQuadrilateral)
+
+-- | A clause of the slots given: a subject divider after the first, an
+-- | object divider before each further one.
+clause ∷ Slot → Slot → Array Slot → Diagram
+clause subject predicate objects = ClauseDiagram
+  { role: Primary
+  , first: subject
+  , rest: [ { divider: SubjectPredicate Primary, slot: predicate } ]
+      <> map objectOf objects
+  }
+  where
+  objectOf slot = { divider: DirectObject Primary, slot }
+
+-- | One word with the modifiers hanging from it on slants.
+slotOf ∷ String → Array String → Slot
+slotOf word modifiers =
+  { words: NonEmptyArray.singleton word, branches: map slant modifiers }
+  where
+  slant modifier = Slant { role: Secondary, word: modifier }
+
+segmentsOf ∷ Drawing → Array Segment
+segmentsOf drawing = Array.mapMaybe segmentOf drawing.primitives
+  where
+  segmentOf primitive = case primitive of
+    SegmentPrimitive segment → Just segment
+    LabelPrimitive _ → Nothing
+
+labelsOf ∷ Drawing → Array Label
+labelsOf drawing = Array.mapMaybe labelOf drawing.primitives
+  where
+  labelOf primitive = case primitive of
+    LabelPrimitive label → Just label
+    SegmentPrimitive _ → Nothing
+
+isLevel ∷ Segment → Boolean
+isLevel segment = yOf segment.from == yOf segment.to
+
+isUpright ∷ Segment → Boolean
+isUpright segment = xOf segment.from == xOf segment.to
+
+isSlanted ∷ Segment → Boolean
+isSlanted segment = not (isLevel segment || isUpright segment)
+
+isSlantedLabel ∷ Label → Boolean
+isSlantedLabel label = label.direction == threeFour
+
+uprights ∷ Drawing → Array Primitive
+uprights drawing = map SegmentPrimitive
+  (Array.filter isUpright (segmentsOf drawing))
+
+-- | The last divider and the last horizontal label: the last slot's
+-- | divider and words.
+lastDividerAndWords ∷ Drawing → Array Primitive
+lastDividerAndWords drawing = Array.fromFoldable (Array.last (uprights drawing))
+  <> Array.fromFoldable (Array.last levelLabels)
+  where
+  levelLabels = map LabelPrimitive
+    (Array.filter ((_ == rightward) <<< _.direction) (labelsOf drawing))
+
+-- | A label's text placement under the reference metric.
+placementOf ∷ Label → TextPlacement
+placementOf label =
+  { start: label.start
+  , direction: label.direction
+  , advance: toBigInt (lengthUnits (referenceMetrics.advance label.text))
+  , above: toBigInt (lengthUnits referenceMetrics.ascent)
+  , below: toBigInt (lengthUnits referenceMetrics.descent)
+  }
+
+-- | The farthest right, in tenths, any slanted label's exact box reaches.
+farthestSlantedReach ∷ Drawing → Maybe BigInt
+farthestSlantedReach drawing = maximum
+  (Array.concatMap rightmost (Array.filter isSlantedLabel (labelsOf drawing)))
+  where
+  rightmost label = Array.fromFoldable
+    (textQuadrilateral (placementOf label) >>= maximum <<< map _.x)
+
+xOf ∷ Point → BigInt
+xOf (Point point) = toBigInt point.x
+
+yOf ∷ Point → BigInt
+yOf (Point point) = toBigInt point.y

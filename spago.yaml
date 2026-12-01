@@ -8,18 +8,22 @@ package:
     - js-bigints
     - maybe
     - numbers
+    - ordered-collections
     - prelude
     - strings
     - variant
   test:
     main: Test.Main
     dependencies:
+      - aff
       - arrays
       - effect
       - either
       - integers
       - js-bigints
       - maybe
+      - node-buffer
+      - node-fs
       - prelude
       - quickcheck
       - quickcheck-laws
