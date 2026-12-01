@@ -9,11 +9,10 @@ import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Class (liftEffect)
-import Features.Layout.Style (referenceSettings)
 import Test.Analyses (clearThinking, coldRain, loveConquers)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.GrammarGenerators (genAnalysis)
-import Test.LayoutFixtures (drawn, drawnDiagram)
+import Test.LayoutFixtures (drawn, drawnDiagram, fixtureSettings)
 import Test.LayoutGenerators (genLongDiagram)
 import Test.Metrics (referenceMetrics)
 import Test.QuickCheck (Result, quickCheckGen, (===))
@@ -38,7 +37,7 @@ layoutPropertiesSpec = describe "Features.Layout, generated" do
 type Check = TextMetrics → Drawing → Array String
 
 faultsOfAnalysis ∷ Analysis → Either String (Array String)
-faultsOfAnalysis analysis = Array.concatMap every <$> drawn referenceSettings
+faultsOfAnalysis analysis = Array.concatMap every <$> drawn fixtureSettings
   analysis
   where
   every drawing = boundsFaults referenceMetrics drawing
@@ -47,14 +46,14 @@ faultsOfAnalysis analysis = Array.concatMap every <$> drawn referenceSettings
 -- | The check's faults over every alternative drawn, which must be none.
 holds ∷ Check → Analysis → Result
 holds check analysis = either failed found
-  (drawn referenceSettings analysis)
+  (drawn fixtureSettings analysis)
   where
   failed reason = [ reason ] === []
   found drawings = Array.concatMap (check referenceMetrics) drawings === []
 
 holdsDrawn ∷ Check → Diagram → Result
 holdsDrawn check diagram = either failed found
-  (drawnDiagram referenceSettings diagram)
+  (drawnDiagram fixtureSettings diagram)
   where
   failed reason = [ reason ] === []
   found drawing = check referenceMetrics drawing === []

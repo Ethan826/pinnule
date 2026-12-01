@@ -33,7 +33,7 @@ import Domain.Primitive
   )
 import Domain.TextMetrics (lengthUnits)
 import JS.BigInt (BigInt)
-import Test.Metrics (referenceMetrics)
+import Test.Metrics (advanceIn, referenceMetrics)
 import Test.Overlap (TextPlacement, textQuadrilateral)
 
 -- | A clause of the slots given: a subject divider after the first, an
@@ -94,15 +94,18 @@ lastDividerAndWords drawing = Array.fromFoldable (Array.last (uprights drawing))
   levelLabels = map LabelPrimitive
     (Array.filter ((_ == rightward) <<< _.direction) (labelsOf drawing))
 
--- | A label's text placement under the reference metric.
-placementOf ∷ Label → TextPlacement
-placementOf label =
-  { start: label.start
-  , direction: label.direction
-  , advance: toBigInt (lengthUnits (referenceMetrics.advance label.text))
-  , above: toBigInt (lengthUnits referenceMetrics.ascent)
-  , below: toBigInt (lengthUnits referenceMetrics.descent)
-  }
+-- | A label's text placement under the reference metric, which measures
+-- | every text.
+placementOf ∷ Label → Maybe TextPlacement
+placementOf label = placementWith <$> advanceIn referenceMetrics label.text
+  where
+  placementWith advance =
+    { start: label.start
+    , direction: label.direction
+    , advance
+    , above: toBigInt (lengthUnits referenceMetrics.ascent)
+    , below: toBigInt (lengthUnits referenceMetrics.descent)
+    }
 
 -- | The farthest right, in tenths, any slanted label's exact box reaches.
 farthestSlantedReach ∷ Drawing → Maybe BigInt
@@ -110,7 +113,7 @@ farthestSlantedReach drawing = maximum
   (Array.concatMap rightmost (Array.filter isSlantedLabel (labelsOf drawing)))
   where
   rightmost label = Array.fromFoldable
-    (textQuadrilateral (placementOf label) >>= maximum <<< map _.x)
+    (placementOf label >>= textQuadrilateral >>= maximum <<< map _.x)
 
 xOf ∷ Point → BigInt
 xOf (Point point) = toBigInt point.x

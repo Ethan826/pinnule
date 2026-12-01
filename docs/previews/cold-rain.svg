@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.75 -26.80 218.94 115.90">
-<line x1="0.00" y1="0.00" x2="197.44" y2="0.00" stroke="black" stroke-width="1.50"/>
-<text x="4.00" y="-4.00" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">rain</text>
-<line x1="4.00" y1="0.00" x2="34.24" y2="40.32" stroke="black" stroke-width="0.75"/>
-<text x="17.76" y="11.68" transform="rotate(53.13 17.76 11.68)" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">The</text>
-<line x1="25.47" y1="0.00" x2="61.47" y2="48.00" stroke="black" stroke-width="0.75"/>
-<text x="39.23" y="11.68" transform="rotate(53.13 39.23 11.68)" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">cold</text>
-<line x1="46.94" y1="0.00" x2="105.98" y2="78.72" stroke="black" stroke-width="0.75"/>
-<text x="60.70" y="11.68" transform="rotate(53.13 60.70 11.68)" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">November</text>
-<line x1="88.69" y1="-14.00" x2="88.69" y2="14.00" stroke="black" stroke-width="1.50"/>
-<text x="97.44" y="-4.00" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">is falling</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.75 -32.64 195.73 119.30">
+<line x1="0.00" y1="0.00" x2="174.23" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="4.00" y="-6.52" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">rain</text>
+<line x1="4.00" y1="0.00" x2="36.64" y2="43.52" stroke="black" stroke-width="0.75"/>
+<text x="24.36" y="16.23" transform="rotate(53.13 24.36 16.23)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">The</text>
+<line x1="32.81" y1="0.00" x2="66.17" y2="44.48" stroke="black" stroke-width="0.75"/>
+<text x="53.17" y="16.23" transform="rotate(53.13 53.17 16.23)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">cold</text>
+<line x1="61.62" y1="0.00" x2="118.83" y2="76.28" stroke="black" stroke-width="0.75"/>
+<text x="81.98" y="16.23" transform="rotate(53.13 81.98 16.23)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">November</text>
+<line x1="110.71" y1="-14.00" x2="110.71" y2="14.00" stroke="black" stroke-width="1.50"/>
+<text x="119.46" y="-6.52" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">is falling</text>
 </svg>

@@ -10,6 +10,8 @@ module Test.LayoutFixtures
   , slanted
   , box
   , referenceStyle
+  , fixtureSettings
+  , laidOut
   ) where
 
 import Prelude
@@ -17,7 +19,9 @@ import Prelude
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Maybe (Maybe, maybe)
+import Data.Traversable (traverse)
 import Data.Variant (Variant)
+import Domain.TextMetrics (MeasureErrors)
 import Domain.Diagram (Diagram)
 import Domain.Geometry (Box, boxOf, fromInt)
 import Domain.Grammar (Analysis)
@@ -36,7 +40,7 @@ import Features.Layout.Style
   , Style
   , StyleErrors
   , mkStyle
-  , referenceSettings
+  , serifStack
   )
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
@@ -52,17 +56,47 @@ drawn ∷ Settings → Analysis → Either String (Array Drawing)
 drawn settings analysis = do
   style ← checkedStyle settings
   valid ← either (Left <<< show) Right (validated analysis)
-  pure (NonEmptyArray.toArray (layout style <$> diagrams valid))
+  traverse (laidOut style) (NonEmptyArray.toArray (diagrams valid))
 
 -- | One diagram drawn with the settings and the fixed metric at 1600.
 drawnDiagram ∷ Settings → Diagram → Either String Drawing
-drawnDiagram settings diagram = draw <$> checkedStyle settings
+drawnDiagram settings diagram = checkedStyle settings >>= draw
   where
-  draw style = layout style diagram
+  draw style = laidOut style diagram
 
--- | The reference style, or why the reference settings were refused.
+-- | The diagram laid out, or why it could not be, as text.
+laidOut ∷ Style → Diagram → Either String Drawing
+laidOut style diagram = either (Left <<< show) Right closed
+  where
+  closed = layout style diagram ∷ Either (Variant (MeasureErrors ())) Drawing
+
+-- | The settings the hand-worked fixtures were worked with: T03's values,
+-- | written out, with its text gap of 400, which clears the fixed metric's
+-- | descent of 320 (T04 ruling 4; R1 keeps it explicit).
+fixtureSettings ∷ Settings
+fixtureSettings =
+  { fontSize: fromInt 1600
+  , fontFamily: serifStack
+  , textGap: fromInt 400
+  , slotGap: fromInt 800
+  , wordPadding: fromInt 400
+  , subjectDividerRise: fromInt 1400
+  , subjectDividerDrop: fromInt 1400
+  , objectDividerRise: fromInt 1400
+  , attachmentGap: fromInt 800
+  , slantExtension: fromInt 400
+  , bandHeight: fromInt 400
+  , margin: fromInt 1000
+  , lines:
+      { primary: { width: fromInt 150, pattern: Solid }
+      , secondary: { width: fromInt 75, pattern: Solid }
+      , connector: { width: fromInt 75, pattern: Dotted }
+      }
+  }
+
+-- | The fixtures' style, or why their settings were refused.
 referenceStyle ∷ Either String Style
-referenceStyle = checkedStyle referenceSettings
+referenceStyle = checkedStyle fixtureSettings
 
 -- | A value built from the reference strokes.
 withStrokes ∷ ∀ a. (Strokes → a) → Either String a

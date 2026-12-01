@@ -200,3 +200,58 @@ Apart from that, T03's modules use `arrays`, `either`,
   the gates; `scripts/fonts.mjs` and the tests read only the extracted
   JSON.
 - License: MIT.
+
+## Library: argonaut-core 7.0.0, foreign-object 4.1.0, tuples 7.0.0 (T04)
+
+- Why: T04 ruling 1 decodes an analysis from JSON, and ruling 2 a font's
+  `metrics.json`, in `Format` (pure). `argonaut-core` supplies the `Json`
+  type, `jsonParser` and the `caseJson…` eliminators that
+  `Format.Json` decodes with; `foreign-object` supplies `Object`, a JSON
+  object's fields, which the decoder walks to refuse unknown fields and to
+  read the advance table; `tuples` supplies `Tuple` for the category
+  tables and the advance entries.
+- Alternatives: `argonaut-codecs` (class-based decoding that stops at the
+  first failure and reports no path list; ruling 1 wants every failure
+  with its path); `simple-json` and `yoga-json` (not in the package set's
+  cache, and built on `Foreign`); a hand-written JSON parser (no published
+  source, and the engine's `JSON.parse` already parses exactly).
+- Footprint: all three were already in `.spago/p` and the lockfile's
+  package list (`argonaut-core` and `foreign-object` through `spec-node`'s
+  `argonaut-codecs`), so nothing new is downloaded; `spago.lock` gains only
+  the workspace's dependency names. The foreign files of `argonaut-core`
+  (`Core.js`, `Parser.js`) and `foreign-object` call the JavaScript
+  standard library (`JSON.parse`, object iteration) and import nothing.
+  No npm packages.
+- License: MIT (`argonaut-core`); BSD-3-Clause (`foreign-object`,
+  `tuples`).
+
+## Library, outside the pure layers: effect 4.0.0, exceptions 6.1.0, node-buffer 9.0.0, node-fs 9.2.0, node-path 5.0.1, node-process 11.2.0 (T04)
+
+- Why: ruling 6's command line. `Runtime.Files` reads and writes files
+  with `node-fs` (`Node.FS.Sync`, `Node.FS.Perms`) in UTF-8
+  (`node-buffer`'s `Encoding`), catching each failure with `exceptions`'
+  `try`; `Program.Command` joins the fonts root and output paths with
+  `node-path`'s `concat`; `Facade.Main` reads `argv` and sets the exit code
+  with `node-process`; `effect` is the type all of them run in. The imports
+  gate keeps every one of them out of `Domain`, `Features` and `Format`.
+- Alternatives: a Node script in `bin/` doing the IO itself (ruling 6 has
+  `bin/pinnule.mjs` only import and run `Facade.Main`); `aff` and its
+  asynchronous file functions (a one-shot command gains nothing from them).
+  Writing to stdout and stderr, and finding the package's root from the
+  compiled module's own URL, are a foreign file in `Runtime.Process`
+  (`process.stdout.write`, `import.meta.url`), because `node-streams` is
+  not on T04's package list.
+- Footprint: all six were already in `.spago/p` and the lockfile as test
+  dependencies or dependencies of `spec-node`, so nothing new is
+  downloaded. Their foreign files import only Node's built-ins
+  (`node:fs`, `node:path`, `process`, `node:buffer`). No npm packages.
+- License: BSD-3-Clause (`effect`, `exceptions`); MIT (`node-buffer`,
+  `node-fs`, `node-path`, `node-process`).
+
+## Tests: foldable-traversable, ordered-collections, tuples (T04)
+
+The test build also declares `foldable-traversable`, `ordered-collections`
+and `tuples`, each with its entry above: the font specs build an advance
+table as a `Data.Map` from `Tuple`s with `traverse`, and the in-memory
+disk of the command-line specs is a `Data.Map`. They add nothing to
+`.spago/p` or the lockfile's package list.

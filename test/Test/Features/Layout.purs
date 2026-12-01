@@ -41,12 +41,12 @@ import Prelude
 import Data.Array as Array
 import Domain.Geometry (Point(..), Units)
 import Domain.Primitive (Drawing, Primitive(..), Segment, rightward)
-import Features.Layout.Style (referenceSettings)
 import Test.Analyses (clearThinking, coldRain, loveConquers)
 import Test.LayoutFixtures
   ( Strokes
   , box
   , drawn
+  , fixtureSettings
   , level
   , line
   , slanted
@@ -58,16 +58,16 @@ import Test.Spec.Assertions (shouldEqual)
 layoutSpec ∷ Spec Unit
 layoutSpec = describe "Features.Layout, the reference sentences" do
   it "draws \"Love conquers.\" exactly as worked by hand" do
-    drawn referenceSettings loveConquers
+    drawn fixtureSettings loveConquers
       `shouldEqual` (pure <$> withStrokes loveConquersDrawing)
   it "draws \"Clear thinking makes clear writing.\" exactly" do
-    drawn referenceSettings clearThinking
+    drawn fixtureSettings clearThinking
       `shouldEqual` (pure <$> withStrokes clearThinkingDrawing)
   it "hangs \"The\", \"cold\" and \"November\" in order under \"rain\"" do
-    (map slantsOf <$> drawn referenceSettings coldRain)
+    (map slantsOf <$> drawn fixtureSettings coldRain)
       `shouldEqual` (pure <$> withStrokes coldRainSlants)
   it "writes \"is falling\" as one label after the divider" do
-    (map predicateOf <$> drawn referenceSettings coldRain)
+    (map predicateOf <$> drawn fixtureSettings coldRain)
       `shouldEqual` (pure <$> withStrokes coldRainPredicate)
 
 -- | "Love" (4 code points, 3840) and "conquers" (8, 7680).

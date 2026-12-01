@@ -1,16 +1,25 @@
 package:
   name: pinnule
   dependencies:
+    - argonaut-core
     - arrays
+    - effect
     - either
+    - exceptions
     - foldable-traversable
+    - foreign-object
     - integers
     - js-bigints
     - maybe
+    - node-buffer
+    - node-fs
+    - node-path
+    - node-process
     - numbers
     - ordered-collections
     - prelude
     - strings
+    - tuples
     - variant
   test:
     main: Test.Main
@@ -19,17 +28,20 @@ package:
       - arrays
       - effect
       - either
+      - foldable-traversable
       - integers
       - js-bigints
       - maybe
       - node-buffer
       - node-fs
+      - ordered-collections
       - prelude
       - quickcheck
       - quickcheck-laws
       - spec
       - spec-node
       - strings
+      - tuples
       - variant
     strict: true
   build:

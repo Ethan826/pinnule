@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.75 -26.80 256.50 92.86">
-<line x1="0.00" y1="0.00" x2="235.00" y2="0.00" stroke="black" stroke-width="1.50"/>
-<text x="4.00" y="-4.00" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">thinking</text>
-<line x1="4.00" y1="0.00" x2="45.76" y2="55.68" stroke="black" stroke-width="0.75"/>
-<text x="17.76" y="11.68" transform="rotate(53.13 17.76 11.68)" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">Clear</text>
-<line x1="89.55" y1="-14.00" x2="89.55" y2="14.00" stroke="black" stroke-width="1.50"/>
-<text x="98.30" y="-4.00" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">makes</text>
-<line x1="155.05" y1="0.00" x2="155.05" y2="-14.00" stroke="black" stroke-width="1.50"/>
-<text x="163.80" y="-4.00" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">writing</text>
-<line x1="163.80" y1="0.00" x2="205.56" y2="55.68" stroke="black" stroke-width="0.75"/>
-<text x="177.56" y="11.68" transform="rotate(53.13 177.56 11.68)" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00">clear</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.75 -32.64 200.24 92.94">
+<line x1="0.00" y1="0.00" x2="177.80" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="4.00" y="-6.52" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">thinking</text>
+<line x1="4.00" y1="0.00" x2="41.44" y2="49.92" stroke="black" stroke-width="0.75"/>
+<text x="24.36" y="16.23" transform="rotate(53.13 24.36 16.23)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">Clear</text>
+<line x1="65.22" y1="-14.00" x2="65.22" y2="14.00" stroke="black" stroke-width="1.50"/>
+<text x="73.97" y="-6.52" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">makes</text>
+<line x1="120.47" y1="0.00" x2="120.47" y2="-14.00" stroke="black" stroke-width="1.50"/>
+<text x="129.22" y="-6.52" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">writing</text>
+<line x1="129.22" y1="0.00" x2="163.75" y2="46.04" stroke="black" stroke-width="0.75"/>
+<text x="149.58" y="16.23" transform="rotate(53.13 149.58 16.23)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">clear</text>
 </svg>

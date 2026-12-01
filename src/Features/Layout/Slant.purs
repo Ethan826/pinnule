@@ -18,6 +18,7 @@ module Features.Layout.Slant
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either)
 import Domain.Diagram (Role)
 import Domain.Extent (extentOf)
 import Domain.Fragment (Anchors, Fragment, overlayAll)
@@ -38,9 +39,11 @@ import Domain.Primitive
   , threeFour
   )
 import Features.Layout.StrokePolygon (slantPolygon)
-import Features.Layout.Style (Style, settingsOf, sizeOf, strokeFor)
+import Domain.TextMetrics (Unmeasurable)
+import Features.Layout.Style (Style, fontOf, settingsOf, sizeOf, strokeFor)
 import Features.Layout.TextBox
-  ( slantedTextBox
+  ( TextSize
+  , slantedTextBox
   , slantedTextPolygon
   , slopeFall
   , slopeLength
@@ -71,20 +74,22 @@ slantDisplacement span = Offset
   where
   steps = divideRoundingUp span slopeLength
 
--- | A slant and its word, with the attachment point at the origin.
-slantFragment ∷ Style → { role ∷ Role, word ∷ String } → Fragment
-slantFragment style slant = overlayAll slantAnchors
-  ( NonEmptyArray.cons' (lineFragment style segment)
-      [ wordFragment style steps slant.word ]
-  )
+-- | A slant and its word, with the attachment point at the origin, or the
+-- | character of the word the font cannot measure.
+slantFragment
+  ∷ Style → { role ∷ Role, word ∷ String } → Either Unmeasurable Fragment
+slantFragment style slant = slantWith <$> sizeOf style slant.word
   where
+  slantWith size = overlayAll slantAnchors
+    ( NonEmptyArray.cons' (lineFragment style (segmentFor size))
+        [ wordFragment style steps size slant.word ]
+    )
   steps = wordSteps style
-  advance = (sizeOf style slant.word).advance
   extension = (settingsOf style).slantExtension
-  span = steps.along <> advance <> extension
-  segment =
+  segmentFor size =
     { from: origin
-    , to: displace origin (slantDisplacement span)
+    , to: displace origin
+        (slantDisplacement (steps.along <> size.advance <> extension))
     , stroke: strokeFor style slant.role
     }
 
@@ -118,8 +123,8 @@ lineFragment style segment =
   }
 
 -- | The word along the slant, starting where `wordSteps` puts it.
-wordFragment ∷ Style → WordSteps → String → Fragment
-wordFragment style steps word =
+wordFragment ∷ Style → WordSteps → TextSize → String → Fragment
+wordFragment style steps size word =
   { bounds: slantedTextBox size start
   , anchors: slantAnchors
   , primitives: [ LabelPrimitive label ]
@@ -128,15 +133,8 @@ wordFragment style steps word =
   where
   settings = settingsOf style
   start = displace origin (Offset { x: steps.x, y: steps.y })
-  size = sizeOf style word
   label =
     { text: word, start, fontSize: settings.fontSize, direction: threeFour }
-
--- | The font's rise above and fall below a baseline, whatever the text.
-fontOf ∷ Style → { ascent ∷ Units, descent ∷ Units }
-fontOf style = { ascent: size.ascent, descent: size.descent }
-  where
-  size = sizeOf style ""
 
 -- | The text gap, rounded up to a whole number of fifths so that the
 -- | label's start is a whole point.

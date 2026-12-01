@@ -1,10 +1,24 @@
 -- | One SVG element per primitive, with a fixed attribute order and every
 -- | attribute value in double quotes.
-module Format.Svg.Element (elementOf, attribute) where
+module Format.Svg.Element (Typeface, elementOf, attribute) where
 
 import Prelude
 
+import Data.Foldable (intercalate)
+import Data.Map (Map)
+import Data.Map as Map
+import Data.Maybe (Maybe, maybe)
 import Data.String as String
+import Data.Tuple (Tuple(..))
+import Domain.FontInstance
+  ( AxisTag
+  , AxisValue
+  , FontInstance
+  , FontWeight
+  , axisTagText
+  , axisValueText
+  , weightText
+  )
 import Domain.Geometry (Point(..))
 import Domain.Primitive
   ( Direction
@@ -19,14 +33,29 @@ import Domain.Primitive
   )
 import Format.Svg.Number (formatDegrees, formatUnits)
 
+-- | The font family a label names, and the instance it was measured at.
+type Typeface = { fontFamily ∷ String, fontInstance ∷ FontInstance }
+
 strokeColor ∷ String
 strokeColor = "black"
 
--- | The element for a primitive; labels take the style's font family.
-elementOf ∷ String → Primitive → String
-elementOf fontFamily primitive = case primitive of
+-- | Kerning and ligatures off, each by its property and by its OpenType
+-- | feature, so a renderer draws each code point at its own advance, as
+-- | layout measured it (T04 ruling 2); and automatic optical sizing off
+-- | (T04 round 4, F14), so a renderer keeps the optical size the font was
+-- | measured at rather than choosing one from the font size. An `opsz`
+-- | the instance pins is set with the other axes. Written unescaped; the
+-- | attribute escapes it.
+unshapedText ∷ String
+unshapedText = "font-kerning: none; font-variant-ligatures: none;"
+  <> " font-feature-settings: \"kern\" 0, \"liga\" 0, \"clig\" 0;"
+  <> " font-optical-sizing: none"
+
+-- | The element for a primitive; labels take the style's typeface.
+elementOf ∷ Typeface → Primitive → String
+elementOf typeface primitive = case primitive of
   SegmentPrimitive segment → lineElement segment
-  LabelPrimitive label → textElement fontFamily label
+  LabelPrimitive label → textElement typeface label
 
 -- | ` name="value"`, the value written as given.
 attribute ∷ String → String → String
@@ -56,18 +85,47 @@ dashOf pattern width = case pattern of
 dashAndGap ∷ String → String
 dashAndGap width = width <> " " <> width
 
-textElement ∷ String → Label → String
-textElement fontFamily label = "<text"
+textElement ∷ Typeface → Label → String
+textElement typeface label = "<text"
   <> attribute "x" (formatUnits start.x)
   <> attribute "y" (formatUnits start.y)
   <> rotationOf label
-  <> attribute "font-family" (escapeAttribute fontFamily)
+  <> attribute "font-family" (escapeAttribute typeface.fontFamily)
   <> attribute "font-size" (formatUnits label.fontSize)
+  <> weightOf typeface.fontInstance.weight
+  <> attribute "style" (escapeAttribute (styleOf typeface.fontInstance))
   <> ">"
   <> escapeText label.text
   <> "</text>\n"
   where
   Point start = label.start
+
+-- | The weight the font was measured at, if its instance names one.
+weightOf ∷ Maybe FontWeight → String
+weightOf = maybe "" (attribute "font-weight" <<< weightText)
+
+-- | The shaping settings, then every other axis of the instance, if any,
+-- | in tag order (CSS Fonts Level 4, `font-variation-settings`).
+styleOf ∷ FontInstance → String
+styleOf fontInstance = unshapedText <> variationsOf fontInstance.axes
+
+-- | Nothing for no axes; otherwise their settings.
+variationsOf ∷ Map AxisTag AxisValue → String
+variationsOf axes
+  | Map.isEmpty axes = ""
+  | otherwise = variationSettings axes
+
+-- | `; font-variation-settings: ` and each axis, its tag in quotation
+-- | marks, then its value as decoded.
+variationSettings ∷ Map AxisTag AxisValue → String
+variationSettings axes = "; font-variation-settings: " <> settingsOf axes
+
+settingsOf ∷ Map AxisTag AxisValue → String
+settingsOf axes = intercalate ", " (axisSetting <$> ordered)
+  where
+  ordered = Map.toUnfoldable axes ∷ Array (Tuple AxisTag AxisValue)
+  axisSetting (Tuple tag value) =
+    "\"" <> axisTagText tag <> "\" " <> axisValueText value
 
 -- | A rotation about the baseline start, for any direction but (1, 0).
 rotationOf ∷ Label → String

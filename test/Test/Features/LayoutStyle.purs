@@ -7,21 +7,20 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either, note)
 import Data.Variant (Variant, inj)
 import Domain.Diagram (Role(..))
-import Domain.Geometry (Offset(..), Units, fromInt, offsetBetween)
+import Domain.Geometry (Offset(..), fromInt, offsetBetween)
 import Domain.Primitive (Drawing, strokePattern, strokeWidth)
 import Domain.TextMetrics (TextMetrics, mkLength)
-import Features.Layout (layout)
 import Features.Layout.Style
   ( Settings
   , Style
   , StyleErrors
   , StyleFailure(..)
   , mkStyle
-  , referenceSettings
   , settingsOf
   , strokeFor
   )
 import Test.LayoutDiagrams (clause, isSlanted, segmentsOf, slotOf)
+import Test.LayoutFixtures (fixtureSettings, laidOut)
 import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -33,55 +32,48 @@ type StrokeSummary = Either (Variant (StyleErrors ())) (Array String)
 layoutStyleSpec ∷ Spec Unit
 layoutStyleSpec = describe "Features.Layout.Style" do
   it "accepts the reference settings and keeps them" do
-    (settingsOf <$> checked referenceSettings)
-      `shouldEqual` Right referenceSettings
+    (settingsOf <$> checked fixtureSettings)
+      `shouldEqual` Right fixtureSettings
   it "maps the reference roles to heavy, light and dotted light strokes" do
-    strokeSummary referenceSettings `shouldEqual` Right
+    strokeSummary fixtureSettings `shouldEqual` Right
       [ "(Units 150) Solid", "(Units 75) Solid", "(Units 75) Dotted" ]
-  it "holds ruling 7's constants, as R1 and R3 amend them" do
-    lengthsOf referenceSettings `shouldEqual`
-      map fromInt
-        [ 1600, 400, 800, 400, 1400, 1400, 1400, 800, 400, 400, 1000 ]
-    referenceSettings.fontFamily `shouldEqual`
-      ( "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, "
-          <> "\"Book Antiqua\", Georgia, serif"
-      )
   it "refuses a font size or band height of zero or less" do
-    strokeSummary (referenceSettings { fontSize = fromInt 0 })
+    strokeSummary (fixtureSettings { fontSize = fromInt 0 })
       `shouldEqual` refused (NotPositive "fontSize") []
-    strokeSummary (referenceSettings { bandHeight = fromInt 0 })
+    strokeSummary (fixtureSettings { bandHeight = fromInt 0 })
       `shouldEqual` refused (NotPositive "bandHeight") []
-    strokeSummary (referenceSettings { bandHeight = fromInt (-1) })
+    strokeSummary (fixtureSettings { bandHeight = fromInt (-1) })
       `shouldEqual` refused (NotPositive "bandHeight") []
-    accepted (referenceSettings { bandHeight = fromInt 1 })
+    accepted (fixtureSettings { bandHeight = fromInt 1 })
       `shouldEqual` true
-  it "refuses a divider height of zero and accepts one" do
+  it "refuses a divider height of zero, and accepts one that shows" do
     -- A zero rise or drop draws no crossing; a zero object rise, no
-    -- divider at all.
-    strokeSummary (referenceSettings { subjectDividerRise = zero })
-      `shouldEqual` refused (NotPositive "subjectDividerRise") []
-    strokeSummary (referenceSettings { subjectDividerDrop = zero })
-      `shouldEqual` refused (NotPositive "subjectDividerDrop") []
-    strokeSummary (referenceSettings { objectDividerRise = zero })
-      `shouldEqual` refused (NotPositive "objectDividerRise") []
+    -- divider at all. Neither shows beyond a line of any role (T04
+    -- ruling 3, b), which 225 does at the widest, 150.
+    strokeSummary (fixtureSettings { subjectDividerRise = zero })
+      `shouldEqual` hidden "subjectDividerRise"
+    strokeSummary (fixtureSettings { subjectDividerDrop = zero })
+      `shouldEqual` hidden "subjectDividerDrop"
+    strokeSummary (fixtureSettings { objectDividerRise = zero })
+      `shouldEqual` hidden "objectDividerRise"
     accepted
-      ( referenceSettings
-          { subjectDividerRise = fromInt 1
-          , subjectDividerDrop = fromInt 1
-          , objectDividerRise = fromInt 1
+      ( fixtureSettings
+          { subjectDividerRise = fromInt 225
+          , subjectDividerDrop = fromInt 225
+          , objectDividerRise = fromInt 225
           }
       )
       `shouldEqual` true
   it "refuses a line of width zero" do
     strokeSummary
-      ( referenceSettings
+      ( fixtureSettings
           { lines { secondary { width = fromInt 0 } } }
       )
       `shouldEqual` refused (NotPositive "secondary") []
   it "refuses a negative length and accepts zero" do
-    strokeSummary (referenceSettings { slotGap = fromInt (-1) })
+    strokeSummary (fixtureSettings { slotGap = fromInt (-1) })
       `shouldEqual` refused (Negative "slotGap") []
-    accepted (referenceSettings { slotGap = zero }) `shouldEqual` true
+    accepted (fixtureSettings { slotGap = zero }) `shouldEqual` true
   it "hangs a word of no advance down and to the right" do
     -- Round 4, F5, the zero case: span 1760 + 0 + 400 = 2160, so
     -- k = 432 and the slant is (3 × 432, 4 × 432) = (1296, 1728).
@@ -94,9 +86,9 @@ layoutStyleSpec = describe "Features.Layout.Style" do
     strokeSummary (withPrimary 161)
       `shouldEqual` refused (Unmet primaryRelation) []
     -- At the reference width 150: 2 × 395 = 790 = 640 + 150.
-    accepted (referenceSettings { textGap = fromInt 395 })
+    accepted (fixtureSettings { textGap = fromInt 395 })
       `shouldEqual` true
-    strokeSummary (referenceSettings { textGap = fromInt 394 })
+    strokeSummary (fixtureSettings { textGap = fromInt 394 })
       `shouldEqual` refused (Unmet primaryRelation) []
   it "keeps a slant's word clear of its slant, with the same relation" do
     accepted (withSecondary 160) `shouldEqual` true
@@ -110,7 +102,7 @@ layoutStyleSpec = describe "Features.Layout.Style" do
       `shouldEqual` refused (Unmet connectorRelation) []
   it "reports every failure, in order" do
     strokeSummary
-      ( referenceSettings
+      ( fixtureSettings
           { fontSize = fromInt (-1)
           , textGap = fromInt (-1)
           , margin = fromInt (-1)
@@ -127,15 +119,19 @@ layoutStyleSpec = describe "Features.Layout.Style" do
         ]
   where
   zero = fromInt 0
-  withPrimary width = referenceSettings
+  withPrimary width = fixtureSettings
     { lines { primary { width = fromInt width } } }
-  withSecondary width = referenceSettings
+  withSecondary width = fixtureSettings
     { lines { secondary { width = fromInt width } } }
-  withConnector width = referenceSettings
+  withConnector width = fixtureSettings
     { lines { connector { width = fromInt width } } }
   primaryRelation = "textGap ≥ descent + primary width / 2"
   secondaryRelation = "textGap ≥ descent + secondary width / 2"
   connectorRelation = "textGap ≥ descent + connector width / 2"
+  hidden field = refused (NotPositive field)
+    (map (Unmet <<< shownBeyond field) [ "primary", "secondary", "connector" ])
+  shownBeyond field role =
+    field <> " ≥ " <> role <> " width / 2 + " <> role <> " width"
 
 checked ∷ Settings → Either (Variant (StyleErrors ())) Style
 checked = mkStyle referenceMetrics
@@ -160,13 +156,13 @@ zeroAdvanceDrawing
 zeroAdvanceDrawing subject modifiers verb = do
   length ← note "zero refused as a length" (mkLength (fromInt 0))
   style ← either (Left <<< show) Right
-    (checkedWith (referenceMetrics { advance = const length }))
-  pure (layout style diagram)
+    (checkedWith (referenceMetrics { advance = const (Right length) }))
+  laidOut style diagram
   where
   diagram = clause (slotOf subject modifiers) (slotOf verb []) []
 
 checkedWith ∷ TextMetrics → Either (Variant (StyleErrors ())) Style
-checkedWith metrics = mkStyle metrics referenceSettings
+checkedWith metrics = mkStyle metrics fixtureSettings
 
 -- | Each slant's displacement from its attachment point.
 slantOffsets ∷ Drawing → Array Offset
@@ -174,21 +170,6 @@ slantOffsets drawing = map offsetOf
   (Array.filter isSlanted (segmentsOf drawing))
   where
   offsetOf segment = offsetBetween segment.from segment.to
-
-lengthsOf ∷ Settings → Array Units
-lengthsOf settings =
-  [ settings.fontSize
-  , settings.textGap
-  , settings.slotGap
-  , settings.wordPadding
-  , settings.subjectDividerRise
-  , settings.subjectDividerDrop
-  , settings.objectDividerRise
-  , settings.attachmentGap
-  , settings.slantExtension
-  , settings.bandHeight
-  , settings.margin
-  ]
 
 refused ∷ StyleFailure → Array StyleFailure → StrokeSummary
 refused first rest = Left

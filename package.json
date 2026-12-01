@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "pinnule": "bin/pinnule.mjs"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs && purs-tidy check src test negative tools/style/src && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/negative.mjs && node scripts/fonts.mjs && node scripts/style.mjs && node scripts/vendored.mjs",

@@ -6,6 +6,7 @@ module Test.Format.Svg.Fixtures
   , wideBounds
   , render
   , documentOf
+  , unshaped
   , labelDocumentWith
   , emptyDrawing
   , lineDrawing
@@ -21,6 +22,7 @@ import Prelude
 import Data.Either (Either(..), either)
 import Data.Maybe (Maybe, maybe)
 import Data.Variant (Variant, inj)
+import Domain.FontInstance (defaultInstance)
 import Domain.Geometry (Box, Point, boxOf, fromInt)
 import Domain.Primitive
   ( Direction
@@ -38,7 +40,8 @@ import Type.Proxy (Proxy(..))
 type Outcome = Either (Variant (SvgErrors ())) String
 
 style ∷ Style
-style = { fontFamily: "serif", margin: fromInt 100 }
+style =
+  { fontFamily: "serif", fontInstance: defaultInstance, margin: fromInt 100 }
 
 header ∷ String
 header = "<svg xmlns=\"http://www.w3.org/2000/svg\""
@@ -54,12 +57,22 @@ render chosen drawing = serialize chosen <$> drawing
 documentOf ∷ Maybe Outcome → String
 documentOf = maybe "no drawing" (either show identity)
 
+-- | The attribute that turns off kerning, ligatures and automatic optical
+-- | sizing in a label, so a renderer draws the unshaped advances layout
+-- | measured, at the optical size they were measured at.
+unshaped ∷ String
+unshaped = " style=\"font-kerning: none; font-variant-ligatures: none;"
+  <> " font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0,"
+  <> " &quot;clig&quot; 0; font-optical-sizing: none\""
+
 -- | The document holding one horizontal label, as both are printed.
 labelDocumentWith ∷ String → String → String
 labelDocumentWith fontFamily text = header
   <> "<text x=\"1.00\" y=\"2.00\" font-family=\""
   <> fontFamily
-  <> "\" font-size=\"12.00\">"
+  <> "\" font-size=\"12.00\""
+  <> unshaped
+  <> ">"
   <> text
   <> "</text>\n</svg>\n"
 

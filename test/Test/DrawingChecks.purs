@@ -33,6 +33,7 @@ import Domain.Primitive
 import Domain.TextMetrics (TextMetrics, lengthUnits)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.Metrics (advanceIn)
 import Test.Overlap
   ( Polygon
   , interiorsMeet
@@ -91,17 +92,20 @@ placedStroke segment =
   , polygon: strokeRectangle segment
   }
 
+-- | A label's text box; none when the metric cannot measure its text.
 placedText ∷ TextMetrics → Label → Shape
 placedText metrics label =
   { name: "label " <> show label.text
-  , polygon: textQuadrilateral
-      { start: label.start
-      , direction: label.direction
-      , advance: toBigInt (lengthUnits (metrics.advance label.text))
-      , above: toBigInt (lengthUnits metrics.ascent)
-      , below: toBigInt (lengthUnits metrics.descent)
-      }
+  , polygon: advanceIn metrics label.text >>= quadrilateralOf
   }
+  where
+  quadrilateralOf advance = textQuadrilateral
+    { start: label.start
+    , direction: label.direction
+    , advance
+    , above: toBigInt (lengthUnits metrics.ascent)
+    , below: toBigInt (lengthUnits metrics.descent)
+    }
 
 unplacedFault ∷ Shape → Maybe String
 unplacedFault shape = maybe (Just (shape.name <> " has no exact polygon"))
@@ -119,16 +123,16 @@ segmentRequirement segment =
 -- | outward to units, and for a slanted label grown by the allowance.
 labelRequirement
   ∷ TextMetrics → Label → Maybe { name ∷ String, corners ∷ Corners }
-labelRequirement metrics label = requirementOf <$> shape.polygon
+labelRequirement metrics label =
+  requirementOf <$> shape.polygon <*> advanceIn metrics label.text
   where
   shape = placedText metrics label
-  advance = toBigInt (lengthUnits (metrics.advance label.text))
-  allowance
+  allowance advance
     | label.direction == rightward = zero
     | otherwise = allowanceFor advance
-  requirementOf polygon =
+  requirementOf polygon advance =
     { name: "text box of " <> show label.text
-    , corners: grown allowance (roundedOutward polygon)
+    , corners: grown (allowance advance) (roundedOutward polygon)
     }
 
 -- | ceil(advance × 873 / 10,000,000) + 1.

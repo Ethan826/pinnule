@@ -22,8 +22,10 @@ import Test.Format.Svg.Fixtures
   , mixedDrawing
   , render
   , style
+  , unshaped
   , wideBounds
   )
+import Test.Format.Svg.Instance (instanceSpec)
 import Test.Generators (at, pastDoublePrecision)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -37,6 +39,7 @@ svgSpec = describe "Format.Svg" do
   characterSpec
   whitespaceSpec
   labelSpec
+  instanceSpec
 
 unitsSpec ∷ Spec Unit
 unitsSpec = describe "formatUnits" do
@@ -75,13 +78,17 @@ documentSpec = describe "serialize" do
           <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
           <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
           <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-          <> " font-size=\"12.00\">first</text>\n"
+          <> " font-size=\"12.00\""
+          <> unshaped
+          <> ">first</text>\n"
           <> "<line x1=\"10.00\" y1=\"5.00\" x2=\"0.00\" y2=\"0.00\""
           <> " stroke=\"black\" stroke-width=\"1.50\""
           <> " stroke-dasharray=\"1.50 1.50\"/>\n"
           <> "<text x=\"1.00\" y=\"2.00\""
           <> " transform=\"rotate(90.00 1.00 2.00)\" font-family=\"serif\""
-          <> " font-size=\"12.00\">second</text>\n"
+          <> " font-size=\"12.00\""
+          <> unshaped
+          <> ">second</text>\n"
           <> "</svg>\n"
       )
 
@@ -175,8 +182,18 @@ labelSpec = describe "labels" do
     labelDocument 1 0 `shouldEqual`
       ( header
           <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-          <> " font-size=\"12.00\">word</text>\n"
+          <> " font-size=\"12.00\""
+          <> unshaped
+          <> ">word</text>\n"
           <> "</svg>\n"
+      )
+  it "turns off kerning, ligatures and optical sizing in a label, inline" do
+    documentOf (render style (labelDrawing "office" 1 0)) `shouldContain`
+      ( "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
+          <> " font-size=\"12.00\" style=\"font-kerning: none;"
+          <> " font-variant-ligatures: none; font-feature-settings:"
+          <> " &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0;"
+          <> " font-optical-sizing: none\">office</text>\n"
       )
   it "rotates text that reads downward by 90 degrees" do
     labelDocument 0 1 `shouldContain` rotation "90.00"
@@ -201,7 +218,9 @@ labelSpec = describe "labels" do
   rotatedDocument degrees = Just
     ( Right $ header
         <> rotation degrees
-        <> " font-size=\"12.00\">word</text>\n"
+        <> " font-size=\"12.00\""
+        <> unshaped
+        <> ">word</text>\n"
         <> "</svg>\n"
     )
 

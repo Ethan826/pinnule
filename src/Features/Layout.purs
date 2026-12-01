@@ -22,48 +22,68 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either(..), either)
+import Data.Foldable (foldM)
+import Data.Variant (Variant, inj)
 import Domain.Diagram (Continuation, Diagram(..), Divider(..), Role)
 import Domain.Extent (extentOf)
 import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Primitive (Drawing, Primitive(..), segmentBounds)
+import Domain.TextMetrics (MeasureErrors, Unmeasurable)
 import Features.Layout.Slot (slotFragment)
 import Features.Layout.StrokePolygon (uprightPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
+import Type.Proxy (Proxy(..))
 
 -- | The clause's slots side by side, the dividers in the gaps between
 -- | them, and one baseline from the first slot's left end to the last
--- | slot's right end, drawn first.
-layout ∷ Style → Diagram → Drawing
+-- | slot's right end, drawn first; or the first word, in the clause's
+-- | order, holding a character the font cannot measure.
+layout
+  ∷ ∀ r. Style → Diagram → Either (Variant (MeasureErrors r)) Drawing
 layout style (ClauseDiagram baseline) =
+  either refuse (Right <<< drawingOf style baseline.role) clause
+  where
+  clause = do
+    first ← slotFragment style baseline.first
+    foldM (appendSlot style) first baseline.rest
+  refuse failure = Left (inj (Proxy ∷ Proxy "unmeasurable") failure)
+
+-- | The clause's fragment under one baseline of the role.
+drawingOf ∷ Style → Role → Fragment → Drawing
+drawingOf style role clause =
   { bounds: segmentBounds line <> clause.bounds
   , primitives: Array.cons (SegmentPrimitive line) clause.primitives
   }
   where
-  first = slotFragment style baseline.first
-  clause = Array.foldl (appendSlot style) first baseline.rest
   line =
     { from: clause.anchors.left
     , to: clause.anchors.right
-    , stroke: strokeFor style baseline.role
+    , stroke: strokeFor style role
     }
 
 -- | The divider fitted after the clause so far, no earlier than the last
 -- | of its words and attachments; then the next slot fitted after both,
 -- | its first word or attachment no earlier than the divider. Neither
 -- | floor counts the empty padding of a stretch, which occupies no band.
-appendSlot ∷ Style → Fragment → Continuation → Fragment
+appendSlot
+  ∷ Style → Fragment → Continuation → Either Unmeasurable Fragment
 appendSlot style soFar continuation =
+  placedAfter style soFar continuation.divider
+    <$> slotFragment style continuation.slot
+
+placedAfter ∷ Style → Fragment → Divider → Fragment → Fragment
+placedAfter style soFar divider measured =
   overlayAll (joinedAnchors soFar.anchors slot.anchors)
     (NonEmptyArray.cons' withDivider [ slot ])
   where
   gap = (settingsOf style).slotGap
-  standing = dividerFragment style continuation.divider
+  standing = dividerFragment style divider
   dividerFloor = xOf soFar.anchors.marked.last
   dividerAt = placement gap dividerFloor soFar standing
   withDivider = overlayAll soFar.anchors
     (NonEmptyArray.cons' soFar [ shift dividerAt standing ])
-  measured = slotFragment style continuation.slot
   slotFloor = dividerAt <> negateUnits (xOf measured.anchors.marked.first)
   slot = shift (placement gap slotFloor withDivider measured) measured
 

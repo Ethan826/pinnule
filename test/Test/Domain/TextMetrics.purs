@@ -5,6 +5,7 @@ module Test.Domain.TextMetrics (textMetricsSpec) where
 
 import Prelude
 
+import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), isNothing)
 import Domain.Geometry (fromInt)
 import Domain.TextMetrics (TextMetrics, lengthUnits, mkLength)
@@ -23,14 +24,15 @@ textMetricsSpec = describe "Domain.TextMetrics" do
     -- 1760 - 3000 + 400 = -840 and it was drawn up and left by
     -- (-504, -672). No such capability can now be built.
     isNothing (withAdvance (-3000)) `shouldEqual` true
-    map advanceOfWord (withAdvance 3000) `shouldEqual` Just (fromInt 3000)
+    map advanceOfWord (withAdvance 3000)
+      `shouldEqual` Just (Right (fromInt 3000))
   where
   unitsOf count = lengthUnits <$> mkLength (fromInt count)
-  advanceOfWord metrics = lengthUnits (metrics.advance "word")
+  advanceOfWord metrics = lengthUnits <$> metrics.advance "word"
 
 -- | The reference metric with every string advancing `count` units, if
 -- | that is a length.
 withAdvance ∷ Int → Maybe TextMetrics
 withAdvance count = withLength <$> mkLength (fromInt count)
   where
-  withLength length = referenceMetrics { advance = const length }
+  withLength length = referenceMetrics { advance = const (Right length) }

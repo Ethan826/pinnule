@@ -12,9 +12,11 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either)
 import Data.Foldable (foldl)
 import Data.Maybe (fromMaybe)
 import Data.String (joinWith)
+import Data.Traversable (sequence)
 import Domain.Diagram (Branch(..), Slot)
 import Domain.Extent (extentOf, noExtent)
 import Domain.Fragment (Anchors, Fragment, overlayAll, shift)
@@ -22,34 +24,45 @@ import Domain.Geometry (Point(..), Units, boxOf, fromInt, negateUnits)
 import Domain.Primitive (Primitive(..), rightward)
 import Features.Layout.Slant (attachmentSpacing, slantFragment)
 import Features.Layout.Style (Style, settingsOf, sizeOf)
-import Features.Layout.TextBox (levelTextBox, levelTextPolygon)
+import Domain.TextMetrics (Unmeasurable)
+import Features.Layout.TextBox (TextSize, levelTextBox, levelTextPolygon)
 
 -- | The left end of a slot's stretch, its origin.
 origin ∷ Point
 origin = onLine (fromInt 0)
 
-slotFragment ∷ Style → Slot → Fragment
-slotFragment style slot = overlayAll anchors
-  (NonEmptyArray.cons' stretch (Array.cons words slants))
+-- | The slot, or the first character of its words or of a slant's word
+-- | that the font cannot measure.
+slotFragment ∷ Style → Slot → Either Unmeasurable Fragment
+slotFragment style slot = ado
+  size ← sizeOf style text
+  slants ← sequence placed
+  in slotOf style text positions size slants
   where
   text = joinWith " " (NonEmptyArray.toArray slot.words)
-  advance = (sizeOf style text).advance
   positions = attachmentPositions style slot.branches
-  end = onLine (stretchLength style advance positions)
+  placed = Array.zipWith (placedSlant style) positions slot.branches
+
+-- | The stretch, the words on it and the slants placed along it.
+slotOf
+  ∷ Style → String → Array Units → TextSize → Array Fragment → Fragment
+slotOf style text positions size slants = overlayAll anchors
+  (NonEmptyArray.cons' stretch (Array.cons words slants))
+  where
+  end = onLine (stretchLength style size.advance positions)
   anchors =
     { left: origin
     , right: end
     , attachments: map onLine positions
-    , marked: markedEnds style advance positions
+    , marked: markedEnds style size.advance positions
     }
   stretch =
     { bounds: boxOf origin end, anchors, primitives: [], extent: noExtent }
-  words = wordsFragment style anchors text
-  slants = Array.zipWith (placedSlant style) positions slot.branches
+  words = wordsFragment style anchors size text
 
 -- | The words on the line, the text gap above it, after the padding.
-wordsFragment ∷ Style → Anchors → String → Fragment
-wordsFragment style anchors text =
+wordsFragment ∷ Style → Anchors → TextSize → String → Fragment
+wordsFragment style anchors size text =
   { bounds: levelTextBox size start
   , anchors
   , primitives: [ LabelPrimitive label ]
@@ -59,7 +72,6 @@ wordsFragment style anchors text =
   settings = settingsOf style
   start = Point
     { x: settings.wordPadding, y: negateUnits settings.textGap }
-  size = sizeOf style text
   label =
     { text, start, fontSize: settings.fontSize, direction: rightward }
 
@@ -95,9 +107,9 @@ spacingBefore style index (Slant slant) =
   padding = (settingsOf style).wordPadding
   spacing = attachmentSpacing style slant.role
 
-placedSlant ∷ Style → Units → Branch → Fragment
+placedSlant ∷ Style → Units → Branch → Either Unmeasurable Fragment
 placedSlant style position (Slant slant) =
-  shift position (slantFragment style slant)
+  shift position <$> slantFragment style slant
 
 onLine ∷ Units → Point
 onLine x = Point { x, y: fromInt 0 }

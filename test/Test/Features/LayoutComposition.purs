@@ -11,7 +11,6 @@ import Prelude
 
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (fromInt)
-import Features.Layout.Style (referenceSettings)
 import JS.BigInt as BigInt
 import Test.LayoutDiagrams
   ( clause
@@ -19,7 +18,14 @@ import Test.LayoutDiagrams
   , lastDividerAndWords
   , slotOf
   )
-import Test.LayoutFixtures (box, drawnDiagram, level, line, withStrokes)
+import Test.LayoutFixtures
+  ( box
+  , drawnDiagram
+  , fixtureSettings
+  , level
+  , line
+  , withStrokes
+  )
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -34,9 +40,9 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- its words start at 5450. It draws nothing below the line, so the
     -- label runs on beneath it, to x = 1776 + 1024 + 0.6 × 14400 =
     -- 11440 (114400 tenths), past the start of "barks".
-    (lastDividerAndWords <$> drawnDiagram referenceSettings underPredicate)
+    (lastDividerAndWords <$> drawnDiagram fixtureSettings underPredicate)
       `shouldEqual` withStrokes underPredicateParts
-    (farthestSlantedReach <$> drawnDiagram referenceSettings underPredicate)
+    (farthestSlantedReach <$> drawnDiagram fixtureSettings underPredicate)
       `shouldEqual` pure (Just (BigInt.fromInt 114400))
   it "lets a predicate's slant push the next slot only in deep bands" do
     -- "dogs" (3840); divider at 4240 + 875 = 5115, occupying 5040 to
@@ -53,7 +59,7 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- 10567 + 800 - 353 = 11014 (band 0 needs 10567 + 800 - 370 =
     -- 10997). So "bones" starts at 11014, its words at 11414, where one
     -- rectangle above the line would have put them at 10650.
-    (lastDividerAndWords <$> drawnDiagram referenceSettings deepPush)
+    (lastDividerAndWords <$> drawnDiagram fixtureSettings deepPush)
       `shouldEqual` withStrokes deepPushParts
   it "places by occupied bands, not by empty padding" do
     -- Padding 2000: "Love" (3840) runs from 2000 to 5840. The divider:
@@ -93,7 +99,7 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
   where
   deepDividerParts { heavy } =
     [ line heavy 11375 (-1400) 11375 8000, level "barks" 11375 (-2000) ]
-  raised = referenceSettings { textGap = fromInt 2000 }
+  raised = fixtureSettings { textGap = fromInt 2000 }
   deepDivider = raised { subjectDividerDrop = fromInt 8000 }
   raisedLove { heavy } =
     { bounds: box (-75) (-3280) 13195 1475
@@ -104,7 +110,7 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
         , level "conquers" 5040 (-2000)
         ]
     }
-  padded = referenceSettings { wordPadding = fromInt 2000 }
+  padded = fixtureSettings { wordPadding = fromInt 2000 }
   loveConquers = clause (slotOf "Love" []) (slotOf "conquers" []) []
   paddedLove { heavy } =
     { bounds: box (-75) (-1680) 17345 1475

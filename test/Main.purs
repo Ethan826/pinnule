@@ -3,25 +3,35 @@ module Test.Main (main) where
 import Prelude
 
 import Effect (Effect)
+import Test.Cli (cliSpec)
+import Test.Program.Command (commandSpec)
 import Test.Domain.Arithmetic (arithmeticSpec)
 import Test.Domain.Extent (extentSpec)
+import Test.Domain.Font (fontSpec)
 import Test.Domain.Geometry (geometrySpec)
 import Test.Domain.Primitive (primitiveSpec)
 import Test.Domain.TextMetrics (textMetricsSpec)
 import Test.Features.Layout (layoutSpec)
 import Test.Features.LayoutComposition (layoutCompositionSpec)
 import Test.Features.LayoutGeometry (layoutGeometrySpec)
+import Test.Features.LayoutMeasure (layoutMeasureSpec)
 import Test.Features.LayoutProperties (layoutPropertiesSpec)
 import Test.Features.LayoutRules (layoutRulesSpec)
+import Test.Features.LayoutSettings (layoutSettingsSpec)
 import Test.Features.LayoutStyle (layoutStyleSpec)
 import Test.Features.Notation (notationSpec)
 import Test.Features.NotationProperties (notationPropertiesSpec)
 import Test.Features.Validate (validateSpec)
 import Test.Features.ValidateProperties (validatePropertiesSpec)
+import Test.Features.StyleRelations (styleRelationsSpec)
+import Test.Format.Analysis (analysisSpec)
+import Test.Format.Json (jsonSpec)
+import Test.Format.Metrics (metricsDecodingSpec)
 import Test.Format.Svg (svgSpec)
 import Test.MetricsSpec (metricsSpec)
 import Test.OverlapSpec (overlapSpec)
 import Test.Previews (previewsSpec)
+import Test.Runtime.Files (filesSpec)
 import Test.Spec.Reporter (consoleReporter)
 import Test.Spec.Runner.Node (runSpecAndExitProcess)
 
@@ -46,4 +56,14 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   layoutRulesSpec
   layoutCompositionSpec
   layoutPropertiesSpec
+  fontSpec
+  jsonSpec
+  analysisSpec
+  metricsDecodingSpec
+  commandSpec
+  cliSpec
+  filesSpec
+  styleRelationsSpec
+  layoutMeasureSpec
   previewsSpec
+  layoutSettingsSpec

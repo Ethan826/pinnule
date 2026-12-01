@@ -1,6 +1,12 @@
 -- | Serializes a drawing to one SVG document. The output is deterministic:
 -- | a fixed attribute order, no style sheet and no `id`, and the viewBox is
 -- | the drawing's bounds grown by the margin on every side.
+-- |
+-- | The measurement model is unshaped advances: a word is as wide as the
+-- | sum of its code points' advances, with no kerning and no ligatures
+-- | (T04 ruling 2). So every label turns both off in an inline `style`
+-- | attribute (not a style sheet), and a renderer with the configured font
+-- | draws each word at the width layout gave it.
 module Format.Svg
   ( Style
   , EmptyViewport
@@ -27,14 +33,17 @@ import Domain.Geometry
   , minCorner
   , negateUnits
   )
+import Domain.FontInstance (FontInstance)
 import Domain.Primitive (Drawing, Primitive(..))
 import Format.Svg.Character (firstForbidden)
-import Format.Svg.Element (attribute, elementOf)
+import Format.Svg.Element (Typeface, attribute, elementOf)
 import Format.Svg.Number (formatUnits)
 import Type.Proxy (Proxy(..))
 
--- | The font family for every label, and the space around the bounds.
-type Style = { fontFamily ∷ String, margin ∷ Units }
+-- | The font family and instance for every label, and the space around
+-- | the bounds.
+type Style =
+  { fontFamily ∷ String, fontInstance ∷ FontInstance, margin ∷ Units }
 
 -- | The size of a viewport with no area.
 type EmptyViewport = { width ∷ Units, height ∷ Units }
@@ -63,7 +72,10 @@ serialize style drawing = do
   viewport ← viewportOf style.margin drawing.bounds
   traverse_ checkCharacters
     (Array.cons style.fontFamily (labelTexts drawing.primitives))
-  pure (documentOf style.fontFamily viewport drawing.primitives)
+  pure (documentOf typeface viewport drawing.primitives)
+  where
+  typeface =
+    { fontFamily: style.fontFamily, fontInstance: style.fontInstance }
 
 viewportOf
   ∷ ∀ r. Units → Box → Either (Variant (SvgErrors r)) Viewport
@@ -110,12 +122,12 @@ checkCharacters text = maybe (Right unit) refuse (firstForbidden text)
   where
   refuse character = Left (invalidCharacter { text, character })
 
-documentOf ∷ String → Viewport → Array Primitive → String
-documentOf fontFamily viewport primitives = "<svg"
+documentOf ∷ Typeface → Viewport → Array Primitive → String
+documentOf typeface viewport primitives = "<svg"
   <> attribute "xmlns" svgNamespace
   <> attribute "viewBox" (viewBoxOf viewport)
   <> ">\n"
-  <> foldMap (elementOf fontFamily) primitives
+  <> foldMap (elementOf typeface) primitives
   <> "</svg>\n"
 
 viewBoxOf ∷ Viewport → String

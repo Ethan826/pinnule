@@ -15,7 +15,7 @@ import Domain.Primitive
   , rightward
   , strokeWidth
   )
-import Features.Layout.Style (Settings, referenceSettings)
+import Features.Layout.Style (Settings)
 import JS.BigInt (BigInt)
 import Test.Analyses (clearThinking, loveConquers)
 import Test.LayoutDiagrams
@@ -35,6 +35,7 @@ import Test.LayoutFixtures
   ( box
   , drawn
   , drawnDiagram
+  , fixtureSettings
   , level
   , line
   , withStrokes
@@ -54,10 +55,10 @@ layoutRulesSpec = describe "Features.Layout, rules" do
     -- From the hand-worked "Clear thinking" drawing: the subject divider
     -- at 8955 runs from 1400 above the line to 1400 below; the object
     -- divider at 15505 from the line to 1400 above, and no lower.
-    (map uprights <$> drawn referenceSettings clearThinking)
+    (map uprights <$> drawn fixtureSettings clearThinking)
       `shouldEqual` (pure <$> withStrokes dividers)
   it "draws baselines and dividers at 150 and slants at 75" do
-    (map widths <$> drawn referenceSettings clearThinking)
+    (map widths <$> drawn fixtureSettings clearThinking)
       `shouldEqual` pure
         [ { level: map fromInt [ 150 ]
           , upright: map fromInt [ 150, 150 ]
@@ -73,9 +74,9 @@ layoutRulesSpec = describe "Features.Layout, rules" do
   it "a different Primary leaves every slant and its label as they were" do
     (map slantShapes <$> drawn narrowPrimary clearThinking)
       `shouldEqual`
-        (map slantShapes <$> drawn referenceSettings clearThinking)
+        (map slantShapes <$> drawn fixtureSettings clearThinking)
   it "keeps a long modifier's text clear of the next slot" do
-    (longModifierReach <$> drawnDiagram referenceSettings longModifier)
+    (longModifierReach <$> drawnDiagram fixtureSettings longModifier)
       `shouldEqual` pure
         { meetsDivider: false, meetsWords: false, runsPast: true }
   where
@@ -83,7 +84,7 @@ layoutRulesSpec = describe "Features.Layout, rules" do
     [ line heavy 8955 (-1400) 8955 1400, line heavy 15505 0 15505 (-1400) ]
 
 narrowPrimary ∷ Settings
-narrowPrimary = referenceSettings
+narrowPrimary = fixtureSettings
   { lines { primary { width = fromInt 100 } } }
 
 -- | "Love conquers." with a Primary of 100, worked by hand above.
@@ -152,7 +153,7 @@ longModifierReach drawing =
   dividers = Array.filter isUpright (segmentsOf drawing)
   dividerStrokes = Array.mapMaybe strokeRectangle dividers
   dividerX = maxOr zero (map (_.x <<< inTenths <<< _.from) dividers)
-  boxOf label = textQuadrilateral (placementOf label)
+  boxOf label = placementOf label >>= textQuadrilateral
   slantedBoxes = Array.mapMaybe boxOf
     (Array.filter isSlantedLabel (labelsOf drawing))
   nextWords = Array.mapMaybe boxOf
