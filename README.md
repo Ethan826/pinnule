@@ -24,6 +24,17 @@ on its own and placed without knowing where it will end up, so the same
 rules draw "Birds fly." and a 97-word records-release authorization, with
 no coordinates written by hand.
 
+Here is Pinnule's drawing of "The cold November rain is falling.":
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="docs/previews/cold-rain-panel.svg">
+    <img src="docs/previews/cold-rain.svg" width="560"
+      alt="A Reed–Kellogg diagram of The cold November rain is falling: rain and is falling on a baseline split by a vertical divider, with The, cold and November on slanted lines below rain">
+  </picture>
+</p>
+
 ## Status
 
 Pre-release. Pinnule draws simple sentences: a subject, a verb, an
