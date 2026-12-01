@@ -10,8 +10,7 @@ Status (2026-12-01): Phase 1, the minimal vertical slice, in tarlatan
 tranches. T01 to T04b have landed: exact geometry and SVG; the grammar and
 diagram ASTs with validation and notation rules; layout by boxes and glue
 with per-band extents; JSON decoding, configured fonts' real metrics and
-the `pinnule` command; T04b put words on the line. Next: the README
-image, then T05 (the analysis skill and the developer documentation),
+the `pinnule` command; T04b put words on the line. Next: T05 (the analysis skill and the developer documentation),
 then Phase 2. The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
