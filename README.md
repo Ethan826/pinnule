@@ -26,9 +26,48 @@ no coordinates written by hand.
 
 ## Status
 
-Pre-release, at the bootstrap stage: the toolchain, the checks and the
-layer rules are in place, and there is no engine code yet. The intent and
-the plan are in [vision.md](vision.md).
+Pre-release. Pinnule draws simple sentences: a subject, a verb, an
+optional direct object, and modifiers one level deep. Prepositional
+phrases, complements, compound parts and clauses come in later phases.
+The intent is in [vision.md](vision.md), and the current plan in
+[docs/plans/2026-11-30-phase-1-plan.md](docs/plans/2026-11-30-phase-1-plan.md).
+
+## Usage
+
+Write the analysis as JSON:
+
+```json
+{
+  "sentence": "Love conquers.",
+  "alternatives": [
+    {
+      "subject": { "head": { "word": "Love", "category": "noun" },
+                   "modifiers": [] },
+      "predicate": { "verb": ["conquers"], "modifiers": [],
+                     "directObject": null }
+    }
+  ]
+}
+```
+
+Then build once and draw it:
+
+```sh
+npm run build
+node bin/pinnule.mjs render love.json > love.svg
+node bin/pinnule.mjs check love.json
+```
+
+`render` writes the SVG to stdout, or one file per alternative with
+`--out-dir <dir>` when there are several. `check` only validates. Errors
+go to stderr with the JSON path they concern. The exit status is 0 on
+success, 1 for an analysis that is wrong, and 2 for a usage or font
+problem.
+
+Pinnule measures words with EB Garamond's metrics, so the drawing is
+exact where that font is installed. Fonts are configuration: see
+[assets/fonts](assets/fonts) and `--font <id>`. Example drawings are in
+[docs/previews](docs/previews).
 
 ## Development
 
@@ -36,7 +75,8 @@ You need purs 0.15.16, spago 1.0.4, purs-tidy 0.11.1 and Node 24.2 or
 later.
 
 ```sh
-npm run check    # strict build, formatting, layout, imports, skills
+npm run check    # strict build, formatting, layout, imports, negative
+                 # cases, fonts, style, vendored skills
 npm run test     # PureScript specs and the checks' own tests
 npm run verify   # both
 ```
