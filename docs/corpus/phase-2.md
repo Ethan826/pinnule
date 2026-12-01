@@ -8,7 +8,9 @@ those lessons have no sentence for a construct. The owner approves this
 file; each tranche takes its rows from it.
 
 Wording below is from Project Gutenberg eBook #7188 (the 1896 revised
-edition). Sources are cited as *lesson.sentence*, e.g. 17.8 is Lesson 17,
+edition), except where the scan shows otherwise: the transcription writes
+the printed em dash as "--", which `validate` would not split, so C23
+uses the em dash as printed. Sources are cited as *lesson.sentence*, e.g. 17.8 is Lesson 17,
 sentence 8. Scan pages follow the notation reference's mapping (HL scan
 `higherlessonsine00alonrich`, page N = printed page + 15).
 
@@ -32,7 +34,7 @@ result and the page.
 | C07 | HL 17.8 | Genius can breathe freely only in the atmosphere of freedom. | "only" modifying the whole phrase; nested phrase | P2-T03 |
 | C08 | HL 17.9 | The Suspension Bridge is stretched across the Niagara river just below the Falls. | "just" modifying the preposition; two phrases on the verb | P2-T03 |
 | C09 | HL 17.12 | The first astronomical observatory in Europe was erected at Seville by the Saracens. | phrase on the subject; two phrases on the verb | P2-T03 |
-| C10 | HL 17.14 | The body of the great Napoleon was carried back from St. Helena to France. | adverb and two phrases on the verb; name as an object | P2-T03 |
+| C10 | HL 17.14 | The body of the great Napoleon was carried back from St. Helena to France. | adverb and two phrases on the verb; name as an object ("St. Helena", so with names) | P2-T05 |
 | C11 | HL 20.16 | Both friend and foe applauded. | correlative; compound subject | P2-T04 |
 | C12 | HL 20.3 | The mental, moral, and muscular powers are improved by use. | coordinated adjectives with an understood joiner; shared article | P2-T04 |
 | C13 | HL 20.13 | Some men sin deliberately and presumptuously. | coordinated adverbs | P2-T04 |
@@ -45,7 +47,7 @@ result and the page.
 | C20 | HL 33.1 | Elizabeth's favorite, Raleigh, was beheaded by James I. | possessive; appositive; name | P2-T05 |
 | C21 | HL 33.3 | St. Paul, the apostle, was beheaded in the reign of Nero. | appositive with its own modifier; names | P2-T05 |
 | C22 | HL 33.14 | John, the beloved disciple, lay on his Master's breast. | appositive; nested possessive ("his" on "Master's") | P2-T05 |
-| C23 | HL 33.10 | The lamp of a man's life has three wicks--brain, blood, and breath. | compound appositive; possessive inside a phrase | P2-T05 |
+| C23 | HL 33.10 | The lamp of a man's life has three wicks—brain, blood, and breath. | compound appositive; possessive inside a phrase | P2-T05 |
 | C24 | HL 33.4 | A fool's bolt is soon shot. | nested possessive ("A" on "fool's") | P2-T05 |
 | C25 | HL 33.2 | The best features of King James's translation of the Bible are derived from Tyndale's version. | possessive name; nested phrases | P2-T05 |
 | C26 | HL 14.2 | The old, historic Charter Oak was blown down. | name as subject; two adjectives | P2-T05 |
