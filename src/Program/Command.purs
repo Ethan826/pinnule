@@ -22,6 +22,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either)
 import Data.Maybe (Maybe(..), maybe)
 import Data.String (joinWith)
@@ -101,7 +102,7 @@ loadedDrawer capabilities font =
   metrics = fromMetrics <$> capabilities.readFile path
   unknown = pure (Left (unknownFont font))
   fromMetrics read =
-    either (Left <<< unloadable font path) (drawerOf font) read
+    lmap (unloadable font path) read >>= drawerOf font
 
 -- | A font with no metrics file is unknown; one whose metrics file is there
 -- | but cannot be read is named with the file and the error (T04 round 4,
@@ -132,7 +133,7 @@ writtenTo capabilities directory documents =
     cannotWrite path <$> capabilities.writeFile path document
 
 readText ∷ ∀ m. Monad m ⇒ Capabilities m → String → Step m String
-readText capabilities file = either (Left <<< unreadable) Right
+readText capabilities file = lmap unreadable
   <$> capabilities.readFile file
   where
   unreadable failure = refused (cannotRead file failure)
@@ -171,14 +172,14 @@ printedFirst documents =
   pure (Right (printedOutcome (NonEmptyArray.head documents)))
 
 analysisOutcome ∷ ∀ a. Either (Array String) a → Either Outcome a
-analysisOutcome = either (Left <<< failed analysisFailure) Right
+analysisOutcome = lmap (failed analysisFailure)
 
 alternativeCount ∷ ValidAnalysis → Int
 alternativeCount valid = NonEmptyArray.length (diagrams valid)
 
 drawerOf ∷ String → String → Either Outcome Drawer
 drawerOf font text =
-  either (Left <<< failed usageFailure) Right (drawerFor font text)
+  lmap (failed usageFailure) (drawerFor font text)
 
 -- | Each document with its file in the directory, numbered from 1.
 numberedIn

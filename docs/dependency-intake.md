@@ -225,6 +225,19 @@ Apart from that, T03's modules use `arrays`, `either`,
 - License: MIT (`argonaut-core`); BSD-3-Clause (`foreign-object`,
   `tuples`).
 
+## Library: bifunctors 6.1.0 (owner review, 2026-12-01)
+
+- Why: `Program` and `Runtime` wrote `either (Left <<< f) Right x` to
+  rename a failure; the owner pointed out it is `lmap f x`
+  (`Data.Bifunctor`), and `either (Left <<< f) (Right <<< g)` is
+  `bimap f g`. Declaring the package lets the code say so directly.
+- Alternatives: keep the `either` spelling (correct but hides the
+  intent); a local helper (re-implements a published class).
+- Footprint: already in `.spago/p` and the lockfile through `either`, so
+  nothing new is downloaded; `spago.lock` gains only the workspace's
+  dependency name. No foreign files, no npm packages.
+- License: BSD-3-Clause.
+
 ## Library, outside the pure layers: effect 4.0.0, exceptions 6.1.0, node-buffer 9.0.0, node-fs 9.2.0, node-path 5.0.1, node-process 11.2.0 (T04)
 
 - Why: ruling 6's command line. `Runtime.Files` reads and writes files

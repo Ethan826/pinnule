@@ -9,6 +9,7 @@ module Runtime.Files
 
 import Prelude
 
+import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either)
 import Effect (Effect)
 import Effect.Exception (Error, message, try)
@@ -40,7 +41,7 @@ readText path = try (readTextFile UTF8 path) >>= either failed succeeded
 -- | Writes the text in UTF-8, making the file's directory first if it is
 -- | missing, or returns why it could not.
 writeText ∷ String → String → Effect (Either String Unit)
-writeText path text = either (Left <<< message) Right <$> try do
+writeText path text = lmap message <$> try do
   mkdir' (dirname path) { recursive: true, mode: directoryPermissions }
   writeTextFile UTF8 path text
   where

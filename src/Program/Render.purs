@@ -13,6 +13,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (bimap, lmap)
 import Data.Either (Either(..), either, note)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (sequence)
@@ -58,14 +59,14 @@ type Drawer =
 
 -- | The analysis decoded and validated, or every failure, one a line.
 checkedAnalysis ∷ String → Either (Array String) ValidAnalysis
-checkedAnalysis text = either (Left <<< analysisLines) Right (valid text)
+checkedAnalysis text = lmap analysisLines (valid text)
 
 -- | The font's own settings at the reference size (owner ruling R1, T04
 -- | ruling 5), checked against its metrics there, or every failure, one a
 -- | line.
 drawerFor ∷ String → String → Either (Array String) Drawer
 drawerFor font text = do
-  table ← either (Left <<< metricsLines font) Right (decodedMetrics text)
+  table ← lmap (metricsLines font) (decodedMetrics text)
   size ← note [ styleLine font (Negative "fontSize") ]
     (mkLength referenceFontSize)
   drawerWith font table (fontMetrics table size)
@@ -85,12 +86,11 @@ documentsFor drawer analysis = case failures of
 -- | The settings R1 derives for the metrics, the style they check to.
 drawerWith
   ∷ String → FontTable → TextMetrics → Either (Array String) Drawer
-drawerWith font table metrics = either (Left <<< styleLines font) toDrawer
-  (checkedStyle metrics settings)
+drawerWith font table metrics =
+  bimap (styleLines font) toDrawer (checkedStyle metrics settings)
   where
   settings = settingsFor table metrics
-  toDrawer style =
-    Right { font, style, settings, fontInstance: fontInstanceOf table }
+  toDrawer style = { font, style, settings, fontInstance: fontInstanceOf table }
 
 -- | The settings at the reference size for the font's descent there,
 -- | naming the font's family first.
@@ -103,8 +103,8 @@ settingsFor table metrics = scaled
 
 documentOf ∷ Drawer → Int → Diagram → Either String String
 documentOf drawer alternative diagram = do
-  drawing ← either (Left <<< unmeasured) Right (laidOut drawer.style diagram)
-  either (Left <<< svgLine alternative) Right (written drawer drawing)
+  drawing ← lmap unmeasured (laidOut drawer.style diagram)
+  lmap (svgLine alternative) (written drawer drawing)
   where
   unmeasured = match
     { unmeasurable: unmeasurableLine drawer.font alternative }
@@ -112,7 +112,7 @@ documentOf drawer alternative diagram = do
 allDrawn
   ∷ NonEmptyArray (Either String String)
   → Either (Array String) (NonEmptyArray String)
-allDrawn drawn = either (Left <<< Array.singleton) Right (sequence drawn)
+allDrawn drawn = lmap Array.singleton (sequence drawn)
 
 analysisLines
   ∷ Variant (AnalysisErrors (ValidationErrors ())) → Array String
