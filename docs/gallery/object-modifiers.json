@@ -1,0 +1,23 @@
+{
+  "sentence": "Clear thinking makes clear writing.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "word": "thinking", "category": "noun" },
+        "modifiers": [
+          { "word": "Clear", "category": "adjective" }
+        ]
+      },
+      "predicate": {
+        "verb": ["makes"],
+        "modifiers": [],
+        "directObject": {
+          "head": { "word": "writing", "category": "noun" },
+          "modifiers": [
+            { "word": "clear", "category": "adjective" }
+          ]
+        }
+      }
+    }
+  ]
+}

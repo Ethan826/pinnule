@@ -1,0 +1,16 @@
+{
+  "sentence": "Love conquers.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "word": "Love", "category": "noun" },
+        "modifiers": []
+      },
+      "predicate": {
+        "verb": ["conquers"],
+        "modifiers": [],
+        "directObject": null
+      }
+    }
+  ]
+}

@@ -12,9 +12,20 @@ import Prelude
 
 -- | A one-word modifier, with its word as written in the sentence.
 data Modifier
+  -- | An article, "a", "an" or "the": "The" in "The cold November rain
+  -- | is falling." It hangs on a slant under its noun (notation
+  -- | reference, section 2.6).
   = Article String
+  -- | An adjective, a word that describes a noun: "cold" in the same
+  -- | sentence. It hangs on a slant under its noun (section 2.6).
   | Adjective String
+  -- | An attributive noun, a noun used to describe another noun:
+  -- | "November" in the same sentence. It hangs on a slant under the
+  -- | noun it describes (section 2.6).
   | Noun String
+  -- | An adverb, a word that says how, when or where: "quietly" in "The
+  -- | leaves fall quietly." It hangs on a slant under the verb (section
+  -- | 2.6).
   | Adverb String
 
 derive instance Eq Modifier

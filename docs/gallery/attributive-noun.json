@@ -1,0 +1,20 @@
+{
+  "sentence": "The cold November rain is falling.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "word": "rain", "category": "noun" },
+        "modifiers": [
+          { "word": "The", "category": "article" },
+          { "word": "cold", "category": "adjective" },
+          { "word": "November", "category": "noun" }
+        ]
+      },
+      "predicate": {
+        "verb": ["is", "falling"],
+        "modifiers": [],
+        "directObject": null
+      }
+    }
+  ]
+}

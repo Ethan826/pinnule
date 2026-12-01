@@ -8,7 +8,14 @@ module Domain.Grammar.Head
 import Prelude
 
 -- | The head of a noun phrase, with its word as written in the sentence.
-data Head = Noun String | Pronoun String
+data Head
+  -- | A noun, a word that names a person, place, thing or idea: "Love" in
+  -- | "Love conquers." It is written on the baseline (notation
+  -- | reference, sections 2.1 and 2.2).
+  = Noun String
+  -- | A pronoun, a word that stands in for a noun: "She" in "She sings."
+  -- | It is written on the baseline as a noun is (sections 2.1 and 2.2).
+  | Pronoun String
 
 derive instance Eq Head
 

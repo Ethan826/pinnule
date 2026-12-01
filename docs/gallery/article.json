@@ -1,0 +1,18 @@
+{
+  "sentence": "The bell rang.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "word": "bell", "category": "noun" },
+        "modifiers": [
+          { "word": "The", "category": "article" }
+        ]
+      },
+      "predicate": {
+        "verb": ["rang"],
+        "modifiers": [],
+        "directObject": null
+      }
+    }
+  ]
+}

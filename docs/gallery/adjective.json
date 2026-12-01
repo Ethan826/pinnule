@@ -1,0 +1,18 @@
+{
+  "sentence": "Tall trees sway.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "word": "trees", "category": "noun" },
+        "modifiers": [
+          { "word": "Tall", "category": "adjective" }
+        ]
+      },
+      "predicate": {
+        "verb": ["sway"],
+        "modifiers": [],
+        "directObject": null
+      }
+    }
+  ]
+}
