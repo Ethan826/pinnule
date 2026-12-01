@@ -5,7 +5,8 @@
 -- | word starts far enough along that its text box lies the hang gap
 -- | below the centre of the line it hangs from, and an em / 16 below the
 -- | descenders of the words on that line (ruling 2); the slant runs on
--- | past the word by the slant extension.
+-- | past the word by the slant extension, and at least as far as the
+-- | caller asks (past its legs, `Features.Layout.Branch`).
 -- |
 -- | Successive slants are parallel, so the distance between two of them
 -- | at right angles is 4/5 of the distance between their attachments.
@@ -13,25 +14,29 @@
 -- | attaches far enough along that its stroke clears the word's text box
 -- | and the two text boxes do not overlap.
 module Features.Layout.Slant
-  ( slantDisplacement
-  , slantFragment
+  ( SlantPlacement
+  , slantDisplacement
+  , slantAt
+  , wordBoxAt
+  , wordSteps
+  , offSlant
+  , dropBelowLine
   , attachmentSpacing
   ) where
 
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either)
 import Domain.Diagram (Role)
 import Domain.Extent (extentOf)
 import Domain.Fragment (Anchors, Fragment, overlayAll)
 import Domain.Geometry
-  ( Offset(..)
-  , Point(..)
+  ( Box
+  , Offset(..)
+  , Point
   , Units
   , displace
   , divideRoundingUp
-  , fromInt
   , negateUnits
   , times
   )
@@ -43,13 +48,11 @@ import Domain.Primitive
   , threeFour
   )
 import Features.Layout.StrokePolygon (slantPolygon)
-import Domain.TextMetrics (Unmeasurable)
 import Features.Layout.Style
   ( Style
   , fontOf
   , settingsOf
   , sixteenthOfEm
-  , sizeOf
   , strokeFor
   )
 import Features.Layout.TextBox
@@ -61,21 +64,9 @@ import Features.Layout.TextBox
   , slopeRun
   )
 
--- | How far along the slant its word starts, and that start as an offset
--- | from the attachment point.
-type WordSteps = { along ∷ Units, x ∷ Units, y ∷ Units }
-
--- | Where a slant attaches, in its own coordinates.
-origin ∷ Point
-origin = Point { x: fromInt 0, y: fromInt 0 }
-
-slantAnchors ∷ Anchors
-slantAnchors =
-  { left: origin
-  , right: origin
-  , attachments: [ origin ]
-  , marked: { first: origin, last: origin }
-  }
+-- | Where a slant hangs and what it makes room for: the point it attaches
+-- | at, and the least length it runs, from the attachment.
+type SlantPlacement = { attachment ∷ Point, reach ∷ Units }
 
 -- | For a span of L units along the slant, k = ceil(L / 5) steps of
 -- | (3, 4): a displacement of (3k, 4k), whose length 5k is at least L.
@@ -85,24 +76,54 @@ slantDisplacement span = Offset
   where
   steps = divideRoundingUp span slopeLength
 
--- | A slant and its word, with the attachment point at the origin, or the
--- | character of the word the font cannot measure.
-slantFragment
-  ∷ Style → { role ∷ Role, word ∷ String } → Either Unmeasurable Fragment
-slantFragment style slant = slantWith <$> sizeOf style slant.word
+-- | A slant and its word, measured at the size given, placed as given.
+slantAt
+  ∷ ∀ r
+  . Style
+  → SlantPlacement
+  → { role ∷ Role, word ∷ String | r }
+  → TextSize
+  → Fragment
+slantAt style placement slant size = overlayAll anchors
+  ( NonEmptyArray.cons' (lineFragment style anchors segment)
+      [ wordFragment style anchors start size slant.word ]
+  )
   where
-  slantWith size = overlayAll slantAnchors
-    ( NonEmptyArray.cons' (lineFragment style (segmentFor size))
-        [ wordFragment style steps size slant.word ]
-    )
-  steps = wordSteps style
+  anchors = anchorsAt placement.attachment
+  start = wordStart style placement.attachment
   extension = (settingsOf style).slantExtension
-  segmentFor size =
-    { from: origin
-    , to: displace origin
-        (slantDisplacement (steps.along <> size.advance <> extension))
+  wordEnd = times slopeLength (wordSteps style) <> size.advance
+  span = max (wordEnd <> extension) placement.reach
+  segment =
+    { from: placement.attachment
+    , to: displace placement.attachment (slantDisplacement span)
     , stroke: strokeFor style slant.role
     }
+
+-- | The box `slantAt` gives the word of a slant attached at the point.
+wordBoxAt ∷ Style → Point → TextSize → Box
+wordBoxAt style attachment size =
+  slantedTextBox size (wordStart style attachment)
+
+-- | How many steps of (3, 4) along its slant a word starts: the least at
+-- | which its text box lies the drop below the line it hangs from. With
+-- | s = 5a along and the text gap g = 5b off,
+-- | the start is a (3, 4) + b (4, -3), and the box's highest corner lies
+-- | (4s - 3 (g + ascent)) / 5 below the line's centre, which must be at
+-- | least the drop t: a = ceil((5 t + 3 (g + ascent)) / 20). `mkStyle`
+-- | ensures the hang gap clears half the line's width (T04b ruling 4), so
+-- | the line's width plays no part here.
+wordSteps ∷ Style → Units
+wordSteps style = divideRoundingUp rise (slopeLength * slopeFall)
+  where
+  rise = times slopeLength (dropBelowLine style)
+    <> times slopeRun (offSlant style <> (fontOf style).ascent)
+
+-- | The text gap, rounded up to a whole number of fifths so that the
+-- | label's start is a whole point.
+offSlant ∷ Style → Units
+offSlant style =
+  times slopeLength (divideRoundingUp (settingsOf style).textGap slopeLength)
 
 -- | How far after the previous slant's attachment a slant of this role
 -- | attaches: at least the attachment gap; far enough that the two text
@@ -130,63 +151,58 @@ attachmentSpacing style role = max settings.attachmentGap
     (times (2 * slopeLength) reach <> times slopeLength width)
     (2 * slopeFall)
 
-lineFragment ∷ Style → Segment → Fragment
-lineFragment style segment =
-  { bounds: segmentBounds segment
-  , anchors: slantAnchors
-  , primitives: [ SegmentPrimitive segment ]
-  , extent: extentOf (settingsOf style).bandHeight (slantPolygon segment)
-  }
-
--- | The word along the slant, starting where `wordSteps` puts it.
-wordFragment ∷ Style → WordSteps → TextSize → String → Fragment
-wordFragment style steps size word =
-  { bounds: slantedTextBox size start
-  , anchors: slantAnchors
-  , primitives: [ LabelPrimitive label ]
-  , extent: extentOf settings.bandHeight (slantedTextPolygon size start)
-  }
-  where
-  settings = settingsOf style
-  start = displace origin (Offset { x: steps.x, y: steps.y })
-  label =
-    { text: word, start, fontSize: settings.fontSize, direction: threeFour }
-
--- | The text gap, rounded up to a whole number of fifths so that the
--- | label's start is a whole point.
-offSlant ∷ Style → Units
-offSlant style =
-  times slopeLength (divideRoundingUp (settingsOf style).textGap slopeLength)
-
--- | Where a slant's word starts: `along` the slant by s = 5a, and off it
--- | by the text gap g = 5b, toward the upper right; the start is
--- | a (3, 4) + b (4, -3). The text box's highest corner lies
--- | (4s - 3 (g + ascent)) / 5 below the centre of the line the slant
--- | hangs from, which must be at least the drop t:
--- | a = ceil((5 t + 3 (g + ascent)) / 20). `mkStyle` ensures the hang
--- | gap clears half the line's width (T04b ruling 4), so the line's
--- | width plays no part here.
-wordSteps ∷ Style → WordSteps
-wordSteps style =
-  { along: times slopeLength alongSteps
-  , x: times slopeRun alongSteps <> times slopeFall offSteps
-  , y: times slopeFall alongSteps <> times (negate slopeRun) offSteps
-  }
-  where
-  gap = offSlant style
-  offSteps = divideRoundingUp gap slopeLength
-  rise = times slopeLength (dropBelowLine style)
-    <> times slopeRun (gap <> (fontOf style).ascent)
-  alongSteps = divideRoundingUp rise (slopeLength * slopeFall)
-
 -- | How far below the centre of the line a slant hangs from its word's
--- | text box must begin (T04b ruling 2): at least the hang gap, and at
--- | least an em / 16 below the descenders of the words on that line,
--- | which stand the text gap above its centre and reach
--- | descent - text gap below it.
+-- | text box must begin (T04b ruling 2), and a leg from it its top
+-- | (P2-T02, review round 1, F4): at least the hang gap, and at least an
+-- | em / 16 below the descenders of the words on that line, which stand
+-- | the text gap above its centre and reach descent - text gap below it.
 dropBelowLine ∷ Style → Units
 dropBelowLine style = max settings.hangGap
   (descent <> negateUnits settings.textGap <> sixteenthOfEm settings)
   where
   settings = settingsOf style
   descent = (fontOf style).descent
+
+-- | Every anchor of a slant at the point it attaches.
+anchorsAt ∷ Point → Anchors
+anchorsAt point =
+  { left: point
+  , right: point
+  , attachments: [ point ]
+  , marked: { first: point, last: point }
+  }
+
+lineFragment ∷ Style → Anchors → Segment → Fragment
+lineFragment style anchors segment =
+  { bounds: segmentBounds segment
+  , anchors
+  , primitives: [ SegmentPrimitive segment ]
+  , extent: extentOf (settingsOf style).bandHeight (slantPolygon segment)
+  }
+
+-- | The word along the slant, starting at `start`.
+wordFragment ∷ Style → Anchors → Point → TextSize → String → Fragment
+wordFragment style anchors start size word =
+  { bounds: slantedTextBox size start
+  , anchors
+  , primitives: [ LabelPrimitive label ]
+  , extent: extentOf settings.bandHeight (slantedTextPolygon size start)
+  }
+  where
+  settings = settingsOf style
+  label =
+    { text: word, start, fontSize: settings.fontSize, direction: threeFour }
+
+-- | Where the word of a slant attached at the point starts: its steps
+-- | along the slant, and the text gap, in whole fifths, off it toward the
+-- | upper right, b (4, -3).
+wordStart ∷ Style → Point → Point
+wordStart style attachment = displace attachment
+  ( Offset
+      { x: times slopeRun along <> times slopeFall off
+      , y: times slopeFall along <> times (negate slopeRun) off
+      }
+  )
+  where
+  along = wordSteps style
+  off = divideRoundingUp (offSlant style) slopeLength

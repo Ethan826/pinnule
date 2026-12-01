@@ -109,8 +109,8 @@ type Slot =
     branches ∷ Array Branch
   }
 
--- | What hangs below a line. In this slice, a modifier's word on a slanted
--- | line with nothing below it (reference 2.6).
+-- | What hangs below a line: a modifier's word on a slanted line, and the
+-- | slants of the words that modify it (reference 2.6 and 2.7).
 data Branch
   -- | A diagonal modifier line with its word: "cold" under "rain" in "The
   -- | cold November rain is falling." (notation reference, section 2.6).
@@ -122,6 +122,11 @@ data Branch
   , -- | The word written along the slant: "cold" in the same sentence
     -- | (section 2.6).
     word ∷ String
+  , -- | The slants of the words that modify this one, in the author's
+    -- | order: "very" under "quietly" in "The leaves fall very quietly."
+    -- | Each hangs parallel to this slant, on its lower left, from a short
+    -- | level leg that leaves this slant partway down (section 2.7).
+    dependents ∷ Array Branch
   }
 
 derive instance Eq Branch

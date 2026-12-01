@@ -59,6 +59,26 @@ the verb *fall*. Analysis: [adverb.json](adverb.json).
 
 ![leaves and fall on the baseline, The under leaves, quietly under fall](adverb.svg)
 
+## Adverb of an adjective
+
+"A highly enjoyable entertainment was provided." (Reed and Kellogg,
+*Higher Lessons in English*, Lesson 14, sentence 8; corpus C02.) The
+adverb *highly* modifies the adjective *enjoyable*: it hangs on a slant
+parallel to *enjoyable*'s, on its lower left, from a short leg that leaves
+*enjoyable*'s slant partway down and runs left. Analysis:
+[adverb-of-adjective.json](adverb-of-adjective.json).
+
+![entertainment and was provided on the baseline, A and enjoyable on slants under entertainment, highly on a parallel slant joined to enjoyable's by a short leg to the left](adverb-of-adjective.svg)
+
+## Adverb of an adverb
+
+"The leaves fall very quietly." (*Higher Lessons*, Lesson 14, sentence 1;
+corpus C01.) The adverb *very* modifies the adverb *quietly* and hangs
+from its slant the same way. Analysis:
+[adverb-of-adverb.json](adverb-of-adverb.json).
+
+![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](adverb-of-adverb.svg)
+
 ## Direct object
 
 "Dogs chase cats." The direct object *cats* follows a short divider that

@@ -43,9 +43,13 @@ const relativeFiles = (directory) => existsSync(directory)
 const isAnalysis = (path) =>
   path.endsWith(analysisSuffix) && !path.includes("/")
 
+/** The names of the analyses under root, sorted after `.json` is
+ * stripped, so `adverb` comes before `adverb-of-adjective` as it does in
+ * the sorted list of required names (owner ruling R2). */
 const analysesIn = (root) => relativeFiles(root)
   .filter(isAnalysis)
   .map((path) => path.slice(0, -analysisSuffix.length))
+  .sort()
 
 /** Runs the real command and returns its stdout, failing on any error. */
 const pinnule = (args) => {
@@ -154,6 +158,17 @@ describe("gallery", () => {
     const drawn = relativeFiles(renderings)
     assert.ok(drawn.length > requiredNames.length, drawn.join(", "))
     assert.ok(drawn.includes("alternatives/2.svg"), drawn.join(", "))
+  })
+
+  it("orders analyses by name, not by file name", () => {
+    const copy = mkdtempSync(join(tmpdir(), "gallery-order-"))
+    for (const name of ["adverb-of-adjective", "adverb", "adverb-of-adverb"]) {
+      writeFileSync(join(copy, `${name}${analysisSuffix}`), "{}")
+    }
+    const names = analysesIn(copy)
+    rmSync(copy, { recursive: true, force: true })
+    assert.deepEqual(names, ["adverb", "adverb-of-adjective",
+      "adverb-of-adverb"])
   })
 
   it("fails when one drawing differs by a byte", () => {

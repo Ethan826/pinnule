@@ -15,8 +15,11 @@ import Domain.Grammar.Modifier as Modifier
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
+import Test.CorpusAnalyses (highlyEnjoyable, veryQuietly)
 import Test.Analyses
-  ( analysisOf
+  ( adjective
+  , adverb
+  , analysisOf
   , clauseOf
   , clearThinking
   , coldRain
@@ -50,6 +53,8 @@ entries =
   , { name: "direct-object", analysis: dogsChaseCats }
   , { name: "object-modifiers", analysis: clearThinking }
   , { name: "alternatives", analysis: frenchTeachers }
+  , { name: "adverb-of-adjective", analysis: highlyEnjoyable }
+  , { name: "adverb-of-adverb", analysis: veryQuietly }
   ]
 
 sheSings ∷ Analysis
@@ -72,7 +77,7 @@ theBellRang = analysisOf "The bell rang." []
 
 tallTreesSway ∷ Analysis
 tallTreesSway = analysisOf "Tall trees sway." []
-  ( clauseOf (phrase "trees" [ Modifier.Adjective "Tall" ]) (verb "sway" [])
+  ( clauseOf (phrase "trees" [ adjective "Tall" ]) (verb "sway" [])
       Nothing
       []
   )
@@ -81,7 +86,7 @@ leavesFallQuietly ∷ Analysis
 leavesFallQuietly = analysisOf "The leaves fall quietly." []
   ( clauseOf (phrase "leaves" [ Modifier.Article "The" ]) (verb "fall" [])
       Nothing
-      [ Modifier.Adverb "quietly" ]
+      [ adverb "quietly" ]
   )
 
 dogsChaseCats ∷ Analysis
@@ -94,7 +99,7 @@ dogsChaseCats = analysisOf "Dogs chase cats." []
 frenchTeachers ∷ Analysis
 frenchTeachers = analysisOf "French teachers protest."
   [ teachersWith (Modifier.AttributiveNoun "French") ]
-  (teachersWith (Modifier.Adjective "French"))
+  (teachersWith (adjective "French"))
   where
   teachersWith modifier = clauseOf (phrase "teachers" [ modifier ])
     (verb "protest" [])

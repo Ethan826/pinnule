@@ -12,6 +12,7 @@ module Test.LayoutFixtures
   , referenceStyle
   , fixtureSettings
   , laidOut
+  , checkedStyle
   ) where
 
 import Prelude
@@ -128,6 +129,8 @@ box ∷ Int → Int → Int → Int → Box
 box leastX leastY greatestX greatestY =
   boxOf (at leastX leastY) (at greatestX greatestY)
 
+-- | The style for the settings and the fixed metric at 1600, or why the
+-- | settings were refused.
 checkedStyle ∷ Settings → Either String Style
 checkedStyle settings = either (Left <<< show) Right (closedStyle settings)
 

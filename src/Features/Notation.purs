@@ -1,9 +1,10 @@
--- | The Reed–Kellogg notation rules for the Phase 1 slice: from a valid
--- | analysis to one diagram per alternative (notation reference, sections
--- | 2.1 to 2.3 and 2.6). The subject goes on the baseline before a
--- | `SubjectPredicate` divider, the verb after it, and a direct object
--- | after a `DirectObject` divider. Each modifier hangs on a slant from its
--- | word's slot. Every order the analysis gives is kept.
+-- | The Reed–Kellogg notation rules: from a valid analysis to one diagram
+-- | per alternative (notation reference, sections 2.1 to 2.3, 2.6 and
+-- | 2.7). The subject goes on the baseline before a `SubjectPredicate`
+-- | divider, the verb after it, and a direct object after a
+-- | `DirectObject` divider. Each modifier hangs on a slant from its word's
+-- | slot, and each adverb of an adjective or an adverb hangs on a slant
+-- | from its principal's slant. Every order the analysis gives is kept.
 module Features.Notation (diagrams) where
 
 import Prelude
@@ -22,7 +23,12 @@ import Domain.Diagram
   )
 import Domain.Grammar (NounPhrase, Predicate, Sentence(..), Verb)
 import Domain.Grammar.Head (headWord)
-import Domain.Grammar.Modifier (nounModifierWord, verbModifierWord)
+import Domain.Grammar.Modifier
+  ( AdjectivePhrase(..)
+  , AdverbPhrase(..)
+  , NounModifier(..)
+  , VerbModifier(..)
+  )
 import Features.Validate (ValidAnalysis, analysisOf)
 
 -- | One diagram per alternative, in the order of the alternatives.
@@ -49,16 +55,38 @@ predicateContinuations predicate = Array.cons verbContinuation
 
 verbSlot ∷ Verb → Slot
 verbSlot verb =
-  { words: verb.words
-  , branches: slant <<< verbModifierWord <$> verb.modifiers
-  }
+  { words: verb.words, branches: verbModifierBranch <$> verb.modifiers }
 
 phraseSlot ∷ NounPhrase → Slot
 phraseSlot phrase =
   { words: NonEmptyArray.singleton (headWord phrase.head)
-  , branches: slant <<< nounModifierWord <$> phrase.modifiers
+  , branches: nounModifierBranch <$> phrase.modifiers
   }
 
--- | A modifier's word on a slant under its slot.
-slant ∷ String → Branch
-slant word = Slant { role: Secondary, word }
+-- | A slot's modifier hangs on a `Secondary` slant (reference 2.6).
+nounModifierBranch ∷ NounModifier → Branch
+nounModifierBranch modifier = case modifier of
+  Article word → slant Secondary word []
+  Adjective adjective → adjectiveBranch Secondary adjective
+  AttributiveNoun word → slant Secondary word []
+
+verbModifierBranch ∷ VerbModifier → Branch
+verbModifierBranch (Adverb adverb) = adverbBranch Secondary adverb
+
+-- | The adjective's slant in the role given, its adverbs' slants hanging
+-- | from it in the same role (P2-T02 ruling 3).
+adjectiveBranch ∷ Role → AdjectivePhrase → Branch
+adjectiveBranch role (AdjectivePhrase adjective) =
+  slant role adjective.word (adverbBranch role <$> adjective.modifiers)
+
+-- | The adverb's slant in the role given, its own adverbs' slants hanging
+-- | from it in the same role, to any depth (notation reference 2.7,
+-- | P2-T02 ruling 3).
+adverbBranch ∷ Role → AdverbPhrase → Branch
+adverbBranch role (AdverbPhrase adverb) =
+  slant role adverb.word (adverbBranch role <$> adverb.modifiers)
+
+-- | A modifier's word on a slant of the role, and the slants hanging from
+-- | it.
+slant ∷ Role → String → Array Branch → Branch
+slant role word dependents = Slant { role, word, dependents }

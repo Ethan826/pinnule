@@ -42,7 +42,7 @@ predicate.
 | Field | Holds |
 |---|---|
 | `words` | A list of the verb's words, one or more, as strings: `["conquers"]`, `["is", "falling"]`. Helping verbs are part of the verb. |
-| `modifiers` | A list of the words that modify the verb, each written `{ "adverb": "quietly" }`. Leave it out when there are none. |
+| `modifiers` | A list of the words that modify the verb, each written `{ "adverb": "quietly" }`, or with its own modifiers as a word object ("A word with modifiers" below). Leave it out when there are none. |
 
 ## A noun phrase
 
@@ -51,7 +51,7 @@ The subject and the direct object are noun phrases.
 | Field | Holds |
 |---|---|
 | `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`. |
-| `modifiers` | A list of the words that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`. Leave it out when there are none. |
+| `modifiers` | A list of the words that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`; an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
 
 ## A word
 
@@ -65,6 +65,33 @@ Each place takes only its own categories. A noun's modifiers are
 `{ "adverb": "quietly" }` among a noun's modifiers is refused, with its
 path and the categories that place takes. An object with two keys, or
 none, is refused the same way.
+
+## A word with modifiers
+
+An adjective or an adverb may itself be modified by adverbs: *highly* in
+*highly enjoyable*, *very* in *very quietly*. Write the modified word as
+an object in place of its string, with the word and a list of its
+modifiers, each an adverb:
+
+| Field | Holds |
+|---|---|
+| `word` | The adjective or adverb itself, as written: `"quietly"`. |
+| `modifiers` | A list of the adverbs that modify it, each written `{ "adverb": "very" }`. Leave it out when there are none. |
+
+`{ "adverb": { "word": "quietly", "modifiers": [{ "adverb": "very" }] } }`
+is *quietly* modified by *very*. The string is the short form of a word
+nothing modifies: `{ "adverb": "quietly" }` and `{ "adverb": { "word":
+"quietly" } }` mean the same. A modifier may have modifiers of its own,
+nested up to 32 levels below the noun's or verb's modifier: in "We now
+travel still more rapidly.", *still* modifies *more*, which modifies
+*rapidly*, so *still* is written inside *more*'s object, which is inside
+*rapidly*'s. A 33rd level is refused with its path and "nested deeper
+than 32".
+
+Only an adverb modifies an adjective or an adverb, so a word object's
+`modifiers` take `adverb` and nothing else. A word object under `article`
+or under a noun's `noun` is refused with its path and "not supported yet
+(Phase 2)": Pinnule cannot draw a modified article or attributive noun.
 
 ## Categories
 
@@ -94,9 +121,13 @@ A modifier of a head may be:
 A modifier of the verb may be:
 
 - `adverb`: a word that tells how, when, where or how often the action
-  happens (*quietly*, *now*, *here*, *often*, *not*). Only an adverb that
-  modifies the verb itself is drawable; an adverb that modifies an
-  adjective or another adverb (*very*, *extremely*) is not.
+  happens (*quietly*, *now*, *here*, *often*, *not*).
+
+A modifier of an adjective or an adverb may be:
+
+- `adverb`: a word that tells how much or in what way (*very*,
+  *extremely*, *highly*, *more*, *still*, *too*), written among the
+  modifiers of the word it modifies ("A word with modifiers" above).
 
 ## Keys for later
 
@@ -104,9 +135,9 @@ Format 2 reserves these keys for constructs Pinnule cannot draw yet:
 `conjuncts`, `joiners`, `correlative` and `shared` (compound parts),
 `appositive`, `name` (a head of several words), `possessive`, `phrase`
 (prepositional phrases), `coordinated`, and a word written as an object
-(`{ "adjective": { "word": "cold" } }`, a modifier with its own
-modifiers). Each is refused with its path and "not supported yet (Phase
-2)". Decline a sentence that needs one.
+under `article` or a noun's `noun` (`{ "article": { "word": "The" } }`).
+Each is refused with its path and "not supported yet (Phase 2)". Decline
+a sentence that needs one.
 
 ## The rules the check enforces
 

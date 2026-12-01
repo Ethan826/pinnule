@@ -1,12 +1,14 @@
 -- | The exact rectangle a butt-capped stroke covers, in tenths of a unit,
--- | for the two directions layout draws besides the baseline: upright
--- | (dividers) and along (3, 4) (slants). Each corner lies half the width
--- | from an end, at right angles to the stroke; in tenths that is
--- | (±5 w, 0) for an upright stroke of width w and ±(-4 w, 3 w) for one
--- | along (3, 4), whose unit normal is (-4, 3) / 5. Tenths keep the half
--- | of an odd width exact (T03 F3).
+-- | for the directions layout draws: upright (dividers), level (legs; the
+-- | baseline occupies no band) and along (3, 4) (slants). Each corner
+-- | lies half the width from an end, at right angles to the stroke; in
+-- | tenths that is (±5 w, 0) for an upright stroke of width w, (0, ±5 w)
+-- | for a level one, and ±(-4 w, 3 w) for one along (3, 4), whose unit
+-- | normal is (-4, 3) / 5. Tenths keep the half of an odd width exact
+-- | (T03 F3).
 module Features.Layout.StrokePolygon
   ( uprightPolygon
+  , levelPolygon
   , slantPolygon
   ) where
 
@@ -27,6 +29,11 @@ tenthsPerHalf = 5
 uprightPolygon ∷ Segment → Array TenthPoint
 uprightPolygon segment = rectangleAround segment
   { x: scaledWidth tenthsPerHalf segment, y: zero }
+
+-- | A level segment's stroke: a leg (notation reference 2.7).
+levelPolygon ∷ Segment → Array TenthPoint
+levelPolygon segment = rectangleAround segment
+  { x: zero, y: scaledWidth tenthsPerHalf segment }
 
 -- | A segment along (3, 4)'s stroke.
 slantPolygon ∷ Segment → Array TenthPoint

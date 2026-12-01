@@ -9,9 +9,11 @@ Pinnule draws Reed–Kellogg sentence diagrams. It does not parse English.
 You do the grammar: you write the sentence's analysis as JSON, and Pinnule
 checks that the analysis is complete and draws it.
 
-This skill covers what Pinnule can draw today (Phase 1): a simple sentence
-with a subject, a verb of one or more words, an optional direct object,
-and one-word modifiers that modify the subject, the verb or the object.
+This skill covers what Pinnule can draw today: a simple sentence with a
+subject, a verb of one or more words, an optional direct object, the
+words that modify the subject, the verb or the object, and adverbs that
+modify an adjective or another adverb (*very quietly*, *highly
+enjoyable*, *still more rapidly*).
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -27,10 +29,13 @@ Pinnule can draw a sentence only if every word in it is one of these:
 - the direct object's main word, a noun or a pronoun;
 - an article (*a*, *an*, *the*), an adjective or a noun that describes the
   subject's or the object's main word;
-- an adverb that describes the verb.
+- an adverb that describes the verb;
+- an adverb that describes one of those adjectives or adverbs, or another
+  such adverb, to any depth: *very* in *very quietly*, *still* in *still
+  more rapidly*.
 
 If the sentence needs anything else, say so and write no analysis. Name
-each construct the sentence needs that Phase 1 lacks, and stop. Phase 1
+each construct the sentence needs that Pinnule lacks, and stop. Pinnule
 lacks:
 
 - prepositional phrases (*over the hill*, *of France*);
@@ -43,11 +48,12 @@ lacks:
 - verbals: participles, gerunds and infinitives (*to swim*, *swimming*);
 - appositives (*my brother, the pilot,*);
 - understood elements, such as the *you* of a command (*Close the door.*);
-- indirect objects (*gave her a book*);
-- modifiers of modifiers (*very quietly*, *extremely tall*).
+- indirect objects (*gave her a book*).
 
 Possessives (*my*, *Mary's*), interjections and words of direct address
 are not drawable either, since they fill none of the slots listed above.
+Nor is a word that modifies an article or an attributive noun: only an
+adjective or an adverb can carry modifiers.
 
 Never approximate. Do not drop a word, and do not put a word in a category
 it does not have so that the analysis passes the check. A wrong diagram
@@ -58,8 +64,8 @@ For example, decline these:
 ```text
 The cat sat on the mat.
     needs a prepositional phrase (on the mat)
-The leaves fall very quietly.
-    needs a modifier of a modifier (very modifies quietly)
+Cats and dogs play.
+    needs a compound subject (cats and dogs)
 Give me the book.
     needs an understood subject (you) and an indirect object (me)
 ```
@@ -82,8 +88,12 @@ its object, then the modifiers, working outward from the core.
    complement, not an object; decline it.
 4. Attach each remaining word to the word it modifies: articles,
    adjectives and attributive nouns to a noun or pronoun head; adverbs to
-   the verb. A word that modifies another modifier needs a construct
-   Phase 1 lacks; decline.
+   the verb. An adverb may instead modify an adjective or another adverb:
+   ask what it describes. In "We now travel still more rapidly.", *more*
+   tells how rapidly, so it modifies *rapidly*, and *still* tells how much
+   more, so it modifies *more*; *now* tells when we travel, so it
+   modifies the verb. Write such an adverb among the modifiers of the
+   word it modifies ([format.md](format.md), "A word with modifiers").
 5. Check that every word of the sentence has a place, then write the JSON
    ([format.md](format.md)).
 

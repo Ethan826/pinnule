@@ -30,6 +30,7 @@ import Domain.Grammar.Modifier
   , verbModifierWord
   )
 import Domain.Grammar.Modifier as Modifier
+import Test.Analyses (adjective, adverb)
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, oneOf, shuffle, vectorOf)
 
 genWord ∷ Gen String
@@ -59,13 +60,11 @@ genNounModifiers = chooseInt 0 3 >>= flip vectorOf genModifier
   where
   genModifier = oneOf
     ( NonEmptyArray.cons' (Modifier.Article <$> genWord)
-        [ Modifier.Adjective <$> genWord
-        , Modifier.AttributiveNoun <$> genWord
-        ]
+        [ adjective <$> genWord, Modifier.AttributiveNoun <$> genWord ]
     )
 
 genVerbModifiers ∷ Gen (Array VerbModifier)
-genVerbModifiers = chooseInt 0 3 >>= flip vectorOf (Modifier.Adverb <$> genWord)
+genVerbModifiers = chooseInt 0 3 >>= flip vectorOf (adverb <$> genWord)
 
 -- | One to three alternatives over the same words, and the sentence they
 -- | come from with its words in a shuffled order.
@@ -226,8 +225,8 @@ additions word (SimpleSentence clause) = SimpleSentence
         { predicate { verb { words = NonEmptyArray.snoc verb.words word } } }
     , clause { predicate { verb { modifiers = withAdverb verb.modifiers } } }
     ]
-  withWord modifiers = Array.snoc modifiers (Modifier.Adjective word)
-  withAdverb modifiers = Array.snoc modifiers (Modifier.Adverb word)
+  withWord modifiers = Array.snoc modifiers (adjective word)
+  withAdverb modifiers = Array.snoc modifiers (adverb word)
   objectAddition object =
     [ objectWith (object { modifiers = withWord object.modifiers }) ]
   objectWith object = clause { predicate { directObject = Just object } }

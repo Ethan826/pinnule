@@ -53,7 +53,7 @@ slotOf ∷ String → Array String → Slot
 slotOf word modifiers =
   { words: NonEmptyArray.singleton word, branches: map slant modifiers }
   where
-  slant modifier = Slant { role: Secondary, word: modifier }
+  slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }
 
 segmentsOf ∷ Drawing → Array Segment
 segmentsOf drawing = Array.mapMaybe segmentOf drawing.primitives

@@ -6,6 +6,11 @@ module Test.Analyses
   , clauseOf
   , phrase
   , verb
+  , adjective
+  , adverb
+  , adjectiveWith
+  , adverbWith
+  , adverbPhrase
   , loveConquers
   , clearThinking
   , coldRain
@@ -23,7 +28,12 @@ import Data.Maybe (Maybe(..))
 import Data.Variant (Variant, inj)
 import Domain.Grammar (Analysis, NounPhrase, Sentence(..))
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier (NounModifier, VerbModifier)
+import Domain.Grammar.Modifier
+  ( AdjectivePhrase(..)
+  , AdverbPhrase(..)
+  , NounModifier
+  , VerbModifier
+  )
 import Domain.Grammar.Modifier as Modifier
 import Features.Validate
   ( ValidAnalysis
@@ -73,6 +83,27 @@ phrase head modifiers = { head: Head.Noun head, modifiers }
 verb ∷ String → Array String → NonEmptyArray String
 verb = NonEmptyArray.cons'
 
+-- | An adjective that nothing modifies.
+adjective ∷ String → NounModifier
+adjective word = Modifier.Adjective (Modifier.plainAdjective word)
+
+-- | An adverb that nothing modifies.
+adverb ∷ String → VerbModifier
+adverb word = Modifier.Adverb (Modifier.plainAdverb word)
+
+-- | An adjective and the adverbs that modify it.
+adjectiveWith ∷ String → Array AdverbPhrase → NounModifier
+adjectiveWith word modifiers =
+  Modifier.Adjective (AdjectivePhrase { word, modifiers })
+
+-- | An adverb of the verb and the adverbs that modify it.
+adverbWith ∷ String → Array AdverbPhrase → VerbModifier
+adverbWith word modifiers = Modifier.Adverb (adverbPhrase word modifiers)
+
+-- | An adverb phrase, its word and the adverbs that modify it.
+adverbPhrase ∷ String → Array AdverbPhrase → AdverbPhrase
+adverbPhrase word modifiers = AdverbPhrase { word, modifiers }
+
 -- | "Love conquers."
 loveConquers ∷ Analysis
 loveConquers = analysisOf "Love conquers." []
@@ -80,14 +111,14 @@ loveConquers = analysisOf "Love conquers." []
 
 -- | "Clear thinking makes clear writing."
 clearThinking ∷ Analysis
-clearThinking = clearThinkingWith [ Modifier.Adjective "clear" ]
+clearThinking = clearThinkingWith [ adjective "clear" ]
 
 -- | "Clear thinking makes clear writing.", with the given modifiers on
 -- | "writing".
 clearThinkingWith ∷ Array NounModifier → Analysis
 clearThinkingWith objectModifiers =
   analysisOf "Clear thinking makes clear writing." []
-    ( clauseOf (phrase "thinking" [ Modifier.Adjective "Clear" ])
+    ( clauseOf (phrase "thinking" [ adjective "Clear" ])
         (verb "makes" [])
         (Just (phrase "writing" objectModifiers))
         []
@@ -99,7 +130,7 @@ coldRain = analysisOf "The cold November rain is falling." []
   ( clauseOf
       ( phrase "rain"
           [ Modifier.Article "The"
-          , Modifier.Adjective "cold"
+          , adjective "cold"
           , Modifier.AttributiveNoun "November"
           ]
       )
@@ -116,7 +147,7 @@ fallingIs = analysisOf "The cold November rain is falling." []
       ( phrase "rain"
           [ Modifier.AttributiveNoun "November"
           , Modifier.Article "The"
-          , Modifier.Adjective "cold"
+          , adjective "cold"
           ]
       )
       (verb "falling" [ "is" ])

@@ -17,7 +17,9 @@ import Features.Validate
   )
 import Test.Analyses as Analyses
 import Test.Analyses
-  ( clauseOf
+  ( adjective
+  , adverb
+  , clauseOf
   , clearThinking
   , clearThinkingWith
   , coldRain
@@ -29,6 +31,7 @@ import Test.Analyses
   , validated
   , verb
   )
+import Test.CorpusAnalyses (highlyEnjoyable, stillMoreRapidly, veryQuietly)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -75,6 +78,9 @@ acceptsSpec = describe "validate accepts" do
     accepted coldRain `shouldEqual` Right coldRain
   it "a verb and modifiers written in another order than the sentence's" do
     accepted fallingIs `shouldEqual` Right fallingIs
+  it "the words of adverbs of adjectives and of adverbs, at every depth" do
+    accepted highlyEnjoyable `shouldEqual` Right highlyEnjoyable
+    accepted stillMoreRapidly `shouldEqual` Right stillMoreRapidly
 
 -- | The analysis back from a successful `validate`, or the failures.
 accepted ∷ Analysis → Either (Variant (ValidationErrors ())) Analysis
@@ -97,7 +103,7 @@ repeatedWordsSpec = describe "validate counts repeated words" do
     validated (tallMan 1 2)
       `shouldEqual` invalid (mismatchAt 0 [] [ "tall" ]) []
   where
-  clearTimes count = Array.replicate count (Modifier.Adjective "clear")
+  clearTimes count = Array.replicate count (adjective "clear")
 
 -- | "The tall man saw the tall tree.", with "tall" on "man" and on "tree"
 -- | as many times as given. "tall" is the same word both times, so a check
@@ -112,7 +118,7 @@ tallMan onMan onTree =
         []
     )
   where
-  tall count = Array.replicate count (Modifier.Adjective "tall")
+  tall count = Array.replicate count (adjective "tall")
 
 failuresSpec ∷ Spec Unit
 failuresSpec = describe "validate rejects" do
@@ -151,6 +157,11 @@ failuresSpec = describe "validate rejects" do
       [ MalformedWord { alternative: 0, word: "" }
       , mismatchAt 0 [ "old", "dog" ] [ "away" ]
       ]
+  it "a word under an adverb that the sentence lacks, at any depth" do
+    validated (veryQuietly { sentence = "The leaves fall quietly." })
+      `shouldEqual` invalid (mismatchAt 0 [] [ "very" ]) []
+    validated (stillMoreRapidly { sentence = "We now travel more rapidly." })
+      `shouldEqual` invalid (mismatchAt 0 [] [ "still" ]) []
   where
   loveAs word = Analyses.analysisOf "Love conquers." []
     (clauseOf (phrase word []) (verb "conquers" []) Nothing [])
@@ -160,10 +171,10 @@ failuresSpec = describe "validate rejects" do
 twoAlternatives ∷ Analysis
 twoAlternatives = Analyses.analysisOf "Love conquers all."
   [ clauseOf (phrase "Love" []) (verb "conquers" []) Nothing [] ]
-  ( clauseOf (phrase "Love" [ Modifier.Adjective "true" ])
+  ( clauseOf (phrase "Love" [ adjective "true" ])
       (verb "conquers" [])
       (Just { head: Head.Pronoun "all", modifiers: [] })
-      [ Modifier.Adverb "at last" ]
+      [ adverb "at last" ]
   )
 
 -- | "The old dog chased the cat." Its one alternative holds two malformed
@@ -172,6 +183,6 @@ twoMalformed ∷ Analysis
 twoMalformed = Analyses.analysisOf "The old dog chased the cat." []
   ( clauseOf (phrase "old dog" [ Modifier.Article "The" ])
       (verb "chased" [])
-      (Just (phrase "cat" [ Modifier.Article "the", Modifier.Adjective "" ]))
-      [ Modifier.Adverb "away" ]
+      (Just (phrase "cat" [ Modifier.Article "the", adjective "" ]))
+      [ adverb "away" ]
   )

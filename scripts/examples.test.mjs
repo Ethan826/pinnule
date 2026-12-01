@@ -39,22 +39,20 @@ describe("examples gate", () => {
     [["<pre>", ...adverb, "</pre>"], "1: raw HTML line"],
     [["<pre>", "", ...adverb, "</pre>"], "1: raw HTML line"]]
   const textBlock = ["```text", "x", fence]
+  const [listed, inside] = ["1: indented, quoted or list-item fence",
+    "2: fence line inside an open block"]
   const misses = [...hiding,
-    [["  ```text", "x", "  ```"], "1: indented, quoted or list-item fence",
-      textBlock],
-    [["> ```text", "> x", "> ```"], "1: indented, quoted or list-item fence",
-      textBlock],
-    [["- ```text", "  x", "  ```"], "1: indented, quoted or list-item fence",
-      textBlock],
-    [["```text", "- ~~~", fence], "2: fence line inside an open block",
-      textBlock],
+    [["  ```text", "x", "  ```"], listed, textBlock],
+    [["> ```text", "> x", "> ```"], listed, textBlock],
+    [["- ```text", "  x", "  ```"], listed, textBlock],
+    [["```text", "- ~~~", fence], inside, textBlock],
     [["``` json", "{}", fence], "1: whitespace around the language tag"],
     [["```json ", "{}", fence], "1: whitespace around the language tag"],
     [["```json5", "{}", fence], '1: language tag "json5" is not exactly json'],
     [adverb.slice(1), "1: json block without a marker line"],
     [[adverb[0], "x"], "1: marker not followed by a json fence"],
-    [["```text", "```sh", fence], "2: fence line inside an open block",
-      textBlock], [["```text", "x"], "1: unclosed fence", textBlock],
+    [["```text", "```sh", fence], inside, textBlock],
+    [["```text", "x"], "1: unclosed fence", textBlock],
     [[...adverb, ...adverb], '5: example name "adverb" used before, at d.md:1',
       [...adverb, ...block("b", birds)]]]
   for (const [bad, finding, fixed = adverb] of misses) {
@@ -72,10 +70,27 @@ describe("examples gate", () => {
     const copies = examples.requiredNames
       .map((name) => ({ path: "d.md", line: 1, name, json: birds }))
     const findings = examples.coverageFindings("s", copies)
-    assert.deepEqual([copies.length, findings.length], [10, 9])
+    assert.deepEqual([copies.length, findings.length], [12, 11])
     assert.ok(findings.every((finding) => !finding.includes('"noun-subject"')))
-    assert.ok(examples.coverageFindings("s", copies.slice(1))
-      .includes('s: no example named "noun-subject"'))
+    for (const name of ["noun-subject", "adverb-of-adjective",
+      "adverb-of-adverb"]) assert.ok(examples.coverageFindings("s", copies
+      .filter((copy) => copy.name !== name))
+      .includes(`s: no example named "${name}"`), name)
+  })
+  it("sees an adverb of an adjective or of an adverb, at any depth", () => {
+    const [x, ofAdj, ofAdv] = [{ word: "x" }, "adverb-of-adjective",
+      "adverb-of-adverb"]
+    const [adj, adv] = [(w) => [{ adjective: w }], (w) => [{ adverb: w }]]
+    const [modified, shown] = [{ ...x, modifiers: [{ adverb: "very" }] },
+      ([name, subject, verb = []]) => examples.coverageFindings("s", [{ name,
+        json: analysis("x", [{ head: { noun: "x" }, modifiers: subject },
+          ["x"], verb]) }], [name]).length === 0]
+    assert.deepEqual([[ofAdj, adj(modified)], [ofAdv, [], adv(modified)],
+      [ofAdv, adj({ ...x, modifiers: adv(modified) })], [ofAdj, adj("x")],
+      [ofAdj, adj(x)], [ofAdj, adj({ ...x, modifiers: [x] })],
+      [ofAdj, [], adv(modified)], [ofAdv, adj(modified)],
+      [ofAdv, [], adv({ ...x, modifiers: [] })], [ofAdv, [], adv({ ...x,
+        very: [] })]].map(shown), [true, true, true, ...Array(7).fill(false)])
   })
   it("sees each construct in its gallery analysis, written in v2", () => {
     const shown = examples.requiredNames.map((name) => ({ path: "d.md",
@@ -87,7 +102,8 @@ describe("examples gate", () => {
     // A category read from a v1 word object counts for nothing.
     assert.deepEqual(examples.coverageFindings("s", asV1).map((finding) =>
       /example "([a-z-]+)"/.exec(finding)[1]), ["noun-subject",
-      "pronoun-subject", "article", "adjective", "attributive-noun", "adverb"])
+      "pronoun-subject", "article", "adjective", "attributive-noun", "adverb",
+      "adverb-of-adjective", "adverb-of-adverb"])
   })
   const readme = (lines) => markdown.scanSet([{ path: "R.md",
     text: lines.join("\n") + "\n" }], { rawHtml: true })
@@ -114,19 +130,22 @@ describe("examples gate", () => {
       assert.deepEqual([after.findings, after.examples.length],
         [["R.md:1: indented, quoted or list-item fence"], 0])
     })
-  it("reports an unnamed json block and a failing example in the README",
-    () => {
-      const set = (lines) => ({ name: "readme", required: [], rawHtml: true,
-        files: [{ path: "R.md", text: lines.join("\n") + "\n" }] })
-      assert.deepEqual(examples.setFindings(set([...logo, "", ...adverb]),
-        runner), [])
-      assert.deepEqual(examples.setFindings(set(adverb.slice(1)), runner),
-        ["R.md:1: json block without a marker line"])
-      const failing = examples.setFindings(set(block("love",
-        birds.replace("fly.", "fly home."))), runner)
-      assert.deepEqual(failing.map((finding) => finding.startsWith(
-        'R.md:1: example "love": check exited 1')), [true], String(failing))
-    })
+  it("reports an unnamed block and failing examples in the README", () => {
+    const set = (lines, required = []) => ({ name: "readme", required,
+      rawHtml: true, files: [{ path: "R.md", text: lines.join("\n") + "\n" }] })
+    assert.deepEqual([set([...logo, "", ...adverb]), set(adverb.slice(1))]
+      .map((one) => examples.setFindings(one, runner)),
+    [[], ["R.md:1: json block without a marker line"]])
+    const deep = birds.replace("[]", `[${'{"adverb":{"word":"x","modifiers":['
+      .repeat(8000)}{"adverb":"x"}${"]}}".repeat(8000)}]`) // 8,000 levels
+    const failing = examples.setFindings(set(block("adverb-of-adverb", deep),
+      ["adverb-of-adverb"]), runner) // refused at the 33rd (R5), unwalked
+    const cause = `verb.modifiers[0]${".adverb.modifiers[0]".repeat(33)}: ` +
+      "expected modifiers nested at most 32 deep, found nested deeper than 32"
+    assert.deepEqual(failing.map((found) => found.startsWith('R.md:1: example' +
+      ' "adverb-of-adverb": check exited 1') && found.includes(cause)), [true],
+    String(failing))
+  })
   const runner = examples.programRunner(readFileSync(metrics, "utf8"))
   const ran = (json, run = runner) =>
     examples.runFindings({ path: "d.md", line: 2, name: "a", json }, run)

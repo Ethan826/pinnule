@@ -166,6 +166,83 @@ goes in the verb's `modifiers`, not the subject's.
 }
 ```
 
+## An adverb that modifies an adjective
+
+"A highly enjoyable entertainment was provided." The verb is *was
+provided*; what was provided is the *entertainment*. *A* and *enjoyable*
+describe it. *Highly* does not describe the entertainment: it tells how
+enjoyable it was, so it modifies the adjective *enjoyable*. The adjective
+becomes a word object, with *highly* among its `modifiers`.
+
+<!-- example: adverb-of-adjective -->
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+## An adverb that modifies an adverb
+
+"We now travel still more rapidly." The verb is *travel*; who travels is
+*We*. *Now* tells when we travel and *rapidly* how: both modify the
+verb. *More* tells how rapidly, so it modifies *rapidly*, and *still*
+tells how much more, so it modifies *more*. Each modified adverb is a
+word object holding the adverb that modifies it, so *still* sits inside
+*more*, which sits inside *rapidly*. *Now* modifies nothing else and
+nothing modifies it, so it stays a string.
+
+<!-- example: adverb-of-adverb -->
+```json
+{
+  "format": 2,
+  "sentence": "We now travel still more rapidly.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "We" } },
+      "predicate": {
+        "verb": {
+          "words": ["travel"],
+          "modifiers": [
+            { "adverb": "now" },
+            {
+              "adverb": {
+                "word": "rapidly",
+                "modifiers": [
+                  {
+                    "adverb": {
+                      "word": "more",
+                      "modifiers": [{ "adverb": "still" }]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
 ## A direct object
 
 "Dogs chase cats." The verb is *chase*; who chases is *Dogs*. Dogs chase

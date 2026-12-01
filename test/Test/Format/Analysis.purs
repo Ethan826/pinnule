@@ -12,7 +12,9 @@ import Domain.Grammar (Analysis)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier as Modifier
 import Test.Analyses
-  ( analysisOf
+  ( adjective
+  , adverb
+  , analysisOf
   , clauseOf
   , clearThinking
   , coldRain
@@ -29,6 +31,7 @@ import Test.AnalysisJson
   , modifier
   )
 import Test.Format.AnalysisFailures (analysisFailuresSpec)
+import Test.Format.AnalysisModifiers (analysisModifiersSpec)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -62,6 +65,7 @@ analysisSpec = describe "Format.Analysis" do
     decodedAnalysis (loveConquersWith _ { object = allObject })
       `shouldEqual` Right loveConquersAllObject
   analysisFailuresSpec
+  analysisModifiersSpec
   where
   loveWith rest = "{ \"head\": { \"noun\": \"Love\" }" <> rest <> " }"
   conquersWith rest = "{ \"words\": [ \"conquers\" ]" <> rest <> " }"
@@ -73,7 +77,7 @@ analysisSpec = describe "Format.Analysis" do
 loveConquersAll ∷ Analysis
 loveConquersAll = analysisOf "Love conquers all."
   [ clauseOf (phrase "Love" []) (verb "conquers" []) Nothing
-      [ Modifier.Adverb "all" ]
+      [ adverb "all" ]
   ]
   ( clauseOf (phrase "Love" []) (verb "conquers" [])
       (Just { head: Head.Pronoun "all", modifiers: [] })
@@ -98,12 +102,12 @@ leavesFall ∷ Analysis
 leavesFall = analysisOf "The leaves fall quietly." []
   ( clauseOf (phrase "leaves" [ Modifier.Article "The" ]) (verb "fall" [])
       Nothing
-      [ Modifier.Adverb "quietly" ]
+      [ adverb "quietly" ]
   )
 
 trueLoveConquers ∷ Analysis
 trueLoveConquers = analysisOf "Love conquers." []
-  ( clauseOf (phrase "Love" [ Modifier.Adjective "true" ])
+  ( clauseOf (phrase "Love" [ adjective "true" ])
       (verb "conquers" [])
       Nothing
       []
@@ -112,7 +116,7 @@ trueLoveConquers = analysisOf "Love conquers." []
 loveConquersAtLast ∷ Analysis
 loveConquersAtLast = analysisOf "Love conquers." []
   ( clauseOf (phrase "Love" []) (verb "conquers" []) Nothing
-      [ Modifier.Adverb "last" ]
+      [ adverb "last" ]
   )
 
 loveConquersAllObject ∷ Analysis

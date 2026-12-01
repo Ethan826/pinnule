@@ -1,7 +1,9 @@
 -- | An analysis decoded from JSON v2 (P2-T01 rulings 1 to 5). The format
 -- | mirrors the grammar tree (`Domain.Grammar`) with the code's field
 -- | names, and a word's category is its key: `{ "adjective": "cold" }`. A
--- | category is accepted only where the grammar allows it. A field that
+-- | category is accepted only where the grammar allows it; an adjective
+-- | or an adverb may carry adverbs of its own (`Format.Analysis.Modifier`,
+-- | P2-T02 ruling 1). A field that
 -- | holds nothing may be left out, written empty or written null; any
 -- | field the format does not know is refused, and a key the format
 -- | reserves for a later tranche is refused as not supported yet. A
@@ -15,13 +17,13 @@ module Format.Analysis
 
 import Prelude
 
-import Data.Argonaut.Core (Json, caseJsonNumber, caseJsonObject, isObject)
+import Data.Argonaut.Core (Json, caseJsonNumber, caseJsonObject)
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Int (toNumber)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Maybe (Maybe(..), maybe)
 import Data.Tuple (Tuple(..))
 import Data.Variant (Variant, inj)
 import Domain.Grammar
@@ -34,16 +36,15 @@ import Domain.Grammar
   )
 import Domain.Grammar.Head (Head)
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier (NounModifier, VerbModifier)
-import Domain.Grammar.Modifier as Modifier
 import Foreign.Object as Object
+import Format.Analysis.Later (laterAt, unsupported)
+import Format.Analysis.Modifier (listField, nounModifier, verbModifier)
 import Format.Json
   ( DecodeFailure
   , Decoded
   , Decoder
   , Fields
   , Path
-  , arrayOf
   , decodeJson
   , field
   , foundOf
@@ -56,7 +57,6 @@ import Format.Json
   , optionalField
   , parsedText
   , refined
-  , refuseAt
   , string
   , wholeNumber
   )
@@ -79,10 +79,6 @@ formatVersion = 2
 -- | The version of a document that names none.
 retiredVersion ∷ Number
 retiredVersion = 1.0
-
--- | What a key reserved for a later tranche is refused as.
-notSupportedYet ∷ String
-notSupportedYet = "not supported yet (Phase 2)"
 
 -- | The key that makes a nominal or a predicate coordinated (P2-T04).
 conjunctsKey ∷ String
@@ -156,36 +152,6 @@ headDecoder = keyedOf
   )
   [ Tuple "name" unsupported ]
 
-nounModifier ∷ Decoder NounModifier
-nounModifier = keyedOf
-  ( NonEmptyArray.cons' (Tuple "article" article)
-      [ Tuple "adjective" adjective, Tuple "noun" attributiveNoun ]
-  )
-  (laterKeys [ "possessive", "phrase", "coordinated" ])
-  where
-  article = mapDecoder Modifier.Article string
-  adjective = mapDecoder Modifier.Adjective word
-  attributiveNoun = mapDecoder Modifier.AttributiveNoun string
-
-verbModifier ∷ Decoder VerbModifier
-verbModifier = keyedOf (NonEmptyArray.singleton (Tuple "adverb" adverb))
-  (laterKeys [ "phrase", "coordinated" ])
-  where
-  adverb = mapDecoder Modifier.Adverb word
-
--- | A word that may carry modifiers in a later tranche: a string here,
--- | and an object, the later form, not supported yet.
-word ∷ Decoder String
-word = string { decode = decode }
-  where
-  decode path json
-    | isObject json = laterAt path json
-    | otherwise = string.decode path json
-
--- | Refuses whatever it finds as not supported yet (P2-T01 ruling 4).
-unsupported ∷ ∀ a. Decoder a
-unsupported = { expected: notSupportedYet, decode: laterAt }
-
 -- | The analysis, or every failure in the text; a document of any format
 -- | but 2 fails once, at its root, whatever else is wrong with it.
 decodeAnalysis ∷ ∀ r. String → Either (Variant (AnalysisErrors r)) Analysis
@@ -212,15 +178,6 @@ versionFailure = caseJsonObject Nothing (failureOf <<< Object.lookup "format")
   retiredFormat = inj (Proxy ∷ Proxy "retiredFormat") unit
   unknownFormat = inj (Proxy ∷ Proxy "unknownFormat") <<< foundOf
 
--- | The value at the path refused as not supported yet.
-laterAt ∷ ∀ a. Path → Json → Decoded a
-laterAt path json = refuseAt path notSupportedYet (foundOf json)
-
-laterKeys ∷ ∀ a. Array String → Array (Tuple String (Decoder a))
-laterKeys names = later <$> names
-  where
-  later name = Tuple name unsupported
-
 -- | A field passes if known, is refused as not supported yet if a later
 -- | tranche's, and as unknown otherwise.
 judged ∷ Array String → Array String → Path → String → Json → Decoded Unit
@@ -238,8 +195,3 @@ unlessCoordinated build fields
 -- | The `conjuncts` field refused as not supported yet.
 coordination ∷ ∀ a. Fields → Decoded a
 coordination = field conjunctsKey unsupported
-
--- | A list that may be left out, empty or null, each meaning none.
-listField ∷ ∀ a. String → Decoder a → Fields → Decoded (Array a)
-listField name item fields =
-  fromMaybe [] <$> optionalField name (arrayOf item) fields

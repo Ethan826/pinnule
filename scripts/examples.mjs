@@ -1,5 +1,5 @@
-// Examples gate (T05 ruling 3, P2-T01 ruling 8). The skill (every .md file
-// under skills/pinnule-analysis/, read together), the primer
+// Examples gate (T05 ruling 3, P2-T01 ruling 8, P2-T02 ruling 7). The skill
+// (every .md file under skills/pinnule-analysis/, read together), the primer
 // (docs/grammar-primer.md) and README.md are three sets of examples, each a
 // marker line `<!-- example: <name> -->` then a json fenced block, read by
 // examples-markdown.mjs, which also states the Markdown subset and what it
@@ -58,6 +58,21 @@ const headIs = (category) => (clause) =>
 const bare = (clause) => headIs("noun")(clause) &&
   verbWords(clause).length === 1 && modifiersOf(clause).length === 0 &&
   !hasObject(clause)
+// P2-T02 ruling 1: an adjective's or an adverb's word may be an object whose
+// `modifiers` are adverbs, to any depth. Every modifier in a tree, nested
+// ones included; a modified word is one of the category with an adverb
+// among its own modifiers.
+const innerOf = (entry) => {
+  const word = entry?.[categoryOf(entry)]
+  return typeof word === "object" && word !== null ? listOf(word.modifiers)
+    : []
+}
+const everyModifier = (entries) =>
+  entries.flatMap((entry) => [entry, ...everyModifier(innerOf(entry))])
+const modifiedWord = (category) => anyWith((clause) =>
+  everyModifier(modifiersOf(clause)).some((entry) =>
+    categoryOf(entry) === category &&
+    categories(innerOf(entry)).includes("adverb")))
 
 // Each required example's name, what it must show, and the check.
 const constructs = {
@@ -78,13 +93,20 @@ const constructs = {
     anyWith((clause) => listOf(objectOf(clause)?.modifiers).length > 0)],
   alternatives: ["two or more alternatives",
     (analysis) => alternativesOf(analysis).length >= 2],
+  "adverb-of-adjective": ["an adjective with an adverb modifier",
+    modifiedWord("adjective")],
+  "adverb-of-adverb": ["an adverb with an adverb modifier",
+    modifiedWord("adverb")],
 }
 export const requiredNames = Object.keys(constructs)
+// An example in `failed` has its own finding from the compiled check, and its
+// JSON, which may be nested past what the decoder accepts, is not walked.
 export const coverageFindings = (setName, examples,
-  required = requiredNames) => required.flatMap((name) => {
+  required = requiredNames, failed = new Set()) => required.flatMap((name) => {
     const example = examples.find((candidate) => candidate.name === name)
     const [description, shows] = constructs[name]
     return example === undefined ? [`${setName}: no example named "${name}"`]
+      : failed.has(example) ? []
       : when(!shows(parsed(example.json)), `${setName}: example "${name}" ` +
         `at ${example.path}:${example.line} does not show ${description}`)
   })
@@ -203,9 +225,13 @@ export const setFindings = (set, runner) => {
     : frontMatterFindings(set.frontMatter, text ?? "")
   const { examples, findings } = scanSet(set.files,
     { rawHtml: set.rawHtml === true })
+  // Each example is decoded and checked first, so the decoder names what it
+  // refuses before any walk of the example's JSON.
+  const runs = examples.map((example) => runFindings(example, runner))
+  const failed = new Set(examples.filter((_, index) => runs[index].length > 0))
   return [...links, ...front, ...findings,
-    ...coverageFindings(set.name, examples, set.required),
-    ...examples.flatMap((example) => runFindings(example, runner))]
+    ...coverageFindings(set.name, examples, set.required, failed),
+    ...runs.flat()]
 }
 if (import.meta.main) {
   const runner = programRunner(readFileSync(metricsPath, "utf8"))

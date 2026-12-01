@@ -1,14 +1,27 @@
--- | Diagrams of the Phase 1 slice with words of 1 to 30 code points, so
--- | that a long modifier sits beside a short neighbouring slot, and with
--- | every role assignment: the baseline, each divider and each slant
--- | takes any of `Primary`, `Secondary` and `Connector`, which notation
--- | never produces. Layout takes a diagram, so these skip the grammar.
-module Test.LayoutGenerators (genLongDiagram, genLongWord) where
+-- | Diagrams with words of 1 to 30 code points, so that a long modifier
+-- | sits beside a short neighbouring slot, and with every role
+-- | assignment: the baseline, each divider and each slant takes any of
+-- | `Primary`, `Secondary` and `Connector`, which notation never
+-- | produces; and diagrams whose slants carry dependents (notation
+-- | reference 2.7). Layout takes a diagram, so these skip the grammar.
+module Test.LayoutGenerators
+  ( genLongDiagram
+  , genLongWord
+  , genNestedDiagram
+  , deepest
+  , mostDependents
+  , levelsBelow
+  , widestBelow
+  ) where
 
 import Prelude
 
+import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Foldable (maximum)
+import Data.Maybe (fromMaybe, maybe)
 import Data.String.CodeUnits (fromCharArray)
+import Data.Tuple (Tuple(..))
 import Domain.Diagram
   ( Branch(..)
   , Continuation
@@ -17,7 +30,14 @@ import Domain.Diagram
   , Role(..)
   , Slot
   )
-import Test.QuickCheck.Gen (Gen, chooseInt, elements, oneOf, vectorOf)
+import Test.QuickCheck.Gen
+  ( Gen
+  , chooseInt
+  , elements
+  , frequency
+  , oneOf
+  , vectorOf
+  )
 
 -- | A word of 1 to 30 letters.
 genLongWord ∷ Gen String
@@ -62,4 +82,63 @@ genSlot = slotOf <$> genWords <*> genBranches
     count ← chooseInt 0 3
     vectorOf count genSlant
   genSlant = slantOf <$> genRole <*> genLongWord
-  slantOf role word = Slant { role, word }
+  slantOf role word = Slant { role, word, dependents: [] }
+
+-- | The most levels of dependents below a slot's slant, and the most
+-- | dependents of one principal, that `genNestedDiagram` makes.
+deepest ∷ Int
+deepest = 4
+
+mostDependents ∷ Int
+mostDependents = 3
+
+-- | As `genLongDiagram`, with each slant carrying dependents, each of any
+-- | role: chains up to `deepest` levels below the slot's slant, and up to
+-- | `mostDependents` dependents on one principal.
+genNestedDiagram ∷ Gen Diagram
+genNestedDiagram = diagramOf <$> genRole <*> genNestedSlot <*> genVerb
+  <*> genObjects
+  where
+  diagramOf role subject verb objects = ClauseDiagram
+    { role, first: subject, rest: [ verb ] <> objects }
+  genVerb = continuationOf SubjectPredicate <$> genRole <*> genNestedSlot
+  genObjects = oneOf
+    (NonEmptyArray.cons' (pure []) [ pure <$> genNestedObject ])
+  genNestedObject =
+    continuationOf DirectObject <$> genRole <*> genNestedSlot
+
+genNestedSlot ∷ Gen Slot
+genNestedSlot = slotOf <$> genLongWord <*> genBranches
+  where
+  slotOf word branches = { words: NonEmptyArray.singleton word, branches }
+  genBranches = chooseInt 0 mostDependents
+    >>= flip vectorOf (genNestedBranch deepest)
+
+-- | A slant of any role and word, with up to `levels` levels of
+-- | dependents below it; it has none three times in five.
+genNestedBranch ∷ Int → Gen Branch
+genNestedBranch levels = slantOf <$> genRole <*> genLongWord <*> genDependents
+  where
+  slantOf role word dependents = Slant { role, word, dependents }
+  genDependents
+    | levels <= 0 = pure []
+    | otherwise = noneOrSome below
+  below = levels - 1
+  noneOrSome fewer = frequency
+    ( NonEmptyArray.cons' (Tuple 3.0 (pure []))
+        [ Tuple 2.0 (someDependents fewer) ]
+    )
+  someDependents fewer = chooseInt 1 mostDependents
+    >>= flip vectorOf (genNestedBranch fewer)
+
+-- | How many levels of dependents hang below the slant.
+levelsBelow ∷ Branch → Int
+levelsBelow (Slant slant) = maybe 0 (add 1)
+  (maximum (map levelsBelow slant.dependents))
+
+-- | The most dependents any one principal has.
+widestBelow ∷ Branch → Int
+widestBelow (Slant slant) = fromMaybe 0 (maximum counts)
+  where
+  counts = Array.cons (Array.length slant.dependents)
+    (map widestBelow slant.dependents)

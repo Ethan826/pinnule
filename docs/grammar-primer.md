@@ -15,8 +15,10 @@ the baseline. A short vertical line that crosses the baseline separates
 the subject, on the left, from the predicate, on the right. A shorter
 vertical line that stands on the baseline without crossing it comes before
 a direct object. Words that describe another word hang below it on
-slanted lines. The heavy lines are the baseline and its dividers; the
-light lines are the slants.
+slanted lines; a word that describes one of those hangs on a parallel
+slant below and to its left, joined to it by a short level leg. The heavy
+lines are the baseline and its dividers; the light lines are the slants
+and legs.
 
 ## Sentence
 
@@ -355,8 +357,9 @@ noun.
 ## Adverb
 
 An adverb tells how, when, where or how often: *quietly*, *now*, *here*,
-*often*. In Pinnule's current slice an adverb modifies the verb, and is
-drawn on a slant under it.
+*often*. An adverb that modifies the verb is drawn on a slant under it;
+one that modifies an adjective or another adverb is a modifier of a
+modifier (below).
 
 In "The leaves fall quietly.", *quietly* is an adverb modifying *fall*.
 
@@ -383,6 +386,81 @@ In "The leaves fall quietly.", *quietly* is an adverb modifying *fall*.
 ```
 
 ![leaves and fall on the baseline, The under leaves, quietly under fall](gallery/adverb.svg)
+
+## Modifier of a modifier
+
+A modifier may itself be modified. An adverb can describe an adjective,
+telling how much or in what way: in *highly enjoyable*, *highly* says how
+enjoyable. An adverb can also describe another adverb: in *very
+quietly*, *very* says how quietly. Such an adverb is the dependent and
+the word it modifies is its principal; a dependent can be a principal in
+turn, as *more* is in *still more rapidly*. Reed and Kellogg draw the
+dependent on a slant parallel to its principal's, below it and to the
+left, joined to it by a short level line, the leg. In Pinnule's format
+the principal is written as an object, its word and its own `modifiers`.
+
+In "A highly enjoyable entertainment was provided.", *highly* modifies
+the adjective *enjoyable*.
+
+<!-- example: adverb-of-adjective -->
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+![entertainment and was provided on the baseline, A and enjoyable on slants under entertainment, highly on a parallel slant joined to enjoyable's by a short leg to the left](gallery/adverb-of-adjective.svg)
+
+In "The leaves fall very quietly.", *very* modifies the adverb *quietly*.
+
+<!-- example: adverb-of-adverb -->
+```json
+{
+  "format": 2,
+  "sentence": "The leaves fall very quietly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "quietly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](gallery/adverb-of-adverb.svg)
 
 ## Alternative analysis
 
@@ -437,8 +515,7 @@ The current phase draws only the constructs above. These come later:
 - verbals: participles, gerunds and infinitives (*to swim*);
 - appositives (*my brother, the pilot,*);
 - understood elements, such as the *you* of a command;
-- indirect objects (*gave her a book*);
-- modifiers of modifiers (*very quietly*).
+- indirect objects (*gave her a book*).
 
 As each phase adds constructs, this primer adds a section for each term
 they bring.

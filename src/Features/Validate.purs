@@ -24,7 +24,7 @@ import Data.String.CodeUnits (fromCharArray, toCharArray)
 import Data.Variant (Variant, inj)
 import Domain.Grammar (Analysis, NounPhrase, Sentence(..), Verb)
 import Domain.Grammar.Head (headWord)
-import Domain.Grammar.Modifier (nounModifierWord, verbModifierWord)
+import Domain.Grammar.Modifier (nounModifierWords, verbModifierWords)
 import Type.Proxy (Proxy(..))
 
 -- | An analysis that `validate` accepted. Only `validate` builds one.
@@ -145,12 +145,13 @@ treeWords (SimpleSentence clause) = phraseWords clause.subject
 
 phraseWords ∷ NounPhrase → Array String
 phraseWords phrase = [ headWord phrase.head ]
-  <> map nounModifierWord phrase.modifiers
+  <> (nounModifierWords =<< phrase.modifiers)
 
--- | The verb's own words, then its modifiers'.
+-- | The verb's own words, then its modifiers', each with the words that
+-- | modify it.
 verbWords ∷ Verb → Array String
 verbWords verb = NonEmptyArray.toArray verb.words
-  <> map verbModifierWord verb.modifiers
+  <> (verbModifierWords =<< verb.modifiers)
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

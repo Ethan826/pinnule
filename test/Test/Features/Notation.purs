@@ -25,8 +25,13 @@ import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier as Modifier
 import Features.Notation (diagrams)
 import Features.Validate (ValidationErrors)
+import Test.CorpusAnalyses (highlyEnjoyable, veryQuietly)
 import Test.Analyses
-  ( analysisOf
+  ( adjective
+  , adverb
+  , adverbPhrase
+  , adverbWith
+  , analysisOf
   , clauseOf
   , clearThinking
   , coldRain
@@ -90,6 +95,60 @@ notationSpec = describe "Features.Notation" do
               [ predicateSlot (slot "conquers" [] [ "all" ]) ]
           ]
       )
+  it "hangs an adverb's adverb from the adverb's slant, by a slant" do
+    drawn veryQuietly `shouldEqual` Right
+      ( NonEmptyArray.singleton
+          ( clause (slot "leaves" [] [ "The" ])
+              [ predicateSlot
+                  { words: NonEmptyArray.singleton "fall"
+                  , branches: [ slantWith "quietly" [ plain "very" ] ]
+                  }
+              ]
+          )
+      )
+  it "hangs an adjective's adverb from the adjective's slant" do
+    drawn highlyEnjoyable `shouldEqual` Right
+      ( NonEmptyArray.singleton
+          ( clause
+              { words: NonEmptyArray.singleton "entertainment"
+              , branches:
+                  [ plain "A", slantWith "enjoyable" [ plain "highly" ] ]
+              }
+              [ predicateSlot (slot "was" [ "provided" ] []) ]
+          )
+      )
+  it "hangs three levels, each from its principal, and siblings in order" do
+    drawn stillMoreRapidlyToo `shouldEqual` Right
+      ( NonEmptyArray.singleton
+          ( clause (slot "We" [] [])
+              [ predicateSlot
+                  { words: NonEmptyArray.singleton "travel"
+                  , branches:
+                      [ plain "now"
+                      , slantWith "rapidly"
+                          [ slantWith "more" [ plain "still" ], plain "too" ]
+                      ]
+                  }
+              ]
+          )
+      )
+  where
+  plain word = slantWith word []
+
+-- | "We now travel still more rapidly too.", after HL 14.12 (corpus
+-- | C03) with a second modifier of "rapidly" added, so that a principal
+-- | has two dependents and a dependent has its own.
+stillMoreRapidlyToo ∷ Analysis
+stillMoreRapidlyToo = analysisOf "We now travel still more rapidly too." []
+  ( clauseOf { head: Head.Pronoun "We", modifiers: [] } (verb "travel" [])
+      Nothing
+      [ adverb "now"
+      , adverbWith "rapidly"
+          [ adverbPhrase "more" [ adverbPhrase "still" [] ]
+          , adverbPhrase "too" []
+          ]
+      ]
+  )
 
 drawn
   ∷ Analysis → Either (Variant (ValidationErrors ())) (NonEmptyArray Diagram)
@@ -101,9 +160,13 @@ clause first rest = ClauseDiagram { role: Primary, first, rest }
 -- | A slot from its words and the words on the slants below it.
 slot ∷ String → Array String → Array String → Slot
 slot word moreWords slanted =
-  { words: NonEmptyArray.cons' word moreWords, branches: map slant slanted }
-  where
-  slant branchWord = Slant { role: Secondary, word: branchWord }
+  { words: NonEmptyArray.cons' word moreWords
+  , branches: map (flip slantWith []) slanted
+  }
+
+-- | A slant from its word and the slants that hang from it by legs.
+slantWith ∷ String → Array Branch → Branch
+slantWith word dependents = Slant { role: Secondary, word, dependents }
 
 predicateSlot ∷ Slot → { divider ∷ Divider, slot ∷ Slot }
 predicateSlot predicate = { divider: SubjectPredicate Primary, slot: predicate }
@@ -120,20 +183,20 @@ modifiedEverywhere = analysisOf
   ( clauseOf
       ( phrase "dog"
           [ Modifier.Article "The"
-          , Modifier.Adjective "big"
-          , Modifier.Adjective "brown"
+          , adjective "big"
+          , adjective "brown"
           ]
       )
       (verb "chases" [])
       ( Just
           ( phrase "ball"
               [ Modifier.Article "the"
-              , Modifier.Adjective "small"
-              , Modifier.Adjective "red"
+              , adjective "small"
+              , adjective "red"
               ]
           )
       )
-      [ Modifier.Adverb "often", Modifier.Adverb "eagerly" ]
+      [ adverb "often", adverb "eagerly" ]
   )
 
 -- | "Love conquers all.", with "all" first as the object, then as an
@@ -141,7 +204,7 @@ modifiedEverywhere = analysisOf
 objectOrAdverb ∷ Analysis
 objectOrAdverb = analysisOf "Love conquers all."
   [ clauseOf (phrase "Love" []) (verb "conquers" []) Nothing
-      [ Modifier.Adverb "all" ]
+      [ adverb "all" ]
   ]
   ( clauseOf (phrase "Love" []) (verb "conquers" [])
       (Just { head: Head.Pronoun "all", modifiers: [] })

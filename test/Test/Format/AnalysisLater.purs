@@ -62,12 +62,12 @@ laterKeys =
     , path: "alternatives[0].predicate.verb.modifiers[0].coordinated"
     , found: "an object"
     }
-  , { text: subjectWith (loveWithModifier wordObject)
-    , path: "alternatives[0].subject.modifiers[0].adjective"
+  , { text: subjectWith (loveWithModifier (wordObjectUnder "article"))
+    , path: "alternatives[0].subject.modifiers[0].article"
     , found: "an object"
     }
-  , { text: verbWith adverbObject
-    , path: "alternatives[0].predicate.verb.modifiers[0].adverb"
+  , { text: subjectWith (loveWithModifier (wordObjectUnder "noun"))
+    , path: "alternatives[0].subject.modifiers[0].noun"
     , found: "an object"
     }
   , { text: subjectWith "{ \"head\": { \"name\": [ \"Love\" ] } }"
@@ -93,6 +93,5 @@ laterKeys =
   phrase = "{ \"phrase\": {} }"
   possessive = "{ \"possessive\": { \"head\": { \"noun\": \"Love\" } } }"
   coordinated = "{ \"coordinated\": {} }"
-  wordObject = "{ \"adjective\": { \"word\": \"true\" } }"
-  adverbObject = "{ \"adverb\": { \"word\": \"now\" } }"
+  wordObjectUnder key = "{ \"" <> key <> "\": { \"word\": \"true\" } }"
   appositive = "{ \"head\": { \"noun\": \"Love\" }, \"appositive\": {} }"
