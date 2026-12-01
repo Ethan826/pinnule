@@ -14,15 +14,15 @@ import * as examples from "./examples.mjs"
 
 describe("examples gate", () => {
   const [fence, metrics] = ["```", "assets/fonts/eb-garamond/metrics.json"]
-  const analysis = (sentence, ...alternatives) => JSON.stringify({ sentence,
-    alternatives: alternatives.map(([subject, verb, modifiers = []]) =>
-      ({ subject, predicate: { verb, modifiers, directObject: null } })) })
-  const flight = [{ head: { word: "Birds", category: "noun" }, modifiers: [] },
-    ["fly"]]
+  const analysis = (sentence, ...alternatives) => JSON.stringify({
+    format: 2, sentence, alternatives: alternatives.map(([subject, words,
+      modifiers = []]) => ({ subject, predicate: { verb: { words,
+      modifiers } } })) })
+  const flight = [{ head: { noun: "Birds" } }, ["fly"]]
   const birds = analysis("Birds fly.", flight)
   const readings = analysis("Birds fly.", flight, flight)
   const south = analysis("Birds fly south.",
-    [...flight, [{ word: "south", category: "adverb" }]])
+    [...flight, [{ adverb: "south" }]])
   const block = (name, json) =>
     [`<!-- example: ${name} -->`, `${fence}json`, json, fence]
   const adverb = block("adverb", south)
@@ -40,9 +40,13 @@ describe("examples gate", () => {
     [["<pre>", "", ...adverb, "</pre>"], "1: raw HTML line"]]
   const textBlock = ["```text", "x", fence]
   const misses = [...hiding,
-    [["  ```text", "x", "  ```"], "1: indented or block-quoted fence",
+    [["  ```text", "x", "  ```"], "1: indented, quoted or list-item fence",
       textBlock],
-    [["> ```text", "> x", "> ```"], "1: indented or block-quoted fence",
+    [["> ```text", "> x", "> ```"], "1: indented, quoted or list-item fence",
+      textBlock],
+    [["- ```text", "  x", "  ```"], "1: indented, quoted or list-item fence",
+      textBlock],
+    [["```text", "- ~~~", fence], "2: fence line inside an open block",
       textBlock],
     [["``` json", "{}", fence], "1: whitespace around the language tag"],
     [["```json ", "{}", fence], "1: whitespace around the language tag"],
@@ -73,6 +77,56 @@ describe("examples gate", () => {
     assert.ok(examples.coverageFindings("s", copies.slice(1))
       .includes('s: no example named "noun-subject"'))
   })
+  it("sees each construct in its gallery analysis, written in v2", () => {
+    const shown = examples.requiredNames.map((name) => ({ path: "d.md",
+      line: 1, name, json: readFileSync(`docs/gallery/${name}.json`, "utf8") }))
+    assert.deepEqual(examples.coverageFindings("s", shown), [])
+    const asV1 = shown.map((example) => ({ ...example, json: example.json
+      .replace(/\{ "(noun|pronoun|article|adjective|adverb)": ("[^"]*") \}/g,
+        '{ "word": $2, "category": "$1" }') }))
+    // A category read from a v1 word object counts for nothing.
+    assert.deepEqual(examples.coverageFindings("s", asV1).map((finding) =>
+      /example "([a-z-]+)"/.exec(finding)[1]), ["noun-subject",
+      "pronoun-subject", "article", "adjective", "attributive-noun", "adverb"])
+  })
+  const readme = (lines) => markdown.scanSet([{ path: "R.md",
+    text: lines.join("\n") + "\n" }], { rawHtml: true })
+  const logo = ['<p align="center">', '  <img src="a.svg">', "</p>"]
+  it("lets the README hold raw HTML, but no fence inside it", () => {
+    assert.deepEqual(readme([...logo, "", ...adverb]).findings, [])
+    assert.deepEqual(scan([...logo, "", ...adverb]).findings,
+      ["d.md:1: raw HTML line"])
+    assert.deepEqual(readme([...logo, ...adverb]).findings, [
+      "R.md:5: fence line inside raw HTML",
+      "R.md:7: fence line inside raw HTML"])
+    assert.deepEqual(readme(["<!-- a -->", "", ...adverb]).findings,
+      ["R.md:1: HTML comment that is not a marker"])
+  })
+  it("reports a json fence on a list item, and counts nothing after it",
+    () => {
+      // The reviewer's case: a list-item fence at the end of the document,
+      // holding a format 1 object, which Markdown closes at the end.
+      const listed = readme([...adverb, "- ```json", '  { "sentence": "a" }'])
+      assert.deepEqual(listed.findings, [
+        "R.md:5: indented, quoted or list-item fence",
+        "R.md:5: unclosed fence"])
+      const after = readme(["- ```text", "  x", "  ```", "", ...adverb])
+      assert.deepEqual([after.findings, after.examples.length],
+        [["R.md:1: indented, quoted or list-item fence"], 0])
+    })
+  it("reports an unnamed json block and a failing example in the README",
+    () => {
+      const set = (lines) => ({ name: "readme", required: [], rawHtml: true,
+        files: [{ path: "R.md", text: lines.join("\n") + "\n" }] })
+      assert.deepEqual(examples.setFindings(set([...logo, "", ...adverb]),
+        runner), [])
+      assert.deepEqual(examples.setFindings(set(adverb.slice(1)), runner),
+        ["R.md:1: json block without a marker line"])
+      const failing = examples.setFindings(set(block("love",
+        birds.replace("fly.", "fly home."))), runner)
+      assert.deepEqual(failing.map((finding) => finding.startsWith(
+        'R.md:1: example "love": check exited 1')), [true], String(failing))
+    })
   const runner = examples.programRunner(readFileSync(metrics, "utf8"))
   const ran = (json, run = runner) =>
     examples.runFindings({ path: "d.md", line: 2, name: "a", json }, run)
@@ -96,7 +150,10 @@ describe("examples gate", () => {
     assert.deepEqual(["<svg>&amp;&lt;&#38;&#x26;</svg>", unbound]
       .map(examples.isOneSvg), [true, false]))
   for (const [index, [json, run, cause]] of [
-    ['{"sentence": "Birds fly."}', runner, /check exited 1: .*alternatives/],
+    ['{"format": 2, "sentence": "Birds fly."}', runner,
+      /check exited 1: .*alternatives/],
+    ['{"sentence": "Birds fly.", "alternatives": []}', runner,
+      /check exited 1: document: format 1 is no longer read/],
     [birds.replace("fly.", "fly home."), runner, /check exited 1: .*home/],
     [readings, tampered(firstOnly), /wrote out\/1\.svg; expected/],
     [readings, tampered(extra), /out\/3\.svg; expected/],
@@ -160,10 +217,15 @@ describe("examples gate", () => {
     assert.ok(examples.setFindings(skill, runner)
       .includes(`${link}: symbolic link, not read`))
   })
-  it("passes the committed skill and primer, naming what it found", () => {
-    const output = String(execFileSync("node", ["scripts/examples.mjs"]))
-    const names = (set) => new RegExp(`^${set}: (.*)$`, "m").exec(output)[1]
-    assert.deepEqual(["skill", "primer"].map((set) => examples.requiredNames
-      .filter((name) => !names(set).split(", ").includes(name))), [[], []])
-  })
+  it("passes the committed skill, primer and README, naming what it found",
+    () => {
+      const output = String(execFileSync("node", ["scripts/examples.mjs"]))
+      const names = (set) =>
+        new RegExp(`^${set}: (.*)$`, "m").exec(output)?.[1] ?? ""
+      assert.deepEqual(["skill", "primer"].map((set) => examples
+        .requiredNames.filter((name) => !names(set).split(", ")
+          .includes(name))), [[], []])
+      assert.equal(names("readme"), "love-conquers")
+      assert.match(output, /^examples: PASS \(3 sets\)$/m)
+    })
 })

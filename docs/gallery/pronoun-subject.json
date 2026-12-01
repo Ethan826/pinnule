@@ -1,16 +1,10 @@
 {
+  "format": 2,
   "sentence": "She sings.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "She", "category": "pronoun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["sings"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "pronoun": "She" } },
+      "predicate": { "verb": { "words": ["sings"] } }
     }
   ]
 }

@@ -1,17 +1,20 @@
--- | What modifies a noun phrase or a predicate in this slice: one word,
--- | with nothing modifying it. The constructors name the category of the
--- | word. A `Noun` here is attributive, as "November" in "November rain";
--- | it shares its name with the head's `Noun` because the category is the
--- | same, so this module is imported qualified beside `Domain.Grammar.Head`.
+-- | What modifies a noun phrase or a verb in this slice: one word, with
+-- | nothing modifying it. The constructors name the category of the word,
+-- | and each type holds only the categories its position allows: a noun's
+-- | modifiers are articles, adjectives and attributive nouns, a verb's are
+-- | adverbs.
 module Domain.Grammar.Modifier
-  ( Modifier(..)
-  , modifierWord
+  ( NounModifier(..)
+  , VerbModifier(..)
+  , nounModifierWord
+  , verbModifierWord
   ) where
 
 import Prelude
 
--- | A one-word modifier, with its word as written in the sentence.
-data Modifier
+-- | A one-word modifier of a noun, with its word as written in the
+-- | sentence.
+data NounModifier
   -- | An article, "a", "an" or "the": "The" in "The cold November rain
   -- | is falling." It hangs on a slant under its noun (notation
   -- | reference, section 2.6).
@@ -22,27 +25,37 @@ data Modifier
   -- | An attributive noun, a noun used to describe another noun:
   -- | "November" in the same sentence. It hangs on a slant under the
   -- | noun it describes (section 2.6).
-  | Noun String
-  -- | An adverb, a word that says how, when or where: "quietly" in "The
-  -- | leaves fall quietly." It hangs on a slant under the verb (section
-  -- | 2.6).
-  | Adverb String
+  | AttributiveNoun String
 
-derive instance Eq Modifier
+derive instance Eq NounModifier
 
-instance Show Modifier where
+instance Show NounModifier where
   show modifier = case modifier of
     Article word → shownWith "Article" (show word)
     Adjective word → shownWith "Adjective" (show word)
-    Noun word → shownWith "Noun" (show word)
-    Adverb word → shownWith "Adverb" (show word)
+    AttributiveNoun word → shownWith "AttributiveNoun" (show word)
 
-modifierWord ∷ Modifier → String
-modifierWord modifier = case modifier of
+-- | A one-word modifier of a verb, with its word as written in the
+-- | sentence.
+data VerbModifier
+  -- | An adverb, a word that says how, when or where: "quietly" in "The
+  -- | leaves fall quietly." It hangs on a slant under the verb (notation
+  -- | reference, section 2.6).
+  = Adverb String
+
+derive instance Eq VerbModifier
+
+instance Show VerbModifier where
+  show (Adverb word) = shownWith "Adverb" (show word)
+
+nounModifierWord ∷ NounModifier → String
+nounModifierWord modifier = case modifier of
   Article word → word
   Adjective word → word
-  Noun word → word
-  Adverb word → word
+  AttributiveNoun word → word
+
+verbModifierWord ∷ VerbModifier → String
+verbModifierWord (Adverb word) = word
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

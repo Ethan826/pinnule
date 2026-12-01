@@ -122,7 +122,7 @@ editKinds =
       && objectModifiersOf change.edited == objectModifiers before
   verbFromElsewhere change@{ original: SimpleSentence before } =
     verbReplaced change
-      && predicateModifiersOf change.edited == before.predicate.modifiers
+      && verbModifiersOf change.edited == before.predicate.verb.modifiers
   subjectHeadFromVerb change =
     subjectHeadReplaced change && verbShortened change
   subjectHeadFromObject change =
@@ -130,13 +130,13 @@ editKinds =
   verbShortened
     { original: SimpleSentence before, edited: SimpleSentence after } =
     verbLength after < verbLength before
-  verbLength clause = NonEmptyArray.length clause.predicate.verb
+  verbLength clause = NonEmptyArray.length clause.predicate.verb.words
   objectRemoved
     { original: SimpleSentence before, edited: SimpleSentence after } =
     isJust before.predicate.directObject
       && isNothing after.predicate.directObject
   subjectModifiersOf (SimpleSentence clause) = clause.subject.modifiers
-  predicateModifiersOf (SimpleSentence clause) = clause.predicate.modifiers
+  verbModifiersOf (SimpleSentence clause) = clause.predicate.verb.modifiers
   objectModifiersOf (SimpleSentence clause) = objectModifiers clause
   objectModifiers clause = map _.modifiers clause.predicate.directObject
   subjectHeadReplaced
@@ -148,9 +148,9 @@ editKinds =
       && objectHead before /= objectHead after
   verbReplaced
     { original: SimpleSentence before, edited: SimpleSentence after } =
-    NonEmptyArray.length before.predicate.verb == 1
-      && NonEmptyArray.length after.predicate.verb == 1
-      && before.predicate.verb /= after.predicate.verb
+    NonEmptyArray.length before.predicate.verb.words == 1
+      && NonEmptyArray.length after.predicate.verb.words == 1
+      && before.predicate.verb.words /= after.predicate.verb.words
   objectAdded
     { original: SimpleSentence before, edited: SimpleSentence after } =
     isNothing before.predicate.directObject
@@ -173,9 +173,9 @@ shapes =
   subjectModified (SimpleSentence clause) =
     not (Array.null clause.subject.modifiers)
   predicateModified (SimpleSentence clause) =
-    not (Array.null clause.predicate.modifiers)
+    not (Array.null clause.predicate.verb.modifiers)
   severalVerbWords (SimpleSentence clause) =
-    NonEmptyArray.length clause.predicate.verb > 1
+    NonEmptyArray.length clause.predicate.verb.words > 1
   objectHeadAlone (SimpleSentence clause) =
     map unmodified clause.predicate.directObject == Just true
   unmodified phrase = Array.null phrase.modifiers

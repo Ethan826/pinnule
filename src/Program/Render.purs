@@ -42,8 +42,10 @@ import Format.Metrics (MetricsErrors, decodeMetrics)
 import Format.Svg (SvgErrors, serialize)
 import Program.Messages
   ( decodeLine
+  , retiredFormatLine
   , styleLine
   , svgLine
+  , unknownFormatLine
   , unmeasurableLine
   , validationLine
   )
@@ -115,6 +117,8 @@ analysisLines
   ∷ Variant (AnalysisErrors (ValidationErrors ())) → Array String
 analysisLines = match
   { undecodableAnalysis: map decodeLine <<< NonEmptyArray.toArray
+  , retiredFormat: const [ retiredFormatLine ]
+  , unknownFormat: Array.singleton <<< unknownFormatLine
   , invalidAnalysis: map validationLine <<< NonEmptyArray.toArray
   }
 

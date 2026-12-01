@@ -23,7 +23,7 @@ import Data.Maybe (Maybe(..))
 import Data.Variant (Variant, inj)
 import Domain.Grammar (Analysis, NounPhrase, Sentence(..))
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier (Modifier)
+import Domain.Grammar.Modifier (NounModifier, VerbModifier)
 import Domain.Grammar.Modifier as Modifier
 import Features.Validate
   ( ValidAnalysis
@@ -54,19 +54,20 @@ analysisOf ∷ String → Array Sentence → Sentence → Analysis
 analysisOf sentence others first =
   { sentence, alternatives: NonEmptyArray.cons' first others }
 
--- | A simple clause from its subject, verb, object and predicate modifiers.
+-- | A simple clause from its subject, verb, object and the verb's
+-- | modifiers.
 clauseOf
   ∷ NounPhrase
   → NonEmptyArray String
   → Maybe NounPhrase
-  → Array Modifier
+  → Array VerbModifier
   → Sentence
 clauseOf subject verbWords directObject modifiers = SimpleSentence
   { subject
-  , predicate: { verb: verbWords, directObject, modifiers }
+  , predicate: { verb: { words: verbWords, modifiers }, directObject }
   }
 
-phrase ∷ String → Array Modifier → NounPhrase
+phrase ∷ String → Array NounModifier → NounPhrase
 phrase head modifiers = { head: Head.Noun head, modifiers }
 
 verb ∷ String → Array String → NonEmptyArray String
@@ -83,7 +84,7 @@ clearThinking = clearThinkingWith [ Modifier.Adjective "clear" ]
 
 -- | "Clear thinking makes clear writing.", with the given modifiers on
 -- | "writing".
-clearThinkingWith ∷ Array Modifier → Analysis
+clearThinkingWith ∷ Array NounModifier → Analysis
 clearThinkingWith objectModifiers =
   analysisOf "Clear thinking makes clear writing." []
     ( clauseOf (phrase "thinking" [ Modifier.Adjective "Clear" ])
@@ -99,7 +100,7 @@ coldRain = analysisOf "The cold November rain is falling." []
       ( phrase "rain"
           [ Modifier.Article "The"
           , Modifier.Adjective "cold"
-          , Modifier.Noun "November"
+          , Modifier.AttributiveNoun "November"
           ]
       )
       (verb "is" [ "falling" ])
@@ -113,7 +114,7 @@ fallingIs ∷ Analysis
 fallingIs = analysisOf "The cold November rain is falling." []
   ( clauseOf
       ( phrase "rain"
-          [ Modifier.Noun "November"
+          [ Modifier.AttributiveNoun "November"
           , Modifier.Article "The"
           , Modifier.Adjective "cold"
           ]

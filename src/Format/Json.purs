@@ -1,10 +1,13 @@
 -- | Decoders for JSON that keep every failure (T04 ruling 1), each naming
 -- | its path and what was expected there. An object decoder refuses a
--- | field it does not know, rather than ignoring it.
+-- | field it does not know, rather than ignoring it
+-- | (`Format.Json.Object`).
 module Format.Json
   ( module Format.Json.Decoded
-  , Fields
+  , module Format.Json.Object
   , decodeText
+  , parsedText
+  , decodeJson
   , string
   , number
   , wholeNumber
@@ -14,8 +17,7 @@ module Format.Json
   , nullOr
   , oneOf
   , mapDecoder
-  , objectOf
-  , field
+  , optionalField
   , entriesOf
   , atLeastOne
   , fieldsBy
@@ -32,18 +34,15 @@ import Data.Argonaut.Core
   , isNull
   )
 import Data.Argonaut.Parser (jsonParser)
-import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either, either)
-import Data.Foldable (lookup, sequence_)
+import Data.Foldable (lookup)
 import Data.Int as Int
-import Data.Maybe (Maybe(..), maybe, maybe')
-import Data.String (joinWith)
+import Data.Maybe (Maybe(..), maybe)
 import Data.Traversable (sequence)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Data.Tuple (Tuple(..), fst)
-import Foreign.Object (Object)
 import Foreign.Object as Object
 import Format.Json.Decoded
   ( DecodeFailure
@@ -56,14 +55,21 @@ import Format.Json.Decoded
   , decodedEither
   , expecting
   , foundOf
+  , mismatch
   , pathText
   , refusal
   , refuseAt
   , rootPath
   )
-
--- | An object's fields, and where the object is.
-type Fields = { path ∷ Path, object ∷ Object Json }
+import Format.Json.Object
+  ( Fields
+  , field
+  , keyedOf
+  , knownOnly
+  , objectOf
+  , objectWith
+  )
+import Format.Json.Wording (listed)
 
 string ∷ Decoder String
 string = { expected, decode }
@@ -91,10 +97,18 @@ wholeNumber = { expected, decode }
 -- | once, at the document.
 decodeText
   ∷ ∀ a. Decoder a → String → Either (NonEmptyArray DecodeFailure) a
-decodeText decoder text = either unparsable parsed (jsonParser text)
+decodeText decoder text = parsedText text >>= decodeJson decoder
+
+-- | The text as JSON, or one failure at the document.
+parsedText ∷ String → Either (NonEmptyArray DecodeFailure) Json
+parsedText text = either unparsable pure (jsonParser text)
   where
   unparsable message = decodedEither (refuseAt rootPath "JSON" message)
-  parsed json = decodedEither (decoder.decode rootPath json)
+
+-- | The parsed document decoded, or every failure.
+decodeJson
+  ∷ ∀ a. Decoder a → Json → Either (NonEmptyArray DecodeFailure) a
+decodeJson decoder json = decodedEither (decoder.decode rootPath json)
 
 -- | A decoder of one value narrowed by a check; anything else it meets,
 -- | the inner decoder's failure included, is refused as not `expected`.
@@ -153,28 +167,12 @@ mapDecoder change inner = inner { decode = decode }
   where
   decode path json = change <$> inner.decode path json
 
--- | An object of the known fields, built from them; each other field is a
--- | failure after the build's own.
-objectOf ∷ ∀ a. Array String → (Fields → Decoded a) → Decoder a
-objectOf known build = { expected, decode }
-  where
-  expected = "an object"
-  decode path json = caseJsonObject (mismatch expected path json)
-    (fieldsAt path)
-    json
-  fieldsAt path object = const <$> build { path, object }
-    <*> sequence_ (Object.toArrayWithKey (unknownAt path) object)
-  unknownAt path name value
-    | Array.elem name known = pure unit
-    | otherwise = unknownField (atField name path) value
-
--- | A required field, decoded at its own path.
-field ∷ ∀ a. String → Decoder a → Fields → Decoded a
-field name inner fields = maybe' missing (inner.decode path)
+-- | A field that may be left out or written null, either meaning none
+-- | (P2-T01 ruling 2).
+optionalField ∷ ∀ a. String → Decoder a → Fields → Decoded (Maybe a)
+optionalField name inner fields = maybe (pure Nothing)
+  ((nullOr inner).decode (atField name fields.path))
   (Object.lookup name fields.object)
-  where
-  path = atField name fields.path
-  missing _ = refuseAt path inner.expected "nothing"
 
 -- | Every field of an object, its name read as a key; `keyExpected` says
 -- | what a name that is no key should have been.
@@ -218,20 +216,5 @@ fieldsBy decoderFor = { expected, decode }
     json
   fieldAt path name json = (decoderFor name).decode (atField name path) json
 
-unknownField ∷ Path → Json → Decoded Unit
-unknownField path value = refuseAt path "no such field" (foundOf value)
-
 itemAt ∷ ∀ a. Decoder a → Path → Int → Json → Decoded a
 itemAt item path index json = item.decode (atIndex index path) json
-
-mismatch ∷ ∀ a. String → Path → Json → Decoded a
-mismatch expected path json = refuseAt path expected (foundOf json)
-
--- | Choices written as `a`, `a or b`, or `a, b or c`.
-listed ∷ NonEmptyArray String → String
-listed choices = case NonEmptyArray.init choices of
-  [] → NonEmptyArray.last choices
-  earlier → orList earlier (NonEmptyArray.last choices)
-
-orList ∷ Array String → String → String
-orList earlier last = joinWith ", " earlier <> " or " <> last

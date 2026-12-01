@@ -1,16 +1,10 @@
 {
+  "format": 2,
   "sentence": "Birds are singing.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Birds", "category": "noun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["are", "singing"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "noun": "Birds" } },
+      "predicate": { "verb": { "words": ["are", "singing"] } }
     }
   ]
 }

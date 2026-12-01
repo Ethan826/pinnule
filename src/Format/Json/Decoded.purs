@@ -10,6 +10,7 @@ module Format.Json.Decoded
   , Path
   , refusal
   , refuseAt
+  , mismatch
   , decodedEither
   , andThen
   , expecting
@@ -85,6 +86,10 @@ decodedEither (Decoded result) = result
 -- | function, not `Bind`, so `<*>` keeps every failure.
 andThen ∷ ∀ a b. (a → Decoded b) → Decoded a → Decoded b
 andThen check (Decoded result) = either (Decoded <<< Left) check result
+
+-- | The value at a path refused as not `expected`, naming what it is.
+mismatch ∷ ∀ a. String → Path → Json → Decoded a
+mismatch expected path json = refuseAt path expected (foundOf json)
 
 -- | The result with each failure at the path itself said to expect
 -- | `expected` instead; failures further in keep their own.

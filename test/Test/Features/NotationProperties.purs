@@ -9,7 +9,7 @@ import Data.Maybe (maybe)
 import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
 import Domain.Grammar (NounPhrase, Sentence(..))
 import Domain.Grammar.Head (headWord)
-import Domain.Grammar.Modifier (modifierWord)
+import Domain.Grammar.Modifier (nounModifierWord, verbModifierWord)
 import Effect.Class (liftEffect)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
@@ -72,12 +72,12 @@ expectedSummary sentence@(SimpleSentence clause) =
   where
   object = clause.predicate.directObject
   verbSummary =
-    { onLine: NonEmptyArray.toArray clause.predicate.verb
-    , slanted: map modifierWord clause.predicate.modifiers
+    { onLine: NonEmptyArray.toArray clause.predicate.verb.words
+    , slanted: map verbModifierWord clause.predicate.verb.modifiers
     }
 
 phraseSummary ∷ NounPhrase → SlotSummary
 phraseSummary phrase =
   { onLine: [ headWord phrase.head ]
-  , slanted: map modifierWord phrase.modifiers
+  , slanted: map nounModifierWord phrase.modifiers
   }

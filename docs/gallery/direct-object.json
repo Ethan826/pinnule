@@ -1,18 +1,12 @@
 {
+  "format": 2,
   "sentence": "Dogs chase cats.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Dogs", "category": "noun" },
-        "modifiers": []
-      },
+      "subject": { "head": { "noun": "Dogs" } },
       "predicate": {
-        "verb": ["chase"],
-        "modifiers": [],
-        "directObject": {
-          "head": { "word": "cats", "category": "noun" },
-          "modifiers": []
-        }
+        "verb": { "words": ["chase"] },
+        "directObject": { "head": { "noun": "cats" } }
       }
     }
   ]

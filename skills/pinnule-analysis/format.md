@@ -1,18 +1,22 @@
 # The analysis format
 
-An analysis is one JSON object. Its shape mirrors the grammar: a field
-names a grammatical function (subject, verb, object), and each word says
-its own category (noun, adjective and so on). Every example in
-[examples.md](examples.md) is a complete analysis that passes the check;
-copy the shape from there.
+An analysis is one JSON object in format 2. Its shape mirrors the
+grammar: a field names a grammatical function (subject, verb, object),
+and each word sits under its category: `{ "noun": "rain" }` is the noun
+*rain*. Every example in [examples.md](examples.md) is a complete analysis
+that passes the check; copy the shape from there.
 
-Every field below is required, even when it is empty. A field Pinnule does
-not know is refused, not ignored. Categories are lowercase strings.
+A field that holds nothing may be left out. A missing `modifiers` means
+none, and so does `"modifiers": []` or `"modifiers": null`. A missing
+`directObject` means none, and so does `"directObject": null`; a list is
+refused there, since a direct object is one noun phrase. A field Pinnule does not know is refused, not
+ignored, so a misspelled field fails with its path.
 
 ## The document
 
 | Field | Holds |
 |---|---|
+| `format` | The number `2`. A document without it is format 1, which Pinnule no longer reads. |
 | `sentence` | The sentence exactly as written, with its capital letters and punctuation. |
 | `alternatives` | A list of one or more analyses of the sentence. Write one unless the sentence is genuinely ambiguous (see SKILL.md). |
 
@@ -30,9 +34,15 @@ predicate.
 
 | Field | Holds |
 |---|---|
-| `verb` | A list of the verb's words, one or more, as strings: `["conquers"]`, `["is", "falling"]`. Helping verbs are part of the verb. |
-| `modifiers` | A list of the words that modify the verb, each a word with category `adverb`. Write `[]` when there are none. |
-| `directObject` | A noun phrase: what receives the action. Write `null` when there is none. |
+| `verb` | The verb, an object described below. |
+| `directObject` | A noun phrase: what receives the action. Leave it out when there is none. |
+
+## A verb
+
+| Field | Holds |
+|---|---|
+| `words` | A list of the verb's words, one or more, as strings: `["conquers"]`, `["is", "falling"]`. Helping verbs are part of the verb. |
+| `modifiers` | A list of the words that modify the verb, each written `{ "adverb": "quietly" }`. Leave it out when there are none. |
 
 ## A noun phrase
 
@@ -40,18 +50,21 @@ The subject and the direct object are noun phrases.
 
 | Field | Holds |
 |---|---|
-| `head` | The main word, as a word with category `noun` or `pronoun`. |
-| `modifiers` | A list of the words that describe the head, each a word with category `article`, `adjective` or `noun`. Write `[]` when there are none. |
+| `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`. |
+| `modifiers` | A list of the words that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`. Leave it out when there are none. |
 
 ## A word
 
-A head and every modifier are written the same way:
-`{ "word": "rain", "category": "noun" }`.
+A head and every modifier are written the same way: an object with
+exactly one key, the word's category, whose value is the word exactly as
+it appears in the sentence, with the same capital letters and without the
+punctuation around it. `{ "adjective": "cold" }` is the adjective *cold*.
 
-| Field | Holds |
-|---|---|
-| `word` | The word exactly as it appears in the sentence, with the same capital letters and without the punctuation around it. |
-| `category` | The word's part of speech, one of those below. |
+Each place takes only its own categories. A noun's modifiers are
+`article`, `adjective` or `noun`; a verb's modifiers are `adverb`.
+`{ "adverb": "quietly" }` among a noun's modifiers is refused, with its
+path and the categories that place takes. An object with two keys, or
+none, is refused the same way.
 
 ## Categories
 
@@ -85,6 +98,16 @@ A modifier of the verb may be:
   modifies the verb itself is drawable; an adverb that modifies an
   adjective or another adverb (*very*, *extremely*) is not.
 
+## Keys for later
+
+Format 2 reserves these keys for constructs Pinnule cannot draw yet:
+`conjuncts`, `joiners`, `correlative` and `shared` (compound parts),
+`appositive`, `name` (a head of several words), `possessive`, `phrase`
+(prepositional phrases), `coordinated`, and a word written as an object
+(`{ "adjective": { "word": "cold" } }`, a modifier with its own
+modifiers). Each is refused with its path and "not supported yet (Phase
+2)". Decline a sentence that needs one.
+
 ## The rules the check enforces
 
 - Each word of the sentence appears in the tree exactly as many times as
@@ -112,14 +135,12 @@ A modifier of the verb may be:
 <!-- example: quoted-word -->
 ```json
 {
+  "format": 2,
   "sentence": "'Birds' fly.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "'Birds'", "category": "noun" },
-        "modifiers": []
-      },
-      "predicate": { "verb": ["fly"], "modifiers": [], "directObject": null }
+      "subject": { "head": { "noun": "'Birds'" } },
+      "predicate": { "verb": { "words": ["fly"] } }
     }
   ]
 }

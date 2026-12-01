@@ -2,6 +2,8 @@
 -- | each, starting with the JSON path or field it concerns.
 module Program.Messages
   ( decodeLine
+  , retiredFormatLine
+  , unknownFormatLine
   , validationLine
   , unmeasurableLine
   , svgLine
@@ -56,6 +58,20 @@ lineSeparator = 0x2028
 
 paragraphSeparator ∷ Int
 paragraphSeparator = 0x2029
+
+-- | How each refused format ends: what to write instead.
+writeFormatTwo ∷ String
+writeFormatTwo = "write \"format\": 2 (see skills/pinnule-analysis/format.md)"
+
+-- | An analysis without `"format": 2` (P2-T01 ruling 5), at the document.
+retiredFormatLine ∷ String
+retiredFormatLine = "document: format 1 is no longer read; " <> writeFormatTwo
+
+-- | An analysis whose `format` is neither 1 nor 2, with the value as
+-- | found, at the document (P2-T01, round 2, F2).
+unknownFormatLine ∷ String → String
+unknownFormatLine found = "document: format " <> found <> " is not known; "
+  <> writeFormatTwo
 
 -- | The text with every character that could break a line or drive a
 -- | terminal escaped (see `breaksLine`), so one diagnostic is one line

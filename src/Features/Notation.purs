@@ -20,9 +20,9 @@ import Domain.Diagram
   , Role(..)
   , Slot
   )
-import Domain.Grammar (NounPhrase, Predicate, Sentence(..))
+import Domain.Grammar (NounPhrase, Predicate, Sentence(..), Verb)
 import Domain.Grammar.Head (headWord)
-import Domain.Grammar.Modifier (Modifier, modifierWord)
+import Domain.Grammar.Modifier (nounModifierWord, verbModifierWord)
 import Features.Validate (ValidAnalysis, analysisOf)
 
 -- | One diagram per alternative, in the order of the alternatives.
@@ -43,17 +43,22 @@ predicateContinuations predicate = Array.cons verbContinuation
   (maybe [] objectContinuation predicate.directObject)
   where
   verbContinuation =
-    { divider: SubjectPredicate Primary
-    , slot: { words: predicate.verb, branches: slant <$> predicate.modifiers }
-    }
+    { divider: SubjectPredicate Primary, slot: verbSlot predicate.verb }
   objectContinuation object =
     [ { divider: DirectObject Primary, slot: phraseSlot object } ]
+
+verbSlot ∷ Verb → Slot
+verbSlot verb =
+  { words: verb.words
+  , branches: slant <<< verbModifierWord <$> verb.modifiers
+  }
 
 phraseSlot ∷ NounPhrase → Slot
 phraseSlot phrase =
   { words: NonEmptyArray.singleton (headWord phrase.head)
-  , branches: slant <$> phrase.modifiers
+  , branches: slant <<< nounModifierWord <$> phrase.modifiers
   }
 
-slant ∷ Modifier → Branch
-slant modifier = Slant { role: Secondary, word: modifierWord modifier }
+-- | A modifier's word on a slant under its slot.
+slant ∷ String → Branch
+slant word = Slant { role: Secondary, word }

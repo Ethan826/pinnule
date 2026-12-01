@@ -1,5 +1,5 @@
--- | The three reference sentences as JSON in T04 ruling 1's shape, written
--- | by hand, and "Love conquers." with any of its parts replaced.
+-- | The three reference sentences as JSON v2 (P2-T01 ruling 1), written by
+-- | hand, and "Love conquers." with any of its parts replaced.
 module Test.AnalysisJson
   ( Parts
   , loveConquersJson
@@ -9,15 +9,23 @@ module Test.AnalysisJson
   , twoAlternativesJson
   , twoAlternativesOf
   , loveConquersWith
+  , nounPhrase
+  , modifier
   ) where
 
 import Prelude
 
 import Data.String (joinWith)
 
--- | The JSON text of each part of "Love conquers.".
+-- | The JSON text of each part of "Love conquers.": the document's
+-- | fields before `alternatives`, the subject, the verb and the
+-- | predicate's fields after the verb.
 type Parts =
-  { sentence ∷ String, subject ∷ String, verb ∷ String, object ∷ String }
+  { sentence ∷ String
+  , subject ∷ String
+  , verb ∷ String
+  , object ∷ String
+  }
 
 loveConquersJson ∷ String
 loveConquersJson = loveConquersWith identity
@@ -30,38 +38,37 @@ loveConquersWith change = documentOf parts.sentence
   parts = change
     { sentence: "\"Love conquers.\""
     , subject: nounPhrase "Love" "noun" []
-    , verb: "[ \"conquers\" ]"
-    , object: "null"
+    , verb: "{ \"words\": [ \"conquers\" ] }"
+    , object: ""
     }
 
 clearThinkingJson ∷ String
 clearThinkingJson = documentOf "\"Clear thinking makes clear writing.\""
   [ clauseOf
       (nounPhrase "thinking" "noun" [ modifier "Clear" "adjective" ])
-      "[ \"makes\" ]"
-      (nounPhrase "writing" "noun" [ modifier "clear" "adjective" ])
+      "{ \"words\": [ \"makes\" ] }"
+      ( ", \"directObject\": "
+          <> nounPhrase "writing" "noun" [ modifier "clear" "adjective" ]
+      )
   ]
 
--- | Ruling 1's example, as the ruling writes it.
+-- | "The cold November rain is falling.", written out in full.
 coldRainJson ∷ String
 coldRainJson =
   """{
+  "format": 2,
   "sentence": "The cold November rain is falling.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "rain", "category": "noun" },
+        "head": { "noun": "rain" },
         "modifiers": [
-          { "word": "The", "category": "article" },
-          { "word": "cold", "category": "adjective" },
-          { "word": "November", "category": "noun" }
+          { "article": "The" },
+          { "adjective": "cold" },
+          { "noun": "November" }
         ]
       },
-      "predicate": {
-        "verb": ["is", "falling"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["is", "falling"] } }
     }
   ]
 }"""
@@ -71,25 +78,21 @@ coldRainJson =
 loveConquersAllJson ∷ String
 loveConquersAllJson =
   """{
+  "format": 2,
   "sentence": "Love conquers all.",
   "alternatives": [
     {
-      "subject": { "head": { "word": "Love", "category": "noun" },
-                   "modifiers": [] },
+      "subject": { "head": { "noun": "Love" } },
       "predicate": {
-        "verb": ["conquers"],
-        "modifiers": [],
-        "directObject": { "head": { "word": "all", "category": "pronoun" },
-                          "modifiers": [] }
+        "verb": { "words": ["conquers"] },
+        "directObject": { "head": { "pronoun": "all" } }
       }
     },
     {
-      "subject": { "head": { "word": "Love", "category": "noun" },
-                   "modifiers": [] },
+      "subject": { "head": { "noun": "Love" } },
       "predicate": {
-        "verb": ["conquers"],
-        "modifiers": [ { "word": "all", "category": "adverb" } ],
-        "directObject": null
+        "verb": { "words": ["conquers"],
+                  "modifiers": [ { "adverb": "all" } ] }
       }
     }
   ]
@@ -104,32 +107,45 @@ twoAlternativesOf ∷ String → String
 twoAlternativesOf subject = documentOf sentence [ clause, clause ]
   where
   sentence = "\"" <> subject <> " conquers.\""
-  clause = clauseOf (nounPhrase subject "noun" []) "[ \"conquers\" ]" "null"
+  clause = clauseOf (nounPhrase subject "noun" [])
+    "{ \"words\": [ \"conquers\" ] }"
+    ""
+
+-- | A noun phrase from its head, the head's category and its modifiers;
+-- | with none, `modifiers` is left out.
+nounPhrase ∷ String → String → Array String → String
+nounPhrase head category modifiers = "{ \"head\": " <> modifier head category
+  <> modifiersField modifiers
+  <> " }"
+
+-- | The `modifiers` field with its leading comma, left out when empty.
+modifiersField ∷ Array String → String
+modifiersField modifiers
+  | modifiers == [] = ""
+  | otherwise = modifiersListed modifiers
+
+modifiersListed ∷ Array String → String
+modifiersListed modifiers = ", \"modifiers\": " <> listOf modifiers
+
+-- | A one-key category object: `{ "adjective": "cold" }`.
+modifier ∷ String → String → String
+modifier word category = "{ \"" <> category <> "\": \"" <> word <> "\" }"
 
 documentOf ∷ String → Array String → String
-documentOf sentence alternatives = "{ \"sentence\": " <> sentence
+documentOf sentence alternatives = "{ \"format\": 2, \"sentence\": "
+  <> sentence
   <> ", \"alternatives\": "
   <> listOf alternatives
   <> " }"
 
+-- | A clause from its subject, its verb, and the rest of its predicate's
+-- | fields, written with their leading comma.
 clauseOf ∷ String → String → String → String
-clauseOf subject verb object = "{ \"subject\": " <> subject
+clauseOf subject verb rest = "{ \"subject\": " <> subject
   <> ", \"predicate\": { \"verb\": "
   <> verb
-  <> ", \"modifiers\": [], \"directObject\": "
-  <> object
+  <> rest
   <> " } }"
-
-nounPhrase ∷ String → String → Array String → String
-nounPhrase word category modifiers = "{ \"head\": " <> modifier word category
-  <> ", \"modifiers\": "
-  <> listOf modifiers
-  <> " }"
-
-modifier ∷ String → String → String
-modifier word category = "{ \"word\": \"" <> word <> "\", \"category\": \""
-  <> category
-  <> "\" }"
 
 listOf ∷ Array String → String
 listOf items = "[ " <> joinWith ", " items <> " ]"

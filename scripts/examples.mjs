@@ -1,14 +1,17 @@
-// Examples gate (T05 ruling 3). The skill (every .md file under
-// skills/pinnule-analysis/, read together) and the primer
-// (docs/grammar-primer.md) are two sets of examples, each a marker line
-// `<!-- example: <name> -->` then a json fenced block, read by
+// Examples gate (T05 ruling 3, P2-T01 ruling 8). The skill (every .md file
+// under skills/pinnule-analysis/, read together), the primer
+// (docs/grammar-primer.md) and README.md are three sets of examples, each a
+// marker line `<!-- example: <name> -->` then a json fenced block, read by
 // examples-markdown.mjs, which also states the Markdown subset and what it
-// reports. Each example runs through the compiled Program.Command on
+// reports; README.md may hold raw HTML lines, and requires no example by
+// name, but every json block in it must be a named example that runs.
+// Each example runs through the compiled Program.Command on
 // in-memory files: `check` exits 0, printing nothing; in EB Garamond,
 // `render` prints one well-formed SVG document for one alternative, and
 // `render --out-dir out` prints nothing and writes exactly out/1.svg to
-// out/<n>.svg, each one SVG. Each set holds every required example by name,
-// showing its construct in its JSON. SKILL.md has the front matter
+// out/<n>.svg, each one SVG. The skill and the primer each hold every
+// required example by name, showing its construct in its JSON v2 (a
+// word's category is its object's one key). SKILL.md has the front matter
 // examples-markdown.mjs reads. A symbolic link in a set (checked with lstat,
 // never followed) is a finding and is not read. Blind spots: it cannot judge
 // whether an analysis is grammatically right; it reads only these files,
@@ -27,6 +30,7 @@ import { frontMatterFindings, scanSet } from "./examples-markdown.mjs"
 
 const skillRoot = "skills/pinnule-analysis"
 const [primerPath, exampleFile] = ["docs/grammar-primer.md", "example.json"]
+const readmePath = "README.md"
 const metricsPath = "assets/fonts/eb-garamond/metrics.json"
 const [fontsRoot, fontMetrics] = ["fonts", "fonts/eb-garamond/metrics.json"]
 const outputDirectory = "out"
@@ -34,16 +38,26 @@ const listOf = (value) => Array.isArray(value) ? value : []
 const when = (condition, problem) => condition ? [problem] : []
 const parsed = (json) => { try { return JSON.parse(json) } catch {} }
 const alternativesOf = (analysis) => listOf(analysis?.alternatives)
+// JSON v2 (P2-T01 ruling 1): a word's category is the one key of its
+// object, `modifiers` and `directObject` may be left out.
+const categoryOf = (word) => typeof word === "object" && word !== null &&
+  Object.keys(word).length === 1 ? Object.keys(word)[0] : undefined
 const objectOf = (clause) => clause?.predicate?.directObject
-const modifiersOf = (clause) => [clause?.subject, clause?.predicate,
+const hasObject = (clause) =>
+  typeof objectOf(clause) === "object" && objectOf(clause) !== null
+const verbOf = (clause) => clause?.predicate?.verb
+const verbWords = (clause) => listOf(verbOf(clause)?.words)
+const modifiersOf = (clause) => [clause?.subject, verbOf(clause),
   objectOf(clause)].flatMap((part) => listOf(part?.modifiers))
-const categories = (words) => words.map((word) => word?.category)
+const categories = (words) => words.map(categoryOf)
 const anyWith = (shows) => (analysis) => alternativesOf(analysis).some(shows)
 const modifier = (category) =>
   anyWith((clause) => categories(modifiersOf(clause)).includes(category))
-const bare = (clause) => clause?.subject?.head?.category === "noun" &&
-  listOf(clause?.predicate?.verb).length === 1 &&
-  modifiersOf(clause).length === 0 && objectOf(clause) === null
+const headIs = (category) => (clause) =>
+  categoryOf(clause?.subject?.head) === category
+const bare = (clause) => headIs("noun")(clause) &&
+  verbWords(clause).length === 1 && modifiersOf(clause).length === 0 &&
+  !hasObject(clause)
 
 // Each required example's name, what it must show, and the check.
 const constructs = {
@@ -51,24 +65,23 @@ const constructs = {
     "and no direct object", (analysis) => alternativesOf(analysis)
     .length > 0 && alternativesOf(analysis).every(bare)],
   "pronoun-subject": ["a pronoun head in the subject",
-    anyWith((clause) => clause?.subject?.head?.category === "pronoun")],
+    anyWith(headIs("pronoun"))],
   "verb-phrase": ["a verb of two or more words",
-    anyWith((clause) => listOf(clause?.predicate?.verb).length >= 2)],
+    anyWith((clause) => verbWords(clause).length >= 2)],
   article: ["an article modifier", modifier("article")],
   adjective: ["an adjective modifier", modifier("adjective")],
   "attributive-noun": ["a noun modifier", modifier("noun")],
-  adverb: ["an adverb among the predicate's modifiers", anyWith((clause) =>
-    categories(listOf(clause?.predicate?.modifiers)).includes("adverb"))],
-  "direct-object": ["a direct object", anyWith((clause) =>
-    typeof objectOf(clause) === "object" && objectOf(clause) !== null)],
+  adverb: ["an adverb among the verb's modifiers", anyWith((clause) =>
+    categories(listOf(verbOf(clause)?.modifiers)).includes("adverb"))],
+  "direct-object": ["a direct object", anyWith(hasObject)],
   "object-modifiers": ["a direct object with at least one modifier",
     anyWith((clause) => listOf(objectOf(clause)?.modifiers).length > 0)],
   alternatives: ["two or more alternatives",
     (analysis) => alternativesOf(analysis).length >= 2],
 }
 export const requiredNames = Object.keys(constructs)
-export const coverageFindings = (setName, examples) =>
-  requiredNames.flatMap((name) => {
+export const coverageFindings = (setName, examples,
+  required = requiredNames) => required.flatMap((name) => {
     const example = examples.find((candidate) => candidate.name === name)
     const [description, shows] = constructs[name]
     return example === undefined ? [`${setName}: no example named "${name}"`]
@@ -173,10 +186,14 @@ const membersOf = (path) => {
   return { links: paths.filter(isLink), files: paths.filter((member) =>
     !isLink(member) && member.endsWith(".md")).map(document) }
 }
+// The README needs no example by name, but each json block in it must be
+// one, and must run.
 export const documentSets = (base = ".") => [
   { name: "skill", frontMatter: join(base, skillRoot, "SKILL.md"),
     ...membersOf(join(base, skillRoot)) },
-  { name: "primer", ...membersOf(join(base, primerPath)) }]
+  { name: "primer", ...membersOf(join(base, primerPath)) },
+  { name: "readme", required: [], rawHtml: true,
+    ...membersOf(join(base, readmePath)) }]
 export const setFindings = (set, runner) => {
   const links = listOf(set.links)
     .map((path) => `${path}: symbolic link, not read`)
@@ -184,9 +201,10 @@ export const setFindings = (set, runner) => {
   const text = set.files.find(({ path }) => path === set.frontMatter)?.text
   const front = set.frontMatter === undefined ? []
     : frontMatterFindings(set.frontMatter, text ?? "")
-  const { examples, findings } = scanSet(set.files)
+  const { examples, findings } = scanSet(set.files,
+    { rawHtml: set.rawHtml === true })
   return [...links, ...front, ...findings,
-    ...coverageFindings(set.name, examples),
+    ...coverageFindings(set.name, examples, set.required),
     ...examples.flatMap((example) => runFindings(example, runner))]
 }
 if (import.meta.main) {

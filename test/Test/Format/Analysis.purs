@@ -1,28 +1,37 @@
--- | Decoding an analysis from JSON (T04 ruling 1): the format mirrors the
--- | grammar tree, every field is required, an unknown field is refused,
--- | and every failure names its path and what was expected there.
+-- | Decoding an analysis from JSON v2 (P2-T01 rulings 1 and 2): the
+-- | format mirrors the grammar tree, a word's category is its key, and an
+-- | empty field may be left out, written empty or written null.
 module Test.Format.Analysis (analysisSpec) where
 
 import Prelude
 
-import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Variant (Variant, inj, match)
+import Data.Foldable (for_)
+import Data.Maybe (Maybe(..))
 import Domain.Grammar (Analysis)
-import Format.Analysis (AnalysisErrors, decodeAnalysis)
-import Format.Json (DecodeFailure)
-import Test.Analyses (clearThinking, coldRain, loveConquers)
+import Domain.Grammar.Head as Head
+import Domain.Grammar.Modifier as Modifier
+import Test.Analyses
+  ( analysisOf
+  , clauseOf
+  , clearThinking
+  , coldRain
+  , loveConquers
+  , phrase
+  , verb
+  )
 import Test.AnalysisJson
   ( clearThinkingJson
   , coldRainJson
+  , loveConquersAllJson
   , loveConquersJson
   , loveConquersWith
+  , modifier
   )
+import Test.Format.AnalysisFailures (analysisFailuresSpec)
+import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
-import Type.Proxy (Proxy(..))
-
-type Outcome = Either (Variant (AnalysisErrors ())) Analysis
 
 analysisSpec ∷ Spec Unit
 analysisSpec = describe "Format.Analysis" do
@@ -30,135 +39,85 @@ analysisSpec = describe "Format.Analysis" do
     decodedAnalysis loveConquersJson `shouldEqual` Right loveConquers
     decodedAnalysis clearThinkingJson `shouldEqual` Right clearThinking
     decodedAnalysis coldRainJson `shouldEqual` Right coldRain
-  it "refuses a missing field" do
-    decodedAnalysis (loveConquersWith _ { subject = noModifiers })
-      `shouldEqual` refused
-        { path: "alternatives[0].subject.modifiers"
-        , expected: "an array"
-        , found: "nothing"
-        }
-        []
-  it "refuses an unknown field" do
-    decodedAnalysis (loveConquersWith _ { subject = extraField })
-      `shouldEqual` refused
-        { path: "alternatives[0].subject.extra"
-        , expected: "no such field"
-        , found: "1"
-        }
-        []
-  it "refuses a wrong type" do
-    decodedAnalysis (loveConquersWith _ { sentence = "5" })
-      `shouldEqual` refused
-        { path: "sentence", expected: "a string", found: "5" }
-        []
-  it "refuses an unknown head category" do
-    decodedAnalysis (loveConquersWith _ { subject = verbHead })
-      `shouldEqual` refused
-        { path: "alternatives[0].subject.head.category"
-        , expected: "\"noun\" or \"pronoun\""
-        , found: "\"verb\""
-        }
-        []
-  it "refuses an unknown modifier category" do
-    decodedAnalysis (loveConquersWith _ { subject = determiner })
-      `shouldEqual` refused
-        { path: "alternatives[0].subject.modifiers[0].category"
-        , expected: "\"article\", \"adjective\", \"noun\" or \"adverb\""
-        , found: "\"determiner\""
-        }
-        []
-  it "refuses a verb of no words" do
-    decodedAnalysis (loveConquersWith _ { verb = "[]" })
-      `shouldEqual` refused
-        { path: "alternatives[0].predicate.verb"
-        , expected: "at least one word"
-        , found: "an empty array"
-        }
-        []
-  it "refuses an analysis of no alternatives" do
-    decodedAnalysis """{ "sentence": "Love conquers.", "alternatives": [] }"""
-      `shouldEqual` refused
-        { path: "alternatives"
-        , expected: "at least one alternative"
-        , found: "an empty array"
-        }
-        []
-  it "reports three failures in different places, in document order" do
-    decodedAnalysis (loveConquersWith threeFailures)
-      `shouldEqual` refused
-        { path: "sentence", expected: "a string", found: "5" }
-        [ { path: "alternatives[0].subject.head.category"
-          , expected: "\"noun\" or \"pronoun\""
-          , found: "\"verb\""
-          }
-        , { path: "alternatives[0].predicate.directObject"
-          , expected: "an object or null"
-          , found: "\"x\""
-          }
-        ]
-  it "brackets a key that is not an identifier, so no two paths meet" do
-    -- A key named head.category under subject is not the category of
-    -- subject's head: it is written in brackets, as JSON escapes it.
-    pathsOf (loveConquersWith _ { subject = dottedKey })
-      `shouldEqual` [ "alternatives[0].subject[\"head.category\"]" ]
-    pathsOf (loveConquersWith (withRootField "\"\""))
-      `shouldEqual` [ "[\"\"]" ]
-    pathsOf (loveConquersWith (withRootField "\"a\\nb\""))
-      `shouldEqual` [ "[\"a\\nb\"]" ]
-    pathsOf (loveConquersWith (withRootField "\"say \\\"hi\\\"\""))
-      `shouldEqual` [ "[\"say \\\"hi\\\"\"]" ]
-    -- An identifier as jq writes one: a letter or "_", then letters,
-    -- digits or "_".
-    pathsOf (loveConquersWith (withRootField "\"_ok1\""))
-      `shouldEqual` [ "_ok1" ]
-    pathsOf (loveConquersWith (withRootField "\"1st\""))
-      `shouldEqual` [ "[\"1st\"]" ]
-    pathsOf (loveConquersWith (withRootField "\"a$\""))
-      `shouldEqual` [ "[\"a$\"]" ]
-    pathsOf (loveConquersWith (withRootField "\"é\""))
-      `shouldEqual` [ "[\"é\"]" ]
-  it "refuses a document that is not an object" do
-    decodedAnalysis "[]" `shouldEqual` refused
-      { path: "", expected: "an object", found: "an array" }
-      []
-  it "refuses text that is not JSON, at the document" do
-    map _.path (failuresOf (decodedAnalysis "{")) `shouldEqual` [ "" ]
-    map _.expected (failuresOf (decodedAnalysis "{"))
-      `shouldEqual` [ "JSON" ]
+    decodedAnalysis loveConquersAllJson `shouldEqual` Right loveConquersAll
+  it "decodes the owner's example, the verb's adverb under its key" do
+    decodedAnalysis leavesFallJson `shouldEqual` Right leavesFall
+  it "reads a noun's modifiers left out, empty or null as none" do
+    for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
+      decodedAnalysis (loveConquersWith _ { subject = loveWith spelling })
+        `shouldEqual` Right loveConquers
+  it "reads a verb's modifiers left out, empty or null as none" do
+    for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
+      decodedAnalysis (loveConquersWith _ { verb = conquersWith spelling })
+        `shouldEqual` Right loveConquers
+  it "reads a direct object left out or null as none" do
+    for_ [ "", ", \"directObject\": null" ] \spelling →
+      decodedAnalysis (loveConquersWith _ { object = spelling })
+        `shouldEqual` Right loveConquers
+  it "tells the spellings of none from a modifier and an object" do
+    decodedAnalysis (loveConquersWith _ { subject = loveWith trueLove })
+      `shouldEqual` Right trueLoveConquers
+    decodedAnalysis (loveConquersWith _ { verb = conquersWith atLast })
+      `shouldEqual` Right loveConquersAtLast
+    decodedAnalysis (loveConquersWith _ { object = allObject })
+      `shouldEqual` Right loveConquersAllObject
+  analysisFailuresSpec
   where
-  noModifiers = """{ "head": { "word": "Love", "category": "noun" } }"""
-  extraField =
-    """{ "head": { "word": "Love", "category": "noun" }, "modifiers": [],"""
-      <> """ "extra": 1 }"""
-  verbHead =
-    """{ "head": { "word": "Love", "category": "verb" }, "modifiers": [] }"""
-  determiner =
-    """{ "head": { "word": "Love", "category": "noun" }, "modifiers": """
-      <> """[ { "word": "Love", "category": "determiner" } ] }"""
-  threeFailures parts =
-    parts { sentence = "5", subject = verbHead, object = "\"x\"" }
-  dottedKey =
-    """{ "head": { "word": "Love", "category": "noun" }, "modifiers": [],"""
-      <> """ "head.category": "noun" }"""
-  -- The sentence's text, then one more field of the document.
-  withRootField key parts =
-    parts { sentence = "\"Love conquers.\", " <> key <> ": 1" }
-  pathsOf text = map _.path (failuresOf (decodedAnalysis text))
+  loveWith rest = "{ \"head\": { \"noun\": \"Love\" }" <> rest <> " }"
+  conquersWith rest = "{ \"words\": [ \"conquers\" ]" <> rest <> " }"
+  trueLove = ", \"modifiers\": [ " <> modifier "true" "adjective" <> " ]"
+  atLast = ", \"modifiers\": [ " <> modifier "last" "adverb" <> " ]"
+  allObject = ", \"directObject\": { \"head\": { \"pronoun\": \"all\" } }"
 
--- | `decodeAnalysis` with its error row closed.
-decodedAnalysis ∷ String → Outcome
-decodedAnalysis = decodeAnalysis
-
-refused ∷ DecodeFailure → Array DecodeFailure → Outcome
-refused first rest = Left
-  ( inj (Proxy ∷ Proxy "undecodableAnalysis")
-      (NonEmptyArray.cons' first rest)
+-- | "Love conquers all.", each way `loveConquersAllJson` writes it.
+loveConquersAll ∷ Analysis
+loveConquersAll = analysisOf "Love conquers all."
+  [ clauseOf (phrase "Love" []) (verb "conquers" []) Nothing
+      [ Modifier.Adverb "all" ]
+  ]
+  ( clauseOf (phrase "Love" []) (verb "conquers" [])
+      (Just { head: Head.Pronoun "all", modifiers: [] })
+      []
   )
 
-failuresOf ∷ Outcome → Array DecodeFailure
-failuresOf outcome = case outcome of
-  Left errors → listedFailures errors
-  Right _ → []
-  where
-  listedFailures errors =
-    match { undecodableAnalysis: NonEmptyArray.toArray } errors
+-- | The owner's example of P2-T01 ruling 1, as the ruling writes it.
+leavesFallJson ∷ String
+leavesFallJson =
+  """{
+  "format": 2,
+  "sentence": "The leaves fall quietly.",
+  "alternatives": [{
+    "subject": { "head": { "noun": "leaves" },
+                 "modifiers": [{ "article": "The" }] },
+    "predicate": { "verb": { "words": ["fall"],
+                             "modifiers": [{ "adverb": "quietly" }] } }
+  }]
+}"""
+
+leavesFall ∷ Analysis
+leavesFall = analysisOf "The leaves fall quietly." []
+  ( clauseOf (phrase "leaves" [ Modifier.Article "The" ]) (verb "fall" [])
+      Nothing
+      [ Modifier.Adverb "quietly" ]
+  )
+
+trueLoveConquers ∷ Analysis
+trueLoveConquers = analysisOf "Love conquers." []
+  ( clauseOf (phrase "Love" [ Modifier.Adjective "true" ])
+      (verb "conquers" [])
+      Nothing
+      []
+  )
+
+loveConquersAtLast ∷ Analysis
+loveConquersAtLast = analysisOf "Love conquers." []
+  ( clauseOf (phrase "Love" []) (verb "conquers" []) Nothing
+      [ Modifier.Adverb "last" ]
+  )
+
+loveConquersAllObject ∷ Analysis
+loveConquersAllObject = analysisOf "Love conquers." []
+  ( clauseOf (phrase "Love" []) (verb "conquers" [])
+      (Just { head: Head.Pronoun "all", modifiers: [] })
+      []
+  )

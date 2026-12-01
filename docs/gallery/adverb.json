@@ -1,19 +1,17 @@
 {
+  "format": 2,
   "sentence": "The leaves fall quietly.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "leaves", "category": "noun" },
-        "modifiers": [
-          { "word": "The", "category": "article" }
-        ]
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
       },
       "predicate": {
-        "verb": ["fall"],
-        "modifiers": [
-          { "word": "quietly", "category": "adverb" }
-        ],
-        "directObject": null
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [{ "adverb": "quietly" }]
+        }
       }
     }
   ]

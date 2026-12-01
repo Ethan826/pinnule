@@ -1,16 +1,10 @@
 {
+  "format": 2,
   "sentence": "Love conquers.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Love", "category": "noun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["conquers"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "noun": "Love" } },
+      "predicate": { "verb": { "words": ["conquers"] } }
     }
   ]
 }

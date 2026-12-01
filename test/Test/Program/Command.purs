@@ -28,6 +28,7 @@ import Test.Program.Expected
   , usageLine
   )
 import Test.Program.FontFile (fontFileSpec)
+import Test.Program.FormatVersion (formatVersionSpec)
 import Test.Program.Memory (Disk, Memory, memoryCapabilities, runMemory)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -35,6 +36,7 @@ import Test.Spec.Assertions (shouldEqual)
 commandSpec ∷ Spec Unit
 commandSpec = describe "Program.Command, the command line" do
   fontFileSpec
+  formatVersionSpec
   it "renders one alternative to stdout, exactly" do
     disk ← diskWith [ Tuple "love.json" loveConquersJson ]
     svg ← expectedLoveConquers
@@ -75,8 +77,8 @@ commandSpec = describe "Program.Command, the command line" do
     outcomeOf disk [ "check", "bad.json" ] `shouldEqual`
       { stdout: ""
       , stderr: "sentence: expected a string, found 5\n"
-          <> "alternatives[0].subject.head.category: expected \"noun\" or "
-          <> "\"pronoun\", found \"verb\"\n"
+          <> "alternatives[0].subject.head: expected one key: \"noun\" or "
+          <> "\"pronoun\", found the key \"verb\"\n"
           <> "alternatives[0].predicate.directObject: expected an object or "
           <> "null, found \"x\"\n"
       , exit: 1
@@ -184,15 +186,16 @@ commandSpec = describe "Program.Command, the command line" do
     outcomeOf disk [ "render", "a.json", "--out-dir", "o", "--out-dir", "p" ]
       `shouldEqual` usage "--out-dir given twice"
   where
-  threeFailures parts =
-    parts { sentence = "5", subject = verbHead, object = "\"x\"" }
-  verbHead =
-    """{ "head": { "word": "Love", "category": "verb" }, "modifiers": [] }"""
+  threeFailures parts = parts
+    { sentence = "5"
+    , subject = verbHead
+    , object = ", \"directObject\": \"x\""
+    }
+  verbHead = """{ "head": { "verb": "Love" } }"""
   wrongSentence parts = parts { sentence = "\"Hate conquers.\"" }
   chinese parts = parts
     { sentence = "\"中 conquers.\""
-    , subject = """{ "head": { "word": "中", "category": "noun" },"""
-        <> """ "modifiers": [] }"""
+    , subject = """{ "head": { "noun": "中" } }"""
     }
   usage problem =
     { stdout: "", stderr: problem <> "\n" <> usageLine, exit: 2 }

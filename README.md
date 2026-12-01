@@ -45,21 +45,25 @@ The intent is in [vision.md](vision.md), and the current plan in
 
 ## Usage
 
-Write the analysis as JSON:
+Write the analysis as JSON, in format 2. Each word sits under its
+category: here "Love" is a noun.
 
+<!-- example: love-conquers -->
 ```json
 {
+  "format": 2,
   "sentence": "Love conquers.",
   "alternatives": [
     {
-      "subject": { "head": { "word": "Love", "category": "noun" },
-                   "modifiers": [] },
-      "predicate": { "verb": ["conquers"], "modifiers": [],
-                     "directObject": null }
+      "subject": { "head": { "noun": "Love" } },
+      "predicate": { "verb": { "words": ["conquers"] } }
     }
   ]
 }
 ```
+
+The whole format is in
+[skills/pinnule-analysis/format.md](skills/pinnule-analysis/format.md).
 
 Then build once and draw it:
 

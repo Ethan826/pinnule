@@ -1,7 +1,7 @@
 -- | Generated analyses of the Phase 1 slice: every shape the slice allows
 -- | (object or none, zero to three modifiers on each phrase and on the
--- | predicate, a verb of one to three words, nouns and pronouns), with
--- | words drawn from a small vocabulary so that repeats are common.
+-- | verb, a verb of one to three words, nouns and pronouns), with words
+-- | drawn from a small vocabulary so that repeats are common.
 module Test.GrammarGenerators
   ( genWord
   , genSentence
@@ -23,16 +23,14 @@ import Data.String (joinWith)
 import Domain.Grammar (Analysis, Clause, NounPhrase, Sentence(..))
 import Domain.Grammar.Head (headWord)
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier (Modifier, modifierWord)
-import Domain.Grammar.Modifier as Modifier
-import Test.QuickCheck.Gen
-  ( Gen
-  , chooseInt
-  , elements
-  , oneOf
-  , shuffle
-  , vectorOf
+import Domain.Grammar.Modifier
+  ( NounModifier
+  , VerbModifier
+  , nounModifierWord
+  , verbModifierWord
   )
+import Domain.Grammar.Modifier as Modifier
+import Test.QuickCheck.Gen (Gen, chooseInt, elements, oneOf, shuffle, vectorOf)
 
 genWord ∷ Gen String
 genWord = elements
@@ -40,32 +38,34 @@ genWord = elements
 
 genSentence ∷ Gen Sentence
 genSentence = sentenceOf <$> genPhrase <*> genVerb <*> genObject
-  <*> genModifiers
+  <*> genVerbModifiers
   where
-  sentenceOf subject verb directObject modifiers = SimpleSentence
-    { subject, predicate: { verb, directObject, modifiers } }
+  sentenceOf subject words directObject modifiers = SimpleSentence
+    { subject, predicate: { verb: { words, modifiers }, directObject } }
   genVerb = NonEmptyArray.cons' <$> genWord <*> genWords
   genWords = chooseInt 0 2 >>= flip vectorOf genWord
   genObject = oneOf
     (NonEmptyArray.cons' (pure Nothing) [ Just <$> genPhrase ])
 
 genPhrase ∷ Gen NounPhrase
-genPhrase = phraseOf <$> genHead <*> genModifiers
+genPhrase = phraseOf <$> genHead <*> genNounModifiers
   where
   phraseOf head modifiers = { head, modifiers }
   genHead = oneOf
     (NonEmptyArray.cons' (Head.Noun <$> genWord) [ Head.Pronoun <$> genWord ])
 
-genModifiers ∷ Gen (Array Modifier)
-genModifiers = chooseInt 0 3 >>= flip vectorOf genModifier
+genNounModifiers ∷ Gen (Array NounModifier)
+genNounModifiers = chooseInt 0 3 >>= flip vectorOf genModifier
   where
   genModifier = oneOf
     ( NonEmptyArray.cons' (Modifier.Article <$> genWord)
         [ Modifier.Adjective <$> genWord
-        , Modifier.Noun <$> genWord
-        , Modifier.Adverb <$> genWord
+        , Modifier.AttributiveNoun <$> genWord
         ]
     )
+
+genVerbModifiers ∷ Gen (Array VerbModifier)
+genVerbModifiers = chooseInt 0 3 >>= flip vectorOf (Modifier.Adverb <$> genWord)
 
 -- | One to three alternatives over the same words, and the sentence they
 -- | come from with its words in a shuffled order.
@@ -81,7 +81,7 @@ genAnalysis = do
     }
 
 -- | Other trees over the same words: every list reversed, subject and
--- | object swapped, the predicate's modifiers moved to the subject.
+-- | object swapped, the subject's modifiers moved to the object.
 rearrangements ∷ Sentence → NonEmptyArray Sentence
 rearrangements (SimpleSentence clause) = SimpleSentence
   <$> NonEmptyArray.cons' reversed [ swapped, moved ]
@@ -90,29 +90,35 @@ rearrangements (SimpleSentence clause) = SimpleSentence
   reversed =
     { subject: reversePhrase clause.subject
     , predicate:
-        { verb: NonEmptyArray.reverse predicate.verb
+        { verb:
+            { words: NonEmptyArray.reverse predicate.verb.words
+            , modifiers: Array.reverse predicate.verb.modifiers
+            }
         , directObject: reversePhrase <$> predicate.directObject
-        , modifiers: Array.reverse predicate.modifiers
         }
     }
   reversePhrase phrase = phrase { modifiers = Array.reverse phrase.modifiers }
   swapped = maybe clause swapWith predicate.directObject
   swapWith object = clause
     { subject = object, predicate { directObject = Just clause.subject } }
-  moved = clause
-    { subject { modifiers = clause.subject.modifiers <> predicate.modifiers }
-    , predicate { modifiers = [] }
+  moved = maybe clause moveTo predicate.directObject
+  moveTo object = clause
+    { subject { modifiers = [] }
+    , predicate
+        { directObject = Just object
+            { modifiers = object.modifiers <> clause.subject.modifiers }
+        }
     }
 
 -- | The words of a tree, in tree order.
 treeWords ∷ Sentence → Array String
 treeWords (SimpleSentence clause) = phraseWords clause.subject
-  <> NonEmptyArray.toArray clause.predicate.verb
-  <> map modifierWord clause.predicate.modifiers
+  <> NonEmptyArray.toArray clause.predicate.verb.words
+  <> map verbModifierWord clause.predicate.verb.modifiers
   <> maybe [] phraseWords clause.predicate.directObject
   where
   phraseWords phrase = [ headWord phrase.head ]
-    <> map modifierWord phrase.modifiers
+    <> map nounModifierWord phrase.modifiers
 
 -- | A sentence's text: its tree's words with spaces, then a full stop.
 writtenSentence ∷ Sentence → String
@@ -144,22 +150,26 @@ type Removal = { word ∷ String, clause ∷ Clause }
 -- | when its head is its only word.
 freeRemovals ∷ Clause → Array Removal
 freeRemovals clause =
-  (withSubject <$> modifierRemovals clause.subject.modifiers)
+  (withSubject <$> removalsBy nounModifierWord clause.subject.modifiers)
     <> Array.catMaybes (Array.mapWithIndex verbRemoval verbWords)
-    <> (withModifiers <$> modifierRemovals predicate.modifiers)
+    <> (withModifiers <$> removalsBy verbModifierWord verb.modifiers)
     <> maybe [] objectRemovals predicate.directObject
   where
   predicate = clause.predicate
-  verbWords = NonEmptyArray.toArray predicate.verb
+  verb = predicate.verb
+  verbWords = NonEmptyArray.toArray verb.words
   withSubject { word, rest } =
     { word, clause: clause { subject { modifiers = rest } } }
   withModifiers { word, rest } =
-    { word, clause: clause { predicate { modifiers = rest } } }
+    { word, clause: clause { predicate { verb { modifiers = rest } } } }
   verbRemoval index word = withVerb word
     <$> NonEmptyArray.fromArray (withoutIndex index verbWords)
-  withVerb word rest = { word, clause: clause { predicate { verb = rest } } }
+  withVerb word rest =
+    { word, clause: clause { predicate { verb { words = rest } } } }
   objectRemovals object = loneHeadRemoval object
-    <> (withObjectModifiers object <$> modifierRemovals object.modifiers)
+    <> (withObjectModifiers object <$> objectModifierRemovals object)
+  objectModifierRemovals object =
+    removalsBy nounModifierWord object.modifiers
   loneHeadRemoval object
     | Array.null object.modifiers = [ objectRemoved object ]
     | otherwise = []
@@ -183,11 +193,12 @@ refilled { word: donor, clause } =
     , clause: clause { subject { head = Head.Noun donor } }
     }
   verbRefilled
-    | NonEmptyArray.length predicate.verb == 1 = [ soleVerbRefilled ]
+    | NonEmptyArray.length predicate.verb.words == 1 = [ soleVerbRefilled ]
     | otherwise = []
   soleVerbRefilled =
-    { word: NonEmptyArray.head predicate.verb
-    , clause: clause { predicate { verb = NonEmptyArray.singleton donor } }
+    { word: NonEmptyArray.head predicate.verb.words
+    , clause: clause
+        { predicate { verb { words = NonEmptyArray.singleton donor } } }
     }
   objectRefilled = maybe [] (Array.singleton <<< objectHeadRefilled)
     predicate.directObject
@@ -200,30 +211,37 @@ refilled { word: donor, clause } =
     }
 
 -- | Every tree with one more word than the given one: the word appended
--- | to the verb, as an adjective to each phrase and to the predicate, or,
--- | in a clause with no object, as a one-word object.
+-- | to the verb, as an adjective to each phrase, as an adverb to the verb,
+-- | or, in a clause with no object, as a one-word object.
 additions ∷ String → Sentence → Array Sentence
 additions word (SimpleSentence clause) = SimpleSentence
   <$> (grown <> maybe [ newObject ] objectAddition predicate.directObject)
   where
   newObject = objectWith { head: Head.Noun word, modifiers: [] }
   predicate = clause.predicate
+  verb = predicate.verb
   grown =
     [ clause { subject { modifiers = withWord clause.subject.modifiers } }
-    , clause { predicate { verb = NonEmptyArray.snoc predicate.verb word } }
-    , clause { predicate { modifiers = withWord predicate.modifiers } }
+    , clause
+        { predicate { verb { words = NonEmptyArray.snoc verb.words word } } }
+    , clause { predicate { verb { modifiers = withAdverb verb.modifiers } } }
     ]
   withWord modifiers = Array.snoc modifiers (Modifier.Adjective word)
+  withAdverb modifiers = Array.snoc modifiers (Modifier.Adverb word)
   objectAddition object =
     [ objectWith (object { modifiers = withWord object.modifiers }) ]
   objectWith object = clause { predicate { directObject = Just object } }
 
-modifierRemovals
-  ∷ Array Modifier → Array { word ∷ String, rest ∷ Array Modifier }
-modifierRemovals modifiers = Array.mapWithIndex removedAt modifiers
+-- | Each modifier removed in turn, with its word and the others.
+removalsBy
+  ∷ ∀ modifier
+  . (modifier → String)
+  → Array modifier
+  → Array { word ∷ String, rest ∷ Array modifier }
+removalsBy wordOf modifiers = Array.mapWithIndex removedAt modifiers
   where
   removedAt index modifier =
-    { word: modifierWord modifier, rest: withoutIndex index modifiers }
+    { word: wordOf modifier, rest: withoutIndex index modifiers }
 
 withoutIndex ∷ ∀ a. Int → Array a → Array a
 withoutIndex index items = Array.take index items

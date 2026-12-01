@@ -137,9 +137,11 @@ Exit statuses:
 Failures go to standard error, and what they name depends on their kind.
 
 - A wrong analysis (status 1) is reported one failure per line, and each
-  names where it is in the JSON, as `alternatives[0].subject.head.category:
-  expected "noun" or "pronoun", found "verb"` or `alternatives[1]: missing
-  from the tree "quietly"`. Alternatives count from 0 in these paths. All
+  names where it is in the JSON, as `alternatives[0].subject.head:
+  expected one key: "noun" or "pronoun", found the key "verb"` or
+  `alternatives[1]: missing from the tree "quietly"`. Alternatives count
+  from 0 in these paths. A file without `"format": 2` fails once, at
+  `document`: format 1 is no longer read. All
   such failures are reported, not only the first. A character the font
   lacks is reported this way too, naming its alternative, the character
   and the font.
@@ -152,7 +154,8 @@ Failures go to standard error, and what they name depends on their kind.
   fault, but no place in the JSON.
 
 The check has a limit. It proves that the analysis is well formed and
-complete: every field is present, every category is known, and the tree
+complete: every field is known, every category stands where the grammar
+allows it, and the tree
 uses each word of the sentence exactly as often as the sentence does. It
 cannot tell whether the analysis is grammatically right. An analysis that
 calls *quietly* a noun modifier of the subject, or swaps the subject and

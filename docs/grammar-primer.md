@@ -4,8 +4,9 @@ Pinnule's code names the parts of traditional grammar: subjects,
 predicates, modifiers and the rest. This primer explains each term the
 code uses, for a reader who never learned it at school. Each term has its
 meaning in plain words, an example sentence, the sentence's analysis in
-Pinnule's JSON format, and Pinnule's drawing of it, taken from the
-[gallery](gallery/README.md).
+Pinnule's JSON format (format 2, in which each word sits under its
+category: `{ "noun": "Love" }`), and Pinnule's drawing of it, taken from
+the [gallery](gallery/README.md).
 
 ## How to read a diagram
 
@@ -28,18 +29,12 @@ each alternative analysis of it is one simple sentence: one clause.
 <!-- example: sentence -->
 ```json
 {
+  "format": 2,
   "sentence": "Love conquers.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Love", "category": "noun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["conquers"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "noun": "Love" } },
+      "predicate": { "verb": { "words": ["conquers"] } }
     }
   ]
 }
@@ -58,20 +53,14 @@ stayed because it rained") come in a later phase.
 <!-- example: clause -->
 ```json
 {
+  "format": 2,
   "sentence": "Dogs chase cats.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Dogs", "category": "noun" },
-        "modifiers": []
-      },
+      "subject": { "head": { "noun": "Dogs" } },
       "predicate": {
-        "verb": ["chase"],
-        "modifiers": [],
-        "directObject": {
-          "head": { "word": "cats", "category": "noun" },
-          "modifiers": []
-        }
+        "verb": { "words": ["chase"] },
+        "directObject": { "head": { "noun": "cats" } }
       }
     }
   ]
@@ -92,20 +81,15 @@ The subject is drawn left of the divider that crosses the baseline.
 <!-- example: subject -->
 ```json
 {
+  "format": 2,
   "sentence": "Tall trees sway.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "trees", "category": "noun" },
-        "modifiers": [
-          { "word": "Tall", "category": "adjective" }
-        ]
+        "head": { "noun": "trees" },
+        "modifiers": [{ "adjective": "Tall" }]
       },
-      "predicate": {
-        "verb": ["sway"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["sway"] } }
     }
   ]
 }
@@ -124,21 +108,19 @@ In "The leaves fall quietly.", the predicate is *fall quietly*.
 <!-- example: predicate -->
 ```json
 {
+  "format": 2,
   "sentence": "The leaves fall quietly.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "leaves", "category": "noun" },
-        "modifiers": [
-          { "word": "The", "category": "article" }
-        ]
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
       },
       "predicate": {
-        "verb": ["fall"],
-        "modifiers": [
-          { "word": "quietly", "category": "adverb" }
-        ],
-        "directObject": null
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [{ "adverb": "quietly" }]
+        }
       }
     }
   ]
@@ -152,7 +134,7 @@ In "The leaves fall quietly.", the predicate is *fall quietly*.
 The verb states an action or a state of being, and changes with tense
 (*sings*, *sang*, *is singing*). It can be one word or several: helping
 verbs such as *is*, *has*, *will* and *can* belong to it. In Pinnule's
-format, `verb` is a list of words, written in the sentence's order and
+format, the verb's `words` is a list, written in the sentence's order and
 drawn together on the baseline.
 
 In "Birds are singing.", the verb is *are singing*.
@@ -160,18 +142,12 @@ In "Birds are singing.", the verb is *are singing*.
 <!-- example: verb-phrase -->
 ```json
 {
+  "format": 2,
   "sentence": "Birds are singing.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Birds", "category": "noun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["are", "singing"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "noun": "Birds" } },
+      "predicate": { "verb": { "words": ["are", "singing"] } }
     }
   ]
 }
@@ -191,20 +167,14 @@ In "Dogs chase cats.", dogs chase what? *Cats*.
 <!-- example: direct-object -->
 ```json
 {
+  "format": 2,
   "sentence": "Dogs chase cats.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Dogs", "category": "noun" },
-        "modifiers": []
-      },
+      "subject": { "head": { "noun": "Dogs" } },
       "predicate": {
-        "verb": ["chase"],
-        "modifiers": [],
-        "directObject": {
-          "head": { "word": "cats", "category": "noun" },
-          "modifiers": []
-        }
+        "verb": { "words": ["chase"] },
+        "directObject": { "head": { "noun": "cats" } }
       }
     }
   ]
@@ -227,23 +197,19 @@ and *clear* modifies *writing*.
 <!-- example: object-modifiers -->
 ```json
 {
+  "format": 2,
   "sentence": "Clear thinking makes clear writing.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "thinking", "category": "noun" },
-        "modifiers": [
-          { "word": "Clear", "category": "adjective" }
-        ]
+        "head": { "noun": "thinking" },
+        "modifiers": [{ "adjective": "Clear" }]
       },
       "predicate": {
-        "verb": ["makes"],
-        "modifiers": [],
+        "verb": { "words": ["makes"] },
         "directObject": {
-          "head": { "word": "writing", "category": "noun" },
-          "modifiers": [
-            { "word": "clear", "category": "adjective" }
-          ]
+          "head": { "noun": "writing" },
+          "modifiers": [{ "adjective": "clear" }]
         }
       }
     }
@@ -264,18 +230,12 @@ In "Love conquers.", *Love* is a noun, the head of the subject.
 <!-- example: noun-subject -->
 ```json
 {
+  "format": 2,
   "sentence": "Love conquers.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "Love", "category": "noun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["conquers"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "noun": "Love" } },
+      "predicate": { "verb": { "words": ["conquers"] } }
     }
   ]
 }
@@ -293,18 +253,12 @@ In "She sings.", *She* is a pronoun.
 <!-- example: pronoun-subject -->
 ```json
 {
+  "format": 2,
   "sentence": "She sings.",
   "alternatives": [
     {
-      "subject": {
-        "head": { "word": "She", "category": "pronoun" },
-        "modifiers": []
-      },
-      "predicate": {
-        "verb": ["sings"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "subject": { "head": { "pronoun": "She" } },
+      "predicate": { "verb": { "words": ["sings"] } }
     }
   ]
 }
@@ -322,20 +276,15 @@ In "The bell rang.", *The* is an article modifying *bell*.
 <!-- example: article -->
 ```json
 {
+  "format": 2,
   "sentence": "The bell rang.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "bell", "category": "noun" },
-        "modifiers": [
-          { "word": "The", "category": "article" }
-        ]
+        "head": { "noun": "bell" },
+        "modifiers": [{ "article": "The" }]
       },
-      "predicate": {
-        "verb": ["rang"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["rang"] } }
     }
   ]
 }
@@ -354,20 +303,15 @@ In "Tall trees sway.", *Tall* is an adjective modifying *trees*.
 <!-- example: adjective -->
 ```json
 {
+  "format": 2,
   "sentence": "Tall trees sway.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "trees", "category": "noun" },
-        "modifiers": [
-          { "word": "Tall", "category": "adjective" }
-        ]
+        "head": { "noun": "trees" },
+        "modifiers": [{ "adjective": "Tall" }]
       },
-      "predicate": {
-        "verb": ["sway"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["sway"] } }
     }
   ]
 }
@@ -388,22 +332,19 @@ noun.
 <!-- example: attributive-noun -->
 ```json
 {
+  "format": 2,
   "sentence": "The cold November rain is falling.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "rain", "category": "noun" },
+        "head": { "noun": "rain" },
         "modifiers": [
-          { "word": "The", "category": "article" },
-          { "word": "cold", "category": "adjective" },
-          { "word": "November", "category": "noun" }
+          { "article": "The" },
+          { "adjective": "cold" },
+          { "noun": "November" }
         ]
       },
-      "predicate": {
-        "verb": ["is", "falling"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["is", "falling"] } }
     }
   ]
 }
@@ -422,21 +363,19 @@ In "The leaves fall quietly.", *quietly* is an adverb modifying *fall*.
 <!-- example: adverb -->
 ```json
 {
+  "format": 2,
   "sentence": "The leaves fall quietly.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "leaves", "category": "noun" },
-        "modifiers": [
-          { "word": "The", "category": "article" }
-        ]
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
       },
       "predicate": {
-        "verb": ["fall"],
-        "modifiers": [
-          { "word": "quietly", "category": "adverb" }
-        ],
-        "directObject": null
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [{ "adverb": "quietly" }]
+        }
       }
     }
   ]
@@ -457,33 +396,22 @@ are French) or an attributive noun (they teach French).
 <!-- example: alternatives -->
 ```json
 {
+  "format": 2,
   "sentence": "French teachers protest.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "teachers", "category": "noun" },
-        "modifiers": [
-          { "word": "French", "category": "adjective" }
-        ]
+        "head": { "noun": "teachers" },
+        "modifiers": [{ "adjective": "French" }]
       },
-      "predicate": {
-        "verb": ["protest"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["protest"] } }
     },
     {
       "subject": {
-        "head": { "word": "teachers", "category": "noun" },
-        "modifiers": [
-          { "word": "French", "category": "noun" }
-        ]
+        "head": { "noun": "teachers" },
+        "modifiers": [{ "noun": "French" }]
       },
-      "predicate": {
-        "verb": ["protest"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["protest"] } }
     }
   ]
 }

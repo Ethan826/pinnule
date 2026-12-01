@@ -26,6 +26,7 @@ import Test.Features.Validate (validateSpec)
 import Test.Features.ValidateProperties (validatePropertiesSpec)
 import Test.Features.StyleRelations (styleRelationsSpec)
 import Test.Format.Analysis (analysisSpec)
+import Test.Format.Gallery (gallerySpec)
 import Test.Format.Json (jsonSpec)
 import Test.Format.Metrics (metricsDecodingSpec)
 import Test.Format.Svg (svgSpec)
@@ -62,6 +63,7 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   fontSpec
   jsonSpec
   analysisSpec
+  gallerySpec
   metricsDecodingSpec
   commandSpec
   cliSpec

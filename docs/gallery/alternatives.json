@@ -1,31 +1,20 @@
 {
+  "format": 2,
   "sentence": "French teachers protest.",
   "alternatives": [
     {
       "subject": {
-        "head": { "word": "teachers", "category": "noun" },
-        "modifiers": [
-          { "word": "French", "category": "adjective" }
-        ]
+        "head": { "noun": "teachers" },
+        "modifiers": [{ "adjective": "French" }]
       },
-      "predicate": {
-        "verb": ["protest"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["protest"] } }
     },
     {
       "subject": {
-        "head": { "word": "teachers", "category": "noun" },
-        "modifiers": [
-          { "word": "French", "category": "noun" }
-        ]
+        "head": { "noun": "teachers" },
+        "modifiers": [{ "noun": "French" }]
       },
-      "predicate": {
-        "verb": ["protest"],
-        "modifiers": [],
-        "directObject": null
-      }
+      "predicate": { "verb": { "words": ["protest"] } }
     }
   ]
 }
