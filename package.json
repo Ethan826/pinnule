@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs && purs-tidy check src test negative tools/style/src && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/negative.mjs && node scripts/style.mjs && node scripts/vendored.mjs",
+    "check": "node scripts/build.mjs && purs-tidy check src test negative tools/style/src && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/negative.mjs && node scripts/fonts.mjs && node scripts/style.mjs && node scripts/vendored.mjs",
     "denylist": "node scripts/denylist.mjs tree",
     "test": "node scripts/build.mjs . test && node --test scripts/*.test.mjs",
     "verify": "npm run check && npm run test"

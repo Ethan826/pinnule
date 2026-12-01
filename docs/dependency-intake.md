@@ -167,3 +167,36 @@ use only `arrays`, `either`, `maybe`, `prelude`, `strings` and `variant`.
 Apart from that, T03's modules use `arrays`, `either`,
 `foldable-traversable`, `js-bigints`, `maybe`, `prelude`, `strings` and
 `variant`, all listed under "Library".
+
+## Font: EB Garamond (T04 preparation)
+
+- Why: T04 measures text with a real font's metrics, so the drawing
+  matches the font the SVG names. EB Garamond is an open serif close to
+  tarlatan.org's look, chosen by the owner on 2026-11-30.
+- What is taken: only its metrics, extracted into
+  `assets/fonts/eb-garamond/metrics.json` (units per em, hhea ascender and
+  descender, the advance of each of its 2091 code points, default
+  instance `wght` 400), and its license as `LICENSE.txt`. The font file
+  itself is not in the repository, and nothing loads it at run time.
+- Source: pinned in `assets/fonts/eb-garamond/source.json` to google/fonts
+  commit `f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe`, with the SHA-256 of
+  the font and the license file. `tools/fonts/build.py` rebuilds both
+  outputs byte for byte (checked twice on 2026-11-30) and refuses a hash
+  mismatch; `scripts/fonts.mjs` checks every entry offline. A font is
+  configuration: another font is another directory with a `source.json`.
+- Alternatives: a system font named by the SVG (its metrics are not known
+  to the engine, and differ by machine); embedding the font in each SVG
+  (large files; possible later); a run-time font parser (an npm dependency
+  in Runtime for a one-off extraction).
+- License: SIL Open Font License 1.1, which permits redistributing the
+  license and derived metrics.
+
+## Tooling: fontTools 4.60.2 (owner-side, T04 preparation)
+
+- Why: `tools/fonts/build.py` reads the font's `head`, `hhea`, `hmtx`,
+  `cmap` and `fvar` tables with it.
+- Footprint: a Python package on the owner's machine, used only to
+  (re)build a font entry. Not a dependency of the library, the tests or
+  the gates; `scripts/fonts.mjs` and the tests read only the extracted
+  JSON.
+- License: MIT.
