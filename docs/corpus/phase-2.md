@@ -21,6 +21,16 @@ or in the 1889 *Key*), against the reference analysis (owner decision
 6a). Every row below is "pending" until then; the task file records the
 result and the page.
 
+Scan checks done:
+
+- C01 to C04 (2026-12-01): HL p. 28 (scan n43). Wording matches all four.
+  C01 has a printed diagram: "very" on a parallel slant hanging from a
+  short leg that leaves "quietly"'s slant to the left; Key p. 68,
+  sentence 15 ("extremely well", scan n77), draws the same. This
+  corrects notation reference 2.7, which said the offset was to the
+  right. C02 to C04 have no printed diagram in HL; the reference
+  analyses follow C01's construct.
+
 ## Sentences
 
 | ID | Source | Sentence | Constructs | Tranche |

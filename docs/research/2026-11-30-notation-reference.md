@@ -320,8 +320,21 @@ alone hangs from the preposition's slant ("just below the Falls").
 Later sources: Moutoux sentence 12 ("extremely courteous") is listed but
 I did not view its image. Florey shows nothing comparable.
 
+Correction (2026-12-01, both scans viewed at full size): the leg leaves
+the principal's slant toward the **left**, partway down it, and the
+dependent slant hangs from the leg's left end, parallel to the
+principal, on its lower-left side, and runs further down than the
+principal. HL p. 28 ("very" under "quietly", scan n43) and Key p. 68,
+sentence 15 ("extremely" under "well", scan n77) agree. The earlier
+reading above ("offset to the right") was wrong. The dependent's word
+reads along its own slant on that slant's upper-right side, between the
+two slants; the principal's word stays on the principal's upper-right
+side. HL draws a small overhang of the leg past the dependent slant's
+start; the Key barely any.
+
 Recommend: R&K: a parallel slant joined to its principal's slant by a
-short horizontal leg. The exact leg length is a layout constant.
+short horizontal leg to the left. The leg's length and where it leaves
+the principal are layout values.
 
 ### 2.8 Prepositional phrases
 
