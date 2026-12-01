@@ -8,3 +8,4 @@ generated-docs/
 .env
 .spec-results
 .build/
+.DS_Store
