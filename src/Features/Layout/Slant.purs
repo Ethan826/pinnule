@@ -1,8 +1,11 @@
 -- | A modifier's slant (T03 rulings 1, 4 and 6). The slant runs from its
 -- | attachment point on the line above along (3, 4); its word reads along
--- | it on its upper-right side, the text gap off it. The word starts far
--- | enough along that its text box clears the line it hangs from by the
--- | text gap, and the slant runs on past the word by the slant extension.
+-- | it on its upper-right side, the text gap off it, so its descenders
+-- | cross the slant as a level word's cross its line (T04b ruling 1). The
+-- | word starts far enough along that its text box lies the hang gap
+-- | below the centre of the line it hangs from, and an em / 16 below the
+-- | descenders of the words on that line (ruling 2); the slant runs on
+-- | past the word by the slant extension.
 -- |
 -- | Successive slants are parallel, so the distance between two of them
 -- | at right angles is 4/5 of the distance between their attachments.
@@ -29,6 +32,7 @@ import Domain.Geometry
   , displace
   , divideRoundingUp
   , fromInt
+  , negateUnits
   , times
   )
 import Domain.Primitive
@@ -40,7 +44,14 @@ import Domain.Primitive
   )
 import Features.Layout.StrokePolygon (slantPolygon)
 import Domain.TextMetrics (Unmeasurable)
-import Features.Layout.Style (Style, fontOf, settingsOf, sizeOf, strokeFor)
+import Features.Layout.Style
+  ( Style
+  , fontOf
+  , settingsOf
+  , sixteenthOfEm
+  , sizeOf
+  , strokeFor
+  )
 import Features.Layout.TextBox
   ( TextSize
   , slantedTextBox
@@ -95,10 +106,15 @@ slantFragment style slant = slantWith <$> sizeOf style slant.word
 
 -- | How far after the previous slant's attachment a slant of this role
 -- | attaches: at least the attachment gap; far enough that the two text
--- | boxes do not overlap, 4d/5 ≥ ascent + descent; and far enough that
--- | its stroke clears the previous word's text box,
+-- | boxes do not overlap, 4d/5 ≥ ascent + descent, since each word's box
+-- | runs from descent below to ascent above the text gap off its own
+-- | slant; and far enough that its stroke clears the whole of the
+-- | previous word's text box, whose top lies the text gap (rounded to a
+-- | fifth) plus the ascent off the previous slant,
 -- | 4d/5 ≥ text gap + ascent + width / 2, that is
 -- | 8d ≥ 10 (text gap + ascent) + 5 width, with no half unit rounded.
+-- | The hang gap plays no part: both words hang the same drop below the
+-- | line.
 attachmentSpacing ∷ Style → Role → Units
 attachmentSpacing style role = max settings.attachmentGap
   (max textSpacing strokeSpacing)
@@ -145,10 +161,11 @@ offSlant style =
 -- | Where a slant's word starts: `along` the slant by s = 5a, and off it
 -- | by the text gap g = 5b, toward the upper right; the start is
 -- | a (3, 4) + b (4, -3). The text box's highest corner lies
--- | (4s - 3 (g + ascent)) / 5 below the line, which must be at least the
--- | text gap t: a = ceil((5 t + 3 (g + ascent)) / 20). `mkStyle` ensures
--- | t clears half the line's width (R1), so the line's width plays no
--- | part here.
+-- | (4s - 3 (g + ascent)) / 5 below the centre of the line the slant
+-- | hangs from, which must be at least the drop t:
+-- | a = ceil((5 t + 3 (g + ascent)) / 20). `mkStyle` ensures the hang
+-- | gap clears half the line's width (T04b ruling 4), so the line's
+-- | width plays no part here.
 wordSteps ∷ Style → WordSteps
 wordSteps style =
   { along: times slopeLength alongSteps
@@ -158,6 +175,18 @@ wordSteps style =
   where
   gap = offSlant style
   offSteps = divideRoundingUp gap slopeLength
-  rise = times slopeLength (settingsOf style).textGap
+  rise = times slopeLength (dropBelowLine style)
     <> times slopeRun (gap <> (fontOf style).ascent)
   alongSteps = divideRoundingUp rise (slopeLength * slopeFall)
+
+-- | How far below the centre of the line a slant hangs from its word's
+-- | text box must begin (T04b ruling 2): at least the hang gap, and at
+-- | least an em / 16 below the descenders of the words on that line,
+-- | which stand the text gap above its centre and reach
+-- | descent - text gap below it.
+dropBelowLine ∷ Style → Units
+dropBelowLine style = max settings.hangGap
+  (descent <> negateUnits settings.textGap <> sixteenthOfEm settings)
+  where
+  settings = settingsOf style
+  descent = (fontOf style).descent

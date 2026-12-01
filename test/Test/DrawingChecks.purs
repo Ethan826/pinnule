@@ -5,8 +5,12 @@
 -- |   `segmentBounds` (T01) and each label's text box, a horizontal one
 -- |   exactly, a slanted one rounded outward to whole units and grown by
 -- |   the angle allowance, ceil(advance × 873 / 10,000,000) + 1;
--- | - no stroke crosses any label's whole text box, the line the label is
--- |   written on included (R1);
+-- | - no stroke crosses a label's text box (R1), with one narrow exception
+-- |   (T04b ruling 3): the label's own line, and the slants hanging from
+-- |   it, may cross its descender zone, the part of the box below the
+-- |   baseline, and must clear the body above it (`Test.OwnLine` finds
+-- |   them, by their position in the drawing, from the drawing and the
+-- |   style's text gap alone);
 -- | - no two labels' text boxes overlap.
 -- |
 -- | Every box here is computed from the drawing's primitives and the
@@ -21,7 +25,14 @@ import Prelude
 import Data.Array as Array
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Geometry (Box, Point(..), maxCorner, minCorner, toBigInt)
+import Domain.Geometry
+  ( Box
+  , Point(..)
+  , Units
+  , maxCorner
+  , minCorner
+  , toBigInt
+  )
 import Domain.Primitive
   ( Drawing
   , Label
@@ -34,6 +45,7 @@ import Domain.TextMetrics (TextMetrics, lengthUnits)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Metrics (advanceIn)
+import Test.OwnLine (zoneCrossers)
 import Test.Overlap
   ( Polygon
   , interiorsMeet
@@ -61,20 +73,38 @@ boundsFaults metrics drawing = unplaced <> outside
     <> Array.mapMaybe (labelRequirement metrics) labels
   outside = Array.mapMaybe (outsideFault drawing.bounds) required
 
--- | Strokes crossing text boxes, and text boxes overlapping.
-clearanceFaults ∷ TextMetrics → Drawing → Array String
-clearanceFaults metrics drawing = unplaced <> crossings <> overlaps
+-- | Strokes crossing text boxes, and text boxes overlapping, in a drawing
+-- | laid out with the given text gap.
+clearanceFaults ∷ TextMetrics → Units → Drawing → Array String
+clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
   where
-  strokes = map placedStroke (Array.mapMaybe segmentOf drawing.primitives)
-  texts = map (placedText metrics) (Array.mapMaybe labelOf drawing.primitives)
+  segments = Array.mapMaybe segmentOf drawing.primitives
+  labels = Array.mapMaybe labelOf drawing.primitives
+  strokes = map placedStroke segments
+  texts = map (placedText metrics) labels
   unplaced = Array.mapMaybe unplacedFault (strokes <> texts)
-  crossings = do
-    text ← texts
-    stroke ← strokes
-    meetFault " crosses " stroke text
+  crossings = Array.concatMap
+    (crossingsOf metrics (toBigInt textGap) segments)
+    labels
   overlaps = do
     pair ← pairs texts
     meetFault " overlaps " pair.first pair.second
+
+-- | Each stroke crossing the label: its own line and the slants hanging
+-- | from it are checked against the body, every other stroke against the
+-- | whole box.
+crossingsOf
+  ∷ TextMetrics → BigInt → Array Segment → Label → Array String
+crossingsOf metrics textGap segments label =
+  Array.concat (Array.mapWithIndex faultsAt segments)
+  where
+  faultsAt position segment =
+    meetFault " crosses " (placedStroke segment) (boxAt position)
+  text = placedText metrics label
+  body = text { polygon = bodyOf metrics label }
+  exempt = maybe [] crossersOf (advanceIn metrics label.text)
+  crossersOf advance = zoneCrossers { label, advance, textGap } segments
+  boxAt position = if Array.elem position exempt then body else text
 
 segmentOf ∷ Primitive → Maybe Segment
 segmentOf primitive = case primitive of
@@ -105,6 +135,18 @@ placedText metrics label =
     , advance
     , above: toBigInt (lengthUnits metrics.ascent)
     , below: toBigInt (lengthUnits metrics.descent)
+    }
+
+-- | The part of a label's text box above its baseline.
+bodyOf ∷ TextMetrics → Label → Maybe Polygon
+bodyOf metrics label = advanceIn metrics label.text >>= quadrilateralOf
+  where
+  quadrilateralOf advance = textQuadrilateral
+    { start: label.start
+    , direction: label.direction
+    , advance
+    , above: toBigInt (lengthUnits metrics.ascent)
+    , below: zero
     }
 
 unplacedFault ∷ Shape → Maybe String

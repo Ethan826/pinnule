@@ -43,15 +43,17 @@ usageLine =
   "usage: pinnule render <analysis.json> [--font <id>] [--out-dir <dir>]\n"
     <> "       pinnule check <analysis.json>\n"
 
--- | EB Garamond's settings at 1600 units, written out from R1 by hand:
--- | textGap 477 + 150 / 2 + 1600 / 16 = 652, each other spacing its
--- | fraction of 1600, and the family named first.
+-- | EB Garamond's settings at 1600 units, written out by hand from T04b
+-- | rulings 1 and 2: textGap 150 / 2 + 1600 / 16 = 175, hangGap 150 / 2
+-- | + 3 × 1600 / 8 = 675, each other spacing its fraction of 1600, and
+-- | the family named first.
 settings ∷ Settings
 settings =
   { fontSize: fromInt 1600
   , fontFamily: "\"EB Garamond\", \"Iowan Old Style\", "
       <> "\"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif"
-  , textGap: fromInt 652
+  , textGap: fromInt 175
+  , hangGap: fromInt 675
   , slotGap: fromInt 800
   , wordPadding: fromInt 400
   , subjectDividerRise: fromInt 1400

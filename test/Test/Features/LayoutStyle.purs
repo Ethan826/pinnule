@@ -79,55 +79,68 @@ layoutStyleSpec = describe "Features.Layout.Style" do
     -- k = 432 and the slant is (3 × 432, 4 × 432) = (1296, 1728).
     map slantOffsets (zeroAdvanceDrawing "dog" [ "The" ] "barks")
       `shouldEqual` Right [ Offset { x: fromInt 1296, y: fromInt 1728 } ]
-  it "keeps words clear of their line: 2 × gap ≥ 2 × descent + Primary" do
-    -- 2 × 400 = 800 = 2 × 320 + 160; at 161 the words' box would reach
-    -- half a unit into the baseline's stroke.
-    accepted (withPrimary 160) `shouldEqual` true
-    strokeSummary (withPrimary 161)
-      `shouldEqual` refused (Unmet primaryRelation) []
-    -- At the reference width 150: 2 × 395 = 790 = 640 + 150.
-    accepted (fixtureSettings { textGap = fromInt 395 })
-      `shouldEqual` true
-    strokeSummary (fixtureSettings { textGap = fromInt 394 })
-      `shouldEqual` refused (Unmet primaryRelation) []
-  it "keeps a slant's word clear of its slant, with the same relation" do
-    accepted (withSecondary 160) `shouldEqual` true
-    strokeSummary (withSecondary 161)
-      `shouldEqual` refused (Unmet secondaryRelation) []
-  it "keeps a Connector line's word clear of it, with the same relation" do
-    -- A diagram may draw any line as a Connector (T03 round 3, F2):
-    -- 2 × 400 = 800 = 2 × 320 + 160 is accepted, 161 refused.
-    accepted (withConnector 160) `shouldEqual` true
-    strokeSummary (withConnector 161)
-      `shouldEqual` refused (Unmet connectorRelation) []
+  it "keeps a letter's body off its line: 2 × textGap > Primary width" do
+    -- T04b ruling 4. At width 150, a gap of 75 puts the baseline on the
+    -- stroke's edge, touching it; 76 clears it by a unit.
+    strokeSummary (fixtureSettings { textGap = fromInt 75 })
+      `shouldEqual` refused (Unmet (textRelation "primary")) []
+    accepted (fixtureSettings { textGap = fromInt 76 }) `shouldEqual` true
+  it "keeps a slant's word off the line it hangs from: 2 × hangGap > width" do
+    strokeSummary (fixtureSettings { hangGap = fromInt 75 })
+      `shouldEqual` refused (Unmet (hangRelation "primary")) []
+    accepted (fixtureSettings { hangGap = fromInt 76 }) `shouldEqual` true
+  it "decides a light width of 75 on doubled units: 37 refused, 38 accepted" do
+    -- 2 × 37 = 74 < 75 and 2 × 38 = 76 > 75: half of 75 is never
+    -- rounded. Every role is 75 wide here, so each is named.
+    strokeSummary (allLight { textGap = fromInt 37 })
+      `shouldEqual` refused (Unmet (textRelation "primary"))
+        (map (Unmet <<< textRelation) [ "secondary", "connector" ])
+    accepted (allLight { textGap = fromInt 38 }) `shouldEqual` true
+    strokeSummary (allLight { hangGap = fromInt 37 })
+      `shouldEqual` refused (Unmet (hangRelation "primary"))
+        (map (Unmet <<< hangRelation) [ "secondary", "connector" ])
+    accepted (allLight { hangGap = fromInt 38 }) `shouldEqual` true
+  it "holds for a Secondary or Connector line wider than the Primary" do
+    -- A diagram may draw any line in any role (T03 round 3, F2).
+    strokeSummary (withSecondary 800)
+      `shouldEqual` refused (Unmet (textRelation "secondary"))
+        [ Unmet (hangRelation "secondary") ]
+    accepted (withSecondary 799) `shouldEqual` true
+    strokeSummary (withConnector 800)
+      `shouldEqual` refused (Unmet (textRelation "connector"))
+        [ Unmet (hangRelation "connector") ]
+    accepted (withConnector 799) `shouldEqual` true
   it "reports every failure, in order" do
     strokeSummary
       ( fixtureSettings
           { fontSize = fromInt (-1)
           , textGap = fromInt (-1)
+          , hangGap = fromInt (-1)
           , margin = fromInt (-1)
-          , lines { primary { width = fromInt (-150) } }
+          , lines { primary { width = fromInt 0 } }
           }
       )
       `shouldEqual` refused (NotPositive "fontSize")
         [ Negative "textGap"
+        , Negative "hangGap"
         , Negative "margin"
         , NotPositive "primary"
-        , Unmet primaryRelation
-        , Unmet secondaryRelation
-        , Unmet connectorRelation
+        , Unmet (textRelation "primary")
+        , Unmet (textRelation "secondary")
+        , Unmet (textRelation "connector")
+        , Unmet (hangRelation "primary")
+        , Unmet (hangRelation "secondary")
+        , Unmet (hangRelation "connector")
         ]
   where
   zero = fromInt 0
-  withPrimary width = fixtureSettings
-    { lines { primary { width = fromInt width } } }
   withSecondary width = fixtureSettings
     { lines { secondary { width = fromInt width } } }
   withConnector width = fixtureSettings
     { lines { connector { width = fromInt width } } }
-  primaryRelation = "textGap ≥ descent + primary width / 2"
-  secondaryRelation = "textGap ≥ descent + secondary width / 2"
-  connectorRelation = "textGap ≥ descent + connector width / 2"
+  allLight = fixtureSettings { lines { primary { width = fromInt 75 } } }
+  textRelation role = "textGap > " <> role <> " width / 2"
+  hangRelation role = "hangGap > " <> role <> " width / 2"
   hidden field = refused (NotPositive field)
     (map (Unmet <<< shownBeyond field) [ "primary", "secondary", "connector" ])
   shownBeyond field role =

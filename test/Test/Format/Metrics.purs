@@ -11,6 +11,7 @@ import Domain.Font (familyOf)
 import Domain.Geometry (Units, fromInt)
 import Domain.TextMetrics (TextMetrics, Unmeasurable, lengthUnits)
 import Effect.Aff (Aff)
+import Effect.Class (liftEffect)
 import Features.Layout.Style
   ( Settings
   , StyleErrors
@@ -18,6 +19,9 @@ import Features.Layout.Style
   , mkStyle
   , settingsAt
   )
+import Node.Encoding (Encoding(..))
+import Node.FS.Sync (readTextFile)
+import Program.Render (Drawer, drawerFor)
 import Test.Fonts (ebGaramond, ebGaramondMetrics)
 import Test.Format.MetricsInstance
   ( builtFromInstance
@@ -57,17 +61,25 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
   it "refuses a code point the font lacks, naming it and its word" do
     withMetrics \metrics → advanceIn metrics "Love 中"
       `shouldEqual` Left { character: "中", codePoint: 20013, word: "中" }
-  it "accepts the font's own style, and refuses a text gap of 551" do
-    -- R1 gives textGap 477 + 75 + 100 = 652. 2 × 552 = 1104 = 2 × 477
-    -- + 150: 552 is the least gap the descent of 477 allows beside the
-    -- Primary width.
+  it "accepts the reference style, and refuses gaps of half the width" do
+    -- T04b ruling 4: 2 × 175 > 150 and 2 × 675 > 150; at 75 neither
+    -- body nor hanging word clears the Primary line.
     withMetrics \metrics → do
-      (ownSettings metrics).textGap `shouldEqual` fromInt 652
-      verdict metrics (ownSettings metrics) `shouldEqual` Right unit
-      verdict metrics ((ownSettings metrics) { textGap = fromInt 552 })
-        `shouldEqual` Right unit
-      verdict metrics ((ownSettings metrics) { textGap = fromInt 551 })
-        `shouldEqual` styleRefused "textGap ≥ descent + primary width / 2"
+      verdict metrics ownSettings `shouldEqual` Right unit
+      verdict metrics (ownSettings { textGap = fromInt 75 })
+        `shouldEqual` styleRefused "textGap > primary width / 2"
+      verdict metrics (ownSettings { hangGap = fromInt 75 })
+        `shouldEqual` styleRefused "hangGap > primary width / 2"
+  it "gives fonts of different descents the same gaps" do
+    -- EB Garamond's descent at 1600 is 477; the minimal table's, 200 per
+    -- 1000, is 320. Both get textGap 75 + 100 = 175 and hangGap 75 + 600
+    -- = 675 (T04b ruling 1).
+    text ← liftEffect
+      (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
+    map gapsOf (drawerFor "eb-garamond" text)
+      `shouldEqual` Right [ fromInt 175, fromInt 675 ]
+    map gapsOf (drawerFor "t" (tableWith "1000" """{ "76": 584 }"""))
+      `shouldEqual` Right [ fromInt 175, fromInt 675 ]
   it "refuses a table with a missing field, naming it" do
     decoded withoutAscender `shouldEqual` refused
       { path: "ascender"
@@ -148,10 +160,13 @@ withMetrics check = ebGaramondMetrics >>= either fail check
 advanceIn ∷ TextMetrics → String → Either Unmeasurable Units
 advanceIn metrics text = lengthUnits <$> metrics.advance text
 
--- | The settings R1 derives for the metrics at 1600 units.
-ownSettings ∷ TextMetrics → Settings
-ownSettings metrics = settingsAt
-  { fontSize: fromInt 1600, descent: lengthUnits metrics.descent }
+-- | The reference settings at 1600 units, the same for every font.
+ownSettings ∷ Settings
+ownSettings = settingsAt (fromInt 1600)
+
+-- | The text gap and the hang gap a drawer holds.
+gapsOf ∷ Drawer → Array Units
+gapsOf drawer = [ drawer.settings.textGap, drawer.settings.hangGap ]
 
 verdict
   ∷ TextMetrics → Settings → Either (Variant (StyleErrors ())) Unit

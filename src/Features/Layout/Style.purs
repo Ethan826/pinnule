@@ -1,9 +1,9 @@
 -- | A checked style: the settings (`Features.Layout.Settings`), the
 -- | mapping from a line's role to its stroke (T03 ruling 2), and the text
 -- | metrics for the style's font size (ruling 3). `mkStyle` checks the
--- | settings against the metrics once (`Features.Layout.StyleChecks`);
--- | layout takes the checked `Style`, so the relations it relies on hold
--- | for the metrics it measures with.
+-- | settings once (`Features.Layout.StyleChecks`); layout takes the
+-- | checked `Style`, so the relations it relies on hold whatever the
+-- | metrics it measures with.
 module Features.Layout.Style
   ( module Features.Layout.Settings
   , Style
@@ -35,6 +35,7 @@ import Features.Layout.Settings
   , referenceFontSize
   , serifStack
   , settingsAt
+  , sixteenthOfEm
   )
 import Features.Layout.StyleChecks (lengthFailures, relationFailures)
 import Type.Proxy (Proxy(..))
@@ -59,7 +60,7 @@ mkStyle metrics settings = case NonEmptyArray.fromArray failures of
   where
   failures = lengthFailures settings
     <> Array.mapMaybe failureOf [ primary, secondary, connector ]
-    <> relationFailures metrics settings
+    <> relationFailures settings
   failureOf = either Just (const Nothing)
   primary = lineStroke "primary" settings.lines.primary
   secondary = lineStroke "secondary" settings.lines.secondary

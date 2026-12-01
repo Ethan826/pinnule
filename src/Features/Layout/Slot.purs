@@ -1,6 +1,7 @@
 -- | One slot measured as a fragment (T03 ruling 6), its origin at the
 -- | left end of its stretch of baseline. The words, joined by spaces, sit
--- | on the line the text gap above it, after the word padding. The slants
+-- | on the line, their baseline the text gap above its centre so their
+-- | descenders cross it (T04b ruling 1), after the word padding. The slants
 -- | hang in the order given, the first under the start of the words and
 -- | each next one `attachmentSpacing` further on. The stretch is long
 -- | enough for the words and for every attachment point, with the padding
@@ -60,7 +61,8 @@ slotOf style text positions size slants = overlayAll anchors
     { bounds: boxOf origin end, anchors, primitives: [], extent: noExtent }
   words = wordsFragment style anchors size text
 
--- | The words on the line, the text gap above it, after the padding.
+-- | The words on the line, their baseline the text gap above its centre,
+-- | after the padding.
 wordsFragment ∷ Style → Anchors → TextSize → String → Fragment
 wordsFragment style anchors size text =
   { bounds: levelTextBox size start

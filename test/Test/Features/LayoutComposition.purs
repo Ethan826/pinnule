@@ -84,12 +84,15 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- from -3280 to 1475.
     drawnDiagram raised loveConquers `shouldEqual` withStrokes raisedLove
   it "starts a slot's words no earlier than its divider" do
-    -- Text gap 2000 and a divider dropping 8000. The slant's word starts
-    -- a = ceil((5 × 2000 + 3 (2000 + 1280)) / 20) = 992 steps along and
-    -- b = 400 off: 992 (3, 4) + 400 (4, -3) = (4576, 2768), so at
-    -- (4976, 2768). Its top edge starts at 1280 (4, -3) / 5 from there,
-    -- (6000, 2000), and runs x = 6000 + 0.75 (y - 2000), reaching 10500
-    -- at y = 8000, the bottom of the divider's last band. So the divider
+    -- Text gap 2000, hang gap 400 and a divider dropping 8000. The
+    -- slant's word hangs max(400, 320 - 2000 + 100) = 400 below the
+    -- line's centre, so it starts
+    -- a = ceil((5 × 400 + 3 (2000 + 1280)) / 20) = 592 steps along and
+    -- b = 2000 / 5 = 400 off: 592 (3, 4) + 400 (4, -3) = (3376, 1168),
+    -- so at (3776, 1168). Its top edge starts at 1280 (4, -3) / 5 from
+    -- there, (4800, 400), the hang gap below the line, and runs
+    -- x = 4800 + 0.75 (y - 400), reaching 10500 at y = 8000, the bottom
+    -- of the divider's last band. So the divider
     -- stands at 10500 + 800 + 75 = 11375. "barks"'s words (bands -9 to
     -- -5) share no band with it (bands -4 to 19); fitted to "dog"'s
     -- words alone they would start at 400 + 2880 + 800 = 4080. The floor

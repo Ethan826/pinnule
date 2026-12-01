@@ -71,13 +71,16 @@ laidOut style diagram = either (Left <<< show) Right closed
   closed = layout style diagram ∷ Either (Variant (MeasureErrors ())) Drawing
 
 -- | The settings the hand-worked fixtures were worked with: T03's values,
--- | written out, with its text gap of 400, which clears the fixed metric's
--- | descent of 320 (T04 ruling 4; R1 keeps it explicit).
+-- | written out, with its text gap of 400, which lifts the fixed metric's
+-- | descent of 320 clear of the line, and a hang gap equal to it, so no
+-- | fixture coordinate moves (T04b ruling 6). The reference settings put
+-- | words on their lines (`Test.Features.LayoutOnTheLine`).
 fixtureSettings ∷ Settings
 fixtureSettings =
   { fontSize: fromInt 1600
   , fontFamily: serifStack
   , textGap: fromInt 400
+  , hangGap: fromInt 400
   , slotGap: fromInt 800
   , wordPadding: fromInt 400
   , subjectDividerRise: fromInt 1400

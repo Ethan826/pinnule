@@ -15,6 +15,7 @@ import Test.Features.Layout (layoutSpec)
 import Test.Features.LayoutComposition (layoutCompositionSpec)
 import Test.Features.LayoutGeometry (layoutGeometrySpec)
 import Test.Features.LayoutMeasure (layoutMeasureSpec)
+import Test.Features.LayoutOnTheLine (layoutOnTheLineSpec)
 import Test.Features.LayoutProperties (layoutPropertiesSpec)
 import Test.Features.LayoutRules (layoutRulesSpec)
 import Test.Features.LayoutSettings (layoutSettingsSpec)
@@ -28,6 +29,7 @@ import Test.Format.Analysis (analysisSpec)
 import Test.Format.Json (jsonSpec)
 import Test.Format.Metrics (metricsDecodingSpec)
 import Test.Format.Svg (svgSpec)
+import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.MetricsSpec (metricsSpec)
 import Test.OverlapSpec (overlapSpec)
 import Test.Previews (previewsSpec)
@@ -52,6 +54,7 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   layoutStyleSpec
   layoutGeometrySpec
   overlapSpec
+  drawingChecksSpec
   layoutSpec
   layoutRulesSpec
   layoutCompositionSpec
@@ -65,5 +68,6 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   filesSpec
   styleRelationsSpec
   layoutMeasureSpec
+  layoutOnTheLineSpec
   previewsSpec
   layoutSettingsSpec

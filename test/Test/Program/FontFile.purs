@@ -12,7 +12,15 @@ import Data.Array as Array
 import Data.Either (Either(..), either)
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
-import Data.String (Pattern(..), Replacement(..), length, replace, split, take)
+import Data.String
+  ( Pattern(..)
+  , Replacement(..)
+  , joinWith
+  , length
+  , replace
+  , split
+  , take
+  )
 import Data.Tuple (Tuple(..), fst)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
@@ -21,6 +29,7 @@ import Node.FS.Sync (readTextFile)
 import Program.Command (Capabilities, Outcome, run)
 import Runtime.Files (ReadFailure(..))
 import Test.AnalysisJson (loveConquersJson)
+import Test.Program.Expected (expectedLoveConquers)
 import Test.Program.Memory (Disk, Memory, memoryCapabilities, runMemory)
 import Test.Spec (Spec, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -44,6 +53,20 @@ fontFileSpec = do
       ( loveTextWith "400"
           "; font-variation-settings: &quot;opsz&quot; 10.5"
       )
+  it "expects Love conquers at the coordinates worked by hand" do
+    -- T04b: each word 175 above the baseline; "Love" from the padding,
+    -- 400; the divider at 4327 and "conquers" at 5202, worked in
+    -- `Test.Features.LayoutOnTheLine`. "conquers" advances c 407 + o 495
+    -- + n 528 + q 522 + u 527 + e 390 + r 334 + s 323 = 3526 per 1000,
+    -- ceil(5641.6) = 5642 at 1600, so the baseline ends at 5202 + 5642
+    -- + 400 = 11244.
+    svg ← expectedLoveConquers
+    placedLines svg `shouldEqual`
+      [ "<line x1=\"0.00\" y1=\"0.00\" x2=\"112.44\" y2=\"0.00\""
+      , "<text x=\"4.00\" y=\"-1.75\""
+      , "<line x1=\"43.27\" y1=\"-14.00\" x2=\"43.27\" y2=\"14.00\""
+      , "<text x=\"52.02\" y=\"-1.75\""
+      ]
   it "refuses a font with an ascender of zero as broken, exit 2" do
     -- Before the fix this font decoded, and render exited 1 for the
     -- analysis.
@@ -135,19 +158,32 @@ brokenTable ascender advances =
 firstText ∷ String → Maybe String
 firstText document =
   Array.find (startsWith "<text") (split (Pattern "\n") document)
+
+-- | Each line and text element's opening up to its coordinates, in
+-- | order.
+placedLines ∷ String → Array String
+placedLines document = map coordinatesOf
+  (Array.filter placed (split (Pattern "\n") document))
   where
-  startsWith start line = take (length start) line == start
+  placed line = startsWith "<text" line || startsWith "<line" line
+  coordinatesOf line = joinWith " "
+    (Array.takeWhile hasCoordinate (split (Pattern " ") line))
+  hasCoordinate word = startsWith "<" word || startsWith "x" word
+    || startsWith "y" word
+
+startsWith ∷ String → String → Boolean
+startsWith start line = take (length start) line == start
 
 -- | "Love", the first label of "Love conquers.", at the weight: it starts
 -- | a word padding (400) along the baseline, at y 0, and sits the text gap
--- | (652) above it.
+-- | (150 / 2 + 1600 / 16 = 175, T04b ruling 1) above it.
 loveText ∷ String → String
 loveText weight = loveTextWith weight ""
 
 -- | "Love" at the weight, with the variation settings written after the
 -- | rest of its inline style.
 loveTextWith ∷ String → String → String
-loveTextWith weight variations = "<text x=\"4.00\" y=\"-6.52\""
+loveTextWith weight variations = "<text x=\"4.00\" y=\"-1.75\""
   <> " font-family=\"&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;,"
   <> " &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;,"
   <> " Georgia, serif\" font-size=\"16.00\" font-weight=\""

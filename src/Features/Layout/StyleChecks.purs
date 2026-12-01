@@ -1,7 +1,9 @@
--- | What makes settings drawable with given metrics (T03 ruling 7 with R1,
--- | and T04 ruling 3): each length in range, and each relation layout
--- | relies on. A failure names its field or its relation. Every relation
--- | is decided on whole units, doubled where a half would be rounded.
+-- | What makes settings drawable (T03 ruling 7 with R1, T04 ruling 3 and
+-- | T04b ruling 4): each length in range, and each relation layout relies
+-- | on. A failure names its field or its relation. Every relation is
+-- | decided on whole units, doubled where a half would be rounded. Since
+-- | T04b no relation reads the metrics: a word's descenders may cross its
+-- | line, so the descent bounds nothing here.
 module Features.Layout.StyleChecks
   ( lengthFailures
   , relationFailures
@@ -12,7 +14,6 @@ import Prelude
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (Units, fromInt)
-import Domain.TextMetrics (TextMetrics, lengthUnits)
 import Features.Layout.Settings (Line, Settings, StyleFailure(..))
 
 -- | A line's settings with the name of its role.
@@ -28,6 +29,7 @@ lengthFailures ∷ Settings → Array StyleFailure
 lengthFailures settings = Array.catMaybes
   [ positive "fontSize" settings.fontSize
   , notNegative "textGap" settings.textGap
+  , notNegative "hangGap" settings.hangGap
   , notNegative "slotGap" settings.slotGap
   , positive "wordPadding" settings.wordPadding
   , positive "subjectDividerRise" settings.subjectDividerRise
@@ -40,11 +42,13 @@ lengthFailures settings = Array.catMaybes
   ]
 
 -- | The relations, for every role, since a diagram may give any line any
--- | role (T03 round 3, F2): first each word's clearance, then each
+-- | role (T03 round 3, F2): first each word's body clear of its line,
+-- | then each slant's word clear of the line it hangs from, then each
 -- | divider's visibility.
-relationFailures ∷ TextMetrics → Settings → Array StyleFailure
-relationFailures metrics settings =
-  Array.mapMaybe (clearance metrics settings) roles
+relationFailures ∷ Settings → Array StyleFailure
+relationFailures settings =
+  Array.mapMaybe (clearOfLine "textGap" settings.textGap) roles
+    <> Array.mapMaybe (clearOfLine "hangGap" settings.hangGap) roles
     <> Array.concatMap (visibility settings) dividers
   where
   roles = linesOf settings
@@ -54,20 +58,19 @@ relationFailures metrics settings =
     , { field: "objectDividerRise", height: settings.objectDividerRise }
     ]
 
--- | R1, kept as T04 ruling 3 (a). Words stand the text gap above their
--- | line and a slant's word the text gap off its slant, so each text box
--- | reaches `textGap - descent` from the centre of its own line, which
--- | must be at least half that line's width: twice the gap at least twice
--- | the descent plus the width. It also keeps a slant's upper end, which
--- | reaches 3/10 of its width above the line it hangs from, clear of the
--- | words on that line.
-clearance ∷ TextMetrics → Settings → NamedLine → Maybe StyleFailure
-clearance metrics settings { role, line } =
-  if twice settings.textGap < required then Just (Unmet relation)
-  else Nothing
-  where
-  required = twice (lengthUnits metrics.descent) <> line.width
-  relation = "textGap ≥ descent + " <> role <> " width / 2"
+-- | T04b ruling 4, replacing T04 ruling 3 (a). A word stands the text gap
+-- | above the centre of its line, and a slant's word the text gap off its
+-- | slant, so its body clears the line's stroke when the gap is more than
+-- | half the line's width: twice the gap more than the width. Its
+-- | descenders may cross the line. A slant's word lies at least the hang
+-- | gap below the centre of the line it hangs from, so the same holds for
+-- | the hang gap. The slant's upper end reaches 3/10 of its width above
+-- | that line, less than half, so the text gap keeps it below the bodies
+-- | of the words there.
+clearOfLine ∷ String → Units → NamedLine → Maybe StyleFailure
+clearOfLine field gap { role, line }
+  | twice gap > line.width = Nothing
+  | otherwise = Just (touchesLine field role)
 
 -- | T04 ruling 3 (b). A divider stands on the centre of the baseline it
 -- | crosses or rises from, so half the baseline's width hides it; at least
@@ -88,6 +91,10 @@ linesOf settings =
   , { role: "secondary", line: settings.lines.secondary }
   , { role: "connector", line: settings.lines.connector }
   ]
+
+-- | T04b ruling 4 unmet, for a gap and a role.
+touchesLine ∷ String → String → StyleFailure
+touchesLine field role = Unmet (field <> " > " <> role <> " width / 2")
 
 -- | Relation (b) unmet, for a divider and a role.
 hiddenBeyond ∷ String → String → StyleFailure

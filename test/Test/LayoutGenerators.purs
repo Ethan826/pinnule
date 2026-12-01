@@ -1,6 +1,8 @@
 -- | Diagrams of the Phase 1 slice with words of 1 to 30 code points, so
--- | that a long modifier sits beside a short neighbouring slot. Layout
--- | takes a diagram, so these skip the grammar.
+-- | that a long modifier sits beside a short neighbouring slot, and with
+-- | every role assignment: the baseline, each divider and each slant
+-- | takes any of `Primary`, `Secondary` and `Connector`, which notation
+-- | never produces. Layout takes a diagram, so these skip the grammar.
 module Test.LayoutGenerators (genLongDiagram, genLongWord) where
 
 import Prelude
@@ -25,22 +27,30 @@ genLongWord = do
   where
   genLetter = elements (NonEmptyArray.cons' 'a' [ 'M', 'x', 'é', 'W' ])
 
--- | A subject, a verb and, half the time, an object.
+-- | Any of the three roles.
+genRole ∷ Gen Role
+genRole = elements (NonEmptyArray.cons' Primary [ Secondary, Connector ])
+
+-- | A subject, a verb and, half the time, an object, on a baseline of
+-- | any role.
 genLongDiagram ∷ Gen Diagram
-genLongDiagram = diagramOf <$> genSlot <*> genSlot <*> genObjects
+genLongDiagram =
+  diagramOf <$> genRole <*> genSlot <*> genVerb <*> genObjects
   where
-  diagramOf subject verb objects = ClauseDiagram
-    { role: Primary
-    , first: subject
-    , rest: [ { divider: SubjectPredicate Primary, slot: verb } ] <> objects
-    }
+  diagramOf role subject verb objects = ClauseDiagram
+    { role, first: subject, rest: [ verb ] <> objects }
+  genVerb = continuationOf SubjectPredicate <$> genRole <*> genSlot
   genObjects = oneOf
     (NonEmptyArray.cons' (pure []) [ pure <$> genObject ])
 
 genObject ∷ Gen Continuation
-genObject = { divider: DirectObject Primary, slot: _ } <$> genSlot
+genObject = continuationOf DirectObject <$> genRole <*> genSlot
 
--- | One to three words and zero to three slants.
+-- | A slot after a divider of the given kind and role.
+continuationOf ∷ (Role → Divider) → Role → Slot → Continuation
+continuationOf kind role slot = { divider: kind role, slot }
+
+-- | One to three words and zero to three slants, each of any role.
 genSlot ∷ Gen Slot
 genSlot = slotOf <$> genWords <*> genBranches
   where
@@ -50,5 +60,6 @@ genSlot = slotOf <$> genWords <*> genBranches
     NonEmptyArray.cons' <$> genLongWord <*> vectorOf (count - 1) genLongWord
   genBranches = do
     count ← chooseInt 0 3
-    vectorOf count (slantOf <$> genLongWord)
-  slantOf word = Slant { role: Secondary, word }
+    vectorOf count genSlant
+  genSlant = slantOf <$> genRole <*> genLongWord
+  slantOf role word = Slant { role, word }

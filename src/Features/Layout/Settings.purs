@@ -1,7 +1,8 @@
--- | The constants of layout in one record (T03 ruling 7, amended by R1,
--- | R3 and, for configured fonts, T04's owner ruling R1, which derives
--- | them from the font), and the font family a drawing names (T04 ruling
--- | 5). Lengths are in units, a hundredth of an SVG user unit.
+-- | The constants of layout in one record (T03 ruling 7, amended by R1
+-- | and R3, and by T04b rulings 1 and 2, which make every spacing a
+-- | fraction of the em whatever the font), and the font family a drawing
+-- | names (T04 ruling 5). Lengths are in units, a hundredth of an SVG
+-- | user unit.
 -- | `Features.Layout.Style` checks a record against the metrics it will be
 -- | measured with.
 module Features.Layout.Settings
@@ -10,6 +11,7 @@ module Features.Layout.Settings
   , StyleFailure(..)
   , referenceFontSize
   , settingsAt
+  , sixteenthOfEm
   , serifStack
   , fontFamilyFor
   ) where
@@ -26,17 +28,20 @@ import Domain.Geometry
   )
 import Domain.Primitive (Pattern(..))
 
--- | The constants of layout. `textGap` is the space between a line and
--- | the baseline of the text written on it; `wordPadding` lies at each end
--- | of a slot's words; `attachmentGap` is the least distance between two
--- | slants' attachment points; `slantExtension` is how far a slant runs
--- | past the end of its word; `bandHeight` is the height of the bands in
--- | which a slot's extent is measured (R3). `margin` is for the SVG
--- | writer.
+-- | The constants of layout. `textGap` is the space between the centre
+-- | of a line and the baseline of the text written on it; `hangGap` is
+-- | the least distance from the centre of a line down to the highest
+-- | corner of the text box of a slant's word hanging from it;
+-- | `wordPadding` lies at each end of a slot's words; `attachmentGap` is
+-- | the least distance between two slants' attachment points;
+-- | `slantExtension` is how far a slant runs past the end of its word;
+-- | `bandHeight` is the height of the bands in which a slot's extent is
+-- | measured (R3). `margin` is for the SVG writer.
 type Settings =
   { fontSize ∷ Units
   , fontFamily ∷ String
   , textGap ∷ Units
+  , hangGap ∷ Units
   , slotGap ∷ Units
   , wordPadding ∷ Units
   , subjectDividerRise ∷ Units
@@ -87,6 +92,9 @@ quarter = { numerator: 1, denominator: 4 }
 sixteenth ∷ Fraction
 sixteenth = { numerator: 1, denominator: 16 }
 
+threeEighths ∷ Fraction
+threeEighths = { numerator: 3, denominator: 8 }
+
 fiveEighths ∷ Fraction
 fiveEighths = { numerator: 5, denominator: 8 }
 
@@ -101,19 +109,21 @@ primaryWidth = fromInt 150
 lightWidth ∷ Units
 lightWidth = fromInt 75
 
--- | The settings for a font at a size, given its descent there (owner
--- | ruling R1): the text gap is descent + Primary width / 2 + em / 16, so
--- | a word clears its line with a sixteenth of an em to spare; every other
--- | spacing is a fraction of the em, rounded up to a whole unit, so the
--- | style scales with its font; the stroke widths are absolute (T03 ruling
--- | 2). At 1600 the fractions give T03's values. The family is the serif
--- | stack alone; a drawing in a configured font names it first
--- | (`fontFamilyFor`).
-settingsAt ∷ { fontSize ∷ Units, descent ∷ Units } → Settings
-settingsAt font =
-  { fontSize: font.fontSize
+-- | The settings for any font at a size (T04b rulings 1 and 2): the text
+-- | gap is Primary width / 2 + em / 16, so a word's body sits a sixteenth
+-- | of an em above its line and its descenders pass through it, as on
+-- | ruled paper; the hang gap is Primary width / 2 + 3/8 em; every other
+-- | spacing is a fraction of the em; each half and fraction is rounded up
+-- | to a whole unit, so the style scales with its font. The stroke widths
+-- | are absolute (T03 ruling 2). At 1600 the fractions give T03's values.
+-- | The family is the serif stack alone; a drawing in a configured font
+-- | names it first (`fontFamilyFor`).
+settingsAt ∷ Units → Settings
+settingsAt fontSize =
+  { fontSize
   , fontFamily: serifStack
-  , textGap: font.descent <> halfRoundedUp primaryWidth <> ofEm sixteenth
+  , textGap: halfRoundedUp primaryWidth <> ofEm sixteenth
+  , hangGap: halfRoundedUp primaryWidth <> ofEm threeEighths
   , slotGap: ofEm half
   , wordPadding: ofEm quarter
   , subjectDividerRise: ofEm sevenEighths
@@ -130,7 +140,13 @@ settingsAt font =
       }
   }
   where
-  ofEm fraction = fractionOf fraction font.fontSize
+  ofEm fraction = fractionOf fraction fontSize
+
+-- | A sixteenth of the settings' em, rounded up to a whole unit: the
+-- | clearance a word's body keeps above its line, and a slant's word
+-- | below the descenders above it (T04b rulings 1 and 2).
+sixteenthOfEm ∷ Settings → Units
+sixteenthOfEm settings = fractionOf sixteenth settings.fontSize
 
 -- | The configured family as a CSS string, a backslash and a quotation
 -- | mark escaped (CSS Syntax Level 3, section 4.3.5), then the serif

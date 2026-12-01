@@ -18,7 +18,8 @@
 -- | - Bounds: T01's segment bounds grow a segment's box by half its width
 -- |   rounded up, 75 (heavy) or 38 (light), on every side.
 -- | - A slant's label starts s along it and 400 off it, toward its upper
--- |   right. Its top corner must clear the baseline by the text gap, 400:
+-- |   right. Its top corner must clear the baseline by the hang gap, 400
+-- |   (T04b ruling 2; the slide, 320 - 400 + 100 = 20, does not bind):
 -- |   4s / 5 - 3 (400 + 1280) / 5 ≥ 400, so 4s ≥ 7040, s = 1760. Start
 -- |   offset: (1760 (3, 4) + 400 (4, -3)) / 5 = (1056 + 320, 1408 - 240)
 -- |   = (1376, 1168).

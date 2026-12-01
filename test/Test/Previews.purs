@@ -1,6 +1,6 @@
 -- | Writes the three reference sentences as SVG to `.build/previews/`
 -- | (T03 ruling 9, T04 ruling 8), drawn as the command line draws them:
--- | decoded from JSON, in EB Garamond with the settings R1 derives, for the
+-- | decoded from JSON, in EB Garamond with the reference settings, for the
 -- | owner to judge by eye. The directory is ignored by git. The drawings
 -- | are also checked for faults under EB Garamond's metrics.
 module Test.Previews (previewsSpec) where
@@ -15,12 +15,13 @@ import Data.Traversable (traverse)
 import Data.Variant (Variant)
 import Domain.Primitive (Drawing)
 import Domain.Geometry (fromInt)
-import Domain.TextMetrics (MeasureErrors, TextMetrics, lengthUnits)
+import Domain.TextMetrics (MeasureErrors, TextMetrics)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Features.Layout (layout)
 import Features.Layout.Style
-  ( Style
+  ( Settings
+  , Style
   , StyleErrors
   , fontFamilyFor
   , mkStyle
@@ -99,12 +100,13 @@ faultsOf metrics preview = do
     (layout style diagram ∷ Either (Variant (MeasureErrors ())) Drawing)
 
 checksOf ∷ TextMetrics → Drawing → Array String
-checksOf metrics drawing =
-  boundsFaults metrics drawing <> clearanceFaults metrics drawing
+checksOf metrics drawing = boundsFaults metrics drawing
+  <> clearanceFaults metrics previewSettings.textGap drawing
 
 checkedStyle ∷ TextMetrics → Either (Variant (StyleErrors ())) Style
-checkedStyle metrics = mkStyle metrics
-  (scaled { fontFamily = fontFamilyFor "EB Garamond" })
-  where
-  scaled = settingsAt
-    { fontSize: fromInt 1600, descent: lengthUnits metrics.descent }
+checkedStyle metrics = mkStyle metrics previewSettings
+
+-- | The reference settings at 1600, naming EB Garamond first.
+previewSettings ∷ Settings
+previewSettings = (settingsAt (fromInt 1600))
+  { fontFamily = fontFamilyFor "EB Garamond" }

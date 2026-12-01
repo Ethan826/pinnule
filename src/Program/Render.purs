@@ -22,7 +22,7 @@ import Domain.Diagram (Diagram)
 import Domain.Font (FontTable, familyOf, fontInstanceOf, fontMetrics)
 import Domain.FontInstance (FontInstance)
 import Domain.Primitive (Drawing)
-import Domain.TextMetrics (MeasureErrors, TextMetrics, lengthUnits, mkLength)
+import Domain.TextMetrics (MeasureErrors, TextMetrics, mkLength)
 import Features.Layout (layout)
 import Features.Layout.Style
   ( Settings
@@ -61,9 +61,9 @@ type Drawer =
 checkedAnalysis ∷ String → Either (Array String) ValidAnalysis
 checkedAnalysis text = lmap analysisLines (valid text)
 
--- | The font's own settings at the reference size (owner ruling R1, T04
--- | ruling 5), checked against its metrics there, or every failure, one a
--- | line.
+-- | The reference settings naming the font (T04 ruling 5, T04b ruling
+-- | 1), checked into a style with its metrics at the reference size, or
+-- | every failure, one a line.
 drawerFor ∷ String → String → Either (Array String) Drawer
 drawerFor font text = do
   table ← lmap (metricsLines font) (decodedMetrics text)
@@ -83,23 +83,20 @@ documentsFor drawer analysis = case failures of
   failures = Array.mapMaybe failureOf (NonEmptyArray.toArray drawn)
   failureOf result = either Just (const Nothing) result
 
--- | The settings R1 derives for the metrics, the style they check to.
+-- | The settings for the font, the style they check to with its metrics.
 drawerWith
   ∷ String → FontTable → TextMetrics → Either (Array String) Drawer
 drawerWith font table metrics =
   bimap (styleLines font) toDrawer (checkedStyle metrics settings)
   where
-  settings = settingsFor table metrics
+  settings = settingsFor table
   toDrawer style = { font, style, settings, fontInstance: fontInstanceOf table }
 
--- | The settings at the reference size for the font's descent there,
--- | naming the font's family first.
-settingsFor ∷ FontTable → TextMetrics → Settings
-settingsFor table metrics = scaled
+-- | The settings at the reference size, the same for every font (T04b
+-- | ruling 1), naming the font's family first.
+settingsFor ∷ FontTable → Settings
+settingsFor table = (settingsAt referenceFontSize)
   { fontFamily = fontFamilyFor (familyOf table) }
-  where
-  scaled = settingsAt
-    { fontSize: referenceFontSize, descent: lengthUnits metrics.descent }
 
 documentOf ∷ Drawer → Int → Diagram → Either String String
 documentOf drawer alternative diagram = do
