@@ -144,7 +144,13 @@ The agent-baseline skill installs this block; edit its source, not here.
   billed, batch commits and wait to be asked (landing-a-branch).
 - **If a tool call is denied, stop and quote the denial.** Never reach the
   same effect another way; that defeats the policy behind it. A message
-  that only asks you to reshape a command is not a denial: follow it.
+  that only asks you to reshape a command is not a denial: follow it. A
+  don't-ask Bash denial of a read or edit inside the worktree is tool
+  routing, not a policy denial: make the same change with Read, Edit or
+  Write. A denial of the effect itself (anything outside the worktree, a
+  protected path, or the purpose of a denied command such as git
+  commit, push or config) is a stop (tarlatan owner's ruling,
+  2026-12-01).
 - **Brief every subagent as if it sees only this file and its brief.**
   Some harnesses pass memory or the conversation to a subagent and some
   do not; never rely on it. Rules a subagent needs go in this file or in
