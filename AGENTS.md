@@ -14,8 +14,8 @@ the `pinnule` command; T04b put words on the line; T05 added the analysis skill
 (`skills/pinnule-analysis/`), the grammar primer and the gallery. Phase 1
 is complete. Phase 2 is designed and planned
 (`docs/plans/2026-12-01-phase-2-design.md`, `-plan.md`); its corpus is
-`docs/corpus/phase-2.md`; P2-T01 (format v2) and P2-T02 (modifiers of
-modifiers) have landed; next: P2-T03. The plan, each tranche's task file and the deferred work
+`docs/corpus/phase-2.md`; P2-T01 (format v2), P2-T02 (modifiers of
+modifiers) and P2-T03 (prepositional phrases) have landed; next: P2-T04. The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
