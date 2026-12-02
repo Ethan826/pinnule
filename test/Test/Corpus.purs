@@ -8,7 +8,7 @@
 -- | `.build/corpus/` for the owner, as `pinnule render` writes it. P2-T02's
 -- | rows are drawn byte for byte as that tranche drew them (P2-T03
 -- | ruling 5), kept in `test/fixtures/p2-t02-corpus/`.
-module Test.Corpus (corpusSpec) where
+module Test.Corpus (corpusSpec, drawnAsKept) where
 
 import Prelude
 

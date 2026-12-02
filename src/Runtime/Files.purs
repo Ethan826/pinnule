@@ -4,6 +4,7 @@ module Runtime.Files
   ( ReadFailure(..)
   , failureReason
   , readText
+  , readBytes
   , writeText
   ) where
 
@@ -13,9 +14,10 @@ import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either)
 import Effect (Effect)
 import Effect.Exception (Error, message, try)
+import Node.Buffer (toArray)
 import Node.Encoding (Encoding(..))
 import Node.FS.Perms (all, mkPerms, read)
-import Node.FS.Sync (exists, mkdir', readTextFile, writeTextFile)
+import Node.FS.Sync (exists, mkdir', readFile, readTextFile, writeTextFile)
 import Node.Path (dirname)
 
 -- | Why a file could not be read, with the system's message: nothing is
@@ -37,6 +39,14 @@ readText path = try (readTextFile UTF8 path) >>= either failed succeeded
   where
   failed error = Left <<< failureOf error <$> exists path
   succeeded text = pure (Right text)
+
+-- | The file's bytes, each an octet from 0 to 255, or why they could not
+-- | be read, as `readText` tells the failures apart.
+readBytes ∷ String → Effect (Either ReadFailure (Array Int))
+readBytes path = try (readFile path >>= toArray) >>= either failed succeeded
+  where
+  failed error = Left <<< failureOf error <$> exists path
+  succeeded bytes = pure (Right bytes)
 
 -- | Writes the text in UTF-8, making the file's directory first if it is
 -- | missing, or returns why it could not.

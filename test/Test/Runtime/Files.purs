@@ -10,7 +10,7 @@ import Data.Either (Either, either)
 import Data.Maybe (fromMaybe)
 import Data.String (Pattern(..), split)
 import Effect.Class (liftEffect)
-import Runtime.Files (ReadFailure(..), readText)
+import Runtime.Files (ReadFailure(..), readBytes, readText)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -25,9 +25,25 @@ filesSpec = describe "Runtime.Files, reading" do
   it "reads a file's text" do
     read ← liftEffect (readText "assets/fonts/eb-garamond/source.json")
     kindOf read `shouldEqual` "read"
+  it "reads a file's bytes, every one, as octets" do
+    -- The WOFF signature, "wOFF", then the file's length: 19,476 bytes
+    -- (P2-T04c, "Before the session").
+    read ← liftEffect (readBytes "assets/fonts/eb-garamond/embed.woff")
+    either failureKind summary read `shouldEqual`
+      "[119,79,70,70], 19476 bytes"
+  it "calls a path with no bytes at it missing, with Node's message" do
+    read ← liftEffect (readBytes "test/no-such-file.woff")
+    kindOf read `shouldEqual` "missing: ENOENT"
+  it "calls a directory's bytes unreadable, with Node's message" do
+    read ← liftEffect (readBytes "test")
+    kindOf read `shouldEqual` "unreadable: EISDIR"
+  where
+  summary bytes = show (Array.take 4 bytes) <> ", "
+    <> show (Array.length bytes)
+    <> " bytes"
 
 -- | Which failure, and the code that starts its message; or `read`.
-kindOf ∷ Either ReadFailure String → String
+kindOf ∷ ∀ a. Either ReadFailure a → String
 kindOf = either failureKind (const "read")
 
 failureKind ∷ ReadFailure → String

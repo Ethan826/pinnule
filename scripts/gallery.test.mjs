@@ -1,17 +1,23 @@
 // Gallery test (T05 ruling 6, P2-T04 ruling 9). docs/gallery/ holds one
 // analysis per construct of the examples gate's table, as <name>.json, and
-// its drawings exactly as `pinnule render` writes them in EB Garamond:
-// <name>.svg for one alternative, <name>/1.svg, <name>/2.svg and so on for
-// several. Beside each drawing is its paper-panel copy for dark mode,
-// <name>-panel.svg or <name>/<n>-panel.svg: the drawing with the README's
-// paper rectangle, the size of its viewBox, inserted after its first line,
-// and nothing else. This test renders every analysis through
-// bin/pinnule.mjs into .build/gallery/, with each panel copy
+// its drawings exactly as `pinnule render --embed-font` writes them in EB
+// Garamond (P2-T04c ruling 3): <name>.svg for one alternative,
+// <name>/1.svg, <name>/2.svg and so on for several. Beside each drawing is
+// its paper-panel copy for dark mode, <name>-panel.svg or
+// <name>/<n>-panel.svg: the drawing with the README's paper rectangle, the
+// size of its viewBox, inserted after its first line, and nothing else.
+// This test renders every analysis through bin/pinnule.mjs into
+// .build/gallery/, with each panel copy
 // (scripts/gallery.mjs), and requires the committed drawings and panels to
 // be exactly that set (no missing, stale, extra or misnamed file), byte for
 // byte, and README.md to show every panel copy, which reads in both modes,
 // and link every analysis. Besides README.md and the top-level analyses,
-// any other file, a nested .json included, is reported.
+// any other file, a nested .json included, is reported. Every drawing and
+// panel holds one @font-face whose data is
+// assets/fonts/eb-garamond/embed.woff byte for byte, under the family its
+// labels name; and without --embed-font each drawing is, byte for byte,
+// what the base of P2-T04c drew, pinned in
+// test/fixtures/p2-t04c-plain/gallery/.
 //
 // Blind spot: it cannot judge whether a drawing looks right or a caption is
 // true; the owner judges those by eye. It reads the page's Markdown image
@@ -27,8 +33,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 import { requiredNames } from "./examples.mjs"
-import { analysesIn, findingsFor, gallery, isPanel, page, panelSuffix,
-  relativeFiles, render, renderings } from "./gallery.mjs"
+import { analysesIn, findingsFor, fontFaceFindings, gallery, isPanel, page,
+  panelSuffix, relativeFiles, render, renderings, withoutFontFace }
+  from "./gallery.mjs"
 
 /** The findings for a copy of the gallery with one change made. */
 const findingsAfter = (change) => {
@@ -42,6 +49,17 @@ const findingsAfter = (change) => {
 
 const editPage = (edit) => (copy) => writeFileSync(join(copy, page),
   edit(readFileSync(join(copy, page), "utf8")))
+
+/** The font every published drawing embeds (P2-T04c ruling 3). */
+const woff = readFileSync("assets/fonts/eb-garamond/embed.woff")
+
+/** Each drawing as `pinnule render` writes it without `--embed-font`. */
+const plainRenderings = ".build/gallery-plain"
+
+/** Each gallery drawing as the base of P2-T04c drew it, written from that
+ * revision's committed SVGs (round 1, F3): the plain output must stay
+ * these bytes. Panel copies are left out; they are made from these. */
+const plainBefore = "test/fixtures/p2-t04c-plain/gallery"
 
 const panelRect = new RegExp(String.raw`^<rect x="[^"]+" y="[^"]+" ` +
   String.raw`width="[^"]+" height="[^"]+" rx="4" fill="#f6efe1"\/>$`)
@@ -159,6 +177,50 @@ describe("gallery", () => {
       "alternatives/3-panel.svg"), "<svg/>")
     assert.deepEqual(findingsAfter(extra),
       ["alternatives/3-panel.svg is committed but not drawn"])
+  })
+
+  it("embeds the font in every drawing and panel, embed.woff exactly", () => {
+    const drawn = relativeFiles(renderings)
+    for (const path of drawn) {
+      assert.deepEqual(fontFaceFindings(
+        readFileSync(join(renderings, path), "utf8"), woff), [], path)
+    }
+    assert.ok(drawn.includes("alternatives/2-panel.svg"), drawn.join(", "))
+  })
+
+  it("fails on a missing, doubled, changed or misnamed font face", () => {
+    const drawing = readFileSync(join(renderings, "noun-subject.svg"), "utf8")
+    const [style] = drawing.match(/<style>[\s\S]*?<\/style>\n/)
+    const findings = (changed, bytes = woff) =>
+      fontFaceFindings(changed, bytes)
+    assert.deepEqual(findings(drawing), [])
+    assert.deepEqual(findings(withoutFontFace(drawing)),
+      ["0 style elements, not 1", "0 @font-face rules, not 1"])
+    assert.deepEqual(findings(drawing.replace(style, style + style)),
+      ["2 style elements, not 1", "2 @font-face rules, not 1"])
+    assert.deepEqual(findings(drawing.replace("@font-face {",
+      "@font-face { } @font-face {")), ["2 @font-face rules, not 1",
+      "the style element is not one @font-face rule"])
+    assert.deepEqual(findings(drawing.replace("base64,d", "base64,e")),
+      ["the embedded data is not the WOFF"])
+    assert.deepEqual(findings(drawing, woff.subarray(0, woff.length - 1)),
+      ["the embedded data is not the WOFF"])
+    assert.deepEqual(findings(drawing.replace("font-family: \"EB Garamond\"",
+      "font-family: \"EB Garamond Fallback\"")), ["the face is EB Garamond " +
+      "Fallback; the labels name EB Garamond"])
+  })
+
+  it("draws without --embed-font each drawing as before P2-T04c", () => {
+    render(gallery, plainRenderings, [])
+    const plain = relativeFiles(plainRenderings)
+    const drawings = plain.filter((path) => !isPanel(path))
+    assert.deepEqual(plain, relativeFiles(renderings))
+    assert.deepEqual(relativeFiles(plainBefore), drawings)
+    for (const path of drawings) {
+      assert.ok(readFileSync(join(plainRenderings, path)).equals(
+        readFileSync(join(plainBefore, path))), path)
+    }
+    assert.ok(drawings.includes("alternatives/2.svg"), drawings.join(", "))
   })
 
   it("fails when an analysis is linked only in a code sample", () => {

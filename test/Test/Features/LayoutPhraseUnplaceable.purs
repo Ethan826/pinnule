@@ -130,9 +130,11 @@ renderedWith styled =
   where
   drawer =
     { font: "test"
+    , family: "Test"
     , style: styled.style
     , settings: settingsWith 76
     , fontInstance: defaultInstance
+    , embeddedFont: Nothing
     }
 
 -- | "Birds fly only also in pond.": "only" and "also" modify the whole

@@ -67,21 +67,68 @@ const withPanels = (into) => {
   }
 }
 
-/** Draws each analysis under root into `into`, as the gallery holds it,
- * with each drawing's panel copy. */
-export const render = (root, into) => {
+/** The switch that embeds the font in a drawing (P2-T04c ruling 3: every
+ * published drawing has it). */
+export const embedFont = ["--embed-font"]
+
+/** Draws each analysis under root into `into` with the switches given,
+ * as the gallery holds it with `embedFont`, with each drawing's panel
+ * copy. */
+export const render = (root, into, switches = embedFont) => {
   rmSync(into, { recursive: true, force: true })
   mkdirSync(into, { recursive: true })
   for (const name of analysesIn(root)) {
     const file = join(root, `${name}${analysisSuffix}`)
     const { alternatives } = JSON.parse(readFileSync(file, "utf8"))
     if (alternatives.length === 1) {
-      writeFileSync(join(into, `${name}.svg`), pinnule(["render", file]))
+      writeFileSync(join(into, `${name}.svg`),
+        pinnule(["render", file, ...switches]))
     } else {
-      pinnule(["render", file, "--out-dir", join(into, name)])
+      pinnule(["render", file, "--out-dir", join(into, name), ...switches])
     }
   }
   withPanels(into)
+}
+
+/** The embedded font's `<style>` element and its line ending. */
+const styleElement = /<style>[\s\S]*?<\/style>\n/g
+
+/** The drawing without its embedded font's style element. */
+export const withoutFontFace = (drawing) => drawing.replace(styleElement, "")
+
+const fontFace = new RegExp(String.raw`^<style>@font-face \{ ` +
+  String.raw`font-family: "([^"\\]*)"; (?:font-weight: [0-9.]+; )?` +
+  String.raw`src: url\("data:font\/woff;base64,([A-Za-z0-9+/]*={0,2})"\) ` +
+  String.raw`format\("woff"\); \}<\/style>$`)
+
+/** The first family each `font-family` attribute names, unquoted. */
+const familiesNamed = (drawing) => [...drawing.matchAll(
+  /font-family="&quot;([^&]*)&quot;/g)].map(([, family]) => family)
+
+/**
+ * Everything wrong with a drawing's embedded font, against the WOFF's
+ * bytes: it must hold exactly one style element and one `@font-face`,
+ * written as `pinnule render --embed-font` writes it, whose data decodes to
+ * the WOFF byte for byte, under the family every label names first.
+ */
+export const fontFaceFindings = (drawing, woff) => {
+  const styles = drawing.match(styleElement) ?? []
+  const faces = drawing.split("@font-face").length - 1
+  const parsed = styles.length === 1
+    ? fontFace.exec(styles[0].slice(0, -1)) : null
+  const families = [...new Set(familiesNamed(drawing))]
+  return [
+    ...(styles.length === 1 ? []
+      : [`${styles.length} style elements, not 1`]),
+    ...(faces === 1 ? [] : [`${faces} @font-face rules, not 1`]),
+    ...(styles.length === 1 && parsed === null
+      ? ["the style element is not one @font-face rule"] : []),
+    ...(parsed !== null && !Buffer.from(parsed[2], "base64").equals(woff)
+      ? ["the embedded data is not the WOFF"] : []),
+    ...(parsed !== null && (families.length !== 1 ||
+      families[0] !== parsed[1])
+      ? [`the face is ${parsed[1]}; the labels name ${families}`] : []),
+  ]
 }
 
 /** A fenced code block from its opening line to its closing fence or the

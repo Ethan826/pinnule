@@ -5,6 +5,7 @@ module Program.Render
   ( Drawer
   , checkedAnalysis
   , drawerFor
+  , withEmbeddedFont
   , documentsFor
   ) where
 
@@ -16,9 +17,12 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (bimap, lmap)
 import Data.Either (Either(..), either, note)
 import Data.Maybe (Maybe(..))
+import Data.Foldable (traverse_)
+import Data.Set (Set)
 import Data.Traversable (sequence)
 import Data.Variant (Variant, match)
 import Domain.Diagram (Diagram)
+import Domain.Diagram.Labels (diagramLabels)
 import Domain.Font (FontTable, familyOf, fontInstanceOf, fontMetrics)
 import Domain.FontInstance (FontInstance)
 import Domain.Primitive (Drawing)
@@ -38,9 +42,11 @@ import Features.Layout.Style
 import Features.Notation (diagrams)
 import Features.Validate (ValidAnalysis, ValidationErrors, validate)
 import Format.Analysis (AnalysisErrors, decodeAnalysis)
+import Format.Base64 (encodeBytes)
+import Format.Embedding (EmbeddingErrors, decodeEmbedding)
 import Format.Json (DecodeFailure)
 import Format.Metrics (MetricsErrors, decodeMetrics)
-import Format.Svg (SvgErrors, serialize)
+import Format.Svg (EmbeddedFont, SvgErrors, checkCoverage, serialize)
 import Program.Messages
   ( decodeLine
   , retiredFormatLine
@@ -52,13 +58,16 @@ import Program.Messages
   , validationLine
   )
 
--- | A font's id, its checked style, the settings that style holds, and
--- | the instance the font was measured at.
+-- | A font's id and family, its checked style, the settings that style
+-- | holds, the instance the font was measured at, and the font to embed
+-- | in each drawing, if any (P2-T04c ruling 1).
 type Drawer =
   { font ∷ String
+  , family ∷ String
   , style ∷ Style
   , settings ∷ Settings
   , fontInstance ∷ FontInstance
+  , embeddedFont ∷ Maybe EmbeddedFont
   }
 
 -- | The analysis decoded and validated, or every failure, one a line.
@@ -74,6 +83,19 @@ drawerFor font text = do
   size ← note [ styleLine font (Negative "fontSize") ]
     (mkLength referenceFontSize)
   drawerWith font table (fontMetrics table size)
+
+-- | The drawer with its font's `embed.woff` to embed, its bytes, and the
+-- | code points that `embed.json` says it covers, or every failure of
+-- | that file, one a line.
+withEmbeddedFont
+  ∷ String → Array Int → Drawer → Either (Array String) Drawer
+withEmbeddedFont description bytes drawer =
+  bimap (embeddingLines drawer.font) withFont (decodedEmbedding description)
+  where
+  withFont codePoints = drawer
+    { embeddedFont = Just
+        { family: drawer.family, woff: encodeBytes bytes, codePoints }
+    }
 
 -- | One document per alternative, in order, or every alternative's
 -- | failure, one a line.
@@ -94,7 +116,14 @@ drawerWith font table metrics =
   bimap (styleLines font) toDrawer (checkedStyle metrics settings)
   where
   settings = settingsFor table
-  toDrawer style = { font, style, settings, fontInstance: fontInstanceOf table }
+  toDrawer style =
+    { font
+    , family: familyOf table
+    , style
+    , settings
+    , fontInstance: fontInstanceOf table
+    , embeddedFont: Nothing
+    }
 
 -- | The settings at the reference size, the same for every font (T04b
 -- | ruling 1), naming the font's family first.
@@ -102,8 +131,15 @@ settingsFor ∷ FontTable → Settings
 settingsFor table = (settingsAt referenceFontSize)
   { fontFamily = fontFamilyFor (familyOf table) }
 
+-- | The alternative's document. With a font to embed, every label layout
+-- | will measure, an understood joiner's included, is checked against
+-- | the font's code points first, so a label the metrics lack too is
+-- | refused as uncovered (P2-T04c ruling 2, round 2 F4); without one,
+-- | layout's refusal stands.
 documentOf ∷ Drawer → Int → Diagram → Either String String
 documentOf drawer alternative diagram = do
+  lmap (svgLine alternative)
+    (traverse_ (checkCoverage (diagramLabels diagram)) drawer.embeddedFont)
   drawing ← lmap unmeasured (laidOut drawer.style diagram)
   lmap (svgLine alternative) (written drawer drawing)
   where
@@ -134,6 +170,15 @@ metricsLine ∷ String → DecodeFailure → String
 metricsLine font failure =
   "font " <> font <> ": metrics.json: " <> decodeLine failure
 
+embeddingLines ∷ String → Variant (EmbeddingErrors ()) → Array String
+embeddingLines font = match
+  { undecodableEmbedding: map (embeddingLine font) <<< NonEmptyArray.toArray
+  }
+
+embeddingLine ∷ String → DecodeFailure → String
+embeddingLine font failure =
+  "font " <> font <> ": embed.json: " <> decodeLine failure
+
 styleLines ∷ String → Variant (StyleErrors ()) → Array String
 styleLines font = match
   { invalidStyle: map (styleLine font) <<< NonEmptyArray.toArray }
@@ -146,6 +191,9 @@ valid text = decodeAnalysis text >>= validate
 decodedMetrics ∷ String → Either (Variant (MetricsErrors ())) FontTable
 decodedMetrics = decodeMetrics
 
+decodedEmbedding ∷ String → Either (Variant (EmbeddingErrors ())) (Set Int)
+decodedEmbedding = decodeEmbedding
+
 checkedStyle
   ∷ TextMetrics → Settings → Either (Variant (StyleErrors ())) Style
 checkedStyle = mkStyle
@@ -157,10 +205,11 @@ laidOut
 laidOut = layout
 
 -- | The drawing in the drawer's family, at the instance its font was
--- | measured at.
+-- | measured at, with the font embedded if the drawer has one.
 written ∷ Drawer → Drawing → Either (Variant (SvgErrors ())) String
 written drawer = serialize
   { fontFamily: drawer.settings.fontFamily
   , fontInstance: drawer.fontInstance
   , margin: drawer.settings.margin
+  , embeddedFont: drawer.embeddedFont
   }

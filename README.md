@@ -84,7 +84,9 @@ success, 1 for an analysis that is wrong, and 2 for a usage or font
 problem.
 
 Pinnule measures words with EB Garamond's metrics, so the drawing is
-exact where that font is installed. Fonts are configuration: see
+exact where that font is installed. For a drawing that will be viewed
+where it isn't, such as on GitHub, add `--embed-font` to carry the font
+inside the SVG. Fonts are configuration: see
 [assets/fonts](assets/fonts) and `--font <id>`. Example drawings are in
 [docs/previews](docs/previews).
 

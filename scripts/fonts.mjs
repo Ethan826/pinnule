@@ -1,17 +1,22 @@
 // Fonts gate: every configured font entry under assets/fonts/<id>/ is
 // complete and consistent, offline. An entry holds source.json (the pinned
 // source: family, license, instance, and the font and license files as
-// commit-pinned URLs with their SHA-256), metrics.json and LICENSE.txt,
-// both written by tools/fonts/build.py from that source.
+// commit-pinned URLs with their SHA-256), metrics.json, LICENSE.txt,
+// embed.woff (the instance subset for embedding in drawings, P2-T04c) and
+// embed.json, all written by tools/fonts/build.py from that source.
 //
 // Facts it checks: source.json has every field and pins each URL to a
 // 40-hex commit; the id matches the directory; metrics.json exists, is
 // well formed, and records that it was built from exactly the pinned font
 // and license hashes and instance; LICENSE.txt exists and hashes to the
-// pinned value. Blind spot: it cannot check that metrics.json matches the
-// font's real advances without the font file and network; rebuilding with
-// tools/fonts/build.py does that, and its output is byte-for-byte
-// reproducible.
+// pinned value; embed.json exists, names embed.woff, records that it was
+// built from the pinned font hash and instance, and records exactly the
+// code points `embeddedCodePoints` lists, ascending, once each (ruling
+// 4); embed.woff exists and hashes to embed.json's sha256. Blind spot: it
+// cannot check that metrics.json matches the font's real advances, or
+// that embed.woff covers the code points embed.json records, without the
+// font file, fontTools and network; rebuilding with tools/fonts/build.py
+// does that, and its output is byte-for-byte reproducible.
 //
 //   node scripts/fonts.mjs [fontsRoot]   (default: assets/fonts)
 
@@ -82,12 +87,67 @@ const licenseFindings = (name, source, licenseSha256) =>
       ? [`${name}: LICENSE.txt does not match licenseFile.sha256`]
       : []
 
-/** Every finding for one entry: { name, source, metrics, licenseSha256 }. */
-export const findingsIn = ({ name, source, metrics, licenseSha256 }) => [
+/** A run of code points, from first to last. */
+const codePointsFrom = (first, last) =>
+  Array.from({ length: last - first + 1 }, (_, index) => first + index)
+
+/** The code points embed.woff must cover, exactly (P2-T04c, "Before the
+ * session"): U+0020 to U+007E, U+00A0 to U+00FF, the en and em dashes and
+ * the curly quotes, ascending. */
+export const embeddedCodePoints = [
+  ...codePointsFrom(0x20, 0x7E),
+  ...codePointsFrom(0xA0, 0xFF),
+  0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
+]
+
+const codePointName = (code) =>
+  `U+${code.toString(16).toUpperCase().padStart(4, "0")}`
+
+const isAscendingOnce = (codes) =>
+  codes.every((code, index) => index === 0 || codes[index - 1] < code)
+
+const setFindings = (name, recorded) => {
+  const codes = Array.isArray(recorded) ? recorded : []
+  const missing = embeddedCodePoints.filter((code) => !codes.includes(code))
+  const extra = codes.filter((code) => !embeddedCodePoints.includes(code))
+  return [
+    ...missing.map((code) =>
+      `${name}: embed.json lacks ${codePointName(code)}`),
+    ...extra.map((code) => `${name}: embed.json has ` +
+      `${codePointName(code)} beyond the required set`),
+    ...(missing.length === 0 && extra.length === 0 && !isAscendingOnce(codes)
+      ? [`${name}: embed.json's code points are not in ascending order, ` +
+        "once each"] : []),
+  ]
+}
+
+const embedProvenanceFindings = (name, source, embed) => [
+  ...(embed.builtFrom?.font !== source.font?.sha256
+    ? [`${name}: embed.json was built from another font file`] : []),
+  ...(!sameJson(embed.builtFrom?.instance, source.instance)
+    ? [`${name}: embed.json was built from another instance`] : []),
+  ...(embed.file !== "embed.woff"
+    ? [`${name}: embed.json names ${embed.file}, not embed.woff`] : []),
+]
+
+const embedFindings = (name, source, embed, embedSha256) => [
+  ...(embed === undefined ? [`${name}: embed.json is missing`]
+    : [...embedProvenanceFindings(name, source, embed),
+      ...setFindings(name, embed.codePoints)]),
+  ...(embedSha256 === undefined ? [`${name}: embed.woff is missing`]
+    : embed !== undefined && embedSha256 !== embed.sha256
+      ? [`${name}: embed.woff does not match embed.json sha256`] : []),
+]
+
+/** Every finding for one entry: { name, source, metrics, licenseSha256,
+ * embed, embedSha256 }. */
+export const findingsIn = ({ name, source, metrics, licenseSha256, embed,
+  embedSha256 }) => [
   ...idFindings(name, source, metrics),
   ...sourceFindings(name, source),
   ...metricsFindings(name, source, metrics),
   ...licenseFindings(name, source, licenseSha256),
+  ...embedFindings(name, source, embed, embedSha256),
 ]
 
 const readJson = (path) =>
@@ -103,6 +163,8 @@ export const readEntry = (root, name) => ({
   source: readJson(join(root, name, "source.json")) ?? {},
   metrics: readJson(join(root, name, "metrics.json")),
   licenseSha256: sha256Of(join(root, name, "LICENSE.txt")),
+  embed: readJson(join(root, name, "embed.json")),
+  embedSha256: sha256Of(join(root, name, "embed.woff")),
 })
 
 /** Every finding under a fonts root, and how many entries it read. */

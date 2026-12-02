@@ -44,6 +44,7 @@ type DrawErrors =
 usageLine ∷ String
 usageLine =
   "usage: pinnule render <analysis.json> [--font <id>] [--out-dir <dir>]\n"
+    <> "                      [--embed-font]\n"
     <> "       pinnule check <analysis.json>\n"
 
 -- | EB Garamond's settings at 1600 units, written out by hand from T04b
@@ -108,4 +109,5 @@ svgStyle weight =
   { fontFamily: settings.fontFamily
   , fontInstance: { weight: Just weight, axes: Map.empty }
   , margin: settings.margin
+  , embeddedFont: Nothing
   }

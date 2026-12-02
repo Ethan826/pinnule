@@ -10,9 +10,11 @@ module Test.Program.Memory
 
 import Prelude
 
+import Data.Char (toCharCode)
 import Data.Either (Either(..), note)
 import Data.Map (Map)
 import Data.Map as Map
+import Data.String.CodeUnits (toCharArray)
 import Data.Tuple (Tuple(..))
 import Program.Command (Capabilities)
 import Runtime.Files (ReadFailure(..))
@@ -40,12 +42,17 @@ instance Bind Memory where
 
 instance Monad Memory
 
--- | Reads and writes on the disk; the fonts live under `fonts`. A missing
--- | file's message holds its path as it is, as Node's does.
+-- | Reads and writes on the disk; the fonts live under `fonts`. A file's
+-- | bytes are its text's UTF-16 code units, so a test writes bytes below
+-- | 256 as the characters with those codes. A missing file's message
+-- | holds its path as it is, as Node's does.
 memoryCapabilities ∷ Capabilities Memory
 memoryCapabilities =
   { readFile: \path → Memory \disk →
       Tuple (note (noSuchFile path) (Map.lookup path disk)) disk
+  , readBytes: \path → Memory \disk →
+      Tuple (codeUnitsOf <$> note (noSuchFile path) (Map.lookup path disk))
+        disk
   , writeFile: \path text → Memory \disk →
       Tuple (Right unit) (Map.insert path text disk)
   , fontsRoot: "fonts"
@@ -53,6 +60,9 @@ memoryCapabilities =
 
 runMemory ∷ ∀ a. Memory a → Disk → Tuple a Disk
 runMemory (Memory step) disk = step disk
+
+codeUnitsOf ∷ String → Array Int
+codeUnitsOf text = toCharCode <$> toCharArray text
 
 -- | Node's message for a missing file, with the path unescaped.
 noSuchFile ∷ String → ReadFailure

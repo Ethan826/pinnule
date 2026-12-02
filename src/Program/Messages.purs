@@ -29,7 +29,7 @@ import Features.Layout.Failure (Unplaceable)
 import Features.Layout.Style (StyleFailure(..))
 import Features.Validate (ValidationFailure(..))
 import Format.Json (DecodeFailure)
-import Format.Svg (EmptyViewport, InvalidCharacter)
+import Format.Svg (EmptyViewport, InvalidCharacter, UncoveredCharacter)
 
 -- | The fewest hexadecimal digits a code point is written with, as in
 -- | U+00E9 (The Unicode Standard, appendix A).
@@ -120,13 +120,17 @@ unplaceableLine alternative unplaced = alternativeAt alternative
 svgLine
   ∷ Int
   → Variant
-      (emptyViewport ∷ EmptyViewport, invalidCharacter ∷ InvalidCharacter)
+      ( emptyViewport ∷ EmptyViewport
+      , invalidCharacter ∷ InvalidCharacter
+      , uncoveredCharacter ∷ UncoveredCharacter
+      )
   → String
 svgLine alternative failure = alternativeAt alternative <> ": " <> described
   where
   described = match
     { emptyViewport: const "the drawing has no area"
     , invalidCharacter: forbiddenCharacter
+    , uncoveredCharacter: uncoveredCharacterLine
     }
     failure
 
@@ -175,6 +179,13 @@ forbiddenCharacter ∷ InvalidCharacter → String
 forbiddenCharacter invalid = show invalid.text <> " holds "
   <> show invalid.character
   <> ", which XML forbids"
+
+-- | The word and the code point the embedded font lacks (P2-T04c ruling
+-- | 2).
+uncoveredCharacterLine ∷ UncoveredCharacter → String
+uncoveredCharacterLine uncovered = show uncovered.text <> " holds "
+  <> codePointName uncovered.codePoint
+  <> ", which the embedded font does not cover"
 
 -- | U+ and the code point in hexadecimal, at least four digits.
 codePointName ∷ Int → String

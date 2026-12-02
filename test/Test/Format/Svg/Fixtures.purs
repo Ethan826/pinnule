@@ -20,7 +20,7 @@ module Test.Format.Svg.Fixtures
 import Prelude
 
 import Data.Either (Either(..), either)
-import Data.Maybe (Maybe, maybe)
+import Data.Maybe (Maybe(..), maybe)
 import Data.Variant (Variant, inj)
 import Domain.FontInstance (defaultInstance)
 import Domain.Geometry (Box, Point, boxOf, fromInt)
@@ -41,7 +41,11 @@ type Outcome = Either (Variant (SvgErrors ())) String
 
 style ∷ Style
 style =
-  { fontFamily: "serif", fontInstance: defaultInstance, margin: fromInt 100 }
+  { fontFamily: "serif"
+  , fontInstance: defaultInstance
+  , margin: fromInt 100
+  , embeddedFont: Nothing
+  }
 
 header ∷ String
 header = "<svg xmlns=\"http://www.w3.org/2000/svg\""

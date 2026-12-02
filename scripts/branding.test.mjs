@@ -5,8 +5,13 @@
 
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { readdirSync, readFileSync } from "node:fs"
+import {
+  mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, it } from "node:test"
+import { embedFont, fontFaceFindings } from "./gallery.mjs"
 
 const branding = "assets/branding"
 const panelLine =
@@ -44,23 +49,38 @@ const panelOf = (drawing) => {
 
 // The README's drawing is under the drift check (P2-T04 ruling 10): its
 // analysis is committed as previews/road-to-hell.json, and road-to-hell.svg
-// must be exactly what `pinnule render` draws from it in EB Garamond.
+// must be exactly what `pinnule render --embed-font` draws from it in EB
+// Garamond (P2-T04c ruling 3), the font embedded as embed.woff.
 const readmeDrawing = "road-to-hell"
+const woff = readFileSync("assets/fonts/eb-garamond/embed.woff")
 
-/** Why the committed drawing is not the fresh render, if it is not. */
-const driftOf = (committed) => {
+/** The README's drawing as the base of P2-T04c drew it, written from that
+ * revision's committed SVG (round 1, F3). */
+const plainBefore = `test/fixtures/p2-t04c-plain/previews/${readmeDrawing}.svg`
+
+/** Why the expected drawing is not the fresh render with the switches, if
+ * it is not. */
+const driftOf = (expected, switches = embedFont) => {
   const result = spawnSync(process.execPath, ["bin/pinnule.mjs", "render",
-    `${previews}/${readmeDrawing}.json`], { encoding: "utf8" })
+    `${previews}/${readmeDrawing}.json`, ...switches], { encoding: "utf8" })
   return result.status !== 0 ? [`render exited ${result.status}`]
-    : result.stdout === committed ? []
+    : result.stdout === expected ? []
     : [`${readmeDrawing}.svg differs from a fresh render`]
 }
 
 describe("the README's drawing", () => {
   const committed = readFileSync(`${previews}/${readmeDrawing}.svg`, "utf8")
 
-  it("is what pinnule render draws from its analysis", () => {
+  it("is what pinnule render --embed-font draws from its analysis", () => {
     assert.deepEqual(driftOf(committed), [])
+  })
+
+  it("embeds embed.woff, byte for byte, under the family it names", () => {
+    assert.deepEqual(fontFaceFindings(committed, woff), [])
+  })
+
+  it("is drawn without --embed-font as before P2-T04c, byte for byte", () => {
+    assert.deepEqual(driftOf(readFileSync(plainBefore, "utf8"), []), [])
   })
 
   it("fails when the committed drawing differs by a byte", () => {
@@ -71,12 +91,55 @@ describe("the README's drawing", () => {
   })
 })
 
+/** Every SVG docs/previews publishes, sorted (P2-T04c round 1, F1): a
+ * missing, an extra or a renamed preview fails, at any depth (round 2,
+ * F6). */
+const publishedPreviews = ["clear-thinking.svg", "cold-rain.svg",
+  "love-conquers.svg", "road-to-hell-panel.svg", "road-to-hell.svg"]
+
+/** Every SVG under the directory, at any depth, by its path from it. */
+const previewDrawings = (directory = previews) =>
+  readdirSync(directory, { recursive: true })
+    .filter((name) => name.endsWith(".svg")).sort()
+
+/** A directory holding the five published previews' names and an extra
+ * drawing one level down, as files with no content (round 2, F6). */
+const withNestedExtra = () => {
+  const directory = mkdtempSync(join(tmpdir(), "previews-"))
+  mkdirSync(join(directory, "extra"))
+  for (const name of [...publishedPreviews, "extra/plain.svg"]) {
+    writeFileSync(join(directory, name), "")
+  }
+  return directory
+}
+
 describe("preview panels", () => {
   const panels = readdirSync(previews)
     .filter((name) => name.endsWith("-panel.svg"))
 
   it("exist for the README's diagram", () => {
     assert.ok(panels.includes("road-to-hell-panel.svg"))
+  })
+
+  it("are exactly the five published previews", () => {
+    assert.deepEqual(previewDrawings(), publishedPreviews)
+  })
+
+  it("are counted at every depth, so a nested extra drawing fails", () => {
+    const directory = withNestedExtra()
+    try {
+      assert.notDeepEqual(previewDrawings(directory), publishedPreviews)
+      assert.ok(previewDrawings(directory).includes("extra/plain.svg"))
+    } finally {
+      rmSync(directory, { recursive: true })
+    }
+  })
+
+  it("and every preview embed embed.woff (P2-T04c ruling 3)", () => {
+    for (const drawing of publishedPreviews) {
+      assert.deepEqual(fontFaceFindings(
+        readFileSync(`${previews}/${drawing}`, "utf8"), woff), [], drawing)
+    }
   })
 
   for (const panel of panels) {

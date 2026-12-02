@@ -5,6 +5,7 @@ import Prelude
 import Effect (Effect)
 import Test.Cli (cliSpec)
 import Test.Program.Command (commandSpec)
+import Test.Program.EmbedFont (embedFontSpec)
 import Test.Domain.Arithmetic (arithmeticSpec)
 import Test.Domain.Coordination (coordinationSpec)
 import Test.Domain.Extent (extentSpec)
@@ -53,11 +54,15 @@ import Test.Features.ValidateCompounds (validateCompoundsSpec)
 import Test.Features.ValidateProperties (validatePropertiesSpec)
 import Test.Features.StyleRelations (styleRelationsSpec)
 import Test.Format.Analysis (analysisSpec)
+import Test.Format.Base64 (base64Spec)
+import Test.Format.Embedding (embeddingDecodingSpec)
 import Test.Format.Gallery (gallerySpec)
 import Test.Format.Json (jsonSpec)
 import Test.Format.Metrics (metricsDecodingSpec)
 import Test.Format.Svg (svgSpec)
 import Test.Corpus (corpusSpec)
+import Test.CorpusPlain (corpusPlainSpec)
+import Test.Domain.DiagramLabels (diagramLabelsSpec)
 import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.MetricsSpec (metricsSpec)
 import Test.OverlapSpec (overlapSpec)
@@ -77,6 +82,7 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   extentStackingSpec
   textMetricsSpec
   svgSpec
+  base64Spec
   validateSpec
   validatePropertiesSpec
   validateCompoundsSpec
@@ -97,7 +103,9 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   analysisSpec
   gallerySpec
   metricsDecodingSpec
+  embeddingDecodingSpec
   commandSpec
+  embedFontSpec
   cliSpec
   filesSpec
   styleRelationsSpec
@@ -129,3 +137,5 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   layoutForkLinkSpec
   layoutJunctionFloorSpec
   corpusSpec
+  corpusPlainSpec
+  diagramLabelsSpec

@@ -25,6 +25,7 @@ import Test.Format.Svg.Fixtures
   , unshaped
   , wideBounds
   )
+import Test.Format.Svg.Embedding (embeddingSpec)
 import Test.Format.Svg.Instance (instanceSpec)
 import Test.Generators (at, pastDoublePrecision)
 import Test.Spec (Spec, describe, it)
@@ -40,6 +41,7 @@ svgSpec = describe "Format.Svg" do
   whitespaceSpec
   labelSpec
   instanceSpec
+  embeddingSpec
 
 -- | A light slant turning level at the origin (owner ruling R6).
 cornerDrawing ∷ Maybe Drawing

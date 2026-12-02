@@ -1,15 +1,19 @@
 -- | Writes the three reference sentences as SVG to `.build/previews/`
--- | (T03 ruling 9, T04 ruling 8), drawn as the command line draws them:
--- | decoded from JSON, in EB Garamond with the reference settings, for the
--- | owner to judge by eye. The directory is ignored by git. The drawings
--- | are also checked for faults under EB Garamond's metrics.
+-- | (T03 ruling 9, T04 ruling 8), drawn as the command line draws them
+-- | with `--embed-font`: decoded from JSON, in EB Garamond with the
+-- | reference settings and the font embedded, for the owner to judge by
+-- | eye. The directory is ignored by git. Each must be the committed
+-- | `docs/previews/<name>.svg`, byte for byte (P2-T04c ruling 3), and
+-- | drawn without the font each must be what the base of P2-T04c drew,
+-- | kept in `test/fixtures/p2-t04c-plain/previews/`. The drawings are
+-- | also checked for faults under EB Garamond's metrics.
 module Test.Previews (previewsSpec) where
 
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Bifunctor (lmap)
-import Data.Either (Either, either)
+import Data.Bifunctor (bimap, lmap)
+import Data.Either (Either(..), either)
 import Data.Foldable (for_)
 import Data.String (joinWith)
 import Data.Traversable (traverse)
@@ -33,7 +37,13 @@ import Features.Notation (diagrams)
 import Node.Encoding (Encoding(..))
 import Node.FS.Perms (all, mkPerms)
 import Node.FS.Sync (mkdir', readTextFile, writeTextFile)
-import Program.Render (checkedAnalysis, documentsFor, drawerFor)
+import Program.Render
+  ( checkedAnalysis
+  , documentsFor
+  , drawerFor
+  , withEmbeddedFont
+  )
+import Runtime.Files (failureReason, readBytes)
 import Test.AnalysisJson (clearThinkingJson, coldRainJson, loveConquersJson)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.Fonts (ebGaramondMetrics)
@@ -43,6 +53,9 @@ import Test.Spec.Assertions (fail, shouldEqual)
 type Preview = { name ∷ String, json ∷ String }
 
 type LayoutErrors = MeasureErrors (PlacementErrors ())
+
+-- | A font's metrics, its embed.json and its embed.woff's bytes.
+type Font = { metrics ∷ String, description ∷ String, bytes ∷ Array Int }
 
 previewDirectory ∷ String
 previewDirectory = ".build/previews"
@@ -56,11 +69,17 @@ previews =
 
 previewsSpec ∷ Spec Unit
 previewsSpec = describe "previews for the owner" do
-  it "writes each reference sentence's SVG in EB Garamond" do
-    metrics ← liftEffect
-      (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
+  it "writes each reference sentence's SVG in EB Garamond, font embedded" do
+    font ← embeddedGaramond
     liftEffect (mkdir' previewDirectory { recursive: true, mode: perms })
-    for_ previews (writePreview metrics)
+    either fail (for_ previews <<< writePreview) font
+  it "draws each as committed in docs/previews, byte for byte" do
+    -- P2-T04c ruling 3: every published drawing embeds the font.
+    font ← embeddedGaramond
+    either fail (for_ previews <<< matchesCommitted) font
+  it "draws each without the font as before P2-T04c, byte for byte" do
+    font ← embeddedGaramond
+    either fail (for_ previews <<< matchesPlainBefore) font
   it "draws them with no faults under EB Garamond's metrics" do
     measuring ← ebGaramondMetrics
     either fail noFaults (measuring >>= faultsIn)
@@ -68,9 +87,21 @@ previewsSpec = describe "previews for the owner" do
   perms = mkPerms all all all
   noFaults faults = faults `shouldEqual` []
 
+-- | EB Garamond's metrics, its embed.json and its embed.woff's bytes, or
+-- | why the WOFF could not be read.
+embeddedGaramond ∷ Aff (Either String Font)
+embeddedGaramond = do
+  metrics ← liftEffect (readTextFile UTF8 (fontFile "metrics.json"))
+  description ← liftEffect (readTextFile UTF8 (fontFile "embed.json"))
+  read ← liftEffect (readBytes (fontFile "embed.woff"))
+  pure (bimap failureReason (fontOf metrics description) read)
+  where
+  fontFile name = "assets/fonts/eb-garamond/" <> name
+  fontOf metrics description bytes = { metrics, description, bytes }
+
 -- | Writes one preview and reads it back.
-writePreview ∷ String → Preview → Aff Unit
-writePreview metrics preview = either refuse write (documentOf metrics preview)
+writePreview ∷ Font → Preview → Aff Unit
+writePreview font preview = either refuse write (documentOf font preview)
   where
   refuse reason = fail (preview.name <> ": " <> reason)
   write document = do
@@ -78,13 +109,47 @@ writePreview metrics preview = either refuse write (documentOf metrics preview)
     written ← liftEffect (readTextFile UTF8 (pathOf preview))
     written `shouldEqual` document
 
+-- | The committed preview is the document drawn now.
+matchesCommitted ∷ Font → Preview → Aff Unit
+matchesCommitted font preview = do
+  committed ← liftEffect (readTextFile UTF8 committedPath)
+  { name: preview.name, document: Right committed }
+    `shouldEqual` { name: preview.name, document: documentOf font preview }
+  where
+  committedPath = "docs/previews/" <> preview.name <> ".svg"
+
+-- | The preview drawn without the font is the one the base of P2-T04c
+-- | drew, written from that revision's committed SVG (round 1, F3).
+matchesPlainBefore ∷ Font → Preview → Aff Unit
+matchesPlainBefore font preview = do
+  before ← liftEffect (readTextFile UTF8 beforePath)
+  { name: preview.name, document: Right before }
+    `shouldEqual` { name: preview.name, document: drawn }
+  where
+  drawn = plainDocumentOf font preview
+  beforePath = plainBeforeDirectory <> "/" <> preview.name <> ".svg"
+
+-- | Where the previews drawn before P2-T04c are kept.
+plainBeforeDirectory ∷ String
+plainBeforeDirectory = "test/fixtures/p2-t04c-plain/previews"
+
+-- | The first alternative's document, as `pinnule render` writes it
+-- | without `--embed-font`.
+plainDocumentOf ∷ Font → Preview → Either String String
+plainDocumentOf font preview = lmap (joinWith "; ") do
+  drawer ← drawerFor "eb-garamond" font.metrics
+  valid ← checkedAnalysis preview.json
+  NonEmptyArray.head <$> documentsFor drawer valid
+
 pathOf ∷ Preview → String
 pathOf preview = previewDirectory <> "/" <> preview.name <> ".svg"
 
--- | The first alternative's document, as `pinnule render` writes it.
-documentOf ∷ String → Preview → Either String String
-documentOf metrics preview = lmap (joinWith "; ") do
-  drawer ← drawerFor "eb-garamond" metrics
+-- | The first alternative's document, as `pinnule render --embed-font`
+-- | writes it.
+documentOf ∷ Font → Preview → Either String String
+documentOf font preview = lmap (joinWith "; ") do
+  measured ← drawerFor "eb-garamond" font.metrics
+  drawer ← withEmbeddedFont font.description font.bytes measured
   valid ← checkedAnalysis preview.json
   NonEmptyArray.head <$> documentsFor drawer valid
 
