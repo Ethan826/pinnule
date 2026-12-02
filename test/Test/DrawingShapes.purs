@@ -1,0 +1,113 @@
+-- | The shapes the drawing checks read from a drawing's primitives, each
+-- | named for the report: a stroke's rectangle, a corner's mitred join
+-- | (owner ruling R6), a label's text box and its body above the
+-- | baseline, all from `Test.Overlap`, apart from layout's own code.
+module Test.DrawingShapes
+  ( Shape
+  , segmentsOf
+  , cornerOf
+  , labelOf
+  , placedStroke
+  , placedJoin
+  , placedText
+  , bodyOf
+  , unplacedFault
+  , meetFault
+  ) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Domain.Geometry (toBigInt)
+import Domain.Primitive
+  ( Corner
+  , Label
+  , Primitive(..)
+  , Segment
+  , cornerSegments
+  )
+import Domain.TextMetrics (TextMetrics, lengthUnits)
+import Test.Metrics (advanceIn)
+import Test.Overlap
+  ( Polygon
+  , interiorsMeet
+  , mitreJoin
+  , strokeRectangle
+  , textQuadrilateral
+  )
+
+-- | A shape, named for the report, and its exact polygon, `Nothing` when
+-- | it has none.
+type Shape = { name ∷ String, polygon ∷ Maybe Polygon }
+
+-- | A primitive's straight strokes: a segment, or a corner's two.
+segmentsOf ∷ Primitive → Array Segment
+segmentsOf primitive = case primitive of
+  SegmentPrimitive segment → [ segment ]
+  CornerPrimitive corner → bothOf (cornerSegments corner)
+  LabelPrimitive _ → []
+  where
+  bothOf parts = [ parts.first, parts.second ]
+
+cornerOf ∷ Primitive → Maybe Corner
+cornerOf primitive = case primitive of
+  CornerPrimitive corner → Just corner
+  SegmentPrimitive _ → Nothing
+  LabelPrimitive _ → Nothing
+
+labelOf ∷ Primitive → Maybe Label
+labelOf primitive = case primitive of
+  LabelPrimitive label → Just label
+  SegmentPrimitive _ → Nothing
+  CornerPrimitive _ → Nothing
+
+placedStroke ∷ Segment → Shape
+placedStroke segment =
+  { name: "stroke " <> show segment.from <> " " <> show segment.to
+  , polygon: strokeRectangle segment
+  }
+
+-- | The join a corner adds to its two strokes, checked against every
+-- | label's whole text box.
+placedJoin ∷ Corner → Shape
+placedJoin corner =
+  { name: "join at " <> show corner.corner, polygon: mitreJoin corner }
+
+-- | A label's text box; none when the metric cannot measure its text.
+placedText ∷ TextMetrics → Label → Shape
+placedText metrics label =
+  { name: "label " <> show label.text
+  , polygon: advanceIn metrics label.text >>= quadrilateralOf
+  }
+  where
+  quadrilateralOf advance = textQuadrilateral
+    { start: label.start
+    , direction: label.direction
+    , advance
+    , above: toBigInt (lengthUnits metrics.ascent)
+    , below: toBigInt (lengthUnits metrics.descent)
+    }
+
+-- | The part of a label's text box above its baseline.
+bodyOf ∷ TextMetrics → Label → Maybe Polygon
+bodyOf metrics label = advanceIn metrics label.text >>= quadrilateralOf
+  where
+  quadrilateralOf advance = textQuadrilateral
+    { start: label.start
+    , direction: label.direction
+    , advance
+    , above: toBigInt (lengthUnits metrics.ascent)
+    , below: zero
+    }
+
+unplacedFault ∷ Shape → Maybe String
+unplacedFault shape = maybe (Just (shape.name <> " has no exact polygon"))
+  (const Nothing)
+  shape.polygon
+
+-- | The fault, when both polygons exist and their interiors meet.
+meetFault ∷ String → Shape → Shape → Array String
+meetFault verb a b = Array.filter meets [ a.name <> verb <> b.name ]
+  where
+  meets _ = fromMaybe false (interiorsMeet <$> a.polygon <*> b.polygon)

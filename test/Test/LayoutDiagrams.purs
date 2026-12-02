@@ -28,6 +28,7 @@ import Domain.Primitive
   , Label
   , Primitive(..)
   , Segment
+  , cornerSegments
   , rightward
   , threeFour
   )
@@ -55,12 +56,15 @@ slotOf word modifiers =
   where
   slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }
 
+-- | Every straight stroke drawn, a corner's two among them.
 segmentsOf ∷ Drawing → Array Segment
-segmentsOf drawing = Array.mapMaybe segmentOf drawing.primitives
+segmentsOf drawing = Array.concatMap segmentOf drawing.primitives
   where
   segmentOf primitive = case primitive of
-    SegmentPrimitive segment → Just segment
-    LabelPrimitive _ → Nothing
+    SegmentPrimitive segment → [ segment ]
+    CornerPrimitive corner → bothOf (cornerSegments corner)
+    LabelPrimitive _ → []
+  bothOf parts = [ parts.first, parts.second ]
 
 labelsOf ∷ Drawing → Array Label
 labelsOf drawing = Array.mapMaybe labelOf drawing.primitives
@@ -68,6 +72,7 @@ labelsOf drawing = Array.mapMaybe labelOf drawing.primitives
   labelOf primitive = case primitive of
     LabelPrimitive label → Just label
     SegmentPrimitive _ → Nothing
+    CornerPrimitive _ → Nothing
 
 isLevel ∷ Segment → Boolean
 isLevel segment = yOf segment.from == yOf segment.to

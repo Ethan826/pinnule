@@ -11,6 +11,7 @@ import Test.Generators (at)
 import Test.Overlap
   ( Polygon
   , interiorsMeet
+  , mitreJoin
   , strokeRectangle
   , textQuadrilateral
   )
@@ -39,6 +40,29 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
       , vertex 330 (-185)
       , vertex 300 (-225)
       ]
+  it "measures a stroke along (-4, 3), at right angles to a slant" do
+    -- A phrase's connector (P2-T03, owner ruling R1): the offset is
+    -- 5 × 75 × (-3, -4) / 5 = (-225, -300) tenths.
+    lightStroke 0 0 (-4) 3 `shouldEqual` Just
+      [ vertex (-225) (-300)
+      , vertex (-265) (-270)
+      , vertex 185 330
+      , vertex 225 300
+      ]
+  it "fills a corner's mitre, and reports text there that both strokes miss" do
+    -- A light slant along (3, 4) turning level at the origin (owner
+    -- ruling R6): its outer end corner lies 375 × (-4, 3) / 5 = (-300,
+    -- 225) tenths off, the horizontal's lower edge 375 below, and the
+    -- tip where they meet a quarter width, -187.5 tenths, left, taken
+    -- at -188. A box from (-16, 32) to (-14, 34) units lies in the
+    -- mitre, past the slant's end and left of the horizontal's.
+    lightCorner `shouldEqual` Just
+      [ vertex 0 0, vertex (-300) 225, vertex (-188) 375, vertex 0 375 ]
+    (interiorsMeet <$> notchBox <*> lightCorner) `shouldEqual` Just true
+    (interiorsMeet <$> notchBox <*> lightStroke (-300) (-400) 0 0)
+      `shouldEqual` Just false
+    (interiorsMeet <$> notchBox <*> lightStroke 0 0 1000 0)
+      `shouldEqual` Just false
   it "reports a stroke through a slanted text box" do
     -- x = 1000 units is 10000 tenths, inside the box's -2560 to 39040.
     meets (vertical 1000 (-2000) 4000) `shouldEqual` Just true
@@ -90,6 +114,24 @@ levelBox = textQuadrilateral
   , advance: BigInt.fromInt 1000
   , above: BigInt.fromInt 80
   , below: BigInt.fromInt 20
+  }
+
+-- | The mitred join of a light slant from (-300, -400) turning level at
+-- | the origin, on to (1000, 0).
+lightCorner ∷ Maybe Polygon
+lightCorner = do
+  stroke ← mkStroke (fromInt 75) Solid
+  mitreJoin
+    { from: at (-300) (-400), corner: at 0 0, to: at 1000 0, stroke }
+
+-- | A horizontal text box from (-16, 32) to (-14, 34).
+notchBox ∷ Maybe Polygon
+notchBox = textQuadrilateral
+  { start: at (-16) 34
+  , direction: rightward
+  , advance: BigInt.fromInt 2
+  , above: BigInt.fromInt 2
+  , below: zero
   }
 
 -- | A heavy (150) vertical stroke's rectangle.

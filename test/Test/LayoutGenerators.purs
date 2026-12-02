@@ -133,12 +133,19 @@ genNestedBranch levels = slantOf <$> genRole <*> genLongWord <*> genDependents
 
 -- | How many levels of dependents hang below the slant.
 levelsBelow ∷ Branch → Int
-levelsBelow (Slant slant) = maybe 0 (add 1)
-  (maximum (map levelsBelow slant.dependents))
+levelsBelow branch = maybe 0 (add 1)
+  (maximum (map levelsBelow (hungFrom branch)))
 
 -- | The most dependents any one principal has.
 widestBelow ∷ Branch → Int
-widestBelow (Slant slant) = fromMaybe 0 (maximum counts)
+widestBelow branch = fromMaybe 0 (maximum counts)
   where
-  counts = Array.cons (Array.length slant.dependents)
-    (map widestBelow slant.dependents)
+  counts = Array.cons (Array.length (hungFrom branch))
+    (map widestBelow (hungFrom branch))
+
+-- | What hangs from the branch's slant by legs: a slant's dependents, a
+-- | phrase's adverbs of its preposition and of the whole phrase.
+hungFrom ∷ Branch → Array Branch
+hungFrom branch = case branch of
+  Slant slant → slant.dependents
+  Phrase phrase → phrase.dependents <> phrase.phraseDependents

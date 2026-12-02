@@ -42,15 +42,7 @@ unsupported = "not supported yet (Phase 2)"
 -- | path it must be refused at and what is found there.
 laterKeys ∷ Array { text ∷ String, path ∷ String, found ∷ String }
 laterKeys =
-  [ { text: subjectWith (loveWithModifier phrase)
-    , path: "alternatives[0].subject.modifiers[0].phrase"
-    , found: "an object"
-    }
-  , { text: verbWith phrase
-    , path: "alternatives[0].predicate.verb.modifiers[0].phrase"
-    , found: "an object"
-    }
-  , { text: subjectWith (loveWithModifier possessive)
+  [ { text: subjectWith (loveWithModifier possessive)
     , path: "alternatives[0].subject.modifiers[0].possessive"
     , found: "an object"
     }
@@ -90,7 +82,6 @@ laterKeys =
     "{ \"words\": [ \"conquers\" ], \"modifiers\": [ " <> item <> " ] }"
   loveWithModifier item =
     "{ \"head\": { \"noun\": \"Love\" }, \"modifiers\": [ " <> item <> " ] }"
-  phrase = "{ \"phrase\": {} }"
   possessive = "{ \"possessive\": { \"head\": { \"noun\": \"Love\" } } }"
   coordinated = "{ \"coordinated\": {} }"
   wordObjectUnder key = "{ \"" <> key <> "\": { \"word\": \"true\" } }"

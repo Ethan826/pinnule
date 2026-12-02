@@ -19,6 +19,7 @@ import Domain.TextMetrics (MeasureErrors, TextMetrics)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Features.Layout (layout)
+import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style
   ( Settings
   , Style
@@ -39,6 +40,8 @@ import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
 type Preview = { name ∷ String, json ∷ String }
+
+type LayoutErrors = MeasureErrors (PlacementErrors ())
 
 previewDirectory ∷ String
 previewDirectory = ".build/previews"
@@ -97,7 +100,7 @@ faultsOf metrics preview = do
   where
   alternatives valid = NonEmptyArray.toArray (diagrams valid)
   drawnWith style diagram = either (Left <<< show) Right
-    (layout style diagram ∷ Either (Variant (MeasureErrors ())) Drawing)
+    (layout style diagram ∷ Either (Variant LayoutErrors) Drawing)
 
 checksOf ∷ TextMetrics → Drawing → Array String
 checksOf metrics drawing = boundsFaults metrics drawing

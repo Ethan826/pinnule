@@ -3,7 +3,8 @@
 -- | names, and a word's category is its key: `{ "adjective": "cold" }`. A
 -- | category is accepted only where the grammar allows it; an adjective
 -- | or an adverb may carry adverbs of its own (`Format.Analysis.Modifier`,
--- | P2-T02 ruling 1). A field that
+-- | P2-T02 ruling 1), and a noun or a verb prepositional phrases, nested
+-- | (`Format.Analysis.Nominal`, P2-T03 ruling 1). A field that
 -- | holds nothing may be left out, written empty or written null; any
 -- | field the format does not know is refused, and a key the format
 -- | reserves for a later tranche is refused as not supported yet. A
@@ -18,38 +19,34 @@ module Format.Analysis
 import Prelude
 
 import Data.Argonaut.Core (Json, caseJsonNumber, caseJsonObject)
-import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
-import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Int (toNumber)
 import Data.Maybe (Maybe(..), maybe)
-import Data.Tuple (Tuple(..))
 import Data.Variant (Variant, inj)
 import Domain.Grammar
   ( Analysis
   , Clause
-  , NounPhrase
   , Predicate
   , Sentence(..)
   , Verb
   )
-import Domain.Grammar.Head (Head)
-import Domain.Grammar.Head as Head
 import Foreign.Object as Object
-import Format.Analysis.Later (laterAt, unsupported)
-import Format.Analysis.Modifier (listField, nounModifier, verbModifier)
+import Format.Analysis.Modifier (listField)
+import Format.Analysis.Nominal
+  ( conjunctsKey
+  , coordinationKeys
+  , judged
+  , nominal
+  , unlessCoordinated
+  , verbModifier
+  )
 import Format.Json
   ( DecodeFailure
-  , Decoded
   , Decoder
-  , Fields
-  , Path
   , decodeJson
   , field
   , foundOf
-  , keyedOf
-  , knownOnly
   , mapDecoder
   , nonEmptyArrayOf
   , objectOf
@@ -80,14 +77,6 @@ formatVersion = 2
 retiredVersion ∷ Number
 retiredVersion = 1.0
 
--- | The key that makes a nominal or a predicate coordinated (P2-T04).
-conjunctsKey ∷ String
-conjunctsKey = "conjuncts"
-
--- | The other keys of a coordination (P2-T04).
-coordinationKeys ∷ Array String
-coordinationKeys = [ "joiners", "correlative", "shared" ]
-
 analysis ∷ Decoder Analysis
 analysis = objectOf [ "format", "sentence", "alternatives" ] fieldsOf
   where
@@ -115,17 +104,6 @@ clause = objectOf [ "subject", "predicate" ] fieldsOf
     predicate ← field "predicate" predicateDecoder fields
     in { subject, predicate }
 
--- | A noun phrase; a coordinated nominal is a later tranche's.
-nominal ∷ Decoder NounPhrase
-nominal = objectWith (judged known later) (unlessCoordinated phraseOf)
-  where
-  known = [ "head", "modifiers", conjunctsKey ]
-  later = [ "appositive" ] <> coordinationKeys
-  phraseOf fields = ado
-    head ← field "head" headDecoder fields
-    modifiers ← listField "modifiers" nounModifier fields
-    in { head, modifiers }
-
 -- | A verb and its object; a coordinated predicate is a later tranche's.
 predicateDecoder ∷ Decoder Predicate
 predicateDecoder = objectWith (judged known coordinationKeys)
@@ -144,13 +122,6 @@ verbDecoder = objectOf [ "words", "modifiers" ] fieldsOf
     words ← field "words" (nonEmptyArrayOf "at least one word" string) fields
     modifiers ← listField "modifiers" verbModifier fields
     in { words, modifiers }
-
-headDecoder ∷ Decoder Head
-headDecoder = keyedOf
-  ( NonEmptyArray.cons' (Tuple "noun" (mapDecoder Head.Noun string))
-      [ Tuple "pronoun" (mapDecoder Head.Pronoun string) ]
-  )
-  [ Tuple "name" unsupported ]
 
 -- | The analysis, or every failure in the text; a document of any format
 -- | but 2 fails once, at its root, whatever else is wrong with it.
@@ -177,21 +148,3 @@ versionFailure = caseJsonObject Nothing (failureOf <<< Object.lookup "format")
   isNumber number = caseJsonNumber false (_ == number)
   retiredFormat = inj (Proxy ∷ Proxy "retiredFormat") unit
   unknownFormat = inj (Proxy ∷ Proxy "unknownFormat") <<< foundOf
-
--- | A field passes if known, is refused as not supported yet if a later
--- | tranche's, and as unknown otherwise.
-judged ∷ Array String → Array String → Path → String → Json → Decoded Unit
-judged known later path name value
-  | Array.elem name later = laterAt path value
-  | otherwise = knownOnly known path name value
-
--- | The object built, unless it holds `conjuncts`: a coordination, which
--- | is refused there as not supported yet.
-unlessCoordinated ∷ ∀ a. (Fields → Decoded a) → Fields → Decoded a
-unlessCoordinated build fields
-  | Object.member conjunctsKey fields.object = coordination fields
-  | otherwise = build fields
-
--- | The `conjuncts` field refused as not supported yet.
-coordination ∷ ∀ a. Fields → Decoded a
-coordination = field conjunctsKey unsupported

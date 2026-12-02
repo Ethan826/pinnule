@@ -9,7 +9,8 @@ import Data.Maybe (maybe)
 import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
 import Domain.Grammar (NounPhrase, Sentence(..))
 import Domain.Grammar.Head (headWord)
-import Domain.Grammar.Modifier (nounModifierWord, verbModifierWord)
+import Domain.Grammar.Modifier (nounModifierWord)
+import Domain.Grammar.VerbModifier (verbModifierWord)
 import Effect.Class (liftEffect)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
@@ -55,7 +56,9 @@ slotSummary slot =
   , slanted: map branchWord slot.branches
   }
   where
-  branchWord (Slant slant) = slant.word
+  branchWord branch = case branch of
+    Slant slant → slant.word
+    Phrase phrase → phrase.preposition
 
 -- | The alternative's words; the subject's slot, the verb's slot with the
 -- | predicate's modifiers, and the object's slot when there is one, each

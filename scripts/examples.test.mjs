@@ -70,40 +70,15 @@ describe("examples gate", () => {
     const copies = examples.requiredNames
       .map((name) => ({ path: "d.md", line: 1, name, json: birds }))
     const findings = examples.coverageFindings("s", copies)
-    assert.deepEqual([copies.length, findings.length], [12, 11])
+    assert.deepEqual([copies.length, findings.length], [17, 16])
     assert.ok(findings.every((finding) => !finding.includes('"noun-subject"')))
     for (const name of ["noun-subject", "adverb-of-adjective",
-      "adverb-of-adverb"]) assert.ok(examples.coverageFindings("s", copies
-      .filter((copy) => copy.name !== name))
-      .includes(`s: no example named "${name}"`), name)
-  })
-  it("sees an adverb of an adjective or of an adverb, at any depth", () => {
-    const [x, ofAdj, ofAdv] = [{ word: "x" }, "adverb-of-adjective",
-      "adverb-of-adverb"]
-    const [adj, adv] = [(w) => [{ adjective: w }], (w) => [{ adverb: w }]]
-    const [modified, shown] = [{ ...x, modifiers: [{ adverb: "very" }] },
-      ([name, subject, verb = []]) => examples.coverageFindings("s", [{ name,
-        json: analysis("x", [{ head: { noun: "x" }, modifiers: subject },
-          ["x"], verb]) }], [name]).length === 0]
-    assert.deepEqual([[ofAdj, adj(modified)], [ofAdv, [], adv(modified)],
-      [ofAdv, adj({ ...x, modifiers: adv(modified) })], [ofAdj, adj("x")],
-      [ofAdj, adj(x)], [ofAdj, adj({ ...x, modifiers: [x] })],
-      [ofAdj, [], adv(modified)], [ofAdv, adj(modified)],
-      [ofAdv, [], adv({ ...x, modifiers: [] })], [ofAdv, [], adv({ ...x,
-        very: [] })]].map(shown), [true, true, true, ...Array(7).fill(false)])
-  })
-  it("sees each construct in its gallery analysis, written in v2", () => {
-    const shown = examples.requiredNames.map((name) => ({ path: "d.md",
-      line: 1, name, json: readFileSync(`docs/gallery/${name}.json`, "utf8") }))
-    assert.deepEqual(examples.coverageFindings("s", shown), [])
-    const asV1 = shown.map((example) => ({ ...example, json: example.json
-      .replace(/\{ "(noun|pronoun|article|adjective|adverb)": ("[^"]*") \}/g,
-        '{ "word": $2, "category": "$1" }') }))
-    // A category read from a v1 word object counts for nothing.
-    assert.deepEqual(examples.coverageFindings("s", asV1).map((finding) =>
-      /example "([a-z-]+)"/.exec(finding)[1]), ["noun-subject",
-      "pronoun-subject", "article", "adjective", "attributive-noun", "adverb",
-      "adverb-of-adjective", "adverb-of-adverb"])
+      "adverb-of-adverb", "phrase-on-noun", "phrase-on-verb", "nested-phrase",
+      "adverb-of-phrase", "adverb-of-preposition"]) {
+      assert.ok(examples.coverageFindings("s", copies
+        .filter((copy) => copy.name !== name))
+        .includes(`s: no example named "${name}"`), name)
+    }
   })
   const readme = (lines) => markdown.scanSet([{ path: "R.md",
     text: lines.join("\n") + "\n" }], { rawHtml: true })
@@ -136,6 +111,12 @@ describe("examples gate", () => {
     assert.deepEqual([set([...logo, "", ...adverb]), set(adverb.slice(1))]
       .map((one) => examples.setFindings(one, runner)),
     [[], ["R.md:1: json block without a marker line"]])
+    // R9: a set that requires no name still runs every named example.
+    const home = examples.setFindings(set(block("adverb", birds
+      .replace("fly.", "fly home."))), runner)
+    assert.deepEqual(home.map((found) => found.startsWith('R.md:1: example ' +
+      '"adverb": check exited 1') && found.includes("home")), [true],
+    String(home))
     const deep = birds.replace("[]", `[${'{"adverb":{"word":"x","modifiers":['
       .repeat(8000)}{"adverb":"x"}${"]}}".repeat(8000)}]`) // 8,000 levels
     const failing = examples.setFindings(set(block("adverb-of-adverb", deep),

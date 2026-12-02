@@ -24,6 +24,7 @@ import Domain.FontInstance (FontInstance)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (MeasureErrors, TextMetrics, mkLength)
 import Features.Layout (layout)
+import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style
   ( Settings
   , Style
@@ -47,6 +48,7 @@ import Program.Messages
   , svgLine
   , unknownFormatLine
   , unmeasurableLine
+  , unplaceableLine
   , validationLine
   )
 
@@ -106,7 +108,9 @@ documentOf drawer alternative diagram = do
   lmap (svgLine alternative) (written drawer drawing)
   where
   unmeasured = match
-    { unmeasurable: unmeasurableLine drawer.font alternative }
+    { unmeasurable: unmeasurableLine drawer.font alternative
+    , unplaceable: unplaceableLine alternative
+    }
 
 allDrawn
   ∷ NonEmptyArray (Either String String)
@@ -146,7 +150,10 @@ checkedStyle
   ∷ TextMetrics → Settings → Either (Variant (StyleErrors ())) Style
 checkedStyle = mkStyle
 
-laidOut ∷ Style → Diagram → Either (Variant (MeasureErrors ())) Drawing
+laidOut
+  ∷ Style
+  → Diagram
+  → Either (Variant (MeasureErrors (PlacementErrors ()))) Drawing
 laidOut = layout
 
 -- | The drawing in the drawer's family, at the instance its font was

@@ -15,6 +15,7 @@ module Test.Overlap
   , TextPlacement
   , interiorsMeet
   , strokeRectangle
+  , mitreJoin
   , textQuadrilateral
   , inTenths
   ) where
@@ -26,7 +27,8 @@ import Data.Foldable (any, maximum, minimum)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Domain.Geometry (Point(..), toBigInt)
 import Domain.Primitive
-  ( Direction
+  ( Corner
+  , Direction
   , Segment
   , directionX
   , directionY
@@ -76,6 +78,63 @@ strokeRectangle segment = rectangleOf <$> sideOffset width along
     , shift to (opposite side)
     , shift from (opposite side)
     ]
+
+-- | The join a corner adds to its strokes' rectangles, in tenths: the
+-- | corner, the outer corners of the two strokes' ends there, and between
+-- | them the mitre's tip (SVG 1.1, `stroke-linejoin`), h (L2 a + L1 b) /
+-- | (L1 L2 + a · b) from the corner for half width h and outer normals
+-- | a and b of lengths L1 and L2, rounded away from the corner; the bevel
+-- | past the miter limit of 2; `Nothing` in line or off the 4 directions.
+mitreJoin ∷ Corner → Maybe Polygon
+mitreJoin corner = do
+  firstLength ← exactLength first
+  secondLength ← exactLength second
+  firstSide ← sideOffset width first
+  secondSide ← sideOffset width second
+  let
+    turn = first.x * second.y - first.y * second.x
+    outer side = if turn < zero then side else opposite side
+    tip = tipOffset width (outerNormal turn first) (outerNormal turn second)
+      firstLength
+      secondLength
+    join = shift at <$> [ outer firstSide, tip, outer secondSide ]
+    bevel = shift at <$> [ outer firstSide, outer secondSide ]
+    ends = if withinWidth width tip then join else bevel
+    outline = Just ([ at ] <> ends)
+  if turn == zero then Nothing else outline
+  where
+  at = inTenths corner.corner
+  from = inTenths corner.from
+  to = inTenths corner.to
+  first = { x: at.x - from.x, y: at.y - from.y }
+  second = { x: to.x - at.x, y: to.y - at.y }
+  width = toBigInt (strokeWidth corner.stroke)
+
+-- | The normal away from a turn: (-y, x) for a negative cross product.
+outerNormal ∷ BigInt → Vertex → Vertex
+outerNormal turn direction
+  | turn < zero = { x: negate direction.y, y: direction.x }
+  | otherwise = { x: direction.y, y: negate direction.x }
+
+-- | 5 w (L2 a + L1 b) / (L1 L2 + a · b), in tenths, away from zero.
+tipOffset ∷ BigInt → Vertex → Vertex → BigInt → BigInt → Vertex
+tipOffset width a b firstLength secondLength =
+  { x: awayFromZero (scaled (secondLength * a.x + firstLength * b.x))
+  , y: awayFromZero (scaled (secondLength * a.y + firstLength * b.y))
+  }
+  where
+  denominator = firstLength * secondLength + dot a b
+  scaled value = { numerator: five * width * value, denominator }
+
+awayFromZero ∷ { numerator ∷ BigInt, denominator ∷ BigInt } → BigInt
+awayFromZero { numerator, denominator } =
+  if numerator < zero then leftOrUp else ceilingOf numerator
+  where
+  leftOrUp = negate (ceilingOf (negate numerator))
+  ceilingOf value = negate (negate value / denominator)
+
+withinWidth ∷ BigInt → Vertex → Boolean
+withinWidth width tip = dot tip tip <= ten * width * ten * width
 
 -- | The text's box as a quadrilateral, in tenths. `Nothing` for a
 -- | direction other than horizontal, vertical or along (3, 4).
@@ -127,14 +186,25 @@ sideOffset width along = exactLength along >>= offsetOver
   dividedBy length = { x: x / length, y: y / length }
 
 -- | The length of a horizontal or vertical vector, or of a multiple of
--- | (3, 4) in any quadrant; `Nothing` for the zero vector and any other.
+-- | (3, 4) or of (4, 3) in any quadrant; `Nothing` for the zero vector and
+-- | any other.
 exactLength ∷ Vertex → Maybe BigInt
 exactLength vector
   | vector.x == zero && vector.y == zero = Nothing
   | vector.x == zero = Just (abs vector.y)
   | vector.y == zero = Just (abs vector.x)
   | isThreeFourMultiple vector = Just (threeFourLength vector)
+  | isThreeFourMultiple (transposed vector) = Just (fourThreeLength vector)
   | otherwise = Nothing
+
+-- | The length 5k of k × (±4, ±3).
+fourThreeLength ∷ Vertex → BigInt
+fourThreeLength vector = threeFourLength (transposed vector)
+
+-- | The vector with its coordinates swapped: k × (±4, ±3) becomes
+-- | k × (±3, ±4).
+transposed ∷ Vertex → Vertex
+transposed { x, y } = { x: y, y: x }
 
 -- | The length 5k of k × (±3, ±4).
 threeFourLength ∷ Vertex → BigInt

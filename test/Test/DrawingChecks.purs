@@ -33,29 +33,25 @@ import Domain.Geometry
   , minCorner
   , toBigInt
   )
-import Domain.Primitive
-  ( Drawing
-  , Label
-  , Primitive(..)
-  , Segment
-  , rightward
-  , segmentBounds
-  )
-import Domain.TextMetrics (TextMetrics, lengthUnits)
+import Domain.Primitive (Drawing, Label, Segment, rightward, segmentBounds)
+import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.DrawingShapes
+  ( Shape
+  , bodyOf
+  , cornerOf
+  , labelOf
+  , meetFault
+  , placedJoin
+  , placedStroke
+  , placedText
+  , segmentsOf
+  , unplacedFault
+  )
 import Test.Metrics (advanceIn)
 import Test.OwnLine (zoneCrossers)
-import Test.Overlap
-  ( Polygon
-  , interiorsMeet
-  , strokeRectangle
-  , textQuadrilateral
-  )
-
--- | A shape, named for the report, and its exact polygon, `Nothing` when
--- | it has none.
-type Shape = { name ∷ String, polygon ∷ Maybe Polygon }
+import Test.Overlap (Polygon)
 
 -- | A required box in whole units.
 type Corners = { least ∷ Vertex, greatest ∷ Vertex }
@@ -67,9 +63,12 @@ boundsFaults ∷ TextMetrics → Drawing → Array String
 boundsFaults metrics drawing = unplaced <> outside
   where
   labels = Array.mapMaybe labelOf drawing.primitives
-  segments = Array.mapMaybe segmentOf drawing.primitives
-  unplaced = Array.mapMaybe unplacedFault (map (placedText metrics) labels)
+  segments = Array.concatMap segmentsOf drawing.primitives
+  joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
+  unplaced = Array.mapMaybe unplacedFault
+    (map (placedText metrics) labels <> joins)
   required = map segmentRequirement segments
+    <> Array.mapMaybe joinRequirement joins
     <> Array.mapMaybe (labelRequirement metrics) labels
   outside = Array.mapMaybe (outsideFault drawing.bounds) required
 
@@ -78,14 +77,18 @@ boundsFaults metrics drawing = unplaced <> outside
 clearanceFaults ∷ TextMetrics → Units → Drawing → Array String
 clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
   where
-  segments = Array.mapMaybe segmentOf drawing.primitives
+  segments = Array.concatMap segmentsOf drawing.primitives
   labels = Array.mapMaybe labelOf drawing.primitives
   strokes = map placedStroke segments
+  joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
   texts = map (placedText metrics) labels
-  unplaced = Array.mapMaybe unplacedFault (strokes <> texts)
-  crossings = Array.concatMap
-    (crossingsOf metrics (toBigInt textGap) segments)
-    labels
+  unplaced = Array.mapMaybe unplacedFault (strokes <> joins <> texts)
+  crossings = Array.concatMap labelCrossings labels <> joinCrossings
+  labelCrossings = crossingsOf metrics (toBigInt textGap) segments
+  joinCrossings = do
+    join ← joins
+    text ← texts
+    meetFault " crosses " join text
   overlaps = do
     pair ← pairs texts
     meetFault " overlaps " pair.first pair.second
@@ -106,53 +109,13 @@ crossingsOf metrics textGap segments label =
   crossersOf advance = zoneCrossers { label, advance, textGap } segments
   boxAt position = if Array.elem position exempt then body else text
 
-segmentOf ∷ Primitive → Maybe Segment
-segmentOf primitive = case primitive of
-  SegmentPrimitive segment → Just segment
-  LabelPrimitive _ → Nothing
-
-labelOf ∷ Primitive → Maybe Label
-labelOf primitive = case primitive of
-  LabelPrimitive label → Just label
-  SegmentPrimitive _ → Nothing
-
-placedStroke ∷ Segment → Shape
-placedStroke segment =
-  { name: "stroke " <> show segment.from <> " " <> show segment.to
-  , polygon: strokeRectangle segment
-  }
-
--- | A label's text box; none when the metric cannot measure its text.
-placedText ∷ TextMetrics → Label → Shape
-placedText metrics label =
-  { name: "label " <> show label.text
-  , polygon: advanceIn metrics label.text >>= quadrilateralOf
-  }
+-- | A join's exact polygon rounded outward to whole units, which the
+-- | bounds must hold.
+joinRequirement ∷ Shape → Maybe { name ∷ String, corners ∷ Corners }
+joinRequirement shape = requirementOf <$> shape.polygon
   where
-  quadrilateralOf advance = textQuadrilateral
-    { start: label.start
-    , direction: label.direction
-    , advance
-    , above: toBigInt (lengthUnits metrics.ascent)
-    , below: toBigInt (lengthUnits metrics.descent)
-    }
-
--- | The part of a label's text box above its baseline.
-bodyOf ∷ TextMetrics → Label → Maybe Polygon
-bodyOf metrics label = advanceIn metrics label.text >>= quadrilateralOf
-  where
-  quadrilateralOf advance = textQuadrilateral
-    { start: label.start
-    , direction: label.direction
-    , advance
-    , above: toBigInt (lengthUnits metrics.ascent)
-    , below: zero
-    }
-
-unplacedFault ∷ Shape → Maybe String
-unplacedFault shape = maybe (Just (shape.name <> " has no exact polygon"))
-  (const Nothing)
-  shape.polygon
+  requirementOf polygon =
+    { name: shape.name, corners: roundedOutward polygon }
 
 -- | T01's box for a segment.
 segmentRequirement ∷ Segment → { name ∷ String, corners ∷ Corners }
@@ -226,12 +189,6 @@ contains outer inner = outer.least.x <= inner.least.x
   && outer.least.y <= inner.least.y
   && inner.greatest.x <= outer.greatest.x
   && inner.greatest.y <= outer.greatest.y
-
--- | The fault, when both polygons exist and their interiors meet.
-meetFault ∷ String → Shape → Shape → Array String
-meetFault verb a b = Array.filter meets [ a.name <> verb <> b.name ]
-  where
-  meets _ = fromMaybe false (interiorsMeet <$> a.polygon <*> b.polygon)
 
 -- | Every pair of distinct items, each pair once.
 pairs ∷ ∀ a. Array a → Array { first ∷ a, second ∷ a }

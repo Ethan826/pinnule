@@ -16,9 +16,10 @@ the subject, on the left, from the predicate, on the right. A shorter
 vertical line that stands on the baseline without crossing it comes before
 a direct object. Words that describe another word hang below it on
 slanted lines; a word that describes one of those hangs on a parallel
-slant below and to its left, joined to it by a short level leg. The heavy
-lines are the baseline and its dividers; the light lines are the slants
-and legs.
+slant below and to its left, joined to it by a short level leg. A
+prepositional phrase hangs on a slant like any modifier, its object on a
+horizontal line of its own. The heavy lines are the baseline and its
+dividers; the light lines are the slants, legs and horizontals.
 
 ## Sentence
 
@@ -462,6 +463,276 @@ In "The leaves fall very quietly.", *very* modifies the adverb *quietly*.
 
 ![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](gallery/adverb-of-adverb.svg)
 
+## Prepositional phrase
+
+A preposition is a word such as *of*, *in*, *upon*, *into*, *at* or *by*
+that relates a noun or pronoun, its object, to another word of the
+sentence. The preposition, its object and the object's own modifiers make
+a prepositional phrase, which works as one modifier: it describes a noun,
+as an adjective does (*the pitch of the note*: which pitch?), or the verb,
+as an adverb does (*died into silent noon*: died where?). Reed and Kellogg
+write the preposition on a slant under the word the phrase modifies, and
+the object on a horizontal line that leaves the slant near its foot and
+runs right. In the printed diagrams the slant runs on a little below that
+line. Pinnule instead ends the slant where the horizontal leaves it and
+turns one into the other in a clean corner, with nothing past it,
+unless a second word modifying the whole phrase hangs below the junction:
+then the slant runs on to carry it. The slant is always long enough to
+carry the whole preposition first. The
+point where they meet is the junction. The object's own modifiers hang
+under the horizontal as they would under any noun. In Pinnule's format a phrase is
+written among the modifiers of the word it describes, as `{ "phrase": {
+"preposition", "object" } }`.
+
+In "The first astronomical observatory in Europe was erected at Seville by
+the Saracens.", *in Europe* describes the noun *observatory*.
+
+<!-- example: phrase-on-noun -->
+```json
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by under the verb with Seville and Saracens on their horizontals](gallery/phrase-on-noun.svg)
+
+In "The breezy morning died into silent noon.", *into silent noon*
+modifies the verb *died*; its object *noon* has its own adjective.
+
+<!-- example: phrase-on-verb -->
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![morning and died on the baseline; into on a slant under died, noon on its horizontal, silent under noon](gallery/phrase-on-verb.svg)
+
+A phrase may describe the object of another phrase. Phrases then nest: in
+"The pitch of the musical note depends upon the rapidity of vibration.",
+*of vibration* describes *rapidity*, the object of *upon*, and hangs from
+*rapidity*'s horizontal.
+
+<!-- example: nested-phrase -->
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![pitch and depends on the baseline; of under pitch with note on its horizontal; upon under depends with rapidity on its horizontal, and of under rapidity with vibration on a lower horizontal](gallery/nested-phrase.svg)
+
+An adverb may modify a whole phrase. In "Genius can breathe freely only
+in the atmosphere of freedom.", *only* limits *in the atmosphere of
+freedom*. It is written in the phrase's own `modifiers`, and drawn from
+the junction, where the preposition's slant turns into the horizontal, on
+a slant parallel to the preposition's and nearly in line with it. It is set
+off only as far as its word needs; here that is not at all, so *only*'s
+slant runs on in line with *in*'s.
+
+<!-- example: adverb-of-phrase -->
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere; only on a slant running on from that corner in line with in's](gallery/adverb-of-phrase.svg)
+
+An adverb may instead modify the preposition alone. In "The Suspension
+Bridge is stretched across the Niagara river just below the Falls.",
+*just* says how far below. The preposition is then written as a word
+object with its own `modifiers`, and *just* hangs from the preposition's
+slant as a modifier of a modifier does.
+
+<!-- example: adverb-of-preposition -->
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![Bridge and is stretched on the baseline; across and below under the verb with river and Falls on their horizontals; just on a parallel slant joined to below's slant by a short leg to the left](gallery/adverb-of-preposition.svg)
+
 ## Alternative analysis
 
 Some sentences can be read in more than one way, and nothing in the
@@ -508,8 +779,8 @@ the same way.
 
 The current phase draws only the constructs above. These come later:
 
-- prepositional phrases (*over the hill*);
-- compound parts (*cats and dogs*, *sing and dance*);
+- compound parts (*cats and dogs*, *sing and dance*), a phrase with a
+  compound object (*in Egypt and India*) and joined phrases;
 - clauses, joined or embedded (*when it rains*, *the man who called*);
 - complements (*is happy*, *made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*);

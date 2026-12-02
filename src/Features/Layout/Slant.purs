@@ -17,7 +17,9 @@ module Features.Layout.Slant
   ( SlantPlacement
   , slantDisplacement
   , slantAt
+  , slantWord
   , wordBoxAt
+  , wordPolygonAt
   , wordSteps
   , offSlant
   , dropBelowLine
@@ -28,7 +30,7 @@ import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
 import Domain.Diagram (Role)
-import Domain.Extent (extentOf)
+import Domain.Extent (TenthPoint, extentOf)
 import Domain.Fragment (Anchors, Fragment, overlayAll)
 import Domain.Geometry
   ( Box
@@ -84,26 +86,32 @@ slantAt
   → { role ∷ Role, word ∷ String | r }
   → TextSize
   → Fragment
-slantAt style placement slant size = overlayAll anchors
-  ( NonEmptyArray.cons' (lineFragment style anchors segment)
-      [ wordFragment style anchors start size slant.word ]
-  )
+slantAt style placement slant size =
+  slantTo style placement.attachment end slant size
   where
-  anchors = anchorsAt placement.attachment
-  start = wordStart style placement.attachment
   extension = (settingsOf style).slantExtension
   wordEnd = times slopeLength (wordSteps style) <> size.advance
   span = max (wordEnd <> extension) placement.reach
-  segment =
-    { from: placement.attachment
-    , to: displace placement.attachment (slantDisplacement span)
-    , stroke: strokeFor style slant.role
-    }
+  end = displace placement.attachment (slantDisplacement span)
+
+-- | The word of a slant attached at the point, without the slant: a
+-- | phrase's preposition, whose slant is drawn as one line with its
+-- | horizontal (`Features.Layout.Phrase`).
+slantWord ∷ Style → Point → String → TextSize → Fragment
+slantWord style attachment word size =
+  wordFragment style (anchorsAt attachment) (wordStart style attachment) size
+    word
 
 -- | The box `slantAt` gives the word of a slant attached at the point.
 wordBoxAt ∷ Style → Point → TextSize → Box
 wordBoxAt style attachment size =
   slantedTextBox size (wordStart style attachment)
+
+-- | The exact rectangle, in tenths, of the word of a slant attached at
+-- | the point, before rounding and the angle allowance.
+wordPolygonAt ∷ Style → Point → TextSize → Array TenthPoint
+wordPolygonAt style attachment size =
+  slantedTextPolygon size (wordStart style attachment)
 
 -- | How many steps of (3, 4) along its slant a word starts: the least at
 -- | which its text box lies the drop below the line it hangs from. With
@@ -163,6 +171,24 @@ dropBelowLine style = max settings.hangGap
   settings = settingsOf style
   descent = (fontOf style).descent
 
+-- | A slant from its attachment to the end given, and its word.
+slantTo
+  ∷ ∀ r
+  . Style
+  → Point
+  → Point
+  → { role ∷ Role, word ∷ String | r }
+  → TextSize
+  → Fragment
+slantTo style attachment end slant size = overlayAll anchors
+  ( NonEmptyArray.cons' (lineFragment style anchors segment)
+      [ wordFragment style anchors start size slant.word ]
+  )
+  where
+  anchors = anchorsAt attachment
+  start = wordStart style attachment
+  segment = { from: attachment, to: end, stroke: strokeFor style slant.role }
+
 -- | Every anchor of a slant at the point it attaches.
 anchorsAt ∷ Point → Anchors
 anchorsAt point =
@@ -177,8 +203,12 @@ lineFragment style anchors segment =
   { bounds: segmentBounds segment
   , anchors
   , primitives: [ SegmentPrimitive segment ]
-  , extent: extentOf (settingsOf style).bandHeight (slantPolygon segment)
+  , shapes: [ polygon ]
+  , extent: extentOf (settingsOf style).bandHeight polygon
+  , junctions: []
   }
+  where
+  polygon = slantPolygon segment
 
 -- | The word along the slant, starting at `start`.
 wordFragment ∷ Style → Anchors → Point → TextSize → String → Fragment
@@ -186,9 +216,12 @@ wordFragment style anchors start size word =
   { bounds: slantedTextBox size start
   , anchors
   , primitives: [ LabelPrimitive label ]
-  , extent: extentOf settings.bandHeight (slantedTextPolygon size start)
+  , shapes: [ polygon ]
+  , extent: extentOf settings.bandHeight polygon
+  , junctions: []
   }
   where
+  polygon = slantedTextPolygon size start
   settings = settingsOf style
   label =
     { text: word, start, fontSize: settings.fontSize, direction: threeFour }

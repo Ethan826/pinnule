@@ -330,3 +330,261 @@ look the same, but the analyses differ.
   ]
 }
 ```
+
+## A prepositional phrase on a noun
+
+"The first astronomical observatory in Europe was erected at Seville by
+the Saracens." (Reed and Kellogg, *Higher Lessons in English*, Lesson 17.)
+The verb is *was erected*; what was erected? The *observatory*. Which
+observatory? The one *in Europe*: a prepositional phrase, the preposition
+*in* and its object *Europe*, that describes *observatory*, so it is
+written among *observatory*'s modifiers, after the article and the
+adjectives, as the sentence orders them. *at Seville* and *by the
+Saracens* tell where and by whom it was erected, so they modify the verb.
+
+<!-- example: phrase-on-noun -->
+```json
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A prepositional phrase on the verb
+
+"The breezy morning died into silent noon." The morning died where, or
+into what? *into silent noon*: a phrase that modifies the verb, so it is
+written among the verb's modifiers. Its object, *noon*, is a noun phrase
+like any other and carries its own adjective, *silent*.
+
+<!-- example: phrase-on-verb -->
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A phrase inside a phrase
+
+"The pitch of the musical note depends upon the rapidity of vibration."
+*of the musical note* describes *pitch*. *upon the rapidity of vibration*
+tells what the pitch depends upon, so it modifies the verb; inside it,
+*of vibration* describes *rapidity*, the object of *upon*, so it is
+written among that object's modifiers. Ask of each phrase which word it
+describes, and put it there, however deep.
+
+<!-- example: nested-phrase -->
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## An adverb of a whole phrase
+
+"Genius can breathe freely only in the atmosphere of freedom." *only*
+limits the whole phrase *in the atmosphere of freedom*: genius breathes
+freely there and nowhere else. An adverb that modifies a whole phrase is
+written in the phrase's own `modifiers`, beside `preposition` and
+`object`.
+
+<!-- example: adverb-of-phrase -->
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## An adverb of a preposition
+
+"The Suspension Bridge is stretched across the Niagara river just below
+the Falls." *just* says how far below: it modifies the preposition
+*below* alone, not the whole phrase. Write the preposition as a word
+object with *just* among its modifiers, as an adjective or an adverb
+carries its own adverbs. *Suspension* and *Niagara* are attributive nouns
+here.
+
+<!-- example: adverb-of-preposition -->
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```

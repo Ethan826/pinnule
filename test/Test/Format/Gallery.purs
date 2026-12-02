@@ -28,6 +28,13 @@ import Test.Analyses
   , verb
   )
 import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.PhraseAnalyses
+  ( diedIntoNoon
+  , justBelowTheFalls
+  , observatoryInEurope
+  , onlyInTheAtmosphere
+  , pitchOfTheNote
+  )
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -55,6 +62,11 @@ entries =
   , { name: "alternatives", analysis: frenchTeachers }
   , { name: "adverb-of-adjective", analysis: highlyEnjoyable }
   , { name: "adverb-of-adverb", analysis: veryQuietly }
+  , { name: "phrase-on-noun", analysis: observatoryInEurope }
+  , { name: "phrase-on-verb", analysis: diedIntoNoon }
+  , { name: "nested-phrase", analysis: pitchOfTheNote }
+  , { name: "adverb-of-phrase", analysis: onlyInTheAtmosphere }
+  , { name: "adverb-of-preposition", analysis: justBelowTheFalls }
   ]
 
 sheSings ∷ Analysis

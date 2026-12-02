@@ -79,6 +79,64 @@ from its slant the same way. Analysis:
 
 ![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](adverb-of-adverb.svg)
 
+## Prepositional phrase on a noun
+
+"The first astronomical observatory in Europe was erected at Seville by
+the Saracens." (*Higher Lessons*, Lesson 17, sentence 12; corpus C09.) The
+phrase *in Europe* describes the noun *observatory*: the preposition *in*
+is written on a slant under it, like any modifier's word, and the object
+*Europe* stands on a horizontal line that leaves the slant at its foot
+and runs right. The slant stops there and turns into the horizontal in
+one clean corner. *at Seville* and *by the Saracens* hang under the verb
+the same way.
+Analysis: [phrase-on-noun.json](phrase-on-noun.json).
+
+![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by on slants under was erected, Seville and Saracens on their horizontals](phrase-on-noun.svg)
+
+## Prepositional phrase on a verb
+
+"The breezy morning died into silent noon." (*Higher Lessons*, Lesson 17,
+sentence 5; corpus C06.) The phrase *into silent noon* says where the
+morning died: *into* hangs under the verb *died*, and *noon* stands on the
+phrase's horizontal with its own adjective, *silent*, hanging under it.
+Analysis: [phrase-on-verb.json](phrase-on-verb.json).
+
+![morning and died on the baseline; The and breezy under morning; into on a slant under died, noon on its horizontal, silent under noon](phrase-on-verb.svg)
+
+## Phrase inside a phrase
+
+"The pitch of the musical note depends upon the rapidity of vibration."
+(*Higher Lessons*, Lesson 17, sentence 1; corpus C05.) *of vibration*
+describes *rapidity*, the object of *upon*, so it hangs from *rapidity*'s
+horizontal as *upon* hangs from the verb's line: phrases nest. Analysis:
+[nested-phrase.json](nested-phrase.json).
+
+![pitch and depends on the baseline; of under pitch with note on its horizontal; upon under depends with rapidity on its horizontal, and of under rapidity with vibration on a lower horizontal](nested-phrase.svg)
+
+## Adverb of a whole phrase
+
+"Genius can breathe freely only in the atmosphere of freedom."
+(*Higher Lessons*, Lesson 17, sentence 8; corpus C07.) *only* modifies
+the whole phrase *in the atmosphere of freedom*: it hangs from the point
+where *in*'s slant ends and turns into the horizontal, on a slant parallel
+to *in*'s, set off from it only as far as its word needs. Here its word
+needs no room, so its slant runs on in line with *in*'s. Analysis:
+[adverb-of-phrase.json](adverb-of-phrase.json).
+
+![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere, with the and of freedom under it; only on a slant running on from that corner in line with in's](adverb-of-phrase.svg)
+
+## Adverb of a preposition
+
+"The Suspension Bridge is stretched across the Niagara river just below
+the Falls." (*Higher Lessons*, Lesson 17, sentence 9; corpus C08.)
+*just* modifies the preposition *below* alone, so it hangs from *below*'s
+slant as an adverb of an adverb hangs from its principal: a parallel
+slant joined by a short leg to the left. *Suspension* and *Niagara* are
+attributive nouns here. Analysis:
+[adverb-of-preposition.json](adverb-of-preposition.json).
+
+![Bridge and is stretched on the baseline; across and below under the verb, river and Falls on their horizontals; just on a parallel slant joined to below's slant by a short leg to the left](adverb-of-preposition.svg)
+
 ## Direct object
 
 "Dogs chase cats." The direct object *cats* follows a short divider that

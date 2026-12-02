@@ -33,6 +33,7 @@ import Test.AnalysisJson
 import Test.Format.AnalysisFailures (analysisFailuresSpec)
 import Test.Format.AnalysisModifiers (analysisModifiersSpec)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.Format.AnalysisPhrases (analysisPhrasesSpec)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -66,6 +67,7 @@ analysisSpec = describe "Format.Analysis" do
       `shouldEqual` Right loveConquersAllObject
   analysisFailuresSpec
   analysisModifiersSpec
+  analysisPhrasesSpec
   where
   loveWith rest = "{ \"head\": { \"noun\": \"Love\" }" <> rest <> " }"
   conquersWith rest = "{ \"words\": [ \"conquers\" ]" <> rest <> " }"

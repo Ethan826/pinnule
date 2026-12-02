@@ -1,0 +1,142 @@
+-- | What a prepositional phrase draws once its parts are measured with
+-- | its junction at a step (`Features.Layout.Phrase`; notation reference
+-- | 2.8, P2-T03 rulings 3 and 5, owner rulings R2 and R6).
+-- |
+-- | The slant ends at the junction, and slant and horizontal are one line
+-- | with a mitred corner (`Features.Layout.PhraseLine`); only a second
+-- | adverb of the whole phrase, on a leg below the junction (R2 b), makes
+-- | the slant run on past that leg by the slant extension, the horizontal
+-- | a stroke of its own. The object is moved right, never left: by the
+-- | inset its words need beside the slant (`objectInset`), and by
+-- | Kennedy's fit ("Drawing Trees", 1996) of its branches' extent after
+-- | that of the slant and everything hanging from the slant, an em / 16
+-- | apart, so that a branch of the object reaching left, toward the
+-- | slant, clears them (R2 c); the horizontal then runs from the junction
+-- | to the object's moved end. The phrase's extent is that of all it
+-- | draws, its horizontal and corner included.
+module Features.Layout.PhraseParts
+  ( Parts
+  , drawn
+  , lineDrawn
+  , lineEnds
+  ) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Foldable (foldl)
+import Data.Maybe (maybe)
+import Domain.Diagram (PhraseBranch)
+import Domain.Extent (fit, merge)
+import Domain.Fragment (Fragment, overlayAll, shift)
+import Domain.Geometry
+  ( Offset(..)
+  , Point
+  , Units
+  , displace
+  , fromInt
+  , negateUnits
+  )
+import Features.Layout.Hanging (Hanging, Hung)
+import Features.Layout.Junction (Drawn)
+import Features.Layout.ObjectInset (objectInset)
+import Features.Layout.PhraseLine
+  ( Line
+  , lineFragments
+  , slantExtent
+  , stepsFrom
+  , stepsPast
+  )
+import Features.Layout.Slant (slantWord)
+import Features.Layout.Slot (SlotParts, branchesExtent)
+import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
+import Features.Layout.TextBox (TextSize)
+
+-- | What the phrase is drawn from, once each part is measured.
+type Parts =
+  { hanging ∷ Hanging
+  , phrase ∷ PhraseBranch
+  , size ∷ TextSize
+  , steps ∷ Units
+  , ofPreposition ∷ Hung
+  , ofPhrase ∷ Hung
+  , object ∷ SlotParts
+  }
+
+-- | The preposition's word and line, the preposition's adverbs, the
+-- | object moved clear of what hangs from the slant, and the adverbs of
+-- | the whole phrase; its junction's step recorded before those of the
+-- | phrases in its object.
+drawn ∷ Style → Parts → Fragment
+drawn style parts = whole { junctions = junctions }
+  where
+  whole = overlayAll word.anchors (NonEmptyArray.cons' word rest)
+  junctions = Array.cons parts.steps object.junctions
+  word = slantWord style parts.hanging.attachment parts.phrase.preposition
+    parts.size
+  object = shift (objectShift style parts) parts.object.fragment
+  line = lineOf style parts object.anchors.right
+  rest = parts.ofPreposition.fragments
+    <> lineFragments style parts.hanging.role line
+    <> [ object ]
+    <> parts.ofPhrase.fragments
+
+-- | What the junction is checked against: the junction, the slant's and
+-- | the horizontal's ends and where the object's words start.
+lineDrawn ∷ Style → Parts → Drawn
+lineDrawn style parts =
+  { steps: parts.steps
+  , junction: ends.junction
+  , slantEnd: ends.slantEnd
+  , end: ends.end
+  , wordsAt: (settingsOf style).wordPadding <> objectShift style parts
+  }
+  where
+  ends = lineEnds style parts
+
+-- | Where the slant and the horizontal end, with the adverbs of the whole
+-- | phrase the parts hold.
+lineEnds ∷ Style → Parts → Line
+lineEnds style parts = lineOf style parts (objectEnd style parts)
+
+-- | Where the horizontal ends: at the end of the object's stretch, moved
+-- | right by the object's shift.
+objectEnd ∷ Style → Parts → Point
+objectEnd style parts = displace parts.object.fragment.anchors.right
+  (Offset { x: objectShift style parts, y: fromInt 0 })
+
+-- | The phrase's line, its horizontal ending at the point given.
+lineOf ∷ Style → Parts → Point → Line
+lineOf style parts end =
+  { attachment
+  , junction: stepsFrom attachment parts.steps
+  , slantEnd: stepsFrom attachment (slantSteps style parts)
+  , end
+  }
+  where
+  attachment = parts.hanging.attachment
+
+-- | How far right the object moves: the larger of what its inset adds to
+-- | the word padding and Kennedy's fit of its branches after the slant's
+-- | stroke and everything hung from the slant, never left.
+objectShift ∷ Style → Parts → Units
+objectShift style parts = maybe inset (max inset) fitted
+  where
+  settings = settingsOf style
+  inset = objectInset style parts.hanging.role
+    <> negateUnits settings.wordPadding
+  fitted = fit (sixteenthOfEm settings) hungFromSlant
+    (branchesExtent parts.object)
+  hung = parts.ofPreposition.fragments <> parts.ofPhrase.fragments
+  stroke = slantExtent style parts.hanging.role
+    (lineOf style parts parts.object.fragment.anchors.right)
+  hungFromSlant = foldl merge stroke (map _.extent hung)
+
+-- | How many steps the slant runs: to the junction, and past the leg of
+-- | any adverb of the whole phrase below it by the slant extension.
+slantSteps ∷ Style → Parts → Units
+slantSteps style parts = maybe parts.steps (max parts.steps <<< below)
+  parts.ofPhrase.lastSteps
+  where
+  below steps = if steps > parts.steps then stepsPast style steps else steps

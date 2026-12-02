@@ -5,7 +5,9 @@
 -- | must have its file. Each decodes to the analysis built here by hand,
 -- | for the sentence the table gives, validates, and is drawn in EB
 -- | Garamond with no bounds or clearance fault; its drawing is written to
--- | `.build/corpus/` for the owner, as `pinnule render` writes it.
+-- | `.build/corpus/` for the owner, as `pinnule render` writes it. P2-T02's
+-- | rows are drawn byte for byte as that tranche drew them (P2-T03
+-- | ruling 5), kept in `test/fixtures/p2-t02-corpus/`.
 module Test.Corpus (corpusSpec) where
 
 import Prelude
@@ -33,6 +35,13 @@ import Test.CorpusAnalyses
   , veryQuietly
   )
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
+import Test.PhraseAnalyses
+  ( diedIntoNoon
+  , justBelowTheFalls
+  , observatoryInEurope
+  , onlyInTheAtmosphere
+  , pitchOfTheNote
+  )
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
@@ -54,7 +63,12 @@ drawingDirectory = ".build/corpus"
 
 -- | The tranches whose rows must have a reference file.
 trancheDrawn ∷ Array String
-trancheDrawn = [ "P2-T02" ]
+trancheDrawn = [ "P2-T02", "P2-T03" ]
+
+-- | Where P2-T02's drawings of its rows are kept, byte for byte, so that
+-- | later tranches can show they leave them as they were.
+earlierDrawings ∷ String
+earlierDrawings = "test/fixtures/p2-t02-corpus"
 
 -- | Each reference analysis drawn so far, built by hand.
 references ∷ Array Reference
@@ -63,6 +77,11 @@ references =
   , { id: "C02", analysis: highlyEnjoyable }
   , { id: "C03", analysis: stillMoreRapidly }
   , { id: "C04", analysis: veryKindly }
+  , { id: "C05", analysis: pitchOfTheNote }
+  , { id: "C06", analysis: diedIntoNoon }
+  , { id: "C07", analysis: onlyInTheAtmosphere }
+  , { id: "C08", analysis: justBelowTheFalls }
+  , { id: "C09", analysis: observatoryInEurope }
   ]
 
 corpusSpec ∷ Spec Unit
@@ -72,7 +91,7 @@ corpusSpec = describe "the Phase 2 corpus" do
     files ← liftEffect (readdir corpusDirectory)
     Array.length rows `shouldEqual` 30
     map _.id (Array.filter drawnSoFar rows)
-      `shouldEqual` [ "C01", "C02", "C03", "C04" ]
+      `shouldEqual` map _.id references
     inventoryOf rows files `shouldEqual` { unlisted: [], missing: [] }
   it "names a file the table does not list" do
     rows ← tableRows <$> readText corpusTable
@@ -101,6 +120,13 @@ corpusSpec = describe "the Phase 2 corpus" do
     metrics ← readText "assets/fonts/eb-garamond/metrics.json"
     liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
     for_ references (writeDrawings metrics)
+  it "draws C01 to C04 byte for byte as P2-T02 drew them" do
+    metrics ← readText "assets/fonts/eb-garamond/metrics.json"
+    for_ [ "C01", "C02", "C03", "C04" ] \id → do
+      text ← readText (fileOf id)
+      kept ← readText (earlierDrawings <> "/" <> id <> ".svg")
+      { id, drawn: documentsOf metrics text }
+        `shouldEqual` { id, drawn: Right [ kept ] }
   where
   perms = mkPerms all all all
 
@@ -181,12 +207,8 @@ isId text = Array.any matches [ "C", "S" ]
 writeDrawings ∷ String → Reference → Aff Unit
 writeDrawings metrics reference = do
   text ← readText (fileOf reference.id)
-  either refuse writeAll (documentsOf text)
+  either refuse writeAll (documentsOf metrics text)
   where
-  documentsOf text = either (Left <<< joinWith "; ") Right do
-    drawer ← drawerFor "eb-garamond" metrics
-    valid ← checkedAnalysis text
-    NonEmptyArray.toArray <$> documentsFor drawer valid
   refuse reason = fail (reference.id <> ": " <> reason)
   writeAll drawings = forWithIndex_ drawings (writeOne (Array.length drawings))
   writeOne count index document = do
@@ -200,3 +222,11 @@ writeDrawings metrics reference = do
   numbered index = drawingDirectory <> "/" <> reference.id <> "-"
     <> show (index + 1)
     <> ".svg"
+
+-- | Each alternative's SVG document, as `pinnule render` writes it in EB
+-- | Garamond, or why there is none.
+documentsOf ∷ String → String → Either String (Array String)
+documentsOf metrics text = either (Left <<< joinWith "; ") Right do
+  drawer ← drawerFor "eb-garamond" metrics
+  valid ← checkedAnalysis text
+  NonEmptyArray.toArray <$> documentsFor drawer valid

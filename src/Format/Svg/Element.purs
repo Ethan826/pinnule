@@ -21,7 +21,8 @@ import Domain.FontInstance
   )
 import Domain.Geometry (Point(..))
 import Domain.Primitive
-  ( Direction
+  ( Corner
+  , Direction
   , Label
   , Pattern(..)
   , Primitive(..)
@@ -55,6 +56,7 @@ unshapedText = "font-kerning: none; font-variant-ligatures: none;"
 elementOf ∷ Typeface → Primitive → String
 elementOf typeface primitive = case primitive of
   SegmentPrimitive segment → lineElement segment
+  CornerPrimitive corner → polylineElement corner
   LabelPrimitive label → textElement typeface label
 
 -- | ` name="value"`, the value written as given.
@@ -75,6 +77,28 @@ lineElement segment = "<line"
   Point from = segment.from
   Point to = segment.to
   width = formatUnits (strokeWidth segment.stroke)
+
+-- | A corner as one open polyline through its three points, unfilled,
+-- | its join mitred up to the miter limit of 2 (`Domain.Primitive`,
+-- | `Corner`); its ends are butt-capped by default.
+polylineElement ∷ Corner → String
+polylineElement corner = "<polyline"
+  <> attribute "points" (pointsOf [ corner.from, corner.corner, corner.to ])
+  <> attribute "fill" "none"
+  <> attribute "stroke" strokeColor
+  <> attribute "stroke-width" width
+  <> attribute "stroke-linejoin" "miter"
+  <> attribute "stroke-miterlimit" "2"
+  <> dashOf (strokePattern corner.stroke) width
+  <> "/>\n"
+  where
+  width = formatUnits (strokeWidth corner.stroke)
+
+-- | Each point as `x,y`, separated by spaces.
+pointsOf ∷ Array Point → String
+pointsOf points = intercalate " " (map pointText points)
+  where
+  pointText (Point point) = formatUnits point.x <> "," <> formatUnits point.y
 
 -- | A dotted stroke's dash and gap are each its width.
 dashOf ∷ Pattern → String → String

@@ -3,8 +3,9 @@
 -- | are. It returns what to print and the exit status, so a test runs it
 -- | with files in memory and `Facade.Main` with the real ones.
 -- |
--- | Exit 0 on success; 1 for an analysis that fails to decode, validate or
--- | measure; 2 for a usage error (an unknown command, flag or font, a
+-- | Exit 0 on success; 1 for an analysis that fails to decode, validate,
+-- | measure or lay out (an adverb of a phrase that no offset can hang);
+-- | 2 for a usage error (an unknown command, flag or font, a
 -- | missing argument, several alternatives without `--out-dir`, a file
 -- | that cannot be read or written) and for a configured font that cannot
 -- | be used.

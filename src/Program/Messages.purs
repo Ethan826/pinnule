@@ -6,6 +6,7 @@ module Program.Messages
   , unknownFormatLine
   , validationLine
   , unmeasurableLine
+  , unplaceableLine
   , svgLine
   , styleLine
   , alternativeAt
@@ -24,6 +25,7 @@ import Data.String (joinWith, length, toUpper)
 import Data.String.CodeUnits as CodeUnits
 import Data.Variant (Variant, match)
 import Domain.TextMetrics (Unmeasurable)
+import Features.Layout.Failure (Unplaceable)
 import Features.Layout.Style (StyleFailure(..))
 import Features.Validate (ValidationFailure(..))
 import Format.Json (DecodeFailure)
@@ -105,6 +107,15 @@ unmeasurableLine font alternative missing = alternativeAt alternative
   <> codePointName missing.codePoint
   <> "), in "
   <> show missing.word
+
+-- | The adverb no offset can hang clear of its phrase's lines, and the
+-- | phrase.
+unplaceableLine ∷ Int → Unplaceable → String
+unplaceableLine alternative unplaced = alternativeAt alternative
+  <> ": no offset hangs "
+  <> show unplaced.adverb
+  <> " clear of the lines of the phrase "
+  <> show unplaced.phrase
 
 svgLine
   ∷ Int

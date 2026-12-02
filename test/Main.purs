@@ -14,16 +14,27 @@ import Test.Domain.TextMetrics (textMetricsSpec)
 import Test.Features.Layout (layoutSpec)
 import Test.Features.LayoutComposition (layoutCompositionSpec)
 import Test.Features.LayoutGeometry (layoutGeometrySpec)
+import Test.Features.LayoutJunctions (layoutJunctionsSpec)
 import Test.Features.LayoutLegRoles (layoutLegRolesSpec)
 import Test.Features.LayoutLegs (layoutLegsSpec)
 import Test.Features.LayoutLegsGenerated (layoutLegsGeneratedSpec)
 import Test.Features.LayoutMeasure (layoutMeasureSpec)
 import Test.Features.LayoutOnTheLine (layoutOnTheLineSpec)
+import Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec)
+import Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec)
+import Test.Features.LayoutPhraseOffset (layoutPhraseOffsetSpec)
+import Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec)
+import Test.Features.LayoutPhraseUnplaceable (layoutPhraseUnplaceableSpec)
+import Test.Features.LayoutPhraseWidened (layoutPhraseWidenedSpec)
+import Test.Features.LayoutPhrasePacking (layoutPhrasePackingSpec)
+import Test.Features.LayoutPhrases (layoutPhrasesSpec)
+import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGeneratedSpec)
 import Test.Features.LayoutProperties (layoutPropertiesSpec)
 import Test.Features.LayoutRules (layoutRulesSpec)
 import Test.Features.LayoutSettings (layoutSettingsSpec)
 import Test.Features.LayoutStyle (layoutStyleSpec)
 import Test.Features.Notation (notationSpec)
+import Test.Features.NotationPhrases (notationPhrasesSpec)
 import Test.Features.NotationProperties (notationPropertiesSpec)
 import Test.Features.Validate (validateSpec)
 import Test.Features.ValidateProperties (validatePropertiesSpec)
@@ -54,6 +65,7 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   validateSpec
   validatePropertiesSpec
   notationSpec
+  notationPhrasesSpec
   notationPropertiesSpec
   metricsSpec
   layoutStyleSpec
@@ -80,4 +92,14 @@ main = runSpecAndExitProcess [ consoleReporter ] do
   layoutLegsSpec
   layoutLegRolesSpec
   layoutLegsGeneratedSpec
+  layoutPhrasesSpec
+  layoutJunctionsSpec
+  layoutPhrasePackingSpec
+  layoutPhraseAdverbsSpec
+  layoutPhraseInsetSpec
+  layoutPhraseOffsetSpec
+  layoutPhraseWidenedSpec
+  layoutPhraseUnplaceableSpec
+  layoutPhraseTimingSpec
+  layoutPhrasesGeneratedSpec
   corpusSpec

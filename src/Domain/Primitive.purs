@@ -5,6 +5,7 @@ module Domain.Primitive
   , Stroke
   , Direction
   , Segment
+  , Corner
   , Label
   , Primitive(..)
   , Drawing
@@ -17,6 +18,8 @@ module Domain.Primitive
   , directionX
   , directionY
   , segmentBounds
+  , cornerBounds
+  , cornerSegments
   ) where
 
 import Prelude
@@ -58,17 +61,31 @@ instance Show Direction where
 -- | A straight stroke between two points.
 type Segment = { from ∷ Point, to ∷ Point, stroke ∷ Stroke }
 
+-- | Two straight strokes drawn as one line, from `from` to `corner` and
+-- | on to `to`, meeting in a mitred join: the outer edges of the two
+-- | strokes run on until they meet, so the corner is filled, with no
+-- | notch, and nothing reaches past the strokes' own edges. The ends are
+-- | butt-capped, as a segment's are. A join whose mitre would reach more
+-- | than a width from the corner, at an angle under 60 degrees, is drawn
+-- | bevelled instead (SVG 1.1, `stroke-miterlimit`, here 2), so the
+-- | corner never reaches further.
+type Corner = { from ∷ Point, corner ∷ Point, to ∷ Point, stroke ∷ Stroke }
+
 -- | Text whose baseline starts at `start` and reads along `direction`.
 type Label =
   { text ∷ String, start ∷ Point, fontSize ∷ Units, direction ∷ Direction }
 
-data Primitive = SegmentPrimitive Segment | LabelPrimitive Label
+data Primitive
+  = SegmentPrimitive Segment
+  | CornerPrimitive Corner
+  | LabelPrimitive Label
 
 derive instance Eq Primitive
 
 instance Show Primitive where
   show primitive = case primitive of
     SegmentPrimitive segment → shownWith "SegmentPrimitive" (show segment)
+    CornerPrimitive corner → shownWith "CornerPrimitive" (show corner)
     LabelPrimitive label → shownWith "LabelPrimitive" (show label)
 
 -- | Primitives with the box the caller says holds them. A label's box
@@ -116,6 +133,24 @@ directionY (Direction direction) = direction.dy
 segmentBounds ∷ Segment → Box
 segmentBounds segment = grow (halfRoundedUp (strokeWidth segment.stroke))
   (boxOf segment.from segment.to)
+
+-- | The box a corner's strokes cover: those of its two segments and the
+-- | box of the corner grown by the stroke's width, which holds the mitre,
+-- | since the miter limit of 2 keeps its tip within a width of the
+-- | corner.
+cornerBounds ∷ Corner → Box
+cornerBounds corner = segmentBounds parts.first
+  <> segmentBounds parts.second
+  <> grow (strokeWidth corner.stroke) (boxOf corner.corner corner.corner)
+  where
+  parts = cornerSegments corner
+
+-- | The corner's two straight strokes, each butt-capped at the corner.
+cornerSegments ∷ Corner → { first ∷ Segment, second ∷ Segment }
+cornerSegments corner =
+  { first: { from: corner.from, to: corner.corner, stroke: corner.stroke }
+  , second: { from: corner.corner, to: corner.to, stroke: corner.stroke }
+  }
 
 strokeOf ∷ Units → Pattern → Stroke
 strokeOf width pattern = Stroke { width, pattern }

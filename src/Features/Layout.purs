@@ -24,31 +24,34 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Foldable (foldM)
-import Data.Variant (Variant, inj)
+import Data.Variant (Variant, expand)
 import Domain.Diagram (Continuation, Diagram(..), Divider(..), Role)
 import Domain.Extent (extentOf)
 import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Primitive (Drawing, Primitive(..), segmentBounds)
-import Domain.TextMetrics (MeasureErrors, Unmeasurable)
-import Features.Layout.Slot (slotFragment)
+import Domain.TextMetrics (MeasureErrors)
+import Features.Layout.Branch (slotFragment)
+import Features.Layout.Failure (LayoutFailure, PlacementErrors)
 import Features.Layout.StrokePolygon (uprightPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
-import Type.Proxy (Proxy(..))
 
 -- | The clause's slots side by side, the dividers in the gaps between
 -- | them, and one baseline from the first slot's left end to the last
--- | slot's right end, drawn first; or the first word, in the clause's
--- | order, holding a character the font cannot measure.
+-- | slot's right end, drawn first; or the first failure in the clause's
+-- | order: a word holding a character the font cannot measure, or a
+-- | phrase whose adverb cannot be hung (`Features.Layout.Failure`).
 layout
-  ∷ ∀ r. Style → Diagram → Either (Variant (MeasureErrors r)) Drawing
+  ∷ ∀ r
+  . Style
+  → Diagram
+  → Either (Variant (MeasureErrors (PlacementErrors r))) Drawing
 layout style (ClauseDiagram baseline) =
-  either refuse (Right <<< drawingOf style baseline.role) clause
+  either (Left <<< expand) (Right <<< drawingOf style baseline.role) clause
   where
   clause = do
     first ← slotFragment style baseline.first
     foldM (appendSlot style) first baseline.rest
-  refuse failure = Left (inj (Proxy ∷ Proxy "unmeasurable") failure)
 
 -- | The clause's fragment under one baseline of the role.
 drawingOf ∷ Style → Role → Fragment → Drawing
@@ -68,7 +71,7 @@ drawingOf style role clause =
 -- | its first word or attachment no earlier than the divider. Neither
 -- | floor counts the empty padding of a stretch, which occupies no band.
 appendSlot
-  ∷ Style → Fragment → Continuation → Either Unmeasurable Fragment
+  ∷ Style → Fragment → Continuation → Either LayoutFailure Fragment
 appendSlot style soFar continuation =
   placedAfter style soFar continuation.divider
     <$> slotFragment style continuation.slot
@@ -120,9 +123,12 @@ uprightFragment style role fromY toY =
       , marked: { first: origin, last: origin }
       }
   , primitives: [ SegmentPrimitive segment ]
-  , extent: extentOf (settingsOf style).bandHeight (uprightPolygon segment)
+  , shapes: [ polygon ]
+  , extent: extentOf (settingsOf style).bandHeight polygon
+  , junctions: []
   }
   where
+  polygon = uprightPolygon segment
   segment =
     { from: Point { x: fromInt 0, y: fromY }
     , to: Point { x: fromInt 0, y: toY }

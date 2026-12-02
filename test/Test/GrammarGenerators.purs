@@ -23,13 +23,9 @@ import Data.String (joinWith)
 import Domain.Grammar (Analysis, Clause, NounPhrase, Sentence(..))
 import Domain.Grammar.Head (headWord)
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier
-  ( NounModifier
-  , VerbModifier
-  , nounModifierWord
-  , verbModifierWord
-  )
+import Domain.Grammar.Modifier (NounModifier, nounModifierWord)
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWord)
 import Test.Analyses (adjective, adverb)
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, oneOf, shuffle, vectorOf)
 

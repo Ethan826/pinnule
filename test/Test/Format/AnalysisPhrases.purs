@@ -1,0 +1,212 @@
+-- | Prepositional phrases in JSON v2 (P2-T03 ruling 1): `{ "phrase": {
+-- | "preposition", "object", "modifiers" } }` under a noun's or a verb's
+-- | modifiers, the preposition a word that may carry adverbs, the object
+-- | a noun phrase whose own modifiers and phrases nest as usual, and the
+-- | phrase's own modifiers adverbs. Nesting shares the depth limit of 32
+-- | with adverbs (P2-T02 R5): each phrase inside a phrase's object counts
+-- | one level, and the budget is never reset inside an object.
+module Test.Format.AnalysisPhrases (analysisPhrasesSpec) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Either (Either(..))
+import Data.Maybe (Maybe(..))
+import Data.Monoid (power)
+import Domain.Grammar (Analysis, NounPhrase)
+import Domain.Grammar.Head as Head
+import Domain.Grammar.Modifier (NounModifier)
+import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.VerbModifier (VerbModifier)
+import Test.Analyses
+  ( adjectiveWith
+  , adverbPhrase
+  , analysisOf
+  , clauseOf
+  , phrase
+  , verb
+  )
+import Test.AnalysisJson (loveConquersWith)
+import Test.Format.AnalysisOutcome (decodedAnalysis, refused)
+import Test.PhraseAnalyses (onNoun, onVerb, prepPhrase, prepPhraseWith)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (shouldEqual)
+
+analysisPhrasesSpec ∷ Spec Unit
+analysisPhrasesSpec = describe "a prepositional phrase" do
+  it "decodes a phrase on a noun, its object's modifiers nested" do
+    decodedAnalysis (subjectWith (phraseJson ofJson ofTheNote ""))
+      `shouldEqual` Right
+        (loveAs [ onNoun (prepPhrase "of" (phrase "note" [ article "the" ])) ])
+  it "decodes a phrase on a verb with both kinds of adverb" do
+    decodedAnalysis (verbWith (phraseJson justBelow ofTheNote onlyJson))
+      `shouldEqual` Right
+        ( loveConquersBy
+            [ onVerb
+                ( prepPhraseWith
+                    { preposition: "below"
+                    , ofPreposition: [ adverbPhrase "just" [] ]
+                    , ofPhrase: [ adverbPhrase "only" [] ]
+                    }
+                    (phrase "note" [ article "the" ])
+                )
+            ]
+        )
+  it "refuses a phrase without its object, naming the path" do
+    decodedAnalysis (subjectWith "{ \"phrase\": { \"preposition\": \"of\" } }")
+      `shouldEqual` refused
+        { path: subjectModifier <> ".phrase.object"
+        , expected: "an object"
+        , found: "nothing"
+        }
+        []
+  it "refuses an article among a phrase's modifiers, naming the path" do
+    decodedAnalysis
+      (subjectWith (phraseJson ofJson ofTheNote "{ \"article\": \"a\" }"))
+      `shouldEqual` refused
+        { path: subjectModifier <> ".phrase.modifiers[0]"
+        , expected: "one key: \"adverb\""
+        , found: "the key \"article\""
+        }
+        []
+  it "names conjuncts under a phrase's object as not supported yet" do
+    decodedAnalysis (subjectWith (phraseJson ofJson coordinated ""))
+      `shouldEqual` refused
+        { path: subjectModifier <> ".phrase.object.conjuncts"
+        , expected: "not supported yet (Phase 2)"
+        , found: "an array"
+        }
+        []
+  it "decodes phrases nested 32 deep, and refuses a 33rd at its path" do
+    decodedAnalysis (subjectWith (phraseChainJson 32))
+      `shouldEqual` Right (loveAs [ phraseChain 32 ])
+    decodedAnalysis (subjectWith (phraseChainJson 33)) `shouldEqual` refused
+      (tooDeepAt (subjectModifier <> power phraseLevel 33))
+      []
+  it "shares the budget between phrases and adverbs, never resetting it" do
+    decodedAnalysis (subjectWith (mixedJson 32))
+      `shouldEqual` Right (loveAs [ mixedChain 32 ])
+    decodedAnalysis (subjectWith (mixedJson 33)) `shouldEqual` refused
+      (tooDeepAt (mixedPath 0))
+      [ tooDeepAt (mixedPath 1) ]
+  where
+  subjectModifier = "alternatives[0].subject.modifiers[0]"
+  phraseLevel = ".phrase.object.modifiers[0]"
+  mixedPath index = subjectModifier
+    <> power ".phrase.object.modifiers[1]" 31
+    <> ".phrase.object.modifiers["
+    <> show index
+    <> "].adjective.modifiers[0]"
+  tooDeepAt path =
+    { path
+    , expected: "modifiers nested at most 32 deep"
+    , found: "nested deeper than 32"
+    }
+  subjectWith item = loveConquersWith _ { subject = loveWith item }
+  verbWith item = loveConquersWith _ { verb = conquersWith item }
+  loveWith item =
+    "{ \"head\": { \"noun\": \"Love\" }, \"modifiers\": [ " <> item <> " ] }"
+  conquersWith item =
+    "{ \"words\": [ \"conquers\" ], \"modifiers\": [ " <> item <> " ] }"
+  ofTheNote = "{ \"head\": { \"noun\": \"note\" }, "
+    <> "\"modifiers\": [ { \"article\": \"the\" } ] }"
+  coordinated = "{ \"conjuncts\": [ { \"head\": { \"noun\": \"note\" } } ] }"
+  justBelow =
+    "{ \"word\": \"below\", \"modifiers\": [ { \"adverb\": \"just\" } ] }"
+  onlyJson = "{ \"adverb\": \"only\" }"
+  article = Modifier.Article
+
+-- | A phrase as JSON: its preposition and its object as JSON text, and
+-- | the items of its modifiers' list, if any.
+phraseJson ∷ String → String → String → String
+phraseJson preposition object modifiers =
+  "{ \"phrase\": { \"preposition\": " <> preposition <> ", \"object\": "
+    <> object
+    <> listed
+    <> " } }"
+  where
+  listed = if modifiers == "" then "" else listOf modifiers
+  listOf items = ", \"modifiers\": [ " <> items <> " ]"
+
+-- | A chain of phrases `levels` levels deep below the first, one in each
+-- | object, as JSON.
+phraseChainJson ∷ Int → String
+phraseChainJson levels = phraseJson ofJson (objectJson (jsonBelow levels)) ""
+
+-- | The chain one level shorter, as JSON, or none at the bottom.
+jsonBelow ∷ Int → Array String
+jsonBelow levels
+  | levels <= 0 = []
+  | otherwise = [ shorterJson levels ]
+
+shorterJson ∷ Int → String
+shorterJson levels = phraseChainJson (levels - 1)
+
+-- | The same chain as the analysis holds it.
+phraseChain ∷ Int → NounModifier
+phraseChain levels = onNoun (prepPhrase "of" (objectOf (chainBelow levels)))
+
+-- | The chain one level shorter, or none at the bottom.
+chainBelow ∷ Int → Array NounModifier
+chainBelow levels
+  | levels <= 0 = []
+  | otherwise = [ shorterChain levels ]
+
+shorterChain ∷ Int → NounModifier
+shorterChain levels = phraseChain (levels - 1)
+
+-- | A chain whose deepest word lies `levels` levels below its first
+-- | modifier: phrases, each object carrying an adjective with an adverb
+-- | and the next phrase, alternating, down to an adjective and its
+-- | adverb.
+mixedJson ∷ Int → String
+mixedJson levels
+  | levels <= 1 = adjectiveAdverbJson
+  | otherwise = mixedPhraseJson levels
+
+mixedPhraseJson ∷ Int → String
+mixedPhraseJson levels = phraseJson ofJson (objectJson inner) ""
+  where
+  inner = [ adjectiveAdverbJson, mixedJson (levels - 1) ]
+
+-- | The preposition "of" as JSON.
+ofJson ∷ String
+ofJson = "\"of\""
+
+mixedChain ∷ Int → NounModifier
+mixedChain levels
+  | levels <= 1 = adjectiveAdverb
+  | otherwise = mixedPhrase levels
+
+mixedPhrase ∷ Int → NounModifier
+mixedPhrase levels = onNoun (prepPhrase "of" (objectOf inner))
+  where
+  inner = [ adjectiveAdverb, mixedChain (levels - 1) ]
+
+adjectiveAdverbJson ∷ String
+adjectiveAdverbJson = "{ \"adjective\": { \"word\": \"x\", "
+  <> "\"modifiers\": [ { \"adverb\": \"x\" } ] } }"
+
+adjectiveAdverb ∷ NounModifier
+adjectiveAdverb = adjectiveWith "x" [ adverbPhrase "x" [] ]
+
+-- | An object "x" with the modifiers given, as JSON.
+objectJson ∷ Array String → String
+objectJson modifiers = "{ \"head\": { \"noun\": \"x\" }, \"modifiers\": [ "
+  <> joined
+  <> " ] }"
+  where
+  joined = Array.intercalate ", " modifiers
+
+objectOf ∷ Array NounModifier → NounPhrase
+objectOf modifiers = { head: Head.Noun "x", modifiers }
+
+-- | "Love conquers." with the subject's modifiers given.
+loveAs ∷ Array NounModifier → Analysis
+loveAs modifiers = analysisOf "Love conquers." []
+  (clauseOf (phrase "Love" modifiers) (verb "conquers" []) Nothing [])
+
+-- | "Love conquers." with the verb's modifiers given.
+loveConquersBy ∷ Array VerbModifier → Analysis
+loveConquersBy modifiers = analysisOf "Love conquers." []
+  (clauseOf (phrase "Love" []) (verb "conquers" []) Nothing modifiers)

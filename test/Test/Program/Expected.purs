@@ -25,6 +25,7 @@ import Domain.Primitive (Pattern(..))
 import Domain.TextMetrics (MeasureErrors, mkLength)
 import Effect.Aff (Aff)
 import Features.Layout (layout)
+import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style (Settings, StyleErrors, mkStyle)
 import Features.Notation (diagrams)
 import Features.Validate (ValidationErrors, validate)
@@ -35,7 +36,8 @@ import Test.Fonts (ebGaramond)
 
 type Errors = Variant (AnalysisErrors (ValidationErrors DrawErrors))
 
-type DrawErrors = StyleErrors (MeasureErrors (SvgErrors ()))
+type DrawErrors =
+  StyleErrors (MeasureErrors (PlacementErrors (SvgErrors ())))
 
 -- | The usage the command prints after an argument error.
 usageLine ∷ String

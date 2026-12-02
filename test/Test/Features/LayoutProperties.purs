@@ -135,4 +135,6 @@ slantRoles (ClauseDiagram baseline) = Array.concatMap branchRoles slots
   where
   slots = Array.cons baseline.first (map _.slot baseline.rest)
   branchRoles slot = map roleOf slot.branches
-  roleOf (Slant slant) = slant.role
+  roleOf branch = case branch of
+    Slant slant → slant.role
+    Phrase phrase → phrase.role

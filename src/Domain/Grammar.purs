@@ -4,25 +4,28 @@
 -- | `Domain.Grammar.Modifier`). Every word is written as it appears in the
 -- | sentence, once per occurrence; `Features.Validate` checks that.
 -- |
--- | This is version 2 of the tree (Phase 2 design, "The grammar AST"),
--- | for Phase 1's constructs: a subject, a verb of one or more words with
--- | its adverbs, an optional direct object, and one-word modifiers of the
--- | subject and the object.
+-- | This is version 2 of the tree (Phase 2 design, "The grammar AST"): a
+-- | subject, a verb of one or more words with its adverbs and phrases, an
+-- | optional direct object, and the modifiers and phrases of the subject
+-- | and the object, nested (P2-T02, P2-T03). A noun phrase is defined
+-- | with the modifiers (`Domain.Grammar.Modifier`), since a phrase's
+-- | object is one, and re-exported here.
 module Domain.Grammar
   ( Analysis
   , Sentence(..)
   , Clause
   , Predicate
   , Verb
-  , NounPhrase
+  , module Exports
   ) where
 
 import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe)
-import Domain.Grammar.Head (Head)
-import Domain.Grammar.Modifier (NounModifier, VerbModifier)
+import Domain.Grammar.Modifier (NounPhrase)
+import Domain.Grammar.Modifier (NounPhrase) as Exports
+import Domain.Grammar.VerbModifier (VerbModifier)
 
 -- | The sentence as written, and one or more analyses of it. Each
 -- | alternative is checked and drawn on its own.
@@ -85,23 +88,10 @@ type Predicate =
 -- | - `words`: the verb, one word or several: "is falling" in "The cold
 -- |   November rain is falling." The words are written together on the
 -- |   baseline (notation reference, section 2.2).
--- | - `modifiers`: the modifiers of the verb, which are adverbs: "quietly"
--- |   in "The leaves fall quietly." Each hangs on a slant under the verb
--- |   (notation reference, section 2.6).
+-- | - `modifiers`: the modifiers of the verb, adverbs and prepositional
+-- |   phrases: "quietly" in "The leaves fall quietly." Each hangs on a
+-- |   slant under the verb (notation reference, sections 2.6 and 2.8).
 type Verb =
   { words ∷ NonEmptyArray String
   , modifiers ∷ Array VerbModifier
-  }
-
--- | A head and the modifiers hanging from it, in the author's order.
--- |
--- | - `head`: the word the phrase is about, a noun or a pronoun: "rain" in
--- |   "The cold November rain is falling." It is written on the baseline
--- |   (notation reference, section 2.1).
--- | - `modifiers`: the words that describe the head: "The", "cold" and
--- |   "November" in the same sentence. Each hangs on a slant under the
--- |   head (notation reference, section 2.6).
-type NounPhrase =
-  { head ∷ Head
-  , modifiers ∷ Array NounModifier
   }

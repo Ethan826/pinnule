@@ -11,9 +11,11 @@ checks that the analysis is complete and draws it.
 
 This skill covers what Pinnule can draw today: a simple sentence with a
 subject, a verb of one or more words, an optional direct object, the
-words that modify the subject, the verb or the object, and adverbs that
+words that modify the subject, the verb or the object, adverbs that
 modify an adjective or another adverb (*very quietly*, *highly
-enjoyable*, *still more rapidly*).
+enjoyable*, *still more rapidly*), and prepositional phrases, nested and
+modified (*of the musical note*, *upon the rapidity of vibration*, *only
+in the atmosphere*, *just below the Falls*).
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -32,14 +34,23 @@ Pinnule can draw a sentence only if every word in it is one of these:
 - an adverb that describes the verb;
 - an adverb that describes one of those adjectives or adverbs, or another
   such adverb, to any depth: *very* in *very quietly*, *still* in *still
-  more rapidly*.
+  more rapidly*;
+- a prepositional phrase that describes the subject's or the object's
+  main word, or the verb: the preposition (*of*, *in*, *upon*), its
+  object, a noun or a pronoun, and the words that describe that object,
+  which may be phrases in turn (*of vibration* in *upon the rapidity of
+  vibration*);
+- an adverb that describes a whole phrase (*only* in *only in the
+  atmosphere*) or its preposition alone (*just* in *just below the
+  Falls*).
 
 If the sentence needs anything else, say so and write no analysis. Name
 each construct the sentence needs that Pinnule lacks, and stop. Pinnule
 lacks:
 
-- prepositional phrases (*over the hill*, *of France*);
-- compound parts (*cats and dogs*, *sing and dance*);
+- compound parts (*cats and dogs*, *sing and dance*), a phrase with a
+  compound object (*in Egypt and India*) and joined phrases (*of a
+  strange land and of a strange parentage*);
 - clauses: a second subject and verb, joined or embedded (*when it
   rains*, *the man who called*);
 - complements: a word after a linking verb that renames or describes the
@@ -62,8 +73,8 @@ that passes the check is worse than no diagram.
 For example, decline these:
 
 ```text
-The cat sat on the mat.
-    needs a prepositional phrase (on the mat)
+The cat sat on the mat and the rug.
+    needs a compound object of a preposition (the mat and the rug)
 Cats and dogs play.
     needs a compound subject (cats and dogs)
 Give me the book.
@@ -94,6 +105,16 @@ its object, then the modifiers, working outward from the core.
    more, so it modifies *more*; *now* tells when we travel, so it
    modifies the verb. Write such an adverb among the modifiers of the
    word it modifies ([format.md](format.md), "A word with modifiers").
+   A preposition with its object and the object's own modifiers is one
+   phrase: find the word the whole phrase describes and write the phrase
+   among that word's modifiers. In "The pitch of the musical note
+   depends upon the rapidity of vibration.", *of the musical note* tells
+   which pitch, so it modifies *pitch*; *upon the rapidity* tells what it
+   depends upon, so it modifies *depends*; *of vibration* tells which
+   rapidity, so it modifies *rapidity*, inside the phrase. An adverb
+   before a phrase may limit the whole phrase (*only in the atmosphere*)
+   or the preposition alone (*just below*, how far below); ask which
+   ([format.md](format.md), "A prepositional phrase").
 5. Check that every word of the sentence has a place, then write the JSON
    ([format.md](format.md)).
 

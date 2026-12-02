@@ -11,6 +11,7 @@ import Data.Variant (Variant, inj)
 import Domain.Diagram (Diagram)
 import Domain.TextMetrics (MeasureErrors, TextMetrics)
 import Features.Layout (layout)
+import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style (StyleErrors, mkStyle)
 import Test.LayoutDiagrams (clause, slotOf)
 import Test.LayoutFixtures (fixtureSettings)
@@ -20,7 +21,8 @@ import Test.Spec.Assertions (shouldEqual)
 import Type.Proxy (Proxy(..))
 
 -- | How many primitives the drawing has, or why there is none.
-type Outcome = Either (Variant (MeasureErrors (StyleErrors ()))) Int
+type Outcome =
+  Either (Variant (MeasureErrors (PlacementErrors (StyleErrors ())))) Int
 
 layoutMeasureSpec ∷ Spec Unit
 layoutMeasureSpec = describe "Features.Layout, unmeasurable words" do

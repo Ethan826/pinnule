@@ -12,8 +12,9 @@ import Data.Foldable (for_)
 import Data.Maybe (Maybe(..))
 import Data.Monoid (power)
 import Domain.Grammar (Analysis, NounPhrase)
-import Domain.Grammar.Modifier (AdverbPhrase, VerbModifier)
-import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.Modifier (AdverbPhrase)
+import Domain.Grammar.VerbModifier (VerbModifier)
+import Domain.Grammar.VerbModifier as VerbModifier
 import Test.Analyses
   ( adjectiveWith
   , adverb
@@ -69,7 +70,7 @@ analysisModifiersSpec = describe "a word as an object" do
       []
   it "decodes a modifier with 32 levels of modifiers nested below it" do
     decodedAnalysis (conquersWith (chainJson 32))
-      `shouldEqual` Right (loveConquersBy [ Modifier.Adverb (chain 32) ])
+      `shouldEqual` Right (loveConquersBy [ VerbModifier.Adverb (chain 32) ])
   it "refuses a 33rd level, naming its path" do
     decodedAnalysis (conquersWith (chainJson 33)) `shouldEqual` tooDeep
   it "refuses 500 levels at the 33rd, without running out of stack" do

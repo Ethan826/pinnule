@@ -1,10 +1,14 @@
 -- | The Reed–Kellogg notation rules: from a valid analysis to one diagram
--- | per alternative (notation reference, sections 2.1 to 2.3, 2.6 and
--- | 2.7). The subject goes on the baseline before a `SubjectPredicate`
+-- | per alternative (notation reference, sections 2.1 to 2.3 and 2.6 to
+-- | 2.8). The subject goes on the baseline before a `SubjectPredicate`
 -- | divider, the verb after it, and a direct object after a
 -- | `DirectObject` divider. Each modifier hangs on a slant from its word's
 -- | slot, and each adverb of an adjective or an adverb hangs on a slant
--- | from its principal's slant. Every order the analysis gives is kept.
+-- | from its principal's slant. A prepositional phrase hangs as a
+-- | `Phrase` branch whose object is a slot like any other, the adverbs of
+-- | its preposition as the preposition's dependents and those of the
+-- | whole phrase as its phrase dependents (P2-T03 ruling 3). Every order
+-- | the analysis gives is kept.
 module Features.Notation (diagrams) where
 
 import Prelude
@@ -27,8 +31,10 @@ import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
   , NounModifier(..)
-  , VerbModifier(..)
+  , PrepPhrase(..)
   )
+import Domain.Grammar.VerbModifier (VerbModifier)
+import Domain.Grammar.VerbModifier as VerbModifier
 import Features.Validate (ValidAnalysis, analysisOf)
 
 -- | One diagram per alternative, in the order of the alternatives.
@@ -69,9 +75,25 @@ nounModifierBranch modifier = case modifier of
   Article word → slant Secondary word []
   Adjective adjective → adjectiveBranch Secondary adjective
   AttributiveNoun word → slant Secondary word []
+  Prepositional phrase → phraseBranch Secondary phrase
 
 verbModifierBranch ∷ VerbModifier → Branch
-verbModifierBranch (Adverb adverb) = adverbBranch Secondary adverb
+verbModifierBranch modifier = case modifier of
+  VerbModifier.Adverb adverb → adverbBranch Secondary adverb
+  VerbModifier.Prepositional phrase → phraseBranch Secondary phrase
+
+-- | The phrase in the role given: the preposition's adverbs hang from its
+-- | slant and the whole phrase's below its junction, in that role
+-- | (P2-T03 ruling 3); its object is a slot whose own modifiers hang as
+-- | any slot's do.
+phraseBranch ∷ Role → PrepPhrase → Branch
+phraseBranch role (PrepPhrase phrase) = Phrase
+  { role
+  , preposition: phrase.preposition.word
+  , dependents: adverbBranch role <$> phrase.preposition.modifiers
+  , object: phraseSlot phrase.object
+  , phraseDependents: adverbBranch role <$> phrase.phraseModifiers
+  }
 
 -- | The adjective's slant in the role given, its adverbs' slants hanging
 -- | from it in the same role (P2-T02 ruling 3).

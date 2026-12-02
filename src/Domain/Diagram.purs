@@ -1,5 +1,5 @@
 -- | Reed–Kellogg notation as structure, with no coordinates (notation
--- | reference, sections 2.1 to 2.3 and 2.6). Layout turns it into
+-- | reference, sections 2.1 to 2.3 and 2.6 to 2.8). Layout turns it into
 -- | primitives; nothing here knows grammar.
 module Domain.Diagram
   ( Role(..)
@@ -9,6 +9,8 @@ module Domain.Diagram
   , Divider(..)
   , Slot
   , Branch(..)
+  , SlantBranch
+  , PhraseBranch
   ) where
 
 import Prelude
@@ -110,11 +112,27 @@ type Slot =
   }
 
 -- | What hangs below a line: a modifier's word on a slanted line, and the
--- | slants of the words that modify it (reference 2.6 and 2.7).
+-- | slants of the words that modify it (reference 2.6 and 2.7); or a
+-- | prepositional phrase (reference 2.8).
 data Branch
   -- | A diagonal modifier line with its word: "cold" under "rain" in "The
   -- | cold November rain is falling." (notation reference, section 2.6).
-  = Slant
+  = Slant SlantBranch
+  -- | A prepositional phrase: "upon the rapidity of vibration" under
+  -- | "depends" in "The pitch of the musical note depends upon the
+  -- | rapidity of vibration." (notation reference, section 2.8).
+  | Phrase PhraseBranch
+
+derive instance Eq Branch
+
+instance Show Branch where
+  show branch = case branch of
+    Slant slant → shownWith "Slant" (show slant)
+    Phrase phrase → shownWith "Phrase" (show phrase)
+
+-- | A modifier's word on its slant and the slants of the words that
+-- | modify it (notation reference, sections 2.6 and 2.7).
+type SlantBranch =
   { -- | How heavy the slant is drawn: `Secondary` (light) for "cold" in
     -- | "The cold November rain is falling." (notation reference, section
     -- | 2, "Line weight").
@@ -129,10 +147,37 @@ data Branch
     dependents ∷ Array Branch
   }
 
-derive instance Eq Branch
-
-instance Show Branch where
-  show (Slant slant) = "(Slant " <> show slant <> ")"
+-- | A preposition on a slant, its object on a horizontal leaving the
+-- | slant, and the slants of the words that modify the preposition and
+-- | the whole phrase (notation reference, sections 2.7 and 2.8).
+type PhraseBranch =
+  { -- | How heavy every line of the phrase is drawn, the slant, the
+    -- | horizontal and the legs: `Secondary` (light) for "upon" in
+    -- | "depends upon the rapidity of vibration" (section 2, "Line
+    -- | weight").
+    role ∷ Role
+  , -- | The preposition, written along the slant: "upon" in the same
+    -- | sentence (section 2.8).
+    preposition ∷ String
+  , -- | The slants of the words that modify the preposition alone: "just"
+    -- | under "below" in "just below the Falls". Each hangs parallel to
+    -- | the slant, on its lower left, from a short level leg that leaves
+    -- | it partway down (section 2.7).
+    dependents ∷ Array Branch
+  , -- | The object's words and the branches hanging from them: "rapidity",
+    -- | with "the" and "of vibration" below it, in the same sentence. They
+    -- | stand on the horizontal as on a stretch of baseline (section 2.8).
+    object ∷ Slot
+  , -- | The slants of the words that modify the whole phrase: "only" in
+    -- | "only in the atmosphere of freedom". Each hangs below the junction
+    -- | of the slant and the horizontal, parallel to the slant: the first
+    -- | from the junction, nearly in line with the slant, set off only as
+    -- | far as its word needs and joined to the junction by a short stroke
+    -- | at right angles where it is set off at all; each later one from a
+    -- | short level leg that leaves the slant below it (section 2.8, HL
+    -- | p. 33).
+    phraseDependents ∷ Array Branch
+  }
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

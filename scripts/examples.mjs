@@ -1,5 +1,6 @@
-// Examples gate (T05 ruling 3, P2-T01 ruling 8, P2-T02 ruling 7). The skill
-// (every .md file under skills/pinnule-analysis/, read together), the primer
+// Examples gate (T05 ruling 3, P2-T01 ruling 8, P2-T02 ruling 7, P2-T03
+// rulings 7 and 8). The skill (every .md file under skills/pinnule-analysis/,
+// read together), the primer
 // (docs/grammar-primer.md) and README.md are three sets of examples, each a
 // marker line `<!-- example: <name> -->` then a json fenced block, read by
 // examples-markdown.mjs, which also states the Markdown subset and what it
@@ -26,6 +27,8 @@ import { monadIdentity } from "../output/Data.Identity/index.js"
 import { unit } from "../output/Data.Unit/index.js"
 import { run } from "../output/Program.Command/index.js"
 import { Missing } from "../output/Runtime.Files/index.js"
+import { alternativesOf, constructs, listOf }
+  from "./examples-constructs.mjs"
 import { frontMatterFindings, scanSet } from "./examples-markdown.mjs"
 
 const skillRoot = "skills/pinnule-analysis"
@@ -34,70 +37,10 @@ const readmePath = "README.md"
 const metricsPath = "assets/fonts/eb-garamond/metrics.json"
 const [fontsRoot, fontMetrics] = ["fonts", "fonts/eb-garamond/metrics.json"]
 const outputDirectory = "out"
-const listOf = (value) => Array.isArray(value) ? value : []
 const when = (condition, problem) => condition ? [problem] : []
 const parsed = (json) => { try { return JSON.parse(json) } catch {} }
-const alternativesOf = (analysis) => listOf(analysis?.alternatives)
-// JSON v2 (P2-T01 ruling 1): a word's category is the one key of its
-// object, `modifiers` and `directObject` may be left out.
-const categoryOf = (word) => typeof word === "object" && word !== null &&
-  Object.keys(word).length === 1 ? Object.keys(word)[0] : undefined
-const objectOf = (clause) => clause?.predicate?.directObject
-const hasObject = (clause) =>
-  typeof objectOf(clause) === "object" && objectOf(clause) !== null
-const verbOf = (clause) => clause?.predicate?.verb
-const verbWords = (clause) => listOf(verbOf(clause)?.words)
-const modifiersOf = (clause) => [clause?.subject, verbOf(clause),
-  objectOf(clause)].flatMap((part) => listOf(part?.modifiers))
-const categories = (words) => words.map(categoryOf)
-const anyWith = (shows) => (analysis) => alternativesOf(analysis).some(shows)
-const modifier = (category) =>
-  anyWith((clause) => categories(modifiersOf(clause)).includes(category))
-const headIs = (category) => (clause) =>
-  categoryOf(clause?.subject?.head) === category
-const bare = (clause) => headIs("noun")(clause) &&
-  verbWords(clause).length === 1 && modifiersOf(clause).length === 0 &&
-  !hasObject(clause)
-// P2-T02 ruling 1: an adjective's or an adverb's word may be an object whose
-// `modifiers` are adverbs, to any depth. Every modifier in a tree, nested
-// ones included; a modified word is one of the category with an adverb
-// among its own modifiers.
-const innerOf = (entry) => {
-  const word = entry?.[categoryOf(entry)]
-  return typeof word === "object" && word !== null ? listOf(word.modifiers)
-    : []
-}
-const everyModifier = (entries) =>
-  entries.flatMap((entry) => [entry, ...everyModifier(innerOf(entry))])
-const modifiedWord = (category) => anyWith((clause) =>
-  everyModifier(modifiersOf(clause)).some((entry) =>
-    categoryOf(entry) === category &&
-    categories(innerOf(entry)).includes("adverb")))
-
-// Each required example's name, what it must show, and the check.
-const constructs = {
-  "noun-subject": ["a noun head, a one-word verb, no modifiers anywhere " +
-    "and no direct object", (analysis) => alternativesOf(analysis)
-    .length > 0 && alternativesOf(analysis).every(bare)],
-  "pronoun-subject": ["a pronoun head in the subject",
-    anyWith(headIs("pronoun"))],
-  "verb-phrase": ["a verb of two or more words",
-    anyWith((clause) => verbWords(clause).length >= 2)],
-  article: ["an article modifier", modifier("article")],
-  adjective: ["an adjective modifier", modifier("adjective")],
-  "attributive-noun": ["a noun modifier", modifier("noun")],
-  adverb: ["an adverb among the verb's modifiers", anyWith((clause) =>
-    categories(listOf(verbOf(clause)?.modifiers)).includes("adverb"))],
-  "direct-object": ["a direct object", anyWith(hasObject)],
-  "object-modifiers": ["a direct object with at least one modifier",
-    anyWith((clause) => listOf(objectOf(clause)?.modifiers).length > 0)],
-  alternatives: ["two or more alternatives",
-    (analysis) => alternativesOf(analysis).length >= 2],
-  "adverb-of-adjective": ["an adjective with an adverb modifier",
-    modifiedWord("adjective")],
-  "adverb-of-adverb": ["an adverb with an adverb modifier",
-    modifiedWord("adverb")],
-}
+// Each required example's name, what it must show, and the check, are in
+// examples-constructs.mjs, which reads JSON v2 (P2-T01 to P2-T03).
 export const requiredNames = Object.keys(constructs)
 // An example in `failed` has its own finding from the compiled check, and its
 // JSON, which may be nested past what the decoder accepts, is not walked.

@@ -135,10 +135,13 @@ legFragment style role departure end =
       , marked: { first: end, last: departure }
       }
   , primitives: [ SegmentPrimitive segment ]
-  , extent: extentOf (settingsOf style).bandHeight (levelPolygon segment)
+  , shapes: [ polygon ]
+  , extent: extentOf (settingsOf style).bandHeight polygon
+  , junctions: []
   }
   where
   segment = { from: departure, to: end, stroke: strokeFor style role }
+  polygon = levelPolygon segment
 
 -- | How far below the centre of the line it hangs from a principal's
 -- | first leg must lie: the drop a slanted word keeps under words, and

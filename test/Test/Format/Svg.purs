@@ -6,7 +6,7 @@ import Data.Either (Either(..), isRight)
 import Data.Int (fromNumber)
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (boxOf, fromInt, negateUnits)
-import Domain.Primitive (Pattern(..))
+import Domain.Primitive (Drawing, Pattern(..), Primitive(..), mkStroke)
 import Format.Svg (serialize)
 import Format.Svg.Number (formatUnits)
 import Test.Format.Svg.Fixtures
@@ -41,6 +41,18 @@ svgSpec = describe "Format.Svg" do
   labelSpec
   instanceSpec
 
+-- | A light slant turning level at the origin (owner ruling R6).
+cornerDrawing ∷ Maybe Drawing
+cornerDrawing = drawingOf <$> mkStroke (fromInt 75) Solid
+  where
+  drawingOf stroke =
+    { bounds: boxOf (at (-1000) (-1000)) (at 2000 1000)
+    , primitives:
+        [ CornerPrimitive
+            { from: at (-300) (-400), corner: at 0 0, to: at 1000 0, stroke }
+        ]
+    }
+
 unitsSpec ∷ Spec Unit
 unitsSpec = describe "formatUnits" do
   it "prints hundredths exactly, with two decimals" do
@@ -60,6 +72,12 @@ documentSpec = describe "serialize" do
           <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
           <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
           <> "</svg>\n"
+      )
+  it "writes a corner as one polyline with a mitred join" do
+    documentOf (render style cornerDrawing) `shouldContain`
+      ( "<polyline points=\"-3.00,-4.00 0.00,0.00 10.00,0.00\""
+          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.75\""
+          <> " stroke-linejoin=\"miter\" stroke-miterlimit=\"2\"/>\n"
       )
   it "gives a dotted stroke a dash and gap of its width" do
     documentOf (render style (lineDrawing Dotted))

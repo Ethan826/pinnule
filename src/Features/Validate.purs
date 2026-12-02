@@ -22,9 +22,9 @@ import Data.Maybe (maybe)
 import Data.String as String
 import Data.String.CodeUnits (fromCharArray, toCharArray)
 import Data.Variant (Variant, inj)
-import Domain.Grammar (Analysis, NounPhrase, Sentence(..), Verb)
-import Domain.Grammar.Head (headWord)
-import Domain.Grammar.Modifier (nounModifierWords, verbModifierWords)
+import Domain.Grammar (Analysis, Sentence(..), Verb)
+import Domain.Grammar.Modifier (nounPhraseWords)
+import Domain.Grammar.VerbModifier (verbModifierWords)
 import Type.Proxy (Proxy(..))
 
 -- | An analysis that `validate` accepted. Only `validate` builds one.
@@ -139,13 +139,9 @@ stripPunctuation piece = fromCharArray
 
 -- | Every word of a tree, in tree order.
 treeWords ∷ Sentence → Array String
-treeWords (SimpleSentence clause) = phraseWords clause.subject
+treeWords (SimpleSentence clause) = nounPhraseWords clause.subject
   <> verbWords clause.predicate.verb
-  <> maybe [] phraseWords clause.predicate.directObject
-
-phraseWords ∷ NounPhrase → Array String
-phraseWords phrase = [ headWord phrase.head ]
-  <> (nounModifierWords =<< phrase.modifiers)
+  <> maybe [] nounPhraseWords clause.predicate.directObject
 
 -- | The verb's own words, then its modifiers', each with the words that
 -- | modify it.

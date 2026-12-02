@@ -22,11 +22,11 @@ import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
   , NounModifier
-  , VerbModifier
   , nounModifierWords
-  , verbModifierWords
   )
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWords)
+import Domain.Grammar.VerbModifier as VerbModifier
 import Test.LayoutGenerators (deepest, genLongWord, mostDependents)
 import Test.QuickCheck.Gen
   ( Gen
@@ -47,7 +47,7 @@ genNestedAnalysis = analysisOf <$> genSentence
   genObject = oneOf
     (NonEmptyArray.cons' (pure Nothing) [ Just <$> genPhrase ])
   genVerbModifiers = chooseInt 0 mostDependents
-    >>= flip vectorOf (Modifier.Adverb <$> genAdverb deepest)
+    >>= flip vectorOf (VerbModifier.Adverb <$> genAdverb deepest)
 
 -- | A noun subject whose adjective has `mostDependents` plain adverbs,
 -- | and a verb whose adverb has a chain `deepest` levels deep below it.
@@ -62,7 +62,7 @@ genBoundaryAnalysis = analysisOf <$> genSentence
     <*> vectorOf mostDependents (Modifier.plainAdverb <$> genLongWord)
   adjectiveOf word modifiers =
     Modifier.Adjective (AdjectivePhrase { word, modifiers })
-  genChain = Modifier.Adverb <$> genChainOf deepest
+  genChain = VerbModifier.Adverb <$> genChainOf deepest
 
 -- | An adverb with a chain of adverbs exactly `levels` levels deep below
 -- | it, one at each level.

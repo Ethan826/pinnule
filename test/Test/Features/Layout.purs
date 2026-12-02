@@ -170,6 +170,7 @@ slantsOf drawing = Array.filter isSlantPart drawing.primitives
   where
   isSlantPart primitive = case primitive of
     SegmentPrimitive segment → isSlanted segment
+    CornerPrimitive _ → false
     LabelPrimitive label → label.direction /= rightward
   isSlanted segment = not (isLevel segment || isUpright segment)
 
@@ -180,6 +181,7 @@ predicateOf drawing =
   where
   isUprightPart primitive = case primitive of
     SegmentPrimitive segment → isUpright segment
+    CornerPrimitive _ → false
     LabelPrimitive label → label.direction == rightward
 
 isLevel ∷ Segment → Boolean

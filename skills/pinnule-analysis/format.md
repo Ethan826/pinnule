@@ -42,16 +42,17 @@ predicate.
 | Field | Holds |
 |---|---|
 | `words` | A list of the verb's words, one or more, as strings: `["conquers"]`, `["is", "falling"]`. Helping verbs are part of the verb. |
-| `modifiers` | A list of the words that modify the verb, each written `{ "adverb": "quietly" }`, or with its own modifiers as a word object ("A word with modifiers" below). Leave it out when there are none. |
+| `modifiers` | A list of the words and phrases that modify the verb, each written `{ "adverb": "quietly" }`, or with its own modifiers as a word object ("A word with modifiers" below), or `{ "phrase": … }` ("A prepositional phrase" below). Leave it out when there are none. |
 
 ## A noun phrase
 
-The subject and the direct object are noun phrases.
+The subject, the direct object and the object of a preposition are noun
+phrases.
 
 | Field | Holds |
 |---|---|
 | `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`. |
-| `modifiers` | A list of the words that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`; an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
+| `modifiers` | A list of the words and phrases that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`, or `{ "phrase": … }` ("A prepositional phrase" below); an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
 
 ## A word
 
@@ -61,7 +62,8 @@ it appears in the sentence, with the same capital letters and without the
 punctuation around it. `{ "adjective": "cold" }` is the adjective *cold*.
 
 Each place takes only its own categories. A noun's modifiers are
-`article`, `adjective` or `noun`; a verb's modifiers are `adverb`.
+`article`, `adjective`, `noun` or `phrase`; a verb's modifiers are
+`adverb` or `phrase`.
 `{ "adverb": "quietly" }` among a noun's modifiers is refused, with its
 path and the categories that place takes. An object with two keys, or
 none, is refused the same way.
@@ -82,16 +84,39 @@ modifiers, each an adverb:
 is *quietly* modified by *very*. The string is the short form of a word
 nothing modifies: `{ "adverb": "quietly" }` and `{ "adverb": { "word":
 "quietly" } }` mean the same. A modifier may have modifiers of its own,
-nested up to 32 levels below the noun's or verb's modifier: in "We now
-travel still more rapidly.", *still* modifies *more*, which modifies
-*rapidly*, so *still* is written inside *more*'s object, which is inside
-*rapidly*'s. A 33rd level is refused with its path and "nested deeper
-than 32".
+nested up to 32 levels below the subject's, object's or verb's modifier:
+in "We now travel still more rapidly.", *still* modifies *more*, which
+modifies *rapidly*, so *still* is written inside *more*'s object, which is
+inside *rapidly*'s. A 33rd level is refused with its path and "nested
+deeper than 32". Phrases count toward the same 32 levels: a modifier of a
+phrase's object, its preposition or the phrase itself lies one level
+below the phrase.
 
-Only an adverb modifies an adjective or an adverb, so a word object's
-`modifiers` take `adverb` and nothing else. A word object under `article`
-or under a noun's `noun` is refused with its path and "not supported yet
-(Phase 2)": Pinnule cannot draw a modified article or attributive noun.
+Only an adverb modifies an adjective, an adverb or a preposition, so a
+word object's `modifiers` take `adverb` and nothing else. A word object
+under `article` or under a noun's `noun` is refused with its path and "not
+supported yet (Phase 2)": Pinnule cannot draw a modified article or
+attributive noun.
+
+## A prepositional phrase
+
+A prepositional phrase is a preposition and its object, with the
+object's own modifiers: *of the musical note*, *upon the rapidity of
+vibration*. It modifies a noun or the verb, and is written among that
+word's modifiers as `{ "phrase": { … } }`, with these fields:
+
+| Field | Holds |
+|---|---|
+| `preposition` | The preposition as written, a string: `"of"`. When an adverb modifies the preposition alone (*just* in *just below the Falls*), a word object: `{ "word": "below", "modifiers": [{ "adverb": "just" }] }`. |
+| `object` | A noun phrase: the object of the preposition, with its own `modifiers`, which may hold further phrases. |
+| `modifiers` | A list of the adverbs that modify the whole phrase (*only* in *only in the atmosphere*), each `{ "adverb": "only" }`. Leave it out when there are none. |
+
+A phrase inside another phrase's object is written among that object's
+modifiers: *of vibration* in *upon the rapidity of vibration* goes in
+`object.modifiers` of the *upon* phrase. A phrase without `object` is
+refused with its path, and so is any category but `adverb` in a phrase's
+`modifiers`. A compound object (*in Egypt and India*) is not drawable yet:
+`conjuncts` under `object` is refused with "not supported yet (Phase 2)".
 
 ## Categories
 
@@ -118,24 +143,36 @@ A modifier of a head may be:
 - `noun`: a noun used to describe another noun, called an attributive
   noun (*November* in *November rain*, *stone* in *stone wall*).
 
+- `phrase`: a prepositional phrase that describes the head (*of the
+  musical note* in *the pitch of the musical note*).
+
 A modifier of the verb may be:
 
 - `adverb`: a word that tells how, when, where or how often the action
   happens (*quietly*, *now*, *here*, *often*, *not*).
+- `phrase`: a prepositional phrase that tells how, when or where (*into
+  silent noon* in *died into silent noon*).
 
-A modifier of an adjective or an adverb may be:
+A preposition is a word that relates its object to the word the phrase
+modifies: *of*, *in*, *upon*, *into*, *at*, *by*, *below*, *across*. It is
+written in the phrase's `preposition` field, with no category key.
+
+A modifier of an adjective, an adverb, a preposition or a whole phrase
+may be:
 
 - `adverb`: a word that tells how much or in what way (*very*,
-  *extremely*, *highly*, *more*, *still*, *too*), written among the
-  modifiers of the word it modifies ("A word with modifiers" above).
+  *extremely*, *highly*, *more*, *still*, *too*, *just*, *only*), written
+  among the modifiers of the word or phrase it modifies ("A word with
+  modifiers" and "A prepositional phrase" above).
 
 ## Keys for later
 
 Format 2 reserves these keys for constructs Pinnule cannot draw yet:
-`conjuncts`, `joiners`, `correlative` and `shared` (compound parts),
-`appositive`, `name` (a head of several words), `possessive`, `phrase`
-(prepositional phrases), `coordinated`, and a word written as an object
-under `article` or a noun's `noun` (`{ "article": { "word": "The" } }`).
+`conjuncts`, `joiners`, `correlative` and `shared` (compound parts, a
+phrase's compound object among them), `appositive`, `name` (a head of
+several words), `possessive`, `coordinated`, and a word written as an
+object under `article` or a noun's `noun` (`{ "article": { "word": "The"
+} }`).
 Each is refused with its path and "not supported yet (Phase 2)". Decline
 a sentence that needs one.
 

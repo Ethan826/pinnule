@@ -5,7 +5,12 @@
 -- | 960, the ascent is 1280 and the descent 320. The products are taken in
 -- | exact units, so no length of string overflows. It measures every
 -- | string.
-module Test.Metrics (fixedMetrics, referenceMetrics, advanceIn) where
+module Test.Metrics
+  ( fixedMetrics
+  , referenceMetrics
+  , oneLongWord
+  , advanceIn
+  ) where
 
 import Prelude
 
@@ -34,6 +39,15 @@ fixedMetrics fontSize =
 -- | The fixed metric at ruling 7's font size, 1600 units.
 referenceMetrics ∷ TextMetrics
 referenceMetrics = fixedMetrics 1600
+
+-- | A metric with the ascent given, a descent of 0, the advance given for
+-- | the word given and 10 for any other text.
+oneLongWord ∷ Int → String → Int → TextMetrics
+oneLongWord ascent long advance =
+  { advance: advanceOf, ascent: whole ascent, descent: whole 0 }
+  where
+  advanceOf text = Right (whole (if text == long then advance else 10))
+  whole count = fromMaybe noLength (mkLength (fromInt count))
 
 -- | A text's advance in units, if the metrics can measure it.
 advanceIn ∷ TextMetrics → String → Maybe BigInt

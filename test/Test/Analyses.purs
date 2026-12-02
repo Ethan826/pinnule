@@ -32,9 +32,10 @@ import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
   , NounModifier
-  , VerbModifier
   )
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.VerbModifier (VerbModifier)
+import Domain.Grammar.VerbModifier as VerbModifier
 import Features.Validate
   ( ValidAnalysis
   , ValidationErrors
@@ -89,7 +90,7 @@ adjective word = Modifier.Adjective (Modifier.plainAdjective word)
 
 -- | An adverb that nothing modifies.
 adverb ∷ String → VerbModifier
-adverb word = Modifier.Adverb (Modifier.plainAdverb word)
+adverb word = VerbModifier.Adverb (Modifier.plainAdverb word)
 
 -- | An adjective and the adverbs that modify it.
 adjectiveWith ∷ String → Array AdverbPhrase → NounModifier
@@ -98,7 +99,8 @@ adjectiveWith word modifiers =
 
 -- | An adverb of the verb and the adverbs that modify it.
 adverbWith ∷ String → Array AdverbPhrase → VerbModifier
-adverbWith word modifiers = Modifier.Adverb (adverbPhrase word modifiers)
+adverbWith word modifiers =
+  VerbModifier.Adverb (adverbPhrase word modifiers)
 
 -- | An adverb phrase, its word and the adverbs that modify it.
 adverbPhrase ∷ String → Array AdverbPhrase → AdverbPhrase

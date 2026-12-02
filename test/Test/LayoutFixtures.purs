@@ -36,6 +36,7 @@ import Domain.Primitive
   , threeFour
   )
 import Features.Layout (layout)
+import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style
   ( Settings
   , Style
@@ -69,7 +70,9 @@ drawnDiagram settings diagram = checkedStyle settings >>= draw
 laidOut ∷ Style → Diagram → Either String Drawing
 laidOut style diagram = either (Left <<< show) Right closed
   where
-  closed = layout style diagram ∷ Either (Variant (MeasureErrors ())) Drawing
+  closed = layout style diagram ∷ Either (Variant LayoutErrors) Drawing
+
+type LayoutErrors = MeasureErrors (PlacementErrors ())
 
 -- | The settings the hand-worked fixtures were worked with: T03's values,
 -- | written out, with its text gap of 400, which lifts the fixed metric's

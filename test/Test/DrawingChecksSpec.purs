@@ -27,7 +27,37 @@ import Test.Spec.Assertions (shouldEqual)
 type Stroke = { from ∷ Point, to ∷ Point, width ∷ Int }
 
 drawingChecksSpec ∷ Spec Unit
-drawingChecksSpec = describe "Test.DrawingChecks, the descender zone" do
+drawingChecksSpec = do
+  zoneSpec
+  cornerSpec
+
+-- | A corner's mitred join (owner ruling R6) is checked as drawn: a
+-- | stroke 20,000 wide turning level at the origin from a slant along
+-- | (3, 4) fills the quadrilateral from the origin to the slant's outer
+-- | end corner (-8000, 6000), the tip (-5000, 10000) and the
+-- | horizontal's lower-left corner (0, 10000). The box of "a" from
+-- | (-3000, 7720) to (-2040, 9320) lies in it, past the slant's end and
+-- | left of the horizontal.
+cornerSpec ∷ Spec Unit
+cornerSpec = describe "Test.DrawingChecks, a corner" do
+  it "reports a label in the corner's mitre that both strokes miss" do
+    map (clearanceFaults referenceMetrics (fromInt 175)) wideCorner
+      `shouldEqual` pure
+        [ "join at " <> show (at 0 0) <> " crosses label \"a\"" ]
+  where
+  wideCorner = cornerWith <$> mkStroke (fromInt 20000) Solid
+  cornerWith wide = drawingWith
+    [ CornerPrimitive
+        { from: at (-30000) (-40000)
+        , corner: at 0 0
+        , to: at 30000 0
+        , stroke: wide
+        }
+    , level "a" (-3000) 9000
+    ]
+
+zoneSpec ∷ Spec Unit
+zoneSpec = describe "Test.DrawingChecks, the descender zone" do
   it "lets the own line cross the descender zone" do
     -- Baseline 175 above the line's centre: the body ends at y = -175,
     -- the stroke reaches -75, the zone runs from -175 to 145.
