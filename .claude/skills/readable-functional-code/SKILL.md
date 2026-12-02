@@ -1,6 +1,6 @@
 ---
 name: readable-functional-code
-description: Rules for writing functional code that reads top-down and can be tested a piece at a time, in PureScript, Haskell or TypeScript (including TypeScript with Effect). Covers where over let-in, named transformations and named lambdas, branches that call named functions, maybe and either over two-arm matches, named numbers, per-declaration complexity budgets, file length and line width, module order, a denylist of abbreviations, tail recursion, range bounds, how docstrings and comments are written, and TSDoc on TypeScript exports with a syntax-tree gate. Use it whenever writing, refactoring or reviewing PureScript, Haskell or TypeScript, including Effect code, when a function grows past one screen or a branch holds a formula, when briefing an agent to write functional code, and when building a lint for any of these rules. For TypeScript, its typescript.md applies the house style (budgets, file length and width, named steps, arrow functions, TSDoc, no lint-disable comments) in a project that has adopted it; Effect API names and practice are in effect-v4. These are a house style. In a project with its own conventions, apply them only where the project has adopted them or the user asks.
+description: Rules for writing functional code that reads top-down and can be tested a piece at a time, in PureScript, Haskell or TypeScript (including TypeScript with Effect). Covers where over let-in, named transformations and named lambdas, branches that call named functions, maybe and either over two-arm matches, lmap and bimap over an either that rebuilds the Either, named numbers, per-declaration complexity budgets, file length and line width, module order, a denylist of abbreviations, tail recursion, range bounds, how docstrings and comments are written, and TSDoc on TypeScript exports with a syntax-tree gate. Use it whenever writing, refactoring or reviewing PureScript, Haskell or TypeScript, including Effect code, when a function grows past one screen or a branch holds a formula, when briefing an agent to write functional code, and when building a lint for any of these rules. For TypeScript, its typescript.md applies the house style (budgets, file length and width, named steps, arrow functions, TSDoc, no lint-disable comments) in a project that has adopted it; Effect API names and practice are in effect-v4. These are a house style. In a project with its own conventions, apply them only where the project has adopted them or the user asks.
 license: MIT
 ---
 
@@ -161,6 +161,23 @@ crashes. Keep the `case`, or use the lazy variants `maybe'` and
 `fromMaybe'`, which take the fallback as a function and call it only on
 `Nothing`. Haskell's arguments are lazy, so there the plain eliminator
 is safe.
+
+**An `either` that rebuilds the `Either` is a map.** When both arms of
+`either` only put the value back in its constructor, perhaps after a
+function, the call is changing one side or both, and the bifunctor maps
+say so:
+
+| Written | Write instead |
+|---|---|
+| `either (Left <<< f) Right x` | `lmap f x` |
+| `either Left (Right <<< g) x` | `map g x` |
+| `either (Left <<< f) (Right <<< g) x` | `bimap f g x` |
+| `either (Left <<< f) g x`, where `g` returns an `Either` | `lmap f x >>= g` |
+
+The same holds for a two-arm `case` whose arms are `Left e -> Left (f
+e)` and `Right a -> Right a` or `Right (g a)`. In PureScript, `lmap`
+and `bimap` come from `Data.Bifunctor` in the `bifunctors` package; in
+Haskell they are `first` and `bimap` from `Data.Bifunctor`.
 
 Treat the rule as a default. Where a match genuinely reads better, or
 both arms do real work, the shapes above already leave it alone.
