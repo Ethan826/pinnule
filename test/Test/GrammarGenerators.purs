@@ -1,7 +1,5 @@
--- | Generated analyses of the Phase 1 slice: every shape the slice allows
--- | (object or none, zero to three modifiers on each phrase and on the
--- | verb, a verb of one to three words, nouns and pronouns), with words
--- | drawn from a small vocabulary so that repeats are common.
+-- | Generated analyses of every shape of the Phase 1 slice, with words
+-- | from a small vocabulary so that repeats are common.
 module Test.GrammarGenerators
   ( genWord
   , genSentence
@@ -20,13 +18,14 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..), maybe)
 import Data.String (joinWith)
-import Domain.Grammar (Analysis, Clause, NounPhrase, Sentence(..))
+import Domain.Grammar (Analysis, NounPhrase, Sentence)
 import Domain.Grammar.Head (headWord)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier (NounModifier, nounModifierWord)
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWord)
 import Test.Analyses (adjective, adverb)
+import Test.PlainClause (PlainClause, plainOf, plainSentence)
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, oneOf, shuffle, vectorOf)
 
 genWord ∷ Gen String
@@ -37,7 +36,7 @@ genSentence ∷ Gen Sentence
 genSentence = sentenceOf <$> genPhrase <*> genVerb <*> genObject
   <*> genVerbModifiers
   where
-  sentenceOf subject words directObject modifiers = SimpleSentence
+  sentenceOf subject words directObject modifiers = plainSentence
     { subject, predicate: { verb: { words, modifiers }, directObject } }
   genVerb = NonEmptyArray.cons' <$> genWord <*> genWords
   genWords = chooseInt 0 2 >>= flip vectorOf genWord
@@ -78,7 +77,11 @@ genAnalysis = do
 -- | Other trees over the same words: every list reversed, subject and
 -- | object swapped, the subject's modifiers moved to the object.
 rearrangements ∷ Sentence → NonEmptyArray Sentence
-rearrangements (SimpleSentence clause) = SimpleSentence
+rearrangements sentence =
+  maybe (NonEmptyArray.singleton sentence) rearrangedPlain (plainOf sentence)
+
+rearrangedPlain ∷ PlainClause → NonEmptyArray Sentence
+rearrangedPlain clause = plainSentence
   <$> NonEmptyArray.cons' reversed [ swapped, moved ]
   where
   predicate = clause.predicate
@@ -107,7 +110,10 @@ rearrangements (SimpleSentence clause) = SimpleSentence
 
 -- | The words of a tree, in tree order.
 treeWords ∷ Sentence → Array String
-treeWords (SimpleSentence clause) = phraseWords clause.subject
+treeWords sentence = maybe [] plainWords (plainOf sentence)
+
+plainWords ∷ PlainClause → Array String
+plainWords clause = phraseWords clause.subject
   <> NonEmptyArray.toArray clause.predicate.verb.words
   <> map verbModifierWord clause.predicate.verb.modifiers
   <> maybe [] phraseWords clause.predicate.directObject
@@ -122,28 +128,26 @@ writtenSentence sentence = joinWith " " (treeWords sentence) <> "."
 -- | A tree one word away from another, and that word.
 type Edit = { word ∷ String, sentence ∷ Sentence }
 
--- | Every tree that lacks exactly one word of the given one. A word that
--- | fills no required slot simply goes (`freeRemovals`). A word that does
--- | (the subject's head, a one-word verb, the object's head) goes by
--- | having a freely removable word from any slot moved into its place
--- | (`refilled`), so the donor may be a modifier anywhere, a verb word of
--- | several, or an object's lone head. Mandatory slots stay filled, since
--- | the types require them.
+-- | Every tree that lacks exactly one word of the given one: a word that
+-- | fills no required slot goes (`freeRemovals`); one that does goes by a
+-- | freely removable word moving into its place (`refilled`).
 removals ∷ Sentence → Array Edit
-removals (SimpleSentence clause) = map toEdit
-  (free <> Array.concatMap refilled free)
+removals sentence = maybe [] plainRemovals (plainOf sentence)
+
+plainRemovals ∷ PlainClause → Array Edit
+plainRemovals clause = map toEdit (free <> Array.concatMap refilled free)
   where
   free = freeRemovals clause
   toEdit removal =
-    { word: removal.word, sentence: SimpleSentence removal.clause }
+    { word: removal.word, sentence: plainSentence removal.clause }
 
 -- | A clause one word short, and the word it lacks.
-type Removal = { word ∷ String, clause ∷ Clause }
+type Removal = { word ∷ String, clause ∷ PlainClause }
 
 -- | Each removal that leaves every required slot as it was: each modifier
 -- | of any slot, each verb word while another remains, and the object
 -- | when its head is its only word.
-freeRemovals ∷ Clause → Array Removal
+freeRemovals ∷ PlainClause → Array Removal
 freeRemovals clause =
   (withSubject <$> removalsBy nounModifierWord clause.subject.modifiers)
     <> Array.catMaybes (Array.mapWithIndex verbRemoval verbWords)
@@ -209,7 +213,10 @@ refilled { word: donor, clause } =
 -- | to the verb, as an adjective to each phrase, as an adverb to the verb,
 -- | or, in a clause with no object, as a one-word object.
 additions ∷ String → Sentence → Array Sentence
-additions word (SimpleSentence clause) = SimpleSentence
+additions word sentence = maybe [] (plainAdditions word) (plainOf sentence)
+
+plainAdditions ∷ String → PlainClause → Array Sentence
+plainAdditions word clause = plainSentence
   <$> (grown <> maybe [ newObject ] objectAddition predicate.directObject)
   where
   newObject = objectWith { head: Head.Noun word, modifiers: [] }

@@ -10,10 +10,11 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant, inj)
-import Domain.Diagram (Diagram(..), Role(..))
+import Domain.Diagram (Diagram(..), Part(..), Role(..))
 import Domain.Geometry (Offset(..), Units, fromInt, offsetBetween)
 import Domain.Primitive (Primitive(..))
 import Domain.TextMetrics (noLength)
@@ -118,14 +119,14 @@ refused first rest = Left
 -- | units.
 zeroAdvanceDrawing ∷ Settings → Either String (Array Primitive)
 zeroAdvanceDrawing settings = do
-  style ← either (Left <<< show) Right checked
+  style ← lmap show checked
   drawing ← laidOut style diagram
   pure drawing.primitives
   where
   metrics = referenceMetrics { advance = const (Right noLength) }
   checked = mkStyle metrics settings ∷ Either (Variant (StyleErrors ())) Style
   diagram = ClauseDiagram
-    { role: Primary, first: slotOf "Love" [], rest: [] }
+    { role: Primary, first: Plain (slotOf "Love" []), rest: [] }
 
 -- | The horizontal length of the first segment, the baseline.
 baselineLengths ∷ Array Primitive → Array Units

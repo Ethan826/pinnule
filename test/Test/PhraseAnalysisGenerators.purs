@@ -17,22 +17,29 @@ module Test.PhraseAnalysisGenerators
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Maybe (Maybe(..), maybe)
+import Data.Maybe (Maybe(..))
 import Data.String (joinWith)
 import Data.Traversable (sequence)
 import Data.Tuple (Tuple(..))
-import Domain.Grammar (Analysis, NounPhrase, Sentence(..))
+import Domain.Grammar
+  ( Analysis
+  , NounPhrase
+  , Sentence(..)
+  , predicateWords
+  )
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
   , NounModifier
   , PrepPhrase(..)
-  , nounPhraseWords
+  , nominalWords
+  , singleNominal
   )
 import Domain.Grammar.Modifier as Modifier
-import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWords)
+import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
+import Test.Compounds (simpleClause)
 import Test.LayoutGenerators (genLongWord)
 import Test.QuickCheck.Gen (Gen, chooseInt, frequency, oneOf, vectorOf)
 
@@ -98,7 +105,7 @@ genFullPhrase genModifiers = phraseOf <$> genLongWord <*> genAdverb 1
   where
   phraseOf word ofPreposition head modifiers ofPhrase = PrepPhrase
     { preposition: { word, modifiers: [ ofPreposition ] }
-    , object: { head: Head.Noun head, modifiers }
+    , object: singleNominal { head: Head.Noun head, modifiers }
     , phraseModifiers: [ ofPhrase ]
     }
 
@@ -145,7 +152,7 @@ genPhrase levels = phraseOf <$> genLongWord <*> genAdverbs
   genAdverbs = chooseInt 0 2 >>= flip vectorOf (genAdverb 1)
   phraseOf word ofPreposition object phraseModifiers = PrepPhrase
     { preposition: { word, modifiers: ofPreposition }
-    , object
+    , object: singleNominal object
     , phraseModifiers
     }
 
@@ -183,15 +190,11 @@ analysisOf sentence =
 sentenceOf
   ∷ NounPhrase → String → Maybe NounPhrase → Array VerbModifier → Sentence
 sentenceOf subject verb directObject modifiers = SimpleSentence
-  { subject
-  , predicate:
-      { verb: { words: NonEmptyArray.singleton verb, modifiers }
-      , directObject
-      }
-  }
+  ( simpleClause subject
+      { words: NonEmptyArray.singleton verb, modifiers }
+      directObject
+  )
 
 wordsOf ∷ Sentence → Array String
-wordsOf (SimpleSentence clause) = nounPhraseWords clause.subject
-  <> [ NonEmptyArray.head clause.predicate.verb.words ]
-  <> (verbModifierWords =<< clause.predicate.verb.modifiers)
-  <> maybe [] nounPhraseWords clause.predicate.directObject
+wordsOf (SimpleSentence clause) = nominalWords clause.subject
+  <> predicateWords clause.predicate

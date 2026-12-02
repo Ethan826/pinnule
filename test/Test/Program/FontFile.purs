@@ -9,7 +9,7 @@ module Test.Program.FontFile (fontFileSpec) where
 import Prelude
 
 import Data.Array as Array
-import Data.Either (Either(..), either)
+import Data.Either (Either(..))
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
 import Data.String
@@ -120,7 +120,7 @@ refusingMetrics = memoryCapabilities { readFile = readOrRefuse }
 -- | the file is there; still missing if not.
 deniedIfThere
   ∷ String → Either ReadFailure String → Either ReadFailure String
-deniedIfThere path = either Left (const (Left (Unreadable denied)))
+deniedIfThere path read = read >>= const (Left (Unreadable denied))
   where
   denied = "EACCES: permission denied, open '" <> path <> "'"
 

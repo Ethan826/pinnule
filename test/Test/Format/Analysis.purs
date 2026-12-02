@@ -30,6 +30,8 @@ import Test.AnalysisJson
   , loveConquersWith
   , modifier
   )
+import Test.Format.AnalysisCompoundStructure (analysisCompoundStructureSpec)
+import Test.Format.AnalysisCompounds (analysisCompoundsSpec)
 import Test.Format.AnalysisFailures (analysisFailuresSpec)
 import Test.Format.AnalysisModifiers (analysisModifiersSpec)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
@@ -68,6 +70,8 @@ analysisSpec = describe "Format.Analysis" do
   analysisFailuresSpec
   analysisModifiersSpec
   analysisPhrasesSpec
+  analysisCompoundsSpec
+  analysisCompoundStructureSpec
   where
   loveWith rest = "{ \"head\": { \"noun\": \"Love\" }" <> rest <> " }"
   conquersWith rest = "{ \"words\": [ \"conquers\" ]" <> rest <> " }"

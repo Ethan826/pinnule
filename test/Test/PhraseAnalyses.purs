@@ -26,6 +26,7 @@ import Domain.Grammar.Modifier
   ( AdverbPhrase
   , NounModifier
   , PrepPhrase(..)
+  , singleNominal
   )
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier)
@@ -58,7 +59,7 @@ prepPhrase preposition object = prepPhraseWith words object
 prepPhraseWith ∷ PhraseWords → NounPhrase → PrepPhrase
 prepPhraseWith words object = PrepPhrase
   { preposition: { word: words.preposition, modifiers: words.ofPreposition }
-  , object
+  , object: singleNominal object
   , phraseModifiers: words.ofPhrase
   }
 

@@ -17,10 +17,17 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Variant (Variant)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..))
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Role(..)
+  )
 import Domain.Geometry (Point(..), fromInt, toBigInt)
 import Domain.Primitive
   ( Drawing
@@ -130,7 +137,7 @@ shortAscent = (fixedMetrics 1600)
 -- | The fixtures' settings with text and hang gaps of 76, in the short
 -- | ascent's style, or why `mkStyle` refused it.
 shortAscentStyle ∷ Either String Style
-shortAscentStyle = either (Left <<< show) Right closed
+shortAscentStyle = lmap show closed
   where
   settings = fixtureSettings { textGap = fromInt 76, hangGap = fromInt 76 }
   closed =
@@ -234,10 +241,10 @@ yOf (Point point) = toBigInt point.y
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = ClauseDiagram
   { role: Primary
-  , first: { words: NonEmptyArray.singleton "entertainment", branches }
+  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
   , rest:
       [ { divider: SubjectPredicate Primary
-        , slot: { words: NonEmptyArray.singleton "was", branches: [] }
+        , slot: Plain { words: NonEmptyArray.singleton "was", branches: [] }
         }
       ]
   }

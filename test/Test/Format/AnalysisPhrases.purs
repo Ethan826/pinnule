@@ -69,14 +69,18 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
         , found: "the key \"article\""
         }
         []
-  it "names conjuncts under a phrase's object as not supported yet" do
+  it "reads conjuncts under a phrase's object as a compound (P2-T04)" do
     decodedAnalysis (subjectWith (phraseJson ofJson coordinated ""))
       `shouldEqual` refused
         { path: subjectModifier <> ".phrase.object.conjuncts"
-        , expected: "not supported yet (Phase 2)"
-        , found: "an array"
+        , expected: "two conjuncts or more"
+        , found: "1 conjunct"
         }
-        []
+        [ { path: subjectModifier <> ".phrase.object.joiners"
+          , expected: "an array"
+          , found: "nothing"
+          }
+        ]
   it "decodes phrases nested 32 deep, and refuses a 33rd at its path" do
     decodedAnalysis (subjectWith (phraseChainJson 32))
       `shouldEqual` Right (loveAs [ phraseChain 32 ])

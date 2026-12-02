@@ -25,6 +25,7 @@ import Test.GaramondLayout
   , withGaramond
   )
 import Test.GrammarGenerators (genAnalysis)
+import Test.LayoutDiagrams (plainSlotsOf)
 import Test.LayoutFixtures (drawn, drawnDiagram, fixtureSettings)
 import Test.LayoutGenerators (genLongDiagram)
 import Test.Metrics (referenceMetrics)
@@ -131,9 +132,8 @@ dividerRoles (ClauseDiagram baseline) = map (roleOf <<< _.divider)
     DirectObject role → role
 
 slantRoles ∷ Diagram → Array Role
-slantRoles (ClauseDiagram baseline) = Array.concatMap branchRoles slots
+slantRoles diagram = Array.concatMap branchRoles (plainSlotsOf diagram)
   where
-  slots = Array.cons baseline.first (map _.slot baseline.rest)
   branchRoles slot = map roleOf slot.branches
   roleOf branch = case branch of
     Slant slant → slant.role

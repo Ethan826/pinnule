@@ -42,6 +42,7 @@ import Features.Validate
   , ValidationFailure(..)
   , validate
   )
+import Test.Compounds (simpleClause)
 import Type.Proxy (Proxy(..))
 
 -- | `validate` with its error row closed, so results compare and print.
@@ -74,9 +75,7 @@ clauseOf
   → Array VerbModifier
   → Sentence
 clauseOf subject verbWords directObject modifiers = SimpleSentence
-  { subject
-  , predicate: { verb: { words: verbWords, modifiers }, directObject }
-  }
+  (simpleClause subject { words: verbWords, modifiers } directObject)
 
 phrase ∷ String → Array NounModifier → NounPhrase
 phrase head modifiers = { head: Head.Noun head, modifiers }

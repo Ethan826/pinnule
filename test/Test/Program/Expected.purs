@@ -14,7 +14,8 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.String (joinWith)
 import Data.Traversable (traverse)
-import Data.Either (Either(..), either, note)
+import Data.Bifunctor (lmap)
+import Data.Either (Either, either, note)
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
@@ -88,8 +89,7 @@ svgsOf ∷ String → FontTable → Either String (Array String)
 svgsOf json table = do
   size ← note "1600 refused" (mkLength (fromInt 1600))
   weight ← note "400 refused" (mkFontWeight 400.0)
-  either (Left <<< show) Right
-    (documentsOf weight (fontMetrics table size))
+  lmap show (documentsOf weight (fontMetrics table size))
   where
   documentsOf weight metrics = do
     analysis ← decodeAnalysis json

@@ -588,3 +588,281 @@ here.
   ]
 }
 ```
+
+## A compound subject
+
+"Cats and dogs play." Who plays? *Cats* and *dogs*: two nouns joined by
+*and*, so the subject is compound. Write each conjunct as a noun phrase
+in `conjuncts`, in the sentence's order, and the conjunction between
+them in `joiners`, one for each gap.
+
+<!-- example: compound-subject -->
+```json
+{
+  "format": 2,
+  "sentence": "Cats and dogs play.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "Cats" } },
+          { "head": { "noun": "dogs" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": { "verb": { "words": ["play"] } }
+    }
+  ]
+}
+```
+
+## A compound predicate
+
+"James studies grammar and recites poems." *James* does two things, each
+with its own object, so the predicate is compound. Each conjunct is a
+part, a verb and its own object, written as a simple predicate is.
+
+<!-- example: compound-predicate -->
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+## An object shared by a compound predicate
+
+"James and John study and recite grammar and arithmetic." They study
+what, and recite what? The same objects, *grammar and arithmetic*. Write
+an object both verbs share once, as the predicate's `sharedObject`, and
+give no part an object of its own. Here the shared object is compound
+too.
+
+<!-- example: shared-object -->
+```json
+{
+  "format": 2,
+  "sentence": "James and John study and recite grammar and arithmetic.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "James" } },
+          { "head": { "noun": "John" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["study"] } },
+          { "verb": { "words": ["recite"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": {
+          "conjuncts": [
+            { "head": { "noun": "grammar" } },
+            { "head": { "noun": "arithmetic" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A compound object
+
+"Dogs chase cats and squirrels." Dogs chase what? *cats* and
+*squirrels*: the direct object is compound.
+
+<!-- example: compound-object -->
+```json
+{
+  "format": 2,
+  "sentence": "Dogs chase cats and squirrels.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Dogs" } },
+      "predicate": {
+        "verb": { "words": ["chase"] },
+        "directObject": {
+          "conjuncts": [
+            { "head": { "noun": "cats" } },
+            { "head": { "noun": "squirrels" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A compound object of a preposition
+
+"Cotton grows in Egypt and India." The phrase is *in Egypt and India*:
+one preposition with a compound object. Write the conjuncts as the
+phrase's `object`.
+
+<!-- example: compound-phrase-object -->
+```json
+{
+  "format": 2,
+  "sentence": "Cotton grows in Egypt and India.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Cotton" } },
+      "predicate": {
+        "verb": {
+          "words": ["grows"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "conjuncts": [
+                    { "head": { "noun": "Egypt" } },
+                    { "head": { "noun": "India" } }
+                  ],
+                  "joiners": [{ "conjunction": "and" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A modifier shared by a compound
+
+"On Sundays the villagers rested and prayed." *On Sundays* tells when
+they rested and when they prayed: it modifies both verbs. Write such a
+modifier once, in the compound's `shared` list, not under either
+conjunct. A word that describes only one conjunct goes among that
+conjunct's own modifiers.
+
+<!-- example: shared-modifier -->
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+## An understood conjunction
+
+"Anxious wives, sisters, and mothers wait for the news." Three nouns,
+but only one *and*: between *wives* and *sisters* the comma stands for
+an *and* the sentence leaves out. Write a written conjunction as
+`{ "conjunction": "and" }` and one the sentence leaves out as
+`{ "understood": "and" }`. *Anxious* describes all three, so it is
+shared.
+
+<!-- example: understood-joiner -->
+```json
+{
+  "format": 2,
+  "sentence": "Anxious wives, sisters, and mothers wait for the news.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "wives" } },
+          { "head": { "noun": "sisters" } },
+          { "head": { "noun": "mothers" } }
+        ],
+        "joiners": [{ "understood": "and" }, { "conjunction": "and" }],
+        "shared": [{ "adjective": "Anxious" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["wait"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "for",
+                "object": {
+                  "head": { "noun": "news" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A correlative
+
+"Both friend and foe applauded." *Both … and* is a correlative pair.
+Write the first word, *Both*, as the compound's `correlative`, and the
+second, *and*, as its joiner.
+
+<!-- example: correlative -->
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```

@@ -18,7 +18,8 @@ module Test.LayoutFixtures
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either(..))
 import Data.Maybe (Maybe, maybe)
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
@@ -57,7 +58,7 @@ type Strokes = { heavy ∷ Stroke, light ∷ Stroke }
 drawn ∷ Settings → Analysis → Either String (Array Drawing)
 drawn settings analysis = do
   style ← checkedStyle settings
-  valid ← either (Left <<< show) Right (validated analysis)
+  valid ← lmap show (validated analysis)
   traverse (laidOut style) (NonEmptyArray.toArray (diagrams valid))
 
 -- | One diagram drawn with the settings and the fixed metric at 1600.
@@ -68,7 +69,7 @@ drawnDiagram settings diagram = checkedStyle settings >>= draw
 
 -- | The diagram laid out, or why it could not be, as text.
 laidOut ∷ Style → Diagram → Either String Drawing
-laidOut style diagram = either (Left <<< show) Right closed
+laidOut style diagram = lmap show closed
   where
   closed = layout style diagram ∷ Either (Variant LayoutErrors) Drawing
 
@@ -107,7 +108,7 @@ referenceStyle = checkedStyle fixtureSettings
 
 -- | A value built from the reference strokes.
 withStrokes ∷ ∀ a. (Strokes → a) → Either String a
-withStrokes build = either Left (Right <<< build) strokes
+withStrokes build = map build strokes
   where
   strokes = maybeToEither ado
     heavy ← mkStroke (fromInt 150) Solid
@@ -135,7 +136,7 @@ box leastX leastY greatestX greatestY =
 -- | The style for the settings and the fixed metric at 1600, or why the
 -- | settings were refused.
 checkedStyle ∷ Settings → Either String Style
-checkedStyle settings = either (Left <<< show) Right (closedStyle settings)
+checkedStyle settings = lmap show (closedStyle settings)
 
 -- | The style for the fixed metric at 1600, its errors in a closed row.
 closedStyle ∷ Settings → Either (Variant (StyleErrors ())) Style

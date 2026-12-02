@@ -15,7 +15,14 @@ import Data.Bifunctor (lmap)
 import Data.Either (Either(..))
 import Data.Foldable (foldl, minimum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Role(..)
+  , Slot
+  )
 import Domain.Extent (Extent, extentOf, fit, merge, noExtent)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Units, fromBigInt, fromInt, negateUnits, toBigInt)
@@ -73,7 +80,7 @@ phrase preposition object phraseDependents = Phrase
   { role: Secondary
   , preposition
   , dependents: []
-  , object: wordSlot object
+  , object: Plain (wordSlot object)
   , phraseDependents
   }
 
@@ -84,8 +91,9 @@ wordSlot word = { words: NonEmptyArray.singleton word, branches: [] }
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = ClauseDiagram
   { role: Primary
-  , first: { words: NonEmptyArray.singleton "entertainment", branches }
-  , rest: [ { divider: SubjectPredicate Primary, slot: wordSlot "was" } ]
+  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
+  , rest:
+      [ { divider: SubjectPredicate Primary, slot: Plain (wordSlot "was") } ]
   }
 
 -- | The clearance faults; whether the second branch attaches exactly

@@ -1,0 +1,36 @@
+{
+  "format": 2,
+  "sentence": "The road to hell is paved with good intentions.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "road" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "to",
+              "object": { "head": { "noun": "hell" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "paved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "with",
+                "object": {
+                  "head": { "noun": "intentions" },
+                  "modifiers": [{ "adjective": "good" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

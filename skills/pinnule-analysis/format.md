@@ -27,15 +27,15 @@ predicate.
 
 | Field | Holds |
 |---|---|
-| `subject` | A noun phrase: who or what the sentence is about. |
-| `predicate` | What the sentence says about the subject. |
+| `subject` | A noun phrase: who or what the sentence is about; or a compound of noun phrases ("Compound parts" below). |
+| `predicate` | What the sentence says about the subject: a verb and its object, or a compound of such parts ("Compound parts" below). |
 
 ## A predicate
 
 | Field | Holds |
 |---|---|
 | `verb` | The verb, an object described below. |
-| `directObject` | A noun phrase: what receives the action. Leave it out when there is none. |
+| `directObject` | A noun phrase: what receives the action, or a compound of noun phrases ("Compound parts" below). Leave it out when there is none. |
 
 ## A verb
 
@@ -108,15 +108,39 @@ word's modifiers as `{ "phrase": { … } }`, with these fields:
 | Field | Holds |
 |---|---|
 | `preposition` | The preposition as written, a string: `"of"`. When an adverb modifies the preposition alone (*just* in *just below the Falls*), a word object: `{ "word": "below", "modifiers": [{ "adverb": "just" }] }`. |
-| `object` | A noun phrase: the object of the preposition, with its own `modifiers`, which may hold further phrases. |
+| `object` | A noun phrase: the object of the preposition, with its own `modifiers`, which may hold further phrases; or a compound of noun phrases ("Compound parts" below). |
 | `modifiers` | A list of the adverbs that modify the whole phrase (*only* in *only in the atmosphere*), each `{ "adverb": "only" }`. Leave it out when there are none. |
 
 A phrase inside another phrase's object is written among that object's
 modifiers: *of vibration* in *upon the rapidity of vibration* goes in
 `object.modifiers` of the *upon* phrase. A phrase without `object` is
 refused with its path, and so is any category but `adverb` in a phrase's
-`modifiers`. A compound object (*in Egypt and India*) is not drawable yet:
-`conjuncts` under `object` is refused with "not supported yet (Phase 2)".
+`modifiers`. A compound object (*in Egypt and India*) is written in the
+`conjuncts` form below, as the phrase's `object`.
+
+## Compound parts
+
+Where two or more words or groups fill one place, joined by a conjunction,
+the place holds a compound: *James and John* as the subject, *study and
+recite* as the predicate, *grammar and arithmetic* as an object, *Egypt
+and India* as a phrase's object. Write it as an object with these fields
+in place of the noun phrase or the predicate:
+
+| Field | Holds |
+|---|---|
+| `conjuncts` | The joined items in the sentence's order, two or more. In a subject, an object or a phrase's object, each is a noun phrase, never itself a compound. In a predicate, each is a part: `{ "verb": …, "directObject": … }`, the object left out when the part has none. |
+| `joiners` | One joiner for each gap between conjuncts, in order: `{ "conjunction": "and" }` for a conjunction the sentence writes, `{ "understood": "and" }` for one it leaves out, where a comma stands for it. |
+| `correlative` | The first word of a correlative pair, as written: `"Both"` in *Both friend and foe*. Leave it out when there is none. |
+| `shared` | A list of the modifiers that describe the whole compound, not one conjunct: `[{ "adjective": "Anxious" }]` in *Anxious wives, sisters, and mothers*. A noun compound's take a noun's categories, a predicate's a verb's. Leave it out when there are none; written, it holds one or more. |
+| `sharedObject` | In a predicate only: an object every part shares, a noun phrase or a compound: *grammar and arithmetic* in *James and John study and recite grammar and arithmetic*. A part with an object of its own beside it is refused. Leave it out when there is none. |
+
+An understood joiner is not a word of the sentence, so the check does not
+look for it there; a written joiner and a correlative are, and must be.
+Each failure names its path: fewer than two conjuncts at `conjuncts`, a
+count of joiners other than one per gap at `joiners`, an empty `shared`
+at `shared`, a part's own object beside a shared one at that part's
+`directObject`, and a field of the other form (`head` beside `conjuncts`)
+as unknown.
 
 ## Categories
 
@@ -168,11 +192,10 @@ may be:
 ## Keys for later
 
 Format 2 reserves these keys for constructs Pinnule cannot draw yet:
-`conjuncts`, `joiners`, `correlative` and `shared` (compound parts, a
-phrase's compound object among them), `appositive`, `name` (a head of
-several words), `possessive`, `coordinated`, and a word written as an
-object under `article` or a noun's `noun` (`{ "article": { "word": "The"
-} }`).
+`appositive`, `name` (a head of several words), `possessive`,
+`coordinated` (modifiers joined side by side, *tall, dark, and
+handsome*), and a word written as an object under `article` or a noun's
+`noun` (`{ "article": { "word": "The" } }`).
 Each is refused with its path and "not supported yet (Phase 2)". Decline
 a sentence that needs one.
 

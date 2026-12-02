@@ -1,0 +1,153 @@
+-- | A fork's parts read from a drawing's primitives alone, for the worked
+-- | fork tests (`Test.Features.LayoutForks`): its outer lines turning
+-- | into arms, its rising arms, its joiners, the dividers, and labels by
+-- | their text.
+module Test.ForkReading
+  ( segmentsOf
+  , cornersOf
+  , labelsIn
+  , labelNamed
+  , closingCorners
+  , upperOpeningCorners
+  , risingSegments
+  , crossingUprights
+  , standingUprights
+  , joinersOf
+  , dottedLevels
+  , levelSolid
+  , armRuns
+  , threeFour
+  , xOf
+  , yOf
+  ) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Maybe (Maybe(..))
+import Domain.Geometry (Point(..), toBigInt)
+import Domain.Primitive
+  ( Corner
+  , Drawing
+  , Label
+  , Pattern(..)
+  , Primitive(..)
+  , Segment
+  , strokePattern
+  )
+import JS.BigInt (BigInt)
+import JS.BigInt as BigInt
+
+segmentsOf ∷ Drawing → Array Segment
+segmentsOf drawing = Array.mapMaybe segmentOf drawing.primitives
+  where
+  segmentOf primitive = case primitive of
+    SegmentPrimitive segment → Just segment
+    _ → Nothing
+
+cornersOf ∷ Drawing → Array Corner
+cornersOf drawing = Array.mapMaybe cornerOf drawing.primitives
+  where
+  cornerOf primitive = case primitive of
+    CornerPrimitive corner → Just corner
+    _ → Nothing
+
+labelsIn ∷ Drawing → Array Label
+labelsIn drawing = Array.mapMaybe labelOf drawing.primitives
+  where
+  labelOf primitive = case primitive of
+    LabelPrimitive label → Just label
+    _ → Nothing
+
+labelNamed ∷ String → Drawing → Maybe Label
+labelNamed word drawing = Array.find named (labelsIn drawing)
+  where
+  named label = label.text == word
+
+-- | A closing fork's outer lines: level, then down or up to the apex.
+closingCorners ∷ Drawing → Array Corner
+closingCorners drawing = Array.filter closing (cornersOf drawing)
+  where
+  closing corner = yOf corner.from == yOf corner.corner
+    && yOf corner.corner /= yOf corner.to
+
+-- | An opening fork's upper arm: rising from the apex to its line.
+upperOpeningCorners ∷ Drawing → Array Corner
+upperOpeningCorners drawing = Array.filter rising (cornersOf drawing)
+  where
+  rising corner = yOf corner.corner < yOf corner.from
+
+-- | Solid strokes rising to the right: a fork's closing lower arm.
+risingSegments ∷ Drawing → Array Segment
+risingSegments drawing = Array.filter rising (segmentsOf drawing)
+  where
+  rising segment = solid segment && yOf segment.to < yOf segment.from
+    && xOf segment.to > xOf segment.from
+
+-- | Solid uprights crossing y = 0: subject dividers.
+crossingUprights ∷ Drawing → Array Segment
+crossingUprights drawing = Array.filter crossing (segmentsOf drawing)
+  where
+  crossing segment = solid segment && upright segment
+    && yOf segment.from < zero
+    && yOf segment.to > zero
+
+-- | Solid uprights standing on y = 0: object dividers.
+standingUprights ∷ Drawing → Array Segment
+standingUprights drawing = Array.filter standing (segmentsOf drawing)
+  where
+  standing segment = solid segment && upright segment
+    && yOf segment.from == zero
+    && yOf segment.to < zero
+
+joinersOf ∷ Drawing → Array Segment
+joinersOf drawing = Array.filter dottedUpright (segmentsOf drawing)
+  where
+  dottedUpright segment = not (solid segment) && upright segment
+
+dottedLevels ∷ Drawing → Array Segment
+dottedLevels drawing = Array.filter dottedLevel (segmentsOf drawing)
+  where
+  dottedLevel segment = not (solid segment) && level segment
+
+levelSolid ∷ Drawing → Array Segment
+levelSolid drawing = Array.filter levelLine (segmentsOf drawing)
+  where
+  levelLine segment = solid segment && level segment
+
+-- | The run of every arm: each corner's slanted stroke, and each rising
+-- | segment.
+armRuns ∷ Drawing → Array { x ∷ BigInt, y ∷ BigInt }
+armRuns drawing = map cornerRun (cornersOf drawing)
+  <> map segmentRun (risingSegments drawing)
+  where
+  cornerRun corner =
+    if yOf corner.from == yOf corner.corner then runOf corner.corner corner.to
+    else runOf corner.from corner.corner
+  segmentRun segment = runOf segment.from segment.to
+
+-- | Whether a run is a multiple of (3, ±4).
+threeFour ∷ { x ∷ BigInt, y ∷ BigInt } → Boolean
+threeFour run = absolute run.x * BigInt.fromInt 4
+  == absolute run.y * BigInt.fromInt 3
+
+xOf ∷ Point → BigInt
+xOf (Point point) = toBigInt point.x
+
+yOf ∷ Point → BigInt
+yOf (Point point) = toBigInt point.y
+
+runOf ∷ Point → Point → { x ∷ BigInt, y ∷ BigInt }
+runOf from to = { x: xOf to - xOf from, y: yOf to - yOf from }
+
+absolute ∷ BigInt → BigInt
+absolute value = if value < zero then negate value else value
+
+solid ∷ Segment → Boolean
+solid segment = strokePattern segment.stroke == Solid
+
+upright ∷ Segment → Boolean
+upright segment = xOf segment.from == xOf segment.to
+
+level ∷ Segment → Boolean
+level segment = yOf segment.from == yOf segment.to

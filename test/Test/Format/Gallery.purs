@@ -15,6 +15,16 @@ import Domain.Grammar.Modifier as Modifier
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
+import Test.CompoundAnalyses
+  ( anxiousWives
+  , bothFriendAndFoe
+  , cottonGrows
+  , everyStalk
+  , formsAndKinds
+  , jamesAndJohn
+  , jamesStudies
+  , onSundays
+  )
 import Test.CorpusAnalyses (highlyEnjoyable, veryQuietly)
 import Test.Analyses
   ( adjective
@@ -67,6 +77,14 @@ entries =
   , { name: "nested-phrase", analysis: pitchOfTheNote }
   , { name: "adverb-of-phrase", analysis: onlyInTheAtmosphere }
   , { name: "adverb-of-preposition", analysis: justBelowTheFalls }
+  , { name: "compound-subject", analysis: formsAndKinds }
+  , { name: "compound-predicate", analysis: jamesStudies }
+  , { name: "shared-object", analysis: jamesAndJohn }
+  , { name: "compound-object", analysis: everyStalk }
+  , { name: "compound-phrase-object", analysis: cottonGrows }
+  , { name: "shared-modifier", analysis: onSundays }
+  , { name: "understood-joiner", analysis: anxiousWives }
+  , { name: "correlative", analysis: bothFriendAndFoe }
   ]
 
 sheSings ∷ Analysis

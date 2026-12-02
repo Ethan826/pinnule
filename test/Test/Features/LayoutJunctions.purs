@@ -24,6 +24,7 @@ import JS.BigInt as BigInt
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutDiagrams (segmentsOf)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
+import Test.Metrics (advanceIn)
 import Test.Overlap (Polygon, strokeRectangle)
 import Test.PhraseAnalyses (pitchOfTheNote)
 import Test.PhraseChecks
@@ -55,7 +56,7 @@ type JunctionParts =
 layoutJunctionsSpec ∷ Spec Unit
 layoutJunctionsSpec = describe "Features.Layout, C05's junctions" do
   it "draws C05's phrases on horizontals leaving their slants, nested" do
-    withGaramond garamondSettings \_ style →
+    withGaramond garamondSettings \metrics style →
       case drawnAll style pitchOfTheNote of
         Right [ drawing ] → do
           Array.sort (phrasesIn drawing)
@@ -64,6 +65,10 @@ layoutJunctionsSpec = describe "Features.Layout, C05's junctions" do
           stubsPastJunctions drawing `shouldEqual` []
           map (startHeight drawing) [ "upon", "of" ]
             `shouldEqual` [ Just zero, Just zero ]
+          [ attachedUnder metrics drawing "upon" "depends"
+          , attachedUnder metrics drawing "of" "pitch"
+          ]
+            `shouldEqual` [ Just true, Just true ]
           nestedUnder drawing "vibration" "rapidity" `shouldEqual` true
         outcome → unexpected outcome
   it "puts each C05 junction at the first legal step meeting every margin" do
@@ -145,6 +150,24 @@ startHeight drawing text = do
   label ← labelNamed text drawing
   slant ← ownSlant garamondSettings.textGap drawing label
   pure (yOf slant.from)
+
+-- | Whether the phrase of the preposition given that leaves the baseline
+-- | leaves it under the word given, between the start of its text and
+-- | its end (P2-T03 review 5, F2): "upon" under "depends", "of" under
+-- | "pitch".
+attachedUnder ∷ TextMetrics → Drawing → String → String → Maybe Boolean
+attachedUnder metrics drawing preposition word = do
+  slant ← Array.find onBaseline
+    (Array.mapMaybe (ownSlant gap drawing) (labelsNamed preposition drawing))
+  under ← labelNamed word drawing
+  advance ← advanceIn metrics word
+  pure
+    ( xOf under.start <= xOf slant.from
+        && xOf slant.from <= xOf under.start + advance
+    )
+  where
+  gap = garamondSettings.textGap
+  onBaseline slant = yOf slant.from == zero
 
 -- | Whether the phrase whose object is `inner` hangs from the horizontal
 -- | whose object is `outer`.

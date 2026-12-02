@@ -17,6 +17,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (bimap)
 import Data.Either (Either(..), either)
 import Data.Foldable (maximum)
 import Data.Maybe (fromMaybe)
@@ -35,6 +36,7 @@ import Test.AnalysisEncoding (encodedAnalysis)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
+import Test.LayoutDiagrams (partBranches)
 import Test.LayoutFixtures (drawn, fixtureSettings)
 import Test.Metrics (referenceMetrics)
 import Test.PhraseAnalysisGenerators
@@ -74,19 +76,19 @@ reachOf analysis = reached <$> diagramsOf analysis
   reached found = { depth: deepest found, both: Array.all bothKinds found }
   deepest found = fromMaybe 0 (maximum (map phraseDepth (branchesOf found)))
   branchesOf found = Array.concatMap subjectBranches found
-  subjectBranches (ClauseDiagram baseline) = baseline.first.branches
-  bothKinds (ClauseDiagram baseline) =
-    Array.all fullyModified (Array.concatMap chainOf baseline.first.branches)
+  subjectBranches (ClauseDiagram baseline) = partBranches baseline.first
+  bothKinds diagram = Array.all fullyModified
+    (Array.concatMap chainOf (subjectBranches diagram))
 
 diagramsOf ∷ Analysis → Either String (Array Diagram)
-diagramsOf analysis = either (Left <<< show) Right
-  (NonEmptyArray.toArray <<< diagrams <$> validated analysis)
+diagramsOf analysis =
+  bimap show (NonEmptyArray.toArray <<< diagrams) (validated analysis)
 
 -- | How many phrases deep a branch goes, counting itself.
 phraseDepth ∷ Branch → Int
 phraseDepth branch = case branch of
   Slant _ → 0
-  Phrase phrase → oneDeeper phrase.object.branches
+  Phrase phrase → oneDeeper (partBranches phrase.object)
 
 -- | One more than the deepest of the branches.
 oneDeeper ∷ Array Branch → Int
@@ -96,8 +98,9 @@ oneDeeper branches = 1 + fromMaybe 0 (maximum (map phraseDepth branches))
 chainOf ∷ Branch → Array Branch
 chainOf branch = case branch of
   Slant _ → []
-  Phrase phrase → Array.cons branch
-    (Array.concatMap chainOf phrase.object.branches)
+  Phrase phrase → Array.cons branch (chainsBelow phrase.object)
+  where
+  chainsBelow object = Array.concatMap chainOf (partBranches object)
 
 fullyModified ∷ Branch → Boolean
 fullyModified branch = case branch of

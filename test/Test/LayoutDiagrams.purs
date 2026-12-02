@@ -3,6 +3,8 @@
 module Test.LayoutDiagrams
   ( clause
   , slotOf
+  , plainSlotsOf
+  , partBranches
   , segmentsOf
   , labelsOf
   , isLevel
@@ -21,7 +23,14 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Role(..)
+  , Slot
+  )
 import Domain.Geometry (Point(..), toBigInt)
 import Domain.Primitive
   ( Drawing
@@ -42,12 +51,28 @@ import Test.Overlap (TextPlacement, textQuadrilateral)
 clause ∷ Slot → Slot → Array Slot → Diagram
 clause subject predicate objects = ClauseDiagram
   { role: Primary
-  , first: subject
-  , rest: [ { divider: SubjectPredicate Primary, slot: predicate } ]
+  , first: Plain subject
+  , rest: [ { divider: SubjectPredicate Primary, slot: Plain predicate } ]
       <> map objectOf objects
   }
   where
-  objectOf slot = { divider: DirectObject Primary, slot }
+  objectOf slot = { divider: DirectObject Primary, slot: Plain slot }
+
+-- | The diagram's slots on its baseline that are not forks.
+plainSlotsOf ∷ Diagram → Array Slot
+plainSlotsOf (ClauseDiagram baseline) = Array.mapMaybe plainSlot
+  (Array.cons baseline.first (map _.slot baseline.rest))
+  where
+  plainSlot part = case part of
+    Plain slot → Just slot
+    Forked _ → Nothing
+
+-- | What hangs from a part's line: a slot's branches; none counted for a
+-- | fork.
+partBranches ∷ Part → Array Branch
+partBranches part = case part of
+  Plain slot → slot.branches
+  Forked _ → []
 
 -- | One word with the modifiers hanging from it on slants.
 slotOf ∷ String → Array String → Slot

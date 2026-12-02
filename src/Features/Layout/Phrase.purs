@@ -16,7 +16,9 @@
 -- | against the phrase as drawn with its junction there (review round 3,
 -- | F1), its object measured once and moved to each candidate, and, when
 -- | the phrase is drawn exactly, measured once more in place at the step
--- | found (`Features.Layout.PhraseObject`, review round 4, F2).
+-- | found (`Features.Layout.PhraseObject`, review round 4, F2); a compound
+-- | object, measured once for all of these (`Features.Layout.ObjectMeasure`,
+-- | P2-T04 review round 1, F1).
 module Features.Layout.Phrase
   ( Measures
   , hungPhrase
@@ -27,9 +29,9 @@ import Prelude
 import Data.Array as Array
 import Data.Either (Either)
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (PhraseBranch, Role, Slot)
+import Domain.Diagram (Part, PhraseBranch, Role)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Point, Units)
+import Domain.Geometry (Point, Units, fromInt)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Hanging
   ( HangBranch
@@ -45,18 +47,20 @@ import Features.Layout.Junction
   , junctionParts
   , junctionPartsAt
   )
+import Features.Layout.ObjectMeasure (ObjectMeasure, objectMeasure)
 import Features.Layout.PhraseAdverbs (phraseAdverbs)
-import Features.Layout.PhraseLine (stepsFrom)
 import Features.Layout.PhraseObject
   ( MeasuredObject
-  , Precision(..)
   , Settled
   , junctionOf
   , objectAt
+  , objectWordsSize
   , phraseName
+  , stepsBelowLine
   )
 import Features.Layout.PhraseParts (Parts, drawn, lineDrawn, lineEnds)
-import Features.Layout.Slot (SlotParts, slotText)
+import Features.Layout.Precision (Precision(..))
+import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, sizeOf)
 import Features.Layout.TextBox (TextSize)
 
@@ -67,7 +71,7 @@ import Features.Layout.TextBox (TextSize)
 -- | given, and the precision the phrase is drawn at.
 type Measures =
   { hang ∷ HangBranch
-  , slotAt ∷ Precision → Role → Point → Slot → Either LayoutFailure SlotParts
+  , slotAt ∷ Precision → Role → Point → Part → Either LayoutFailure SlotParts
   , precision ∷ Precision
   }
 
@@ -93,14 +97,35 @@ hungPhrase
   ∷ Measures → Style → Hanging → PhraseBranch → Either LayoutFailure Fragment
 hungPhrase measures style hanging phrase = do
   size ← measured (sizeOf style phrase.preposition)
-  objectSize ← measured (sizeOf style (slotText phrase.object))
+  objectSize ← objectWordsSize style phrase.object
   let principal = principalOf style hanging size
   ofPreposition ← dependentsFrom measures.hang style principal
     phrase.dependents
+  object ← objectMeasure style measurePart measures.precision
+    hanging.attachment
+    phrase.object
   let
     settled = { hanging, phrase, size, ofPreposition }
-    search = searchOf measures style principal settled objectSize
+    found = searchOf measures style principal settled
+      { objectSize, object }
+    search = belowLine style object.rise found
   drawn style <$> placed style measures.precision search
+  where
+  measurePart within = measures.slotAt within hanging.role
+
+-- | The search with its least step deep enough that a compound object's
+-- | top lies an em / 16 beyond half the heaviest stroke the style has
+-- | below the line the phrase hangs from, which may run on past it (P2-T04
+-- | ruling 4, owner ruling R2 (a)).
+belowLine ∷ Style → Units → Search → Search
+belowLine style rise search =
+  if rise <= fromInt 0 then search else withFloor deeper search
+  where
+  deeper = max search.input.floor (stepsBelowLine style rise)
+
+-- | The search with the least step given.
+withFloor ∷ Units → Search → Search
+withFloor floor search = search { input = search.input { floor = floor } }
 
 -- | The parts at the precision given: found by the rough search, or
 -- | measured in place at the step given for the phrase, its object
@@ -141,16 +166,19 @@ exactAtHead style search steps = exactFrom style search steps.head steps.tail
 
 -- | The search for the phrase hung as settled.
 searchOf
-  ∷ Measures → Style → Principal → Settled () → TextSize → Search
-searchOf measures style principal settled objectSize =
-  { input: junctionOf style settled objectSize, objectAt, measuredWith }
+  ∷ Measures
+  → Style
+  → Principal
+  → Settled ()
+  → { objectSize ∷ TextSize, object ∷ ObjectMeasure }
+  → Search
+searchOf measures style principal settled found =
+  { input: junctionOf style settled found.objectSize
+  , objectAt: found.object.objectAt
+  , measuredWith
+  }
   where
   hanging = settled.hanging
-  objectAt precision steps = measuredObject steps <$> measures.slotAt
-    precision
-    hanging.role
-    (stepsFrom hanging.attachment steps)
-    settled.phrase.object
   measuredWith object =
     { measuredAt: measuredAt measures style principal (fixedWith object)
     , drawnOf: lineDrawn style
@@ -162,9 +190,6 @@ searchOf measures style principal settled objectSize =
     , ofPreposition: settled.ofPreposition
     , object
     }
-
-measuredObject ∷ Units → SlotParts → MeasuredObject
-measuredObject steps parts = { steps, parts }
 
 -- | The parts with the object measured in place at the step given, the
 -- | phrases in it at the steps given, if every margin holds there as

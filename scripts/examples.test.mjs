@@ -70,11 +70,15 @@ describe("examples gate", () => {
     const copies = examples.requiredNames
       .map((name) => ({ path: "d.md", line: 1, name, json: birds }))
     const findings = examples.coverageFindings("s", copies)
-    assert.deepEqual([copies.length, findings.length], [17, 16])
+    // 17 names to P2-T03, and P2-T04 ruling 8's eight.
+    assert.deepEqual([copies.length, findings.length], [25, 24])
     assert.ok(findings.every((finding) => !finding.includes('"noun-subject"')))
     for (const name of ["noun-subject", "adverb-of-adjective",
       "adverb-of-adverb", "phrase-on-noun", "phrase-on-verb", "nested-phrase",
-      "adverb-of-phrase", "adverb-of-preposition"]) {
+      "adverb-of-phrase", "adverb-of-preposition", "compound-subject",
+      "compound-predicate", "shared-object", "compound-object",
+      "compound-phrase-object", "shared-modifier", "understood-joiner",
+      "correlative"]) {
       assert.ok(examples.coverageFindings("s", copies
         .filter((copy) => copy.name !== name))
         .includes(`s: no example named "${name}"`), name)

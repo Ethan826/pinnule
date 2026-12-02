@@ -18,7 +18,8 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either)
 import Data.Int as Int
 import Data.Map as Map
 import Data.Maybe (Maybe(..), maybe)
@@ -129,9 +130,9 @@ positive = refined "a whole number of one or more" mkPositive wholeNumber
 
 -- | The table, or every failure in the text.
 decodeMetrics ∷ ∀ r. String → Either (Variant (MetricsErrors r)) FontTable
-decodeMetrics text = either refuse Right (decodeText table text)
+decodeMetrics text = lmap refuse (decodeText table text)
   where
-  refuse failures = Left (inj (Proxy ∷ Proxy "undecodableMetrics") failures)
+  refuse failures = inj (Proxy ∷ Proxy "undecodableMetrics") failures
 
 -- | The weight axis, or another axis by a valid tag.
 axisFor ∷ String → Decoder Axis

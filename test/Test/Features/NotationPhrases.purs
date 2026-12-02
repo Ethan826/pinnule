@@ -15,6 +15,7 @@ import Domain.Diagram
   ( Branch(..)
   , Diagram(..)
   , Divider(..)
+  , Part(..)
   , Role(..)
   , Slot
   )
@@ -37,8 +38,12 @@ notationPhrasesSpec = describe "Features.Notation, phrases" do
                   { role: Secondary
                   , preposition: "in"
                   , dependents: []
-                  , object: slot "atmosphere" []
-                      [ slant "the" [], phraseOf "of" (slot "freedom" [] []) ]
+                  , object: Plain
+                      ( slot "atmosphere" []
+                          [ slant "the" []
+                          , phraseOf "of" (slot "freedom" [] [])
+                          ]
+                      )
                   , phraseDependents: [ slant "only" [] ]
                   }
               ]
@@ -54,7 +59,7 @@ notationPhrasesSpec = describe "Features.Notation, phrases" do
                   { role: Secondary
                   , preposition: "below"
                   , dependents: [ slant "just" [] ]
-                  , object: slot "Falls" [] [ slant "the" [] ]
+                  , object: Plain (slot "Falls" [] [ slant "the" [] ])
                   , phraseDependents: []
                   }
               ]
@@ -65,7 +70,7 @@ notationPhrasesSpec = describe "Features.Notation, phrases" do
     { role: Secondary
     , preposition
     , dependents: []
-    , object
+    , object: Plain object
     , phraseDependents: []
     }
 
@@ -83,6 +88,6 @@ slot first rest branches = { words: NonEmptyArray.cons' first rest, branches }
 clause ∷ Slot → Slot → Diagram
 clause subject predicate = ClauseDiagram
   { role: Primary
-  , first: subject
-  , rest: [ { divider: SubjectPredicate Primary, slot: predicate } ]
+  , first: Plain subject
+  , rest: [ { divider: SubjectPredicate Primary, slot: Plain predicate } ]
   }

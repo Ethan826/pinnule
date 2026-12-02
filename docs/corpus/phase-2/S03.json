@@ -1,0 +1,27 @@
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

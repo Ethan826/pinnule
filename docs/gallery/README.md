@@ -4,45 +4,47 @@ One drawing per construct Pinnule draws today, each from the analysis
 beside it, exactly as `pinnule render` writes it in EB Garamond with the
 reference style. An analysis with one alternative is drawn as
 `<name>.svg`; one with several as `<name>/1.svg`, `<name>/2.svg` and so
-on, as `pinnule render <name>.json --out-dir <name>` writes them. A test,
-`scripts/gallery.test.mjs`, renders every analysis again and fails if any
-file here differs. The [grammar primer](../grammar-primer.md) explains the
-terms.
+on, as `pinnule render <name>.json --out-dir <name>` writes them. Each
+drawing has a copy on a paper panel, `<name>-panel.svg`, which this page
+shows so that the dark ink reads in dark mode too; Pinnule's own drawings
+stay transparent. A test, `scripts/gallery.test.mjs`, renders every
+analysis again and fails if any file here differs. The
+[grammar primer](../grammar-primer.md) explains the terms.
 
 ## Noun as subject
 
 "Love conquers." A noun, *Love*, is the subject; the verb is one word, and
 nothing modifies either. Analysis: [noun-subject.json](noun-subject.json).
 
-![Love and conquers on one baseline, divided by a vertical line that crosses it](noun-subject.svg)
+![Love and conquers on one baseline, divided by a vertical line that crosses it](noun-subject-panel.svg)
 
 ## Pronoun as subject
 
 "She sings." A pronoun, *She*, is the subject, drawn where a noun would
 be. Analysis: [pronoun-subject.json](pronoun-subject.json).
 
-![She and sings on one baseline, divided by a vertical line](pronoun-subject.svg)
+![She and sings on one baseline, divided by a vertical line](pronoun-subject-panel.svg)
 
 ## Verb of several words
 
 "Birds are singing." The verb's two words, *are singing*, are written
 together after the divider. Analysis: [verb-phrase.json](verb-phrase.json).
 
-![Birds, then are singing as one label after the divider](verb-phrase.svg)
+![Birds, then are singing as one label after the divider](verb-phrase-panel.svg)
 
 ## Article
 
 "The bell rang." The article *The* hangs on a slant under *bell*.
 Analysis: [article.json](article.json).
 
-![bell and rang on the baseline, The on a slant under bell](article.svg)
+![bell and rang on the baseline, The on a slant under bell](article-panel.svg)
 
 ## Adjective
 
 "Tall trees sway." The adjective *Tall* hangs on a slant under *trees*.
 Analysis: [adjective.json](adjective.json).
 
-![trees and sway on the baseline, Tall on a slant under trees](adjective.svg)
+![trees and sway on the baseline, Tall on a slant under trees](adjective-panel.svg)
 
 ## Attributive noun
 
@@ -50,14 +52,14 @@ Analysis: [adjective.json](adjective.json).
 and hangs under it beside the article and the adjective; the verb has two
 words. Analysis: [attributive-noun.json](attributive-noun.json).
 
-![rain and is falling on the baseline, The, cold and November on slants under rain](attributive-noun.svg)
+![rain and is falling on the baseline, The, cold and November on slants under rain](attributive-noun-panel.svg)
 
 ## Adverb
 
 "The leaves fall quietly." The adverb *quietly* hangs on a slant under
 the verb *fall*. Analysis: [adverb.json](adverb.json).
 
-![leaves and fall on the baseline, The under leaves, quietly under fall](adverb.svg)
+![leaves and fall on the baseline, The under leaves, quietly under fall](adverb-panel.svg)
 
 ## Adverb of an adjective
 
@@ -68,7 +70,7 @@ parallel to *enjoyable*'s, on its lower left, from a short leg that leaves
 *enjoyable*'s slant partway down and runs left. Analysis:
 [adverb-of-adjective.json](adverb-of-adjective.json).
 
-![entertainment and was provided on the baseline, A and enjoyable on slants under entertainment, highly on a parallel slant joined to enjoyable's by a short leg to the left](adverb-of-adjective.svg)
+![entertainment and was provided on the baseline, A and enjoyable on slants under entertainment, highly on a parallel slant joined to enjoyable's by a short leg to the left](adverb-of-adjective-panel.svg)
 
 ## Adverb of an adverb
 
@@ -77,7 +79,7 @@ corpus C01.) The adverb *very* modifies the adverb *quietly* and hangs
 from its slant the same way. Analysis:
 [adverb-of-adverb.json](adverb-of-adverb.json).
 
-![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](adverb-of-adverb.svg)
+![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](adverb-of-adverb-panel.svg)
 
 ## Prepositional phrase on a noun
 
@@ -91,7 +93,7 @@ one clean corner. *at Seville* and *by the Saracens* hang under the verb
 the same way.
 Analysis: [phrase-on-noun.json](phrase-on-noun.json).
 
-![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by on slants under was erected, Seville and Saracens on their horizontals](phrase-on-noun.svg)
+![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by on slants under was erected, Seville and Saracens on their horizontals](phrase-on-noun-panel.svg)
 
 ## Prepositional phrase on a verb
 
@@ -101,7 +103,7 @@ morning died: *into* hangs under the verb *died*, and *noon* stands on the
 phrase's horizontal with its own adjective, *silent*, hanging under it.
 Analysis: [phrase-on-verb.json](phrase-on-verb.json).
 
-![morning and died on the baseline; The and breezy under morning; into on a slant under died, noon on its horizontal, silent under noon](phrase-on-verb.svg)
+![morning and died on the baseline; The and breezy under morning; into on a slant under died, noon on its horizontal, silent under noon](phrase-on-verb-panel.svg)
 
 ## Phrase inside a phrase
 
@@ -111,7 +113,7 @@ describes *rapidity*, the object of *upon*, so it hangs from *rapidity*'s
 horizontal as *upon* hangs from the verb's line: phrases nest. Analysis:
 [nested-phrase.json](nested-phrase.json).
 
-![pitch and depends on the baseline; of under pitch with note on its horizontal; upon under depends with rapidity on its horizontal, and of under rapidity with vibration on a lower horizontal](nested-phrase.svg)
+![pitch and depends on the baseline; of under pitch with note on its horizontal; upon under depends with rapidity on its horizontal, and of under rapidity with vibration on a lower horizontal](nested-phrase-panel.svg)
 
 ## Adverb of a whole phrase
 
@@ -123,7 +125,7 @@ to *in*'s, set off from it only as far as its word needs. Here its word
 needs no room, so its slant runs on in line with *in*'s. Analysis:
 [adverb-of-phrase.json](adverb-of-phrase.json).
 
-![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere, with the and of freedom under it; only on a slant running on from that corner in line with in's](adverb-of-phrase.svg)
+![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere, with the and of freedom under it; only on a slant running on from that corner in line with in's](adverb-of-phrase-panel.svg)
 
 ## Adverb of a preposition
 
@@ -135,7 +137,7 @@ slant joined by a short leg to the left. *Suspension* and *Niagara* are
 attributive nouns here. Analysis:
 [adverb-of-preposition.json](adverb-of-preposition.json).
 
-![Bridge and is stretched on the baseline; across and below under the verb, river and Falls on their horizontals; just on a parallel slant joined to below's slant by a short leg to the left](adverb-of-preposition.svg)
+![Bridge and is stretched on the baseline; across and below under the verb, river and Falls on their horizontals; just on a parallel slant joined to below's slant by a short leg to the left](adverb-of-preposition-panel.svg)
 
 ## Direct object
 
@@ -143,7 +145,7 @@ attributive nouns here. Analysis:
 stands on the baseline without crossing it. Analysis:
 [direct-object.json](direct-object.json).
 
-![Dogs, chase and cats on one baseline, cats behind a short divider](direct-object.svg)
+![Dogs, chase and cats on one baseline, cats behind a short divider](direct-object-panel.svg)
 
 ## Direct object with a modifier
 
@@ -151,7 +153,95 @@ stands on the baseline without crossing it. Analysis:
 it describes, one under the subject and one under the object. Analysis:
 [object-modifiers.json](object-modifiers.json).
 
-![thinking, makes and writing on the baseline, Clear under thinking and clear under writing](object-modifiers.svg)
+![thinking, makes and writing on the baseline, Clear under thinking and clear under writing](object-modifiers-panel.svg)
+
+## Compound subject
+
+"All forms of the lever and all the principal kinds of hinges are found in
+the body." (*Key to Higher Lessons*, 20.7; corpus C16.) The subject has
+two parts, *forms* and *kinds*, joined by *and*. Each stands on its own
+line with its own modifiers and phrase hanging below it; the lines are
+stacked one above the other and join the baseline in a fork that closes
+into the divider. The conjunction is written down the dotted line between
+them. Analysis: [compound-subject.json](compound-subject.json).
+
+![forms above kinds, each on its own line with All and of the lever under forms, all, the, principal and of hinges under kinds; the two lines close into the baseline before the divider, and written down a dotted line between them; are found and in the body after the divider](compound-subject-panel.svg)
+
+## Compound predicate
+
+"James studies grammar and recites poems." (The design's worked example;
+corpus S04.) The predicate has two parts, each a verb with its own
+object: *studies grammar* and *recites poems*. The fork opens after the
+divider, and each part's line holds its verb, its object divider and its
+object. Analysis: [compound-predicate.json](compound-predicate.json).
+
+![James on the baseline, then a fork opening after the divider into two lines, studies and grammar on the upper, recites and poems on the lower, each object behind its own short divider, and between the lines on a dotted line](compound-predicate-panel.svg)
+
+## Shared object
+
+"James and John study and recite grammar and arithmetic." (*Higher
+Lessons*, 28.15; corpus C17.) Both verbs take the same objects, so the
+predicate's fork opens after the divider and closes again, and the
+compound object stands after the closing point, behind the object
+divider, on a fork of its own. Analysis:
+[shared-object.json](shared-object.json).
+
+![James above John closing into the baseline before the divider; study above recite opening after it and closing again before the object divider; grammar above arithmetic opening after that; and written down a dotted line in each fork](shared-object-panel.svg)
+
+## Compound object
+
+"Every stalk, bud, flower, and seed displays a figure, a proportion, a
+harmony, beyond the reach of art." (*Higher Lessons*, 28.12, with the
+*Key*'s reading; corpus C19.) The direct object has three parts, joined
+by conjunctions the sentence leaves out, each written *(and)*. Only the
+first and last lines have arms; the middle line ends at the dotted line.
+The phrase *beyond the reach of art*, which all three share, hangs from
+the stretch between the object divider and the point where the fork
+opens, as *Every* hangs between the subject's fork and the divider.
+Analysis: [compound-object.json](compound-object.json).
+
+![stalk, bud, flower and seed stacked and closing into the baseline, Every under the stretch before the divider; displays; then figure, proportion and harmony stacked after the object divider, each with a, the phrase beyond the reach of art under the stretch before that fork opens; (and) and and written down the dotted lines](compound-object-panel.svg)
+
+## Compound object of a preposition
+
+"Cotton grows in Egypt, India, and the United States." (A phrase from
+*Graded Lessons*, Lesson 46; corpus S02.) The phrase's object has three
+parts. The fork opens from the phrase's horizontal, a short stretch after
+the corner where the slant turns, and stands wholly below the line the
+phrase hangs from. Analysis:
+[compound-phrase-object.json](compound-phrase-object.json).
+
+![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and States, the and United under States; (and) and and written down the dotted line](compound-phrase-object-panel.svg)
+
+## Shared modifier
+
+"On Sundays the villagers rested and prayed." (Corpus S03.) *On
+Sundays* tells when both actions happened, so it hangs from the stretch
+of line that stands for the whole predicate, between the divider and the
+point where the fork opens, not from either verb. Analysis:
+[shared-modifier.json](shared-modifier.json).
+
+![villagers with the under it on the baseline; after the divider, On on a slant with Sundays on its horizontal, hanging before the fork that opens into rested above prayed](shared-modifier-panel.svg)
+
+## Understood conjunction
+
+"Anxious wives, sisters, and mothers wait for the news." (*Higher
+Lessons*, 20.1, without its interjection; corpus S01.) The sentence
+writes no conjunction between *wives* and *sisters*; the analysis names
+the one understood, and it is drawn in parentheses, *(and)*. *Anxious*
+describes all three, so it hangs between the subject's fork and the
+divider. Analysis: [understood-joiner.json](understood-joiner.json).
+
+![wives, sisters and mothers stacked and closing into the baseline, (and) and and written down the dotted line, Anxious under the stretch before the divider; wait, with for the news under it](understood-joiner-panel.svg)
+
+## Correlative
+
+"Both friend and foe applauded." (*Higher Lessons*, 20.16; corpus C11.)
+*Both* pairs with *and*: it is written down the page beside *and*, on
+the side toward the point where the fork closes, and joined to it by a
+short dotted line. Analysis: [correlative.json](correlative.json).
+
+![friend above foe closing into the baseline before the divider, then applauded; and written down the dotted line between them, Both beside it joined by a short dotted line](correlative-panel.svg)
 
 ## Alternatives
 
@@ -159,11 +249,11 @@ it describes, one under the subject and one under the object. Analysis:
 (teachers who are French), or as an attributive noun (teachers of French).
 Analysis: [alternatives.json](alternatives.json).
 
-![First reading, French as an adjective: French on a slant under teachers](alternatives/1.svg)
+![First reading, French as an adjective: French on a slant under teachers](alternatives/1-panel.svg)
 
 First reading: *French* as an adjective.
 
-![Second reading, French as an attributive noun: French on a slant under teachers](alternatives/2.svg)
+![Second reading, French as an attributive noun: French on a slant under teachers](alternatives/2-panel.svg)
 
 Second reading: *French* as an attributive noun. Reed–Kellogg notation
 draws an adjective and an attributive noun on the same slant, so the two

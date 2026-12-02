@@ -4,6 +4,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either, note)
 import Data.Variant (Variant, inj)
 import Domain.Diagram (Role(..))
@@ -168,7 +169,7 @@ zeroAdvanceDrawing
   ∷ String → Array String → String → Either String Drawing
 zeroAdvanceDrawing subject modifiers verb = do
   length ← note "zero refused as a length" (mkLength (fromInt 0))
-  style ← either (Left <<< show) Right
+  style ← lmap show
     (checkedWith (referenceMetrics { advance = const (Right length) }))
   laidOut style diagram
   where

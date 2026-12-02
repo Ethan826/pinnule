@@ -21,7 +21,14 @@ import Data.Either (Either(..))
 import Data.Foldable (foldl, minimum)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Role(..)
+  , Slot
+  )
 import Domain.Extent (Extent, extentOf, merge, noExtent)
 import Domain.Geometry (fromInt, toBigInt)
 import Domain.Primitive (Drawing, Segment, Stroke)
@@ -105,7 +112,12 @@ plain word = Slant { role: Secondary, word, dependents: [] }
 
 phrase ∷ Role → String → Slot → Array Branch → Branch
 phrase role preposition object phraseDependents = Phrase
-  { role, preposition, dependents: [], object, phraseDependents }
+  { role
+  , preposition
+  , dependents: []
+  , object: Plain object
+  , phraseDependents
+  }
 
 wordSlot ∷ String → Array Branch → Slot
 wordSlot word branches = { words: NonEmptyArray.singleton word, branches }
@@ -114,8 +126,10 @@ wordSlot word branches = { words: NonEmptyArray.singleton word, branches }
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = ClauseDiagram
   { role: Primary
-  , first: { words: NonEmptyArray.singleton "entertainment", branches }
-  , rest: [ { divider: SubjectPredicate Primary, slot: wordSlot "was" [] } ]
+  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
+  , rest:
+      [ { divider: SubjectPredicate Primary, slot: Plain (wordSlot "was" []) }
+      ]
   }
 
 -- | Whether the leg of the adverb's slant lies below the junction of "in".

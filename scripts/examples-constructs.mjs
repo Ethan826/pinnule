@@ -58,6 +58,22 @@ const nounPhrasesOf = (clause) => [clause?.subject, objectOf(clause),
 const holdsPhrase = (words) => categories(listOf(words)).includes("phrase")
 const holdsAdverb = (words) => categories(listOf(words)).includes("adverb")
 const anyPhrase = (shows) => anyWith((clause) => phrasesOf(clause).some(shows))
+// Every coordination in a value, with the field it stands under: a
+// `conjuncts` form of a nominal or a predicate (P2-T04 ruling 1), found
+// wherever it stands, in a phrase's object or a part's object as well.
+const coordinationsIn = (value, field) => Array.isArray(value)
+  ? value.flatMap((item) => coordinationsIn(item, field))
+  : !isObject(value) ? []
+  : [...(Array.isArray(value.conjuncts) ? [{ field, node: value }] : []),
+    ...Object.entries(value).flatMap(([key, inner]) =>
+      coordinationsIn(inner, key))]
+const anyCoordination = (shows) => anyWith((clause) =>
+  coordinationsIn(clause, "").some(shows))
+const isCompound = (value) => isObject(value) && Array.isArray(value.conjuncts)
+  && value.conjuncts.length >= 2
+const underField = (...fields) => ({ field, node }) =>
+  fields.includes(field) && isCompound(node)
+const joinerKinds = ({ node }) => listOf(node.joiners).map(categoryOf)
 
 // Each required example's name, what it must show, and the check.
 export const constructs = {
@@ -93,4 +109,21 @@ export const constructs = {
     anyPhrase((phrase) => holdsAdverb(phrase.modifiers))],
   "adverb-of-preposition": ["a preposition with an adverb modifier",
     anyPhrase((phrase) => holdsAdverb(wordModifiers(phrase.preposition)))],
+  "compound-subject": ["a subject of two or more conjuncts",
+    anyWith((clause) => isCompound(clause?.subject))],
+  "compound-predicate": ["a predicate of two or more conjuncts",
+    anyWith((clause) => isCompound(clause?.predicate))],
+  "shared-object": ["a compound predicate with a shared object",
+    anyWith((clause) => isCompound(clause?.predicate) &&
+      isObject(clause.predicate.sharedObject))],
+  "compound-object": ["a direct object of two or more conjuncts",
+    anyCoordination(underField("directObject", "sharedObject"))],
+  "compound-phrase-object": ["a phrase whose object has two or more " +
+    "conjuncts", anyCoordination(underField("object"))],
+  "shared-modifier": ["a compound with a shared modifier",
+    anyCoordination(({ node }) => listOf(node.shared).length > 0)],
+  "understood-joiner": ["a compound with an understood joiner",
+    anyCoordination((found) => joinerKinds(found).includes("understood"))],
+  correlative: ["a compound with a correlative",
+    anyCoordination(({ node }) => typeof node.correlative === "string")],
 }

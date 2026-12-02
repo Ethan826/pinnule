@@ -1,21 +1,28 @@
 -- | Reed–Kellogg notation as structure, with no coordinates (notation
--- | reference, sections 2.1 to 2.3 and 2.6 to 2.8). Layout turns it into
--- | primitives; nothing here knows grammar.
+-- | reference, sections 2.1 to 2.3, 2.6 to 2.8, 2.13 and 2.14). Layout
+-- | turns it into primitives; nothing here knows grammar.
 module Domain.Diagram
   ( Role(..)
   , Diagram(..)
   , Baseline
   , Continuation
   , Divider(..)
+  , Part(..)
   , Slot
+  , Fork
+  , Conjunct
   , Branch(..)
   , SlantBranch
   , PhraseBranch
+  , module Exports
   ) where
 
 import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
+import Data.Maybe (Maybe)
+import Domain.Diagram.Sides (Sides)
+import Domain.Diagram.Sides (Sides(..), opens, closes) as Exports
 
 -- | What a line stands for (notation reference, section 2, "Line
 -- | weight"): the baseline of an independent clause and its dividers are
@@ -61,7 +68,7 @@ type Baseline =
     role ∷ Role
   , -- | The first stretch of the baseline, the subject's: "Love" in "Love
     -- | conquers." (section 2.1).
-    first ∷ Slot
+    first ∷ Part
   , -- | Each later stretch behind its divider: "conquers" in "Love
     -- | conquers.", and "writing" in "Clear thinking makes clear
     -- | writing." (sections 2.2 and 2.3).
@@ -73,9 +80,65 @@ type Continuation =
   { -- | The vertical line before the stretch: the one before "conquers" in
     -- | "Love conquers." (notation reference, sections 2.2 and 2.3).
     divider ∷ Divider
-  , -- | The stretch after the divider: "conquers" in the same sentence
-    -- | (section 2.1).
-    slot ∷ Slot
+  , -- | What fills the stretch after the divider: "conquers" in the same
+    -- | sentence (section 2.1), or a fork, "study and recite" in "James
+    -- | and John study and recite grammar and arithmetic." (2.13).
+    slot ∷ Part
+  }
+
+-- | What fills a stretch of line: words with what hangs from them, or a
+-- | fork of several lines (notation reference, sections 2.1 and 2.13).
+data Part
+  -- | One stretch: "Love" in "Love conquers." (section 2.1).
+  = Plain Slot
+  -- | A fork: "James and John" in "James and John study and recite
+  -- | grammar and arithmetic." (section 2.13).
+  | Forked Fork
+
+derive instance Eq Part
+
+instance Show Part where
+  show part = case part of
+    Plain slot → shownWith "Plain" (show slot)
+    Forked fork → shownWith "Forked" (show fork)
+
+-- | Conjunct lines stacked in source order, joined to the line they
+-- | stand for by arms, with a dotted joiner carrying the conjunctions
+-- | (notation reference, sections 2.13 and 2.14).
+type Fork =
+  { -- | How heavy the conjunct lines and the arms are drawn: `Primary`
+    -- | for "James" and "John" in "James and John study." (section 2,
+    -- | "Line weight").
+    role ∷ Role
+  , -- | How the joiner and a correlative's line are drawn: `Connector`,
+    -- | dotted (section 2, "Line weight").
+    joinerRole ∷ Role
+  , -- | Which way the fork meets its line: a subject closes into the
+    -- | divider, a predicate or an object opens after it (section 2.13).
+    sides ∷ Sides
+  , -- | The top conjunct: "James" in "James and John study." (2.13).
+    first ∷ Conjunct
+  , -- | Each later conjunct with the label of the gap before it, a
+    -- | conjunction as written or an understood one in parentheses:
+    -- | "and" and "John" in the same sentence; "(and)" before "sisters"
+    -- | in "Anxious wives, sisters, and mothers wait." (2.13, owner
+    -- | decision 8).
+    rest ∷ NonEmptyArray { joiner ∷ String, conjunct ∷ Conjunct }
+  , -- | The correlative, if there is one: "Both" in "Both friend and foe
+    -- | applauded." (section 2.14).
+    correlative ∷ Maybe String
+  , -- | What hangs from the merged segment that stands for the whole
+    -- | compound: "Every" in "Every stalk, bud, flower, and seed displays
+    -- | a figure." (section 2.13).
+    shared ∷ Array Branch
+  }
+
+-- | One conjunct's line: its first stretch and each later one behind its
+-- | divider, as a baseline's: "keeps | side" in "The moon revolves, and
+-- | keeps the same side toward us." (notation reference, section 2.13).
+type Conjunct =
+  { first ∷ Slot
+  , rest ∷ Array Continuation
   }
 
 -- | The divider between two slots. `SubjectPredicate` crosses the baseline
@@ -166,8 +229,9 @@ type PhraseBranch =
     dependents ∷ Array Branch
   , -- | The object's words and the branches hanging from them: "rapidity",
     -- | with "the" and "of vibration" below it, in the same sentence. They
-    -- | stand on the horizontal as on a stretch of baseline (section 2.8).
-    object ∷ Slot
+    -- | stand on the horizontal as on a stretch of baseline (section 2.8);
+    -- | a compound object opens as a fork from it (2.13).
+    object ∷ Part
   , -- | The slants of the words that modify the whole phrase: "only" in
     -- | "only in the atmosphere of freedom". Each hangs below the junction
     -- | of the slant and the horizontal, parallel to the slant: the first

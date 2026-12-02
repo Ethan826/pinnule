@@ -1,22 +1,25 @@
--- | What modifies a noun phrase, and the noun phrase itself, which a
--- | prepositional phrase holds as its object; a verb's modifiers are in
--- | `Domain.Grammar.VerbModifier`, since both kinds of modifier name a
--- | phrase `Prepositional`. The constructors name the category of the
--- | modifier, and each type holds only the categories its position
--- | allows: a noun's modifiers are articles, adjectives, attributive
--- | nouns and prepositional phrases. An adjective, an adverb or a
--- | preposition may itself be modified by adverbs, to any depth (notation
--- | reference, section 2.7), and a phrase's object carries its own
--- | modifiers and phrases (section 2.8).
+-- | What modifies a noun phrase, the noun phrase itself and the nominal a
+-- | phrase holds as its object; a verb's modifiers are in
+-- | `Domain.Grammar.VerbModifier`. The constructors name the category of
+-- | the modifier, each type holding only those its position allows. An
+-- | adjective, an adverb or a preposition may carry adverbs to any depth
+-- | (notation reference 2.7), and a phrase's object its own modifiers and
+-- | phrases (2.8), and it may be compound (2.13).
 module Domain.Grammar.Modifier
   ( NounPhrase
+  , Nominal
   , NounModifier(..)
   , AdjectivePhrase(..)
   , AdverbPhrase(..)
   , PrepPhrase(..)
+  , mkNominal
+  , singleNominal
+  , nominalConjuncts
+  , nominalShared
   , plainAdjective
   , plainAdverb
   , nounModifierWord
+  , nominalWords
   , nounPhraseWords
   , nounModifierWords
   , adverbPhraseWords
@@ -25,6 +28,16 @@ module Domain.Grammar.Modifier
 
 import Prelude
 
+import Data.Array as Array
+import Data.Either (Either)
+import Data.Variant (Variant)
+import Domain.Grammar.Coordination
+  ( Compound(..)
+  , CompoundErrors
+  , CompoundFailure(..)
+  , compoundWords
+  , refusedCompound
+  )
 import Domain.Grammar.Head (Head, headWord)
 
 -- | A head and the modifiers hanging from it, in the author's order.
@@ -40,6 +53,23 @@ type NounPhrase =
   { head ∷ Head
   , modifiers ∷ Array NounModifier
   }
+
+-- | A subject, a direct object or a phrase's object. Built by `mkNominal`.
+-- |
+-- | - `conjuncts`: one noun phrase, or several: "James and John" in "James
+-- |   and John study." A coordination is a fork (reference 2.13).
+-- | - `shared`: what modifies the whole coordination: "Every" in "Every
+-- |   stalk, bud, flower, and seed displays a figure." Each hangs from the
+-- |   merged segment (2.13). Only a coordination has them.
+newtype Nominal = Nominal
+  { conjuncts ∷ Compound NounPhrase
+  , shared ∷ Array NounModifier
+  }
+
+derive instance Eq Nominal
+
+instance Show Nominal where
+  show (Nominal nominal) = shownWith "Nominal" (show nominal)
 
 -- | A modifier of a noun, with its word as written in the sentence.
 data NounModifier
@@ -117,8 +147,10 @@ newtype PrepPhrase = PrepPhrase
     preposition ∷ { word ∷ String, modifiers ∷ Array AdverbPhrase }
   , -- | The object of the preposition with its own modifiers and phrases:
     -- | "rapidity" with "the" and "of vibration" in "upon the rapidity of
-    -- | vibration." It stands on the phrase's horizontal (section 2.8).
-    object ∷ NounPhrase
+    -- | vibration." It stands on the phrase's horizontal (section 2.8); a
+    -- | compound object, "Egypt, India, and the United States", opens as
+    -- | a fork from it (section 2.13).
+    object ∷ Nominal
   , -- | The adverbs that modify the whole phrase: "only" in "Genius can
     -- | breathe freely only in the atmosphere of freedom." Each hangs
     -- | below the phrase's junction on a slant parallel to the
@@ -132,6 +164,28 @@ derive instance Eq PrepPhrase
 
 instance Show PrepPhrase where
   show (PrepPhrase phrase) = shownWith "PrepPhrase" (show phrase)
+
+-- | The nominal; shared modifiers on one noun phrase refused (ruling 2).
+mkNominal
+  ∷ ∀ r
+  . { conjuncts ∷ Compound NounPhrase, shared ∷ Array NounModifier }
+  → Either (Variant (CompoundErrors r)) Nominal
+mkNominal nominal =
+  refusedCompound (Nominal nominal) (sharedFailures nominal)
+  where
+  sharedFailures { conjuncts, shared } = case conjuncts of
+    Single _ | not (Array.null shared) → [ SharedOnSingle ]
+    _ → []
+
+-- | One noun phrase, which nothing is shared with.
+singleNominal ∷ NounPhrase → Nominal
+singleNominal phrase = Nominal { conjuncts: Single phrase, shared: [] }
+
+nominalConjuncts ∷ Nominal → Compound NounPhrase
+nominalConjuncts (Nominal nominal) = nominal.conjuncts
+
+nominalShared ∷ Nominal → Array NounModifier
+nominalShared (Nominal nominal) = nominal.shared
 
 -- | An adjective that nothing modifies.
 plainAdjective ∷ String → AdjectivePhrase
@@ -149,6 +203,13 @@ nounModifierWord modifier = case modifier of
   Adjective (AdjectivePhrase adjective) → adjective.word
   AttributiveNoun word → word
   Prepositional (PrepPhrase phrase) → phrase.preposition.word
+
+-- | The written words of the conjuncts and their joiners, then of the
+-- | shared modifiers, in tree order.
+nominalWords ∷ Nominal → Array String
+nominalWords (Nominal nominal) =
+  compoundWords nounPhraseWords nominal.conjuncts
+    <> (nounModifierWords =<< nominal.shared)
 
 -- | The head, then each modifier's words in turn, in tree order.
 nounPhraseWords ∷ NounPhrase → Array String
@@ -175,7 +236,7 @@ adverbPhraseWords (AdverbPhrase adverb) =
 prepPhraseWords ∷ PrepPhrase → Array String
 prepPhraseWords (PrepPhrase phrase) = [ phrase.preposition.word ]
   <> (adverbPhraseWords =<< phrase.preposition.modifiers)
-  <> nounPhraseWords phrase.object
+  <> nominalWords phrase.object
   <> (adverbPhraseWords =<< phrase.phraseModifiers)
 
 -- | The adjective's word, then each of its modifiers' words in turn, in

@@ -22,9 +22,8 @@ import Data.Maybe (maybe)
 import Data.String as String
 import Data.String.CodeUnits (fromCharArray, toCharArray)
 import Data.Variant (Variant, inj)
-import Domain.Grammar (Analysis, Sentence(..), Verb)
-import Domain.Grammar.Modifier (nounPhraseWords)
-import Domain.Grammar.VerbModifier (verbModifierWords)
+import Domain.Grammar (Analysis, Sentence(..), predicateWords)
+import Domain.Grammar.Modifier (nominalWords)
 import Type.Proxy (Proxy(..))
 
 -- | An analysis that `validate` accepted. Only `validate` builds one.
@@ -137,17 +136,11 @@ stripPunctuation piece = fromCharArray
   chars = toCharArray piece
   dropPunctuation = Array.dropWhile (flip Array.elem punctuation)
 
--- | Every word of a tree, in tree order.
+-- | Every written word of a tree, in tree order: an understood joiner's
+-- | word is not written, and a correlative is (P2-T04 ruling 2).
 treeWords ∷ Sentence → Array String
-treeWords (SimpleSentence clause) = nounPhraseWords clause.subject
-  <> verbWords clause.predicate.verb
-  <> maybe [] nounPhraseWords clause.predicate.directObject
-
--- | The verb's own words, then its modifiers', each with the words that
--- | modify it.
-verbWords ∷ Verb → Array String
-verbWords verb = NonEmptyArray.toArray verb.words
-  <> (verbModifierWords =<< verb.modifiers)
+treeWords (SimpleSentence clause) = nominalWords clause.subject
+  <> predicateWords clause.predicate
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

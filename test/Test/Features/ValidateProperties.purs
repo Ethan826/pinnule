@@ -5,8 +5,8 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Maybe (Maybe(..), isJust, isNothing)
-import Domain.Grammar (Analysis, Sentence(..))
+import Data.Maybe (Maybe(..), isJust, isNothing, maybe)
+import Domain.Grammar (Analysis, Sentence)
 import Effect.Class (liftEffect)
 import Features.Validate (analysisOf)
 import Test.Analyses (invalid, mismatchAt, validated)
@@ -19,6 +19,7 @@ import Test.GrammarGenerators
   , treeWords
   , writtenSentence
   )
+import Test.PlainClause (PlainClause, plainOf)
 import Test.QuickCheck (Result(..), quickCheckGen, (===))
 import Test.QuickCheck.Gen (randomSample')
 import Test.Spec (Spec, describe, it)
@@ -114,48 +115,48 @@ editKinds =
   , subjectHeadFromObject
   ]
   where
-  subjectHeadFromElsewhere change@{ original: SimpleSentence before } =
-    subjectHeadReplaced change
-      && subjectModifiersOf change.edited == before.subject.modifiers
-  objectHeadFromElsewhere change@{ original: SimpleSentence before } =
-    objectHeadReplaced change
-      && objectModifiersOf change.edited == objectModifiers before
-  verbFromElsewhere change@{ original: SimpleSentence before } =
-    verbReplaced change
-      && verbModifiersOf change.edited == before.predicate.verb.modifiers
+  subjectHeadFromElsewhere change = onBoth subjectFromElsewhere change
+    && subjectHeadReplaced change
+  subjectFromElsewhere before after =
+    after.subject.modifiers == before.subject.modifiers
+  objectHeadFromElsewhere change = onBoth objectFromElsewhere change
+    && objectHeadReplaced change
+  objectFromElsewhere before after =
+    objectModifiers after == objectModifiers before
+  verbFromElsewhere change = onBoth verbModifiersKept change
+    && verbReplaced change
+  verbModifiersKept before after =
+    after.predicate.verb.modifiers == before.predicate.verb.modifiers
   subjectHeadFromVerb change =
     subjectHeadReplaced change && verbShortened change
   subjectHeadFromObject change =
     subjectHeadReplaced change && objectRemoved change
-  verbShortened
-    { original: SimpleSentence before, edited: SimpleSentence after } =
-    verbLength after < verbLength before
+  verbShortened = onBoth \before after → verbLength after < verbLength before
   verbLength clause = NonEmptyArray.length clause.predicate.verb.words
-  objectRemoved
-    { original: SimpleSentence before, edited: SimpleSentence after } =
+  objectRemoved = onBoth \before after →
     isJust before.predicate.directObject
       && isNothing after.predicate.directObject
-  subjectModifiersOf (SimpleSentence clause) = clause.subject.modifiers
-  verbModifiersOf (SimpleSentence clause) = clause.predicate.verb.modifiers
-  objectModifiersOf (SimpleSentence clause) = objectModifiers clause
   objectModifiers clause = map _.modifiers clause.predicate.directObject
-  subjectHeadReplaced
-    { original: SimpleSentence before, edited: SimpleSentence after } =
+  subjectHeadReplaced = onBoth \before after →
     before.subject.head /= after.subject.head
-  objectHeadReplaced
-    { original: SimpleSentence before, edited: SimpleSentence after } =
+  objectHeadReplaced = onBoth \before after →
     isJust (objectHead before) && isJust (objectHead after)
       && objectHead before /= objectHead after
-  verbReplaced
-    { original: SimpleSentence before, edited: SimpleSentence after } =
+  verbReplaced = onBoth \before after →
     NonEmptyArray.length before.predicate.verb.words == 1
       && NonEmptyArray.length after.predicate.verb.words == 1
       && before.predicate.verb.words /= after.predicate.verb.words
-  objectAdded
-    { original: SimpleSentence before, edited: SimpleSentence after } =
+  objectAdded = onBoth \before after →
     isNothing before.predicate.directObject
       && isJust after.predicate.directObject
   objectHead clause = map _.head clause.predicate.directObject
+
+-- | The test on the change's two plain clauses; false where either is not
+-- | plain, which the generators never make.
+onBoth ∷ (PlainClause → PlainClause → Boolean) → Change → Boolean
+onBoth test change =
+  maybe false identity
+    (test <$> plainOf change.original <*> plainOf change.edited)
 
 -- | Shapes the generator must reach, so the properties are not vacuous.
 shapes ∷ Array (Sentence → Boolean)
@@ -169,14 +170,15 @@ shapes =
   , repeatsAWord
   ]
   where
-  hasObject (SimpleSentence clause) = isJust clause.predicate.directObject
-  subjectModified (SimpleSentence clause) =
+  onPlain test sentence = maybe false test (plainOf sentence)
+  hasObject = onPlain \clause → isJust clause.predicate.directObject
+  subjectModified = onPlain \clause →
     not (Array.null clause.subject.modifiers)
-  predicateModified (SimpleSentence clause) =
+  predicateModified = onPlain \clause →
     not (Array.null clause.predicate.verb.modifiers)
-  severalVerbWords (SimpleSentence clause) =
+  severalVerbWords = onPlain \clause →
     NonEmptyArray.length clause.predicate.verb.words > 1
-  objectHeadAlone (SimpleSentence clause) =
+  objectHeadAlone = onPlain \clause →
     map unmodified clause.predicate.directObject == Just true
   unmodified phrase = Array.null phrase.modifiers
   repeatsAWord sentence =

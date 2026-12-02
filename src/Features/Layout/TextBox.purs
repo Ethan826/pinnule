@@ -15,6 +15,10 @@ module Features.Layout.TextBox
   , angleAllowance
   , levelTextPolygon
   , slantedTextPolygon
+  , uprightTextBox
+  , uprightBoundsBox
+  , uprightTextPolygon
+  , boxPolygon
   , inTenths
   ) where
 
@@ -110,16 +114,38 @@ angleAllowance size = fromInt 1 <> divideRoundingUp
   where
   farthest = size.advance <> max size.ascent size.descent
 
+-- | The box of a label reading down the page from its start, (0, 1): its
+-- | ascent to the right of the start and its descent to the left, its
+-- | advance downward (P2-T04 ruling 4).
+uprightTextBox ∷ TextSize → Point → Box
+uprightTextBox size (Point start) = boxOf
+  (Point { x: start.x <> negateUnits size.descent, y: start.y })
+  (Point { x: start.x <> size.ascent, y: start.y <> size.advance })
+
+-- | That box grown by the allowance the bounds of any label that does not
+-- | read rightward are held to (T03 ruling 4).
+uprightBoundsBox ∷ TextSize → Point → Box
+uprightBoundsBox size start = grow (angleAllowance size)
+  (uprightTextBox size start)
+
+-- | A downward label's exact box as a polygon in tenths, around it in
+-- | order.
+uprightTextPolygon ∷ TextSize → Point → Array TenthPoint
+uprightTextPolygon size start = boxPolygon (uprightTextBox size start)
+
 -- | A horizontal label's box as a polygon in tenths, around it in order.
 levelTextPolygon ∷ TextSize → Point → Array TenthPoint
-levelTextPolygon size start =
+levelTextPolygon size start = boxPolygon (levelTextBox size start)
+
+-- | A box's corners in tenths, around it in order.
+boxPolygon ∷ Box → Array TenthPoint
+boxPolygon box =
   [ corner least.x least.y
   , corner greatest.x least.y
   , corner greatest.x greatest.y
   , corner least.x greatest.y
   ]
   where
-  box = levelTextBox size start
   Point least = minCorner box
   Point greatest = maxCorner box
   corner x y = inTenths (Point { x, y })

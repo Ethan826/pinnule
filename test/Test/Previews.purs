@@ -8,7 +8,8 @@ module Test.Previews (previewsSpec) where
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either, either)
 import Data.Foldable (for_)
 import Data.String (joinWith)
 import Data.Traversable (traverse)
@@ -82,7 +83,7 @@ pathOf preview = previewDirectory <> "/" <> preview.name <> ".svg"
 
 -- | The first alternative's document, as `pinnule render` writes it.
 documentOf ∷ String → Preview → Either String String
-documentOf metrics preview = either (Left <<< joinWith "; ") Right do
+documentOf metrics preview = lmap (joinWith "; ") do
   drawer ← drawerFor "eb-garamond" metrics
   valid ← checkedAnalysis preview.json
   NonEmptyArray.head <$> documentsFor drawer valid
@@ -93,14 +94,14 @@ faultsIn metrics = join <$> traverse (faultsOf metrics) previews
 
 faultsOf ∷ TextMetrics → Preview → Either String (Array String)
 faultsOf metrics preview = do
-  valid ← either (Left <<< joinWith "; ") Right (checkedAnalysis preview.json)
-  style ← either (Left <<< show) Right (checkedStyle metrics)
+  valid ← lmap (joinWith "; ") (checkedAnalysis preview.json)
+  style ← lmap show (checkedStyle metrics)
   drawings ← traverse (drawnWith style) (alternatives valid)
   pure (join (map (checksOf metrics) drawings))
   where
   alternatives valid = NonEmptyArray.toArray (diagrams valid)
-  drawnWith style diagram = either (Left <<< show) Right
-    (layout style diagram ∷ Either (Variant LayoutErrors) Drawing)
+  drawnWith style diagram =
+    lmap show (layout style diagram ∷ Either (Variant LayoutErrors) Drawing)
 
 checksOf ∷ TextMetrics → Drawing → Array String
 checksOf metrics drawing = boundsFaults metrics drawing

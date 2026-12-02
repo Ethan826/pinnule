@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.75 -44.91 221.02 74.97">
+<rect x="-10.75" y="-44.91" width="221.02" height="74.97" rx="4" fill="#f6efe1"/>
+<line x1="113.34" y1="0.00" x2="199.52" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="4.00" y="-18.79" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">friend</text>
+<text x="4.00" y="15.29" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">foe</text>
+<polyline points="0.00,-17.04 100.56,-17.04 113.34,0.00" fill="none" stroke="black" stroke-width="1.50" stroke-linejoin="miter" stroke-miterlimit="2"/>
+<polyline points="0.00,17.04 100.56,17.04 113.34,0.00" fill="none" stroke="black" stroke-width="1.50" stroke-linejoin="miter" stroke-miterlimit="2"/>
+<line x1="46.52" y1="-17.04" x2="46.52" y2="17.04" stroke="black" stroke-width="0.75" stroke-dasharray="0.75 0.75"/>
+<text x="52.67" y="-11.47" transform="rotate(90.00 52.67 -11.47)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">and</text>
+<text x="83.56" y="-15.29" transform="rotate(90.00 83.56 -15.29)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">Both</text>
+<line x1="69.79" y1="-0.01" x2="77.79" y2="-0.01" stroke="black" stroke-width="0.75" stroke-dasharray="0.75 0.75"/>
+<line x1="122.69" y1="-14.00" x2="122.69" y2="14.00" stroke="black" stroke-width="1.50"/>
+<text x="131.44" y="-1.75" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.00" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">applauded</text>
+</svg>

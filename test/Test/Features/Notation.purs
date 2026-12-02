@@ -17,6 +17,7 @@ import Domain.Diagram
   ( Branch(..)
   , Diagram(..)
   , Divider(..)
+  , Part(..)
   , Role(..)
   , Slot
   )
@@ -154,8 +155,8 @@ drawn
   ∷ Analysis → Either (Variant (ValidationErrors ())) (NonEmptyArray Diagram)
 drawn analysis = diagrams <$> validated analysis
 
-clause ∷ Slot → Array { divider ∷ Divider, slot ∷ Slot } → Diagram
-clause first rest = ClauseDiagram { role: Primary, first, rest }
+clause ∷ Slot → Array { divider ∷ Divider, slot ∷ Part } → Diagram
+clause first rest = ClauseDiagram { role: Primary, first: Plain first, rest }
 
 -- | A slot from its words and the words on the slants below it.
 slot ∷ String → Array String → Array String → Slot
@@ -168,11 +169,12 @@ slot word moreWords slanted =
 slantWith ∷ String → Array Branch → Branch
 slantWith word dependents = Slant { role: Secondary, word, dependents }
 
-predicateSlot ∷ Slot → { divider ∷ Divider, slot ∷ Slot }
-predicateSlot predicate = { divider: SubjectPredicate Primary, slot: predicate }
+predicateSlot ∷ Slot → { divider ∷ Divider, slot ∷ Part }
+predicateSlot predicate =
+  { divider: SubjectPredicate Primary, slot: Plain predicate }
 
-objectSlot ∷ Slot → { divider ∷ Divider, slot ∷ Slot }
-objectSlot object = { divider: DirectObject Primary, slot: object }
+objectSlot ∷ Slot → { divider ∷ Divider, slot ∷ Part }
+objectSlot object = { divider: DirectObject Primary, slot: Plain object }
 
 -- | "The big brown dog often eagerly chases the small red ball.", with
 -- | distinct modifiers on the subject, the predicate and the object.

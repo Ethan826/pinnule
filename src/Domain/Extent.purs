@@ -20,6 +20,8 @@ module Domain.Extent
   , shiftExtent
   , merge
   , fit
+  , fitBelow
+  , columnsOf
   ) where
 
 import Prelude
@@ -111,6 +113,23 @@ fit gap (Extent first) (Extent second) = maximum
   (Map.intersectionWith needed first second)
   where
   needed before after = before.right <> gap <> negateUnits after.left
+
+-- | Kennedy's fit on the transposed axis (P2-T04 ruling 6, the design's
+-- | fork stacking): for extents whose bands are columns and whose
+-- | intervals run down the page (`columnsOf`), the least downward offset
+-- | at which the second lies at least `gap` below the first in every
+-- | column both occupy, and never less than `floor`, the ordering floor.
+-- | Given the merge of every conjunct placed so far, it is the fit
+-- | against the accumulated extent, not against the one above alone.
+fitBelow ∷ Units → Units → Extent → Extent → Units
+fitBelow gap floor above below = maybe floor (max floor) (fit gap above below)
+
+-- | The extent of a convex polygon in columns of the given width: its
+-- | y-range in each, the polygon's extent with x and y exchanged.
+columnsOf ∷ Units → Array TenthPoint → Extent
+columnsOf width polygon = extentOf width (map transposed polygon)
+  where
+  transposed point = { x: point.y, y: point.x }
 
 -- | The band holding y, for bands `tall` tenths high: the least j with
 -- | y ≤ (j + 1) × tall, which is ceil(y / tall) - 1.

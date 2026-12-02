@@ -4,7 +4,9 @@
 -- | category is accepted only where the grammar allows it; an adjective
 -- | or an adverb may carry adverbs of its own (`Format.Analysis.Modifier`,
 -- | P2-T02 ruling 1), and a noun or a verb prepositional phrases, nested
--- | (`Format.Analysis.Nominal`, P2-T03 ruling 1). A field that
+-- | (`Format.Analysis.Nominal`, P2-T03 ruling 1). A nominal and a
+-- | predicate may be coordinated (`Format.Analysis.Coordination`, P2-T04
+-- | ruling 1). A field that
 -- | holds nothing may be left out, written empty or written null; any
 -- | field the format does not know is refused, and a key the format
 -- | reserves for a later tranche is refused as not supported yet. A
@@ -20,7 +22,8 @@ import Prelude
 
 import Data.Argonaut.Core (Json, caseJsonNumber, caseJsonObject)
 import Data.Array.NonEmpty (NonEmptyArray)
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either(..))
 import Data.Int (toNumber)
 import Data.Maybe (Maybe(..), maybe)
 import Data.Variant (Variant, inj)
@@ -28,29 +31,33 @@ import Domain.Grammar
   ( Analysis
   , Clause
   , Predicate
+  , PredicatePart
   , Sentence(..)
   , Verb
+  , mkPredicate
+  , simplePredicate
   )
+import Domain.Grammar.Coordination (Compound(..))
 import Foreign.Object as Object
-import Format.Analysis.Modifier (listField)
-import Format.Analysis.Nominal
-  ( conjunctsKey
+import Format.Analysis.Coordination
+  ( compoundDecoded
+  , conjunctsKey
+  , coordinationFields
   , coordinationKeys
-  , judged
-  , nominal
-  , unlessCoordinated
-  , verbModifier
+  , ownObjectsBesideShared
   )
+import Format.Analysis.Modifier (listField)
+import Format.Analysis.Nominal (nominal, verbModifier)
 import Format.Json
   ( DecodeFailure
   , Decoder
+  , andThen
   , decodeJson
   , field
   , foundOf
   , mapDecoder
   , nonEmptyArrayOf
   , objectOf
-  , objectWith
   , optionalField
   , parsedText
   , refined
@@ -104,13 +111,36 @@ clause = objectOf [ "subject", "predicate" ] fieldsOf
     predicate ← field "predicate" predicateDecoder fields
     in { subject, predicate }
 
--- | A verb and its object; a coordinated predicate is a later tranche's.
+-- | A verb and its object, or, in the `conjuncts` form, a coordination of
+-- | such parts with the object and the modifiers they share (P2-T04
+-- | ruling 1). Each form refuses the other's keys as unknown.
 predicateDecoder ∷ Decoder Predicate
-predicateDecoder = objectWith (judged known coordinationKeys)
-  (unlessCoordinated partsOf)
+predicateDecoder = { expected: "an object", decode }
   where
-  known = [ "verb", "directObject", conjunctsKey ]
-  partsOf fields = ado
+  decode path json = (formOf json).decode path json
+  formOf json
+    | caseJsonObject false (Object.member conjunctsKey) json = coordinated
+    | otherwise = mapDecoder simplePredicate part
+  coordinated = objectOf (coordinationKeys <> [ "sharedObject" ])
+    coordinationOf
+  coordinationOf fields = andThen (built fields) ado
+    coordination ← coordinationFields part verbModifier fields
+    sharedObject ← optionalField "sharedObject" nominal fields
+    _ ← ownObjectsBesideShared fields
+    in { coordination, sharedObject }
+  built fields { coordination, sharedObject } = compoundDecoded fields
+    ( mkPredicate
+        { parts: Coordinated coordination.coordinated
+        , sharedObject
+        , shared: coordination.shared
+        }
+    )
+
+-- | One part of a predicate: a verb and its object, if any.
+part ∷ Decoder PredicatePart
+part = objectOf [ "verb", "directObject" ] partOf
+  where
+  partOf fields = ado
     verb ← field "verb" verbDecoder fields
     directObject ← optionalField "directObject" nominal fields
     in { verb, directObject }
@@ -126,12 +156,12 @@ verbDecoder = objectOf [ "words", "modifiers" ] fieldsOf
 -- | The analysis, or every failure in the text; a document of any format
 -- | but 2 fails once, at its root, whatever else is wrong with it.
 decodeAnalysis ∷ ∀ r. String → Either (Variant (AnalysisErrors r)) Analysis
-decodeAnalysis text = either refuse versioned (parsedText text)
+decodeAnalysis text = lmap refuse (parsedText text) >>= versioned
   where
-  versioned json = maybe (either refuse Right (decodeJson analysis json))
+  versioned json = maybe (lmap refuse (decodeJson analysis json))
     Left
     (versionFailure json)
-  refuse failures = Left (inj (Proxy ∷ Proxy "undecodableAnalysis") failures)
+  refuse failures = inj (Proxy ∷ Proxy "undecodableAnalysis") failures
 
 -- | The one failure of an object whose `format` is not 2: retired when it
 -- | is left out or 1 (P2-T01 ruling 5), not known, with its value as

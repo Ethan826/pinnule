@@ -66,6 +66,75 @@ describe("examples gate, constructs", () => {
         [`${set.name}: no example named "${name}"`]))
     }
   })
+  // P2-T04 ruling 8: each compound construct where its JSON shows it, at
+  // depth, and not in its near misses.
+  const clauseShown = (name) => (clause) => examples.coverageFindings("s",
+    [{ path: "d.md", line: 1, name, json: JSON.stringify({ format: 2,
+      sentence: "x", alternatives: [clause] }) }], [name]).length === 0
+  const noun = (word, modifiers = []) => ({ head: { noun: word }, modifiers })
+  const joined = (items, extra = {}, joiner = { conjunction: "and" }) =>
+    ({ conjuncts: items, joiners: items.slice(1).map(() => joiner), ...extra })
+  const verb = (word, modifiers = []) =>
+    ({ verb: { words: [word], modifiers } })
+  const pair = joined([noun("a"), noun("b")])
+  const parts = joined([verb("v"), verb("w")])
+  const inPhrase = (object) =>
+    ({ phrase: { preposition: "in", object, modifiers: [] } })
+  const plain = { subject: noun("s"), predicate: verb("v") }
+  const withObject = (directObject) =>
+    ({ subject: noun("s"), predicate: { ...verb("v"), directObject } })
+  const onVerb = (modifier) => ({ subject: noun("s"),
+    predicate: verb("v", [modifier]) })
+  for (const [name, seen, missed] of [
+    ["compound-subject", [{ subject: pair, predicate: verb("v") }],
+      [plain, withObject(pair), { subject: joined([noun("a")]),
+        predicate: verb("v") }]],
+    ["compound-predicate", [{ subject: noun("s"), predicate: parts }],
+      [plain, { subject: pair, predicate: verb("v") }]],
+    ["shared-object", [{ subject: noun("s"),
+      predicate: { ...parts, sharedObject: noun("o") } }],
+    [{ subject: noun("s"), predicate: parts }, withObject(noun("o"))]],
+    ["compound-object", [withObject(pair), { subject: noun("s"),
+      predicate: { ...parts, sharedObject: pair } }, { subject: noun("s"),
+      predicate: joined([{ ...verb("v"), directObject: pair }, verb("w")]) }],
+    [withObject(noun("o")), { subject: pair, predicate: verb("v") },
+      onVerb(inPhrase(pair))]],
+    ["compound-phrase-object", [onVerb(inPhrase(pair)),
+      withObject(noun("o", [inPhrase(noun("p", [inPhrase(pair)]))]))],
+    [onVerb(inPhrase(noun("o"))), withObject(pair)]],
+    ["shared-modifier", [{ subject: joined([noun("a"), noun("b")],
+      { shared: [{ adjective: "x" }] }), predicate: verb("v") },
+    onVerb(inPhrase(joined([noun("a"), noun("b")],
+      { shared: [{ article: "the" }] })))],
+    [{ subject: pair, predicate: verb("v") }, { subject: noun("s",
+      [{ adjective: "x" }]), predicate: verb("v") }]],
+    ["understood-joiner", [{ subject: joined([noun("a"), noun("b")], {},
+      { understood: "and" }), predicate: verb("v") }],
+    [{ subject: pair, predicate: verb("v") }]],
+    ["correlative", [{ subject: joined([noun("a"), noun("b")],
+      { correlative: "Both" }), predicate: verb("v") }],
+    [{ subject: pair, predicate: verb("v") }, { subject: noun("Both"),
+      predicate: verb("v") }]],
+  ]) {
+    it(`sees ${name} where it is, at depth, and not in its near misses`,
+      () => assert.deepEqual([...seen, ...missed].map(clauseShown(name)),
+        [...seen.map(() => true), ...missed.map(() => false)]))
+  }
+  // P2-T04 ruling 8's eight names, pinned here apart from the gate's list.
+  const compoundNames = ["compound-subject", "compound-predicate",
+    "shared-object", "compound-object", "compound-phrase-object",
+    "shared-modifier", "understood-joiner", "correlative"]
+  it("requires P2-T04's eight names, and reports a set missing one", () => {
+    assert.deepEqual(compoundNames.filter((name) =>
+      !examples.requiredNames.includes(name)), [])
+    for (const set of examples.documentSets().slice(0, 2)) {
+      const found = markdown.scanSet(set.files).examples
+      const without = (name) => examples.coverageFindings(set.name,
+        found.filter((example) => example.name !== name))
+      assert.deepEqual(compoundNames.map(without), compoundNames.map((name) =>
+        [`${set.name}: no example named "${name}"`]))
+    }
+  })
   it("sees each construct in its gallery analysis, written in v2", () => {
     const fromGallery = examples.requiredNames.map((name) => ({ path: "d.md",
       line: 1, name, json: readFileSync(`docs/gallery/${name}.json`, "utf8") }))

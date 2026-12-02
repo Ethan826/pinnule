@@ -1,7 +1,8 @@
 -- | Rule 4 of readable-functional-code: a two-arm match on Maybe or
 -- | Either whose arms only hand the value on is `maybe`, `either` or
 -- | `fromMaybe`. A computed fallback, an arm that does work, a nested
--- | pattern, a third arm, a guard or a where keeps the case.
+-- | pattern, a third arm, a guard or a where keeps the case. A case whose
+-- | `Left` arm only applies `Left` is `Style.Rule.Rebuild`'s to report.
 module Style.Rule.Eliminator (eliminatorFindings) where
 
 import Prelude
@@ -83,8 +84,25 @@ handsOnPair (Tuple firstBinder firstBody) (Tuple secondBinder secondBody) =
     Carrying "Just" variable, Wildcard →
       optional variable firstBody secondBody
     Carrying "Left" left, Carrying "Right" right →
-      bothHandOn left firstBody right secondBody
+      eitherHandsOn left firstBody right secondBody
     _, _ → false
+
+-- | Both arms hand their value on, and the `Left` arm does not rebuild
+-- | the `Either`.
+eitherHandsOn
+  ∷ String → CST.Expr Void → String → CST.Expr Void → Boolean
+eitherHandsOn left leftBody right rightBody =
+  bothHandOn left leftBody right rightBody && not (buildsLeft leftBody)
+
+-- | A `Left` arm that only applies `Left` rebuilds the `Either`, which
+-- | `Style.Rule.Rebuild` reports with its own advice.
+buildsLeft ∷ CST.Expr Void → Boolean
+buildsLeft body = case body of
+  CST.ExprApp (CST.ExprConstructor name) _ → isLeftName name
+  _ → false
+
+isLeftName ∷ CST.QualifiedName CST.Proper → Boolean
+isLeftName name = properText name == "Left"
 
 optional ∷ String → CST.Expr Void → CST.Expr Void → Boolean
 optional variable body fallbackBody = handsOn variable body

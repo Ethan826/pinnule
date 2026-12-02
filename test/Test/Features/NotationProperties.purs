@@ -5,9 +5,17 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Maybe (maybe)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
-import Domain.Grammar (NounPhrase, Sentence(..))
+import Data.Maybe (Maybe(..), maybe)
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Role(..)
+  , Slot
+  )
+import Domain.Grammar (NounPhrase, Sentence)
+import Test.PlainClause (PlainClause, plainOf)
 import Domain.Grammar.Head (headWord)
 import Domain.Grammar.Modifier (nounModifierWord)
 import Domain.Grammar.VerbModifier (verbModifierWord)
@@ -47,8 +55,12 @@ diagramSummary (ClauseDiagram baseline) =
   , dividers: map _.divider baseline.rest
   }
   where
-  slots = Array.cons baseline.first (map _.slot baseline.rest)
+  slots = Array.mapMaybe plainSlot
+    (Array.cons baseline.first (map _.slot baseline.rest))
   allWords slot = (slotSummary slot).onLine <> (slotSummary slot).slanted
+  plainSlot part = case part of
+    Plain slot → Just slot
+    Forked _ → Nothing
 
 slotSummary ∷ Slot → SlotSummary
 slotSummary slot =
@@ -65,7 +77,13 @@ slotSummary slot =
 -- | in the analysis's order; and `SubjectPredicate` then `DirectObject`
 -- | exactly when it has a direct object.
 expectedSummary ∷ Sentence → Summary
-expectedSummary sentence@(SimpleSentence clause) =
+expectedSummary sentence = maybe noSummary (plainSummary sentence)
+  (plainOf sentence)
+  where
+  noSummary = { words: [], slots: [], dividers: [] }
+
+plainSummary ∷ Sentence → PlainClause → Summary
+plainSummary sentence clause =
   { words: Array.sort (treeWords sentence)
   , slots: [ phraseSummary clause.subject, verbSummary ]
       <> maybe [] (Array.singleton <<< phraseSummary) object

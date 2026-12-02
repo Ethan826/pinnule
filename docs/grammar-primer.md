@@ -6,7 +6,8 @@ code uses, for a reader who never learned it at school. Each term has its
 meaning in plain words, an example sentence, the sentence's analysis in
 Pinnule's JSON format (format 2, in which each word sits under its
 category: `{ "noun": "Love" }`), and Pinnule's drawing of it, taken from
-the [gallery](gallery/README.md).
+the [gallery](gallery/README.md), on a paper panel so that it reads in
+dark mode too.
 
 ## How to read a diagram
 
@@ -43,7 +44,7 @@ each alternative analysis of it is one simple sentence: one clause.
 }
 ```
 
-![Love and conquers on one baseline, divided by a vertical line](gallery/noun-subject.svg)
+![Love and conquers on one baseline, divided by a vertical line](gallery/noun-subject-panel.svg)
 
 ## Clause
 
@@ -70,7 +71,7 @@ stayed because it rained") come in a later phase.
 }
 ```
 
-![Dogs, chase and cats on one baseline, cats behind a short divider](gallery/direct-object.svg)
+![Dogs, chase and cats on one baseline, cats behind a short divider](gallery/direct-object-panel.svg)
 
 ## Subject
 
@@ -98,7 +99,7 @@ The subject is drawn left of the divider that crosses the baseline.
 }
 ```
 
-![trees and sway on the baseline, Tall on a slant under trees](gallery/adjective.svg)
+![trees and sway on the baseline, Tall on a slant under trees](gallery/adjective-panel.svg)
 
 ## Predicate
 
@@ -130,7 +131,7 @@ In "The leaves fall quietly.", the predicate is *fall quietly*.
 }
 ```
 
-![leaves and fall on the baseline, The under leaves, quietly under fall](gallery/adverb.svg)
+![leaves and fall on the baseline, The under leaves, quietly under fall](gallery/adverb-panel.svg)
 
 ## Verb
 
@@ -156,7 +157,7 @@ In "Birds are singing.", the verb is *are singing*.
 }
 ```
 
-![Birds, then are singing as one label after the divider](gallery/verb-phrase.svg)
+![Birds, then are singing as one label after the divider](gallery/verb-phrase-panel.svg)
 
 ## Direct object
 
@@ -184,7 +185,7 @@ In "Dogs chase cats.", dogs chase what? *Cats*.
 }
 ```
 
-![Dogs, chase and cats on one baseline, cats behind a short divider](gallery/direct-object.svg)
+![Dogs, chase and cats on one baseline, cats behind a short divider](gallery/direct-object-panel.svg)
 
 ## Modifier
 
@@ -220,7 +221,7 @@ and *clear* modifies *writing*.
 }
 ```
 
-![thinking, makes and writing on the baseline, a slant under thinking and one under writing](gallery/object-modifiers.svg)
+![thinking, makes and writing on the baseline, a slant under thinking and one under writing](gallery/object-modifiers-panel.svg)
 
 ## Noun
 
@@ -244,7 +245,7 @@ In "Love conquers.", *Love* is a noun, the head of the subject.
 }
 ```
 
-![Love and conquers on one baseline, divided by a vertical line](gallery/noun-subject.svg)
+![Love and conquers on one baseline, divided by a vertical line](gallery/noun-subject-panel.svg)
 
 ## Pronoun
 
@@ -267,7 +268,7 @@ In "She sings.", *She* is a pronoun.
 }
 ```
 
-![She and sings on one baseline, divided by a vertical line](gallery/pronoun-subject.svg)
+![She and sings on one baseline, divided by a vertical line](gallery/pronoun-subject-panel.svg)
 
 ## Article
 
@@ -293,7 +294,7 @@ In "The bell rang.", *The* is an article modifying *bell*.
 }
 ```
 
-![bell and rang on the baseline, The on a slant under bell](gallery/article.svg)
+![bell and rang on the baseline, The on a slant under bell](gallery/article-panel.svg)
 
 ## Adjective
 
@@ -320,7 +321,7 @@ In "Tall trees sway.", *Tall* is an adjective modifying *trees*.
 }
 ```
 
-![trees and sway on the baseline, Tall on a slant under trees](gallery/adjective.svg)
+![trees and sway on the baseline, Tall on a slant under trees](gallery/adjective-panel.svg)
 
 ## Attributive noun
 
@@ -353,7 +354,7 @@ noun.
 }
 ```
 
-![rain and is falling on the baseline, The, cold and November on slants under rain](gallery/attributive-noun.svg)
+![rain and is falling on the baseline, The, cold and November on slants under rain](gallery/attributive-noun-panel.svg)
 
 ## Adverb
 
@@ -386,7 +387,7 @@ In "The leaves fall quietly.", *quietly* is an adverb modifying *fall*.
 }
 ```
 
-![leaves and fall on the baseline, The under leaves, quietly under fall](gallery/adverb.svg)
+![leaves and fall on the baseline, The under leaves, quietly under fall](gallery/adverb-panel.svg)
 
 ## Modifier of a modifier
 
@@ -428,7 +429,7 @@ the adjective *enjoyable*.
 }
 ```
 
-![entertainment and was provided on the baseline, A and enjoyable on slants under entertainment, highly on a parallel slant joined to enjoyable's by a short leg to the left](gallery/adverb-of-adjective.svg)
+![entertainment and was provided on the baseline, A and enjoyable on slants under entertainment, highly on a parallel slant joined to enjoyable's by a short leg to the left](gallery/adverb-of-adjective-panel.svg)
 
 In "The leaves fall very quietly.", *very* modifies the adverb *quietly*.
 
@@ -461,7 +462,7 @@ In "The leaves fall very quietly.", *very* modifies the adverb *quietly*.
 }
 ```
 
-![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](gallery/adverb-of-adverb.svg)
+![leaves and fall on the baseline, The under leaves, quietly under fall, very on a parallel slant joined to quietly's by a short leg to the left](gallery/adverb-of-adverb-panel.svg)
 
 ## Prepositional phrase
 
@@ -535,7 +536,7 @@ the Saracens.", *in Europe* describes the noun *observatory*.
 }
 ```
 
-![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by under the verb with Seville and Saracens on their horizontals](gallery/phrase-on-noun.svg)
+![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by under the verb with Seville and Saracens on their horizontals](gallery/phrase-on-noun-panel.svg)
 
 In "The breezy morning died into silent noon.", *into silent noon*
 modifies the verb *died*; its object *noon* has its own adjective.
@@ -572,7 +573,7 @@ modifies the verb *died*; its object *noon* has its own adjective.
 }
 ```
 
-![morning and died on the baseline; into on a slant under died, noon on its horizontal, silent under noon](gallery/phrase-on-verb.svg)
+![morning and died on the baseline; into on a slant under died, noon on its horizontal, silent under noon](gallery/phrase-on-verb-panel.svg)
 
 A phrase may describe the object of another phrase. Phrases then nest: in
 "The pitch of the musical note depends upon the rapidity of vibration.",
@@ -630,7 +631,7 @@ A phrase may describe the object of another phrase. Phrases then nest: in
 }
 ```
 
-![pitch and depends on the baseline; of under pitch with note on its horizontal; upon under depends with rapidity on its horizontal, and of under rapidity with vibration on a lower horizontal](gallery/nested-phrase.svg)
+![pitch and depends on the baseline; of under pitch with note on its horizontal; upon under depends with rapidity on its horizontal, and of under rapidity with vibration on a lower horizontal](gallery/nested-phrase-panel.svg)
 
 An adverb may modify a whole phrase. In "Genius can breathe freely only
 in the atmosphere of freedom.", *only* limits *in the atmosphere of
@@ -679,7 +680,7 @@ slant runs on in line with *in*'s.
 }
 ```
 
-![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere; only on a slant running on from that corner in line with in's](gallery/adverb-of-phrase.svg)
+![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere; only on a slant running on from that corner in line with in's](gallery/adverb-of-phrase-panel.svg)
 
 An adverb may instead modify the preposition alone. In "The Suspension
 Bridge is stretched across the Niagara river just below the Falls.",
@@ -731,7 +732,404 @@ slant as a modifier of a modifier does.
 }
 ```
 
-![Bridge and is stretched on the baseline; across and below under the verb with river and Falls on their horizontals; just on a parallel slant joined to below's slant by a short leg to the left](gallery/adverb-of-preposition.svg)
+![Bridge and is stretched on the baseline; across and below under the verb with river and Falls on their horizontals; just on a parallel slant joined to below's slant by a short leg to the left](gallery/adverb-of-preposition-panel.svg)
+
+## Compound parts
+
+A part of a sentence is compound when it is two or more words or groups
+joined by a conjunction such as *and* or *or*: a compound subject
+(*James and John*), a compound predicate (*study and recite*), a compound
+object (*grammar and arithmetic*). Each joined item is a conjunct. The
+diagram draws a compound as a fork: each conjunct on its own line,
+stacked top to bottom, the outer lines joined by arms to the point where
+the fork meets the line it stands for. The conjunction is written down a
+dotted line between the conjuncts.
+
+In the JSON, a compound is written with `conjuncts`, the items in order,
+and `joiners`, one conjunction for each gap between them.
+
+### Compound subject
+
+"All forms of the lever and all the principal kinds of hinges are found
+in the body." The subject is *forms* and *kinds*; each carries its own
+modifiers and its own phrase. A compound subject's fork closes into the
+divider.
+
+<!-- example: compound-subject -->
+```json
+{
+  "format": 2,
+  "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "forms" },
+            "modifiers": [
+              { "adjective": "All" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": {
+                    "head": { "noun": "lever" },
+                    "modifiers": [{ "article": "the" }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "kinds" },
+            "modifiers": [
+              { "adjective": "all" },
+              { "article": "the" },
+              { "adjective": "principal" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": { "head": { "noun": "hinges" } }
+                }
+              }
+            ]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "found"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "body" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![forms above kinds, each with its modifiers and phrase below it, closing into the baseline before the divider; and written down a dotted line between them](gallery/compound-subject-panel.svg)
+
+### Compound predicate
+
+"James studies grammar and recites poems." The predicate has two parts,
+each a verb with its own object. Each part is written `{ "verb": …,
+"directObject": … }`, as a simple predicate is. A compound predicate's
+fork opens after the divider.
+
+<!-- example: compound-predicate -->
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+![James, then a fork opening after the divider into studies grammar above and recites poems below](gallery/compound-predicate-panel.svg)
+
+### Shared object
+
+"James and John study and recite grammar and arithmetic." Both verbs take
+the same object, so it is written once, as `sharedObject`, and the
+predicate's fork closes again before it.
+
+<!-- example: shared-object -->
+```json
+{
+  "format": 2,
+  "sentence": "James and John study and recite grammar and arithmetic.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "James" } },
+          { "head": { "noun": "John" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["study"] } },
+          { "verb": { "words": ["recite"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": {
+          "conjuncts": [
+            { "head": { "noun": "grammar" } },
+            { "head": { "noun": "arithmetic" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+![three forks on one baseline: James and John closing into the divider, study and recite opening and closing again, grammar and arithmetic opening after the object divider](gallery/shared-object-panel.svg)
+
+### Compound object
+
+"Every stalk, bud, flower, and seed displays a figure, a proportion, a
+harmony, beyond the reach of art." The direct object has three
+conjuncts, each with its own article. Only the first and last lines
+have arms; the middle one ends at the dotted line.
+
+<!-- example: compound-object -->
+```json
+{
+  "format": 2,
+  "sentence": "Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "stalk" } },
+          { "head": { "noun": "bud" } },
+          { "head": { "noun": "flower" } },
+          { "head": { "noun": "seed" } }
+        ],
+        "joiners": [
+          { "understood": "and" },
+          { "understood": "and" },
+          { "conjunction": "and" }
+        ],
+        "shared": [{ "adjective": "Every" }]
+      },
+      "predicate": {
+        "verb": { "words": ["displays"] },
+        "directObject": {
+          "conjuncts": [
+            {
+              "head": { "noun": "figure" },
+              "modifiers": [{ "article": "a" }]
+            },
+            {
+              "head": { "noun": "proportion" },
+              "modifiers": [{ "article": "a" }]
+            },
+            {
+              "head": { "noun": "harmony" },
+              "modifiers": [{ "article": "a" }]
+            }
+          ],
+          "joiners": [{ "understood": "and" }, { "understood": "and" }],
+          "shared": [
+            {
+              "phrase": {
+                "preposition": "beyond",
+                "object": {
+                  "head": { "noun": "reach" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "art" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![a fork of four subjects closing into the divider, then displays, then a fork of figure, proportion and harmony opening after the object divider, the phrase beyond the reach of art hanging before it opens](gallery/compound-object-panel.svg)
+
+### Compound object of a preposition
+
+"Cotton grows in Egypt, India, and the United States." The object of
+*in* has three conjuncts; the fork opens from the phrase's horizontal.
+
+<!-- example: compound-phrase-object -->
+```json
+{
+  "format": 2,
+  "sentence": "Cotton grows in Egypt, India, and the United States.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Cotton" } },
+      "predicate": {
+        "verb": {
+          "words": ["grows"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "conjuncts": [
+                    { "head": { "noun": "Egypt" } },
+                    { "head": { "noun": "India" } },
+                    {
+                      "head": { "noun": "States" },
+                      "modifiers": [
+                        { "article": "the" },
+                        { "noun": "United" }
+                      ]
+                    }
+                  ],
+                  "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and States](gallery/compound-phrase-object-panel.svg)
+
+### Shared modifier
+
+"On Sundays the villagers rested and prayed." *On Sundays* modifies
+both verbs, so it is written once, in the compound's `shared` list, and
+hangs from the stretch of line that stands for the whole predicate.
+
+<!-- example: shared-modifier -->
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+![villagers on the baseline; after the divider, On Sundays hanging before the fork that opens into rested and prayed](gallery/shared-modifier-panel.svg)
+
+### Understood conjunction
+
+"Anxious wives, sisters, and mothers wait for the news." No conjunction
+is written between *wives* and *sisters*, but *and* is understood there.
+The analysis names it with `understood`; the diagram writes it in
+parentheses, *(and)*. It is not a word of the sentence, so the check does
+not look for it there.
+
+<!-- example: understood-joiner -->
+```json
+{
+  "format": 2,
+  "sentence": "Anxious wives, sisters, and mothers wait for the news.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "wives" } },
+          { "head": { "noun": "sisters" } },
+          { "head": { "noun": "mothers" } }
+        ],
+        "joiners": [{ "understood": "and" }, { "conjunction": "and" }],
+        "shared": [{ "adjective": "Anxious" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["wait"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "for",
+                "object": {
+                  "head": { "noun": "news" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![wives, sisters and mothers closing into the divider, (and) and and written down the dotted line, Anxious under the stretch before the divider](gallery/understood-joiner-panel.svg)
+
+### Correlative
+
+A correlative conjunction is a pair whose first word comes before the
+first conjunct: *both … and*, *either … or*. "Both friend and foe
+applauded." *Both* is written beside *and*, joined to it by a short
+dotted line.
+
+<!-- example: correlative -->
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+![friend above foe closing into the divider, and written down the dotted line, Both beside it joined by a short dotted line](gallery/correlative-panel.svg)
 
 ## Alternative analysis
 
@@ -766,9 +1164,9 @@ are French) or an attributive noun (they teach French).
 }
 ```
 
-![First reading, French as an adjective: French on a slant under teachers](gallery/alternatives/1.svg)
+![First reading, French as an adjective: French on a slant under teachers](gallery/alternatives/1-panel.svg)
 
-![Second reading, French as an attributive noun: the same drawing](gallery/alternatives/2.svg)
+![Second reading, French as an attributive noun: the same drawing](gallery/alternatives/2-panel.svg)
 
 Both readings put *French* on a slant under *teachers*, so the two
 drawings are identical. The analyses still differ, in the category of
@@ -779,8 +1177,9 @@ the same way.
 
 The current phase draws only the constructs above. These come later:
 
-- compound parts (*cats and dogs*, *sing and dance*), a phrase with a
-  compound object (*in Egypt and India*) and joined phrases;
+- modifiers joined side by side (*the mental, moral, and muscular
+  powers*) and joined phrases (*of a strange land and of a strange
+  parentage*);
 - clauses, joined or embedded (*when it rains*, *the man who called*);
 - complements (*is happy*, *made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*);

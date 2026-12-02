@@ -10,7 +10,8 @@ import { describe, it } from "node:test"
 import { loadChecker, scan } from "./style.mjs"
 
 const fixtureRoot = "tools/style/fixtures"
-const minimumFixtures = 13
+const minimumFixtures = 14
+const requiredFixtures = ["rebuild.purs"]
 const check = await loadChecker()
 
 const expectedIn = (source) =>
@@ -33,6 +34,12 @@ describe("style checker fixtures", () => {
   it(`has at least ${minimumFixtures} fixtures`, () => {
     assert.ok(fixtures.length >= minimumFixtures, `${fixtures.length}`)
   })
+
+  for (const name of requiredFixtures) {
+    it(`has the fixture ${name}`, () => {
+      assert.ok(fixtures.includes(name), name)
+    })
+  }
 
   for (const name of fixtures) {
     it(name, () => {

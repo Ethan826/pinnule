@@ -45,7 +45,8 @@ import Data.Either (Either, either)
 import Data.Maybe (Maybe)
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..), Slot)
+import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Part(..), Role(..))
+import Domain.Diagram as Diagram
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Drawing, Label, Primitive(..), Segment)
 import Domain.TextMetrics (TextMetrics)
@@ -151,8 +152,7 @@ reference = settingsAt (fromInt 1600)
 lowHang ∷ Settings
 lowHang = reference { textGap = fromInt 400, hangGap = fromInt 80 }
 
--- | A light stroke of 76 and text and hang gaps of 76 (review round 3,
--- | F2).
+-- | A light stroke of 76 and text and hang gaps of 76 (round 3, F2).
 narrowGaps ∷ Settings
 narrowGaps = reference
   { textGap = fromInt 76
@@ -172,25 +172,25 @@ heavyLight = reference
       { secondary = reference.lines.secondary { width = fromInt 150 } }
   }
 
--- | "entertainment | was" with the phrase and its object under the
--- | subject, the words given modifying the whole phrase.
+-- | "entertainment | was", the phrase under the subject, adverbs on it.
 withPhrase ∷ String → String → Array String → Diagram
 withPhrase preposition object adverbs = ClauseDiagram
   { role: Primary
-  , first: wordSlot "entertainment" [ phrase ]
-  , rest: [ { divider: SubjectPredicate Primary, slot: wordSlot "was" [] } ]
+  , first: Plain (wordSlot "entertainment" [ phrase ])
+  , rest: [ { divider: SubjectPredicate Primary, slot: was } ]
   }
   where
+  was = Plain (wordSlot "was" [])
   phrase = Phrase
     { role: Secondary
     , preposition
     , dependents: []
-    , object: wordSlot object []
+    , object: Plain (wordSlot object [])
     , phraseDependents: map plain adverbs
     }
   plain word = Slant { role: Secondary, word, dependents: [] }
 
-wordSlot ∷ String → Array Branch → Slot
+wordSlot ∷ String → Array Branch → Diagram.Slot
 wordSlot word branches = { words: NonEmptyArray.singleton word, branches }
 
 -- | m, read from the drawing, the margins with "only" each number of

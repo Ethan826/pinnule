@@ -11,16 +11,30 @@ module Test.AnalysisEncoding (encodedAnalysis) where
 
 import Prelude
 
+import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (maybe)
 import Data.String (Pattern(..), Replacement(..), joinWith, replaceAll)
-import Domain.Grammar (Analysis, NounPhrase, Sentence(..))
+import Domain.Grammar
+  ( Analysis
+  , Predicate
+  , PredicatePart
+  , Sentence(..)
+  , predicateParts
+  , predicateShared
+  , predicateSharedObject
+  )
+import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner(..))
 import Domain.Grammar.Head (Head(..))
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
+  , Nominal
   , NounModifier(..)
+  , NounPhrase
   , PrepPhrase(..)
+  , nominalConjuncts
+  , nominalShared
   )
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
@@ -36,20 +50,64 @@ encodedAnalysis analysis = object
 
 sentence ∷ Sentence → String
 sentence (SimpleSentence clause) = object
-  [ field "subject" (nounPhrase clause.subject)
-  , field "predicate" predicate
+  [ field "subject" (nominal clause.subject)
+  , field "predicate" (predicateOf clause.predicate)
+  ]
+
+-- | A predicate: one part's fields, or the `conjuncts` form (P2-T04
+-- | ruling 1).
+predicateOf ∷ Predicate → String
+predicateOf predicate = case predicateParts predicate of
+  Single part → object (partFields part)
+  Coordinated parts → object (coordinatedFields parts)
+  where
+  coordinatedFields parts = fieldsOf parts <> sharedObject
+  fieldsOf parts = coordinationFields (object <<< partFields) parts shared
+  shared = map verbModifier (predicateShared predicate)
+  sharedObject = maybe []
+    (pure <<< field "sharedObject" <<< nominal)
+    (predicateSharedObject predicate)
+
+partFields ∷ PredicatePart → Array String
+partFields part =
+  [ field "verb" (verbObject part.verb.words part.verb.modifiers)
+  , field "directObject" (maybe "null" nominal part.directObject)
   ]
   where
-  verb = clause.predicate.verb
-  predicate = object
-    [ field "verb" (verbObject verb.words verb.modifiers)
-    , field "directObject" (maybe "null" nounPhrase directObject)
-    ]
-  directObject = clause.predicate.directObject
   verbObject words modifiers = object
     [ field "words" (list (map quoted (NonEmptyArray.toArray words)))
     , field "modifiers" (list (map verbModifier modifiers))
     ]
+
+-- | A nominal: its noun phrase, or the `conjuncts` form.
+nominal ∷ Nominal → String
+nominal written = case nominalConjuncts written of
+  Single phrase → nounPhrase phrase
+  Coordinated phrases → object (coordinatedFields phrases)
+  where
+  coordinatedFields phrases = coordinationFields nounPhrase phrases shared
+  shared = map nounModifier (nominalShared written)
+
+-- | The fields of a coordination: its conjuncts, joiners, correlative
+-- | and shared modifiers, the last two only when there are any.
+coordinationFields
+  ∷ ∀ a. (a → String) → Coordinated a → Array String → Array String
+coordinationFields itemOf coordinated shared =
+  [ field "conjuncts" (list (map itemOf items))
+  , field "joiners" (list (map (joinerOf <<< _.joiner) gaps))
+  ]
+    <> maybe [] (pure <<< field "correlative" <<< quoted)
+      coordinated.correlative
+    <> (if Array.null shared then [] else sharedFields)
+  where
+  sharedFields = [ field "shared" (list shared) ]
+  gaps = NonEmptyArray.toArray coordinated.rest
+  items = Array.cons coordinated.first (map _.item gaps)
+
+joinerOf ∷ Joiner → String
+joinerOf joiner = case joiner of
+  Conjunction word → categorized "conjunction" (quoted word)
+  Understood word → categorized "understood" (quoted word)
 
 nounPhrase ∷ NounPhrase → String
 nounPhrase phrase = object
@@ -83,7 +141,7 @@ prepPhrase ∷ PrepPhrase → String
 prepPhrase (PrepPhrase phrase) = object
   [ field "preposition"
       (wordObject phrase.preposition.word phrase.preposition.modifiers)
-  , field "object" (nounPhrase phrase.object)
+  , field "object" (nominal phrase.object)
   , field "modifiers" (list (map adverbOf phrase.phraseModifiers))
   ]
 

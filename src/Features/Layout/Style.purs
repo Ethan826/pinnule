@@ -13,6 +13,7 @@ module Features.Layout.Style
   , sizeOf
   , fontOf
   , strokeFor
+  , heaviestStroke
   ) where
 
 import Prelude
@@ -20,12 +21,13 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either, note)
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant, inj)
 import Domain.Diagram (Role(..))
 import Domain.Geometry (Units)
-import Domain.Primitive (Stroke, mkStroke)
+import Domain.Primitive (Stroke, mkStroke, strokeWidth)
 import Domain.TextMetrics (TextMetrics, Unmeasurable, lengthUnits)
 import Features.Layout.Settings
   ( Line
@@ -56,7 +58,7 @@ type StyleErrors r = (invalidStyle ∷ NonEmptyArray StyleFailure | r)
 mkStyle ∷ ∀ r. TextMetrics → Settings → Either (Variant (StyleErrors r)) Style
 mkStyle metrics settings = case NonEmptyArray.fromArray failures of
   Just every → Left (invalidStyle every)
-  Nothing → either refuse Right checked
+  Nothing → lmap refuse checked
   where
   failures = lengthFailures settings
     <> Array.mapMaybe failureOf [ primary, secondary, connector ]
@@ -66,7 +68,7 @@ mkStyle metrics settings = case NonEmptyArray.fromArray failures of
   secondary = lineStroke "secondary" settings.lines.secondary
   connector = lineStroke "connector" settings.lines.connector
   checked = styleOf settings metrics <$> primary <*> secondary <*> connector
-  refuse failure = Left (invalidStyle (NonEmptyArray.singleton failure))
+  refuse failure = invalidStyle (NonEmptyArray.singleton failure)
 
 settingsOf ∷ Style → Settings
 settingsOf (Style style) = style.settings
@@ -95,6 +97,19 @@ strokeFor (Style style) role = case role of
   Primary → style.strokes.primary
   Secondary → style.strokes.secondary
   Connector → style.strokes.connector
+
+-- | The widest of the style's strokes, whatever role draws it: what a
+-- | margin from a line of unknown role must clear (owner ruling R2 (a)).
+heaviestStroke ∷ Style → Stroke
+heaviestStroke (Style style) =
+  heavier style.strokes.primary
+    (heavier style.strokes.secondary style.strokes.connector)
+
+-- | The wider of two strokes, the first if they are as wide.
+heavier ∷ Stroke → Stroke → Stroke
+heavier first second
+  | strokeWidth second > strokeWidth first = second
+  | otherwise = first
 
 invalidStyle ∷ ∀ r. NonEmptyArray StyleFailure → Variant (StyleErrors r)
 invalidStyle = inj (Proxy ∷ Proxy "invalidStyle")

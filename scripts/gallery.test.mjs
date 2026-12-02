@@ -1,12 +1,17 @@
-// Gallery test (T05 ruling 6). docs/gallery/ holds one analysis per
-// construct of the examples gate's table, as <name>.json, and its drawings
-// exactly as `pinnule render` writes them in EB Garamond: <name>.svg for one
-// alternative, <name>/1.svg, <name>/2.svg and so on for several. This test
-// renders every analysis through bin/pinnule.mjs into .build/gallery/ and
-// requires the committed drawings to be exactly that set (no missing, extra
-// or misnamed file), byte for byte, and README.md to show every drawing and
-// link every analysis. Besides README.md and the top-level analyses, any
-// other file, a nested .json included, is reported.
+// Gallery test (T05 ruling 6, P2-T04 ruling 9). docs/gallery/ holds one
+// analysis per construct of the examples gate's table, as <name>.json, and
+// its drawings exactly as `pinnule render` writes them in EB Garamond:
+// <name>.svg for one alternative, <name>/1.svg, <name>/2.svg and so on for
+// several. Beside each drawing is its paper-panel copy for dark mode,
+// <name>-panel.svg or <name>/<n>-panel.svg: the drawing with the README's
+// paper rectangle, the size of its viewBox, inserted after its first line,
+// and nothing else. This test renders every analysis through
+// bin/pinnule.mjs into .build/gallery/, with each panel copy
+// (scripts/gallery.mjs), and requires the committed drawings and panels to
+// be exactly that set (no missing, stale, extra or misnamed file), byte for
+// byte, and README.md to show every panel copy, which reads in both modes,
+// and link every analysis. Besides README.md and the top-level analyses,
+// any other file, a nested .json included, is reported.
 //
 // Blind spot: it cannot judge whether a drawing looks right or a caption is
 // true; the owner judges those by eye. It reads the page's Markdown image
@@ -16,126 +21,14 @@
 // It does not resolve reference-style links.
 
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync,
-  readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync }
+  from "node:fs"
 import { tmpdir } from "node:os"
-import { join, relative } from "node:path"
+import { join } from "node:path"
 import { describe, it } from "node:test"
 import { requiredNames } from "./examples.mjs"
-
-const gallery = "docs/gallery"
-const renderings = ".build/gallery"
-const page = "README.md"
-const analysisSuffix = ".json"
-
-const filesUnder = (directory) =>
-  readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(directory, entry.name)
-    return entry.isDirectory() ? filesUnder(path) : [path]
-  })
-
-const relativeFiles = (directory) => existsSync(directory)
-  ? filesUnder(directory).map((path) => relative(directory, path)).sort()
-  : []
-
-/** A top-level `<name>.json`: an analysis, not a drawing. */
-const isAnalysis = (path) =>
-  path.endsWith(analysisSuffix) && !path.includes("/")
-
-/** The names of the analyses under root, sorted after `.json` is
- * stripped, so `adverb` comes before `adverb-of-adjective` as it does in
- * the sorted list of required names (owner ruling R2). */
-const analysesIn = (root) => relativeFiles(root)
-  .filter(isAnalysis)
-  .map((path) => path.slice(0, -analysisSuffix.length))
-  .sort()
-
-/** Runs the real command and returns its stdout, failing on any error. */
-const pinnule = (args) => {
-  const result = spawnSync(process.execPath, ["bin/pinnule.mjs", ...args],
-    { encoding: "utf8" })
-  assert.deepEqual([result.status, result.stderr], [0, ""], args.join(" "))
-  return result.stdout
-}
-
-/** Draws each analysis under root into `into`, as the gallery holds it. */
-const render = (root, into) => {
-  rmSync(into, { recursive: true, force: true })
-  mkdirSync(into, { recursive: true })
-  for (const name of analysesIn(root)) {
-    const file = join(root, `${name}${analysisSuffix}`)
-    const { alternatives } = JSON.parse(readFileSync(file, "utf8"))
-    if (alternatives.length === 1) {
-      writeFileSync(join(into, `${name}.svg`), pinnule(["render", file]))
-    } else {
-      pinnule(["render", file, "--out-dir", join(into, name)])
-    }
-  }
-}
-
-/** A fenced code block from its opening line to its closing fence or the
- * end of the page. `\x60` is a backtick. */
-const fencedBlock = new RegExp(String.raw`^ {0,3}((\x60|~)\2{2,})[^\n]*\n` +
-  String.raw`[\s\S]*?(?:^ {0,3}\1\2*[ \t]*$|$(?![\s\S]))`, "gm")
-
-/**
- * The page without what Markdown does not render as images or links: HTML
- * comments (an unclosed one runs to the end), fenced code blocks (an
- * unclosed one runs to the end), indented code lines and code spans. It
- * only removes text, so it can hide a drawing but never reveal one.
- */
-const renderedText = (text) => text
-  .replace(/<!--[\s\S]*?(?:-->|$)/g, "")
-  .replace(fencedBlock, "")
-  .replace(/^(?: {4}|\t).*$/gm, "")
-  .replace(/(`+)[\s\S]*?\1/g, "")
-
-/**
- * What a run of backslashes and an optional `!` before `[` make: an image
- * when the backslashes pair off, a link when they escape the `!` or pair off
- * with no `!`, and plain text when they escape the `[`.
- */
-const kindOf = (slashes, bang) => slashes.length % 2 === 0
-  ? (bang === "!" ? "image" : "link") : (bang === "!" ? "link" : "text")
-
-/** The targets of every Markdown image, or of every plain link, on a page. */
-const targetsOf = (text, images) => [...renderedText(text).matchAll(
-  /(\\*)(!?)\[[^\]]*\]\(([^)\s]+)\)/g)]
-  .filter(([, slashes, bang]) =>
-    kindOf(slashes, bang) === (images ? "image" : "link"))
-  .map(([, , , target]) => target)
-
-const sameBytes = (left, right) =>
-  readFileSync(left).equals(readFileSync(right))
-
-/** Everything wrong with the gallery at root, against fresh drawings. */
-const findingsFor = (root, drawings) => {
-  const drawn = relativeFiles(drawings)
-  const committed = relativeFiles(root).filter((path) =>
-    path !== page && !isAnalysis(path))
-  const analyses = analysesIn(root)
-  const text = existsSync(join(root, page))
-    ? readFileSync(join(root, page), "utf8") : ""
-  const [shown, linked] = [targetsOf(text, true), targetsOf(text, false)]
-  const expected = [...requiredNames].sort()
-  return [
-    ...(analyses.join() === expected.join() ? []
-      : [`analyses are ${analyses.join(", ")}; expected ${expected}`]),
-    ...drawn.filter((path) => !committed.includes(path))
-      .map((path) => `${path} is drawn but not committed`),
-    ...committed.filter((path) => !drawn.includes(path))
-      .map((path) => `${path} is committed but not drawn`),
-    ...drawn.filter((path) => committed.includes(path) &&
-      !sameBytes(join(root, path), join(drawings, path)))
-      .map((path) => `${path} differs from its drawing`),
-    ...drawn.filter((path) => !shown.includes(path))
-      .map((path) => `${page} does not show ${path}`),
-    ...analyses.map((name) => `${name}${analysisSuffix}`)
-      .filter((path) => !linked.includes(path))
-      .map((path) => `${page} does not link ${path}`),
-  ]
-}
+import { analysesIn, findingsFor, gallery, isPanel, page, panelSuffix,
+  relativeFiles, render, renderings } from "./gallery.mjs"
 
 /** The findings for a copy of the gallery with one change made. */
 const findingsAfter = (change) => {
@@ -150,6 +43,9 @@ const findingsAfter = (change) => {
 const editPage = (edit) => (copy) => writeFileSync(join(copy, page),
   edit(readFileSync(join(copy, page), "utf8")))
 
+const panelRect = new RegExp(String.raw`^<rect x="[^"]+" y="[^"]+" ` +
+  String.raw`width="[^"]+" height="[^"]+" rx="4" fill="#f6efe1"\/>$`)
+
 describe("gallery", () => {
   render(gallery, renderings)
 
@@ -163,7 +59,7 @@ describe("gallery", () => {
   it("orders analyses by name, not by file name", () => {
     const copy = mkdtempSync(join(tmpdir(), "gallery-order-"))
     for (const name of ["adverb-of-adjective", "adverb", "adverb-of-adverb"]) {
-      writeFileSync(join(copy, `${name}${analysisSuffix}`), "{}")
+      writeFileSync(join(copy, `${name}.json`), "{}")
     }
     const names = analysesIn(copy)
     rmSync(copy, { recursive: true, force: true })
@@ -204,30 +100,65 @@ describe("gallery", () => {
 
   it("fails when the page leaves out an entry or a drawing", () => {
     const withoutEntry = editPage((text) =>
-      text.replaceAll("(noun-subject.", "(gone."))
+      text.replaceAll("(noun-subject", "(gone"))
     assert.deepEqual(findingsAfter(withoutEntry), [
-      `${page} does not show noun-subject.svg`,
+      `${page} does not show noun-subject-panel.svg`,
       `${page} does not link noun-subject.json`,
     ])
     const withoutDrawing = editPage((text) =>
-      text.replaceAll("(alternatives/2.svg)", "(gone.svg)"))
+      text.replaceAll("(alternatives/2-panel.svg)", "(gone.svg)"))
     assert.deepEqual(findingsAfter(withoutDrawing),
-      [`${page} does not show alternatives/2.svg`])
+      [`${page} does not show alternatives/2-panel.svg`])
+  })
+
+  it("fails when the page shows a drawing but not its panel copy", () => {
+    const plain = editPage((text) =>
+      text.replaceAll("(noun-subject-panel.svg)", "(noun-subject.svg)"))
+    assert.deepEqual(findingsAfter(plain),
+      [`${page} does not show noun-subject-panel.svg`])
   })
 
   it("fails when a drawing is commented out", () => {
     const commented = editPage((text) => text.replace(
       "![First reading", "<!-- ![First reading").replace(
-      "(alternatives/1.svg)", "(alternatives/1.svg) -->"))
+      "(alternatives/1-panel.svg)", "(alternatives/1-panel.svg) -->"))
     assert.deepEqual(findingsAfter(commented),
-      [`${page} does not show alternatives/1.svg`])
+      [`${page} does not show alternatives/1-panel.svg`])
   })
 
   it("fails when a drawing's image syntax is escaped", () => {
     const escaped = editPage((text) =>
       text.replace("![First reading", "\\![First reading"))
     assert.deepEqual(findingsAfter(escaped),
-      [`${page} does not show alternatives/1.svg`])
+      [`${page} does not show alternatives/1-panel.svg`])
+  })
+
+  it("draws each panel copy as its drawing with only the panel added", () => {
+    const drawings = relativeFiles(renderings).filter((path) =>
+      !isPanel(path))
+    for (const path of drawings) {
+      const panel = readFileSync(join(renderings,
+        path.replace(/\.svg$/, panelSuffix)), "utf8").split("\n")
+      const drawing = readFileSync(join(renderings, path), "utf8")
+      assert.ok(panelRect.test(panel[1]), path)
+      assert.equal([panel[0], ...panel.slice(2)].join("\n"), drawing, path)
+    }
+    assert.ok(drawings.includes("alternatives/2.svg"), drawings.join(", "))
+  })
+
+  it("fails on a missing, a stale or an extra panel copy", () => {
+    const missing = (copy) => rmSync(join(copy, "noun-subject-panel.svg"))
+    assert.deepEqual(findingsAfter(missing),
+      ["noun-subject-panel.svg is drawn but not committed"])
+    const stale = (copy) => writeFileSync(join(copy,
+      "alternatives/1-panel.svg"), readFileSync(join(copy,
+      "alternatives/1.svg")))
+    assert.deepEqual(findingsAfter(stale),
+      ["alternatives/1-panel.svg differs from its drawing"])
+    const extra = (copy) => writeFileSync(join(copy,
+      "alternatives/3-panel.svg"), "<svg/>")
+    assert.deepEqual(findingsAfter(extra),
+      ["alternatives/3-panel.svg is committed but not drawn"])
   })
 
   it("fails when an analysis is linked only in a code sample", () => {

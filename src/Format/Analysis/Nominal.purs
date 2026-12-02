@@ -11,30 +11,37 @@ module Format.Analysis.Nominal
   ( nominal
   , verbModifier
   , judged
-  , unlessCoordinated
-  , coordinationKeys
-  , conjunctsKey
   ) where
 
 import Prelude
 
-import Data.Argonaut.Core (Json)
+import Data.Argonaut.Core (Json, caseJsonObject)
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Tuple (Tuple(..))
-import Domain.Grammar (NounPhrase)
+import Domain.Grammar.Coordination (Compound(..))
 import Domain.Grammar.Head (Head)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
+  , Nominal
   , NounModifier
+  , NounPhrase
   , PrepPhrase(..)
+  , mkNominal
+  , singleNominal
   )
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Foreign.Object as Object
+import Format.Analysis.Coordination
+  ( compoundDecoded
+  , conjunctsKey
+  , coordinationFields
+  , coordinationKeys
+  )
 import Format.Analysis.Later (laterAt, laterKeys, unsupported)
 import Format.Analysis.Modifier
   ( adverbModifier
@@ -46,8 +53,8 @@ import Format.Analysis.Modifier
 import Format.Json
   ( Decoded
   , Decoder
-  , Fields
   , Path
+  , andThen
   , field
   , keyedOf
   , knownOnly
@@ -57,20 +64,12 @@ import Format.Json
   , string
   )
 
--- | The key that makes a nominal or a predicate coordinated (P2-T04).
-conjunctsKey ∷ String
-conjunctsKey = "conjuncts"
-
--- | The other keys of a coordination (P2-T04).
-coordinationKeys ∷ Array String
-coordinationKeys = [ "joiners", "correlative", "shared" ]
-
 -- | The fields of a phrase.
 phraseFields ∷ Array String
 phraseFields = [ "preposition", "object", "modifiers" ]
 
--- | A subject's or a direct object's noun phrase, at the top of the count.
-nominal ∷ Decoder NounPhrase
+-- | A subject's or a direct object's nominal, at the top of the count.
+nominal ∷ Decoder Nominal
 nominal = nominalAt 0
 
 -- | A verb's modifier, at the top of the count.
@@ -98,24 +97,34 @@ judged known later path name value
   | Array.elem name later = laterAt path value
   | otherwise = knownOnly known path name value
 
--- | The object built, unless it holds `conjuncts`: a coordination, which
--- | is refused there as not supported yet.
-unlessCoordinated ∷ ∀ a. (Fields → Decoded a) → Fields → Decoded a
-unlessCoordinated build fields
-  | Object.member conjunctsKey fields.object = coordination fields
-  | otherwise = build fields
-
--- | The `conjuncts` field refused as not supported yet.
-coordination ∷ ∀ a. Fields → Decoded a
-coordination = field conjunctsKey unsupported
-
--- | A noun phrase whose modifiers lie `depth` levels down; a coordinated
--- | nominal is a later tranche's.
-nominalAt ∷ Int → Decoder NounPhrase
-nominalAt depth = objectWith (judged known later) (unlessCoordinated phraseOf)
+-- | A nominal whose modifiers lie `depth` levels down: a noun phrase, or,
+-- | in the `conjuncts` form, a coordination of noun phrases with the
+-- | modifiers they share (P2-T04 ruling 1). Each form refuses the other's
+-- | keys as unknown, so a stray `head` beside `conjuncts` is reported with
+-- | whatever else fails (P2-T01 follow-up F2).
+nominalAt ∷ Int → Decoder Nominal
+nominalAt depth = { expected: "an object", decode }
   where
-  known = [ "head", "modifiers", conjunctsKey ]
-  later = [ "appositive" ] <> coordinationKeys
+  decode path json = (formOf json).decode path json
+  formOf json
+    | caseJsonObject false isCoordinationObject json = coordinated
+    | otherwise = mapDecoder singleNominal (nounPhraseAt depth)
+  isCoordinationObject object = Object.member conjunctsKey object
+  coordinated = objectOf coordinationKeys coordinationOf
+  coordinationOf fields = andThen (built fields)
+    ( coordinationFields (nounPhraseAt depth) (nounModifierAt depth)
+        fields
+    )
+  built fields { coordinated: conjuncts, shared } = compoundDecoded fields
+    (mkNominal { conjuncts: Coordinated conjuncts, shared })
+
+-- | A noun phrase whose modifiers lie `depth` levels down: a conjunct,
+-- | never itself compound.
+nounPhraseAt ∷ Int → Decoder NounPhrase
+nounPhraseAt depth = objectWith (judged known later) phraseOf
+  where
+  known = [ "head", "modifiers" ]
+  later = [ "appositive" ]
   phraseOf fields = ado
     head ← field "head" headDecoder fields
     modifiers ← listField "modifiers" (nounModifierAt depth) fields

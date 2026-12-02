@@ -3,138 +3,73 @@
 -- | (`Features.Layout.Slot`, `Features.Layout.Slant`): its bounds, its
 -- | anchors, its primitives and its extent, the x-interval it occupies in
 -- | each horizontal band of the style's band height, above and below the
--- | baseline (`Domain.Extent`).
+-- | baseline (`Domain.Extent`). A fork is measured as one fragment with
+-- | its whole extent and placed like any slot (P2-T04 ruling 6,
+-- | `Features.Layout.Fork`).
 -- |
 -- | The clause joins the slots on one baseline by Kennedy's algorithm for
 -- | extents ("Drawing Trees", Journal of Functional Programming 6(3),
 -- | 1996): each divider, then each slot, is placed at the least offset at
 -- | which it starts the slot gap after everything before it ends, in
 -- | every band both occupy (Kennedy's fit), and the extents are then
--- | joined band by band (Kennedy's merge). So a subject's slants may run
--- | under the predicate's line when nothing of the predicate's is below
--- | there, and a divider stands as close after the previous slot's words
--- | as its own extent allows. Within a band the occupancy is a rectangle,
--- | as in Knuth's boxes and glue (The TeXbook, 1984, chapters 11 and 12):
--- | fixed glue that neither stretches nor shrinks.
+-- | joined band by band (Kennedy's merge; `Features.Layout.Line`). So a
+-- | subject's slants may run under the predicate's line when nothing of
+-- | the predicate's is below there, and a divider stands as close after
+-- | the previous slot's words as its own extent allows. Within a band the
+-- | occupancy is a rectangle, as in Knuth's boxes and glue (The TeXbook,
+-- | 1984, chapters 11 and 12): fixed glue that neither stretches nor
+-- | shrinks.
 module Features.Layout (layout) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..), either)
-import Data.Foldable (foldM)
+import Data.Bifunctor (bimap)
+import Data.Either (Either)
 import Data.Variant (Variant, expand)
-import Domain.Diagram (Continuation, Diagram(..), Divider(..), Role)
-import Domain.Extent (extentOf)
-import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
-import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
-import Domain.Primitive (Drawing, Primitive(..), segmentBounds)
+import Domain.Diagram (Diagram(..), Role)
+import Domain.Geometry (Point(..), Units)
+import Domain.Primitive (Drawing, Primitive(..), Segment, segmentBounds)
 import Domain.TextMetrics (MeasureErrors)
-import Features.Layout.Branch (slotFragment)
-import Features.Layout.Failure (LayoutFailure, PlacementErrors)
-import Features.Layout.StrokePolygon (uprightPolygon)
-import Features.Layout.Style (Style, settingsOf, strokeFor)
+import Features.Layout.Branch (partFragment)
+import Features.Layout.Failure (PlacementErrors)
+import Features.Layout.Line (Measured, lineOf, linePieces)
+import Features.Layout.Style (Style, strokeFor)
 
 -- | The clause's slots side by side, the dividers in the gaps between
 -- | them, and one baseline from the first slot's left end to the last
--- | slot's right end, drawn first; or the first failure in the clause's
--- | order: a word holding a character the font cannot measure, or a
--- | phrase whose adverb cannot be hung (`Features.Layout.Failure`).
+-- | slot's right end, drawn first, broken only between the apexes of a
+-- | fork that opens and closes again; or the first failure in the
+-- | clause's order: a word holding a character the font cannot measure,
+-- | or a phrase whose adverb cannot be hung (`Features.Layout.Failure`).
 layout
   ∷ ∀ r
   . Style
   → Diagram
   → Either (Variant (MeasureErrors (PlacementErrors r))) Drawing
 layout style (ClauseDiagram baseline) =
-  either (Left <<< expand) (Right <<< drawingOf style baseline.role) clause
+  bimap expand (drawingOf style baseline.role) clause
   where
-  clause = do
-    first ← slotFragment style baseline.first
-    foldM (appendSlot style) first baseline.rest
+  clause = lineOf style (const (partFragment style)) baseline.first
+    baseline.rest
 
--- | The clause's fragment under one baseline of the role.
-drawingOf ∷ Style → Role → Fragment → Drawing
-drawingOf style role clause =
-  { bounds: segmentBounds line <> clause.bounds
-  , primitives: Array.cons (SegmentPrimitive line) clause.primitives
+-- | The clause's fragment under its baseline of the role, in pieces.
+drawingOf ∷ Style → Role → Measured → Drawing
+drawingOf style role measured =
+  { bounds: Array.foldl append clause.bounds (map segmentBounds lines)
+  , primitives: map SegmentPrimitive lines <> clause.primitives
   }
   where
-  line =
-    { from: clause.anchors.left
-    , to: clause.anchors.right
-    , stroke: strokeFor style role
-    }
+  clause = measured.fragment
+  Point left = clause.anchors.left
+  Point right = clause.anchors.right
+  lines = map (lineAt style role left.y)
+    (linePieces left.x right.x measured.gaps)
 
--- | The divider fitted after the clause so far, no earlier than the last
--- | of its words and attachments; then the next slot fitted after both,
--- | its first word or attachment no earlier than the divider. Neither
--- | floor counts the empty padding of a stretch, which occupies no band.
-appendSlot
-  ∷ Style → Fragment → Continuation → Either LayoutFailure Fragment
-appendSlot style soFar continuation =
-  placedAfter style soFar continuation.divider
-    <$> slotFragment style continuation.slot
-
-placedAfter ∷ Style → Fragment → Divider → Fragment → Fragment
-placedAfter style soFar divider measured =
-  overlayAll (joinedAnchors soFar.anchors slot.anchors)
-    (NonEmptyArray.cons' withDivider [ slot ])
-  where
-  gap = (settingsOf style).slotGap
-  standing = dividerFragment style divider
-  dividerFloor = xOf soFar.anchors.marked.last
-  dividerAt = placement gap dividerFloor soFar standing
-  withDivider = overlayAll soFar.anchors
-    (NonEmptyArray.cons' soFar [ shift dividerAt standing ])
-  slotFloor = dividerAt <> negateUnits (xOf measured.anchors.marked.first)
-  slot = shift (placement gap slotFloor withDivider measured) measured
-
--- | The anchors of the clause so far and of the slot placed after it:
--- | from the first's left end to the second's right end.
-joinedAnchors ∷ Anchors → Anchors → Anchors
-joinedAnchors before after =
-  { left: before.left
-  , right: after.right
-  , attachments: before.attachments <> after.attachments
-  , marked: { first: before.marked.first, last: after.marked.last }
+-- | One piece of the baseline at the height given.
+lineAt ∷ Style → Role → Units → { from ∷ Units, to ∷ Units } → Segment
+lineAt style role y piece =
+  { from: Point { x: piece.from, y }
+  , to: Point { x: piece.to, y }
+  , stroke: strokeFor style role
   }
-
--- | A divider standing at the origin: the subject–predicate divider
--- | crosses the line, rising and descending; the direct-object divider
--- | rises from it and does not descend (notation reference 2.2, 2.3).
-dividerFragment ∷ Style → Divider → Fragment
-dividerFragment style divider = case divider of
-  SubjectPredicate role → upright role subjectTop settings.subjectDividerDrop
-  DirectObject role → upright role (fromInt 0) objectTop
-  where
-  settings = settingsOf style
-  subjectTop = negateUnits settings.subjectDividerRise
-  objectTop = negateUnits settings.objectDividerRise
-  upright role fromY toY = uprightFragment style role fromY toY
-
-uprightFragment ∷ Style → Role → Units → Units → Fragment
-uprightFragment style role fromY toY =
-  { bounds: segmentBounds segment
-  , anchors:
-      { left: origin
-      , right: origin
-      , attachments: []
-      , marked: { first: origin, last: origin }
-      }
-  , primitives: [ SegmentPrimitive segment ]
-  , shapes: [ polygon ]
-  , extent: extentOf (settingsOf style).bandHeight polygon
-  , junctions: []
-  }
-  where
-  polygon = uprightPolygon segment
-  segment =
-    { from: Point { x: fromInt 0, y: fromY }
-    , to: Point { x: fromInt 0, y: toY }
-    , stroke: strokeFor style role
-    }
-  origin = Point { x: fromInt 0, y: fromInt 0 }
-
-xOf ∷ Point → Units
-xOf (Point point) = point.x

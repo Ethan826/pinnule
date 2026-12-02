@@ -28,7 +28,13 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), maybe)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..))
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Role(..)
+  )
 import Domain.Extent (fit)
 import Domain.Fragment (shift)
 import Domain.Geometry
@@ -225,10 +231,10 @@ requiredGap style branches = case branches of
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = ClauseDiagram
   { role: Primary
-  , first: { words: NonEmptyArray.singleton "entertainment", branches }
+  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
   , rest:
       [ { divider: SubjectPredicate Primary
-        , slot: { words: NonEmptyArray.singleton "was", branches: [] }
+        , slot: Plain { words: NonEmptyArray.singleton "was", branches: [] }
         }
       ]
   }

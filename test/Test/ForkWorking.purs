@@ -1,0 +1,202 @@
+-- | C17's forks worked to the unit from the rules (P2-T04 review round 2,
+-- | F3), for `Test.Features.LayoutForkWorked`, with the fixed metric at
+-- | the reference settings: at 1600 a code point advances 960, the ascent
+-- | is 1280 and the descent 320; a word's line is its advance and 400 of
+-- | padding at each end; the hair is an em / 16, 100; a Primary line is
+-- | 150 wide, half 75, and a Connector 75, half 38 rounded up; the slot
+-- | gap is 800.
+-- |
+-- | "James and John study and recite grammar and arithmetic." Each fork
+-- | has two conjuncts and the label "and", 2880 long, between them.
+-- |
+-- | - The gap needs the label and a hair and half a line above and below
+-- |   it, 3230; the words need the descent, a hair and the ascent, 1700;
+-- |   the last line stands the greater, rounded up onto the 4-unit
+-- |   lattice, 3232 below the first, and the apex half that, rounded down
+-- |   onto the lattice, 1616, below the first.
+-- | - The label is centred in its gap. Its box is its advance long and
+-- |   its ascent and descent wide, a hair and half the joiner from the
+-- |   joiner's centre, which stands a hair and half the joiner beyond the
+-- |   conjuncts' common edge: the longest line on a closing side, x = 0
+-- |   on an opening one.
+-- | - The apex stands as near the joiner as lets every label box lie a
+-- |   hair and half a line beyond both arms, and no nearer than lets each
+-- |   arm meet its line outside the joiner (`Features.Layout.ForkLabels`,
+-- |   `apexBound`); the predicate's closing side, with no joiner, an
+-- |   arm's run past its far edge.
+-- | - Along the clause, each divider and each opening apex stands the
+-- |   slot gap after what is before it (Kennedy's fit): an arm's butt end
+-- |   reaches 4 / 5 of half its width, 60, past its apex, and a divider's
+-- |   stroke half its width, 75, either side.
+module Test.ForkWorking (C17, c17Worked) where
+
+import Prelude
+
+import Data.Foldable (foldl, maximum, minimum)
+import Data.Maybe (fromMaybe)
+import Data.String as String
+import JS.BigInt (BigInt)
+import JS.BigInt as BigInt
+
+-- | Where C17's apexes, dividers and joiners stand.
+type C17 =
+  { subjectApex ∷ BigInt
+  , subjectDivider ∷ BigInt
+  , predicateOpening ∷ BigInt
+  , predicateClosing ∷ BigInt
+  , objectDivider ∷ BigInt
+  , objectOpening ∷ BigInt
+  , joiners ∷ Array { x ∷ BigInt, top ∷ BigInt, bottom ∷ BigInt }
+  }
+
+-- | C17's parts worked from the rules.
+c17Worked ∷ C17
+c17Worked =
+  { subjectApex: big subject.apex
+  , subjectDivider: big subjectDivider
+  , predicateOpening: big predicateOpening
+  , predicateClosing: big (predicateAt predicate.closing)
+  , objectDivider: big objectDivider
+  , objectOpening: big objectOpening
+  , joiners:
+      [ joinerAt subject.joiner
+      , joinerAt (predicateAt predicate.joiner)
+      , joinerAt (objectOpening + object.joiner - object.apex)
+      ]
+  }
+  where
+  subject = closingFork [ "James", "John" ]
+  predicate = withClosing [ "study", "recite" ]
+  object = openingFork [ "grammar", "arithmetic" ]
+  subjectDivider = afterApex subject.apex
+  predicateOpening = beforeApex subjectDivider
+  predicateAt x = predicateOpening + x - predicate.apex
+  objectDivider = afterApex (predicateAt predicate.closing)
+  objectOpening = beforeApex objectDivider
+  joinerAt x = { x: big x, top: big (negate up), bottom: big (depth - up) }
+
+-- | A divider the slot gap after an apex's arms, and an opening apex's
+-- | arms the slot gap after a divider.
+afterApex ∷ Int → Int
+afterApex apex = apex + armReach + slotGap + halfLine
+
+beforeApex ∷ Int → Int
+beforeApex divider = divider + halfLine + slotGap + armReach
+
+-- | A fork's apex, joiner and closing apex, its lines starting at x = 0.
+type Worked = { apex ∷ Int, joiner ∷ Int, closing ∷ Int }
+
+closingFork ∷ Array String → Worked
+closingFork words = { apex, joiner, closing: apex }
+  where
+  joiner = farEdge words + apart
+  boxRight = joiner + apart + labelWidth
+  apex = max (joiner + armRun) (rightBound boxRight)
+
+openingFork ∷ Array String → Worked
+openingFork _ = { apex, joiner, closing: apex }
+  where
+  joiner = negate apart
+  boxLeft = joiner - apart - labelWidth
+  apex = min (joiner - armRun) (leftBound boxLeft)
+
+withClosing ∷ Array String → Worked
+withClosing words = (openingFork words) { closing = farEdge words + armRun }
+
+-- | The longest conjunct's line.
+farEdge ∷ Array String → Int
+farEdge words = foldl max 0 (map lineOf words)
+  where
+  lineOf word = 2 * padding + codePoint * String.length word
+
+-- | 8 x ≥ 8 e − 6 h + margin, the apex right of a box with right edge e,
+-- | for each of the box's top and bottom heights h from the apex, signed
+-- | toward the arm.
+rightBound ∷ Int → Int
+rightBound edge = fromMaybe edge (maximum (map boundAt labelHeights))
+  where
+  boundAt height = ceilingOver eighths
+    (eighths * edge - 6 * height + apexMargin)
+
+-- | 8 x ≤ 8 e + 6 h − margin, the apex left of a box with left edge e.
+leftBound ∷ Int → Int
+leftBound edge = fromMaybe edge (minimum (map boundAt labelHeights))
+  where
+  boundAt height = floorOver eighths
+    (eighths * edge + 6 * height - apexMargin)
+
+-- | The label's top and bottom from the apex, each signed toward its
+-- | arm: centred in the gap below the first line, `up` above the apex.
+labelHeights ∷ Array Int
+labelHeights = [ top, negate (top + advance) ]
+  where
+  top = negate up + halfLine + hair + (depth - room) / 2
+
+room ∷ Int
+room = advance + 2 * (hair + halfLine)
+
+depth ∷ Int
+depth = lattice * ceilingOver lattice (max room (descent + hair + ascent))
+
+up ∷ Int
+up = lattice * (depth / (2 * lattice))
+
+armRun ∷ Int
+armRun = 3 * (max up (depth - up) / 4)
+
+apart ∷ Int
+apart = hair + halfJoiner
+
+labelWidth ∷ Int
+labelWidth = ascent + descent
+
+-- | The arm margin in eighths: 10 hairs and 5 line widths.
+apexMargin ∷ Int
+apexMargin = 10 * hair + 5 * (2 * halfLine)
+
+-- | How far an arm's butt end reaches past its apex across: 4 / 5 of half
+-- | its width.
+armReach ∷ Int
+armReach = 4 * halfLine / 5
+
+advance ∷ Int
+advance = codePoint * String.length "and"
+
+codePoint ∷ Int
+codePoint = 960
+
+ascent ∷ Int
+ascent = 1280
+
+descent ∷ Int
+descent = 320
+
+padding ∷ Int
+padding = 400
+
+hair ∷ Int
+hair = 100
+
+halfLine ∷ Int
+halfLine = 75
+
+halfJoiner ∷ Int
+halfJoiner = 38
+
+slotGap ∷ Int
+slotGap = 800
+
+lattice ∷ Int
+lattice = 4
+
+eighths ∷ Int
+eighths = 8
+
+ceilingOver ∷ Int → Int → Int
+ceilingOver divisor value = negate (floorOver divisor (negate value))
+
+floorOver ∷ Int → Int → Int
+floorOver divisor value = (value - mod value divisor) / divisor
+
+big ∷ Int → BigInt
+big = BigInt.fromInt

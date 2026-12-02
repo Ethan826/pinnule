@@ -14,45 +14,54 @@
 -- | nested in it in place at the step its own rough search found, which
 -- | the rough object records (`Domain.Fragment`, `junctions`), going on
 -- | down from there only where a margin fails as drawn. Every phrase is
--- | so measured once roughly and once exactly, whatever its depth.
+-- | so measured once roughly and once exactly, whatever its depth
+-- | (`Features.Layout.Precision`). A compound object is measured once at
+-- | the phrase's precision and moved to each step (review round 1, F1;
+-- | `Features.Layout.ObjectMeasure`).
 module Features.Layout.PhraseObject
-  ( Precision(..)
-  , Settled
+  ( Settled
   , MeasuredObject
   , junctionOf
   , objectAt
+  , objectWordsSize
+  , stepsBelowLine
   , phraseName
-  , branchPrecisions
-  , precisionAt
   ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Foldable (foldl, sum)
-import Data.Maybe (fromMaybe, maybe)
-import Domain.Diagram (Branch(..), PhraseBranch)
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either)
+import Data.Maybe (maybe)
+import Data.String (joinWith)
+import Domain.Diagram (Part(..), PhraseBranch)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
   , Units
+  , divideRoundingUp
   , fromInt
+  , halfRoundedUp
   , negateUnits
   , times
   )
+import Domain.Primitive (strokeWidth)
+import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Hanging (Hanging, Hung)
 import Features.Layout.Junction (JunctionInput)
 import Features.Layout.Leg (legStepsBelow)
 import Features.Layout.PhraseLine (stepsPast)
 import Features.Layout.Slot (SlotParts, movedSlot, slotText)
-import Features.Layout.Style (Style)
+import Features.Layout.Style
+  ( Style
+  , fontOf
+  , heaviestStroke
+  , settingsOf
+  , sixteenthOfEm
+  , sizeOf
+  )
 import Features.Layout.TextBox (TextSize, slopeFall, slopeRun)
-
--- | How a phrase is measured: its object once and moved to each step
--- | tried, or in place at the step found, given in tree order for it and
--- | the phrases nested in it where a rough measuring has found them, or
--- | otherwise found first by such a measuring.
-data Precision = Rough | Exact (Array Units)
 
 -- | What the junction's step is decided from: where the phrase hangs,
 -- | the phrase, its preposition's size and the preposition's adverbs.
@@ -97,52 +106,47 @@ objectAt style object steps =
   where
   distance = steps <> negateUnits object.steps
 
+-- | The size of the words the object writes on the horizontal: a slot's,
+-- | or none for a fork, which writes nothing there but opens from it
+-- | (P2-T04 ruling 4).
+objectWordsSize ∷ Style → Part → Either LayoutFailure TextSize
+objectWordsSize style object = case object of
+  Plain slot → wordsSize slot
+  Forked _ → pure noWords
+  where
+  none = fromInt 0
+  noWords = { advance: none, ascent: none, descent: none }
+  wordsSize slot = measured (sizeOf style (slotText slot))
+
+-- | The least step at which a compound object rising the height given
+-- | above its horizontal lies an em / 16 below the line the phrase hangs
+-- | from, which may run on past it, and below the descenders of the words
+-- | on it: beyond the larger of half the heaviest stroke the style has,
+-- | whatever role that line is drawn in, and the descent below the line
+-- | (P2-T04 ruling 4; owner ruling R2 (a)).
+stepsBelowLine ∷ Style → Units → Units
+stepsBelowLine style rise = divideRoundingUp
+  (rise <> sixteenthOfEm (settingsOf style) <> max heaviest descenders)
+  slopeFall
+  where
+  heaviest = halfRoundedUp (strokeWidth (heaviestStroke style))
+  descenders = (fontOf style).descent <> negateUnits (settingsOf style).textGap
+
 -- | The phrase as the user wrote it: its preposition and its object's
 -- | words.
 phraseName ∷ PhraseBranch → String
-phraseName phrase = phrase.preposition <> " " <> slotText phrase.object
+phraseName phrase = phrase.preposition <> " " <> partText phrase.object
 
--- | The precision for each branch of a slot: rough for all, or each
--- | branch's share of the steps given, in tree order, a branch taking
--- | one for each phrase it draws.
-branchPrecisions ∷ Precision → Array Branch → Array Precision
-branchPrecisions precision branches = case precision of
-  Rough → map (const Rough) branches
-  Exact steps → exactShares steps branches
-
--- | The precision of the branch at the index given, exact with no steps
--- | where there is none.
-precisionAt ∷ Array Precision → Int → Precision
-precisionAt precisions index =
-  fromMaybe (Exact []) (Array.index precisions index)
-
--- | Each branch exact at its share of the steps given.
-exactShares ∷ Array Units → Array Branch → Array Precision
-exactShares steps branches =
-  map Exact (sharesOf steps (map phraseCount branches))
-
--- | How many phrases a branch draws, itself included, in the order their
--- | junctions are recorded: a phrase, then those in its object.
-phraseCount ∷ Branch → Int
-phraseCount branch = case branch of
-  Slant slant → countIn slant.dependents
-  Phrase phrase → withPhraseItself (countIn phrase.object.branches)
-
--- | How many phrases the branches draw.
-countIn ∷ Array Branch → Int
-countIn branches = sum (map phraseCount branches)
-
-withPhraseItself ∷ Int → Int
-withPhraseItself count = count + 1
-
--- | The steps cut into consecutive shares of the sizes given.
-sharesOf ∷ Array Units → Array Int → Array (Array Units)
-sharesOf steps sizes = (foldl cut { rest: steps, shares: [] } sizes).shares
+-- | The words of a part as the user wrote them: a slot's, or each
+-- | conjunct's first words after the label before it.
+partText ∷ Part → String
+partText part = case part of
+  Plain slot → slotText slot
+  Forked fork → joinWith " " (forkWords fork)
   where
-  cut so size =
-    { rest: Array.drop size so.rest
-    , shares: Array.snoc so.shares (Array.take size so.rest)
-    }
+  forkWords fork = Array.cons (slotText fork.first.first)
+    (map gapText (NonEmptyArray.toArray fork.rest))
+  gapText gap = gap.joiner <> " " <> slotText gap.conjunct.first
 
 -- | `steps` steps of (3, 4).
 stepsDown ∷ Units → Offset

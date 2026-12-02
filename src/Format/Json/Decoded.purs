@@ -27,6 +27,7 @@ import Data.Argonaut.Core (Json, caseJson, fromString, stringify)
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either)
 import Data.Maybe (maybe)
 import Data.Number.Format (toString)
@@ -51,9 +52,11 @@ instance Functor Decoded where
 
 -- | Two failures keep both; otherwise as `Either`.
 instance Apply Decoded where
-  apply (Decoded functions) (Decoded values) = Decoded case functions of
-    Left early → Left (bothFailures early values)
-    Right function → map function values
+  apply (Decoded functions) (Decoded values) =
+    Decoded (lmap keepBoth functions >>= appliedTo)
+    where
+    keepBoth early = bothFailures early values
+    appliedTo function = map function values
 
 instance Applicative Decoded where
   pure value = Decoded (Right value)
@@ -95,7 +98,7 @@ mismatch expected path json = refuseAt path expected (foundOf json)
 -- | `expected` instead; failures further in keep their own.
 expecting ∷ ∀ a. String → Path → Decoded a → Decoded a
 expecting expected path (Decoded result) =
-  Decoded (either (Left <<< map relabel) Right result)
+  Decoded (lmap (map relabel) result)
   where
   here = pathText path
   relabel failure

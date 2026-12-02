@@ -27,7 +27,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldl)
 import Data.Maybe (maybe)
-import Domain.Diagram (PhraseBranch)
+import Domain.Diagram (Part(..), PhraseBranch)
 import Domain.Extent (fit, merge)
 import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry
@@ -129,9 +129,21 @@ objectShift style parts = maybe inset (max inset) fitted
   fitted = fit (sixteenthOfEm settings) hungFromSlant
     (branchesExtent parts.object)
   hung = parts.ofPreposition.fragments <> parts.ofPhrase.fragments
+    <> prepositionBesideFork style parts
   stroke = slantExtent style parts.hanging.role
     (lineOf style parts parts.object.fragment.anchors.right)
   hungFromSlant = foldl merge stroke (map _.extent hung)
+
+-- | The preposition's word, which a compound object's upper conjuncts,
+-- | rising beside the slant, must clear as they clear the slant (P2-T04
+-- | ruling 4); none beside a slot, whose words stand on the horizontal.
+prepositionBesideFork ∷ Style → Parts → Array Fragment
+prepositionBesideFork style parts = case parts.phrase.object of
+  Plain _ → []
+  Forked _ → [ word ]
+  where
+  word = slantWord style parts.hanging.attachment parts.phrase.preposition
+    parts.size
 
 -- | How many steps the slant runs: to the junction, and past the leg of
 -- | any adverb of the whole phrase below it by the slant extension.

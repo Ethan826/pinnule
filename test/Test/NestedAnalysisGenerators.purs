@@ -27,7 +27,9 @@ import Domain.Grammar.Modifier
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWords)
 import Domain.Grammar.VerbModifier as VerbModifier
+import Test.Compounds (simpleClause)
 import Test.LayoutGenerators (deepest, genLongWord, mostDependents)
+import Test.PlainClause (plainOf)
 import Test.QuickCheck.Gen
   ( Gen
   , chooseInt
@@ -89,12 +91,10 @@ analysisOf sentence =
 sentenceOf
   ∷ NounPhrase → String → Maybe NounPhrase → Array VerbModifier → Sentence
 sentenceOf subject verb directObject modifiers = SimpleSentence
-  { subject
-  , predicate:
-      { verb: { words: NonEmptyArray.singleton verb, modifiers }
-      , directObject
-      }
-  }
+  ( simpleClause subject
+      { words: NonEmptyArray.singleton verb, modifiers }
+      directObject
+  )
 
 genPhrase ∷ Gen NounPhrase
 genPhrase = phraseOf <$> genLongWord <*> genModifiers
@@ -138,10 +138,11 @@ someAdverbs levels = chooseInt 1 mostDependents
 
 -- | A tree's words in tree order, each modifier's words after its own.
 wordsOf ∷ Sentence → Array String
-wordsOf (SimpleSentence clause) = phraseWords clause.subject
-  <> [ NonEmptyArray.head clause.predicate.verb.words ]
-  <> (verbModifierWords =<< clause.predicate.verb.modifiers)
-  <> maybe [] phraseWords clause.predicate.directObject
+wordsOf sentence = maybe [] plainWords (plainOf sentence)
   where
+  plainWords clause = phraseWords clause.subject
+    <> [ NonEmptyArray.head clause.predicate.verb.words ]
+    <> (verbModifierWords =<< clause.predicate.verb.modifiers)
+    <> maybe [] phraseWords clause.predicate.directObject
   phraseWords phrase = [ Head.headWord phrase.head ]
     <> (nounModifierWords =<< phrase.modifiers)

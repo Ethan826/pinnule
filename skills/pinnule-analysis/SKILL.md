@@ -13,9 +13,13 @@ This skill covers what Pinnule can draw today: a simple sentence with a
 subject, a verb of one or more words, an optional direct object, the
 words that modify the subject, the verb or the object, adverbs that
 modify an adjective or another adverb (*very quietly*, *highly
-enjoyable*, *still more rapidly*), and prepositional phrases, nested and
+enjoyable*, *still more rapidly*), prepositional phrases, nested and
 modified (*of the musical note*, *upon the rapidity of vibration*, *only
-in the atmosphere*, *just below the Falls*).
+in the atmosphere*, *just below the Falls*), and compound parts: a
+compound subject, predicate or object, or a phrase with a compound object
+(*James and John study and recite grammar and arithmetic*, *in Egypt and
+India*), with written or understood conjunctions, a correlative (*both …
+and*) and modifiers the whole compound shares.
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -42,15 +46,21 @@ Pinnule can draw a sentence only if every word in it is one of these:
   vibration*);
 - an adverb that describes a whole phrase (*only* in *only in the
   atmosphere*) or its preposition alone (*just* in *just below the
-  Falls*).
+  Falls*);
+- a conjunction that joins the parts of a compound subject, predicate or
+  object, or of a phrase's compound object (*and* in *cats and dogs*,
+  *sing and dance*, *in Egypt and India*), and the first word of a
+  correlative pair (*Both* in *Both friend and foe*). Each such part may
+  have its own modifiers, and modifiers may describe the whole compound
+  (*Anxious* in *Anxious wives, sisters, and mothers*).
 
 If the sentence needs anything else, say so and write no analysis. Name
 each construct the sentence needs that Pinnule lacks, and stop. Pinnule
 lacks:
 
-- compound parts (*cats and dogs*, *sing and dance*), a phrase with a
-  compound object (*in Egypt and India*) and joined phrases (*of a
-  strange land and of a strange parentage*);
+- modifiers joined side by side (*the mental, moral, and muscular
+  powers*) and joined phrases (*of a strange land and of a strange
+  parentage*);
 - clauses: a second subject and verb, joined or embedded (*when it
   rains*, *the man who called*);
 - complements: a word after a linking verb that renames or describes the
@@ -73,10 +83,10 @@ that passes the check is worse than no diagram.
 For example, decline these:
 
 ```text
-The cat sat on the mat and the rug.
-    needs a compound object of a preposition (the mat and the rug)
-Cats and dogs play.
-    needs a compound subject (cats and dogs)
+The tall, dark, and handsome stranger smiled.
+    needs modifiers joined side by side (tall, dark, and handsome)
+It rains, and the river rises.
+    needs two clauses (it rains; the river rises)
 Give me the book.
     needs an understood subject (you) and an indirect object (me)
 ```
@@ -88,8 +98,11 @@ its object, then the modifiers, working outward from the core.
 
 1. Find the finite verb: the word or words that state the action or
    being and change with tense (*falls*, *is falling*, *has been sold*).
-   Include every helping verb. If there are two finite verbs, the
-   sentence has two clauses or a compound verb; decline it.
+   Include every helping verb. If there are two finite verbs with one
+   subject, joined by a conjunction (*rested and prayed*), the predicate
+   is compound: write each verb, with its own object if it has one, as a
+   part ([examples.md](examples.md), "A compound predicate"). If each verb
+   has a subject of its own, the sentence has two clauses; decline it.
 2. Find the subject: ask "who or what" before the verb (*Who is
    falling? The rain.*). Its main word, the head, is a noun or a pronoun.
    The other words of the subject describe the head.
@@ -115,7 +128,16 @@ its object, then the modifiers, working outward from the core.
    before a phrase may limit the whole phrase (*only in the atmosphere*)
    or the preposition alone (*just below*, how far below); ask which
    ([format.md](format.md), "A prepositional phrase").
-5. Check that every word of the sentence has a place, then write the JSON
+5. Where two or more words or groups fill one place, joined by a
+   conjunction, write them as a compound ([format.md](format.md),
+   "Compound parts"). Ask of each modifier whether it describes one
+   conjunct, and goes among that conjunct's modifiers, or the whole
+   compound, and goes in its `shared` list: in *On Sundays the villagers
+   rested and prayed*, *On Sundays* tells when they did both. An object
+   two verbs share is the predicate's `sharedObject`. A conjunction the
+   sentence leaves out, where a comma stands for *and*, is written
+   `understood`; it is not a word of the sentence.
+6. Check that every word of the sentence has a place, then write the JSON
    ([format.md](format.md)).
 
 ## Ambiguity: when to write several alternatives

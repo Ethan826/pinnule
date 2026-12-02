@@ -13,6 +13,7 @@ module Domain.Primitive
   , strokeWidth
   , strokePattern
   , rightward
+  , downward
   , threeFour
   , mkDirection
   , directionX
@@ -96,6 +97,11 @@ type Drawing = { bounds ∷ Box, primitives ∷ Array Primitive }
 -- | The direction (1, 0), along which horizontal text reads.
 rightward ∷ Direction
 rightward = directionOf 1 0
+
+-- | The direction (0, 1), down the page, along which a fork's joiner
+-- | labels read (P2-T04 ruling 4).
+downward ∷ Direction
+downward = directionOf 0 1
 
 -- | The direction (3, 4), down and to the right. Its length is 5, so a
 -- | whole number of steps along it ends on a whole point.

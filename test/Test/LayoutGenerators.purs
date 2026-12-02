@@ -27,6 +27,7 @@ import Domain.Diagram
   , Continuation
   , Diagram(..)
   , Divider(..)
+  , Part(..)
   , Role(..)
   , Slot
   )
@@ -58,7 +59,7 @@ genLongDiagram =
   diagramOf <$> genRole <*> genSlot <*> genVerb <*> genObjects
   where
   diagramOf role subject verb objects = ClauseDiagram
-    { role, first: subject, rest: [ verb ] <> objects }
+    { role, first: Plain subject, rest: [ verb ] <> objects }
   genVerb = continuationOf SubjectPredicate <$> genRole <*> genSlot
   genObjects = oneOf
     (NonEmptyArray.cons' (pure []) [ pure <$> genObject ])
@@ -68,7 +69,7 @@ genObject = continuationOf DirectObject <$> genRole <*> genSlot
 
 -- | A slot after a divider of the given kind and role.
 continuationOf ∷ (Role → Divider) → Role → Slot → Continuation
-continuationOf kind role slot = { divider: kind role, slot }
+continuationOf kind role slot = { divider: kind role, slot: Plain slot }
 
 -- | One to three words and zero to three slants, each of any role.
 genSlot ∷ Gen Slot
@@ -100,7 +101,7 @@ genNestedDiagram = diagramOf <$> genRole <*> genNestedSlot <*> genVerb
   <*> genObjects
   where
   diagramOf role subject verb objects = ClauseDiagram
-    { role, first: subject, rest: [ verb ] <> objects }
+    { role, first: Plain subject, rest: [ verb ] <> objects }
   genVerb = continuationOf SubjectPredicate <$> genRole <*> genNestedSlot
   genObjects = oneOf
     (NonEmptyArray.cons' (pure []) [ pure <$> genNestedObject ])

@@ -11,7 +11,8 @@ module Test.GaramondLayout
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either, either)
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
 import Domain.Diagram (Diagram)
@@ -56,5 +57,5 @@ drawnWith = laidOut
 -- | Each alternative of the analysis drawn with the style.
 drawnAll ∷ Style → Analysis → Either String (Array Drawing)
 drawnAll style analysis = do
-  valid ← either (Left <<< show) Right (validated analysis)
+  valid ← lmap show (validated analysis)
   traverse (laidOut style) (NonEmptyArray.toArray (diagrams valid))

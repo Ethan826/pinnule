@@ -18,22 +18,6 @@ analysisLaterSpec = do
       decodedAnalysis text `shouldEqual` refused
         { path, expected: unsupported, found }
         []
-  it "names every key of a coordinated nominal as not supported yet" do
-    decodedAnalysis (loveConquersWith _ { subject = coordinatedSubject })
-      `shouldEqual` refused
-        { path: "alternatives[0].subject.conjuncts"
-        , expected: unsupported
-        , found: "an array"
-        }
-        [ { path: "alternatives[0].subject.joiners"
-          , expected: unsupported
-          , found: "an array"
-          }
-        ]
-  where
-  coordinatedSubject =
-    "{ \"conjuncts\": [ { \"head\": { \"noun\": \"Love\" } } ],"
-      <> " \"joiners\": [] }"
 
 unsupported ∷ String
 unsupported = "not supported yet (Phase 2)"
@@ -69,10 +53,6 @@ laterKeys =
   , { text: subjectWith appositive
     , path: "alternatives[0].subject.appositive"
     , found: "an object"
-    }
-  , { text: loveConquersWith _ { object = ", \"conjuncts\": []" }
-    , path: "alternatives[0].predicate.conjuncts"
-    , found: "an array"
     }
   ]
   where

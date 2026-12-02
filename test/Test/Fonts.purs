@@ -4,7 +4,8 @@ module Test.Fonts (ebGaramond, ebGaramondMetrics) where
 
 import Prelude
 
-import Data.Either (Either(..), either)
+import Data.Bifunctor (lmap)
+import Data.Either (Either(..))
 import Data.Maybe (maybe)
 import Data.Variant (Variant)
 import Domain.Font (FontTable, fontMetrics)
@@ -31,6 +32,6 @@ ebGaramondMetrics = (_ >>= sized) <$> ebGaramond
     (mkLength (fromInt 1600))
 
 decodedFrom ∷ String → Either String FontTable
-decodedFrom text = either (Left <<< show) Right closed
+decodedFrom text = lmap show closed
   where
   closed = decodeMetrics text ∷ Either (Variant (MetricsErrors ())) FontTable

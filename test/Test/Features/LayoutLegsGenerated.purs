@@ -13,12 +13,13 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (bimap)
 import Data.Either (Either(..), either)
 import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Data.Tuple (Tuple(..))
-import Domain.Diagram (Branch, Diagram(..))
+import Domain.Diagram (Branch, Diagram)
 import Domain.Geometry (Units)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
@@ -34,6 +35,7 @@ import Test.GaramondLayout
   , garamondSettings
   , withGaramond
   )
+import Test.LayoutDiagrams (plainSlotsOf)
 import Test.LayoutFixtures (drawn, drawnDiagram, fixtureSettings)
 import Test.LayoutGenerators
   ( deepest
@@ -82,8 +84,8 @@ boundaryReach analysis = reachOf <$> diagramsOf analysis
   reachOf found = [ reach levelsBelow found, reach widestBelow found ]
 
 diagramsOf ∷ Analysis → Either String (Array Diagram)
-diagramsOf analysis = either (Left <<< show) Right
-  (NonEmptyArray.toArray <<< diagrams <$> validated analysis)
+diagramsOf analysis =
+  bimap show (NonEmptyArray.toArray <<< diagrams) (validated analysis)
 
 -- | The greatest value of the measure over every slant of every slot.
 reach ∷ (Branch → Int) → Array Diagram → Maybe Int
@@ -91,8 +93,7 @@ reach measure sample =
   maximum (map measure (Array.concatMap branchesOf sample))
 
 branchesOf ∷ Diagram → Array Branch
-branchesOf (ClauseDiagram baseline) = Array.concatMap _.branches
-  (Array.cons baseline.first (map _.slot baseline.rest))
+branchesOf diagram = Array.concatMap _.branches (plainSlotsOf diagram)
 
 fixedHolds ∷ Tuple Analysis Analysis → Result
 fixedHolds (Tuple boundary random) = faultsOrReasons

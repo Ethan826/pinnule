@@ -21,6 +21,7 @@ import Style.Rule.Number (numberFindings)
 import Style.Rule.Order (orderFindings)
 import Style.Rule.Range (rangeFindings)
 import Style.Rule.RangeImport (rangeImported, reexportFindings)
+import Style.Rule.Rebuild (rebuildFindings)
 import Style.Syntax (constantNames)
 
 -- | The one finding for a module that does not parse cleanly.
@@ -63,6 +64,7 @@ productionOnly testModule findings = if testModule then [] else findings
 expressionFindings ∷ CST.Expr Void → Array Finding
 expressionFindings expression = letFindings expression
   <> eliminatorFindings expression
+  <> rebuildFindings expression
 
 letFindings ∷ CST.Expr Void → Array Finding
 letFindings expression = case expression of

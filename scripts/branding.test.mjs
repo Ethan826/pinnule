@@ -4,6 +4,7 @@
 // that misses the other fails here.
 
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
 import { describe, it } from "node:test"
 
@@ -40,6 +41,35 @@ const panelOf = (drawing) => {
     `height="${height}" rx="4" fill="#f6efe1"/>`
   return [first, rect, ...rest].join("\n")
 }
+
+// The README's drawing is under the drift check (P2-T04 ruling 10): its
+// analysis is committed as previews/road-to-hell.json, and road-to-hell.svg
+// must be exactly what `pinnule render` draws from it in EB Garamond.
+const readmeDrawing = "road-to-hell"
+
+/** Why the committed drawing is not the fresh render, if it is not. */
+const driftOf = (committed) => {
+  const result = spawnSync(process.execPath, ["bin/pinnule.mjs", "render",
+    `${previews}/${readmeDrawing}.json`], { encoding: "utf8" })
+  return result.status !== 0 ? [`render exited ${result.status}`]
+    : result.stdout === committed ? []
+    : [`${readmeDrawing}.svg differs from a fresh render`]
+}
+
+describe("the README's drawing", () => {
+  const committed = readFileSync(`${previews}/${readmeDrawing}.svg`, "utf8")
+
+  it("is what pinnule render draws from its analysis", () => {
+    assert.deepEqual(driftOf(committed), [])
+  })
+
+  it("fails when the committed drawing differs by a byte", () => {
+    const changed = committed.replace("road", "roaD")
+    assert.notEqual(changed, committed)
+    assert.deepEqual(driftOf(changed),
+      [`${readmeDrawing}.svg differs from a fresh render`])
+  })
+})
 
 describe("preview panels", () => {
   const panels = readdirSync(previews)

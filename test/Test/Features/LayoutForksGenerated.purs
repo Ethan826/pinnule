@@ -1,0 +1,113 @@
+-- | Bounds and clearance over generated compound analyses (P2-T04; plan,
+-- | Review Focus 2), each written as JSON v2 and decoded back, validated,
+-- | turned into diagrams by notation and laid out, with the fixed metric
+-- | and the fixtures' settings and with EB Garamond and the reference
+-- | settings: forks of two to six conjuncts, nested through objects and
+-- | phrase objects, conjuncts with branches below, words of 1 to 30 code
+-- | points (`Test.CompoundAnalysisGenerators`). Every sample pairs a
+-- | random analysis with one whose subject has five or more conjuncts.
+module Test.Features.LayoutForksGenerated (layoutForksGeneratedSpec) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either(..), either)
+import Data.Traversable (traverse)
+import Data.Tuple (Tuple(..))
+import Domain.Geometry (Units)
+import Domain.Grammar (Analysis, Sentence(..))
+import Domain.Grammar.Coordination (compoundItems)
+import Domain.Grammar.Modifier (nominalConjuncts)
+import Domain.Primitive (Drawing)
+import Domain.TextMetrics (TextMetrics)
+import Effect.Class (liftEffect)
+import Features.Layout.Style (Style)
+import Test.AnalysisEncoding (encodedAnalysis)
+import Test.CompoundAnalysisGenerators (genCompounds, genManyConjuncts)
+import Test.DrawingChecks (boundsFaults, clearanceFaults)
+import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
+import Test.LayoutFixtures (drawn, fixtureSettings)
+import Test.Metrics (referenceMetrics)
+import Test.QuickCheck (Result, quickCheckGen', (===))
+import Test.QuickCheck.Gen (Gen, randomSample')
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (shouldEqual)
+
+-- | How many pairs each property draws.
+runs ∷ Int
+runs = 40
+
+-- | How many analyses the reach is judged on.
+sampleSize ∷ Int
+sampleSize = 20
+
+-- | The fewest conjuncts every many-conjunct subject has.
+fewestMany ∷ Int
+fewestMany = 5
+
+layoutForksGeneratedSpec ∷ Spec Unit
+layoutForksGeneratedSpec = describe "Features.Layout, generated forks" do
+  it "every many-conjunct analysis has a subject of five or more" do
+    sample ← liftEffect (randomSample' sampleSize genManyConjuncts)
+    map (\analysis → subjectCount analysis >= fewestMany) sample
+      `shouldEqual` Array.replicate sampleSize true
+  it "bounds and clearance hold with the fixed metric" do
+    liftEffect (quickCheckGen' runs (fixedHolds <$> genPair))
+  it "bounds and clearance hold in EB Garamond" do
+    withGaramond garamondSettings \metrics style → liftEffect
+      (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
+
+-- | A many-conjunct analysis and a random one, checked together.
+genPair ∷ Gen (Tuple Analysis Analysis)
+genPair = Tuple <$> genManyConjuncts <*> genCompounds
+
+-- | How many conjuncts the first alternative's subject has.
+subjectCount ∷ Analysis → Int
+subjectCount analysis = countOf (NonEmptyArray.head analysis.alternatives)
+  where
+  countOf (SimpleSentence clause) =
+    NonEmptyArray.length (compoundItems (nominalConjuncts clause.subject))
+
+fixedHolds ∷ Tuple Analysis Analysis → Result
+fixedHolds (Tuple many random) = faultsOrReasons
+  (traverse (throughFormat >=> drawn fixtureSettings) [ many, random ])
+  (faultsOf referenceMetrics fixtureSettings.textGap)
+
+garamondHolds ∷ TextMetrics → Style → Tuple Analysis Analysis → Result
+garamondHolds metrics style (Tuple many random) = faultsOrReasons
+  (traverse (throughFormat >=> drawnAll style) [ many, random ])
+  (namedBy [ many, random ] (faultsOf metrics garamondSettings.textGap))
+
+-- | Each drawing's faults, and where there are any, the sentences they
+-- | were found in, so that a failing run can be drawn again.
+namedBy
+  ∷ Array Analysis → (Drawing → Array String) → Drawing → Array String
+namedBy analyses faults drawing =
+  if Array.null found then [] else withSentences
+  where
+  found = faults drawing
+  withSentences = found <> map _.sentence analyses
+
+-- | The analysis written as JSON v2 and decoded, or why decoding did not
+-- | give back the analysis it was written from.
+throughFormat ∷ Analysis → Either String Analysis
+throughFormat analysis = case decodedAnalysis (encodedAnalysis analysis) of
+  Right decoded | decoded == analysis → Right decoded
+  outcome → Left (changedBy outcome)
+  where
+  changedBy outcome = "format v2 changed the analysis: " <> show outcome
+
+-- | No faults in any drawing, and no reason nothing was drawn.
+faultsOrReasons
+  ∷ Either String (Array (Array Drawing)) → (Drawing → Array String) → Result
+faultsOrReasons outcome faults = either failed found outcome
+  where
+  failed reason = [ reason ] === []
+  found drawings = Array.concatMap faults (Array.concat drawings) === []
+
+-- | Bounds and clearance faults, under the metrics and the text gap.
+faultsOf ∷ TextMetrics → Units → Drawing → Array String
+faultsOf metrics textGap drawing = boundsFaults metrics drawing
+  <> clearanceFaults metrics textGap drawing

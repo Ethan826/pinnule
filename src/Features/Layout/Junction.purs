@@ -20,10 +20,9 @@
 -- | start and the slant's end, is measured by the caller
 -- | (`Features.Layout.Phrase`) with the junction at that step, and the
 -- | search (`Features.Layout.JunctionSearch`) checks its candidates
--- | against what is drawn there (review round 4, F2: the caller measures
--- | the object at the step tried first, `firstTried`, and moves it to the
--- | others; to draw exactly it measures it again at the step found and
--- | goes on from there, `junctionPartsAt`).
+-- | against what is drawn there (review round 4, F2: the object measured
+-- | at `firstTried`, moved to the others, then again exactly at the step
+-- | found, `junctionPartsAt`, which keeps the floor).
 -- |
 -- | The search starts from the least drawing, the horizontal as long as
 -- | the inset, the words and the padding after them, and goes no further
@@ -123,12 +122,13 @@ junctionParts
 junctionParts style input measured =
   searched (probeOf style input measured) (startingRange style input)
 
--- | The parts measured with the junction at the step given if every
--- | margin holds there as drawn, otherwise at the first step after it at
--- | which they do.
+-- | The parts at the step given, or at the least step if later (P2-T04
+-- | review round 2, F1), if every margin holds there as drawn, otherwise
+-- | at the first step after it at which they do.
 junctionPartsAt
   ∷ ∀ e a. Style → JunctionInput → Measured e a → Units → Either e a
-junctionPartsAt style input measured = onward (probeOf style input measured)
+junctionPartsAt style input measured steps =
+  onward (probeOf style input measured) (max steps (leastStep style input))
 
 -- | The step at which the search first measures the phrase.
 firstTried ∷ Style → JunctionInput → Units
@@ -155,8 +155,12 @@ startingRange style input =
   , model: leastHolds
   }
   where
-  start = max (carryingSteps style input) input.floor
+  start = leastStep style input
   leastHolds steps = clearAt style input (leastDrawn style input steps)
+
+-- | The first step that carries the word, no higher than the floor.
+leastStep ∷ Style → JunctionInput → Units
+leastStep style input = max (carryingSteps style input) input.floor
 
 -- | The least step at which the slant runs an em / 16 past the end of
 -- | the preposition's word: 5 k ≥ 5 (word's steps) + advance + em / 16.
@@ -193,8 +197,7 @@ movedTo drawn steps = drawn
   moved point = displace point (stepsDown (steps <> negateUnits drawn.steps))
 
 -- | Whether every margin holds as drawn: the preposition's box from the
--- | horizontal, from the corner when the slant turns there and from the
--- | words, and the slant from the words.
+-- | horizontal, its corner if any and the words; the slant from the words.
 clearAt ∷ Style → JunctionInput → Drawn → Boolean
 clearAt style input drawn =
   clearBeyond textMargin box (levelPolygon horizontal)

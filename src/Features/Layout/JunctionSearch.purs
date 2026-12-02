@@ -61,13 +61,12 @@ firstCandidate range = firstHolding range.model range.low range.top
 
 -- | The parts at the step given if every margin holds there as drawn,
 -- | otherwise at the first one after it that does; a loop, each step a
--- | call in tail position.
+-- | call in tail position. A failure, or parts that hold, are the result
+-- | as measured, so no arm rebuilds the `Either`.
 onward ∷ ∀ e a. Probe e a → Units → Either e a
 onward probe steps = case probe.measuredAt steps of
-  Left failure → Left failure
-  Right parts
-    | probe.clear parts → Right parts
-    | otherwise → onward probe (nextStep steps)
+  Right parts | not (probe.clear parts) → onward probe (nextStep steps)
+  measured → measured
 
 -- | The parts known at the top if the model's first step is the top,
 -- | otherwise those the phrase measured at the candidate leads to.
@@ -78,12 +77,12 @@ picked probe range candidate = case range.known of
 
 -- | The range narrowed by what the phrase measures at the candidate.
 tried ∷ ∀ e a. Probe e a → Range a → Units → Either e a
-tried probe range candidate = case probe.measuredAt candidate of
-  Left failure → Left failure
-  Right parts
-    | probe.clear parts → searched probe (holding probe range candidate parts)
-    | candidate >= range.top → onward probe (nextStep candidate)
-    | otherwise → searched probe (failing probe range candidate parts)
+tried probe range candidate = probe.measuredAt candidate >>= narrowed
+  where
+  narrowed parts
+    | probe.clear parts = searched probe (holding probe range candidate parts)
+    | candidate >= range.top = onward probe (nextStep candidate)
+    | otherwise = searched probe (failing probe range candidate parts)
 
 -- | The range with the candidate the highest step to try, its drawing
 -- | the model.
