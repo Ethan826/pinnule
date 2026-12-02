@@ -194,7 +194,10 @@ Apart from that, T03's modules use `arrays`, `either`,
 ## Tooling: fontTools 4.60.2 (owner-side, T04 preparation)
 
 - Why: `tools/fonts/build.py` reads the font's `head`, `hhea`, `hmtx`,
-  `cmap` and `fvar` tables with it.
+  `cmap` and `fvar` tables with it. Since P2-T04c (owner, 2026-12-02) it also
+  instantiates and subsets the font (`fontTools.varLib.instancer`,
+  `fontTools.subset`) to write `embed.woff`, the Latin-1 WOFF that
+  `render --embed-font` embeds; zlib only, so no `brotli`.
 - Footprint: a Python package on the owner's machine, used only to
   (re)build a font entry. Not a dependency of the library, the tests or
   the gates; `scripts/fonts.mjs` and the tests read only the extracted

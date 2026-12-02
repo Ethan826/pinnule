@@ -11,6 +11,10 @@ hashes match, and writes, beside source.json:
   units, with the source hashes it was built from. No kerning: layout
   measures a string as the sum of its code points' advances.
 - LICENSE.txt: the license file, byte for byte.
+- embed.woff: the instance subset to Latin-1, the en and em dashes and
+  the curly quotes, as WOFF, for `pinnule render --embed-font`
+  (P2-T04c); embed.json records its SHA-256, the code points it covers
+  and the source it was built from.
 
 The output depends only on the pinned bytes, so a rebuild gives the same
 files. Adding a font is adding a directory with a source.json and running
@@ -75,6 +79,59 @@ def metrics(font, source):
     }
 
 
+EMBED_CODE_POINTS = (
+    list(range(0x20, 0x7F))
+    + list(range(0xA0, 0x100))
+    + [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D]
+)
+
+
+def embed_font(font, instance, work):
+    """The static instance (variation tables dropped even at the default
+    instance), subset to EMBED_CODE_POINTS as WOFF (zlib): no layout
+    features, no hinting, every name kept, and the head table's modified
+    time left as the source has it, so a rebuild gives the same bytes."""
+    from fontTools import subset
+
+    options = subset.Options()
+    options.flavor = "woff"
+    options.layout_features = []
+    options.name_IDs = ["*"]
+    options.notdef_outline = True
+    options.hinting = False
+    if "fvar" in font:
+        from fontTools.varLib.instancer import instantiateVariableFont
+
+        font = instantiateVariableFont(font, instance)
+    font.recalcTimestamp = False
+    instance_path = os.path.join(work, "instance.ttf")
+    font.save(instance_path, reorderTables=True)
+    subsetted = TTFont(instance_path, recalcTimestamp=False)
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=EMBED_CODE_POINTS)
+    subsetter.subset(subsetted)
+    subsetted.flavor = "woff"
+    subsetted.recalcTimestamp = False
+    embed_path = os.path.join(work, "embed.woff")
+    subsetted.save(embed_path, reorderTables=True)
+    with open(embed_path, "rb") as handle:
+        data = handle.read()
+    covered = sorted(subsetted.getBestCmap().keys())
+    return data, covered
+
+
+def embed_record(data, covered, source):
+    return {
+        "file": "embed.woff",
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "codePoints": covered,
+        "builtFrom": {
+            "font": source["font"]["sha256"],
+            "instance": source["instance"],
+        },
+    }
+
+
 def main(font_dir):
     with open(os.path.join(font_dir, "source.json"), encoding="utf-8") as handle:
         source = json.load(handle)
@@ -89,9 +146,18 @@ def main(font_dir):
             source["licenseFile"]["sha256"],
             os.path.join(work, "LICENSE.txt"),
         )
-        table = metrics(instance_font(font_path, source["instance"]), source)
+        instance = instance_font(font_path, source["instance"])
+        table = metrics(instance, source)
+        embed_bytes, covered = embed_font(
+            TTFont(font_path), source["instance"], work
+        )
     with open(os.path.join(font_dir, "metrics.json"), "w", encoding="utf-8") as out:
         json.dump(table, out, sort_keys=True, separators=(",", ":"))
+        out.write("\n")
+    with open(os.path.join(font_dir, "embed.woff"), "wb") as out:
+        out.write(embed_bytes)
+    with open(os.path.join(font_dir, "embed.json"), "w", encoding="utf-8") as out:
+        json.dump(embed_record(embed_bytes, covered, source), out, sort_keys=True, indent=1)
         out.write("\n")
     with open(os.path.join(font_dir, "LICENSE.txt"), "wb") as out:
         out.write(license_bytes)
