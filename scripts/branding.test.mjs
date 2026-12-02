@@ -46,7 +46,7 @@ describe("preview panels", () => {
     .filter((name) => name.endsWith("-panel.svg"))
 
   it("exist for the README's diagram", () => {
-    assert.ok(panels.includes("cold-rain-panel.svg"))
+    assert.ok(panels.includes("road-to-hell-panel.svg"))
   })
 
   for (const panel of panels) {

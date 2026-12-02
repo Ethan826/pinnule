@@ -24,24 +24,27 @@ on its own and placed without knowing where it will end up, so the same
 rules draw "Birds fly." and a 97-word records-release authorization, with
 no coordinates written by hand.
 
-Here is Pinnule's drawing of "The cold November rain is falling.":
+Here is Pinnule's drawing of "The road to hell is paved with good
+intentions.":
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)"
-      srcset="docs/previews/cold-rain-panel.svg">
-    <img src="docs/previews/cold-rain.svg" width="560"
-      alt="A Reed–Kellogg diagram of The cold November rain is falling: rain and is falling on a baseline split by a vertical divider, with The, cold and November on slanted lines below rain">
+      srcset="docs/previews/road-to-hell-panel.svg">
+    <img src="docs/previews/road-to-hell.svg" width="560"
+      alt="A Reed–Kellogg diagram of The road to hell is paved with good intentions: road and is paved on a baseline split by a vertical divider; The and the phrase to hell hang below road, and the phrase with intentions hangs below is paved, with good on a slant below intentions">
   </picture>
 </p>
 
 ## Status
 
-Pre-release. Pinnule draws simple sentences: a subject, a verb, an
-optional direct object, and modifiers one level deep. Prepositional
-phrases, complements, compound parts and clauses come in later phases.
-The intent is in [vision.md](vision.md), and the current plan in
-[docs/plans/2026-11-30-phase-1-plan.md](docs/plans/2026-11-30-phase-1-plan.md).
+Pre-release. Pinnule draws one-clause sentences: a subject, a verb, an
+optional direct object, modifiers with modifiers of their own ("very
+quietly"), and prepositional phrases, nested ("the pitch of the musical
+note"). Compound parts, appositives and possessives come next, then
+complements and clauses. The intent is in [vision.md](vision.md), and
+the current plan in
+[docs/plans/2026-12-01-phase-2-plan.md](docs/plans/2026-12-01-phase-2-plan.md).
 
 ## Usage
 
