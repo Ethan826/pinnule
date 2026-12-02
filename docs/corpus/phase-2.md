@@ -49,6 +49,57 @@ Scan checks done:
     diagram; the reference analysis treats "Suspension" and "Niagara" as
     attributive nouns (as HL Lesson 12 treats "November"), since names
     as one label arrive in P2-T05.
+- C11 to C19, S01 to S04 (2026-12-02): HL pp. 38 and 39 (scans n53,
+  n54) for Lesson 20, p. 49 (scan n64) for Lesson 28; *Key* p. 45 (scan
+  n54) for HL 20.7, 20.12 and 20.13, p. 50 (scan n59) for HL 28.10 and
+  28.12, p. 92 (scan n101) for HL 76.9. Wording matches all nine
+  sentences and S01's source. Printed diagrams:
+  - Forks (HL 20.1 for S01, 20.16 for C11; 28.8, 28.9 for C18, 28.15 for
+    C17; *Key* 20.7 for C16, 28.12 for C19): conjunct lines stacked in
+    source order, joined by one dotted vertical joiner near the apex-side
+    ends. Only the first and last conjuncts have arms to the apex; an
+    inner conjunct's line ends at the joiner (HL 20.1 "sisters", *Key*
+    28.12 "bud" and "flower", 28.14). The apex is level with the middle
+    of the stack, and the clause's line runs on from it. Each gap's
+    conjunction is written rotated, reading downward, in that gap
+    between the joiner and the apex; "x" marks an understood one. A
+    compound subject closes rightward; a compound predicate and a
+    compound object open rightward after their dividers. A predicate
+    with a shared object closes again before the object divider
+    (C17, and HL 28.8); its one joiner stands on the opening side. A
+    predicate whose parts have their own objects does not close (C18,
+    printed abridged: "revolves" over "keeps | side").
+  - Shared modifiers hang from the merged segment: "anxious" (S01's
+    source) and "Every" (C19) between the subject's apex and the
+    divider; in C19, "beyond the reach of art" hangs from the object's
+    merged segment between the object divider and the object fork's
+    apex, so Reed and Kellogg read it as modifying the compound object.
+    That is C19's reference reading (open item below, closed).
+  - Correlative (C11): "Both" is written rotated, parallel to the joiner
+    on the apex side of "and", and joined to "and" by a short dotted
+    line perpendicular to the joiner. The second diagram (*Key* p. 92,
+    HL 76.9, "Either Hamlet was mad, or he feigned madness", clauses,
+    Phase 3) joins "Either" to "or" the same way (open item below,
+    closed).
+  - Coordinated modifiers (C12 on HL p. 39, C13 on *Key* p. 45): the
+    slants stand side by side under the word, a dotted line crosses
+    between neighbouring slants a little below the word's line, and each
+    conjunction ("x" if understood) is written above it in its gap. In
+    C12 "The" hangs apart, outside the dotted line, so the article is
+    not shared by a coordination; it is an ordinary modifier of
+    "powers".
+  - Coordinated phrases (C14 on HL p. 39, C15 on *Key* p. 45): the
+    prepositions' slants stand side by side joined by the same dotted
+    line; the first phrase's object hangs lower than the second's, below
+    the foot of the second slant. In C15 "at an early period" and the
+    coordinated "in China and in other parts of Asia" all hang from "was
+    used"; "of Asia" nests under "parts".
+  - Compound object of a preposition (S02's construct; *Key* p. 50,
+    HL 28.10, "of bread and butter, ..."): the fork opens from the
+    phrase's horizontal just after the junction. 28.10's conjuncts are
+    themselves compounds, out of scope; only the opening is used.
+  - C13, C14, C15 and C16 have no diagram in HL; their *Key* diagrams
+    match the reference analyses above.
 
 ## Sentences
 
@@ -65,14 +116,14 @@ Scan checks done:
 | C09 | HL 17.12 | The first astronomical observatory in Europe was erected at Seville by the Saracens. | phrase on the subject; two phrases on the verb | P2-T03 |
 | C10 | HL 17.14 | The body of the great Napoleon was carried back from St. Helena to France. | adverb and two phrases on the verb; name as an object ("St. Helena", so with names) | P2-T05 |
 | C11 | HL 20.16 | Both friend and foe applauded. | correlative; compound subject | P2-T04 |
-| C12 | HL 20.3 | The mental, moral, and muscular powers are improved by use. | coordinated adjectives with an understood joiner; shared article | P2-T04 |
-| C13 | HL 20.13 | Some men sin deliberately and presumptuously. | coordinated adverbs | P2-T04 |
-| C14 | HL 20.4 | The hero of the Book of Job came from a strange land and of a strange parentage. | coordinated phrases (dotted line between slants) | P2-T04 |
-| C15 | HL 20.12 | A sort of gunpowder was used at an early period in China and in other parts of Asia. | coordinated phrases; nested phrase | P2-T04 |
+| C12 | HL 20.3 | The mental, moral, and muscular powers are improved by use. | coordinated adjectives with an understood joiner; shared article | P2-T04b |
+| C13 | HL 20.13 | Some men sin deliberately and presumptuously. | coordinated adverbs | P2-T04b |
+| C14 | HL 20.4 | The hero of the Book of Job came from a strange land and of a strange parentage. | coordinated phrases (dotted line between slants) | P2-T04b |
+| C15 | HL 20.12 | A sort of gunpowder was used at an early period in China and in other parts of Asia. | coordinated phrases; nested phrase | P2-T04b |
 | C16 | HL 20.7 | All forms of the lever and all the principal kinds of hinges are found in the body. | compound subject, each conjunct with its own modifiers | P2-T04 |
 | C17 | HL 28.15 | James and John study and recite grammar and arithmetic. | compound subject, predicate and object; shared object (rejoin) | P2-T04 |
 | C18 | HL 28.9 | The moon revolves, and keeps the same side toward us. | compound predicate, one part with its own object (no rejoin) | P2-T04 |
-| C19 | HL 28.12 | Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art. | shared modifier on a compound subject; compound object with understood joiners | P2-T04 |
+| C19 | HL 28.12 | Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art. | shared modifier on a compound subject; compound object with understood joiners and a shared phrase (the *Key*'s reading) | P2-T04 |
 | C20 | HL 33.1 | Elizabeth's favorite, Raleigh, was beheaded by James I. | possessive; appositive; name | P2-T05 |
 | C21 | HL 33.3 | St. Paul, the apostle, was beheaded in the reign of Nero. | appositive with its own modifier; names | P2-T05 |
 | C22 | HL 33.14 | John, the beloved disciple, lay on his Master's breast. | appositive; nested possessive ("his" on "Master's") | P2-T05 |
@@ -115,6 +166,7 @@ says where it comes from.
 | Coordinated phrases | C14, C15 |
 | Shared modifier on a compound subject | C19, S01 |
 | Shared modifier on a compound predicate | S03 |
+| Shared modifier on a compound object | C19 |
 | Correlative | C11 |
 | Understood joiner, drawn "(and)" | C12, C19, S01, S02 |
 | Appositive, simple | C20, C21, C22 |
@@ -149,11 +201,8 @@ up:
 ## Open items
 
 - **A second correlative diagram** (notation reference, open question 4).
-  The only correlative with a diagram in *Higher Lessons* is 20.16; the
-  others in the book (Lesson 90 and later) are usage exercises without
-  diagrams. Search the *Key* scans before P2-T04; if none is found,
-  P2-T04's task file records that the geometry rests on one scan.
-- **C19's last phrase.** "beyond the reach of art" may modify "displays"
-  or the compound object; the scan check takes Reed and Kellogg's reading
-  from the *Key* if it has this sentence, else the corpus records both as
-  alternatives.
+  Closed 2026-12-02: *Key* p. 92, HL 76.9 (scan check above).
+- **C19's last phrase.** Closed 2026-12-02: the *Key* (p. 50) hangs
+  "beyond the reach of art" from the compound object's merged segment;
+  the reference analysis makes it a modifier shared by the compound
+  object, one alternative.

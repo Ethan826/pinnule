@@ -346,6 +346,12 @@ the existing extents:
     which leaves the short merged segment after the divider) reserves
     lines from a common left edge V. Joiners stand just inside the apex
     side's edge, and a fork with both sides has an apex on each.
+  - *Amended 2026-12-02 (owner, from the scans):* only the first and
+    last conjuncts have arms; an inner conjunct's line ends at the dotted
+    joiner, as in every printed fork (HL 20.1, *Key* 28.12), so only the
+    outer lines are held to the 4-unit lattice. The apex is level with
+    the middle of the stack. A fork with both sides has one joiner, on
+    its opening side (HL 28.15). See P2-T04's task file.
   - *Arms* run along the slant directions the oracle already handles,
     (3, 4) and (3, −4), with horizontal and vertical segments. Beyond W
     nothing of any conjunct exists, so there each line is extended to
