@@ -16,11 +16,15 @@ is complete. Phase 2 is designed and planned
 (`docs/plans/2026-12-01-phase-2-design.md`, `-plan.md`); its corpus is
 `docs/corpus/phase-2.md`; P2-T01 (format v2), P2-T02 (modifiers of
 modifiers), P2-T03 (prepositional phrases) and P2-T04 (compounds as forks) have
-landed, and P2-T04c (the font embedded in published drawings); next:
-P2-T04b (coordinated modifiers). The plan, each tranche's task file and the deferred work
+landed, and P2-T04c (the font embedded in published drawings) and
+P2-T04e (fast and slow test tiers); P2-T04b (coordinated modifiers) is
+paused on the local branch `p2t04b-wip` and resumes next. The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
+The tests have two tiers (P2-T04e): run `npm run test`, the fast tier,
+while iterating and once per mutant; run `npm run test:slow` once before
+a handoff and report its result. `verify` runs both.
 `verify` runs `check` (strict build, purs-tidy, layout, imports, negative
 cases, fonts, style, vendored skills) and `test` (the PureScript specs and the
 gates' own tests).

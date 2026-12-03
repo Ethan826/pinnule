@@ -271,3 +271,24 @@ and `tuples`, each with its entry above: the font specs build an advance
 table as a `Data.Map` from `Tuple`s with `traverse`, and the in-memory
 disk of the command-line specs is a `Data.Map`. They add nothing to
 `.spago/p` or the lockfile's package list.
+
+## Tests: datetime 6.1.0, lazy 6.0.0, node-process 11.2.0, refs 6.0.0 (P2-T04e)
+
+- Why: P2-T04e's test runner reads each test's duration
+  (`datetime`, for the timing report), builds the fixed metric's style
+  once on first use (`lazy`), reads `PINNULE_TEST_TIER` and sets the exit
+  code (`node-process`, already a library dependency of `Runtime`), and
+  shares fixtures built once per run (`refs`).
+- Alternatives: a foreign `.js` timer or cache in the tests (no published
+  source, and the core rule against foreign files is kept in tests too);
+  rebuilding fixtures per test (what P2-T04e removes).
+- Footprint: test build only. All four were already in `.spago/p` and the
+  lockfile's package list through other packages (`spec`, `aff`,
+  `node-fs`), so nothing new is downloaded; `spago.lock` gains only the
+  test workspace's dependency names. Their foreign files call the
+  JavaScript standard library and Node's `process` and import nothing
+  else.
+- License: BSD-3-Clause (`datetime`, `lazy`, `refs`); MIT
+  (`node-process`).
+- Supervising session's record of the owner-approved tranche,
+  2026-12-03 (the implementer could not edit `docs/`).
