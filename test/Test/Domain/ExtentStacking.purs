@@ -15,8 +15,13 @@
 -- | + o_j + gap. The oracle tries offsets upward from the floor and takes
 -- | the first that holds against each earlier fragment one by one, using
 -- | none of `merge`, `fit` or `fitBelow`. The evidence is bounded by the
--- | grammar; it is not a proof.
-module Test.Domain.ExtentStacking (extentStackingSpec) where
+-- | grammar; it is not a proof. The worked cases are in
+-- | `Test.Domain.ExtentStackingSpec`.
+module Test.Domain.ExtentStacking
+  ( extentStackingProperties
+  , stackedOffsets
+  , cell
+  ) where
 
 import Prelude
 
@@ -33,12 +38,10 @@ import Domain.Extent
   , shiftExtent
   )
 import Domain.Geometry (Units, fromInt, toBigInt)
-import Effect.Class (liftEffect)
 import JS.BigInt as BigInt
-import Test.QuickCheck (Result, quickCheckGen', (===))
+import Test.QuickCheck (Result, (===))
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, suchThat, vectorOf)
-import Test.Spec (Spec, describe, it)
-import Test.Spec.Assertions (shouldEqual)
+import Test.Sampled (SampledGroup, Sizes, property)
 
 -- | A fragment: per column, nothing or its interval.
 type Fragment = Array (Maybe { top ∷ Int, bottom ∷ Int })
@@ -48,24 +51,20 @@ type Placed = { fragment ∷ Fragment, offset ∷ Int }
 stackingGap ∷ Int
 stackingGap = 1
 
--- | How many stacks each run draws.
-runs ∷ Int
-runs = 2000
+-- | How many stacks the oracle is compared on: 2000 in the slow tier, as
+-- | before the tiers. The fast tier runs no brute-force oracle (P2-T04e
+-- | ruling 1), so it never uses the small size.
+stackSizes ∷ Sizes
+stackSizes = { small: 100, full: 2000 }
 
-extentStackingSpec ∷ Spec Unit
-extentStackingSpec = describe "Domain.Extent, fitBelow" do
-  it "places below the accumulated extent, not the one above alone" do
-    -- A long, a short middle and a long fragment: the third must clear
-    -- the first in column 1, which the second leaves open; against the
-    -- second alone it would stand at 2.
-    stackedOffsets
-      [ [ cell 0 0, cell 0 2 ], [ cell 0 0, Nothing ], [ cell 0 0, cell 0 0 ] ]
-      `shouldEqual` [ 0, 1, 3 ]
-  it "keeps the ordering floor where the columns share nothing" do
-    stackedOffsets [ [ cell 0 2, Nothing ], [ Nothing, cell 0 0 ] ]
-      `shouldEqual` [ 0, 0 ]
-  it "agrees with a brute-force search over offsets" do
-    liftEffect (quickCheckGen' runs (agrees <$> genStack))
+extentStackingProperties ∷ SampledGroup
+extentStackingProperties =
+  { path: [ "Domain.Extent, fitBelow" ]
+  , checks:
+      [ property stackSizes "agrees with a brute-force search over offsets"
+          (agrees <$> genStack)
+      ]
+  }
 
 -- | The accumulated stacking and the oracle give the same offsets.
 agrees ∷ Array Fragment → Result

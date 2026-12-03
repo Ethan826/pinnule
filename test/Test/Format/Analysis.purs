@@ -30,6 +30,7 @@ import Test.AnalysisJson
   , loveConquersWith
   , modifier
   )
+import Test.Deferred (deferred)
 import Test.Format.AnalysisCompoundStructure (analysisCompoundStructureSpec)
 import Test.Format.AnalysisCompounds (analysisCompoundsSpec)
 import Test.Format.AnalysisFailures (analysisFailuresSpec)
@@ -41,38 +42,45 @@ import Test.Spec.Assertions (shouldEqual)
 
 analysisSpec ∷ Spec Unit
 analysisSpec = describe "Format.Analysis" do
-  it "decodes each reference sentence to the analysis built by hand" do
-    decodedAnalysis loveConquersJson `shouldEqual` Right loveConquers
-    decodedAnalysis clearThinkingJson `shouldEqual` Right clearThinking
-    decodedAnalysis coldRainJson `shouldEqual` Right coldRain
-    decodedAnalysis loveConquersAllJson `shouldEqual` Right loveConquersAll
-  it "decodes the owner's example, the verb's adverb under its key" do
-    decodedAnalysis leavesFallJson `shouldEqual` Right leavesFall
-  it "reads a noun's modifiers left out, empty or null as none" do
-    for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
-      decodedAnalysis (loveConquersWith _ { subject = loveWith spelling })
-        `shouldEqual` Right loveConquers
-  it "reads a verb's modifiers left out, empty or null as none" do
-    for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
-      decodedAnalysis (loveConquersWith _ { verb = conquersWith spelling })
-        `shouldEqual` Right loveConquers
-  it "reads a direct object left out or null as none" do
+  it "decodes each reference sentence to the analysis built by hand"
+    (deferred decodesReferenceSentences)
+  it "decodes the owner's example, the verb's adverb under its key"
+    $ deferred \_ →
+        decodedAnalysis leavesFallJson `shouldEqual` Right leavesFall
+  it "reads a noun's modifiers left out, empty or null as none"
+    $ deferred \_ →
+        for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
+          decodedAnalysis (loveConquersWith _ { subject = loveWith spelling })
+            `shouldEqual` Right loveConquers
+  it "reads a verb's modifiers left out, empty or null as none"
+    $ deferred \_ →
+        for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
+          decodedAnalysis (loveConquersWith _ { verb = conquersWith spelling })
+            `shouldEqual` Right loveConquers
+  it "reads a direct object left out or null as none" $ deferred \_ →
     for_ [ "", ", \"directObject\": null" ] \spelling →
       decodedAnalysis (loveConquersWith _ { object = spelling })
         `shouldEqual` Right loveConquers
-  it "tells the spellings of none from a modifier and an object" do
-    decodedAnalysis (loveConquersWith _ { subject = loveWith trueLove })
-      `shouldEqual` Right trueLoveConquers
-    decodedAnalysis (loveConquersWith _ { verb = conquersWith atLast })
-      `shouldEqual` Right loveConquersAtLast
-    decodedAnalysis (loveConquersWith _ { object = allObject })
-      `shouldEqual` Right loveConquersAllObject
+  it "tells the spellings of none from a modifier and an object"
+    (deferred tellsNoneApart)
   analysisFailuresSpec
   analysisModifiersSpec
   analysisPhrasesSpec
   analysisCompoundsSpec
   analysisCompoundStructureSpec
   where
+  decodesReferenceSentences _ = do
+    decodedAnalysis loveConquersJson `shouldEqual` Right loveConquers
+    decodedAnalysis clearThinkingJson `shouldEqual` Right clearThinking
+    decodedAnalysis coldRainJson `shouldEqual` Right coldRain
+    decodedAnalysis loveConquersAllJson `shouldEqual` Right loveConquersAll
+  tellsNoneApart _ = do
+    decodedAnalysis (loveConquersWith _ { subject = loveWith trueLove })
+      `shouldEqual` Right trueLoveConquers
+    decodedAnalysis (loveConquersWith _ { verb = conquersWith atLast })
+      `shouldEqual` Right loveConquersAtLast
+    decodedAnalysis (loveConquersWith _ { object = allObject })
+      `shouldEqual` Right loveConquersAllObject
   loveWith rest = "{ \"head\": { \"noun\": \"Love\" }" <> rest <> " }"
   conquersWith rest = "{ \"words\": [ \"conquers\" ]" <> rest <> " }"
   trueLove = ", \"modifiers\": [ " <> modifier "true" "adjective" <> " ]"

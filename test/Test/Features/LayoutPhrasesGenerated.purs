@@ -10,7 +10,7 @@
 -- | with the fixed metric and the fixtures' settings and with EB Garamond
 -- | and the reference settings.
 module Test.Features.LayoutPhrasesGenerated
-  ( layoutPhrasesGeneratedSpec
+  ( layoutPhrasesGenerated
   ) where
 
 import Prelude
@@ -44,26 +44,44 @@ import Test.PhraseAnalysisGenerators
   , genBoundaryPhrases
   , genPhrases
   )
-import Test.QuickCheck (Result, quickCheckGen, (===))
+import Test.QuickCheck (Result, quickCheckGen', (===))
 import Test.QuickCheck.Gen (Gen, randomSample')
-import Test.Spec (Spec, describe, it)
+import Test.Sampled
+  ( SampledGroup
+  , Sizes
+  , defaultSizes
+  , property
+  , sampled
+  )
 import Test.Spec.Assertions (shouldEqual)
 
-layoutPhrasesGeneratedSpec ∷ Spec Unit
-layoutPhrasesGeneratedSpec = describe "Features.Layout, generated phrases" do
-  it "every boundary analysis is four phrases deep, both adverbs at each" do
-    sample ← liftEffect (randomSample' sampleSize genBoundaryPhrases)
+-- | The generated properties, with their sample sizes (P2-T04e ruling 4).
+layoutPhrasesGenerated ∷ SampledGroup
+layoutPhrasesGenerated =
+  { path: [ "Features.Layout, generated phrases" ]
+  , checks:
+      [ sampled reachSizes
+          "every boundary analysis is four phrases deep, both adverbs at each"
+          reachesBoundary
+      , property defaultSizes "bounds and clearance hold with the fixed metric"
+          (fixedHolds <$> genPair)
+      , sampled defaultSizes "bounds and clearance hold in EB Garamond"
+          garamondProperty
+      ]
+  }
+  where
+  reachesBoundary size = do
+    sample ← liftEffect (randomSample' size genBoundaryPhrases)
     map reachOf sample `shouldEqual`
-      Array.replicate sampleSize (Right { depth: deepestPhrase, both: true })
-  it "bounds and clearance hold with the fixed metric" do
-    liftEffect (quickCheckGen (fixedHolds <$> genPair))
-  it "bounds and clearance hold in EB Garamond" do
-    withGaramond garamondSettings \metrics style → liftEffect
-      (quickCheckGen (garamondHolds metrics style <$> genPair))
+      Array.replicate size (Right { depth: deepestPhrase, both: true })
+  garamondProperty runs = withGaramond (garamondSettings unit) \metrics style →
+    liftEffect (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
 
--- | How many boundary analyses the reach is judged on.
-sampleSize ∷ Int
-sampleSize = 50
+-- | How many boundary analyses the reach is judged on: 50 in the slow
+-- | tier, as before the tiers, and 5 in the fast tier. Every one must
+-- | reach the limits, so a smaller sample cannot miss.
+reachSizes ∷ Sizes
+reachSizes = { small: 5, full: 50 }
 
 genPair ∷ Gen (Tuple Analysis Analysis)
 genPair = Tuple <$> genBoundaryPhrases <*> genPhrases
@@ -121,7 +139,7 @@ fixedHolds (Tuple boundary random) = faultsOrReasons
 garamondHolds ∷ TextMetrics → Style → Tuple Analysis Analysis → Result
 garamondHolds metrics style (Tuple boundary random) = faultsOrReasons
   (traverse (throughFormat >=> drawnAll style) [ boundary, random ])
-  (faultsOf metrics garamondSettings.textGap)
+  (faultsOf metrics (garamondSettings unit).textGap)
 
 -- | The analysis written as JSON v2 and decoded, or why decoding did not
 -- | give back the analysis it was written from.

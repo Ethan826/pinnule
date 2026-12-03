@@ -7,7 +7,7 @@
 -- | dependents, with the fixed metric and the fixtures' settings and with
 -- | EB Garamond and the reference settings. Generated diagrams then check
 -- | the same with every role anywhere, which notation never produces.
-module Test.Features.LayoutLegsGenerated (layoutLegsGeneratedSpec) where
+module Test.Features.LayoutLegsGenerated (layoutLegsGenerated) where
 
 import Prelude
 
@@ -46,31 +46,54 @@ import Test.LayoutGenerators
   )
 import Test.Metrics (referenceMetrics)
 import Test.NestedAnalysisGenerators (genBoundaryAnalysis, genNestedAnalysis)
-import Test.QuickCheck (Result, quickCheckGen, (===))
+import Test.QuickCheck (Result, quickCheckGen', (===))
 import Test.QuickCheck.Gen (Gen, randomSample')
-import Test.Spec (Spec, describe, it)
+import Test.Sampled
+  ( SampledGroup
+  , Sizes
+  , defaultSizes
+  , property
+  , sampled
+  )
 import Test.Spec.Assertions (shouldEqual)
 
-layoutLegsGeneratedSpec ∷ Spec Unit
-layoutLegsGeneratedSpec = describe "Features.Layout, generated legs" do
-  it "every boundary analysis reaches four levels and three dependents" do
-    sample ← liftEffect (randomSample' sampleSize genBoundaryAnalysis)
+-- | The generated properties, with their sample sizes (P2-T04e ruling 4).
+layoutLegsGenerated ∷ SampledGroup
+layoutLegsGenerated =
+  { path: [ "Features.Layout, generated legs" ]
+  , checks:
+      [ sampled reachSizes
+          "every boundary analysis reaches four levels and three dependents"
+          reachesBoundary
+      , property defaultSizes "bounds and clearance hold with the fixed metric"
+          (fixedHolds <$> genPair)
+      , sampled defaultSizes "bounds and clearance hold in EB Garamond"
+          garamondProperty
+      , sampled defaultSizes
+          "bounds and clearance hold over diagrams of every role"
+          everyRole
+      ]
+  }
+  where
+  reachesBoundary size = do
+    sample ← liftEffect (randomSample' size genBoundaryAnalysis)
     map boundaryReach sample
-      `shouldEqual` Array.replicate sampleSize
+      `shouldEqual` Array.replicate size
         (Right [ Just deepest, Just mostDependents ])
-  it "bounds and clearance hold with the fixed metric" do
-    liftEffect (quickCheckGen (fixedHolds <$> genPair))
-  it "bounds and clearance hold in EB Garamond" do
-    withGaramond garamondSettings \metrics style → liftEffect
-      (quickCheckGen (garamondHolds metrics style <$> genPair))
-  it "bounds and clearance hold over diagrams of every role" do
-    liftEffect (quickCheckGen (fixedDiagramHolds <$> genNestedDiagram))
-    withGaramond garamondSettings \metrics style → liftEffect
-      (quickCheckGen (garamondDiagramHolds metrics style <$> genNestedDiagram))
+  garamondProperty runs = withGaramond (garamondSettings unit) \metrics style →
+    liftEffect (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
+  everyRole runs = do
+    liftEffect (quickCheckGen' runs (fixedDiagramHolds <$> genNestedDiagram))
+    withGaramond (garamondSettings unit) \metrics style → liftEffect
+      ( quickCheckGen' runs
+          (garamondDiagramHolds metrics style <$> genNestedDiagram)
+      )
 
--- | How many boundary analyses the reach is judged on.
-sampleSize ∷ Int
-sampleSize = 50
+-- | How many boundary analyses the reach is judged on: 50 in the slow
+-- | tier, as before the tiers, and 5 in the fast tier. Every one must
+-- | reach both limits, so a smaller sample cannot miss.
+reachSizes ∷ Sizes
+reachSizes = { small: 5, full: 50 }
 
 -- | A boundary analysis and a random one, checked together.
 genPair ∷ Gen (Tuple Analysis Analysis)
@@ -103,7 +126,7 @@ fixedHolds (Tuple boundary random) = faultsOrReasons
 garamondHolds ∷ TextMetrics → Style → Tuple Analysis Analysis → Result
 garamondHolds metrics style (Tuple boundary random) = faultsOrReasons
   (traverse (drawnAll style) [ boundary, random ])
-  (faultsOf metrics garamondSettings.textGap)
+  (faultsOf metrics (garamondSettings unit).textGap)
 
 fixedDiagramHolds ∷ Diagram → Result
 fixedDiagramHolds diagram = faultsOrReasons
@@ -113,7 +136,7 @@ fixedDiagramHolds diagram = faultsOrReasons
 garamondDiagramHolds ∷ TextMetrics → Style → Diagram → Result
 garamondDiagramHolds metrics style diagram = faultsOrReasons
   (pure <<< pure <$> drawnWith style diagram)
-  (faultsOf metrics garamondSettings.textGap)
+  (faultsOf metrics (garamondSettings unit).textGap)
 
 -- | No faults in any drawing, and no reason nothing was drawn.
 faultsOrReasons

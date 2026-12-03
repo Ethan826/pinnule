@@ -9,9 +9,6 @@ module Test.CorpusPlain (corpusPlainSpec) where
 import Prelude
 
 import Data.Foldable (for_)
-import Effect.Class (liftEffect)
-import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
 import Test.Corpus (drawnAsKept)
 import Test.Spec (Spec, describe, it)
 
@@ -28,6 +25,4 @@ compoundRows =
 corpusPlainSpec ∷ Spec Unit
 corpusPlainSpec = describe "the Phase 2 corpus, without the font" do
   it "draws C11, C16 to C19 and S01 to S04 as before P2-T04c" do
-    metrics ← liftEffect
-      (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
-    for_ compoundRows (drawnAsKept metrics plainBefore)
+    for_ compoundRows (drawnAsKept plainBefore)

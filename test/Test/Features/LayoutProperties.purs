@@ -3,20 +3,23 @@
 -- | every role assignment, for the fixed metric with the fixtures'
 -- | settings and for EB Garamond with the reference settings, where
 -- | words sit on their lines.
-module Test.Features.LayoutProperties (layoutPropertiesSpec) where
+module Test.Features.LayoutProperties
+  ( layoutProperties
+  , faultsOfAnalysis
+  ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Either (Either(..), either)
+import Data.Either (Either, either)
 import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Role(..))
 import Domain.Geometry (Units)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
+import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Features.Layout.Style (Style)
-import Test.Analyses (clearThinking, coldRain, loveConquers)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.GaramondLayout
   ( drawnAll
@@ -29,35 +32,68 @@ import Test.LayoutDiagrams (plainSlotsOf)
 import Test.LayoutFixtures (drawn, drawnDiagram, fixtureSettings)
 import Test.LayoutGenerators (genLongDiagram)
 import Test.Metrics (referenceMetrics)
-import Test.QuickCheck (Result, quickCheckGen, (===))
-import Test.QuickCheck.Gen (randomSample')
-import Test.Spec (Spec, describe, it)
+import Test.QuickCheck (Result, quickCheckGen', (===))
+import Test.QuickCheck.Gen (Gen, randomSample')
+import Test.Sampled
+  ( SampledGroup
+  , Sizes
+  , defaultSizes
+  , property
+  , sampled
+  )
 import Test.Spec.Assertions (shouldEqual)
 
-layoutPropertiesSpec ∷ Spec Unit
-layoutPropertiesSpec = describe "Features.Layout, generated" do
-  it "the reference sentences have no faults" do
-    map faultsOfAnalysis [ loveConquers, clearThinking, coldRain ]
-      `shouldEqual` [ Right [], Right [], Right [] ]
-  it "bounds hold every required box, over generated analyses" do
-    liftEffect (quickCheckGen (holds bounds <$> genAnalysis))
-  it "no stroke crosses a text box and no text boxes overlap" do
-    liftEffect (quickCheckGen (holds clearanceFaults <$> genAnalysis))
-  it "the long diagrams put every role on baselines, dividers and slants" do
-    sample ← liftEffect (randomSample' 400 genLongDiagram)
+-- | How many diagrams the reach of the generator is judged on, in both
+-- | tiers: a smaller sample could miss a role it must reach.
+reachSizes ∷ Sizes
+reachSizes = { small: 400, full: 400 }
+
+-- | Layout's generated properties, with their sample sizes (P2-T04e
+-- | ruling 4); the worked case is in `Test.Features.LayoutPropertiesSpec`.
+layoutProperties ∷ SampledGroup
+layoutProperties =
+  { path: [ "Features.Layout, generated" ]
+  , checks:
+      [ property defaultSizes
+          "bounds hold every required box, over generated analyses"
+          (holds bounds <$> genAnalysis)
+      , property defaultSizes
+          "no stroke crosses a text box and no text boxes overlap"
+          (holds clearanceFaults <$> genAnalysis)
+      , sampled reachSizes
+          "the long diagrams put every role on baselines, dividers and slants"
+          reachesRoles
+      , property defaultSizes
+          "bounds hold with words of up to 30 code points"
+          (holdsDrawn bounds <$> genLongDiagram)
+      , property defaultSizes
+          "clearance holds with words of up to 30 code points"
+          (holdsDrawn clearanceFaults <$> genLongDiagram)
+      , sampled defaultSizes
+          "bounds and clearance hold in EB Garamond, over generated analyses"
+          (inGaramond analysesHold)
+      , sampled defaultSizes
+          "bounds and clearance hold in EB Garamond, with long words"
+          (inGaramond longWordsHold)
+      ]
+  }
+  where
+  analysesHold metrics style = holdsIn metrics style every <$> genAnalysis
+  longWordsHold metrics style =
+    holdsDrawnIn metrics style every <$> genLongDiagram
+  reachesRoles size = do
+    sample ← liftEffect (randomSample' size genLongDiagram)
     map (rolesIn sample) [ baselineRoles, dividerRoles, slantRoles ]
       `shouldEqual` [ allRoles, allRoles, allRoles ]
-  it "bounds hold with words of up to 30 code points" do
-    liftEffect (quickCheckGen (holdsDrawn bounds <$> genLongDiagram))
-  it "clearance holds with words of up to 30 code points" do
-    liftEffect
-      (quickCheckGen (holdsDrawn clearanceFaults <$> genLongDiagram))
-  it "bounds and clearance hold in EB Garamond, over generated analyses" do
-    withGaramond garamondSettings \metrics style → liftEffect
-      (quickCheckGen (holdsIn metrics style every <$> genAnalysis))
-  it "bounds and clearance hold in EB Garamond, with long words" do
-    withGaramond garamondSettings \metrics style → liftEffect
-      (quickCheckGen (holdsDrawnIn metrics style every <$> genLongDiagram))
+
+-- | A property checked in EB Garamond with the reference settings, at the
+-- | tier's size.
+inGaramond
+  ∷ (TextMetrics → Style → Gen Result) → Int → Aff Unit
+inGaramond generatorIn runs = withGaramond (garamondSettings unit) check
+  where
+  check metrics style = liftEffect
+    (quickCheckGen' runs (generatorIn metrics style))
 
 -- | A check of a drawing measured with the metrics and laid out with the
 -- | text gap.
@@ -102,14 +138,14 @@ holdsIn metrics style check analysis = either failed found
   where
   failed reason = [ reason ] === []
   found drawings = Array.concatMap garamondCheck drawings === []
-  garamondCheck = check metrics garamondSettings.textGap
+  garamondCheck = check metrics (garamondSettings unit).textGap
 
 holdsDrawnIn ∷ TextMetrics → Style → Check → Diagram → Result
 holdsDrawnIn metrics style check diagram = either failed found
   (drawnWith style diagram)
   where
   failed reason = [ reason ] === []
-  found drawing = check metrics garamondSettings.textGap drawing === []
+  found drawing = check metrics (garamondSettings unit).textGap drawing === []
 
 allRoles ∷ Array Role
 allRoles = [ Primary, Secondary, Connector ]

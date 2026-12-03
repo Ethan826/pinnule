@@ -30,13 +30,14 @@ import Domain.Diagram
   , Slot
   )
 import Domain.Extent (Extent, extentOf, merge, noExtent)
-import Domain.Geometry (fromInt, toBigInt)
+import Domain.Geometry (Units, fromInt, toBigInt)
 import Domain.Primitive (Drawing, Segment, Stroke)
 import Effect.Aff (Aff)
 import Features.Layout.Slant (attachmentSpacing)
 import Features.Layout.Style (Settings, settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.Deferred (deferred)
 import Test.LayoutFixtures
   ( checkedStyle
   , drawnDiagram
@@ -61,35 +62,38 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutPhraseAdverbsSpec ∷ Spec Unit
 layoutPhraseAdverbsSpec = describe "Features.Layout, a phrase's adverbs" do
-  it "hangs a second adverb of the phrase by a leg, below the junction" do
-    case drawnDiagram referenceSettings twoAdverbs of
-      Right drawing → do
-        hangsByLeg gap drawing "also" "in" `shouldEqual` true
-        belowJunction drawing "also" `shouldEqual` Just true
-        Array.length (connectorsOf drawing) `shouldEqual` 1
-      outcome → unexpected outcome
-  it "draws every line of a phrase in its role, its object's branches too" do
-    case drawnDiagram referenceSettings heavyPhrase, withStrokes identity of
-      Right drawing, Right strokes → do
-        map (strokeOf drawing) [ "in", "dark", "very" ]
-          `shouldEqual` Array.replicate 3 (Just strokes.heavy)
-      outcome, _ → unexpected outcome
-  it "spaces a phrase's object's slants by the phrase's role" do
-    case drawnDiagram fixtureSettings spacedPhrase, fixtureStyle of
+  it "hangs a second adverb of the phrase by a leg, below the junction"
+    $ deferred \_ →
+        case drawnReference twoAdverbs of
+          Right drawing → do
+            hangsByLeg (referenceGap unit) drawing "also" "in"
+              `shouldEqual` true
+            belowJunction drawing "also" `shouldEqual` Just true
+            Array.length (connectorsOf drawing) `shouldEqual` 1
+          outcome → unexpected outcome
+  it "draws every line of a phrase in its role, its object's branches too"
+    $ deferred \_ →
+        case drawnReference heavyPhrase, withStrokes identity of
+          Right drawing, Right strokes → do
+            map (strokeOf drawing) [ "in", "dark", "very" ]
+              `shouldEqual` Array.replicate 3 (Just strokes.heavy)
+          outcome, _ → unexpected outcome
+  it "spaces a phrase's object's slants by the phrase's role" $ deferred \_ →
+    case drawnDiagram fixtureSettings spacedPhrase, fixtureStyle unit of
       Right drawing, Right style → do
         slantsApart drawing "a" "b"
           `shouldEqual` Just (toBigInt (attachmentSpacing style Primary))
       outcome, _ → unexpected outcome
-  it "moves the object right by the least fit, an em / 16 from only" do
-    case drawnDiagram referenceSettings darkUnderOnly of
-      Right drawing → do
-        map (_ > BigInt.fromInt 400) (objectInset drawing)
-          `shouldEqual` Just true
-        nearestBandGap drawing `shouldEqual` Just (BigInt.fromInt 100)
-      outcome → unexpected outcome
+  it "moves the object right by the least fit, an em / 16 from only"
+    $ deferred \_ →
+        case drawnReference darkUnderOnly of
+          Right drawing → do
+            map (_ > BigInt.fromInt 400) (objectInset drawing)
+              `shouldEqual` Just true
+            nearestBandGap drawing `shouldEqual` Just (BigInt.fromInt 100)
+          outcome → unexpected outcome
   where
-  gap = referenceSettings.textGap
-  fixtureStyle = checkedStyle fixtureSettings
+  fixtureStyle _ = checkedStyle fixtureSettings
   twoAdverbs = subjectWith
     [ phrase Secondary "in" (wordSlot "x" []) [ plain "only", plain "also" ] ]
   heavyPhrase = subjectWith
@@ -100,8 +104,18 @@ layoutPhraseAdverbsSpec = describe "Features.Layout, a phrase's adverbs" do
     [ phrase Secondary "in" (wordSlot "x" [ dark ]) [ plain "only" ] ]
   dark = Slant { role: Secondary, word: "dark", dependents: [ plain "very" ] }
 
-referenceSettings ∷ Settings
-referenceSettings = settingsAt (fromInt 1600)
+-- | The reference settings at 1600, made when a check asks for them, not
+-- | while the module loads.
+referenceSettings ∷ Unit → Settings
+referenceSettings _ = settingsAt (fromInt 1600)
+
+-- | The reference settings' text gap.
+referenceGap ∷ Unit → Units
+referenceGap _ = (referenceSettings unit).textGap
+
+-- | The diagram drawn with the reference settings, or why it could not be.
+drawnReference ∷ Diagram → Either String Drawing
+drawnReference diagram = drawnDiagram (referenceSettings unit) diagram
 
 -- | Fails, showing the primitives drawn, or why nothing was.
 unexpected ∷ ∀ a. Show a ⇒ Either String a → Aff Unit
@@ -136,9 +150,9 @@ subjectWith branches = ClauseDiagram
 belowJunction ∷ Drawing → String → Maybe Boolean
 belowJunction drawing adverb = do
   preposition ← labelNamed "in" drawing
-  horizontal ← horizontalOf referenceSettings.textGap drawing preposition
+  horizontal ← horizontalOf (referenceGap unit) drawing preposition
   label ← labelNamed adverb drawing
-  slant ← ownSlant referenceSettings.textGap drawing label
+  slant ← ownSlant (referenceGap unit) drawing label
   leg ← Array.find (endsAt slant) (levelLegs drawing)
   pure (yOf leg.from > yOf horizontal.from)
   where
@@ -147,7 +161,7 @@ belowJunction drawing adverb = do
 strokeOf ∷ Drawing → String → Maybe Stroke
 strokeOf drawing text = do
   label ← labelNamed text drawing
-  _.stroke <$> ownSlant referenceSettings.textGap drawing label
+  _.stroke <$> ownSlant (referenceGap unit) drawing label
 
 -- | How far right of the first label's slant the second's starts, with
 -- | the fixtures' text gap.
@@ -164,8 +178,8 @@ slantsApart drawing first second = do
 objectInset ∷ Drawing → Maybe BigInt
 objectInset drawing = do
   preposition ← labelNamed "in" drawing
-  horizontal ← horizontalOf referenceSettings.textGap drawing preposition
-  object ← objectOn referenceSettings.textGap drawing horizontal
+  horizontal ← horizontalOf (referenceGap unit) drawing preposition
+  object ← objectOn (referenceGap unit) drawing horizontal
   pure (xOf object.start - xOf horizontal.from)
 
 -- | The least gap, over the bands both occupy, between the extent of what
@@ -181,7 +195,7 @@ nearestBandGap drawing = do
 hungShapes ∷ Drawing → Maybe (Array Polygon)
 hungShapes drawing = do
   preposition ← labelNamed "in" drawing
-  slant ← ownSlant referenceSettings.textGap drawing preposition
+  slant ← ownSlant (referenceGap unit) drawing preposition
   only ← slantedShapes drawing "only"
   withSegments ([ slant ] <> connectorsOf drawing)
     (only <> Array.mapMaybe mitreJoin (cornersOf drawing))
@@ -191,7 +205,7 @@ branchShapes drawing = do
   dark ← slantedShapes drawing "dark"
   very ← slantedShapes drawing "very"
   label ← labelNamed "very" drawing
-  verySlant ← ownSlant referenceSettings.textGap drawing label
+  verySlant ← ownSlant (referenceGap unit) drawing label
   leg ← Array.find (endsAt verySlant) (levelLegs drawing)
   withSegments [ leg ] (dark <> very)
   where
@@ -201,7 +215,7 @@ branchShapes drawing = do
 slantedShapes ∷ Drawing → String → Maybe (Array Polygon)
 slantedShapes drawing text = do
   label ← labelNamed text drawing
-  slant ← ownSlant referenceSettings.textGap drawing label
+  slant ← ownSlant (referenceGap unit) drawing label
   stroke ← strokeRectangle slant
   box ← textPolygon referenceMetrics label
   pure [ stroke, box ]
@@ -215,4 +229,4 @@ withSegments segments shapes = withShapes <$> traverse strokeRectangle segments
 extentOfShapes ∷ Array Polygon → Extent
 extentOfShapes shapes = foldl merge noExtent (map measured shapes)
   where
-  measured = extentOf referenceSettings.bandHeight
+  measured = extentOf (referenceSettings unit).bandHeight

@@ -18,12 +18,13 @@ import Prelude
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
-import Domain.Geometry (Offset(..), displace, fromInt)
+import Domain.Geometry (Offset(..), Units, displace, fromInt)
 import Domain.Primitive (Drawing)
 import Effect.Aff (Aff)
 import Features.Layout.Style (Settings, settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.LayoutFixtures (drawn)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
@@ -44,22 +45,30 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutPhraseInsetSpec ∷ Spec Unit
 layoutPhraseInsetSpec = describe "Features.Layout, a phrase's object inset" do
-  it "draws Birds fly over hills. with a word padding of 1, clear" do
-    case drawn narrowSettings birdsOverHills of
-      Right [ drawing ] → do
-        clearanceFaults referenceMetrics narrowSettings.textGap drawing
-          `shouldEqual` []
-        drawnSlantClear drawing `shouldEqual` Just true
-      outcome → unexpected outcome
-  it "starts the object 281 right of the junction, the least clear across" do
-    case drawn narrowSettings birdsOverHills of
-      Right [ drawing ] → do
-        insetOf drawing `shouldEqual` Just (BigInt.fromInt 281)
-        acrossMargins drawing `shouldEqual` Just [ true, false ]
-      outcome → unexpected outcome
+  it "draws Birds fly over hills. with a word padding of 1, clear"
+    $ deferred \_ →
+        case drawn (narrowSettings unit) birdsOverHills of
+          Right [ drawing ] → do
+            clearanceFaults referenceMetrics (narrowGap unit) drawing
+              `shouldEqual` []
+            drawnSlantClear drawing `shouldEqual` Just true
+          outcome → unexpected outcome
+  it "starts the object 281 right of the junction, the least clear across"
+    $ deferred \_ →
+        case drawn (narrowSettings unit) birdsOverHills of
+          Right [ drawing ] → do
+            insetOf drawing `shouldEqual` Just (BigInt.fromInt 281)
+            acrossMargins drawing `shouldEqual` Just [ true, false ]
+          outcome → unexpected outcome
 
-narrowSettings ∷ Settings
-narrowSettings = (settingsAt (fromInt 1600)) { wordPadding = fromInt 1 }
+-- | The reference settings at 1600 with a word padding of 1, made when a
+-- | check asks for them, not while the module loads.
+narrowSettings ∷ Unit → Settings
+narrowSettings _ = (settingsAt (fromInt 1600)) { wordPadding = fromInt 1 }
+
+-- | The text gap of `narrowSettings`.
+narrowGap ∷ Unit → Units
+narrowGap _ = (narrowSettings unit).textGap
 
 -- | Fails, showing the primitives drawn, or why nothing was.
 unexpected ∷ ∀ a. Show a ⇒ Either String a → Aff Unit
@@ -72,8 +81,8 @@ hair = BigInt.fromInt 100
 insetOf ∷ Drawing → Maybe BigInt
 insetOf drawing = do
   preposition ← labelNamed "over" drawing
-  horizontal ← horizontalOf narrowSettings.textGap drawing preposition
-  object ← objectOn narrowSettings.textGap drawing horizontal
+  horizontal ← horizontalOf (narrowGap unit) drawing preposition
+  object ← objectOn (narrowGap unit) drawing horizontal
   pure (xOf object.start - xOf horizontal.from)
 
 -- | Whether "hills" lies an em / 16 from the slant of "over" as drawn,
@@ -81,7 +90,7 @@ insetOf drawing = do
 drawnSlantClear ∷ Drawing → Maybe Boolean
 drawnSlantClear drawing = do
   preposition ← labelNamed "over" drawing
-  slant ← ownSlant narrowSettings.textGap drawing preposition
+  slant ← ownSlant (narrowGap unit) drawing preposition
   stroke ← strokeRectangle slant
   object ← labelNamed "hills" drawing
   clearBy hair stroke <$> textPolygon referenceMetrics object
@@ -92,7 +101,7 @@ drawnSlantClear drawing = do
 acrossMargins ∷ Drawing → Maybe (Array Boolean)
 acrossMargins drawing = do
   preposition ← labelNamed "over" drawing
-  slant ← ownSlant narrowSettings.textGap drawing preposition
+  slant ← ownSlant (narrowGap unit) drawing preposition
   line ← strokeRectangle slant { to = displace slant.to (stepsAlong 4000) }
   object ← labelNamed "hills" drawing
   traverse (clearOf line) [ object, movedLabel leftward object ]

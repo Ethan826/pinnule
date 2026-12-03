@@ -20,6 +20,7 @@ import Prelude
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..))
+import Data.Lazy (Lazy, defer, force)
 import Data.Maybe (Maybe, maybe)
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
@@ -102,9 +103,10 @@ fixtureSettings =
       }
   }
 
--- | The fixtures' style, or why their settings were refused.
-referenceStyle ∷ Either String Style
-referenceStyle = checkedStyle fixtureSettings
+-- | The fixtures' style, or why their settings were refused, built on
+-- | first use.
+referenceStyle ∷ Lazy (Either String Style)
+referenceStyle = fixtureStyle
 
 -- | A value built from the reference strokes.
 withStrokes ∷ ∀ a. (Strokes → a) → Either String a
@@ -134,13 +136,20 @@ box leastX leastY greatestX greatestY =
   boxOf (at leastX leastY) (at greatestX greatestY)
 
 -- | The style for the settings and the fixed metric at 1600, or why the
--- | settings were refused.
+-- | settings were refused. The fixtures' settings' style is built once,
+-- | by the first test that needs it, and shared (P2-T04e ruling 5).
 checkedStyle ∷ Settings → Either String Style
-checkedStyle settings = lmap show (closedStyle settings)
+checkedStyle settings
+  | settings == fixtureSettings = force fixtureStyle
+  | otherwise = lmap show (closedStyle settings)
+
+-- | The fixtures' style, built when first forced.
+fixtureStyle ∷ Lazy (Either String Style)
+fixtureStyle = defer \_ → lmap show (closedStyle fixtureSettings)
 
 -- | The style for the fixed metric at 1600, its errors in a closed row.
 closedStyle ∷ Settings → Either (Variant (StyleErrors ())) Style
-closedStyle = mkStyle (fixedMetrics 1600)
+closedStyle settings = mkStyle (fixedMetrics 1600) settings
 
 maybeToEither ∷ ∀ a. Maybe a → Either String a
 maybeToEither = maybe (Left "a reference stroke was refused") Right

@@ -1,141 +1,81 @@
-module Test.Main (main) where
+-- | Runs one tier of the specs (P2-T04e ruling 1): the one the environment
+-- | variable PINNULE_TEST_TIER names, `fast` or `slow`, which
+-- | `scripts/build.mjs . test <tier>` sets. `tierSpec` gives each tier
+-- | name's spec, and scripts/tiers.mjs reads it to check what each tier
+-- | runs. After the run it prints how long each top-level describe took,
+-- | slowest first (ruling 3), and writes the name of every test it ran to
+-- | `.build/tests/<tier>.txt`.
+module Test.Main (main, tierSpec) where
 
 import Prelude
 
+import Data.Maybe (Maybe(..), maybe)
+import Data.String (joinWith)
 import Effect (Effect)
-import Test.Cli (cliSpec)
-import Test.Program.Command (commandSpec)
-import Test.Program.EmbedFont (embedFontSpec)
-import Test.Domain.Arithmetic (arithmeticSpec)
-import Test.Domain.Coordination (coordinationSpec)
-import Test.Domain.Extent (extentSpec)
-import Test.Domain.ExtentStacking (extentStackingSpec)
-import Test.Domain.Font (fontSpec)
-import Test.Domain.Geometry (geometrySpec)
-import Test.Domain.Primitive (primitiveSpec)
-import Test.Domain.TextMetrics (textMetricsSpec)
-import Test.Features.Layout (layoutSpec)
-import Test.Features.LayoutComposition (layoutCompositionSpec)
-import Test.Features.LayoutForkChain (layoutForkChainSpec)
-import Test.Features.LayoutForkDescenders (layoutForkDescendersSpec)
-import Test.Features.LayoutForkLink (layoutForkLinkSpec)
-import Test.Features.LayoutForkMargins (layoutForkMarginsSpec)
-import Test.Features.LayoutForkSpacing (layoutForkSpacingSpec)
-import Test.Features.LayoutForkWorked (layoutForkWorkedSpec)
-import Test.Features.LayoutForks (layoutForksSpec)
-import Test.Features.LayoutForkStacking (layoutForkStackingSpec)
-import Test.Features.LayoutForksGenerated (layoutForksGeneratedSpec)
-import Test.Features.LayoutGeometry (layoutGeometrySpec)
-import Test.Features.LayoutJunctionFloor (layoutJunctionFloorSpec)
-import Test.Features.LayoutJunctions (layoutJunctionsSpec)
-import Test.Features.LayoutLegRoles (layoutLegRolesSpec)
-import Test.Features.LayoutLegs (layoutLegsSpec)
-import Test.Features.LayoutLegsGenerated (layoutLegsGeneratedSpec)
-import Test.Features.LayoutMeasure (layoutMeasureSpec)
-import Test.Features.LayoutOnTheLine (layoutOnTheLineSpec)
-import Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec)
-import Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec)
-import Test.Features.LayoutPhraseOffset (layoutPhraseOffsetSpec)
-import Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec)
-import Test.Features.LayoutPhraseUnplaceable (layoutPhraseUnplaceableSpec)
-import Test.Features.LayoutPhraseWidened (layoutPhraseWidenedSpec)
-import Test.Features.LayoutPhrasePacking (layoutPhrasePackingSpec)
-import Test.Features.LayoutPhrases (layoutPhrasesSpec)
-import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGeneratedSpec)
-import Test.Features.LayoutProperties (layoutPropertiesSpec)
-import Test.Features.LayoutRules (layoutRulesSpec)
-import Test.Features.LayoutSettings (layoutSettingsSpec)
-import Test.Features.LayoutStyle (layoutStyleSpec)
-import Test.Features.Notation (notationSpec)
-import Test.Features.NotationPhrases (notationPhrasesSpec)
-import Test.Features.NotationProperties (notationPropertiesSpec)
-import Test.Features.Validate (validateSpec)
-import Test.Features.ValidateCompounds (validateCompoundsSpec)
-import Test.Features.ValidateProperties (validatePropertiesSpec)
-import Test.Features.StyleRelations (styleRelationsSpec)
-import Test.Format.Analysis (analysisSpec)
-import Test.Format.Base64 (base64Spec)
-import Test.Format.Embedding (embeddingDecodingSpec)
-import Test.Format.Gallery (gallerySpec)
-import Test.Format.Json (jsonSpec)
-import Test.Format.Metrics (metricsDecodingSpec)
-import Test.Format.Svg (svgSpec)
-import Test.Corpus (corpusSpec)
-import Test.CorpusPlain (corpusPlainSpec)
-import Test.Domain.DiagramLabels (diagramLabelsSpec)
-import Test.DrawingChecksSpec (drawingChecksSpec)
-import Test.MetricsSpec (metricsSpec)
-import Test.OverlapSpec (overlapSpec)
-import Test.Previews (previewsSpec)
-import Test.Runtime.Files (filesSpec)
+import Effect.Aff (launchAff_)
+import Effect.Class (liftEffect)
+import Effect.Ref as Ref
+import Node.Encoding (Encoding(..))
+import Node.FS.Perms (all, mkPerms)
+import Node.FS.Sync (mkdir', writeTextFile)
+import Node.Process (exit', lookupEnv)
+import Test.Spec (Spec)
+import Test.Spec.Console (write)
 import Test.Spec.Reporter (consoleReporter)
-import Test.Spec.Runner.Node (runSpecAndExitProcess)
+import Test.Spec.Runner.Node (runSpecAndGetResults)
+import Test.Spec.Runner.Node.Config (fromCommandLine)
+import Test.Spec.Summary (successful)
+import Test.Tier.Fast (fastSpec)
+import Test.Tier.Slow (slowSpec)
+import Test.Timing
+  ( Measured
+  , Results
+  , describeTimings
+  , testNames
+  , timed
+  , timingReport
+  )
 
--- | Runs every spec.
+-- | Where each tier writes the names of the tests it ran.
+namesDirectory ∷ String
+namesDirectory = ".build/tests"
+
+-- | The status for a run with no tier, or one this module does not know.
+unknownTierStatus ∷ Int
+unknownTierStatus = 2
+
+-- | Runs the tier the environment names.
 main ∷ Effect Unit
-main = runSpecAndExitProcess [ consoleReporter ] do
-  geometrySpec
-  arithmeticSpec
-  primitiveSpec
-  extentSpec
-  coordinationSpec
-  extentStackingSpec
-  textMetricsSpec
-  svgSpec
-  base64Spec
-  validateSpec
-  validatePropertiesSpec
-  validateCompoundsSpec
-  notationSpec
-  notationPhrasesSpec
-  notationPropertiesSpec
-  metricsSpec
-  layoutStyleSpec
-  layoutGeometrySpec
-  overlapSpec
-  drawingChecksSpec
-  layoutSpec
-  layoutRulesSpec
-  layoutCompositionSpec
-  layoutPropertiesSpec
-  fontSpec
-  jsonSpec
-  analysisSpec
-  gallerySpec
-  metricsDecodingSpec
-  embeddingDecodingSpec
-  commandSpec
-  embedFontSpec
-  cliSpec
-  filesSpec
-  styleRelationsSpec
-  layoutMeasureSpec
-  layoutOnTheLineSpec
-  previewsSpec
-  layoutSettingsSpec
-  layoutLegsSpec
-  layoutLegRolesSpec
-  layoutLegsGeneratedSpec
-  layoutPhrasesSpec
-  layoutJunctionsSpec
-  layoutPhrasePackingSpec
-  layoutPhraseAdverbsSpec
-  layoutPhraseInsetSpec
-  layoutPhraseOffsetSpec
-  layoutPhraseWidenedSpec
-  layoutPhraseUnplaceableSpec
-  layoutPhraseTimingSpec
-  layoutPhrasesGeneratedSpec
-  layoutForksSpec
-  layoutForkStackingSpec
-  layoutForksGeneratedSpec
-  layoutForkDescendersSpec
-  layoutForkMarginsSpec
-  layoutForkChainSpec
-  layoutForkSpacingSpec
-  layoutForkWorkedSpec
-  layoutForkLinkSpec
-  layoutJunctionFloorSpec
-  corpusSpec
-  corpusPlainSpec
-  diagramLabelsSpec
+main = lookupEnv "PINNULE_TEST_TIER" >>= maybe refuse chosen
+  where
+  chosen tier = maybe refuse (launchAff_ <<< run tier) (tierSpec tier)
+  run tier spec = do
+    config ← fromCommandLine
+    record ← liftEffect (Ref.new [])
+    results ← runSpecAndGetResults config [ consoleReporter ]
+      (timed record spec)
+    measured ← liftEffect (Ref.read record)
+    liftEffect (finish tier results measured)
+
+-- | The spec a tier name runs, if it names a tier.
+tierSpec ∷ String → Maybe (Spec Unit)
+tierSpec "fast" = Just fastSpec
+tierSpec "slow" = Just slowSpec
+tierSpec _ = Nothing
+
+-- | Prints the timing report, writes the test names, and exits 0 if every
+-- | test passed, 1 if not.
+finish ∷ String → Results → Array Measured → Effect Unit
+finish tier results measured = do
+  write (timingReport tier (describeTimings results measured))
+  mkdir' namesDirectory { recursive: true, mode: mkPerms all all all }
+  writeTextFile UTF8 (namesDirectory <> "/" <> tier <> ".txt") names
+  exit' (if successful results then 0 else 1)
+  where
+  names = joinWith "\n" (testNames results) <> "\n"
+
+refuse ∷ Effect Unit
+refuse = do
+  write "Set PINNULE_TEST_TIER to fast or slow, as `npm run test` and "
+  write "`npm run test:slow` do (scripts/build.mjs . test <tier>).\n"
+  exit' unknownTierStatus

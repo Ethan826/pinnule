@@ -18,6 +18,7 @@ import Domain.FontInstance
   , mkFontWeight
   )
 import Format.Svg (Style)
+import Test.Deferred (deferred)
 import Test.Format.Svg.Fixtures (documentOf, labelDrawing, render, style)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -25,7 +26,7 @@ import Test.Spec.Assertions.String (shouldContain, shouldNotContain)
 
 instanceSpec ∷ Spec Unit
 instanceSpec = describe "the font's instance" do
-  it "writes a weight of 700 and two other axes, exactly" do
+  it "writes a weight of 700 and two other axes, exactly" $ deferred \_ → do
     labelIn
       (instanceOf (Just 700.0) [ Tuple "slnt" (-8.0), Tuple "opsz" 12.0 ])
       `shouldContain`
@@ -35,10 +36,10 @@ instanceSpec = describe "the font's instance" do
             <> "; font-variation-settings: &quot;opsz&quot; 12,"
             <> " &quot;slnt&quot; -8\">word</text>\n"
         )
-  it "writes a weight alone with no variation settings" do
+  it "writes a weight alone with no variation settings" $ deferred \_ → do
     labelIn (instanceOf (Just 400.0) []) `shouldContain`
       (textStart <> " font-weight=\"400\"" <> shaping <> "\">word</text>\n")
-  it "writes other axes alone with no weight" do
+  it "writes other axes alone with no weight" $ deferred \_ → do
     let
       document = labelIn (instanceOf Nothing [ Tuple "opsz" 12.0 ])
     document `shouldNotContain` "font-weight"
@@ -47,11 +48,12 @@ instanceSpec = describe "the font's instance" do
           <> shaping
           <> "; font-variation-settings: &quot;opsz&quot; 12\">word</text>\n"
       )
-  it "turns automatic optical sizing off and writes a pinned opsz as set" do
-    labelIn (instanceOf Nothing [ Tuple "opsz" 12.0 ]) `shouldContain`
-      ( "&quot;clig&quot; 0; font-optical-sizing: none;"
-          <> " font-variation-settings: &quot;opsz&quot; 12\""
-      )
+  it "turns automatic optical sizing off and writes a pinned opsz as set"
+    $ deferred \_ → do
+        labelIn (instanceOf Nothing [ Tuple "opsz" 12.0 ]) `shouldContain`
+          ( "&quot;clig&quot; 0; font-optical-sizing: none;"
+              <> " font-variation-settings: &quot;opsz&quot; 12\""
+          )
   it "builds a tag of a letter, then letters, digits or trailing spaces" do
     map (map axisTagText <<< mkAxisTag) [ "opsz", "A1b2", "ab  ", "a   " ]
       `shouldEqual` [ Just "opsz", Just "A1b2", Just "ab  ", Just "a   " ]
@@ -66,7 +68,7 @@ instanceSpec = describe "the font's instance" do
     map (map show <<< mkFontWeight) [ 0.5, 1.0, 1000.0, 1000.5 ]
       `shouldEqual`
         [ Nothing, Just "(FontWeight 1)", Just "(FontWeight 1000)", Nothing ]
-  it "writes a fractional weight and opsz as decoded, exactly" do
+  it "writes a fractional weight and opsz as decoded, exactly" $ deferred \_ →
     labelIn (instanceOf (Just 425.5) [ Tuple "opsz" 10.5 ]) `shouldContain`
       ( textStart
           <> " font-weight=\"425.5\""

@@ -1,0 +1,74 @@
+-- | The slow tier (P2-T04e ruling 1), `npm run test:slow`: brute-force
+-- | oracles and generated properties at their full sample sizes, and any
+-- | describe the timing report shows over 10 s. `npm run verify` runs it,
+-- | so it gates every landing; run it once before a handoff.
+module Test.Tier.Slow (slowSpec) where
+
+import Prelude
+
+import Data.Foldable (foldr, for_)
+import Test.Domain.ArithmeticProperties (arithmeticProperties)
+import Test.Domain.ExtentStacking (extentStackingProperties)
+import Test.Domain.GeometryProperties
+  ( boxProperties
+  , pointProperties
+  , unitsProperties
+  )
+import Test.Domain.PrimitiveProperties
+  ( directionProperties
+  , segmentProperties
+  )
+import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
+import Test.Features.LayoutForksGenerated (layoutForksGenerated)
+import Test.Features.LayoutGeometryProperties
+  ( slantProperties
+  , textBoxProperties
+  )
+import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
+import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
+import Test.Features.LayoutProperties (layoutProperties)
+import Test.Features.NotationProperties (notationProperties)
+import Test.Features.ValidateProperties (validateProperties)
+import Test.Format.JsonProperties (jsonProperties)
+import Test.Deferred (deferred)
+import Test.Sampled (Sampled, SampledGroup)
+import Test.Spec (Spec, describe, it)
+
+-- | Every spec of the slow tier.
+slowSpec ∷ Spec Unit
+slowSpec = for_ groups fullGroup
+
+-- | Every group of generated properties, in the fast tier's order.
+groups ∷ Array SampledGroup
+groups =
+  [ unitsProperties
+  , pointProperties
+  , boxProperties
+  , arithmeticProperties
+  , directionProperties
+  , segmentProperties
+  , extentStackingProperties
+  , validateProperties
+  , notationProperties
+  , slantProperties
+  , textBoxProperties
+  , layoutProperties
+  , jsonProperties
+  , layoutLegsGenerated
+  , layoutPhrasesGenerated
+  , layoutForksGenerated
+  , within "Features.Layout, a fork's spacings" layoutForkStackLeast
+  ]
+
+-- | The group under one more describe, where the fast tier runs it.
+within ∷ String → SampledGroup → SampledGroup
+within outer group = group { path = [ outer ] <> group.path }
+
+-- | The group's properties at their full sizes, under its describes.
+fullGroup ∷ SampledGroup → Spec Unit
+fullGroup group = foldr describe (for_ group.checks atFull) group.path
+
+atFull ∷ Sampled → Spec Unit
+atFull property = it property.name (deferred checkFull)
+  where
+  checkFull _ = property.check property.full

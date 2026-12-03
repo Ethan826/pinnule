@@ -40,6 +40,7 @@ import Domain.TextMetrics (TextMetrics)
 import Effect (Effect)
 import Effect.Class (liftEffect)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
+import Test.Deferred (deferred)
 import Test.LayoutFixtures (laidOut)
 import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
@@ -63,7 +64,10 @@ layoutForkChainSpec = describe "Features.Layout, a chain of forks" do
         { drawn: map (const true) depths
         , steps: Array.replicate (Array.length depths - 2) 0
         }
-  it "hands each part and shared modifier its own steps, in tree order" do
+  it "hands each part and shared modifier its own steps, in tree order"
+    (deferred handsSteps)
+  where
+  handsSteps _ = do
     sharesOf (forkPrecisions (Exact (map fromInt [ 1, 2, 3, 4, 5 ])) hinted)
       `shouldEqual`
         { lines: [ [ Just [ 1, 2 ], Just [] ], [ Just [ 3 ] ] ]

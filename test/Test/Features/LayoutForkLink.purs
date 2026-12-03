@@ -20,6 +20,7 @@ import Features.Layout.Style (Settings, sixteenthOfEm)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.CompoundAnalyses (bothFriendAndFoe)
+import Test.Deferred (deferred)
 import Test.ForkReading (closingCorners, dottedLevels, xOf, yOf)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
@@ -27,9 +28,10 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutForkLinkSpec ∷ Spec Unit
 layoutForkLinkSpec = describe "Features.Layout, a correlative's line" do
-  it "keeps a 10000-unit Connector line a hair beyond both arms" do
-    withGaramond heavyConnector \_ style →
-      either fail firstClear (drawnAll style bothFriendAndFoe)
+  it "keeps a 10000-unit Connector line a hair beyond both arms"
+    $ deferred \_ →
+        withGaramond (heavyConnector unit) \_ style →
+          either fail firstClear (drawnAll style bothFriendAndFoe)
   where
   firstClear drawings = maybe (fail "no drawing") clearOfArms
     (Array.head drawings)
@@ -39,9 +41,9 @@ layoutForkLinkSpec = describe "Features.Layout, a correlative's line" do
 -- | EB Garamond's settings with the Connector role 10000 units wide, and
 -- | the gaps and dividers the least the style accepts with it: each gap
 -- | more than half the width, each divider's height at least half the
--- | width and the width again.
-heavyConnector ∷ Settings
-heavyConnector = garamondSettings
+-- | width and the width again. Built when called.
+heavyConnector ∷ Unit → Settings
+heavyConnector _ = (garamondSettings unit)
   { textGap = beyondHalf
   , hangGap = beyondHalf
   , subjectDividerRise = shown
@@ -78,7 +80,7 @@ clearOf link arm = all beyond distances || all (_ <= negate least) distances
   where
   half = toBigInt (halfRoundedUp (strokeWidth link.stroke))
   armHalf = toBigInt (halfRoundedUp (strokeWidth arm.stroke))
-  least = five * (armHalf + hair)
+  least = five * (armHalf + hairIn (garamondSettings unit))
   beyond distance = distance >= least
   apexX = xOf arm.to
   apexY = yOf arm.to
@@ -92,9 +94,9 @@ clearOf link arm = all beyond distances || all (_ <= negate least) distances
   distanceOf corner = across corner.x corner.y
   distances = map distanceOf corners
 
--- | An em / 16 in EB Garamond's settings.
-hair ∷ BigInt
-hair = toBigInt (sixteenthOfEm garamondSettings)
+-- | An em / 16 in the settings given, measured when a check runs.
+hairIn ∷ Settings → BigInt
+hairIn settings = toBigInt (sixteenthOfEm settings)
 
 three ∷ BigInt
 three = BigInt.fromInt 3

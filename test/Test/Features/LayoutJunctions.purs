@@ -21,6 +21,7 @@ import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutDiagrams (segmentsOf)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
@@ -55,29 +56,31 @@ type JunctionParts =
 
 layoutJunctionsSpec ∷ Spec Unit
 layoutJunctionsSpec = describe "Features.Layout, C05's junctions" do
-  it "draws C05's phrases on horizontals leaving their slants, nested" do
-    withGaramond garamondSettings \metrics style →
-      case drawnAll style pitchOfTheNote of
-        Right [ drawing ] → do
-          Array.sort (phrasesIn drawing)
-            `shouldEqual` [ "of/note", "of/vibration", "upon/rapidity" ]
-          turnsAtJunctions drawing `shouldEqual` [ true, true, true ]
-          stubsPastJunctions drawing `shouldEqual` []
-          map (startHeight drawing) [ "upon", "of" ]
-            `shouldEqual` [ Just zero, Just zero ]
-          [ attachedUnder metrics drawing "upon" "depends"
-          , attachedUnder metrics drawing "of" "pitch"
-          ]
-            `shouldEqual` [ Just true, Just true ]
-          nestedUnder drawing "vibration" "rapidity" `shouldEqual` true
-        outcome → unexpected outcome
-  it "puts each C05 junction at the first legal step meeting every margin" do
-    withGaramond garamondSettings \metrics style →
-      case drawnAll style pitchOfTheNote of
-        Right [ drawing ] → do
-          junctionsOf metrics drawing
-            `shouldEqual` Array.replicate 3 (Just [ true, false ])
-        outcome → unexpected outcome
+  it "draws C05's phrases on horizontals leaving their slants, nested"
+    $ deferred \_ →
+        withGaramond (garamondSettings unit) \metrics style →
+          case drawnAll style pitchOfTheNote of
+            Right [ drawing ] → do
+              Array.sort (phrasesIn drawing)
+                `shouldEqual` [ "of/note", "of/vibration", "upon/rapidity" ]
+              turnsAtJunctions drawing `shouldEqual` [ true, true, true ]
+              stubsPastJunctions drawing `shouldEqual` []
+              map (startHeight drawing) [ "upon", "of" ]
+                `shouldEqual` [ Just zero, Just zero ]
+              [ attachedUnder metrics drawing "upon" "depends"
+              , attachedUnder metrics drawing "of" "pitch"
+              ]
+                `shouldEqual` [ Just true, Just true ]
+              nestedUnder drawing "vibration" "rapidity" `shouldEqual` true
+            outcome → unexpected outcome
+  it "puts each C05 junction at the first legal step meeting every margin"
+    $ deferred \_ →
+        withGaramond (garamondSettings unit) \metrics style →
+          case drawnAll style pitchOfTheNote of
+            Right [ drawing ] → do
+              junctionsOf metrics drawing
+                `shouldEqual` Array.replicate 3 (Just [ true, false ])
+            outcome → unexpected outcome
 
 -- | Fails, showing the primitives drawn, or why nothing was.
 unexpected ∷ ∀ a. Show a ⇒ Either String a → Aff Unit
@@ -96,8 +99,8 @@ phrasesIn ∷ Drawing → Array String
 phrasesIn drawing = Array.mapMaybe phraseOf (slantedLabels drawing)
   where
   phraseOf label = do
-    horizontal ← horizontalOf garamondSettings.textGap drawing label
-    object ← objectOn garamondSettings.textGap drawing horizontal
+    horizontal ← horizontalOf (garamondSettings unit).textGap drawing label
+    object ← objectOn (garamondSettings unit).textGap drawing horizontal
     pure (label.text <> "/" <> object.text)
 
 slantedLabels ∷ Drawing → Array Label
@@ -117,8 +120,8 @@ turnsAtJunctions ∷ Drawing → Array Boolean
 turnsAtJunctions drawing = Array.mapMaybe turns (slantedLabels drawing)
   where
   turns label = do
-    horizontal ← horizontalOf garamondSettings.textGap drawing label
-    slant ← ownSlant garamondSettings.textGap drawing label
+    horizontal ← horizontalOf (garamondSettings unit).textGap drawing label
+    slant ← ownSlant (garamondSettings unit).textGap drawing label
     pure
       ( slant.to == horizontal.from
           && Array.elem (cornerOf slant horizontal) drawing.primitives
@@ -137,7 +140,7 @@ stubsPastJunctions drawing = Array.filter fromJunction (segmentsOf drawing)
   where
   junctions = Array.mapMaybe junctionOf (slantedLabels drawing)
   junctionOf label =
-    _.from <$> horizontalOf garamondSettings.textGap drawing label
+    _.from <$> horizontalOf (garamondSettings unit).textGap drawing label
   fromJunction segment = Array.elem segment.from junctions
     && downTheSlant segment
   downTheSlant segment = slopes (xOf segment.to - xOf segment.from)
@@ -148,7 +151,7 @@ stubsPastJunctions drawing = Array.filter fromJunction (segmentsOf drawing)
 startHeight ∷ Drawing → String → Maybe BigInt
 startHeight drawing text = do
   label ← labelNamed text drawing
-  slant ← ownSlant garamondSettings.textGap drawing label
+  slant ← ownSlant (garamondSettings unit).textGap drawing label
   pure (yOf slant.from)
 
 -- | Whether the phrase of the preposition given that leaves the baseline
@@ -166,7 +169,7 @@ attachedUnder metrics drawing preposition word = do
         && xOf slant.from <= xOf under.start + advance
     )
   where
-  gap = garamondSettings.textGap
+  gap = (garamondSettings unit).textGap
   onBaseline slant = yOf slant.from == zero
 
 -- | Whether the phrase whose object is `inner` hangs from the horizontal
@@ -196,7 +199,7 @@ type DrawnPhrase = { object ∷ String, slant ∷ Segment, horizontal ∷ Segmen
 phrasesOf ∷ Drawing → Array DrawnPhrase
 phrasesOf drawing = Array.mapMaybe drawnFrom (slantedLabels drawing)
   where
-  gap = garamondSettings.textGap
+  gap = (garamondSettings unit).textGap
   drawnFrom label = do
     horizontal ← horizontalOf gap drawing label
     standing ← objectOn gap drawing horizontal
@@ -214,7 +217,7 @@ junctionMargins metrics drawing preposition = do
   let parts = { metrics, preposition, box, slant, horizontal, object }
   traverse (marginsAt parts) [ 0, -1 ]
   where
-  gap = garamondSettings.textGap
+  gap = (garamondSettings unit).textGap
 
 -- | Whether the margins hold with the horizontal, the object and the
 -- | slant's end moved `steps` steps along the slant: the whole slant as

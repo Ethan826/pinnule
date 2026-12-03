@@ -8,6 +8,7 @@ module Test.Format.AnalysisFailures (analysisFailuresSpec) where
 import Prelude
 
 import Test.AnalysisJson (loveConquersWith, modifier, nounPhrase)
+import Test.Deferred (deferred)
 import Test.Format.AnalysisLater (analysisLaterSpec)
 import Test.Format.AnalysisOutcome
   ( decodedAnalysis
@@ -21,16 +22,45 @@ import Test.Spec.Assertions (shouldEqual)
 
 analysisFailuresSpec ∷ Spec Unit
 analysisFailuresSpec = describe "refusals" do
-  it "refuses a document of format 1 with one message at the root" do
+  it "refuses a document of format 1 with one message at the root"
+    (deferred refusesFormatOne)
+  it "refuses any other format once, at the root, with its value"
+    (deferred refusesOtherFormats)
+  it "refuses an adverb under a noun, naming a noun's categories"
+    (deferred refusesAdverbUnderNoun)
+  it "refuses an article under a verb, naming a verb's categories"
+    (deferred refusesArticleUnderVerb)
+  it "refuses a category object of two keys, and of none"
+    (deferred refusesKeyCounts)
+  it "refuses a head of a category a head cannot have"
+    (deferred refusesVerbHead)
+  it "refuses an unknown field" (deferred refusesUnknownField)
+  analysisLaterSpec
+  it "refuses a wrong type" (deferred refusesWrongType)
+  it "refuses a verb of no words" (deferred refusesEmptyVerb)
+  it "refuses a verb written as format 1's bare array"
+    (deferred refusesBareVerbArray)
+  it "refuses an analysis of no alternatives"
+    (deferred refusesNoAlternatives)
+  it "reports three failures in different places, in document order"
+    (deferred reportsThreeFailures)
+  it "brackets a key that is not an identifier, so no two paths meet"
+    (deferred bracketsKeys)
+  it "refuses a document that is not an object"
+    (deferred refusesNonObject)
+  it "refuses text that is not JSON, at the document"
+    (deferred refusesNonJson)
+  where
+  refusesFormatOne _ = do
     decodedAnalysis formatOne `shouldEqual` retired
     decodedAnalysis (withFormat "1") `shouldEqual` retired
-  it "refuses any other format once, at the root, with its value" do
+  refusesOtherFormats _ = do
     decodedAnalysis (withFormat "3") `shouldEqual` unknown "3"
     decodedAnalysis (invalidWithFormat "3") `shouldEqual` unknown "3"
     decodedAnalysis (invalidWithFormat "\"2\"") `shouldEqual` unknown "\"2\""
     decodedAnalysis (invalidWithFormat "null") `shouldEqual` unknown "null"
     decodedAnalysis (invalidWithFormat "1") `shouldEqual` retired
-  it "refuses an adverb under a noun, naming a noun's categories" do
+  refusesAdverbUnderNoun _ =
     decodedAnalysis (loveConquersWith _ { subject = loveWith adverb })
       `shouldEqual` refused
         { path: "alternatives[0].subject.modifiers[0]"
@@ -38,7 +68,7 @@ analysisFailuresSpec = describe "refusals" do
         , found: "the key \"adverb\""
         }
         []
-  it "refuses an article under a verb, naming a verb's categories" do
+  refusesArticleUnderVerb _ =
     decodedAnalysis (loveConquersWith _ { verb = conquersWith article })
       `shouldEqual` refused
         { path: "alternatives[0].predicate.verb.modifiers[0]"
@@ -46,7 +76,7 @@ analysisFailuresSpec = describe "refusals" do
         , found: "the key \"article\""
         }
         []
-  it "refuses a category object of two keys, and of none" do
+  refusesKeyCounts _ = do
     decodedAnalysis (loveConquersWith _ { subject = loveWith twoKeys })
       `shouldEqual` refused
         { path: "alternatives[0].subject.modifiers[0]"
@@ -61,7 +91,7 @@ analysisFailuresSpec = describe "refusals" do
         , found: "no key"
         }
         []
-  it "refuses a head of a category a head cannot have" do
+  refusesVerbHead _ =
     decodedAnalysis (loveConquersWith _ { subject = verbHead })
       `shouldEqual` refused
         { path: "alternatives[0].subject.head"
@@ -69,7 +99,7 @@ analysisFailuresSpec = describe "refusals" do
         , found: "the key \"verb\""
         }
         []
-  it "refuses an unknown field" do
+  refusesUnknownField _ =
     decodedAnalysis (loveConquersWith _ { subject = extraField })
       `shouldEqual` refused
         { path: "alternatives[0].subject.extra"
@@ -77,13 +107,12 @@ analysisFailuresSpec = describe "refusals" do
         , found: "1"
         }
         []
-  analysisLaterSpec
-  it "refuses a wrong type" do
+  refusesWrongType _ =
     decodedAnalysis (loveConquersWith _ { sentence = "5" })
       `shouldEqual` refused
         { path: "sentence", expected: "a string", found: "5" }
         []
-  it "refuses a verb of no words" do
+  refusesEmptyVerb _ =
     decodedAnalysis (loveConquersWith _ { verb = "{ \"words\": [] }" })
       `shouldEqual` refused
         { path: "alternatives[0].predicate.verb.words"
@@ -91,7 +120,7 @@ analysisFailuresSpec = describe "refusals" do
         , found: "an empty array"
         }
         []
-  it "refuses a verb written as format 1's bare array" do
+  refusesBareVerbArray _ =
     decodedAnalysis (loveConquersWith _ { verb = "[ \"conquers\" ]" })
       `shouldEqual` refused
         { path: "alternatives[0].predicate.verb"
@@ -99,14 +128,14 @@ analysisFailuresSpec = describe "refusals" do
         , found: "an array"
         }
         []
-  it "refuses an analysis of no alternatives" do
+  refusesNoAlternatives _ =
     decodedAnalysis noAlternatives `shouldEqual` refused
       { path: "alternatives"
       , expected: "at least one alternative"
       , found: "an empty array"
       }
       []
-  it "reports three failures in different places, in document order" do
+  reportsThreeFailures _ =
     decodedAnalysis (loveConquersWith threeFailures)
       `shouldEqual` refused
         { path: "sentence", expected: "a string", found: "5" }
@@ -119,7 +148,7 @@ analysisFailuresSpec = describe "refusals" do
           , found: "\"x\""
           }
         ]
-  it "brackets a key that is not an identifier, so no two paths meet" do
+  bracketsKeys _ = do
     -- A key named head.noun under subject is not the noun of subject's
     -- head: it is written in brackets, as JSON escapes it.
     pathsOf (loveConquersWith _ { subject = dottedKey })
@@ -140,15 +169,14 @@ analysisFailuresSpec = describe "refusals" do
       `shouldEqual` [ "[\"a$\"]" ]
     pathsOf (loveConquersWith (withRootField "\"é\""))
       `shouldEqual` [ "[\"é\"]" ]
-  it "refuses a document that is not an object" do
+  refusesNonObject _ =
     decodedAnalysis "[]" `shouldEqual` refused
       { path: "", expected: "an object", found: "an array" }
       []
-  it "refuses text that is not JSON, at the document" do
+  refusesNonJson _ = do
     map _.path (failuresOf (decodedAnalysis "{")) `shouldEqual` [ "" ]
     map _.expected (failuresOf (decodedAnalysis "{"))
       `shouldEqual` [ "JSON" ]
-  where
   nounCategories =
     "one key: \"article\", \"adjective\", \"noun\" or \"phrase\""
   verbCategories = "one key: \"adverb\" or \"phrase\""

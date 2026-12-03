@@ -43,6 +43,7 @@ import Data.Array as Array
 import Domain.Geometry (Point(..), Units)
 import Domain.Primitive (Drawing, Primitive(..), Segment, rightward)
 import Test.Analyses (clearThinking, coldRain, loveConquers)
+import Test.Deferred (deferred)
 import Test.LayoutFixtures
   ( Strokes
   , box
@@ -58,16 +59,17 @@ import Test.Spec.Assertions (shouldEqual)
 
 layoutSpec ∷ Spec Unit
 layoutSpec = describe "Features.Layout, the reference sentences" do
-  it "draws \"Love conquers.\" exactly as worked by hand" do
+  it "draws \"Love conquers.\" exactly as worked by hand" $ deferred \_ →
     drawn fixtureSettings loveConquers
       `shouldEqual` (pure <$> withStrokes loveConquersDrawing)
-  it "draws \"Clear thinking makes clear writing.\" exactly" do
+  it "draws \"Clear thinking makes clear writing.\" exactly" $ deferred \_ →
     drawn fixtureSettings clearThinking
       `shouldEqual` (pure <$> withStrokes clearThinkingDrawing)
-  it "hangs \"The\", \"cold\" and \"November\" in order under \"rain\"" do
-    (map slantsOf <$> drawn fixtureSettings coldRain)
-      `shouldEqual` (pure <$> withStrokes coldRainSlants)
-  it "writes \"is falling\" as one label after the divider" do
+  it "hangs \"The\", \"cold\" and \"November\" in order under \"rain\""
+    $ deferred \_ →
+        (map slantsOf <$> drawn fixtureSettings coldRain)
+          `shouldEqual` (pure <$> withStrokes coldRainSlants)
+  it "writes \"is falling\" as one label after the divider" $ deferred \_ →
     (map predicateOf <$> drawn fixtureSettings coldRain)
       `shouldEqual` (pure <$> withStrokes coldRainPredicate)
 

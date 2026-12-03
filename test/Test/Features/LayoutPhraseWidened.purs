@@ -47,6 +47,7 @@ import Features.Notation (diagrams)
 import JS.BigInt as BigInt
 import Test.AnalysisEncoding (encodedAnalysis)
 import Test.Analyses (validated)
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.LayoutFixtures (laidOut)
@@ -80,30 +81,31 @@ type Parts =
 layoutPhraseWidenedSpec ∷ Spec Unit
 layoutPhraseWidenedSpec =
   describe "Features.Layout, a phrase whose object's slot is widened" do
-    it "keeps the drawn horizontal clear of alongside" do
+    it "keeps the drawn horizontal clear of alongside" $ deferred \_ →
       case drawingsOf birdsAlongsidePond of
         Right [ drawing ] → do
-          clearanceFaults narrowMetrics wideGap.textGap drawing
+          clearanceFaults narrowMetrics (wideGap unit).textGap drawing
             `shouldEqual` []
           horizontalClear drawing `shouldEqual` pure [ true, true ]
           junctionMargins drawing [ 0, -1 ] `shouldEqual` pure [ true, false ]
         outcome → fail (show outcome)
-    it "turns a short slot's slant only past the whole of alongside" do
-      case drawingsOf birdsAlongsideBarePond of
-        Right [ drawing ] → do
-          clearanceFaults narrowMetrics wideGap.textGap drawing
-            `shouldEqual` []
-          junctionMargins drawing [ 0 ] `shouldEqual` pure [ true ]
-          carriesWord drawing [ 0, -1 ] `shouldEqual` pure [ true, false ]
-          map startsAfter (junctionOf drawing)
-            `shouldEqual` map (stepsOn 2020 <<< _.start)
-              (labelNamed "alongside" drawing)
-        outcome → fail (show outcome)
+    it "turns a short slot's slant only past the whole of alongside"
+      $ deferred \_ →
+          case drawingsOf birdsAlongsideBarePond of
+            Right [ drawing ] → do
+              clearanceFaults narrowMetrics (wideGap unit).textGap drawing
+                `shouldEqual` []
+              junctionMargins drawing [ 0 ] `shouldEqual` pure [ true ]
+              carriesWord drawing [ 0, -1 ] `shouldEqual` pure [ true, false ]
+              map startsAfter (junctionOf drawing)
+                `shouldEqual` map (stepsOn 2020 <<< _.start)
+                  (labelNamed "alongside" drawing)
+            outcome → fail (show outcome)
 
 -- | The reference settings with a text gap of 400 and a word padding of
--- | 1.
-wideGap ∷ Settings
-wideGap = (settingsAt (fromInt 1600))
+-- | 1, made when a check asks for them, not while the module loads.
+wideGap ∷ Unit → Settings
+wideGap _ = (settingsAt (fromInt 1600))
   { textGap = fromInt 400, wordPadding = fromInt 1 }
 
 -- | Ascent 20, descent 0, an advance of 10,000 for "alongside" and of 10
@@ -122,8 +124,10 @@ drawingsOf ∷ Analysis → Either String (Array Drawing)
 drawingsOf analysis = do
   decoded ← throughFormat analysis
   valid ← lmap show (validated decoded)
-  style ← lmap show (mkStyle narrowMetrics wideGap ∷ Either Refusal Style)
+  style ← lmap show (mkStyle narrowMetrics settings ∷ Either Refusal Style)
   traverse (laidOut style) (NonEmptyArray.toArray (diagrams valid))
+  where
+  settings = wideGap unit
 
 type Refusal = Variant (StyleErrors ())
 
@@ -189,13 +193,14 @@ alongFrom from to = BigInt.fromInt 3 * (xOf to - xOf from)
 partsOf ∷ Drawing → Maybe Parts
 partsOf drawing = do
   preposition ← labelNamed "alongside" drawing
-  slant ← ownSlant wideGap.textGap drawing preposition
-  horizontal ← horizontalOf wideGap.textGap drawing preposition
-  object ← objectOn wideGap.textGap drawing horizontal
+  slant ← ownSlant textGap drawing preposition
+  horizontal ← horizontalOf textGap drawing preposition
+  object ← objectOn textGap drawing horizontal
   box ← textPolygon narrowMetrics preposition
   let margin = hundred + angleAllowanceOf narrowMetrics preposition
   pure { box, margin, slant, horizontal, object }
   where
+  textGap = (wideGap unit).textGap
   hundred = BigInt.fromInt 100
 
 -- | Whether every margin holds with the horizontal, its corner, the

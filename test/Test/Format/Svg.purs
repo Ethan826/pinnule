@@ -3,12 +3,13 @@ module Test.Format.Svg (svgSpec) where
 import Prelude
 
 import Data.Either (Either(..), isRight)
-import Data.Int (fromNumber)
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (boxOf, fromInt, negateUnits)
-import Domain.Primitive (Drawing, Pattern(..), Primitive(..), mkStroke)
+import Domain.Primitive (Pattern(..))
 import Format.Svg (serialize)
 import Format.Svg.Number (formatUnits)
+import Test.Deferred (deferred)
+import Test.Format.Svg.EdgeCases (cornerDrawing, negativeZero)
 import Test.Format.Svg.Fixtures
   ( documentOf
   , emptyDrawing
@@ -43,56 +44,44 @@ svgSpec = describe "Format.Svg" do
   instanceSpec
   embeddingSpec
 
--- | A light slant turning level at the origin (owner ruling R6).
-cornerDrawing ∷ Maybe Drawing
-cornerDrawing = drawingOf <$> mkStroke (fromInt 75) Solid
-  where
-  drawingOf stroke =
-    { bounds: boxOf (at (-1000) (-1000)) (at 2000 1000)
-    , primitives:
-        [ CornerPrimitive
-            { from: at (-300) (-400), corner: at 0 0, to: at 1000 0, stroke }
-        ]
-    }
-
 unitsSpec ∷ Spec Unit
 unitsSpec = describe "formatUnits" do
-  it "prints hundredths exactly, with two decimals" do
+  it "prints hundredths exactly, with two decimals" $ deferred \_ → do
     map (formatUnits <<< fromInt) [ 0, 5, -5, 100, 1234, -1234, 10000 ]
       `shouldEqual`
         [ "0.00", "0.05", "-0.05", "1.00", "12.34", "-12.34", "100.00" ]
-  it "prints 2^53 + 1 units without rounding" do
+  it "prints 2^53 + 1 units without rounding" $ deferred \_ → do
     formatUnits pastDoublePrecision `shouldEqual` "90071992547409.93"
     formatUnits (negateUnits pastDoublePrecision)
       `shouldEqual` "-90071992547409.93"
 
 documentSpec ∷ Spec Unit
 documentSpec = describe "serialize" do
-  it "writes a drawing with one solid segment" do
+  it "writes a drawing with one solid segment" $ deferred \_ → do
     render style (lineDrawing Solid) `shouldEqual` Just
       ( Right $ header
           <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
           <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
           <> "</svg>\n"
       )
-  it "writes a corner as one polyline with a mitred join" do
+  it "writes a corner as one polyline with a mitred join" $ deferred \_ → do
     documentOf (render style cornerDrawing) `shouldContain`
       ( "<polyline points=\"-3.00,-4.00 0.00,0.00 10.00,0.00\""
           <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.75\""
           <> " stroke-linejoin=\"miter\" stroke-miterlimit=\"2\"/>\n"
       )
-  it "gives a dotted stroke a dash and gap of its width" do
+  it "gives a dotted stroke a dash and gap of its width" $ deferred \_ → do
     documentOf (render style (lineDrawing Dotted))
       `shouldContain` "stroke-dasharray=\"1.50 1.50\""
-  it "gives a solid stroke no dash array" do
+  it "gives a solid stroke no dash array" $ deferred \_ → do
     documentOf (render style (lineDrawing Solid))
       `shouldContain` "stroke-width=\"1.50\"/>"
     documentOf (render style (lineDrawing Solid))
       `shouldNotContain` "stroke-dasharray"
-  it "writes the same drawing the same way twice" do
+  it "writes the same drawing the same way twice" $ deferred \_ → do
     render style (lineDrawing Dotted)
       `shouldEqual` render style (lineDrawing Dotted)
-  it "writes every primitive of a mixed drawing, in order" do
+  it "writes every primitive of a mixed drawing, in order" $ deferred \_ → do
     render style mixedDrawing `shouldEqual` Just
       ( Right $ header
           <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
@@ -114,32 +103,32 @@ documentSpec = describe "serialize" do
 
 viewportSpec ∷ Spec Unit
 viewportSpec = describe "the viewport" do
-  it "is the bounds grown by the margin" do
+  it "is the bounds grown by the margin" $ deferred \_ → do
     documentOf (render style (Just (emptyDrawing wideBounds)))
       `shouldContain` "viewBox=\"-1.00 -1.00 12.00 7.00\""
-  it "refuses bounds of zero height with no margin" do
+  it "refuses bounds of zero height with no margin" $ deferred \_ → do
     serialize (style { margin = fromInt 0 }) (emptyDrawing flatBounds)
       `shouldEqual` emptyViewport 1000 0
-  it "accepts the same bounds with a margin of one unit" do
+  it "accepts the same bounds with a margin of one unit" $ deferred \_ → do
     documentOf (render (style { margin = fromInt 1 }) (Just flat))
       `shouldContain` "viewBox=\"-0.01 -0.01 10.02 0.02\""
-  it "refuses a margin that shrinks the bounds to nothing" do
+  it "refuses a margin that shrinks the bounds to nothing" $ deferred \_ → do
     serialize (style { margin = fromInt (-250) }) (emptyDrawing wideBounds)
       `shouldEqual` emptyViewport 500 0
-  it "moves the origin inward under a negative margin" do
+  it "moves the origin inward under a negative margin" $ deferred \_ → do
     render (style { margin = fromInt (-100) }) (Just (emptyDrawing wideBounds))
       `shouldEqual` Just
         ( Right $ "<svg xmlns=\"http://www.w3.org/2000/svg\""
             <> " viewBox=\"1.00 1.00 8.00 3.00\">\n"
             <> "</svg>\n"
         )
-  it "refuses bounds of zero width with no margin" do
+  it "refuses bounds of zero width with no margin" $ deferred \_ → do
     serialize (style { margin = fromInt 0 }) (emptyDrawing narrowBounds)
       `shouldEqual` emptyViewport 0 500
-  it "refuses a margin that takes the height below zero" do
+  it "refuses a margin that takes the height below zero" $ deferred \_ → do
     serialize (style { margin = fromInt (-300) }) (emptyDrawing wideBounds)
       `shouldEqual` emptyViewport 400 (-100)
-  it "refuses a margin that takes the width below zero" do
+  it "refuses a margin that takes the width below zero" $ deferred \_ → do
     serialize (style { margin = fromInt (-300) }) (emptyDrawing tallBounds)
       `shouldEqual` emptyViewport (-100) 400
   where
@@ -150,30 +139,32 @@ viewportSpec = describe "the viewport" do
 
 characterSpec ∷ Spec Unit
 characterSpec = describe "characters XML forbids" do
-  it "refuses NUL, U+FFFE and a lone surrogate in label text" do
+  it "refuses NUL, U+FFFE and a lone surrogate in label text" $ deferred \_ →
     map labelled [ "a\x0", "\xFFFE", "b\xD800" ] `shouldEqual`
       [ Just (invalid "a\x0" "\x0")
       , Just (invalid "\xFFFE" "\xFFFE")
       , Just (invalid "b\xD800" "\xD800")
       ]
-  it "refuses NUL in the font family" do
+  it "refuses NUL in the font family" $ deferred \_ → do
     serialize (style { fontFamily = "se\x0rif" }) (emptyDrawing wideBounds)
       `shouldEqual` invalid "se\x0rif" "\x0"
-  it "accepts tab, newline and U+10000" do
+  it "accepts tab, newline and U+10000" $ deferred \_ → do
     map accepted [ "\t", "\n", "\x10000" ] `shouldEqual`
       [ Just true, Just true, Just true ]
-  it "escapes the font family" do
+  it "escapes the font family" $ deferred \_ → do
     documentOf (render (style { fontFamily = "A & \"B\"" }) quoted)
       `shouldContain` "font-family=\"A &amp; &quot;B&quot;\""
-  it "escapes label text" do
+  it "escapes label text" $ deferred \_ → do
     documentOf (render style quoted)
       `shouldContain` ">a &lt; b &amp; &quot;c&quot;</text>"
-  it "escapes a greater-than sign in label text and the font family" do
-    render (style { fontFamily = "A > B" }) (labelDrawing "c > d" 1 0)
-      `shouldEqual` Just
-        (Right (labelDocumentWith "A &gt; B" "c &gt; d"))
-  it "refuses a forbidden character in a label after a valid one" do
-    render style laterInvalid `shouldEqual` Just (invalid "b\x0" "\x0")
+  it "escapes a greater-than sign in label text and the font family"
+    $ deferred \_ → do
+        render (style { fontFamily = "A > B" }) (labelDrawing "c > d" 1 0)
+          `shouldEqual` Just
+            (Right (labelDocumentWith "A &gt; B" "c &gt; d"))
+  it "refuses a forbidden character in a label after a valid one"
+    $ deferred \_ → do
+        render style laterInvalid `shouldEqual` Just (invalid "b\x0" "\x0")
   where
   labelled text = render style (labelDrawing text 1 0)
   accepted text = isRight <$> labelled text
@@ -184,13 +175,14 @@ characterSpec = describe "characters XML forbids" do
 -- | are written as character references where the parser would change them.
 whitespaceSpec ∷ Spec Unit
 whitespaceSpec = describe "whitespace a parser would change" do
-  it "writes a carriage return in label text as a reference" do
+  it "writes a carriage return in label text as a reference" $ deferred \_ →
     labelled "a\rb" `shouldEqual` printed "serif" "a&#13;b"
-  it "writes tab and line feed in label text unchanged" do
+  it "writes tab and line feed in label text unchanged" $ deferred \_ → do
     labelled "a\tb\nc" `shouldEqual` printed "serif" "a\tb\nc"
-  it "writes tab, line feed and carriage return in the font family" do
-    render spaced (labelDrawing "word" 1 0)
-      `shouldEqual` printed "A&#9;B&#10;C&#13;D" "word"
+  it "writes tab, line feed and carriage return in the font family"
+    $ deferred \_ → do
+        render spaced (labelDrawing "word" 1 0)
+          `shouldEqual` printed "A&#9;B&#10;C&#13;D" "word"
   where
   labelled text = render style (labelDrawing text 1 0)
   spaced = style { fontFamily = "A\tB\nC\rD" }
@@ -198,7 +190,7 @@ whitespaceSpec = describe "whitespace a parser would change" do
 
 labelSpec ∷ Spec Unit
 labelSpec = describe "labels" do
-  it "writes horizontal text with no transform" do
+  it "writes horizontal text with no transform" $ deferred \_ → do
     labelDocument 1 0 `shouldEqual`
       ( header
           <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
@@ -207,29 +199,33 @@ labelSpec = describe "labels" do
           <> ">word</text>\n"
           <> "</svg>\n"
       )
-  it "turns off kerning, ligatures and optical sizing in a label, inline" do
-    documentOf (render style (labelDrawing "office" 1 0)) `shouldContain`
-      ( "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-          <> " font-size=\"12.00\" style=\"font-kerning: none;"
-          <> " font-variant-ligatures: none; font-feature-settings:"
-          <> " &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0;"
-          <> " font-optical-sizing: none\">office</text>\n"
-      )
-  it "rotates text that reads downward by 90 degrees" do
+  it "turns off kerning, ligatures and optical sizing in a label, inline"
+    $ deferred \_ → do
+        documentOf (render style (labelDrawing "office" 1 0)) `shouldContain`
+          ( "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
+              <> " font-size=\"12.00\" style=\"font-kerning: none;"
+              <> " font-variant-ligatures: none; font-feature-settings:"
+              <> " &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0;"
+              <> " font-optical-sizing: none\">office</text>\n"
+          )
+  it "rotates text that reads downward by 90 degrees" $ deferred \_ → do
     labelDocument 0 1 `shouldContain` rotation "90.00"
-  it "rotates text along a diagonal by 45 degrees" do
+  it "rotates text along a diagonal by 45 degrees" $ deferred \_ → do
     labelDocument 1 1 `shouldContain` rotation "45.00"
-  it "rotates text that reads leftward by 180 degrees" do
+  it "rotates text that reads leftward by 180 degrees" $ deferred \_ → do
     labelDocument (-1) 0 `shouldContain` rotation "180.00"
-  it "rotates leftward text with a negative zero y by 180 degrees" do
-    render style (labelDrawing "word" (-1) =<< negativeZero)
-      `shouldEqual` rotatedDocument "180.00"
-  it "rotates downward text with a negative zero x by 90 degrees" do
-    render style (flip (labelDrawing "word") 1 =<< negativeZero)
-      `shouldEqual` rotatedDocument "90.00"
-  it "writes rightward text with a negative zero y with no transform" do
-    render style (labelDrawing "word" 1 =<< negativeZero)
-      `shouldEqual` Just (Right (labelDocumentWith "serif" "word"))
+  it "rotates leftward text with a negative zero y by 180 degrees"
+    $ deferred \_ → do
+        render style (labelDrawing "word" (-1) =<< negativeZero)
+          `shouldEqual` rotatedDocument "180.00"
+  it "rotates downward text with a negative zero x by 90 degrees"
+    $ deferred \_ → do
+        render style (flip (labelDrawing "word") 1 =<< negativeZero)
+          `shouldEqual` rotatedDocument "90.00"
+  it "writes rightward text with a negative zero y with no transform"
+    $ deferred \_ → do
+        render style (labelDrawing "word" 1 =<< negativeZero)
+          `shouldEqual` Just (Right (labelDocumentWith "serif" "word"))
   where
   labelDocument dx dy = documentOf (render style (labelDrawing "word" dx dy))
   rotation degrees = "<text x=\"1.00\" y=\"2.00\" transform=\"rotate("
@@ -243,8 +239,3 @@ labelSpec = describe "labels" do
         <> ">word</text>\n"
         <> "</svg>\n"
     )
-
--- | The integer negative zero: `fromNumber` keeps the sign of a zero, and
--- | `atan2` tells the two zeros apart.
-negativeZero ∷ Maybe Int
-negativeZero = fromNumber (-0.0)

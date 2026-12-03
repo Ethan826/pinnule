@@ -43,6 +43,7 @@ import Features.Layout.Style
   , settingsAt
   , sixteenthOfEm
   )
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.ForkReading (armRuns, closingCorners, labelNamed, threeFour, yOf)
 import Test.LayoutFixtures (laidOut)
@@ -52,19 +53,25 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutForkMarginsSpec ∷ Spec Unit
 layoutForkMarginsSpec = describe "Features.Layout, a fork's margins" do
-  it "gives both outer lines an arm when the conjuncts stack closest" do
-    withDrawn tinyMetrics tinySettings twoSubjects \drawing →
+  it "gives both outer lines an arm when the conjuncts stack closest"
+    (deferred armOnEachLine)
+  it "keeps a phrase's compound object clear of the heaviest stroke"
+    (deferred clearOfHeaviest)
+  where
+  armOnEachLine _ =
+    withDrawn tinyMetrics (tinySettings unit) twoSubjects \drawing →
       { arms: Array.length (closingCorners drawing)
       , alongThreeFour: all drawnArm (armRuns drawing)
       }
         `shouldEqual` { arms: 2, alongThreeFour: true }
-  it "keeps a phrase's compound object clear of the heaviest stroke" do
-    withDrawn referenceMetrics wideSecondary townsOfEgypt \drawing →
+  clearOfHeaviest _ =
+    withDrawn referenceMetrics settings townsOfEgypt \drawing →
       { margin: marginBelowTowns drawing
-      , faults: clearanceFaults referenceMetrics wideSecondary.textGap drawing
+      , faults: clearanceFaults referenceMetrics settings.textGap drawing
       }
         `shouldEqual` { margin: Just true, faults: [] }
-  where
+    where
+    settings = wideSecondary unit
   drawnArm run = threeFour run && run.y /= zero
 
 -- | The diagram drawn with the metrics and settings, or the test failed.
@@ -84,9 +91,9 @@ tinyMetrics =
   { advance: const (Right noLength), ascent: noLength, descent: noLength }
 
 -- | The settings at a font size of 16 with strokes one unit wide and
--- | gaps of one unit: an em / 16 is one unit.
-tinySettings ∷ Settings
-tinySettings = (settingsAt (fromInt 16))
+-- | gaps of one unit: an em / 16 is one unit. Built when a test runs.
+tinySettings ∷ Unit → Settings
+tinySettings _ = (settingsAt (fromInt 16))
   { textGap = fromInt 1
   , hangGap = fromInt 1
   , lines
@@ -97,9 +104,9 @@ tinySettings = (settingsAt (fromInt 16))
   }
 
 -- | The reference settings with a secondary stroke of 600, and gaps wide
--- | enough to keep words off it.
-wideSecondary ∷ Settings
-wideSecondary = (settingsAt (fromInt 1600))
+-- | enough to keep words off it. Built when a test runs.
+wideSecondary ∷ Unit → Settings
+wideSecondary _ = (settingsAt (fromInt 1600))
   { textGap = fromInt 400
   , lines { secondary { width = fromInt secondaryWidth } }
   }
@@ -149,12 +156,13 @@ marginBelowTowns drawing = do
   towns ← labelNamed "towns" drawing
   egypt ← labelNamed "Egypt" drawing
   let
-    townsLine = yOf towns.start + units wideSecondary.textGap
+    townsLine = yOf towns.start + units settings.textGap
     egyptTop = yOf egypt.start - units (lengthUnits referenceMetrics.ascent)
   pure (egyptTop - townsLine >= margin)
   where
+  settings = wideSecondary unit
   margin = units (halfRoundedUp (fromInt secondaryWidth))
-    + units (sixteenthOfEm wideSecondary)
+    + units (sixteenthOfEm settings)
   units = toBigInt
 
 clauseWith ∷ Part → Part → Diagram

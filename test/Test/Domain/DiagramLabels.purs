@@ -37,6 +37,7 @@ import Test.CorpusAnalyses
   , veryKindly
   , veryQuietly
   )
+import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnWith, garamondSettings, withGaramond)
 import Test.PhraseAnalyses
   ( diedIntoNoon
@@ -50,10 +51,11 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 diagramLabelsSpec ∷ Spec Unit
 diagramLabelsSpec = describe "Domain.Diagram.Labels" do
-  it "lists the words layout draws, an understood joiner's included" do
-    withGaramond garamondSettings \_ style →
-      for_ analyses (labelledAsDrawn style)
-  it "lists the understood joiner of S01 in its parentheses" do
+  it "lists the words layout draws, an understood joiner's included"
+    $ deferred \_ →
+        withGaramond (garamondSettings unit) \_ style →
+          for_ analyses (labelledAsDrawn style)
+  it "lists the understood joiner of S01 in its parentheses" $ deferred \_ →
     either (fail <<< show) holdsUnderstood (validated anxiousWives)
   where
   holdsUnderstood valid =

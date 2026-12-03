@@ -16,6 +16,7 @@ import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
 import Random.LCG (mkSeed)
 import Test.CompoundAnalysisGenerators (genCompounds, genManyConjuncts)
+import Test.Deferred (deferred)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.QuickCheck.Gen (evalGen)
@@ -31,9 +32,10 @@ failingSize = 10
 
 layoutForkDescendersSpec ∷ Spec Unit
 layoutForkDescendersSpec =
-  it "draws the generated descender case with no fault in EB Garamond" do
-    withGaramond garamondSettings \metrics style →
-      either fail (faultless metrics) (traverse (drawnAll style) pair)
+  it "draws the generated descender case with no fault in EB Garamond"
+    $ deferred \_ →
+        withGaramond (garamondSettings unit) \metrics style →
+          either fail (faultless metrics) (traverse (drawnAll style) pair)
   where
   pair = evalGen (pairOf <$> genManyConjuncts <*> genCompounds)
     { newSeed: mkSeed failingSeed, size: failingSize }
@@ -48,4 +50,4 @@ pairOf first second = [ first, second ]
 
 faultsOf ∷ TextMetrics → Drawing → Array String
 faultsOf metrics drawing = boundsFaults metrics drawing
-  <> clearanceFaults metrics garamondSettings.textGap drawing
+  <> clearanceFaults metrics (garamondSettings unit).textGap drawing

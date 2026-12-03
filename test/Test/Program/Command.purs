@@ -14,7 +14,7 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
-import Program.Command (Capabilities, Outcome, run)
+import Program.Command (Capabilities, Outcome)
 import Test.AnalysisJson
   ( loveConquersAllJson
   , loveConquersJson
@@ -29,7 +29,8 @@ import Test.Program.Expected
   )
 import Test.Program.FontFile (fontFileSpec)
 import Test.Program.FormatVersion (formatVersionSpec)
-import Test.Program.Memory (Disk, Memory, memoryCapabilities, runMemory)
+import Test.Program.Memory (Disk, Memory, memoryCapabilities)
+import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -217,7 +218,7 @@ commandSpec = describe "Program.Command, the command line" do
 
 -- | A disk holding the files and the committed EB Garamond metrics.
 diskWith ∷ Array (Tuple String String) → Aff Disk
-diskWith = diskWithFont "eb-garamond"
+diskWith files = diskWithFont "eb-garamond" files
 
 -- | A disk holding the files and EB Garamond's metrics under the id.
 diskWithFont ∷ String → Array (Tuple String String) → Aff Disk
@@ -231,14 +232,14 @@ diskWithMetricsAt paths files = do
   pure (Map.fromFoldable (files <> map (flip Tuple metrics) paths))
 
 run' ∷ Disk → Array String → Tuple Outcome Disk
-run' disk arguments = runMemory (run memoryCapabilities arguments) disk
+run' disk arguments = runOnDisk memoryCapabilities disk arguments
 
 outcomeOf ∷ Disk → Array String → Outcome
-outcomeOf = outcomeWith memoryCapabilities
+outcomeOf disk arguments = outcomeWith memoryCapabilities disk arguments
 
 outcomeWith ∷ Capabilities Memory → Disk → Array String → Outcome
 outcomeWith capabilities disk arguments =
-  fst (runMemory (run capabilities arguments) disk)
+  fst (runOnDisk capabilities disk arguments)
 
 -- | The disk, but every write refused with Node's message, which holds the
 -- | path as it is.

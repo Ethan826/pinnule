@@ -3,7 +3,9 @@
 // passes (seen 2026-11-30 in an isolated copy: exit 1, then exit 0). The
 // wrapper must fail every time. Plain `spago test` never applies `strict`
 // to test modules (seen 2026-11-30: two warnings, exit 0), so the test run
-// goes through the same wrapper with the test strict flag.
+// goes through the same wrapper with the test strict flag. `run <tier>`
+// runs a tier over the output a build has just made and does not prune
+// it; `test` does.
 //
 // Each case runs in a fixture workspace (scripts/fixture-workspace.mjs)
 // that builds offline, asserts the warning it planted is the reason for
@@ -13,9 +15,17 @@
 
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { readFileSync, rmSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, it } from "node:test"
-import { outputsToRemove } from "./build.mjs"
+import { build, outputsToRemove, tierEnvironment } from "./build.mjs"
 import { fixtureSpagoYaml, fixtureWorkspace, registryOf }
   from "./fixture-workspace.mjs"
 
@@ -68,6 +78,33 @@ describe("strict build", () => {
   it("uses a fixture on the project's package set", () => {
     assert.equal(registryOf(fixtureSpagoYaml),
       registryOf(readFileSync("spago.yaml", "utf8")))
+  })
+
+  it("names the tier for the test run in PINNULE_TEST_TIER", () => {
+    assert.deepEqual(tierEnvironment("slow"), { PINNULE_TEST_TIER: "slow" })
+    assert.deepEqual(tierEnvironment(undefined), {})
+  })
+
+  it("refuses an unknown tier, or a tier for a build, before building", () => {
+    const missing = join(tmpdir(), "pinnule-no-such-root")
+    assert.equal(build(missing, "test", "medium"), 2)
+    assert.equal(build(missing, "build", "fast"), 2)
+    assert.equal(build(missing, "run"), 2)
+    assert.equal(build(missing, "run", "medium"), 2)
+  })
+
+  it("runs a tier over the built output, and a test prunes it", () => {
+    const root = mkdtempSync(join(tmpdir(), "pinnule-run-"))
+    const built = join(root, "output", "Test.Main")
+    try {
+      mkdirSync(built, { recursive: true })
+      build(root, "run", "fast")
+      assert.ok(existsSync(built), "run pruned the output")
+      build(root, "test", "fast")
+      assert.ok(!existsSync(built), "test kept the output")
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 
   it("prunes project output and keeps dependency output", () => {

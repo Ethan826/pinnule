@@ -13,8 +13,10 @@
 -- | every column both occupy and no higher than the one before plus that
 -- | one's room; the last lies on the 4-unit lattice and at least 8 below
 -- | the first. Each one unit higher, the last one lattice step, 4, breaks
--- | one of these. The evidence is bounded by the grammar.
-module Test.Features.LayoutForkStackLeast (layoutForkStackLeastSpec) where
+-- | one of these. The evidence is bounded by the grammar. Its path is the
+-- | describe within `Test.Features.LayoutForkSpacing`'s, where the fast
+-- | tier runs it; the slow tier runs it under both.
+module Test.Features.LayoutForkStackLeast (layoutForkStackLeast) where
 
 import Prelude
 
@@ -25,12 +27,11 @@ import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Extent (Extent, bandExtent, merge, noExtent)
 import Domain.Geometry (Units, fromInt, toBigInt)
-import Effect.Class (liftEffect)
 import Features.Layout.ForkStack (stackedOffsets)
 import JS.BigInt as BigInt
-import Test.QuickCheck (Result, quickCheckGen', (<?>))
+import Test.QuickCheck (Result, (<?>))
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, suchThat, vectorOf)
-import Test.Spec (Spec, describe, it)
+import Test.Sampled (SampledGroup, Sizes, property)
 
 -- | What a conjunct occupies in a column, if anything.
 type Cell = Maybe { top ∷ Int, bottom ∷ Int }
@@ -41,14 +42,20 @@ type Stackable = { cells ∷ Array Cell, room ∷ Int }
 stackGap ∷ Int
 stackGap = 1
 
--- | How many stacks each run draws.
-runs ∷ Int
-runs = 2000
+-- | How many stacks are drawn: 2000 in the slow tier, as before the
+-- | tiers, and 100 in the fast tier.
+stackSizes ∷ Sizes
+stackSizes = { small: 100, full: 2000 }
 
-layoutForkStackLeastSpec ∷ Spec Unit
-layoutForkStackLeastSpec = describe "Features.Layout, a fork's stack" do
-  it "stacks each conjunct at the least offset its margins allow" do
-    liftEffect (quickCheckGen' runs (leastStack <$> genStack))
+layoutForkStackLeast ∷ SampledGroup
+layoutForkStackLeast =
+  { path: [ "Features.Layout, a fork's stack" ]
+  , checks:
+      [ property stackSizes
+          "stacks each conjunct at the least offset its margins allow"
+          (leastStack <$> genStack)
+      ]
+  }
 
 -- | Whether every margin holds at the offsets found, and each conjunct
 -- | after the first, one unit higher, or the last one lattice step

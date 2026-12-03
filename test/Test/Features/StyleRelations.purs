@@ -26,6 +26,7 @@ import Features.Layout.Style
   , fontFamilyFor
   , mkStyle
   )
+import Test.Deferred (deferred)
 import Test.LayoutDiagrams (slotOf)
 import Test.LayoutFixtures (fixtureSettings, laidOut)
 import Test.Metrics (referenceMetrics)
@@ -37,29 +38,33 @@ type Verdict = Either (Variant (StyleErrors ())) Unit
 
 styleRelationsSpec ∷ Spec Unit
 styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
-  it "shows a subject divider's rise beyond a Primary baseline" do
-    -- 2 × 225 = 450 = 150 + 2 × 150: half the width hides in the line,
-    -- one full width shows.
-    verdict (wide { subjectDividerRise = fromInt 225 })
-      `shouldEqual` Right unit
-    verdict (wide { subjectDividerRise = fromInt 224 })
-      `shouldEqual` unmet ("subjectDividerRise" `beyond` "primary") []
-  it "shows a subject divider's drop beyond a Primary baseline" do
-    verdict (wide { subjectDividerDrop = fromInt 225 })
-      `shouldEqual` Right unit
-    verdict (wide { subjectDividerDrop = fromInt 224 })
-      `shouldEqual` unmet ("subjectDividerDrop" `beyond` "primary") []
-  it "shows an object divider's rise beyond a Primary baseline" do
-    verdict (wide { objectDividerRise = fromInt 225 })
-      `shouldEqual` Right unit
-    verdict (wide { objectDividerRise = fromInt 224 })
-      `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
-  it "rounds nothing for an odd width: 2 × 227 ≥ 3 × 151 > 2 × 226" do
-    verdict (oddPrimary { objectDividerRise = fromInt 227 })
-      `shouldEqual` Right unit
-    verdict (oddPrimary { objectDividerRise = fromInt 226 })
-      `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
-  it "holds for a baseline of the Secondary role" do
+  it "shows a subject divider's rise beyond a Primary baseline"
+    $ deferred \_ → do
+        -- 2 × 225 = 450 = 150 + 2 × 150: half the width hides in the line,
+        -- one full width shows.
+        verdict (wide { subjectDividerRise = fromInt 225 })
+          `shouldEqual` Right unit
+        verdict (wide { subjectDividerRise = fromInt 224 })
+          `shouldEqual` unmet ("subjectDividerRise" `beyond` "primary") []
+  it "shows a subject divider's drop beyond a Primary baseline"
+    $ deferred \_ → do
+        verdict (wide { subjectDividerDrop = fromInt 225 })
+          `shouldEqual` Right unit
+        verdict (wide { subjectDividerDrop = fromInt 224 })
+          `shouldEqual` unmet ("subjectDividerDrop" `beyond` "primary") []
+  it "shows an object divider's rise beyond a Primary baseline"
+    $ deferred \_ → do
+        verdict (wide { objectDividerRise = fromInt 225 })
+          `shouldEqual` Right unit
+        verdict (wide { objectDividerRise = fromInt 224 })
+          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
+  it "rounds nothing for an odd width: 2 × 227 ≥ 3 × 151 > 2 × 226"
+    $ deferred \_ → do
+        verdict (oddPrimary { objectDividerRise = fromInt 227 })
+          `shouldEqual` Right unit
+        verdict (oddPrimary { objectDividerRise = fromInt 226 })
+          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
+  it "holds for a baseline of the Secondary role" $ deferred \_ → do
     -- A Secondary line of width 200 needs 300.
     verdict (allDividers 300 (withSecondary 200)) `shouldEqual` Right unit
     verdict (allDividers 299 (withSecondary 200)) `shouldEqual` unmet
@@ -67,26 +72,27 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
       [ "subjectDividerDrop" `beyond` "secondary"
       , "objectDividerRise" `beyond` "secondary"
       ]
-  it "holds for a baseline of the Connector role" do
+  it "holds for a baseline of the Connector role" $ deferred \_ → do
     verdict (allDividers 300 (withConnector 200)) `shouldEqual` Right unit
     verdict (allDividers 299 (withConnector 200)) `shouldEqual` unmet
       ("subjectDividerRise" `beyond` "connector")
       [ "subjectDividerDrop" `beyond` "connector"
       , "objectDividerRise" `beyond` "connector"
       ]
-  it "refuses a word padding of zero and accepts one" do
+  it "refuses a word padding of zero and accepts one" $ deferred \_ → do
     verdict (fixtureSettings { wordPadding = fromInt 1 })
       `shouldEqual` Right unit
     verdict (fixtureSettings { wordPadding = fromInt 0 })
       `shouldEqual` refused (NotPositive "wordPadding") []
-  it "draws a baseline of positive length when no word has an advance" do
-    -- One slot, no slants: padding, no advance, padding, so 1 + 0 + 1.
-    map baselineLengths
-      (zeroAdvanceDrawing (fixtureSettings { wordPadding = fromInt 1 }))
-      `shouldEqual` Right [ fromInt 2 ]
-  it "names the configured font first, then the serif stack" do
+  it "draws a baseline of positive length when no word has an advance"
+    $ deferred \_ → do
+        -- One slot, no slants: padding, no advance, padding, so 1 + 0 + 1.
+        map baselineLengths
+          (zeroAdvanceDrawing (fixtureSettings { wordPadding = fromInt 1 }))
+          `shouldEqual` Right [ fromInt 2 ]
+  it "names the configured font first, then the serif stack" $ deferred \_ → do
     fontFamilyFor "EB Garamond" `shouldEqual` ("\"EB Garamond\", " <> stack)
-  it "escapes a quotation mark and a backslash in the family" do
+  it "escapes a quotation mark and a backslash in the family" $ deferred \_ → do
     fontFamilyFor "A\"B\\C" `shouldEqual` ("\"A\\\"B\\\\C\", " <> stack)
   where
   wide = fixtureSettings { textGap = fromInt 1000 }

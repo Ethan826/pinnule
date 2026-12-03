@@ -61,6 +61,7 @@ import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Drawing, Primitive(..), rightward, threeFour)
 import Effect.Aff (Aff)
 import Features.Layout.Style (Settings, settingsAt)
+import Test.Deferred (deferred)
 import Test.LayoutDiagrams (isSlanted, segmentsOf)
 import Test.LayoutFixtures (Strokes, drawn, withStrokes)
 import Test.LayoutLegChecks (hangsByLeg, labelNamed, ownSlant)
@@ -71,31 +72,44 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutPhrasesSpec ∷ Spec Unit
 layoutPhrasesSpec = describe "Features.Layout, prepositional phrases" do
-  it "draws only parallel to in, from the junction itself" do
-    case drawn referenceSettings onlyInTheAtmosphere, withStrokes identity of
-      Right [ drawing ], Right strokes → do
-        map (present drawing) (workedFrom drawing "in" (onlyWorked strokes))
-          `shouldEqual` Array.replicate 4 true
-        horizontalStart drawing "in" `shouldEqual` from drawing "in" 2394 3192
-        hangsFromJunction drawing "only" "in" `shouldEqual` true
-        connectorsOf drawing `shouldEqual` []
-        hangsByLeg referenceSettings.textGap drawing "only" "in"
-          `shouldEqual` false
-      outcome, _ → unexpected outcome
-  it "draws just on a leg to the left from below's slant, above the junction" do
-    case drawn referenceSettings justBelowTheFalls, withStrokes identity of
-      Right [ drawing ], Right strokes → do
-        map (present drawing) (workedFrom drawing "below" (justWorked strokes))
-          `shouldEqual` Array.replicate 5 true
-        horizontalStart drawing "below"
-          `shouldEqual` from drawing "below" 4659 6212
-        hangsByLeg referenceSettings.textGap drawing "just" "below"
-          `shouldEqual` true
-        hangsFromJunction drawing "just" "below" `shouldEqual` false
-      outcome, _ → unexpected outcome
+  it "draws only parallel to in, from the junction itself"
+    (deferred drawsOnlyParallel)
+  it "draws just on a leg to the left from below's slant, above the junction"
+    (deferred drawsJustOnALeg)
 
-referenceSettings ∷ Settings
-referenceSettings = settingsAt (fromInt 1600)
+drawsOnlyParallel ∷ Unit → Aff Unit
+drawsOnlyParallel _ =
+  case drawn settings onlyInTheAtmosphere, withStrokes identity of
+    Right [ drawing ], Right strokes → do
+      map (present drawing) (workedFrom drawing "in" (onlyWorked strokes))
+        `shouldEqual` Array.replicate 4 true
+      horizontalStart drawing "in" `shouldEqual` from drawing "in" 2394 3192
+      hangsFromJunction drawing "only" "in" `shouldEqual` true
+      connectorsOf drawing `shouldEqual` []
+      hangsByLeg settings.textGap drawing "only" "in"
+        `shouldEqual` false
+    outcome, _ → unexpected outcome
+  where
+  settings = referenceSettings unit
+
+drawsJustOnALeg ∷ Unit → Aff Unit
+drawsJustOnALeg _ =
+  case drawn settings justBelowTheFalls, withStrokes identity of
+    Right [ drawing ], Right strokes → do
+      map (present drawing) (workedFrom drawing "below" (justWorked strokes))
+        `shouldEqual` Array.replicate 5 true
+      horizontalStart drawing "below"
+        `shouldEqual` from drawing "below" 4659 6212
+      hangsByLeg settings.textGap drawing "just" "below"
+        `shouldEqual` true
+      hangsFromJunction drawing "just" "below" `shouldEqual` false
+    outcome, _ → unexpected outcome
+  where
+  settings = referenceSettings unit
+
+-- | The reference settings at 1600, made when a test runs.
+referenceSettings ∷ Unit → Settings
+referenceSettings _ = settingsAt (fromInt 1600)
 
 -- | Fails, showing the primitives drawn, or why nothing was.
 unexpected ∷ ∀ a. Show a ⇒ Either String a → Aff Unit
@@ -165,7 +179,7 @@ levelLabel text start = LabelPrimitive
 horizontalStart ∷ Drawing → String → Maybe Point
 horizontalStart drawing text = _.from <$> horizontal
   where
-  gap = referenceSettings.textGap
+  gap = (referenceSettings unit).textGap
   horizontal = labelNamed text drawing >>= horizontalOf gap drawing
 
 -- | Whether the preposition's slant ends at the phrase's junction and a
@@ -177,7 +191,7 @@ hangsFromJunction ∷ Drawing → String → String → Boolean
 hangsFromJunction drawing dependent preposition = fromMaybe false do
   label ← labelNamed dependent drawing
   prepositionLabel ← labelNamed preposition drawing
-  prepositionSlant ← ownSlant referenceSettings.textGap drawing
+  prepositionSlant ← ownSlant (referenceSettings unit).textGap drawing
     prepositionLabel
   junction ← horizontalStart drawing preposition
   pure

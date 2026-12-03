@@ -35,6 +35,7 @@ import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Primitive (Drawing, Primitive(..))
 import Effect.Aff (Aff)
 import Features.Layout.Style (settingsAt)
+import Test.Deferred (deferred)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.LayoutFixtures (drawnDiagram)
 import Test.Metrics (referenceMetrics)
@@ -43,16 +44,19 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutForkStackingSpec ∷ Spec Unit
 layoutForkStackingSpec = describe "Features.Layout, fork stacking" do
-  it "clears a short middle conjunct's neighbours by the accumulated fit" do
-    withDrawn shortMiddle \drawing → faultsOf drawing `shouldEqual` []
-  it "keeps a long conjunct's rising fork below a short one's line" do
-    withDrawn shortAboveLong \drawing → faultsOf drawing `shouldEqual` []
-  it "refuses an outer line off the lattice and accepts an inner one" do
-    withDrawn threeSubjects \drawing →
-      { outer: Array.null (faultsOf (outerMoved drawing))
-      , inner: Array.null (faultsOf (innerMoved drawing))
-      }
-        `shouldEqual` { outer: false, inner: true }
+  it "clears a short middle conjunct's neighbours by the accumulated fit"
+    $ deferred \_ →
+        withDrawn shortMiddle \drawing → faultsOf drawing `shouldEqual` []
+  it "keeps a long conjunct's rising fork below a short one's line"
+    $ deferred \_ →
+        withDrawn shortAboveLong \drawing → faultsOf drawing `shouldEqual` []
+  it "refuses an outer line off the lattice and accepts an inner one"
+    $ deferred \_ →
+        withDrawn threeSubjects \drawing →
+          { outer: Array.null (faultsOf (outerMoved drawing))
+          , inner: Array.null (faultsOf (innerMoved drawing))
+          }
+            `shouldEqual` { outer: false, inner: true }
 
 withDrawn ∷ Diagram → (Drawing → Aff Unit) → Aff Unit
 withDrawn diagram use =

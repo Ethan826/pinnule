@@ -87,7 +87,7 @@ onlyChain _ = outcomeOf referenceMetrics (settingsAt (fromInt 1600))
 
 -- | "Birds fly alongside the blue pond …", 32 phrases deep.
 widenedChain ∷ Unit → String
-widenedChain _ = outcomeOf narrowMetrics wideGap (chainOf alongside)
+widenedChain _ = outcomeOf narrowMetrics (wideGap unit) (chainOf alongside)
   where
   alongside =
     { preposition: "alongside"

@@ -26,11 +26,13 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
-import Program.Command (Capabilities, Outcome, run)
+import Program.Command (Capabilities, Outcome)
 import Runtime.Files (ReadFailure(..))
 import Test.AnalysisJson (loveConquersJson)
+import Test.Deferred (deferred)
 import Test.Program.Expected (expectedLoveConquers)
-import Test.Program.Memory (Disk, Memory, memoryCapabilities, runMemory)
+import Test.Program.Memory (Disk, Memory, memoryCapabilities)
+import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -67,42 +69,45 @@ fontFileSpec = do
       , "<line x1=\"43.27\" y1=\"-14.00\" x2=\"43.27\" y2=\"14.00\""
       , "<text x=\"52.02\" y=\"-1.75\""
       ]
-  it "refuses a font with an ascender of zero as broken, exit 2" do
-    -- Before the fix this font decoded, and render exited 1 for the
-    -- analysis.
-    outcomeOf (diskWithTable (brokenTable "0" """{ "76": 584 }"""))
-      `shouldEqual` refusedWith
-        ( "font eb-garamond: metrics.json: ascender: expected a whole"
-            <> " number of one or more, found 0\n"
-        )
-  it "refuses a font with no advances as broken, exit 2" do
+  it "refuses a font with an ascender of zero as broken, exit 2"
+    $ deferred \_ → do
+        -- Before the fix this font decoded, and render exited 1 for the
+        -- analysis.
+        outcomeOf (diskWithTable (brokenTable "0" """{ "76": 584 }"""))
+          `shouldEqual` refusedWith
+            ( "font eb-garamond: metrics.json: ascender: expected a whole"
+                <> " number of one or more, found 0\n"
+            )
+  it "refuses a font with no advances as broken, exit 2" $ deferred \_ → do
     -- Before the fix render exited 1, blaming the analysis for a glyph.
     outcomeOf (diskWithTable (brokenTable "1007" "{}"))
       `shouldEqual` refusedWith
         ( "font eb-garamond: metrics.json: advances: expected an object of"
             <> " one advance or more, found an empty object\n"
         )
-  it "reports an unreadable font's metrics path and read error, exit 2" do
-    -- Before the fix this said unknown font "eb-garamond".
+  it "reports an unreadable font's metrics path and read error, exit 2"
+    (deferred reportsUnreadable)
+  it "still calls a font with no metrics file unknown, exit 2" $ deferred \_ →
+    outcomeWith refusingMetrics (Map.singleton "love.json" loveConquersJson)
+      `shouldEqual` refusedWith "unknown font \"eb-garamond\"\n"
+  where
+  -- Before the fix this said unknown font "eb-garamond".
+  reportsUnreadable _ =
     outcomeWith refusingMetrics (diskWithTable "{}") `shouldEqual` refusedWith
       ( "font eb-garamond: cannot read \"" <> metricsPath <> "\": EACCES:"
           <> " permission denied, open '"
           <> metricsPath
           <> "'\n"
       )
-  it "still calls a font with no metrics file unknown, exit 2" do
-    outcomeWith refusingMetrics (Map.singleton "love.json" loveConquersJson)
-      `shouldEqual` refusedWith "unknown font \"eb-garamond\"\n"
-  where
   refusedWith message = { stdout: "", stderr: message, exit: 2 }
 
 -- | `pinnule render love.json` on the disk.
 outcomeOf ∷ Disk → Outcome
-outcomeOf = outcomeWith memoryCapabilities
+outcomeOf disk = outcomeWith memoryCapabilities disk
 
 outcomeWith ∷ Capabilities Memory → Disk → Outcome
 outcomeWith capabilities disk =
-  fst (runMemory (run capabilities [ "render", "love.json" ]) disk)
+  fst (runOnDisk capabilities disk [ "render", "love.json" ])
 
 metricsPath ∷ String
 metricsPath = "fonts/eb-garamond/metrics.json"

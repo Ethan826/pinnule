@@ -1,0 +1,148 @@
+-- | The fast tier (P2-T04e ruling 1), `npm run test`: unit tests, the
+-- | corpus, the gallery and previews, golden and worked cases, and
+-- | generated properties at their small sample sizes. Run it while
+-- | iterating and for each mutant.
+module Test.Tier.Fast (fastSpec) where
+
+import Prelude
+
+import Test.Cli (cliSpec)
+import Test.Corpus (corpusSpec)
+import Test.CorpusPlain (corpusPlainSpec)
+import Test.Domain.Arithmetic (arithmeticSpec)
+import Test.Domain.Coordination (coordinationSpec)
+import Test.Domain.DiagramLabels (diagramLabelsSpec)
+import Test.Domain.Extent (extentSpec)
+import Test.Domain.ExtentStackingSpec (extentStackingSpec)
+import Test.Domain.Font (fontSpec)
+import Test.Domain.Geometry (geometrySpec)
+import Test.Domain.Primitive (primitiveSpec)
+import Test.Domain.TextMetrics (textMetricsSpec)
+import Test.DrawingChecksSpec (drawingChecksSpec)
+import Test.Features.Layout (layoutSpec)
+import Test.Features.LayoutComposition (layoutCompositionSpec)
+import Test.Features.LayoutForkChain (layoutForkChainSpec)
+import Test.Features.LayoutForkDescenders (layoutForkDescendersSpec)
+import Test.Features.LayoutForkLink (layoutForkLinkSpec)
+import Test.Features.LayoutForkMargins (layoutForkMarginsSpec)
+import Test.Features.LayoutForkSpacing (layoutForkSpacingSpec)
+import Test.Features.LayoutForkStacking (layoutForkStackingSpec)
+import Test.Features.LayoutForkWorked (layoutForkWorkedSpec)
+import Test.Features.LayoutForks (layoutForksSpec)
+import Test.Features.LayoutForksGenerated (layoutForksGenerated)
+import Test.Features.LayoutGeometry (layoutGeometrySpec)
+import Test.Features.LayoutJunctionFloor (layoutJunctionFloorSpec)
+import Test.Features.LayoutJunctions (layoutJunctionsSpec)
+import Test.Features.LayoutLegRoles (layoutLegRolesSpec)
+import Test.Features.LayoutLegs (layoutLegsSpec)
+import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
+import Test.Features.LayoutMeasure (layoutMeasureSpec)
+import Test.Features.LayoutOnTheLine (layoutOnTheLineSpec)
+import Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec)
+import Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec)
+import Test.Features.LayoutPhraseOffset (layoutPhraseOffsetSpec)
+import Test.Features.LayoutPhrasePacking (layoutPhrasePackingSpec)
+import Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec)
+import Test.Features.LayoutPhraseUnplaceable (layoutPhraseUnplaceableSpec)
+import Test.Features.LayoutPhraseWidened (layoutPhraseWidenedSpec)
+import Test.Features.LayoutPhrases (layoutPhrasesSpec)
+import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
+import Test.Features.LayoutPropertiesSpec (layoutPropertiesSpec)
+import Test.Features.LayoutRules (layoutRulesSpec)
+import Test.Features.LayoutSettings (layoutSettingsSpec)
+import Test.Features.LayoutStyle (layoutStyleSpec)
+import Test.Features.Notation (notationSpec)
+import Test.Features.NotationPhrases (notationPhrasesSpec)
+import Test.Features.NotationProperties (notationProperties)
+import Test.Features.StyleRelations (styleRelationsSpec)
+import Test.Features.Validate (validateSpec)
+import Test.Features.ValidateCompounds (validateCompoundsSpec)
+import Test.Features.ValidateProperties (validateProperties)
+import Test.Format.Analysis (analysisSpec)
+import Test.Format.Base64 (base64Spec)
+import Test.Format.Embedding (embeddingDecodingSpec)
+import Test.Format.Gallery (gallerySpec)
+import Test.Format.Json (jsonSpec)
+import Test.Format.Metrics (metricsDecodingSpec)
+import Test.Format.Svg (svgSpec)
+import Test.MetricsSpec (metricsSpec)
+import Test.OverlapSpec (overlapSpec)
+import Test.Previews (previewsSpec)
+import Test.Program.Command (commandSpec)
+import Test.Program.EmbedFont (embedFontSpec)
+import Test.Runtime.Files (filesSpec)
+import Test.SharedSpec (sharedSpec)
+import Test.Spec (Spec)
+import Test.Tier.FastSampled (smallGroup)
+import Test.TimingSpec (timingSpec)
+
+-- | Every spec of the fast tier.
+fastSpec ∷ Spec Unit
+fastSpec = do
+  geometrySpec
+  arithmeticSpec
+  primitiveSpec
+  extentSpec
+  coordinationSpec
+  extentStackingSpec
+  textMetricsSpec
+  svgSpec
+  base64Spec
+  validateSpec
+  smallGroup validateProperties
+  validateCompoundsSpec
+  notationSpec
+  notationPhrasesSpec
+  smallGroup notationProperties
+  metricsSpec
+  layoutStyleSpec
+  layoutGeometrySpec
+  overlapSpec
+  drawingChecksSpec
+  layoutSpec
+  layoutRulesSpec
+  layoutCompositionSpec
+  layoutPropertiesSpec
+  fontSpec
+  jsonSpec
+  analysisSpec
+  gallerySpec
+  metricsDecodingSpec
+  embeddingDecodingSpec
+  commandSpec
+  embedFontSpec
+  cliSpec
+  filesSpec
+  styleRelationsSpec
+  layoutMeasureSpec
+  layoutOnTheLineSpec
+  previewsSpec
+  layoutSettingsSpec
+  layoutLegsSpec
+  layoutLegRolesSpec
+  smallGroup layoutLegsGenerated
+  layoutPhrasesSpec
+  layoutJunctionsSpec
+  layoutPhrasePackingSpec
+  layoutPhraseAdverbsSpec
+  layoutPhraseInsetSpec
+  layoutPhraseOffsetSpec
+  layoutPhraseWidenedSpec
+  layoutPhraseUnplaceableSpec
+  layoutPhraseTimingSpec
+  smallGroup layoutPhrasesGenerated
+  layoutForksSpec
+  layoutForkStackingSpec
+  smallGroup layoutForksGenerated
+  layoutForkDescendersSpec
+  layoutForkMarginsSpec
+  layoutForkChainSpec
+  layoutForkSpacingSpec
+  layoutForkWorkedSpec
+  layoutForkLinkSpec
+  layoutJunctionFloorSpec
+  corpusSpec
+  corpusPlainSpec
+  diagramLabelsSpec
+  timingSpec
+  sharedSpec

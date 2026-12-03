@@ -7,6 +7,7 @@ import Prelude
 
 import Data.Foldable (for_)
 import Test.AnalysisJson (loveConquersWith)
+import Test.Deferred (deferred)
 import Test.Format.AnalysisOutcome (decodedAnalysis, refused)
 import Test.Spec (Spec, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -14,7 +15,7 @@ import Test.Spec.Assertions (shouldEqual)
 analysisLaterSpec ∷ Spec Unit
 analysisLaterSpec = do
   for_ laterKeys \{ text, path, found } →
-    it ("names " <> path <> " as not supported yet") do
+    it ("names " <> path <> " as not supported yet") $ deferred \_ →
       decodedAnalysis text `shouldEqual` refused
         { path, expected: unsupported, found }
         []

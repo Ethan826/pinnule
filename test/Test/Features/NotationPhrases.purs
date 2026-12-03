@@ -23,48 +23,52 @@ import Domain.Grammar (Analysis)
 import Features.Notation (diagrams)
 import Features.Validate (ValidationErrors)
 import Test.Analyses (validated)
+import Test.Deferred (deferred)
 import Test.PhraseAnalyses (justBelowTheFalls, onlyInTheAtmosphere)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 notationPhrasesSpec ∷ Spec Unit
 notationPhrasesSpec = describe "Features.Notation, phrases" do
-  it "hangs only from the whole phrase, and of freedom from atmosphere" do
-    drawn onlyInTheAtmosphere `shouldEqual` Right
-      [ clause (slot "Genius" [] [])
-          ( slot "can" [ "breathe" ]
-              [ slant "freely" []
-              , Phrase
-                  { role: Secondary
-                  , preposition: "in"
-                  , dependents: []
-                  , object: Plain
-                      ( slot "atmosphere" []
-                          [ slant "the" []
-                          , phraseOf "of" (slot "freedom" [] [])
-                          ]
-                      )
-                  , phraseDependents: [ slant "only" [] ]
-                  }
-              ]
-          )
-      ]
-  it "hangs just from the preposition alone, two phrases in order" do
-    drawn justBelowTheFalls `shouldEqual` Right
-      [ clause (slot "Bridge" [] [ slant "The" [], slant "Suspension" [] ])
-          ( slot "is" [ "stretched" ]
-              [ phraseOf "across"
-                  (slot "river" [] [ slant "the" [], slant "Niagara" [] ])
-              , Phrase
-                  { role: Secondary
-                  , preposition: "below"
-                  , dependents: [ slant "just" [] ]
-                  , object: Plain (slot "Falls" [] [ slant "the" [] ])
-                  , phraseDependents: []
-                  }
-              ]
-          )
-      ]
+  it "hangs only from the whole phrase, and of freedom from atmosphere"
+    $ deferred \_ → do
+        drawn onlyInTheAtmosphere `shouldEqual` Right
+          [ clause (slot "Genius" [] [])
+              ( slot "can" [ "breathe" ]
+                  [ slant "freely" []
+                  , Phrase
+                      { role: Secondary
+                      , preposition: "in"
+                      , dependents: []
+                      , object: Plain
+                          ( slot "atmosphere" []
+                              [ slant "the" []
+                              , phraseOf "of" (slot "freedom" [] [])
+                              ]
+                          )
+                      , phraseDependents: [ slant "only" [] ]
+                      }
+                  ]
+              )
+          ]
+  it "hangs just from the preposition alone, two phrases in order"
+    $ deferred \_ → do
+        drawn justBelowTheFalls `shouldEqual` Right
+          [ clause
+              (slot "Bridge" [] [ slant "The" [], slant "Suspension" [] ])
+              ( slot "is" [ "stretched" ]
+                  [ phraseOf "across"
+                      (slot "river" [] [ slant "the" [], slant "Niagara" [] ])
+                  , Phrase
+                      { role: Secondary
+                      , preposition: "below"
+                      , dependents: [ slant "just" [] ]
+                      , object: Plain (slot "Falls" [] [ slant "the" [] ])
+                      , phraseDependents: []
+                      }
+                  ]
+              )
+          ]
   where
   phraseOf preposition object = Phrase
     { role: Secondary

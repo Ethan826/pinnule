@@ -41,6 +41,7 @@ import Features.Layout.Style (Settings, Style, settingsAt, sixteenthOfEm)
 import Features.Layout.TextBox (levelTextPolygon, slantedTextPolygon)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.LayoutFixtures (checkedStyle, drawnDiagram, fixtureSettings)
 import Test.LayoutLegChecks (attachmentsOf, labelNamed, ownSlant)
@@ -52,23 +53,27 @@ import Test.Spec.Assertions (shouldEqual)
 
 layoutPhrasePackingSpec ∷ Spec Unit
 layoutPhrasePackingSpec = describe "Features.Layout, packing phrases" do
-  it "fits a phrase after a plain slant, clear of it" do
+  it "fits a phrase after a plain slant, clear of it" $ deferred \_ →
     packed [ plain "A", phrase "in" "x" [] ] `shouldEqual` Right fittedClear
-  it "fits a plain slant after a phrase, clear of it" do
+  it "fits a plain slant after a phrase, clear of it" $ deferred \_ →
     packed [ phrase "in" "x" [], plain "now" ] `shouldEqual` Right fittedClear
-  it "keeps the next phrase's slant an em / 16 clear of the horizontal" do
-    map horizontalGap (drawnDiagram widePadding twoPhrases)
-      `shouldEqual` Right (Just (BigInt.fromInt 100))
-  it "measures a phrase's extent where it is drawn, horizontal and all" do
-    map extentsAgree (phraseFragment onlyIn) `shouldEqual` Right true
+  it "keeps the next phrase's slant an em / 16 clear of the horizontal"
+    $ deferred \_ →
+        map horizontalGap (drawnDiagram widePadding twoPhrases)
+          `shouldEqual` Right (Just (BigInt.fromInt 100))
+  it "measures a phrase's extent where it is drawn, horizontal and all"
+    $ deferred \_ →
+        map extentsAgree (phraseFragment onlyIn) `shouldEqual` Right true
   where
   fittedClear = { faults: [], fitted: true, widened: true }
   twoPhrases =
     subjectWith [ phrase "in" "atmosphere" [], phrase "on" "y" [] ]
   onlyIn = phrase "in" "atmosphere" [ plain "only" ]
 
-referenceSettings ∷ Settings
-referenceSettings = settingsAt (fromInt 1600)
+-- | The reference settings at 1600, made when a check asks for them, not
+-- | while the module loads.
+referenceSettings ∷ Unit → Settings
+referenceSettings _ = settingsAt (fromInt 1600)
 
 plain ∷ String → Branch
 plain word = Slant { role: Secondary, word, dependents: [] }
@@ -103,18 +108,21 @@ type Packing = { faults ∷ Array String, fitted ∷ Boolean, widened ∷ Boolea
 
 packed ∷ Array Branch → Either String Packing
 packed branches = do
-  style ← checkedStyle referenceSettings
-  drawing ← drawnDiagram referenceSettings (subjectWith branches)
+  style ← checkedStyle settings
+  drawing ← drawnDiagram settings (subjectWith branches)
   required ← requiredGap style branches
   pure (packingOf style required drawing)
+  where
+  settings = referenceSettings unit
 
 packingOf ∷ Style → Units → Drawing → Packing
 packingOf style required drawing =
-  { faults: clearanceFaults referenceMetrics referenceSettings.textGap drawing
+  { faults: clearanceFaults referenceMetrics textGap drawing
   , fitted: gap == toBigInt required
   , widened: toBigInt required > toBigInt (attachmentSpacing style Secondary)
   }
   where
+  textGap = (referenceSettings unit).textGap
   gap = case attachmentsOf drawing of
     [ first, second ] → second - first
     _ → zero
@@ -130,9 +138,10 @@ requiredGap style branches = case branches of
     pure (gapBetween (shift padding before).extent after.extent)
   _ → Left "two branches expected"
   where
-  padding = referenceSettings.wordPadding
+  settings = referenceSettings unit
+  padding = settings.wordPadding
   spaced = padding <> attachmentSpacing style Secondary
-  hair = sixteenthOfEm referenceSettings
+  hair = sixteenthOfEm settings
   gapBetween placed next =
     positionOf (fit hair placed next) <> negateUnits padding
   positionOf fitted = maybe spaced (max spaced) fitted
@@ -167,7 +176,7 @@ horizontalGap drawing = do
 
 phraseFragment ∷ Branch → Either String Fragment
 phraseFragment branch = do
-  style ← checkedStyle referenceSettings
+  style ← checkedStyle (referenceSettings unit)
   lmap show (branchFragment style branch)
 
 -- | Whether the fragment's extent is exactly the merge of the extents of
@@ -179,7 +188,7 @@ drawnExtent ∷ Array Primitive → Extent
 drawnExtent primitives = foldl merge noExtent
   (map (extentOf height) (Array.concatMap polygonsOf primitives))
   where
-  height = referenceSettings.bandHeight
+  height = (referenceSettings unit).bandHeight
 
 -- | The polygons a primitive covers: a corner's two strokes and its
 -- | mitred join.

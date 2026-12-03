@@ -61,6 +61,7 @@ import Features.Layout.Style (Settings, Style, settingsAt, sixteenthOfEm)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.CorpusAnalyses (stillMoreRapidly, veryQuietly)
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutFixtures
@@ -83,48 +84,52 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutLegsSpec ∷ Spec Unit
 layoutLegsSpec = describe "Features.Layout, modifiers of modifiers" do
-  it "draws very on a parallel slant lower left of quietly, by one leg" do
-    case drawn referenceSettings veryQuietly, withStrokes identity of
-      Right [ drawing ], Right strokes → do
-        map (present drawing) (veryQuietlyWorked strokes drawing)
-          `shouldEqual` [ true, true, true, true ]
-        Array.length (levelLegs drawing) `shouldEqual` 1
-      outcome, _ → unexpected outcome
-  it "makes the leg 2125, the least that meets R1's margin" do
-    map (flip legLength Secondary) (checkedStyle referenceSettings)
+  it "draws very on a parallel slant lower left of quietly, by one leg"
+    $ deferred \_ →
+        case drawn (referenceSettings unit) veryQuietly, withStrokes identity of
+          Right [ drawing ], Right strokes → do
+            map (present drawing) (veryQuietlyWorked strokes drawing)
+              `shouldEqual` [ true, true, true, true ]
+            Array.length (levelLegs drawing) `shouldEqual` 1
+          outcome, _ → unexpected outcome
+  it "makes the leg 2125, the least that meets R1's margin" $ deferred \_ → do
+    map (flip legLength Secondary) (checkedStyle (referenceSettings unit))
       `shouldEqual` Right (fromInt 2125)
     -- very's box lies 4 L / 5 - (175 + 1280) = 1700 - 1455 = 245 from
     -- quietly's centre line; the farther of the stroke's edge, 37.5, and
     -- quietly's descenders, 320 - 175 = 145, lies 145 from it: 100
     -- clear, an em / 16. One unit less moves very 4/5 nearer: 99.2,
     -- short of 100. In tenths, 1000 and 992 against 1000.
-    map (map veryClearances) (drawn referenceSettings veryQuietly)
+    map (map veryClearances) (drawn (referenceSettings unit) veryQuietly)
       `shouldEqual` Right [ Just (map BigInt.fromInt [ 1000, 992 ]) ]
-  it "hangs still from more and more from rapidly, each by its own leg" do
-    withGaramond garamondSettings \metrics style →
-      case drawnAll style stillMoreRapidly of
-        Right [ drawing ] → do
-          [ hangs drawing "more" "rapidly", hangs drawing "still" "more" ]
-            `shouldEqual` [ true, true ]
-          Array.length (levelLegs drawing) `shouldEqual` 2
-          clearanceFaults metrics garamondSettings.textGap drawing
-            `shouldEqual` []
-        outcome → unexpected outcome
-  it "fits a slant with a dependent after a plain slant, clear of it" do
-    packed [ plain "A", principal "enjoyable" [ plain "highly" ] ]
-      `shouldEqual` Right fittedClear
-  it "fits a plain slant after a slant with a dependent, clear of it" do
-    packed [ principal "quietly" [ plain "very" ], plain "now" ]
-      `shouldEqual` Right fittedClear
+  it "hangs still from more and more from rapidly, each by its own leg"
+    $ deferred \_ →
+        withGaramond (garamondSettings unit) \metrics style →
+          case drawnAll style stillMoreRapidly of
+            Right [ drawing ] → do
+              [ hangs drawing "more" "rapidly", hangs drawing "still" "more" ]
+                `shouldEqual` [ true, true ]
+              Array.length (levelLegs drawing) `shouldEqual` 2
+              clearanceFaults metrics (garamondSettings unit).textGap drawing
+                `shouldEqual` []
+            outcome → unexpected outcome
+  it "fits a slant with a dependent after a plain slant, clear of it"
+    $ deferred \_ →
+        packed [ plain "A", principal "enjoyable" [ plain "highly" ] ]
+          `shouldEqual` Right fittedClear
+  it "fits a plain slant after a slant with a dependent, clear of it"
+    $ deferred \_ →
+        packed [ principal "quietly" [ plain "very" ], plain "now" ]
+          `shouldEqual` Right fittedClear
   where
   hangs drawing dependent principalWord =
-    hangsByLeg garamondSettings.textGap drawing dependent principalWord
+    hangsByLeg (garamondSettings unit).textGap drawing dependent principalWord
   plain word = Slant { role: Secondary, word, dependents: [] }
   principal word dependents = Slant { role: Secondary, word, dependents }
   fittedClear = { faults: [], fitted: true, widened: true }
 
-referenceSettings ∷ Settings
-referenceSettings = settingsAt (fromInt 1600)
+referenceSettings ∷ Unit → Settings
+referenceSettings _ = settingsAt (fromInt 1600)
 
 -- | Fails, showing the primitives drawn, or why nothing was.
 unexpected ∷ Either String (Array Drawing) → Aff Unit
@@ -166,7 +171,7 @@ veryClearances ∷ Drawing → Maybe (Array BigInt)
 veryClearances drawing = do
   quietly ← labelNamed "quietly" drawing
   very ← labelNamed "very" drawing
-  slant ← ownSlant referenceSettings.textGap drawing quietly
+  slant ← ownSlant (referenceSettings unit).textGap drawing quietly
   pure [ clearanceOf slant very.start, clearanceOf slant very.start - eight ]
   where
   eight = BigInt.fromInt 8
@@ -192,18 +197,21 @@ type Packing = { faults ∷ Array String, fitted ∷ Boolean, widened ∷ Boolea
 -- | Two slants under a subject, drawn with the fixed metric.
 packed ∷ Array Branch → Either String Packing
 packed branches = do
-  style ← checkedStyle referenceSettings
-  drawing ← drawnDiagram referenceSettings (subjectWith branches)
+  style ← checkedStyle settings
+  drawing ← drawnDiagram settings (subjectWith branches)
   required ← requiredGap style branches
   pure (packingOf style required drawing)
+  where
+  settings = referenceSettings unit
 
 packingOf ∷ Style → Units → Drawing → Packing
 packingOf style required drawing =
-  { faults: clearanceFaults referenceMetrics referenceSettings.textGap drawing
+  { faults: clearanceFaults referenceMetrics textGap drawing
   , fitted: gap == toBigInt required
   , widened: toBigInt required > spacing
   }
   where
+  textGap = (referenceSettings unit).textGap
   gap = case attachmentsOf drawing of
     [ first, second ] → second - first
     _ → zero
@@ -220,9 +228,10 @@ requiredGap style branches = case branches of
     pure (gapBetween (shift padding before).extent after.extent)
   _ → Left "two slants expected"
   where
-  padding = referenceSettings.wordPadding
+  settings = referenceSettings unit
+  padding = settings.wordPadding
   spaced = padding <> attachmentSpacing style Secondary
-  hair = sixteenthOfEm referenceSettings
+  hair = sixteenthOfEm settings
   gapBetween placed next =
     positionOf (fit hair placed next) <> negateUnits padding
   positionOf fitted = maybe spaced (max spaced) fitted

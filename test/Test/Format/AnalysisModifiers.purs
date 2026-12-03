@@ -26,13 +26,33 @@ import Test.Analyses
   , verb
   )
 import Test.AnalysisJson (loveConquersWith)
+import Test.Deferred (deferred)
 import Test.Format.AnalysisOutcome (decodedAnalysis, refused)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 analysisModifiersSpec ∷ Spec Unit
 analysisModifiersSpec = describe "a word as an object" do
-  it "decodes an adverb's adverbs, to three levels" do
+  it "decodes an adverb's adverbs, to three levels"
+    (deferred decodesAdverbsOfAdverb)
+  it "decodes an adjective's adverbs" (deferred decodesAdverbsOfAdjective)
+  it "reads an object's modifiers left out, empty or null as none"
+    (deferred readsNoModifiers)
+  it "refuses a noun among an adverb's modifiers, naming its path"
+    (deferred refusesNounUnderAdverb)
+  it "refuses an empty word object, naming the missing word's path"
+    (deferred refusesEmptyWordObject)
+  it "refuses an unknown field in a word object, at depth"
+    (deferred refusesDeepExtra)
+  it "decodes a modifier with 32 levels of modifiers nested below it"
+    (deferred decodesDeepestChain)
+  it "refuses a 33rd level, naming its path" $ deferred \_ →
+    decodedAnalysis (conquersWith (chainJson 33)) `shouldEqual` tooDeep
+  it "refuses 500 levels at the 33rd, without running out of stack"
+    $ deferred \_ →
+        decodedAnalysis (conquersWith (chainJson 500)) `shouldEqual` tooDeep
+  where
+  decodesAdverbsOfAdverb _ =
     decodedAnalysis (conquersWith stillMoreRapidly)
       `shouldEqual` Right
         ( loveConquersBy
@@ -40,42 +60,37 @@ analysisModifiersSpec = describe "a word as an object" do
                 [ adverbPhrase "more" [ adverbPhrase "still" [] ] ]
             ]
         )
-  it "decodes an adjective's adverbs" do
+  decodesAdverbsOfAdjective _ =
     decodedAnalysis (loveConquersWith _ { subject = loveWith highlyTrue })
       `shouldEqual` Right (loveConquersAs highlyTrueLove)
-  it "reads an object's modifiers left out, empty or null as none" do
+  readsNoModifiers _ =
     for_ [ "", ", \"modifiers\": []", ", \"modifiers\": null" ] \spelling →
       decodedAnalysis (conquersWith (adverbObject spelling))
         `shouldEqual` Right (loveConquersBy [ adverb "now" ])
-  it "refuses a noun among an adverb's modifiers, naming its path" do
+  refusesNounUnderAdverb _ =
     decodedAnalysis (conquersWith nounUnderAdverb) `shouldEqual` refused
       { path: verbModifier <> ".adverb.modifiers[0]"
       , expected: "one key: \"adverb\""
       , found: "the key \"noun\""
       }
       []
-  it "refuses an empty word object, naming the missing word's path" do
+  refusesEmptyWordObject _ =
     decodedAnalysis (conquersWith "{ \"adverb\": {} }") `shouldEqual` refused
       { path: verbModifier <> ".adverb.word"
       , expected: "a string"
       , found: "nothing"
       }
       []
-  it "refuses an unknown field in a word object, at depth" do
+  refusesDeepExtra _ =
     decodedAnalysis (conquersWith deepExtra) `shouldEqual` refused
       { path: verbModifier <> ".adverb.modifiers[0].adverb.extra"
       , expected: "no such field"
       , found: "1"
       }
       []
-  it "decodes a modifier with 32 levels of modifiers nested below it" do
+  decodesDeepestChain _ =
     decodedAnalysis (conquersWith (chainJson 32))
       `shouldEqual` Right (loveConquersBy [ VerbModifier.Adverb (chain 32) ])
-  it "refuses a 33rd level, naming its path" do
-    decodedAnalysis (conquersWith (chainJson 33)) `shouldEqual` tooDeep
-  it "refuses 500 levels at the 33rd, without running out of stack" do
-    decodedAnalysis (conquersWith (chainJson 500)) `shouldEqual` tooDeep
-  where
   verbModifier = "alternatives[0].predicate.verb.modifiers[0]"
   tooDeep = refused
     { path: verbModifier <> power ".adverb.modifiers[0]" 33

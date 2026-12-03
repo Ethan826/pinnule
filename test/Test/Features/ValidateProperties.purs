@@ -1,4 +1,4 @@
-module Test.Features.ValidateProperties (validatePropertiesSpec) where
+module Test.Features.ValidateProperties (validateProperties) where
 
 import Prelude
 
@@ -20,29 +20,53 @@ import Test.GrammarGenerators
   , writtenSentence
   )
 import Test.PlainClause (PlainClause, plainOf)
-import Test.QuickCheck (Result(..), quickCheckGen, (===))
+import Test.QuickCheck (Result(..), (===))
 import Test.QuickCheck.Gen (randomSample')
-import Test.Spec (Spec, describe, it)
+import Test.Sampled
+  ( SampledGroup
+  , Sizes
+  , defaultSizes
+  , property
+  , sampled
+  )
 import Test.Spec.Assertions (shouldEqual)
 
-validatePropertiesSpec ∷ Spec Unit
-validatePropertiesSpec = describe "Features.Validate, generated" do
-  it "the generator reaches every shape of the slice" do
-    sample ← liftEffect (randomSample' 400 genSentence)
+-- | How many sentences the reach of the generator is judged on, in both
+-- | tiers: a smaller sample could miss a shape it must reach.
+reachSizes ∷ Sizes
+reachSizes = { small: 400, full: 400 }
+
+-- | Validation's generated properties, with their sample sizes (P2-T04e
+-- | ruling 4).
+validateProperties ∷ SampledGroup
+validateProperties =
+  { path: [ "Features.Validate, generated" ]
+  , checks:
+      [ sampled reachSizes "the generator reaches every shape of the slice"
+          reachesShapes
+      , sampled reachSizes "the one-word edits reach every kind"
+          reachesEdits
+      , property defaultSizes
+          "removes each word of a tree that has three words or more"
+          (everyWordRemoved <$> genSentence)
+      , property defaultSizes "accepts every generated analysis and keeps it"
+          (keeps <$> genAnalysis)
+      , property defaultSizes
+          "reports the missing word when any one word leaves the tree"
+          (missingReported <$> genSentence)
+      , property defaultSizes
+          "reports the surplus word when the tree gains any one word"
+          (surplusReported <$> genWord <*> genSentence)
+      ]
+  }
+  where
+  reachesShapes size = do
+    sample ← liftEffect (randomSample' size genSentence)
     map (reachedIn sample) shapes `shouldEqual` map (const true) shapes
-  it "the one-word edits reach every kind" do
-    sample ← liftEffect (randomSample' 400 genSentence)
+  reachesEdits size = do
+    sample ← liftEffect (randomSample' size genSentence)
     map (flip Array.any (Array.concatMap editsOf sample)) editKinds
       `shouldEqual` map (const true) editKinds
-  it "removes each word of a tree that has three words or more" do
-    liftEffect (quickCheckGen (everyWordRemoved <$> genSentence))
-  it "accepts every generated analysis and keeps it" do
-    liftEffect (quickCheckGen (keeps <$> genAnalysis))
-  it "reports the missing word when any one word leaves the tree" do
-    liftEffect (quickCheckGen (missingReported <$> genSentence))
-  it "reports the surplus word when the tree gains any one word" do
-    liftEffect (quickCheckGen (surplusReported <$> genWord <*> genSentence))
-  where
   reachedIn sample shape = Array.any shape sample
   keeps analysis = (analysisOf <$> validated analysis) === Right analysis
   missingReported sentence =

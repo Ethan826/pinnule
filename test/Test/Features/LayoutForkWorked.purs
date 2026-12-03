@@ -23,6 +23,7 @@ import Features.Layout.Style (settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.CompoundAnalyses (everyStalk, jamesAndJohn)
+import Test.Deferred (deferred)
 import Test.ForkReading
   ( closingCorners
   , cornersOf
@@ -43,12 +44,13 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutForkWorkedSpec ∷ Spec Unit
 layoutForkWorkedSpec = describe "Features.Layout, forks worked to the unit" do
-  it "C17: places each apex, divider and joiner as worked" do
+  it "C17: places each apex, divider and joiner as worked" $ deferred \_ →
     withFirst jamesAndJohn \drawing →
       c17Read drawing `shouldEqual` c17Worked
-  it "C19: ends each inner line at its own fork's joiner, with no arm" do
-    withFirst everyStalk \drawing →
-      c19Lines drawing `shouldEqual` c19Expected
+  it "C19: ends each inner line at its own fork's joiner, with no arm"
+    $ deferred \_ →
+        withFirst everyStalk \drawing →
+          c19Lines drawing `shouldEqual` c19Expected
 
 -- | The analysis drawn at the reference settings, its first alternative.
 withFirst ∷ Analysis → (Drawing → Aff Unit) → Aff Unit

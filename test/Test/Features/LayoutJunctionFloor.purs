@@ -16,14 +16,16 @@ import Domain.Geometry (Offset(..), Point(..), Units, displace, fromInt, times)
 import Features.Layout.Junction (Drawn, JunctionInput, junctionPartsAt)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import Features.Layout.TextBox (TextSize)
+import Test.Deferred (deferred)
 import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutJunctionFloorSpec ∷ Spec Unit
 layoutJunctionFloorSpec = describe "Features.Layout.Junction, the floor" do
-  it "starts the exact pass at the floor, not at a cached step above it" do
-    either fail found referenceStyle
+  it "starts the exact pass at the floor, not at a cached step above it"
+    $ deferred \_ →
+        either fail found (referenceStyle unit)
   where
   found style = map _.steps (searchedFrom style)
     `shouldEqual` Right (fromInt floorSteps)
@@ -37,8 +39,9 @@ cachedSteps = 1500
 floorSteps ∷ Int
 floorSteps = 2000
 
-referenceStyle ∷ Either String Style
-referenceStyle = lmap show
+-- | The reference style, built when the test runs.
+referenceStyle ∷ Unit → Either String Style
+referenceStyle _ = lmap show
   (mkStyle referenceMetrics (settingsAt (fromInt 1600)) ∷ Either Refusal Style)
 
 -- | The search from the cached step, with the floor in its input.

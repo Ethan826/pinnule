@@ -22,13 +22,33 @@ import Test.Compounds
   , understood
   )
 import Test.CompoundJson (compound, documentOf, nounJson, partJson, verbOnly)
+import Test.Deferred (deferred)
 import Test.Format.AnalysisOutcome (decodedAnalysis, refused)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 analysisCompoundsSpec ∷ Spec Unit
 analysisCompoundsSpec = describe "Format.Analysis, compounds" do
-  it "decodes a compound subject with a correlative and shared modifier" do
+  it "decodes a compound subject with a correlative and shared modifier"
+    (deferred decodesCompoundSubject)
+  it "decodes a compound predicate with a shared object"
+    (deferred decodesCompoundPredicate)
+  it "refuses fewer than two conjuncts, at conjuncts"
+    (deferred refusesOneConjunct)
+  it "refuses a joiner count other than one per gap, at joiners"
+    (deferred refusesJoinerCount)
+  it "refuses an empty shared list, at shared"
+    (deferred refusesEmptyShared)
+  it "refuses a shared object beside a part's own, at that part's object"
+    (deferred refusesOwnBesideShared)
+  it "refuses a joiner of another kind, and an unknown field"
+    (deferred refusesJoinerKind)
+  it "reports a stray head beside conjuncts with the conjuncts' own failure"
+    (deferred reportsStrayHead)
+  it "reports a stray verb beside a predicate's conjuncts"
+    (deferred reportsStrayVerb)
+  where
+  decodesCompoundSubject _ =
     decodedAnalysis (documentOf bothAnxious (verbOnly "applauded"))
       `shouldEqual` Right
         { sentence: sentence
@@ -48,7 +68,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
                 }
             )
         }
-  it "decodes a compound predicate with a shared object" do
+  decodesCompoundPredicate _ =
     decodedAnalysis (documentOf (nounJson "James") studyAndRecite)
       `shouldEqual` Right
         { sentence: sentence
@@ -66,7 +86,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
                 }
             )
         }
-  it "refuses fewer than two conjuncts, at conjuncts" do
+  refusesOneConjunct _ =
     decodedAnalysis
       (documentOf (compound [ nounJson "friend" ] "[]") (verbOnly "met"))
       `shouldEqual` refused
@@ -75,7 +95,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
         , found: "1 conjunct"
         }
         []
-  it "refuses a joiner count other than one per gap, at joiners" do
+  refusesJoinerCount _ =
     decodedAnalysis
       (documentOf (compound friendFoe "[]") (verbOnly "met"))
       `shouldEqual` refused
@@ -84,7 +104,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
         , found: "0 joiners"
         }
         []
-  it "refuses an empty shared list, at shared" do
+  refusesEmptyShared _ =
     decodedAnalysis
       (documentOf (withShared "[]") (verbOnly "met"))
       `shouldEqual` refused
@@ -93,7 +113,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
         , found: "an empty array"
         }
         []
-  it "refuses a shared object beside a part's own, at that part's object" do
+  refusesOwnBesideShared _ =
     decodedAnalysis (documentOf (nounJson "James") ownBesideShared)
       `shouldEqual` refused
         { path: "alternatives[0].predicate.conjuncts[1].directObject"
@@ -101,7 +121,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
         , found: "an object"
         }
         []
-  it "refuses a joiner of another kind, and an unknown field" do
+  refusesJoinerKind _ =
     decodedAnalysis
       ( documentOf
           ( "{ \"conjuncts\": " <> friendFoeList
@@ -115,7 +135,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
         , found: "the key \"or\""
         }
         [ { path: subject <> ".extra", expected: "no such field", found: "1" } ]
-  it "reports a stray head beside conjuncts with the conjuncts' own failure" do
+  reportsStrayHead _ =
     decodedAnalysis
       ( documentOf
           ( "{ \"conjuncts\": [ " <> nounJson "friend" <> " ], \"joiners\": [],"
@@ -133,7 +153,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
           , found: "an object"
           }
         ]
-  it "reports a stray verb beside a predicate's conjuncts" do
+  reportsStrayVerb _ =
     decodedAnalysis
       ( documentOf (nounJson "James")
           ( "{ \"conjuncts\": [ " <> partJson "study" <> ", "
@@ -148,7 +168,6 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
         , found: "an object"
         }
         []
-  where
   subject = "alternatives[0].subject"
   sentence = "Compounds are tested."
   single' item = Single item

@@ -22,6 +22,7 @@ import Features.Layout.Style
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
 import Program.Render (Drawer, drawerFor)
+import Test.Deferred (deferred)
 import Test.Fonts (ebGaramond, ebGaramondMetrics)
 import Test.Format.MetricsInstance
   ( builtFromInstance
@@ -65,10 +66,10 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
     -- T04b ruling 4: 2 × 175 > 150 and 2 × 675 > 150; at 75 neither
     -- body nor hanging word clears the Primary line.
     withMetrics \metrics → do
-      verdict metrics ownSettings `shouldEqual` Right unit
-      verdict metrics (ownSettings { textGap = fromInt 75 })
+      verdict metrics (ownSettings unit) `shouldEqual` Right unit
+      verdict metrics ((ownSettings unit) { textGap = fromInt 75 })
         `shouldEqual` styleRefused "textGap > primary width / 2"
-      verdict metrics (ownSettings { hangGap = fromInt 75 })
+      verdict metrics ((ownSettings unit) { hangGap = fromInt 75 })
         `shouldEqual` styleRefused "hangGap > primary width / 2"
   it "gives fonts of different descents the same gaps" do
     -- EB Garamond's descent at 1600 is 477; the minimal table's, 200 per
@@ -80,14 +81,14 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
       `shouldEqual` Right [ fromInt 175, fromInt 675 ]
     map gapsOf (drawerFor "t" (tableWith "1000" """{ "76": 584 }"""))
       `shouldEqual` Right [ fromInt 175, fromInt 675 ]
-  it "refuses a table with a missing field, naming it" do
+  it "refuses a table with a missing field, naming it" $ deferred \_ → do
     decoded withoutAscender `shouldEqual` refused
       { path: "ascender"
       , expected: "a whole number of one or more"
       , found: "nothing"
       }
       []
-  it "refuses an ascender of zero, and accepts one of one" do
+  it "refuses an ascender of zero, and accepts one of one" $ deferred \_ → do
     decoded (tableWithAscender "0") `shouldEqual` refused
       { path: "ascender"
       , expected: "a whole number of one or more"
@@ -95,28 +96,30 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
       }
       []
     decoded (tableWithAscender "1") `shouldEqual` Right "T"
-  it "refuses an empty advances object, and accepts one advance" do
-    decoded (tableWith "1000" "{}") `shouldEqual` refused
-      { path: "advances"
-      , expected: "an object of one advance or more"
-      , found: "an empty object"
-      }
-      []
-    decoded (tableWith "1000" """{ "0": 0 }""") `shouldEqual` Right "T"
-    decoded (tableWith "1000" "5") `shouldEqual` refused
-      { path: "advances"
-      , expected: "an object of one advance or more"
-      , found: "5"
-      }
-      []
-  it "keeps the failures inside advances, not only the object's" do
-    decoded (tableWith "1000" """{ "76": -5 }""") `shouldEqual` refused
-      { path: "advances[\"76\"]"
-      , expected: "a whole number of zero or more"
-      , found: "-5"
-      }
-      []
-  it "refuses a negative advance, at its code point" do
+  it "refuses an empty advances object, and accepts one advance"
+    $ deferred \_ → do
+        decoded (tableWith "1000" "{}") `shouldEqual` refused
+          { path: "advances"
+          , expected: "an object of one advance or more"
+          , found: "an empty object"
+          }
+          []
+        decoded (tableWith "1000" """{ "0": 0 }""") `shouldEqual` Right "T"
+        decoded (tableWith "1000" "5") `shouldEqual` refused
+          { path: "advances"
+          , expected: "an object of one advance or more"
+          , found: "5"
+          }
+          []
+  it "keeps the failures inside advances, not only the object's"
+    $ deferred \_ → do
+        decoded (tableWith "1000" """{ "76": -5 }""") `shouldEqual` refused
+          { path: "advances[\"76\"]"
+          , expected: "a whole number of zero or more"
+          , found: "-5"
+          }
+          []
+  it "refuses a negative advance, at its code point" $ deferred \_ → do
     decoded (tableWith "1000" """{ "76": -5, "111": 495 }""")
       `shouldEqual` refused
         { path: "advances[\"76\"]"
@@ -124,7 +127,13 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
         , found: "-5"
         }
         []
-  it "refuses units per em of zero and a key that is no code point" do
+  it "refuses units per em of zero and a key that is no code point"
+    (deferred refusesUnitsAndKeys)
+  instanceDecodingSpec
+  it "accepts a minimal table" $ deferred \_ → do
+    decoded (tableWith "1000" """{ "76": 584 }""") `shouldEqual` Right "T"
+  where
+  refusesUnitsAndKeys _ =
     decoded (tableWith "0" """{ "x": 5, "076": 5 }""") `shouldEqual` refused
       { path: "unitsPerEm"
       , expected: "a whole number of one or more"
@@ -139,10 +148,6 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
         , found: "\"076\""
         }
       ]
-  instanceDecodingSpec
-  it "accepts a minimal table" do
-    decoded (tableWith "1000" """{ "76": 584 }""") `shouldEqual` Right "T"
-  where
   withoutAscender =
     """{ "family": "T", "unitsPerEm": 1000, "descender": 200,"""
       <> """ "advances": { "76": 584 }, "builtFrom": """
@@ -160,9 +165,10 @@ withMetrics check = ebGaramondMetrics >>= either fail check
 advanceIn ∷ TextMetrics → String → Either Unmeasurable Units
 advanceIn metrics text = lengthUnits <$> metrics.advance text
 
--- | The reference settings at 1600 units, the same for every font.
-ownSettings ∷ Settings
-ownSettings = settingsAt (fromInt 1600)
+-- | The reference settings at 1600 units, the same for every font, made
+-- | when a test asks for them.
+ownSettings ∷ Unit → Settings
+ownSettings _ = settingsAt (fromInt 1600)
 
 -- | The text gap and the hang gap a drawer holds.
 gapsOf ∷ Drawer → Array Units

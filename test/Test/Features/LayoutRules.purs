@@ -18,6 +18,7 @@ import Domain.Primitive
 import Features.Layout.Style (Settings)
 import JS.BigInt (BigInt)
 import Test.Analyses (clearThinking, loveConquers)
+import Test.Deferred (deferred)
 import Test.LayoutDiagrams
   ( clause
   , farthestSlantedReach
@@ -51,13 +52,15 @@ import Test.Spec.Assertions (shouldEqual)
 
 layoutRulesSpec ∷ Spec Unit
 layoutRulesSpec = describe "Features.Layout, rules" do
-  it "the subject divider crosses the baseline; the object one rises" do
-    -- From the hand-worked "Clear thinking" drawing: the subject divider
-    -- at 8955 runs from 1400 above the line to 1400 below; the object
-    -- divider at 15505 from the line to 1400 above, and no lower.
-    (map uprights <$> drawn fixtureSettings clearThinking)
-      `shouldEqual` (pure <$> withStrokes dividers)
-  it "draws baselines and dividers at 150 and slants at 75" do
+  it "the subject divider crosses the baseline; the object one rises"
+    $ deferred \_ → do
+        -- From the hand-worked "Clear thinking" drawing: the subject
+        -- divider at 8955 runs from 1400 above the line to 1400 below;
+        -- the object divider at 15505 from the line to 1400 above, and no
+        -- lower.
+        (map uprights <$> drawn fixtureSettings clearThinking)
+          `shouldEqual` (pure <$> withStrokes dividers)
+  it "draws baselines and dividers at 150 and slants at 75" $ deferred \_ →
     (map widths <$> drawn fixtureSettings clearThinking)
       `shouldEqual` pure
         [ { level: map fromInt [ 150 ]
@@ -65,17 +68,20 @@ layoutRulesSpec = describe "Features.Layout, rules" do
           , slanted: map fromInt [ 75, 75 ]
           }
         ]
-  it "takes the Primary stroke from the style, and fits dividers to it" do
-    -- Primary at 100: the divider occupies x - 50 to x + 50, so it stands
-    -- at 4240 + 800 + 50 = 5090; "conquers" starts at 5140 + 800 - 400 =
-    -- 5540, its words at 5940, its stretch ending at 5540 + 8480 =
-    -- 14020. Bounds: x from -50 to 14070, y from -1680 to 1450.
-    drawn narrowPrimary loveConquers `shouldEqual` narrowLove
-  it "a different Primary leaves every slant and its label as they were" do
-    (map slantShapes <$> drawn narrowPrimary clearThinking)
-      `shouldEqual`
-        (map slantShapes <$> drawn fixtureSettings clearThinking)
-  it "keeps a long modifier's text clear of the next slot" do
+  it "takes the Primary stroke from the style, and fits dividers to it"
+    $ deferred \_ → do
+        -- Primary at 100: the divider occupies x - 50 to x + 50, so it
+        -- stands at 4240 + 800 + 50 = 5090; "conquers" starts at
+        -- 5140 + 800 - 400 = 5540, its words at 5940, its stretch ending
+        -- at 5540 + 8480 = 14020. Bounds: x from -50 to 14070, y from
+        -- -1680 to 1450.
+        drawn narrowPrimary loveConquers `shouldEqual` narrowLove
+  it "a different Primary leaves every slant and its label as they were"
+    $ deferred \_ →
+        (map slantShapes <$> drawn narrowPrimary clearThinking)
+          `shouldEqual`
+            (map slantShapes <$> drawn fixtureSettings clearThinking)
+  it "keeps a long modifier's text clear of the next slot" $ deferred \_ →
     (longModifierReach <$> drawnDiagram fixtureSettings longModifier)
       `shouldEqual` pure
         { meetsDivider: false, meetsWords: false, runsPast: true }

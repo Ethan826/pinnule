@@ -11,7 +11,16 @@
 // 2026-11-30: two warnings, exit 0); spago.yaml sets `test.strict`, and the
 // test run goes through this wrapper for the same pruning and home.
 //
-//   node scripts/build.mjs [root] [build|test]
+// A test run names its tier (P2-T04e ruling 1), fast or slow, which
+// Test.Main reads from PINNULE_TEST_TIER and runs. `run <tier>` runs the
+// tier over the output a strict build has just made, without pruning, so
+// that a script can build, check each test module's import alone
+// (scripts/module-load.mjs, ruling 6), and only then run Test.Main;
+// scripts/tier-scripts.mjs requires a build and that check before it.
+// Spago's test command recompiles only what changed, which after the
+// build is nothing.
+//
+//   node scripts/build.mjs [root] [build | test [fast|slow] | run fast|slow]
 //   (defaults: the current directory, build)
 
 import { spawnSync } from "node:child_process"
@@ -37,24 +46,47 @@ export const pruneOutput = (root) => {
   }
 }
 
-const commands = ["build", "test"]
+/** The tiers a test run may name (P2-T04e ruling 1). */
+export const tiers = ["fast", "slow"]
 
-/** Prune, then run a strict spago command in a root; returns its status. */
-export const build = (root, command = "build") => {
-  if (!commands.includes(command)) {
-    console.error(`unknown command ${command}; expected build or test`)
+/** The environment naming a test run's tier, which Test.Main reads. */
+export const tierEnvironment = (tier) =>
+  tier === undefined ? {} : { PINNULE_TEST_TIER: tier }
+
+/** The spago command each of this script's commands runs. */
+const spagoCommands = { build: "build", test: "test", run: "test" }
+
+const refusalOf = (command, tier) => {
+  if (!Object.hasOwn(spagoCommands, command)) {
+    return `unknown command ${command}; expected build, test or run`
+  }
+  if (command === "run" && tier === undefined) return "run needs a tier"
+  if (tier === undefined) return undefined
+  if (command === "build") return "a tier names a test run, not a build"
+  return tiers.includes(tier)
+    ? undefined
+    : `unknown tier ${tier}; expected ${tiers.join(" or ")}`
+}
+
+/** Prune, unless running a tier over a fresh build, then run a strict
+ * spago command in a root; returns its status. */
+export const build = (root, command = "build", tier = undefined) => {
+  const refusal = refusalOf(command, tier)
+  if (refusal !== undefined) {
+    console.error(refusal)
     return 2
   }
-  pruneOutput(root)
-  const result = spawnSync("spago", [command], {
+  if (command !== "run") pruneOutput(root)
+  const result = spawnSync("spago", [spagoCommands[command]], {
     cwd: root,
     stdio: "inherit",
-    env: spagoEnvironment(root),
+    env: { ...spagoEnvironment(root), ...tierEnvironment(tier) },
   })
   if (result.error) console.error(result.error.message)
   return result.status ?? 1
 }
 
 if (import.meta.main) {
-  process.exit(build(resolve(process.argv[2] ?? "."), process.argv[3]))
+  process.exit(build(resolve(process.argv[2] ?? "."), process.argv[3],
+    process.argv[4]))
 }

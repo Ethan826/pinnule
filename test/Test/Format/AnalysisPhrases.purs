@@ -27,6 +27,7 @@ import Test.Analyses
   , verb
   )
 import Test.AnalysisJson (loveConquersWith)
+import Test.Deferred (deferred)
 import Test.Format.AnalysisOutcome (decodedAnalysis, refused)
 import Test.PhraseAnalyses (onNoun, onVerb, prepPhrase, prepPhraseWith)
 import Test.Spec (Spec, describe, it)
@@ -34,11 +35,26 @@ import Test.Spec.Assertions (shouldEqual)
 
 analysisPhrasesSpec ∷ Spec Unit
 analysisPhrasesSpec = describe "a prepositional phrase" do
-  it "decodes a phrase on a noun, its object's modifiers nested" do
+  it "decodes a phrase on a noun, its object's modifiers nested"
+    (deferred decodesPhraseOnNoun)
+  it "decodes a phrase on a verb with both kinds of adverb"
+    (deferred decodesPhraseOnVerb)
+  it "refuses a phrase without its object, naming the path"
+    (deferred refusesMissingObject)
+  it "refuses an article among a phrase's modifiers, naming the path"
+    (deferred refusesArticleModifier)
+  it "reads conjuncts under a phrase's object as a compound (P2-T04)"
+    (deferred readsCompoundObject)
+  it "decodes phrases nested 32 deep, and refuses a 33rd at its path"
+    (deferred decodesPhraseDepth)
+  it "shares the budget between phrases and adverbs, never resetting it"
+    (deferred sharesDepthBudget)
+  where
+  decodesPhraseOnNoun _ =
     decodedAnalysis (subjectWith (phraseJson ofJson ofTheNote ""))
       `shouldEqual` Right
         (loveAs [ onNoun (prepPhrase "of" (phrase "note" [ article "the" ])) ])
-  it "decodes a phrase on a verb with both kinds of adverb" do
+  decodesPhraseOnVerb _ =
     decodedAnalysis (verbWith (phraseJson justBelow ofTheNote onlyJson))
       `shouldEqual` Right
         ( loveConquersBy
@@ -52,7 +68,7 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
                 )
             ]
         )
-  it "refuses a phrase without its object, naming the path" do
+  refusesMissingObject _ =
     decodedAnalysis (subjectWith "{ \"phrase\": { \"preposition\": \"of\" } }")
       `shouldEqual` refused
         { path: subjectModifier <> ".phrase.object"
@@ -60,7 +76,7 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
         , found: "nothing"
         }
         []
-  it "refuses an article among a phrase's modifiers, naming the path" do
+  refusesArticleModifier _ =
     decodedAnalysis
       (subjectWith (phraseJson ofJson ofTheNote "{ \"article\": \"a\" }"))
       `shouldEqual` refused
@@ -69,7 +85,7 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
         , found: "the key \"article\""
         }
         []
-  it "reads conjuncts under a phrase's object as a compound (P2-T04)" do
+  readsCompoundObject _ =
     decodedAnalysis (subjectWith (phraseJson ofJson coordinated ""))
       `shouldEqual` refused
         { path: subjectModifier <> ".phrase.object.conjuncts"
@@ -81,19 +97,18 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
           , found: "nothing"
           }
         ]
-  it "decodes phrases nested 32 deep, and refuses a 33rd at its path" do
+  decodesPhraseDepth _ = do
     decodedAnalysis (subjectWith (phraseChainJson 32))
       `shouldEqual` Right (loveAs [ phraseChain 32 ])
     decodedAnalysis (subjectWith (phraseChainJson 33)) `shouldEqual` refused
       (tooDeepAt (subjectModifier <> power phraseLevel 33))
       []
-  it "shares the budget between phrases and adverbs, never resetting it" do
+  sharesDepthBudget _ = do
     decodedAnalysis (subjectWith (mixedJson 32))
       `shouldEqual` Right (loveAs [ mixedChain 32 ])
     decodedAnalysis (subjectWith (mixedJson 33)) `shouldEqual` refused
       (tooDeepAt (mixedPath 0))
       [ tooDeepAt (mixedPath 1) ]
-  where
   subjectModifier = "alternatives[0].subject.modifiers[0]"
   phraseLevel = ".phrase.object.modifiers[0]"
   mixedPath index = subjectModifier

@@ -26,12 +26,13 @@ import Test.LayoutFixtures
   , line
   , withStrokes
   )
+import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 layoutCompositionSpec ∷ Spec Unit
 layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
-  it "runs a subject's slant under the predicate's line" do
+  it "runs a subject's slant under the predicate's line" $ deferred \_ → do
     -- "dog" (2880) with "extraordinarily" (14400) attached at 400, its
     -- label at (1776, 1168). The divider: bands -4 to -1 need
     -- 3280 + 875 = 4155; band 3 (1200 < y ≤ 1600) holds the label's top
@@ -44,24 +45,26 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
       `shouldEqual` withStrokes underPredicateParts
     (farthestSlantedReach <$> drawnDiagram fixtureSettings underPredicate)
       `shouldEqual` pure (Just (BigInt.fromInt 114400))
-  it "lets a predicate's slant push the next slot only in deep bands" do
-    -- "dogs" (3840); divider at 4240 + 875 = 5115, occupying 5040 to
-    -- 5190 down to band 3. "eat" (2880) with "often" at 400 and
-    -- "noisily" (6720) at 400 + 2147: in band 0 its first slant starts
-    -- at the corner 400 - 30 = 370, needing 5190 + 800 - 370 = 5620,
-    -- more than bands -4 to -1 need (5590); so "eat" is at 6020 and
-    -- "noisily" attaches at 8167. Its stretch is 3680, ending at 9300.
-    -- Object divider: bands -4 to -1 need 6020 + 2880 + 875 = 9775.
-    -- "bones" (4800) with "big" at 400: bands -4 to -1 need
-    -- 9850 + 400 = 10250. In each band k from 1 to 10, "noisily"'s label
-    -- reaches 8167 + 2400 + 300 k and "big"'s slant starts at
-    -- floor(400 - 30 + 0.75 (400 k - 22.5)) = 353 + 300 k, needing
-    -- 10567 + 800 - 353 = 11014 (band 0 needs 10567 + 800 - 370 =
-    -- 10997). So "bones" starts at 11014, its words at 11414, where one
-    -- rectangle above the line would have put them at 10650.
-    (lastDividerAndWords <$> drawnDiagram fixtureSettings deepPush)
-      `shouldEqual` withStrokes deepPushParts
-  it "places by occupied bands, not by empty padding" do
+  it "lets a predicate's slant push the next slot only in deep bands"
+    $ deferred \_ → do
+        -- "dogs" (3840); divider at 4240 + 875 = 5115, occupying 5040 to
+        -- 5190 down to band 3. "eat" (2880) with "often" at 400 and
+        -- "noisily" (6720) at 400 + 2147: in band 0 its first slant
+        -- starts at the corner 400 - 30 = 370, needing
+        -- 5190 + 800 - 370 = 5620, more than bands -4 to -1 need (5590);
+        -- so "eat" is at 6020 and "noisily" attaches at 8167. Its stretch
+        -- is 3680, ending at 9300. Object divider: bands -4 to -1 need
+        -- 6020 + 2880 + 875 = 9775. "bones" (4800) with "big" at 400:
+        -- bands -4 to -1 need 9850 + 400 = 10250. In each band k from 1
+        -- to 10, "noisily"'s label reaches 8167 + 2400 + 300 k and
+        -- "big"'s slant starts at
+        -- floor(400 - 30 + 0.75 (400 k - 22.5)) = 353 + 300 k, needing
+        -- 10567 + 800 - 353 = 11014 (band 0 needs 10567 + 800 - 370 =
+        -- 10997). So "bones" starts at 11014, its words at 11414, where
+        -- one rectangle above the line would have put them at 10650.
+        (lastDividerAndWords <$> drawnDiagram fixtureSettings deepPush)
+          `shouldEqual` withStrokes deepPushParts
+  it "places by occupied bands, not by empty padding" $ deferred \_ → do
     -- Padding 2000: "Love" (3840) runs from 2000 to 5840. The divider:
     -- bands -4 to -1 need 5840 + 800 + 75 = 6715, and nothing occupied
     -- forbids it, though "Love"'s stretch runs on to 7840. "conquers"
@@ -73,7 +76,7 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- padded stretches would put the divider at 7840 and "conquers" at
     -- 9840.
     drawnDiagram padded loveConquers `shouldEqual` withStrokes paddedLove
-  it "keeps a divider after the words it shares no band with" do
+  it "keeps a divider after the words it shares no band with" $ deferred \_ → do
     -- Text gap 2000: the words' box runs from y = -3280 to -1680 (bands
     -- -9 to -5) and the divider from -1400 to 1400 (bands -4 to 3), so
     -- they share no band. The divider stands at the end of "Love"'s
@@ -83,7 +86,7 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- 4640 + 400 + 7680 + 400 = 13120. Bounds: x from -75 to 13195, y
     -- from -3280 to 1475.
     drawnDiagram raised loveConquers `shouldEqual` withStrokes raisedLove
-  it "starts a slot's words no earlier than its divider" do
+  it "starts a slot's words no earlier than its divider" $ deferred \_ → do
     -- Text gap 2000, hang gap 400 and a divider dropping 8000. The
     -- slant's word hangs max(400, 320 - 2000 + 100) = 400 below the
     -- line's centre, so it starts

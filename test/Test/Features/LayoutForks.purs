@@ -38,6 +38,7 @@ import Test.CompoundAnalyses
   , everyStalk
   , jamesAndJohn
   )
+import Test.Deferred (deferred)
 import Test.ForkReading
   ( armRuns
   , closingCorners
@@ -105,7 +106,7 @@ shows fact expected drawing = fact drawing `shouldEqual` expected
 
 -- | The analysis drawn at the reference settings, its first alternative.
 withDrawing ∷ Analysis → (Drawing → Aff Unit) → Aff Unit
-withDrawing analysis use =
+withDrawing analysis use = deferred \_ →
   either fail useFirst (drawn (settingsAt (fromInt 1600)) analysis)
   where
   useFirst drawings = maybe (fail "no drawing") use (Array.head drawings)

@@ -18,6 +18,7 @@ import Data.Variant (inj)
 import Domain.FontInstance (mkFontWeight)
 import Format.Base64 (encodeBytes)
 import Format.Svg (EmbeddedFont, Style)
+import Test.Deferred (deferred)
 import Test.Format.Svg.Fixtures
   ( Outcome
   , header
@@ -32,22 +33,26 @@ import Type.Proxy (Proxy(..))
 
 embeddingSpec ∷ Spec Unit
 embeddingSpec = describe "the embedded font" do
-  it "is one @font-face rule after the svg element's start, exactly" do
-    render (embedding "EB Garamond") word `shouldEqual` Just (Right plain)
-  it "asks for the weight the font was measured at" do
-    render weighted word `shouldEqual` Just (Right weightedDocument)
-  it "escapes the family as a CSS string that XML reads back as it is" do
-    render (embedding "a\"b<c\\d&e") word `shouldEqual` Just (Right escaped)
-  it "draws words whose code points the font covers" do
+  it "is one @font-face rule after the svg element's start, exactly"
+    $ deferred \_ → do
+        render (embedding "EB Garamond") word `shouldEqual` Just (Right plain)
+  it "asks for the weight the font was measured at" $ deferred \_ → do
+    render (weighted unit) word `shouldEqual` Just (Right weightedDocument)
+  it "escapes the family as a CSS string that XML reads back as it is"
+    (deferred escapesFamily)
+  it "draws words whose code points the font covers" $ deferred \_ → do
     map drawn [ "naïve", "Æsop", "—‘’“”–" ] `shouldEqual` [ true, true, true ]
-  it "refuses a word holding a code point it does not cover, naming both" do
-    refusal "Đorđe" `shouldEqual` Just (uncovered "Đorđe" 0x110)
-    refusal "日本" `shouldEqual` Just (uncovered "日本" 0x65E5)
-    refusal "a𝔄" `shouldEqual` Just (uncovered "a𝔄" 0x1D504)
-  it "is not checked or written without a font to embed" do
+  it "refuses a word holding a code point it does not cover, naming both"
+    $ deferred \_ → do
+        refusal "Đorđe" `shouldEqual` Just (uncovered "Đorđe" 0x110)
+        refusal "日本" `shouldEqual` Just (uncovered "日本" 0x65E5)
+        refusal "a𝔄" `shouldEqual` Just (uncovered "a𝔄" 0x1D504)
+  it "is not checked or written without a font to embed" $ deferred \_ → do
     render style (labelDrawing "Đorđe" 1 0)
       `shouldEqual` Just (Right (labelDocumentWith "serif" "Đorđe"))
   where
+  escapesFamily _ =
+    render (embedding "a\"b<c\\d&e") word `shouldEqual` Just (Right escaped)
   word = labelDrawing "word" 1 0
   refusal text = render (embedding "EB Garamond") (labelDrawing text 1 0)
   drawn text = map isRight (refusal text) == Just true
@@ -74,8 +79,9 @@ escaped ∷ String
 escaped = withStyle (fontFace "\"a\\22 b\\3c c\\5c d\\26 e\"" "")
   (labelDocumentWith "serif" "word")
 
-weighted ∷ Style
-weighted = (embedding "EB Garamond")
+-- | The style embedding EB Garamond at weight 400, made when a test asks.
+weighted ∷ Unit → Style
+weighted _ = (embedding "EB Garamond")
   { fontInstance = style.fontInstance { weight = mkFontWeight 400.0 } }
 
 -- | "foo" as the font's bytes, "Zm9v" in base64.

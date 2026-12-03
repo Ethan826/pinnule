@@ -7,20 +7,23 @@ import Prelude
 import Data.Char (toCharCode)
 import Data.String.CodeUnits (toCharArray)
 import Format.Base64 (base64Text, encodeBytes)
+import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 base64Spec ∷ Spec Unit
 base64Spec = describe "Format.Base64" do
-  it "encodes RFC 4648's test vectors (section 10)" do
+  it "encodes RFC 4648's test vectors (section 10)" $ deferred \_ →
     map encoded [ "", "f", "fo", "foo", "foob", "fooba", "foobar" ]
       `shouldEqual`
         [ "", "Zg==", "Zm8=", "Zm9v", "Zm9vYg==", "Zm9vYmE=", "Zm9vYmFy" ]
-  it "encodes the bytes that use the last two letters of the alphabet" do
-    base64Text (encodeBytes [ 251, 255, 191 ]) `shouldEqual` "+/+/"
-  it "encodes every value of a byte" do
+  it "encodes the bytes that use the last two letters of the alphabet"
+    $ deferred \_ →
+        base64Text (encodeBytes [ 251, 255, 191 ]) `shouldEqual` "+/+/"
+  it "encodes every value of a byte" (deferred encodesEveryValue)
+  where
+  encodesEveryValue _ = do
     base64Text (encodeBytes [ 0, 16, 131, 16, 81, 135, 32, 146, 139 ])
       `shouldEqual` "ABCDEFGHIJKL"
     base64Text (encodeBytes [ 255, 254, 253, 128 ]) `shouldEqual` "//79gA=="
-  where
   encoded text = base64Text (encodeBytes (map toCharCode (toCharArray text)))

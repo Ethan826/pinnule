@@ -19,6 +19,7 @@ import Domain.Font (FontTable, familyOf, fontInstanceOf)
 import Domain.FontInstance (FontInstance)
 import Format.Json (DecodeFailure)
 import Format.Metrics (MetricsErrors, decodeMetrics)
+import Test.Deferred (deferred)
 import Test.Fonts (ebGaramond)
 import Test.Spec (Spec, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -32,22 +33,29 @@ instanceDecodingSpec = do
     table ← ebGaramond
     map (shownInstance <<< fontInstanceOf) table
       `shouldEqual` Right "(Just (FontWeight 400)) (fromFoldable [])"
-  it "decodes a weight of 700 and another axis" do
+  it "decodes a weight of 700 and another axis" $ deferred \_ → do
     decodedInstance (tableAt """{ "wght": 700, "opsz": 12 }""")
       `shouldEqual` Right
         ( "(Just (FontWeight 700))"
             <> " (fromFoldable [(Tuple (AxisTag \"opsz\") (AxisValue 12))])"
         )
-  it "decodes a fractional weight and opsz as written: 425.5 and 10.5" do
+  it "decodes a fractional weight and opsz as written: 425.5 and 10.5"
+    (deferred decodesFractional)
+  it "decodes an instance with no axes as naming none" $ deferred \_ → do
+    decodedInstance (tableAt "{}")
+      `shouldEqual` Right "Nothing (fromFoldable [])"
+  it "refuses a weight and a coordinate out of range, and a bad tag"
+    (deferred refusesOutOfRange)
+  it "refuses a table with no instance, and one with no builtFrom"
+    (deferred refusesMissing)
+  where
+  decodesFractional _ =
     decodedInstance (tableAt """{ "wght": 425.5, "opsz": 10.5 }""")
       `shouldEqual` Right
         ( "(Just (FontWeight 425.5))"
             <> " (fromFoldable [(Tuple (AxisTag \"opsz\") (AxisValue 10.5))])"
         )
-  it "decodes an instance with no axes as naming none" do
-    decodedInstance (tableAt "{}")
-      `shouldEqual` Right "Nothing (fromFoldable [])"
-  it "refuses a weight and a coordinate out of range, and a bad tag" do
+  refusesOutOfRange _ =
     decodedInstance (tableAt """{ "wght": 0, "wd h": 1, "slnt": 32768 }""")
       `shouldEqual` refused
         { path: "builtFrom.instance.wght"
@@ -64,7 +72,7 @@ instanceDecodingSpec = do
           , found: "32768"
           }
         ]
-  it "refuses a table with no instance, and one with no builtFrom" do
+  refusesMissing _ = do
     decoded (tableOf "1000" "800" """{ "76": 1 }""" noInstance)
       `shouldEqual` refused
         { path: "builtFrom.instance", expected: "an object", found: "nothing" }
@@ -72,7 +80,6 @@ instanceDecodingSpec = do
     decoded withoutBuiltFrom `shouldEqual` refused
       { path: "builtFrom", expected: "an object", found: "nothing" }
       []
-  where
   noInstance = """{ "font": "f", "licenseFile": "l" }"""
   withoutBuiltFrom =
     """{ "family": "T", "unitsPerEm": 1000, "ascender": 800,"""

@@ -38,8 +38,10 @@ import Features.Layout.ForkLabels
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
-import Test.Features.LayoutForkStackLeast (layoutForkStackLeastSpec)
+import Test.Deferred (deferred)
+import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
 import Test.Spec (Spec, describe, it)
+import Test.Tier.FastSampled (smallGroup)
 import Test.Spec.Assertions (shouldEqual)
 
 -- | The reference spacing at 1600: a hair of 100, lines 150 wide, a
@@ -55,17 +57,21 @@ spacing =
 
 layoutForkSpacingSpec ∷ Spec Unit
 layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
-  layoutForkStackLeastSpec
-  it "makes a gap just deep enough for its label, and no shallower" do
-    map gapClear [ 0, 1 ] `shouldEqual` [ true, false ]
-  it "sets the joiner a hair beyond the common edge on either side" do
-    joinerMargins `shouldEqual` { closing: hair, opening: hair }
-  it "sets a label, the dotted line and Both each a hair apart" do
-    besideMargins `shouldEqual`
-      { label: hair, fromAnd: hair, toBoth: hair, link: BigInt.fromInt 800 }
-  it "sets the apex as near the joiner as the arms' margins allow" do
-    map apexLeast [ true, false ]
-      `shouldEqual` Array.replicate 2 { at: true, nearer: false }
+  smallGroup layoutForkStackLeast
+  it "makes a gap just deep enough for its label, and no shallower"
+    $ deferred \_ →
+        map gapClear [ 0, 1 ] `shouldEqual` [ true, false ]
+  it "sets the joiner a hair beyond the common edge on either side"
+    $ deferred \_ →
+        joinerMargins unit `shouldEqual` { closing: hair, opening: hair }
+  it "sets a label, the dotted line and Both each a hair apart"
+    $ deferred \_ →
+        besideMargins unit `shouldEqual`
+          { label: hair, fromAnd: hair, toBoth: hair, link: BigInt.fromInt 800 }
+  it "sets the apex as near the joiner as the arms' margins allow"
+    $ deferred \_ →
+        map apexLeast [ true, false ]
+          `shouldEqual` Array.replicate 2 { at: true, nearer: false }
 
 -- | Whether a label of 2000 lies a hair inside both lines' strokes in a
 -- | gap the room `roomFor` gives, less the units given.
@@ -80,8 +86,8 @@ gapClear less = top >= hair && bottom >= hair
 
 -- | How far the joiner's stroke lies beyond the common edge: past the
 -- | greatest x on a closing fork, before the least on an opening one.
-joinerMargins ∷ { closing ∷ BigInt, opening ∷ BigInt }
-joinerMargins = { closing: pastHigh, opening: beforeLow }
+joinerMargins ∷ Unit → { closing ∷ BigInt, opening ∷ BigInt }
+joinerMargins _ = { closing: pastHigh, opening: beforeLow }
   where
   halfJoiner = units spacing.halfJoiner
   pastHigh = units closing.joiner - halfJoiner - units closing.high
@@ -93,8 +99,8 @@ joinerMargins = { closing: pastHigh, opening: beforeLow }
 -- | How far "and"'s box lies past the joiner's stroke on a closing fork,
 -- | the dotted line from "and"'s box and to "Both"'s, and its length.
 besideMargins
-  ∷ { label ∷ BigInt, fromAnd ∷ BigInt, toBoth ∷ BigInt, link ∷ BigInt }
-besideMargins =
+  ∷ Unit → { label ∷ BigInt, fromAnd ∷ BigInt, toBoth ∷ BigInt, link ∷ BigInt }
+besideMargins _ =
   { label: xOf andBox.least - units spacing.halfJoiner
   , fromAnd: units link.from - xOf andBox.greatest
   , toBoth: xOf bothBox.least - units link.to

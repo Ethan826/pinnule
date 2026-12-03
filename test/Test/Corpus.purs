@@ -13,13 +13,11 @@ module Test.Corpus (corpusSpec, drawnAsKept) where
 import Prelude
 
 import Data.Array as Array
-import Data.Array.NonEmpty as NonEmptyArray
-import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either)
 import Data.Foldable (for_)
 import Data.FoldableWithIndex (forWithIndex_)
 import Data.Maybe (Maybe(..), maybe)
-import Data.String (Pattern(..), joinWith, stripSuffix)
+import Data.String (Pattern(..), stripSuffix)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
@@ -28,7 +26,6 @@ import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Perms (all, mkPerms)
 import Node.FS.Sync (mkdir', readTextFile, readdir, writeTextFile)
-import Program.Render (checkedAnalysis, documentsFor, drawerFor)
 import Test.CompoundAnalyses
   ( anxiousWives
   , bothFriendAndFoe
@@ -46,7 +43,14 @@ import Test.CorpusAnalyses
   , veryKindly
   , veryQuietly
   )
-import Test.CorpusTable (TableRow, tableRows)
+import Test.CorpusFiles
+  ( corpusDirectory
+  , decodedOf
+  , documentsOf
+  , sharedCorpus
+  , sharedRows
+  )
+import Test.CorpusTable (TableRow)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.PhraseAnalyses
   ( diedIntoNoon
@@ -55,18 +59,12 @@ import Test.PhraseAnalyses
   , onlyInTheAtmosphere
   , pitchOfTheNote
   )
-import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
 type Reference = { id ∷ String, analysis ∷ Analysis }
-
-corpusTable ∷ String
-corpusTable = "docs/corpus/phase-2.md"
-
-corpusDirectory ∷ String
-corpusDirectory = "docs/corpus/phase-2"
 
 drawingDirectory ∷ String
 drawingDirectory = ".build/corpus"
@@ -116,56 +114,53 @@ references =
 corpusSpec ∷ Spec Unit
 corpusSpec = describe "the Phase 2 corpus" do
   it "lists every reference file, and has one for every row drawn" do
-    rows ← tableRows <$> readText corpusTable
+    rows ← liftEffect sharedRows
     files ← liftEffect (readdir corpusDirectory)
     Array.length rows `shouldEqual` 30
     map _.id (Array.filter drawnSoFar rows)
       `shouldEqual` map _.id references
     inventoryOf rows files `shouldEqual` { unlisted: [], missing: [] }
   it "names a file the table does not list" do
-    rows ← tableRows <$> readText corpusTable
+    rows ← liftEffect sharedRows
     files ← liftEffect (readdir corpusDirectory)
     inventoryOf rows (files <> [ "C99.json", "notes.txt" ])
       `shouldEqual` { unlisted: [ "C99.json", "notes.txt" ], missing: [] }
   it "names a row of a tranche drawn so far that has no file" do
-    rows ← tableRows <$> readText corpusTable
+    rows ← liftEffect sharedRows
     files ← liftEffect (readdir corpusDirectory)
     inventoryOf rows (Array.delete "C03.json" files)
       `shouldEqual` { unlisted: [], missing: [ "C03" ] }
   it "decodes each to the analysis built by hand, for the listed sentence" do
-    rows ← tableRows <$> readText corpusTable
+    rows ← liftEffect sharedRows
+    corpus ← liftEffect sharedCorpus
     for_ references \reference → do
-      text ← readText (fileOf reference.id)
-      { id: reference.id, decoded: decodedAnalysis text }
-        `shouldEqual` { id: reference.id, decoded: Right reference.analysis }
+      { id: reference.id, decoded: decodedOf corpus reference.id }
+        `shouldEqual`
+          { id: reference.id, decoded: Just (Right reference.analysis) }
       map _.sentence (Array.find (hasId reference.id) rows)
         `shouldEqual` Just reference.analysis.sentence
-  it "draws each in EB Garamond with no bounds or clearance fault" do
-    withGaramond garamondSettings \metrics style →
-      for_ references \reference →
-        either (failedFor reference) (faultless metrics reference)
-          (drawnAll style reference.analysis)
+  it "draws each in EB Garamond with no bounds or clearance fault"
+    $ deferred \_ →
+        withGaramond (garamondSettings unit) \metrics style →
+          for_ references \reference →
+            either (failedFor reference) (faultless metrics reference)
+              (drawnAll style reference.analysis)
   it "writes each drawing to .build/corpus as pinnule render draws it" do
-    metrics ← readText "assets/fonts/eb-garamond/metrics.json"
     liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
-    for_ references (writeDrawings metrics)
+    for_ references writeDrawings
   it "draws C01 to C04 byte for byte as P2-T02 drew them" do
-    metrics ← readText "assets/fonts/eb-garamond/metrics.json"
-    for_ [ "C01", "C02", "C03", "C04" ] (drawnAsKept metrics earlierDrawings)
+    for_ [ "C01", "C02", "C03", "C04" ] (drawnAsKept earlierDrawings)
   it "draws C05 to C09 byte for byte as P2-T03 drew them" do
-    metrics ← readText "assets/fonts/eb-garamond/metrics.json"
-    for_ [ "C05", "C06", "C07", "C08", "C09" ]
-      (drawnAsKept metrics phraseDrawings)
+    for_ [ "C05", "C06", "C07", "C08", "C09" ] (drawnAsKept phraseDrawings)
   where
   perms = mkPerms all all all
 
 -- | The row's drawing is the one kept in the directory, byte for byte.
-drawnAsKept ∷ String → String → String → Aff Unit
-drawnAsKept metrics directory id = do
-  text ← readText (fileOf id)
+drawnAsKept ∷ String → String → Aff Unit
+drawnAsKept directory id = do
+  drawn ← documentsOf id
   kept ← readText (directory <> "/" <> id <> ".svg")
-  { id, drawn: documentsOf metrics text }
-    `shouldEqual` { id, drawn: Right [ kept ] }
+  { id, drawn } `shouldEqual` { id, drawn: Right [ kept ] }
 
 -- | Every drawing of the reference has no bounds or clearance fault.
 faultless ∷ TextMetrics → Reference → Array Drawing → Aff Unit
@@ -174,16 +169,13 @@ faultless metrics reference drawings =
     `shouldEqual` { id: reference.id, faults: [] }
   where
   faultsOf drawing = boundsFaults metrics drawing
-    <> clearanceFaults metrics garamondSettings.textGap drawing
+    <> clearanceFaults metrics (garamondSettings unit).textGap drawing
 
 failedFor ∷ Reference → String → Aff Unit
 failedFor reference reason = fail (reference.id <> ": " <> reason)
 
 readText ∷ String → Aff String
 readText path = liftEffect (readTextFile UTF8 path)
-
-fileOf ∷ String → String
-fileOf id = corpusDirectory <> "/" <> id <> ".json"
 
 drawnSoFar ∷ TableRow → Boolean
 drawnSoFar row = Array.elem row.tranche trancheDrawn
@@ -217,10 +209,9 @@ missingFrom files row = not (Array.elem (row.id <> ".json") files)
 
 -- | Writes each alternative's drawing, `<ID>.svg` for one and
 -- | `<ID>-<n>.svg` from 1 for several, and reads each back.
-writeDrawings ∷ String → Reference → Aff Unit
-writeDrawings metrics reference = do
-  text ← readText (fileOf reference.id)
-  either refuse writeAll (documentsOf metrics text)
+writeDrawings ∷ Reference → Aff Unit
+writeDrawings reference =
+  documentsOf reference.id >>= either refuse writeAll
   where
   refuse reason = fail (reference.id <> ": " <> reason)
   writeAll drawings = forWithIndex_ drawings (writeOne (Array.length drawings))
@@ -235,11 +226,3 @@ writeDrawings metrics reference = do
   numbered index = drawingDirectory <> "/" <> reference.id <> "-"
     <> show (index + 1)
     <> ".svg"
-
--- | Each alternative's SVG document, as `pinnule render` writes it in EB
--- | Garamond, or why there is none.
-documentsOf ∷ String → String → Either String (Array String)
-documentsOf metrics text = lmap (joinWith "; ") do
-  drawer ← drawerFor "eb-garamond" metrics
-  valid ← checkedAnalysis text
-  NonEmptyArray.toArray <$> documentsFor drawer valid

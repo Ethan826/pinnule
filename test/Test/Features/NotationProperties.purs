@@ -1,4 +1,4 @@
-module Test.Features.NotationProperties (notationPropertiesSpec) where
+module Test.Features.NotationProperties (notationProperties) where
 
 import Prelude
 
@@ -19,12 +19,11 @@ import Test.PlainClause (PlainClause, plainOf)
 import Domain.Grammar.Head (headWord)
 import Domain.Grammar.Modifier (nounModifierWord)
 import Domain.Grammar.VerbModifier (verbModifierWord)
-import Effect.Class (liftEffect)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
 import Test.GrammarGenerators (genAnalysis, treeWords)
-import Test.QuickCheck (quickCheckGen, (===))
-import Test.Spec (Spec, describe, it)
+import Test.QuickCheck ((===))
+import Test.Sampled (SampledGroup, defaultSizes, property)
 
 -- | What the property compares for each alternative: its words, sorted so
 -- | that equal arrays mean equal multisets; each slot's words and branch
@@ -38,10 +37,16 @@ type Summary =
 -- | A slot's words on the baseline and the words on its slants, in order.
 type SlotSummary = { onLine ∷ Array String, slanted ∷ Array String }
 
-notationPropertiesSpec ∷ Spec Unit
-notationPropertiesSpec = describe "Features.Notation, generated" do
-  it "draws each word once, in its slot and order, with dividers" do
-    liftEffect (quickCheckGen (drawsFaithfully <$> genAnalysis))
+-- | Notation's property, with its sample sizes (P2-T04e ruling 4).
+notationProperties ∷ SampledGroup
+notationProperties =
+  { path: [ "Features.Notation, generated" ]
+  , checks:
+      [ property defaultSizes
+          "draws each word once, in its slot and order, with dividers"
+          (drawsFaithfully <$> genAnalysis)
+      ]
+  }
   where
   drawsFaithfully analysis = drawnSummaries analysis
     === Right (expectedSummary <$> analysis.alternatives)

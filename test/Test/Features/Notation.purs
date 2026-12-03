@@ -24,6 +24,7 @@ import Domain.Diagram
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier as Modifier
+import Effect.Aff (Aff)
 import Features.Notation (diagrams)
 import Features.Validate (ValidationErrors)
 import Test.CorpusAnalyses (highlyEnjoyable, veryQuietly)
@@ -42,17 +43,18 @@ import Test.Analyses
   , validated
   , verb
   )
+import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 notationSpec ∷ Spec Unit
 notationSpec = describe "Features.Notation" do
-  it "draws \"Love conquers.\"" do
+  it "draws \"Love conquers.\"" $ deferred \_ → do
     drawn loveConquers `shouldEqual` Right
       ( NonEmptyArray.singleton
           (clause (slot "Love" [] []) [ predicateSlot (slot "conquers" [] []) ])
       )
-  it "draws \"Clear thinking makes clear writing.\"" do
+  it "draws \"Clear thinking makes clear writing.\"" $ deferred \_ → do
     drawn clearThinking `shouldEqual` Right
       ( NonEmptyArray.singleton
           ( clause (slot "thinking" [] [ "Clear" ])
@@ -61,30 +63,32 @@ notationSpec = describe "Features.Notation" do
               ]
           )
       )
-  it "draws \"The cold November rain is falling.\"" do
+  it "draws \"The cold November rain is falling.\"" $ deferred \_ → do
     drawn coldRain `shouldEqual` Right
       ( NonEmptyArray.singleton
           ( clause (slot "rain" [] [ "The", "cold", "November" ])
               [ predicateSlot (slot "is" [ "falling" ] []) ]
           )
       )
-  it "keeps the author's order of the verb's words and the modifiers" do
-    drawn fallingIs `shouldEqual` Right
-      ( NonEmptyArray.singleton
-          ( clause (slot "rain" [] [ "November", "The", "cold" ])
-              [ predicateSlot (slot "falling" [ "is" ] []) ]
+  it "keeps the author's order of the verb's words and the modifiers"
+    $ deferred \_ → do
+        drawn fallingIs `shouldEqual` Right
+          ( NonEmptyArray.singleton
+              ( clause (slot "rain" [] [ "November", "The", "cold" ])
+                  [ predicateSlot (slot "falling" [ "is" ] []) ]
+              )
           )
-      )
-  it "hangs each slot's modifiers from that slot, in the author's order" do
-    drawn modifiedEverywhere `shouldEqual` Right
-      ( NonEmptyArray.singleton
-          ( clause (slot "dog" [] [ "The", "big", "brown" ])
-              [ predicateSlot (slot "chases" [] [ "often", "eagerly" ])
-              , objectSlot (slot "ball" [] [ "the", "small", "red" ])
-              ]
+  it "hangs each slot's modifiers from that slot, in the author's order"
+    $ deferred \_ → do
+        drawn modifiedEverywhere `shouldEqual` Right
+          ( NonEmptyArray.singleton
+              ( clause (slot "dog" [] [ "The", "big", "brown" ])
+                  [ predicateSlot (slot "chases" [] [ "often", "eagerly" ])
+                  , objectSlot (slot "ball" [] [ "the", "small", "red" ])
+                  ]
+              )
           )
-      )
-  it "draws each alternative, in order" do
+  it "draws each alternative, in order" $ deferred \_ → do
     drawn objectOrAdverb `shouldEqual` Right
       ( NonEmptyArray.cons'
           ( clause (slot "Love" [] [])
@@ -96,18 +100,19 @@ notationSpec = describe "Features.Notation" do
               [ predicateSlot (slot "conquers" [] [ "all" ]) ]
           ]
       )
-  it "hangs an adverb's adverb from the adverb's slant, by a slant" do
-    drawn veryQuietly `shouldEqual` Right
-      ( NonEmptyArray.singleton
-          ( clause (slot "leaves" [] [ "The" ])
-              [ predicateSlot
-                  { words: NonEmptyArray.singleton "fall"
-                  , branches: [ slantWith "quietly" [ plain "very" ] ]
-                  }
-              ]
+  it "hangs an adverb's adverb from the adverb's slant, by a slant"
+    $ deferred \_ → do
+        drawn veryQuietly `shouldEqual` Right
+          ( NonEmptyArray.singleton
+              ( clause (slot "leaves" [] [ "The" ])
+                  [ predicateSlot
+                      { words: NonEmptyArray.singleton "fall"
+                      , branches: [ slantWith "quietly" [ plain "very" ] ]
+                      }
+                  ]
+              )
           )
-      )
-  it "hangs an adjective's adverb from the adjective's slant" do
+  it "hangs an adjective's adverb from the adjective's slant" $ deferred \_ → do
     drawn highlyEnjoyable `shouldEqual` Right
       ( NonEmptyArray.singleton
           ( clause
@@ -118,23 +123,29 @@ notationSpec = describe "Features.Notation" do
               [ predicateSlot (slot "was" [ "provided" ] []) ]
           )
       )
-  it "hangs three levels, each from its principal, and siblings in order" do
-    drawn stillMoreRapidlyToo `shouldEqual` Right
-      ( NonEmptyArray.singleton
-          ( clause (slot "We" [] [])
-              [ predicateSlot
-                  { words: NonEmptyArray.singleton "travel"
-                  , branches:
-                      [ plain "now"
-                      , slantWith "rapidly"
-                          [ slantWith "more" [ plain "still" ], plain "too" ]
-                      ]
-                  }
-              ]
-          )
-      )
-  where
-  plain word = slantWith word []
+  it "hangs three levels, each from its principal, and siblings in order"
+    (deferred hangsThreeLevels)
+
+hangsThreeLevels ∷ Unit → Aff Unit
+hangsThreeLevels _ =
+  drawn stillMoreRapidlyToo `shouldEqual` Right
+    ( NonEmptyArray.singleton
+        ( clause (slot "We" [] [])
+            [ predicateSlot
+                { words: NonEmptyArray.singleton "travel"
+                , branches:
+                    [ plain "now"
+                    , slantWith "rapidly"
+                        [ slantWith "more" [ plain "still" ], plain "too" ]
+                    ]
+                }
+            ]
+        )
+    )
+
+-- | A slant with no dependents.
+plain ∷ String → Branch
+plain word = slantWith word []
 
 -- | "We now travel still more rapidly too.", after HL 14.12 (corpus
 -- | C03) with a second modifier of "rapidly" added, so that a principal

@@ -12,8 +12,9 @@ import Data.Tuple (Tuple(..), fst)
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
-import Program.Command (Outcome, run)
-import Test.Program.Memory (Disk, memoryCapabilities, runMemory)
+import Program.Command (Outcome)
+import Test.Program.Memory (Disk, memoryCapabilities)
+import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -73,4 +74,4 @@ formatOneRefused =
 
 outcomeOf ∷ Disk → Array String → Outcome
 outcomeOf disk arguments =
-  fst (runMemory (run memoryCapabilities arguments) disk)
+  fst (runOnDisk memoryCapabilities disk arguments)

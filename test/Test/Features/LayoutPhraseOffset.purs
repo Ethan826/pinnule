@@ -51,16 +51,17 @@ import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Drawing, Label, Primitive(..), Segment)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
-import Features.Layout.Style
-  ( Settings
-  , Style
-  , StyleErrors
-  , mkStyle
-  , settingsAt
-  )
+import Features.Layout.Style (Settings, Style, StyleErrors, mkStyle)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
+import Test.Features.LayoutPhraseOffsetSettings
+  ( heavyLight
+  , lowHang
+  , narrowGaps
+  , reference
+  )
 import Test.LayoutDiagrams (labelsOf, segmentsOf)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
@@ -98,14 +99,18 @@ type Fixture =
 
 layoutPhraseOffsetSpec ∷ Spec Unit
 layoutPhraseOffsetSpec = describe "Features.Layout, a phrase adverb's offset" do
-  it "offsets only by the least m its word needs from the shapes drawn" do
-    offsetIs fixed lowHang 20 "atmosphere" [ "only" ] [ true, false ]
-  it "offsets only across from in's slant where a second adverb runs it on" do
-    offsetIs fixed reference 319 "x" [ "only", "also" ] [ true, false ]
-  it "keeps only's word its allowance clear of the slant running on" do
-    offsetIs continuing narrowGaps 49 "x" [ "only", "also" ] [ true, false ]
-  it "hangs only from the junction past a long preposition's whole word" do
-    offsetIs alongside heavyLight 0 "x" [ "only" ] [ true ]
+  it "offsets only by the least m its word needs from the shapes drawn"
+    $ deferred \_ →
+        offsetIs fixed lowHang 20 "atmosphere" [ "only" ] [ true, false ]
+  it "offsets only across from in's slant where a second adverb runs it on"
+    $ deferred \_ →
+        offsetIs fixed reference 319 "x" [ "only", "also" ] [ true, false ]
+  it "keeps only's word its allowance clear of the slant running on"
+    $ deferred \_ →
+        offsetIs continuing narrowGaps 49 "x" [ "only", "also" ] [ true, false ]
+  it "hangs only from the junction past a long preposition's whole word"
+    $ deferred \_ →
+        offsetIs alongside heavyLight 0 "x" [ "only" ] [ true ]
   where
   fixed settings = { metrics: referenceMetrics, settings, preposition: "in" }
   longOnly = oneLongWord 22 "only" 20000
@@ -116,18 +121,20 @@ layoutPhraseOffsetSpec = describe "Features.Layout, a phrase adverb's offset" do
 
 -- | That the fixture's phrase, with the object and adverbs given, is
 -- | drawn, m being the steps given, the margins as given at m and, while
--- | m > 0, one step nearer, and the oracle finding no fault.
+-- | m > 0, one step nearer, and the oracle finding no fault. The settings
+-- | are made when the check runs.
 offsetIs
   ∷ (Settings → Fixture)
-  → Settings
+  → (Unit → Settings)
   → Int
   → String
   → Array String
   → Array Boolean
   → Aff Unit
-offsetIs fixtureFor settings steps object adverbs margins =
+offsetIs fixtureFor settingsFor steps object adverbs margins =
   either fail checked (drawnWithMetrics fixture.metrics settings diagram)
   where
+  settings = settingsFor unit
   fixture = fixtureFor settings
   diagram = withPhrase fixture.preposition object adverbs
   nearer = Array.take (Array.length margins) [ 0, 1 ]
@@ -144,33 +151,6 @@ drawnWithMetrics metrics settings diagram = styled >>= draw
   draw style = laidOut style diagram
 
 type Refusal = Variant (StyleErrors ())
-
-reference ∷ Settings
-reference = settingsAt (fromInt 1600)
-
--- | The reference settings with a text gap of 400 and a hang gap of 80.
-lowHang ∷ Settings
-lowHang = reference { textGap = fromInt 400, hangGap = fromInt 80 }
-
--- | A light stroke of 76 and text and hang gaps of 76 (round 3, F2).
-narrowGaps ∷ Settings
-narrowGaps = reference
-  { textGap = fromInt 76
-  , hangGap = fromInt 76
-  , lines = reference.lines
-      { secondary = reference.lines.secondary { width = fromInt 76 } }
-  }
-
--- | A text gap of 400, a hang gap of 76, a word padding of 1 and a light
--- | stroke of 150.
-heavyLight ∷ Settings
-heavyLight = reference
-  { textGap = fromInt 400
-  , hangGap = fromInt 76
-  , wordPadding = fromInt 1
-  , lines = reference.lines
-      { secondary = reference.lines.secondary { width = fromInt 150 } }
-  }
 
 -- | "entertainment | was", the phrase under the subject, adverbs on it.
 withPhrase ∷ String → String → Array String → Diagram

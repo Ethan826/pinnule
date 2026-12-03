@@ -13,6 +13,7 @@ import Domain.TextMetrics (MeasureErrors, TextMetrics)
 import Features.Layout (layout)
 import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style (StyleErrors, mkStyle)
+import Test.Deferred (deferred)
 import Test.LayoutDiagrams (clause, slotOf)
 import Test.LayoutFixtures (fixtureSettings)
 import Test.Metrics (referenceMetrics)
@@ -26,17 +27,17 @@ type Outcome =
 
 layoutMeasureSpec ∷ Spec Unit
 layoutMeasureSpec = describe "Features.Layout, unmeasurable words" do
-  it "draws when every word can be measured" do
+  it "draws when every word can be measured" $ deferred \_ →
     -- The baseline, "dog", the slant and "The", the divider, "barks".
     outcomeOf (clause (slotOf "dog" [ "The" ]) (slotOf "barks" []) [])
       `shouldEqual` Right 6
-  it "refuses a slot's word the font cannot measure" do
+  it "refuses a slot's word the font cannot measure" $ deferred \_ →
     outcomeOf (clause (slotOf "dog" []) (slotOf "quits" []) [])
       `shouldEqual` unmeasurable "quits"
-  it "refuses a slant's word the font cannot measure" do
+  it "refuses a slant's word the font cannot measure" $ deferred \_ →
     outcomeOf (clause (slotOf "dog" [ "quick" ]) (slotOf "barks" []) [])
       `shouldEqual` unmeasurable "quick"
-  it "names the first such word in the clause's order" do
+  it "names the first such word in the clause's order" $ deferred \_ →
     outcomeOf (clause (slotOf "quail" []) (slotOf "quits" []) [])
       `shouldEqual` unmeasurable "quail"
   where

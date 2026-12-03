@@ -170,12 +170,13 @@ faultsOf metrics preview = do
 
 checksOf ∷ TextMetrics → Drawing → Array String
 checksOf metrics drawing = boundsFaults metrics drawing
-  <> clearanceFaults metrics previewSettings.textGap drawing
+  <> clearanceFaults metrics (previewSettings unit).textGap drawing
 
 checkedStyle ∷ TextMetrics → Either (Variant (StyleErrors ())) Style
-checkedStyle metrics = mkStyle metrics previewSettings
+checkedStyle metrics = mkStyle metrics (previewSettings unit)
 
--- | The reference settings at 1600, naming EB Garamond first.
-previewSettings ∷ Settings
-previewSettings = (settingsAt (fromInt 1600))
+-- | The reference settings at 1600, naming EB Garamond first, made when a
+-- | check asks for them.
+previewSettings ∷ Unit → Settings
+previewSettings _ = (settingsAt (fromInt 1600))
   { fontFamily = fontFamilyFor "EB Garamond" }

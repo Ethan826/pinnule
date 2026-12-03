@@ -15,10 +15,11 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
-import Program.Command (Outcome, run)
+import Program.Command (Outcome)
 import Test.AnalysisJson (loveConquersJson, loveConquersWith, nounPhrase)
 import Test.Program.Expected (expectedLoveConquers, usageLine)
-import Test.Program.Memory (Disk, memoryCapabilities, runMemory)
+import Test.Program.Memory (Disk, memoryCapabilities)
+import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -181,4 +182,4 @@ exitFor disk switches word =
 
 outcomeOf ∷ Disk → Array String → Outcome
 outcomeOf disk arguments =
-  fst (runMemory (run memoryCapabilities arguments) disk)
+  fst (runOnDisk memoryCapabilities disk arguments)

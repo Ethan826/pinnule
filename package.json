@@ -11,8 +11,9 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs && node scripts/examples.mjs && purs-tidy check src test negative tools/style/src && node scripts/layout.mjs && node scripts/imports.mjs && node scripts/negative.mjs && node scripts/fonts.mjs && node scripts/style.mjs && node scripts/vendored.mjs",
     "denylist": "node scripts/denylist.mjs tree",
-    "test": "node scripts/build.mjs . test && node --test scripts/*.test.mjs",
-    "verify": "npm run check && npm run test"
+    "test": "node scripts/build.mjs && node scripts/module-load.mjs && node scripts/build.mjs . run fast && node scripts/tiers.mjs && node --test scripts/*.test.mjs",
+    "test:slow": "node scripts/build.mjs && node scripts/module-load.mjs && node scripts/build.mjs . run slow",
+    "verify": "npm run check && npm run test && npm run test:slow"
   },
   "engines": {
     "node": ">=24.2.0"

@@ -58,6 +58,7 @@ import Test.Analyses
   , validated
   , verb
   )
+import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.Metrics (oneLongWord)
@@ -71,13 +72,16 @@ type LayoutErrors = Variant (MeasureErrors (PlacementErrors ()))
 layoutPhraseUnplaceableSpec ∷ Spec Unit
 layoutPhraseUnplaceableSpec =
   describe "Features.Layout, a phrase adverb no offset can hang" do
-    it "refuses it at its phrase, where the search ran on without end" do
-      map laidOutIn (styledWith 76) `shouldEqual` Right [ Left unhung ]
-    it "gives the refusal as the renderer's line for its alternative" do
-      map renderedWith (styledWith 76) `shouldEqual` Right (Left [ line ])
-    it "draws it with a hang gap of 92, its word 105 clear, not of 91" do
-      map faultsIn (styledWith 92) `shouldEqual` Right (Just [])
-      map laidOutIn (styledWith 91) `shouldEqual` Right [ Left unhung ]
+    it "refuses it at its phrase, where the search ran on without end"
+      $ deferred \_ →
+          map laidOutIn (styledWith 76) `shouldEqual` Right [ Left unhung ]
+    it "gives the refusal as the renderer's line for its alternative"
+      $ deferred \_ →
+          map renderedWith (styledWith 76) `shouldEqual` Right (Left [ line ])
+    it "draws it with a hang gap of 92, its word 105 clear, not of 91"
+      $ deferred \_ → do
+          map faultsIn (styledWith 92) `shouldEqual` Right (Just [])
+          map laidOutIn (styledWith 91) `shouldEqual` Right [ Left unhung ]
   where
   unhung = inj (Proxy ∷ Proxy "unplaceable")
     { phrase: "in pond", adverb: "only" }

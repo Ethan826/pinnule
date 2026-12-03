@@ -6,7 +6,7 @@
 -- | phrase objects, conjuncts with branches below, words of 1 to 30 code
 -- | points (`Test.CompoundAnalysisGenerators`). Every sample pairs a
 -- | random analysis with one whose subject has five or more conjuncts.
-module Test.Features.LayoutForksGenerated (layoutForksGeneratedSpec) where
+module Test.Features.LayoutForksGenerated (layoutForksGenerated) where
 
 import Prelude
 
@@ -32,32 +32,45 @@ import Test.LayoutFixtures (drawn, fixtureSettings)
 import Test.Metrics (referenceMetrics)
 import Test.QuickCheck (Result, quickCheckGen', (===))
 import Test.QuickCheck.Gen (Gen, randomSample')
-import Test.Spec (Spec, describe, it)
+import Test.Sampled (SampledGroup, Sizes, property, sampled)
 import Test.Spec.Assertions (shouldEqual)
 
--- | How many pairs each property draws.
-runs ∷ Int
-runs = 40
+-- | How many pairs each property draws: 40 in the slow tier, as before
+-- | the tiers, and 5 in the fast tier.
+pairSizes ∷ Sizes
+pairSizes = { small: 5, full: 40 }
 
--- | How many analyses the reach is judged on.
-sampleSize ∷ Int
-sampleSize = 20
+-- | How many analyses the reach is judged on: 20 in the slow tier, as
+-- | before the tiers, and 5 in the fast tier. Every one must reach five
+-- | conjuncts, so a smaller sample cannot miss.
+reachSizes ∷ Sizes
+reachSizes = { small: 5, full: 20 }
 
 -- | The fewest conjuncts every many-conjunct subject has.
 fewestMany ∷ Int
 fewestMany = 5
 
-layoutForksGeneratedSpec ∷ Spec Unit
-layoutForksGeneratedSpec = describe "Features.Layout, generated forks" do
-  it "every many-conjunct analysis has a subject of five or more" do
-    sample ← liftEffect (randomSample' sampleSize genManyConjuncts)
+-- | The generated properties, with their sample sizes (P2-T04e ruling 4).
+layoutForksGenerated ∷ SampledGroup
+layoutForksGenerated =
+  { path: [ "Features.Layout, generated forks" ]
+  , checks:
+      [ sampled reachSizes
+          "every many-conjunct analysis has a subject of five or more"
+          reachesMany
+      , property pairSizes "bounds and clearance hold with the fixed metric"
+          (fixedHolds <$> genPair)
+      , sampled pairSizes "bounds and clearance hold in EB Garamond"
+          garamondProperty
+      ]
+  }
+  where
+  reachesMany size = do
+    sample ← liftEffect (randomSample' size genManyConjuncts)
     map (\analysis → subjectCount analysis >= fewestMany) sample
-      `shouldEqual` Array.replicate sampleSize true
-  it "bounds and clearance hold with the fixed metric" do
-    liftEffect (quickCheckGen' runs (fixedHolds <$> genPair))
-  it "bounds and clearance hold in EB Garamond" do
-    withGaramond garamondSettings \metrics style → liftEffect
-      (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
+      `shouldEqual` Array.replicate size true
+  garamondProperty runs = withGaramond (garamondSettings unit) \metrics style →
+    liftEffect (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
 
 -- | A many-conjunct analysis and a random one, checked together.
 genPair ∷ Gen (Tuple Analysis Analysis)
@@ -78,7 +91,7 @@ fixedHolds (Tuple many random) = faultsOrReasons
 garamondHolds ∷ TextMetrics → Style → Tuple Analysis Analysis → Result
 garamondHolds metrics style (Tuple many random) = faultsOrReasons
   (traverse (throughFormat >=> drawnAll style) [ many, random ])
-  (namedBy [ many, random ] (faultsOf metrics garamondSettings.textGap))
+  (namedBy [ many, random ] (faultsOf metrics (garamondSettings unit).textGap))
 
 -- | Each drawing's faults, and where there are any, the sentences they
 -- | were found in, so that a failing run can be drawn again.
