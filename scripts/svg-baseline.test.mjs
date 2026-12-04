@@ -3,8 +3,8 @@
 // of the listed files, under .build/, the check names a file with one
 // byte changed and a listed file that is missing, each alone, and passes
 // the unchanged copy.
-// The baseline is pinned at 117 files, among them a gallery drawing, so
-// an emptied or shrunken baseline fails here.
+// The baseline is pinned at 129 files (refreshed for P2-T05b), among
+// them a gallery drawing, so an emptied or shrunken baseline fails here.
 
 import assert from "node:assert/strict"
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve } from "node:path"
 import { describe, it } from "node:test"
 import { baselineFiles, findingsIn } from "./svg-baseline.mjs"
 
-const listedCount = 117
+const listedCount = 129
 const namedMember = "docs/gallery/adjective.svg"
 
 // Scratch copies stand under .build/, where the task puts scratch files
@@ -58,7 +58,7 @@ const changeOneByte = (path) => {
 }
 
 describe("SVG baseline", () => {
-  it("lists 117 files, a gallery drawing among them", () => {
+  it("lists 129 files, a gallery drawing among them", () => {
     const files = baselineFiles()
     assert.equal(Object.keys(files).length, listedCount)
     assert.ok(namedMember in files)
