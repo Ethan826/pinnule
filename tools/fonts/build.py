@@ -10,6 +10,16 @@ hashes match, and writes, beside source.json:
   the advance width of every code point in the font's best cmap, in font
   units, with the source hashes it was built from. No kerning: layout
   measures a string as the sum of its code points' advances.
+- descenders.json (P2-T04d): for every code point whose glyph, at the
+  configured instance, has ink strictly below the baseline, the least
+  and greatest x of that ink (from the glyph's origin) and its depth
+  below the baseline, in whole font units rounded outward, as a sorted
+  array of records. Computed in exact rational arithmetic from the
+  quadratic outlines (components resolved): each segment is split where
+  it crosses the baseline, the crossing bracketed by bisection on the
+  side that keeps the bound outward, and its x and y extremes taken at
+  the ends and the turning point. A glyph that only touches the
+  baseline has no record. Cubic outlines are refused.
 - LICENSE.txt: the license file, byte for byte.
 - embed.woff: the instance subset to Latin-1, the en and em dashes and
   the curly quotes, as WOFF, for `pinnule render --embed-font`
@@ -27,6 +37,8 @@ it from a directory that holds nothing importable.
 """
 
 import hashlib
+import math
+from fractions import Fraction
 import json
 import os
 import sys
@@ -74,6 +86,169 @@ def metrics(font, source):
         "builtFrom": {
             "font": source["font"]["sha256"],
             "licenseFile": source["licenseFile"]["sha256"],
+            "instance": source["instance"],
+        },
+    }
+
+
+BISECTIONS = 64
+
+
+def contour_segments(points):
+    """The contour's segments, each a tuple of two (a line) or three (a
+    quadratic) exact points, with the implied on-curve midpoints."""
+    if not any(on for _, on in points):
+        first = points[0][0]
+        last = points[-1][0]
+        start = ((first[0] + last[0]) / 2, (first[1] + last[1]) / 2)
+        points = [(start, True)] + points
+    while not points[0][1]:
+        points = points[1:] + points[:1]
+    expanded = []
+    for index, (point, on) in enumerate(points):
+        previous = points[index - 1]
+        if not on and not previous[1] and index > 0:
+            middle = ((previous[0][0] + point[0]) / 2,
+                      (previous[0][1] + point[1]) / 2)
+            expanded.append((middle, True))
+        expanded.append((point, on))
+    if not expanded[-1][1] and not expanded[0][1]:
+        raise ValueError("unreachable: contour starts on-curve")
+    expanded.append(expanded[0])
+    segments = []
+    index = 0
+    while index < len(expanded) - 1:
+        if expanded[index + 1][1]:
+            segments.append((expanded[index][0], expanded[index + 1][0]))
+            index += 1
+        else:
+            segments.append((expanded[index][0], expanded[index + 1][0],
+                             expanded[index + 2][0]))
+            index += 2
+    return segments
+
+
+def at(segment, t, axis):
+    if len(segment) == 2:
+        return segment[0][axis] + (segment[1][axis] - segment[0][axis]) * t
+    a, b, c = (point[axis] for point in segment)
+    return (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c
+
+
+def turning(segment, axis):
+    """The parameter in (0, 1) where the coordinate turns, or None."""
+    if len(segment) == 2:
+        return None
+    a, b, c = (point[axis] for point in segment)
+    denominator = a - 2 * b + c
+    if denominator == 0:
+        return None
+    t = (a - b) / denominator
+    return t if 0 < t < 1 else None
+
+
+def crossing(segment, low, high):
+    """Bisect y = 0 on [low, high], where y is monotone with opposite
+    signs (one side below), and return the end on the side not below, so
+    the interval kept covers every point below."""
+    below_low = at(segment, low, 1) < 0
+    for _ in range(BISECTIONS):
+        middle = (low + high) / 2
+        if (at(segment, middle, 1) < 0) == below_low:
+            low = middle
+        else:
+            high = middle
+    return high if below_low else low
+
+
+def below_parts(segment):
+    """Parameter intervals covering every point of the segment strictly
+    below the baseline."""
+    cuts = [Fraction(0)]
+    middle = turning(segment, 1)
+    if middle is not None:
+        cuts.append(middle)
+    cuts.append(Fraction(1))
+    parts = []
+    for low, high in zip(cuts, cuts[1:]):
+        y_low, y_high = at(segment, low, 1), at(segment, high, 1)
+        if y_low >= 0 and y_high >= 0:
+            continue
+        if y_low < 0 and y_high < 0:
+            parts.append((low, high))
+        elif y_low < 0:
+            parts.append((low, crossing(segment, low, high)))
+        else:
+            parts.append((crossing(segment, low, high), high))
+    return parts
+
+
+def x_range(segment, low, high):
+    candidates = [low, high]
+    middle = turning(segment, 0)
+    if middle is not None and low < middle < high:
+        candidates.append(middle)
+    values = [at(segment, t, 0) for t in candidates]
+    return min(values), max(values)
+
+
+def least_y(segment):
+    candidates = [Fraction(0), Fraction(1)]
+    middle = turning(segment, 1)
+    if middle is not None:
+        candidates.append(middle)
+    return min(at(segment, t, 1) for t in candidates)
+
+
+def glyph_contours(font, name):
+    glyf = font["glyf"]
+    coordinates, ends, flags = glyf[name].getCoordinates(glyf)
+    if any(flag & 0x80 for flag in flags):
+        sys.exit(f"glyph {name}: cubic outlines are not supported")
+    contours = []
+    start = 0
+    for end in ends:
+        contours.append([
+            ((Fraction(coordinates[index][0]), Fraction(coordinates[index][1])),
+             bool(flags[index] & 1))
+            for index in range(start, end + 1)
+        ])
+        start = end + 1
+    return [contour for contour in contours if contour]
+
+
+def descender_of(font, name):
+    """The glyph's descender record fields, or None when no ink lies
+    strictly below the baseline."""
+    lefts, rights, depths = [], [], []
+    for contour in glyph_contours(font, name):
+        for segment in contour_segments(contour):
+            for low, high in below_parts(segment):
+                left, right = x_range(segment, low, high)
+                lefts.append(left)
+                rights.append(right)
+                depths.append(-least_y(segment))
+    if not lefts:
+        return None
+    return {
+        "left": math.floor(min(lefts)),
+        "right": math.ceil(max(rights)),
+        "depth": math.ceil(max(depths)),
+    }
+
+
+def descenders(font, source):
+    records = []
+    for code, name in sorted(font.getBestCmap().items()):
+        fields = descender_of(font, name)
+        if fields is not None:
+            records.append({"codePoint": code, **fields})
+    return {
+        "id": source["id"],
+        "unitsPerEm": font["head"].unitsPerEm,
+        "descenders": records,
+        "builtFrom": {
+            "font": source["font"]["sha256"],
             "instance": source["instance"],
         },
     }
@@ -148,11 +323,15 @@ def main(font_dir):
         )
         instance = instance_font(font_path, source["instance"])
         table = metrics(instance, source)
+        descender_table = descenders(instance, source)
         embed_bytes, covered = embed_font(
             TTFont(font_path), source["instance"], work
         )
     with open(os.path.join(font_dir, "metrics.json"), "w", encoding="utf-8") as out:
         json.dump(table, out, sort_keys=True, separators=(",", ":"))
+        out.write("\n")
+    with open(os.path.join(font_dir, "descenders.json"), "w", encoding="utf-8") as out:
+        json.dump(descender_table, out, sort_keys=True, indent=1)
         out.write("\n")
     with open(os.path.join(font_dir, "embed.woff"), "wb") as out:
         out.write(embed_bytes)
