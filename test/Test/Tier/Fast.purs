@@ -22,6 +22,15 @@ import Test.DrawingChecksDescenders (drawingChecksDescendersSpec)
 import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.Features.Layout (layoutSpec)
 import Test.Features.LayoutComposition (layoutCompositionSpec)
+import Test.Features.LayoutAppositiveCounts (layoutAppositiveCountsSpec)
+import Test.Features.LayoutAppositiveParentheses
+  ( layoutAppositiveParenthesesSpec
+  )
+import Test.Features.LayoutAppositiveMeasured
+  ( layoutAppositiveMeasuredSpec
+  )
+import Test.Features.LayoutAppositivePlaces (layoutAppositivePlacesSpec)
+import Test.Features.LayoutAppositives (layoutAppositivesSpec)
 import Test.Features.LayoutCoordinated (layoutCoordinatedSpec)
 import Test.Features.LayoutCoordinatedCount (layoutCoordinatedCountSpec)
 import Test.Features.LayoutCoordinatedCrossings
@@ -63,6 +72,7 @@ import Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec)
 import Test.Features.LayoutPhraseUnplaceable (layoutPhraseUnplaceableSpec)
 import Test.Features.LayoutPhraseWidened (layoutPhraseWidenedSpec)
 import Test.Features.LayoutPhrases (layoutPhrasesSpec)
+import Test.Features.LayoutNamesGenerated (layoutNamesGenerated)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
 import Test.Features.LayoutPropertiesSpec (layoutPropertiesSpec)
 import Test.Features.LayoutRemeasured (layoutRemeasuredSpec)
@@ -71,13 +81,17 @@ import Test.Features.LayoutSettings (layoutSettingsSpec)
 import Test.Features.LayoutStyle (layoutStyleSpec)
 import Test.Features.Notation (notationSpec)
 import Test.Features.NotationCoordinated (notationCoordinatedSpec)
+import Test.Features.NotationNames (notationNamesSpec)
 import Test.Features.NotationPhrases (notationPhrasesSpec)
 import Test.Features.NotationProperties (notationProperties)
 import Test.Features.StyleRelations (styleRelationsSpec)
 import Test.Features.Validate (validateSpec)
 import Test.Features.ValidateCompounds (validateCompoundsSpec)
+import Test.Features.ValidateNames (validateNamesSpec)
 import Test.Features.ValidateProperties (validateProperties)
 import Test.Format.Analysis (analysisSpec)
+import Test.Format.AnalysisAppositives (analysisAppositivesSpec)
+import Test.Format.AnalysisNames (analysisNamesSpec)
 import Test.Format.Base64 (base64Spec)
 import Test.Format.Descenders (descendersDecodingSpec)
 import Test.Format.Embedding (embeddingDecodingSpec)
@@ -111,8 +125,10 @@ fastSpec = do
   validateSpec
   smallGroup validateProperties
   validateCompoundsSpec
+  validateNamesSpec
   notationSpec
   notationPhrasesSpec
+  notationNamesSpec
   smallGroup notationProperties
   notationCoordinatedSpec
   metricsSpec
@@ -128,6 +144,8 @@ fastSpec = do
   fontSpec
   jsonSpec
   analysisSpec
+  analysisNamesSpec
+  analysisAppositivesSpec
   gallerySpec
   metricsDecodingSpec
   descendersDecodingSpec
@@ -154,6 +172,7 @@ fastSpec = do
   layoutPhraseUnplaceableSpec
   layoutPhraseTimingSpec
   smallGroup layoutPhrasesGenerated
+  smallGroup layoutNamesGenerated
   layoutForksSpec
   layoutForkStackingSpec
   smallGroup layoutForksGenerated
@@ -177,6 +196,11 @@ fastSpec = do
   layoutDescendersLineSpec
   layoutDescendersBoundsSpec
   smallGroup layoutDescendersGenerated
+  layoutAppositivesSpec
+  layoutAppositiveParenthesesSpec
+  layoutAppositivePlacesSpec
+  layoutAppositiveCountsSpec
+  layoutAppositiveMeasuredSpec
   corpusSpec
   corpusPlainSpec
   diagramLabelsSpec

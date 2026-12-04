@@ -23,6 +23,7 @@ import Domain.Diagram
   , SlantBranch
   , Slot
   )
+import Domain.Diagram.Appositive (closingLabel, openingLabel)
 
 -- | Every label of the diagram, in the order its structure gives them:
 -- | "(and)" in "Anxious wives, sisters, and mothers wait." as well as
@@ -54,6 +55,12 @@ conjunctLabels conjunct = slotLabels conjunct.first
 slotLabels ∷ Slot → Array String
 slotLabels slot = NonEmptyArray.toArray slot.words
   <> Array.concatMap branchLabels slot.branches
+  <> maybe [] appositiveLabels slot.appositive
+  where
+  appositiveLabels appositive =
+    Array.cons (openingLabel appositive.words)
+      (Array.concatMap branchLabels appositive.branches)
+      <> [ closingLabel ]
 
 branchLabels ∷ Branch → Array String
 branchLabels branch = case branch of

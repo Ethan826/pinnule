@@ -5,9 +5,9 @@ module Domain.Diagram
   ( Diagram(..)
   , Baseline
   , Continuation
-  , Divider(..)
   , Part(..)
   , Slot
+  , SlotAppositive
   , Fork
   , Conjunct
   , Branch(..)
@@ -21,6 +21,8 @@ import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe)
+import Domain.Diagram.Divider (Divider)
+import Domain.Diagram.Divider (Divider(..)) as Exports
 import Domain.Diagram.Role (Role)
 import Domain.Diagram.Role (Role(..)) as Exports
 import Domain.Diagram.Sides (Sides)
@@ -119,25 +121,6 @@ type Conjunct =
   , rest ∷ Array Continuation
   }
 
--- | The divider between two slots. `SubjectPredicate` crosses the baseline
--- | (reference 2.2); `DirectObject` stands on it (reference 2.3).
-data Divider
-  -- | The subject–predicate divider, which crosses the baseline: between
-  -- | "Love" and "conquers" in "Love conquers." (notation reference,
-  -- | section 2.2).
-  = SubjectPredicate Role
-  -- | The direct-object divider, which stands on the baseline: between
-  -- | "makes" and "writing" in "Clear thinking makes clear writing."
-  -- | (section 2.3).
-  | DirectObject Role
-
-derive instance Eq Divider
-
-instance Show Divider where
-  show divider = case divider of
-    SubjectPredicate role → shownWith "SubjectPredicate" (show role)
-    DirectObject role → shownWith "DirectObject" (show role)
-
 -- | The words written on one stretch of baseline and the branches hanging
 -- | from it, each in the order the analysis's author gave. That order may
 -- | differ from the sentence's: validation compares words as multisets
@@ -150,7 +133,14 @@ type Slot =
   , -- | What hangs below the stretch: the slants for "The", "cold" and
     -- | "November" under "rain" in the same sentence (section 2.6).
     branches ∷ Array Branch
+  , -- | The appositive written after the words, if any: "disciple" with
+    -- | "the" and "beloved" under it, after "John" (2.17, P2-T05).
+    appositive ∷ Maybe SlotAppositive
   }
+
+-- | An appositive's words, written in parentheses as one label, and the
+-- | branches hanging under them (`Domain.Diagram.Appositive`).
+type SlotAppositive = { words ∷ NonEmptyArray String, branches ∷ Array Branch }
 
 -- | What hangs below a line: a modifier's word on a slanted line, and the
 -- | slants of the words that modify it (reference 2.6 and 2.7); a

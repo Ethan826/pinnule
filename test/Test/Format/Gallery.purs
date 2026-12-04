@@ -50,6 +50,12 @@ import Test.Analyses
   , verb
   )
 import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.NameAnalyses
+  ( charterOak
+  , elizabethsFavoriteSailed
+  , hisMastersBreast
+  , johnTheDisciple
+  )
 import Test.PhraseAnalyses
   ( diedIntoNoon
   , justBelowTheFalls
@@ -124,11 +130,17 @@ entries =
   , { name: "shared-modifier", analysis: onSundays }
   , { name: "understood-joiner", analysis: anxiousWives }
   , { name: "correlative", analysis: bothFriendAndFoe }
+  , { name: "name", analysis: charterOak }
+  , { name: "possessive", analysis: elizabethsFavoriteSailed }
+  , { name: "nested-possessive", analysis: hisMastersBreast }
+  , { name: "appositive", analysis: johnTheDisciple }
   ]
 
 sheSings ∷ Analysis
 sheSings = analysisOf "She sings." []
-  ( clauseOf { head: Head.Pronoun "She", modifiers: [] } (verb "sings" [])
+  ( clauseOf
+      { head: Head.Pronoun "She", modifiers: [], appositive: Nothing }
+      (verb "sings" [])
       Nothing
       []
   )

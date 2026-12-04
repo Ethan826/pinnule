@@ -21,7 +21,9 @@ compound subject, predicate or object, or a phrase with a compound object
 India*), with written or understood conjunctions, a correlative (*both …
 and*) and modifiers the whole compound shares; and modifiers joined side
 by side (*the mental, moral, and muscular powers*, *deliberately and
-presumptuously*, *from a strange land and of a strange parentage*).
+presumptuously*, *from a strange land and of a strange parentage*); names
+of several words (*St. Paul*), possessives (*his Master's breast*) and
+appositives (*John, the beloved disciple,*).
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -31,12 +33,21 @@ presumptuously*, *from a strange land and of a strange parentage*).
 
 Pinnule can draw a sentence only if every word in it is one of these:
 
-- the subject's main word, a noun or a pronoun;
+- the subject's main word, a noun or a pronoun, or a name of several
+  words (*St. Paul*, *Charter Oak*), written as one head;
 - a word of the verb, including helping verbs such as *is*, *has*, *will*
   and *can*;
-- the direct object's main word, a noun or a pronoun;
+- the direct object's main word, a noun, a pronoun or a name;
 - an article (*a*, *an*, *the*), an adjective or a noun that describes the
   subject's or the object's main word;
+- a possessive (*Elizabeth's*, *his*, *King James's*) that describes a
+  noun, and the articles, adjectives, nouns and possessives that describe
+  the possessive in turn (*A* in *A fool's bolt*, *his* in *his Master's
+  breast*);
+- an appositive: a noun phrase set off by commas that names the noun
+  before it again (*the beloved disciple* in *John, the beloved disciple,
+  lay*), with its own modifiers, after a subject, an object, a phrase's
+  object or one part of a compound;
 - an adverb that describes the verb;
 - an adverb that describes one of those adjectives or adverbs, or another
   such adverb, to any depth: *very* in *very quietly*, *still* in *still
@@ -74,12 +85,16 @@ lacks:
   subject (*is happy*, *became a doctor*), and objective complements
   (*made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*, *swimming*);
-- appositives (*my brother, the pilot,*);
+- a compound appositive (*three wicks—brain, blood, and breath*), an
+  appositive of an appositive, and an appositive of a possessive;
+- a possessive described by a phrase or by joined words, a compound
+  possessor (*John and Mary's house*), or a possessive among joined
+  modifiers (*his and her books*);
 - understood elements, such as the *you* of a command (*Close the door.*);
 - indirect objects (*gave her a book*).
 
-Possessives (*my*, *Mary's*), interjections and words of direct address
-are not drawable either, since they fill none of the slots listed above.
+Interjections and words of direct address are not drawable either, since
+they fill none of the slots listed above.
 Nor is a word that modifies an article or an attributive noun: only an
 adjective or an adverb can carry modifiers.
 
@@ -96,6 +111,8 @@ It rains, and the river rises.
     needs two clauses (it rains; the river rises)
 Give me the book.
     needs an understood subject (you) and an indirect object (me)
+The lamp of a man's life has three wicks—brain, blood, and breath.
+    needs a compound appositive (brain, blood, and breath)
 ```
 
 ## The analysis procedure
@@ -111,15 +128,21 @@ its object, then the modifiers, working outward from the core.
    part ([examples.md](examples.md), "A compound predicate"). If each verb
    has a subject of its own, the sentence has two clauses; decline it.
 2. Find the subject: ask "who or what" before the verb (*Who is
-   falling? The rain.*). Its main word, the head, is a noun or a pronoun.
-   The other words of the subject describe the head.
+   falling? The rain.*). Its main word, the head, is a noun or a pronoun,
+   or a name of several words, written as one `name` head. The other
+   words of the subject describe the head. A noun phrase after the head,
+   set off by commas, that names it again is its `appositive`
+   ([format.md](format.md), "An appositive").
 3. Find the direct object, if there is one: ask "whom or what" after the
    verb (*Thinking makes what? Writing.*). A word that renames or
    describes the subject after *is*, *seems* or *becomes* is a
    complement, not an object; decline it.
 4. Attach each remaining word to the word it modifies: articles,
-   adjectives and attributive nouns to a noun or pronoun head; adverbs to
-   the verb. An adverb may instead modify an adjective or another adverb:
+   adjectives, attributive nouns and possessives to a noun or pronoun
+   head; adverbs to the verb. A word that tells whose is a possessive,
+   and a word that describes the possessive goes among its own modifiers
+   (*his* in *his Master's breast*; [format.md](format.md), "A
+   possessive"). An adverb may instead modify an adjective or another adverb:
    ask what it describes. In "We now travel still more rapidly.", *more*
    tells how rapidly, so it modifies *rapidly*, and *still* tells how much
    more, so it modifies *more*; *now* tells when we travel, so it

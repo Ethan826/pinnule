@@ -199,7 +199,7 @@ analysisCompoundsSpec = describe "Format.Analysis, compounds" do
     <> " }"
 
 noun ∷ String → Modifier.NounPhrase
-noun word = { head: Head.Noun word, modifiers: [] }
+noun word = { head: Head.Noun word, modifiers: [], appositive: Nothing }
 
 verb ∷ String → Verb
 verb word = { words: NonEmptyArray.singleton word, modifiers: [] }

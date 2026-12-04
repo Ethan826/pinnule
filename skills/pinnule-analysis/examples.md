@@ -1040,3 +1040,163 @@ India*), which is one phrase whose `object` is compound.
   ]
 }
 ```
+
+## A name
+
+"The old, historic Charter Oak was blown down." The verb is *was blown*,
+and *down* tells where, so it is an adverb of the verb. What was blown
+down? *Charter Oak*: the name of one tree, written in two words. A name
+is one head, `{ "name": ["Charter", "Oak"] }`, its words in order, and
+Pinnule writes it as one label, "Charter Oak". *The*, *old* and
+*historic* describe it, as they would a one-word noun. Keep an
+abbreviation's period: *St. Helena* is `["St.", "Helena"]`.
+
+<!-- example: name -->
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["was", "blown"], "modifiers": [{ "adverb": "down" }] }
+      }
+    }
+  ]
+}
+```
+
+## A possessive
+
+"Elizabeth's favorite sailed." The verb is *sailed*; who sailed? The
+*favorite*, the head. Whose favorite? *Elizabeth's*: a possessive, a word
+that tells whose. It describes *favorite*, so it goes among *favorite*'s
+modifiers as `{ "possessive": { "head": { "noun": "Elizabeth's" } } }`,
+the word written with its apostrophe and *s*. A possessive pronoun such
+as *his* or *my* is written `{ "pronoun": "his" }` in the same place.
+
+<!-- example: possessive -->
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite sailed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [{ "possessive": { "head": { "noun": "Elizabeth's" } } }]
+      },
+      "predicate": { "verb": { "words": ["sailed"] } }
+    }
+  ]
+}
+```
+
+## A possessive of a possessive
+
+"John lay on his Master's breast." *On his Master's breast* is a phrase
+on *lay*. Whose breast? The *Master's*, a possessive of *breast*. Whose
+Master? *His*: a possessive that describes *Master's*, not *breast*, so it
+goes among the possessive's own `modifiers`. Pinnule hangs *his* on a
+slant joined to *Master's* by a short leg, as it hangs *very* from
+*quietly*.
+
+<!-- example: nested-possessive -->
+```json
+{
+  "format": 2,
+  "sentence": "John lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "John" } },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## An appositive
+
+"John, the beloved disciple, lay on his Master's breast." Who lay? *John*.
+*The beloved disciple*, set off by commas, names John again: it is an
+appositive, a noun phrase beside a noun that means the same person. Write
+it as *John*'s `appositive`, with its own head, *disciple*, and its own
+modifiers, *the* and *beloved*. Pinnule writes it after *John* in
+parentheses, "( disciple )", with *the* and *beloved* hanging under
+*disciple*; a modifier of *John* would hang under *John*.
+
+<!-- example: appositive -->
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```

@@ -7,6 +7,7 @@ module Format.Analysis.Later
   , unsupported
   , laterAt
   , laterKeys
+  , refusedAs
   ) where
 
 import Prelude
@@ -26,6 +27,13 @@ unsupported = { expected: notSupportedYet, decode: laterAt }
 -- | The value at the path refused as not supported yet.
 laterAt ∷ ∀ a. Path → Json → Decoded a
 laterAt path json = refuseAt path notSupportedYet (foundOf json)
+
+-- | Whatever is found, refused at its path as not `expected`: what the
+-- | format names and Pinnule does not draw yet (P2-T05 rulings 3 and 4).
+refusedAs ∷ ∀ a. String → Decoder a
+refusedAs expected = { expected, decode }
+  where
+  decode path json = refuseAt path expected (foundOf json)
 
 -- | Each key refused as not supported yet.
 laterKeys ∷ ∀ a. Array String → Array (Tuple String (Decoder a))

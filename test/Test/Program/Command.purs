@@ -76,8 +76,8 @@ commandSpec = describe "Program.Command, the command line" do
     outcomeOf disk [ "check", "bad.json" ] `shouldEqual`
       { stdout: ""
       , stderr: "sentence: expected a string, found 5\n"
-          <> "alternatives[0].subject.head: expected one key: \"noun\" or "
-          <> "\"pronoun\", found the key \"verb\"\n"
+          <> "alternatives[0].subject.head: expected one key: \"noun\", "
+          <> "\"pronoun\" or \"name\", found the key \"verb\"\n"
           <> "alternatives[0].predicate.directObject: expected an object or "
           <> "null, found \"x\"\n"
       , exit: 1

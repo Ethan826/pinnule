@@ -1,0 +1,185 @@
+-- | An appositive on its noun's line (P2-T05 ruling 4, session ruling
+-- | R1): the noun's words, a word space, then the label "( words" and,
+-- | a word space on, ")" on the same baseline and the same stroke of
+-- | line; the noun's branches under the noun's words
+-- | and the appositive's under its own, from its first word on. A noun
+-- | branch reaching past where "(" would stand pushes the appositive on
+-- | until its branches fit after the noun's, by Kennedy's fit with an
+-- | em / 16, and no further. The fixed metric at 1600 and the reference
+-- | settings: a code point advances 960, the padding is 400.
+module Test.Features.LayoutAppositives (layoutAppositivesSpec) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either(..), either)
+import Data.Foldable (foldl, maximum, minimum)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Domain.Diagram (Branch(..), Diagram, Part(..), Role(..), Slot)
+import Domain.Extent
+  ( Extent
+  , extentOf
+  , fit
+  , merge
+  , noExtent
+  , shiftExtent
+  )
+import Domain.Geometry (Point(..), fromInt, toBigInt)
+import Domain.Primitive (Drawing, Segment, rightward)
+import Effect.Aff (Aff)
+import JS.BigInt (BigInt)
+import Test.Deferred (deferred)
+import Test.DescendersLayout (drawnWith, faultsOf, hangingXs, whole)
+import Test.DrawingShapes (labelOf, placedStroke, placedText, segmentsOf)
+import Test.LayoutDiagrams (clause, isLevel, isUpright, labelsOf, slotOf)
+import Test.Metrics (referenceMetrics)
+import Test.Overlap (Polygon)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (fail, shouldEqual)
+
+layoutAppositivesSpec ∷ Spec Unit
+layoutAppositivesSpec = describe "Features.Layout, appositives" do
+  it "writes the noun, a word space, \"( cd\" and \")\" on the same baseline"
+    $ deferred \_ →
+        -- "ab" at the padding, 400, ends at 2320; a space of 960, then
+        -- "( cd" at 3280, ending at 7120; a space, then ")" at 8080,
+        -- where it stood in one label "( cd )": "x" at 5200 and "y" an
+        -- attachment spacing on lie under the words.
+        map (Array.take 3 <<< levelLabels) (drawnWith [] (subjectOf beside))
+          `shouldEqual` Right
+            [ { text: "ab", x: whole 400 }
+            , { text: "( cd", x: whole 3280 }
+            , { text: ")", x: whole 8080 }
+            ]
+  it "hangs each group's branches under its own words" $ deferred \_ →
+    -- "m" at the padding under "ab"; "x" under "cd", after "( ", 1920
+    -- past the label's start at 3280.
+    map (Array.take 2 <<< hangingXs) (drawnWith [] (subjectOf beside))
+      `shouldEqual` Right [ whole 400, whole 5200 ]
+  it "draws the line under both as one stroke, on past \")\" and the padding"
+    $ deferred \_ →
+        -- With the appositive on the last slot, where nothing follows to
+        -- carry the line on: one stroke from 0, ending no sooner than
+        -- the padding, 400, past the end of ")", which advances 960.
+        map oneStrokePast (drawnWith [] (clause (slotOf "s" []) beside []))
+          `shouldEqual` Right { strokes: 1, from: whole 0, past: true }
+  it "draws a noun and an appositive with no fault" $ deferred \_ →
+    faultsOf [] (subjectOf beside) `shouldEqual` Right []
+  it "pushes the appositive past a wide noun branch, and no further"
+    $ deferred \_ →
+        either fail pushedJustFar (drawnWith [] (subjectOf pushed))
+  where
+  beside = withAppositive (slotOf "ab" [ "m" ]) "cd" [ "x", "y" ]
+  pushed = withAppositive (slotOf "ab" []) { branches = [ ofLongObject ] }
+    "cd"
+    [ "x" ]
+  -- A phrase under "ab" whose object's horizontal runs far to the right,
+  -- below where the appositive's slant would hang.
+  ofLongObject = Phrase
+    { role: Secondary
+    , preposition: "of"
+    , dependents: []
+    , object: Plain (slotOf "mmmmmmmmmm" [])
+    , phraseDependents: []
+    }
+
+-- | The label starts after a word space and more, its first branch under
+-- | its first word; the appositive's shapes fit after the noun's an
+-- | em / 16 apart, 100, in every band of 400 both occupy, and one unit
+-- | further left they would not: Kennedy's fit, recomputed here from the
+-- | drawing's own shapes (`Test.DrawingShapes`).
+pushedJustFar ∷ Drawing → Aff Unit
+pushedJustFar drawing = case labelStart of
+  Nothing → fail "no appositive label"
+  Just start → do
+    (start > whole 3280) `shouldEqual` true
+    Just (start + whole 1920) `shouldEqual`
+      minimum (Array.filter (_ > whole 400) (hangingXs drawing))
+    fitAfter (groupsOf start drawing) 0 `shouldEqual` Just (fromInt 0)
+    fitAfter (groupsOf start drawing) (-1) `shouldEqual` Just (fromInt 1)
+  where
+  labelStart = _.x <$> Array.find (_.text >>> eq "( cd")
+    (levelLabels drawing)
+  fitAfter groups moved = fit (fromInt 100) groups.noun
+    (shiftExtent (fromInt moved) groups.appositive)
+
+-- | The extents of the noun's shapes and of the appositive's, in bands of
+-- | 400: each label and stroke but the baseline, the dividers and the
+-- | predicate's word, the noun's starting before the appositive's label
+-- | and the appositive's from there on.
+groupsOf ∷ BigInt → Drawing → { noun ∷ Extent, appositive ∷ Extent }
+groupsOf start drawing =
+  { noun: extentOfAll (Array.filter (not <<< fromLabel) shapes)
+  , appositive: extentOfAll (Array.filter fromLabel shapes)
+  }
+  where
+  shapes = Array.concatMap shapesOf drawing.primitives
+  fromLabel polygon = maybe false (_ >= start * ten)
+    (minimum (map _.x polygon))
+  shapesOf primitive = strokeShapes primitive <> labelShapes primitive
+  strokeShapes primitive = Array.mapMaybe (_.polygon <<< placedStroke)
+    (Array.filter drawnOff (segmentsOf primitive))
+  drawnOff segment = not (isLevel segment && yOf segment.from == zero)
+    && not (isUpright segment)
+  labelShapes primitive = Array.mapMaybe ownLabel
+    (Array.fromFoldable (labelOf primitive))
+  ownLabel label
+    | label.text == "v" = Nothing
+    | otherwise = polygonOf label
+  polygonOf label = (placedText referenceMetrics label).polygon
+  ten = whole 10
+
+extentOfAll ∷ Array Polygon → Extent
+extentOfAll polygons = foldl merge noExtent
+  (map (extentOf (fromInt 400)) polygons)
+
+-- | The words written level on the baseline, by where they start: their
+-- | text and their start along it.
+levelLabels ∷ Drawing → Array { text ∷ String, x ∷ BigInt }
+levelLabels drawing = map placed (Array.filter onBaseline (labelsOf drawing))
+  where
+  onBaseline label = label.direction == rightward && yOf label.start < zero
+    && yOf label.start > whole (-400)
+  placed label = { text: label.text, x: xOf label.start }
+
+-- | How many strokes the baseline has, where the first starts, and
+-- | whether the last ends at or past the end of ")" and the padding.
+oneStrokePast
+  ∷ Drawing → { strokes ∷ Int, from ∷ BigInt, past ∷ Boolean }
+oneStrokePast drawing =
+  { strokes: Array.length strokes
+  , from: fromMaybe (whole (-1)) (minimum (map leftEnd strokes))
+  , past: maybe false (_ >= closingEnd) (maximum (map rightEnd strokes))
+  }
+  where
+  strokes = baselineStrokes drawing
+  leftEnd segment = min (xOf segment.from) (xOf segment.to)
+  rightEnd segment = max (xOf segment.from) (xOf segment.to)
+  closingEnd = maybe (whole 0) (_ + whole (960 + 400))
+    (_.x <$> Array.find (_.text >>> eq ")") (levelLabels drawing))
+
+baselineStrokes ∷ Drawing → Array Segment
+baselineStrokes drawing = Array.filter onBaseline
+  (Array.concatMap segmentsOf drawing.primitives)
+  where
+  onBaseline segment = isLevel segment && yOf segment.from == zero
+
+-- | "v" after a subject slot.
+subjectOf ∷ Slot → Diagram
+subjectOf subject = clause subject (slotOf "v" []) []
+
+-- | The slot with an appositive of one word and the slants given.
+withAppositive ∷ Slot → String → Array String → Slot
+withAppositive slot word modifiers = slot
+  { appositive = Just
+      { words: NonEmptyArray.singleton word, branches: map slant modifiers }
+  }
+  where
+  slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }
+
+xOf ∷ Point → BigInt
+xOf (Point point) = toBigInt point.x
+
+yOf ∷ Point → BigInt
+yOf (Point point) = toBigInt point.y

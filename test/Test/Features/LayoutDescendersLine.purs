@@ -113,6 +113,7 @@ layoutDescendersLineSpec =
             ( clause
                 { words: NonEmptyArray.singleton "xxxxxxg"
                 , branches: [ coordinationOf "m" "n" ]
+                , appositive: Nothing
                 }
                 (slotOf "v" [])
                 []
@@ -147,6 +148,7 @@ phraseWith object modifiers adverbs = clause (slotOf "s" [])
           , phraseDependents: adverbs
           }
       ]
+  , appositive: Nothing
   }
   []
 
@@ -169,7 +171,10 @@ adverbAtJunction = phraseWith "ab" []
 -- | A clause whose subject is "xxxxgxxxxxg" with the branches given.
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = clause
-  { words: NonEmptyArray.singleton "xxxxgxxxxxg", branches }
+  { words: NonEmptyArray.singleton "xxxxgxxxxxg"
+  , branches
+  , appositive: Nothing
+  }
   (slotOf "v" [])
   []
 

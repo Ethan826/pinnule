@@ -29,6 +29,7 @@ import Test.Features.LayoutGeometryProperties
   , textBoxProperties
   )
 import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
+import Test.Features.LayoutNamesGenerated (layoutNamesGenerated)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
 import Test.Features.LayoutProperties (layoutProperties)
 import Test.Features.LayoutRiseInPlace (layoutRiseInPlaceSpec)
@@ -68,6 +69,7 @@ groups =
   , jsonProperties
   , layoutLegsGenerated
   , layoutPhrasesGenerated
+  , layoutNamesGenerated
   , layoutForksGenerated
   , within "Features.Layout, a fork's spacings" layoutForkStackLeast
   , layoutCoordinatedGenerated

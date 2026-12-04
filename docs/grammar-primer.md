@@ -1314,6 +1314,174 @@ phrase's slant, so the two never cross.
 
 ![from and of on slants side by side under came, a dotted line crossing them with and above it; parentage on of's horizontal, land on from's horizontal below it](gallery/coordinated-phrases-panel.svg)
 
+## Name
+
+A name of several words, such as *St. Paul*, *James I* or *Charter Oak*,
+names one person, place or thing. Reed–Kellogg diagrams do not take a name
+apart: it is written as one label, its words separated by spaces, where a
+one-word noun would stand. An abbreviation keeps its period, as Reed and
+Kellogg print it: *St. Paul*.
+
+In "The old, historic Charter Oak was blown down.", *Charter Oak* is a
+name, the head of the subject; *The*, *old* and *historic* describe it.
+
+<!-- example: name -->
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["was", "blown"], "modifiers": [{ "adverb": "down" }] }
+      }
+    }
+  ]
+}
+```
+
+![Charter Oak and was blown on the baseline; The, old and historic on slants under Charter Oak, down under was blown](gallery/name-panel.svg)
+
+## Possessive
+
+A possessive tells whose: *Elizabeth's* in *Elizabeth's favorite*, *his*
+in *his book*. It describes a noun, as an adjective does, and is drawn the
+same way, on a slant under the noun.
+
+In "Elizabeth's favorite sailed.", *Elizabeth's* tells whose favorite.
+
+<!-- example: possessive -->
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite sailed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [{ "possessive": { "head": { "noun": "Elizabeth's" } } }]
+      },
+      "predicate": { "verb": { "words": ["sailed"] } }
+    }
+  ]
+}
+```
+
+![favorite and sailed on the baseline, Elizabeth's on a slant under favorite](gallery/possessive-panel.svg)
+
+A possessive may have words of its own that describe it: in *his Master's
+breast*, *his* tells whose Master, so it describes *Master's*, not
+*breast*. Such a word hangs from the possessive's slant, on a parallel
+slant joined to it by a short leg, as a modifier of a modifier does.
+
+In "John lay on his Master's breast.", *Master's* describes *breast*, and
+*his* describes *Master's*.
+
+<!-- example: nested-possessive -->
+```json
+{
+  "format": 2,
+  "sentence": "John lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "John" } },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![on hangs from lay with breast on its horizontal; Master's on a slant under breast, his on a slant joined to Master's by a short leg](gallery/nested-possessive-panel.svg)
+
+## Appositive
+
+An appositive is a noun phrase set beside a noun to name the same person
+or thing again, set off by commas: *the beloved disciple* in *John, the
+beloved disciple, lay*. Reed–Kellogg diagrams write it after its noun on
+the same line, in parentheses, with its own modifiers hanging under it;
+the noun's modifiers stay under the noun.
+
+In "John, the beloved disciple, lay on his Master's breast.", *disciple*
+is the appositive of *John*, and *the* and *beloved* describe *disciple*.
+
+<!-- example: appositive -->
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![John, then ( disciple ) on the same baseline before lay; the and beloved on slants under disciple](gallery/appositive-panel.svg)
+
 ## Alternative analysis
 
 Some sentences can be read in more than one way, and nothing in the
@@ -1364,7 +1532,9 @@ The current phase draws only the constructs above. These come later:
 - clauses, joined or embedded (*when it rains*, *the man who called*);
 - complements (*is happy*, *made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*);
-- appositives (*my brother, the pilot,*);
+- compound appositives (*three wicks—brain, blood, and breath*), an
+  appositive of an appositive, and a compound possessor (*John and
+  Mary's house*);
 - understood elements, such as the *you* of a command;
 - indirect objects (*gave her a book*).
 

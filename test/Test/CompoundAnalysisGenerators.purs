@@ -117,7 +117,8 @@ genGaps count genItem = vectorOf (count - 1) (gapOf <$> genJoiner <*> genItem)
 genNounPhrase ∷ Int → Gen NounPhrase
 genNounPhrase levels = phraseOf <$> genLongWord <*> genModifiers
   where
-  phraseOf head modifiers = { head: Head.Noun head, modifiers }
+  phraseOf head modifiers =
+    { head: Head.Noun head, modifiers, appositive: Nothing }
   genModifiers = chooseInt 0 2 >>= flip vectorOf (genNounModifier levels)
 
 genNounModifier ∷ Int → Gen NounModifier

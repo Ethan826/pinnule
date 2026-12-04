@@ -218,7 +218,7 @@ objectJson modifiers = "{ \"head\": { \"noun\": \"x\" }, \"modifiers\": [ "
   joined = Array.intercalate ", " modifiers
 
 objectOf ∷ Array NounModifier → NounPhrase
-objectOf modifiers = { head: Head.Noun "x", modifiers }
+objectOf modifiers = { head: Head.Noun "x", modifiers, appositive: Nothing }
 
 -- | "Love conquers." with the subject's modifiers given.
 loveAs ∷ Array NounModifier → Analysis

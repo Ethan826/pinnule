@@ -68,7 +68,8 @@ genBoundaryPhrases = analysisOf <$> genSentence
   genSentence = sentenceOf <$> genSubject <*> genLongWord <*> pure Nothing
     <*> genVerbModifiers
   genSubject = phraseOf <$> genLongWord <*> (pure <$> genChain deepestPhrase)
-  phraseOf head modifiers = { head: Head.Noun head, modifiers }
+  phraseOf head modifiers =
+    { head: Head.Noun head, modifiers, appositive: Nothing }
   genVerbModifiers = sequence
     [ VerbModifier.Adverb <$> genAdverb 1
     , VerbModifier.Prepositional <$> genFullPhrase (pure [])
@@ -105,7 +106,8 @@ genFullPhrase genModifiers = phraseOf <$> genLongWord <*> genAdverb 1
   where
   phraseOf word ofPreposition head modifiers ofPhrase = PrepPhrase
     { preposition: { word, modifiers: [ ofPreposition ] }
-    , object: singleNominal { head: Head.Noun head, modifiers }
+    , object: singleNominal
+        { head: Head.Noun head, modifiers, appositive: Nothing }
     , phraseModifiers: [ ofPhrase ]
     }
 
@@ -118,7 +120,8 @@ genVerbModifier = frequency (NonEmptyArray.cons' adverbs [ phrases ])
 genNounPhrase ∷ Int → Gen NounPhrase
 genNounPhrase levels = phraseOf <$> genLongWord <*> genModifiers
   where
-  phraseOf head modifiers = { head: Head.Noun head, modifiers }
+  phraseOf head modifiers =
+    { head: Head.Noun head, modifiers, appositive: Nothing }
   genModifiers = chooseInt 0 3 >>= flip vectorOf (genNounModifier levels)
 
 -- | An article, an adjective with up to one adverb, an attributive noun,

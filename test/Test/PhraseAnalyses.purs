@@ -143,7 +143,7 @@ observatoryInEurope = analysisOf sentence [] clause
   wasErected = verb "was" [ "erected" ]
   atSeville = onVerb (prepPhrase "at" (noun "Seville"))
   bySaracens = onVerb (prepPhrase "by" (phrase "Saracens" [ the "the" ]))
-  noun word = { head: Head.Noun word, modifiers: [] }
+  noun word = { head: Head.Noun word, modifiers: [], appositive: Nothing }
 
 -- | "Birds fly over hills.": one phrase on the verb, whose object has no
 -- | modifiers (review round 1, F1).

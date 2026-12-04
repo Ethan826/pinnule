@@ -29,6 +29,15 @@ import Test.CorpusAnalyses
   , veryKindly
   , veryQuietly
   )
+import Test.NameAnalyses
+  ( aFoolsBolt
+  , bodyOfNapoleon
+  , charterOak
+  , elizabethsFavorite
+  , johnTheDisciple
+  , kingJamessTranslation
+  , stPaulTheApostle
+  )
 import Test.PhraseAnalyses
   ( diedIntoNoon
   , justBelowTheFalls
@@ -51,6 +60,7 @@ references =
   , { id: "C07", analysis: onlyInTheAtmosphere }
   , { id: "C08", analysis: justBelowTheFalls }
   , { id: "C09", analysis: observatoryInEurope }
+  , { id: "C10", analysis: bodyOfNapoleon }
   , { id: "C11", analysis: bothFriendAndFoe }
   , { id: "C12", analysis: mentalMoralMuscular }
   , { id: "C13", analysis: deliberatelyAndPresumptuously }
@@ -60,6 +70,12 @@ references =
   , { id: "C17", analysis: jamesAndJohn }
   , { id: "C18", analysis: moonRevolves }
   , { id: "C19", analysis: everyStalk }
+  , { id: "C20", analysis: elizabethsFavorite }
+  , { id: "C21", analysis: stPaulTheApostle }
+  , { id: "C22", analysis: johnTheDisciple }
+  , { id: "C24", analysis: aFoolsBolt }
+  , { id: "C25", analysis: kingJamessTranslation }
+  , { id: "C26", analysis: charterOak }
   , { id: "S01", analysis: anxiousWives }
   , { id: "S02", analysis: cottonGrows }
   , { id: "S03", analysis: onSundays }

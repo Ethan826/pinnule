@@ -54,8 +54,9 @@ phrases.
 
 | Field | Holds |
 |---|---|
-| `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`. |
-| `modifiers` | A list of the words and phrases that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`, or `{ "phrase": … }` ("A prepositional phrase" below), or several joined as `{ "coordinated": … }` ("Coordinated modifiers" below); an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
+| `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`; or a name of several words, `{ "name": ["St.", "Paul"] }` ("A name" below). |
+| `modifiers` | A list of the words and phrases that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`, or `{ "possessive": … }` ("A possessive" below), or `{ "phrase": … }` ("A prepositional phrase" below), or several joined as `{ "coordinated": … }` ("Coordinated modifiers" below); an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
+| `appositive` | A second noun phrase that names the head again, set off by commas in the sentence: *the beloved disciple* in "John, the beloved disciple, lay on his Master's breast." ("An appositive" below). Leave it out when there is none. |
 
 ## A word
 
@@ -64,9 +65,10 @@ exactly one key, the word's category, whose value is the word exactly as
 it appears in the sentence, with the same capital letters and without the
 punctuation around it. `{ "adjective": "cold" }` is the adjective *cold*.
 
-Each place takes only its own categories. A noun's modifiers are
-`article`, `adjective`, `noun`, `phrase` or `coordinated`; a verb's
-modifiers are `adverb`, `phrase` or `coordinated`.
+Each place takes only its own categories. A head is `noun`, `pronoun`
+or `name`. A noun's modifiers are `article`, `adjective`, `noun`,
+`phrase`, `coordinated` or `possessive`; a verb's modifiers are `adverb`,
+`phrase` or `coordinated`.
 `{ "adverb": "quietly" }` among a noun's modifiers is refused, with its
 path and the categories that place takes. An object with two keys, or
 none, is refused the same way.
@@ -120,6 +122,57 @@ modifiers: *of vibration* in *upon the rapidity of vibration* goes in
 refused with its path, and so is any category but `adverb` in a phrase's
 `modifiers`. A compound object (*in Egypt and India*) is written in the
 `conjuncts` form below, as the phrase's `object`.
+
+## A name
+
+A name of several words, the name of one person, place or thing, is one
+head: *St. Paul*, *James I*, *Charter Oak*. Write it as
+`{ "name": ["St.", "Paul"] }`, a list of its words in order, each as
+written. Pinnule draws it as one label, its words joined by single
+spaces, wherever a one-word noun would stand, and does not analyze its
+inside. A one-word name is accepted, but write a one-word proper noun as
+a noun: `{ "noun": "Nero" }`. An empty list, an empty word and a word
+holding a space of any kind (a thin space included) are each refused
+with its path. [examples.md](examples.md),
+"A name", works one through.
+
+## A possessive
+
+A possessive is a word that tells whose: *Elizabeth's* in *Elizabeth's
+favorite*, *his* in *his Master's breast*, *King James's* in *King
+James's translation*. It describes a noun, so it is written among that
+noun's modifiers as `{ "possessive": { … } }`, with these fields:
+
+| Field | Holds |
+|---|---|
+| `head` | The possessive word as written, a noun, a pronoun or a name: `{ "noun": "Elizabeth's" }`, `{ "pronoun": "his" }`, `{ "name": ["King", "James's"] }`. |
+| `modifiers` | The words that describe the possessive itself, each an `article`, an `adjective` (with its own adverbs, as any adjective), a `noun` or another `possessive`: *A* on *fool's* in *A fool's bolt*, *his* on *Master's* in *his Master's breast*. Leave it out when there are none. |
+
+Pinnule draws a possessive on a slant under its noun, as an adjective is
+drawn, and each of its modifiers on a parallel slant joined to it by a
+short leg. Possessives nest up to the 32 levels of "A word with
+modifiers" above, each possessive one level below the word it modifies.
+Each of these is refused with its path and "not drawn yet": a phrase or
+a coordination among a possessive's modifiers, an `appositive` on a
+possessive, a compound possessor (`conjuncts` in place of `head`), and a
+possessive among the conjuncts of coordinated modifiers.
+[examples.md](examples.md), "A possessive" and "A possessive of a
+possessive", works two through.
+
+## An appositive
+
+An appositive is a noun phrase that names the same person or thing as the
+noun before it, set off by commas: *the beloved disciple* in "John, the
+beloved disciple, lay on his Master's breast." Write it as the noun
+phrase's `appositive`, a noun phrase with its own `head` and `modifiers`.
+Pinnule writes it after the noun on the same line, in parentheses, its
+modifiers hanging under its own word and always between the parentheses;
+the noun's modifiers stay under the noun. An appositive may stand on a subject, a direct object, the object of
+a preposition or one conjunct of a compound. An appositive on an
+appositive and a compound appositive (`conjuncts` in place of `head`,
+*three wicks—brain, blood, and breath*) are refused with their paths and
+"not drawn yet". [examples.md](examples.md), "An appositive", works one
+through.
 
 ## Compound parts
 
@@ -182,6 +235,8 @@ A head may be:
   quickly* in "Running quickly tires me." Decline a sentence like those.
 - `pronoun`: a word that stands in for a noun (*I*, *you*, *she*, *it*,
   *we*, *they*, *someone*).
+- `name`: the name of one person, place or thing written in several
+  words (*St. Paul*, *James I*), as a list of its words ("A name" above).
 
 A modifier of a head may be:
 
@@ -192,7 +247,8 @@ A modifier of a head may be:
   as *two* as adjectives.
 - `noun`: a noun used to describe another noun, called an attributive
   noun (*November* in *November rain*, *stone* in *stone wall*).
-
+- `possessive`: a word that tells whose (*Mary's*, *his*, *my*), with
+  its own modifiers ("A possessive" above).
 - `phrase`: a prepositional phrase that describes the head (*of the
   musical note* in *the pitch of the musical note*).
 
@@ -217,12 +273,10 @@ may be:
 
 ## Keys for later
 
-Format 2 reserves these keys for constructs Pinnule cannot draw yet:
-`appositive`, `name` (a head of several words), `possessive`, and a word
-written as an object under `article` or a noun's `noun`
-(`{ "article": { "word": "The" } }`).
-Each is refused with its path and "not supported yet (Phase 2)". Decline
-a sentence that needs one.
+Format 2 reserves a word written as an object under `article` or a
+noun's `noun` (`{ "article": { "word": "The" } }`) for a construct
+Pinnule cannot draw yet. It is refused with its path and "not supported
+yet (Phase 2)". Decline a sentence that needs one.
 
 ## The rules the check enforces
 
@@ -246,6 +300,14 @@ a sentence that needs one.
 - Capital letters must match. In "The cat watches the bird.", the first
   article is `"The"` and the second `"the"`; to the check they are
   different words.
+- An abbreviation keeps its period: write `"St."` and `"Mr."` as the
+  sentence prints them. A word may end in one period when the sentence
+  writes that word with a period right after it; the check compares it
+  without the period, and the drawing keeps it (*St. Paul*). A word
+  ending in any other of the marks listed above, or in two periods
+  (`"Paul,"`, `"St.."`), is refused as malformed. A word ending in one
+  period that the sentence does not print after it is reported as a
+  mismatch.
 - A word holds none of the seven separators above and is never empty.
 
 <!-- example: quoted-word -->

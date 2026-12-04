@@ -108,6 +108,7 @@ notationSpec = describe "Features.Notation" do
                   [ predicateSlot
                       { words: NonEmptyArray.singleton "fall"
                       , branches: [ slantWith "quietly" [ plain "very" ] ]
+                      , appositive: Nothing
                       }
                   ]
               )
@@ -119,6 +120,7 @@ notationSpec = describe "Features.Notation" do
               { words: NonEmptyArray.singleton "entertainment"
               , branches:
                   [ plain "A", slantWith "enjoyable" [ plain "highly" ] ]
+              , appositive: Nothing
               }
               [ predicateSlot (slot "was" [ "provided" ] []) ]
           )
@@ -138,6 +140,7 @@ hangsThreeLevels _ =
                     , slantWith "rapidly"
                         [ slantWith "more" [ plain "still" ], plain "too" ]
                     ]
+                , appositive: Nothing
                 }
             ]
         )
@@ -152,7 +155,9 @@ plain word = slantWith word []
 -- | has two dependents and a dependent has its own.
 stillMoreRapidlyToo ∷ Analysis
 stillMoreRapidlyToo = analysisOf "We now travel still more rapidly too." []
-  ( clauseOf { head: Head.Pronoun "We", modifiers: [] } (verb "travel" [])
+  ( clauseOf
+      { head: Head.Pronoun "We", modifiers: [], appositive: Nothing }
+      (verb "travel" [])
       Nothing
       [ adverb "now"
       , adverbWith "rapidly"
@@ -174,6 +179,7 @@ slot ∷ String → Array String → Array String → Slot
 slot word moreWords slanted =
   { words: NonEmptyArray.cons' word moreWords
   , branches: map (flip slantWith []) slanted
+  , appositive: Nothing
   }
 
 -- | A slant from its word and the slants that hang from it by legs.
@@ -220,6 +226,6 @@ objectOrAdverb = analysisOf "Love conquers all."
       [ adverb "all" ]
   ]
   ( clauseOf (phrase "Love" []) (verb "conquers" [])
-      (Just { head: Head.Pronoun "all", modifiers: [] })
+      (Just { head: Head.Pronoun "all", modifiers: [], appositive: Nothing })
       []
   )

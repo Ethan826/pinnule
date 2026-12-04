@@ -8,6 +8,7 @@
 -- | compound (2.13); modifiers may be coordinated (2.13, P2-T04b).
 module Domain.Grammar.Modifier
   ( NounPhrase
+  , Appositive
   , Nominal
   , NounModifier(..)
   , PrepPhrase(..)
@@ -50,7 +51,13 @@ import Domain.Grammar.Coordination
   , coordinatedWords
   , refusedCompound
   )
-import Domain.Grammar.Head (Head, headWord)
+import Data.Maybe (Maybe, maybe)
+import Domain.Grammar.Head (Head, headWords)
+import Domain.Grammar.Possessive
+  ( Possessive
+  , possessiveLabel
+  , possessiveWords
+  )
 
 -- | A head and the modifiers hanging from it, in the author's order.
 -- |
@@ -61,10 +68,19 @@ import Domain.Grammar.Head (Head, headWord)
 -- | - `modifiers`: the words and phrases that describe the head: "The",
 -- |   "cold" and "November" in the same sentence. Each hangs on a slant
 -- |   under the head (notation reference, sections 2.6 and 2.8).
+-- | - `appositive`: a noun phrase naming the head again, if there is one:
+-- |   "the beloved disciple" in "John, the beloved disciple, lay on his
+-- |   Master's breast." It is written after the head on the same line,
+-- |   in parentheses, its modifiers under it (section 2.17).
 type NounPhrase =
   { head ∷ Head
   , modifiers ∷ Array NounModifier
+  , appositive ∷ Maybe Appositive
   }
+
+-- | An appositive: a head and its modifiers, with no appositive of its
+-- | own (P2-T05 ruling 4).
+type Appositive = { head ∷ Head, modifiers ∷ Array NounModifier }
 
 -- | A subject, a direct object or a phrase's object. Built by `mkNominal`.
 -- |
@@ -110,6 +126,10 @@ data NounModifier
   -- | format admits adjectives, attributive nouns and phrases as its
   -- | items, and no correlative.
   | Coordinate (Coordinated NounModifier)
+  -- | A possessive: "Elizabeth's" in "Elizabeth's favorite, Raleigh, was
+  -- | beheaded." It hangs on a slant under its noun, as an adjective
+  -- | does (P2-T05 ruling 3).
+  | Possessive Possessive
 
 derive instance Eq NounModifier
 
@@ -120,6 +140,7 @@ instance Show NounModifier where
     AttributiveNoun word → shownWith "AttributiveNoun" (show word)
     Prepositional phrase → shownWith "Prepositional" (show phrase)
     Coordinate coordinated → shownWith "Coordinate" (show coordinated)
+    Possessive possessive → shownWith "Possessive" (show possessive)
 
 -- | A preposition, its object, and the adverbs that modify the whole
 -- | phrase (notation reference, sections 2.7 and 2.8).
@@ -181,6 +202,7 @@ nounModifierWord modifier = case modifier of
   AttributiveNoun word → word
   Prepositional (PrepPhrase phrase) → phrase.preposition.word
   Coordinate coordinated → nounModifierWord coordinated.first
+  Possessive possessive → possessiveLabel possessive
 
 -- | The written words of the conjuncts and their joiners, then of the
 -- | shared modifiers, in tree order.
@@ -189,10 +211,12 @@ nominalWords (Nominal nominal) =
   compoundWords nounPhraseWords nominal.conjuncts
     <> (nounModifierWords =<< nominal.shared)
 
--- | The head, then each modifier's words in turn, in tree order.
+-- | The head's words, each modifier's in turn, then the appositive's, in
+-- | tree order.
 nounPhraseWords ∷ NounPhrase → Array String
-nounPhraseWords phrase = [ headWord phrase.head ]
-  <> (nounModifierWords =<< phrase.modifiers)
+nounPhraseWords phrase =
+  appositiveWords { head: phrase.head, modifiers: phrase.modifiers }
+    <> maybe [] appositiveWords phrase.appositive
 
 -- | The modifier's own word, then every word that modifies it, in tree
 -- | order; a coordination's items with their written joiners, an
@@ -204,6 +228,7 @@ nounModifierWords modifier = case modifier of
   AttributiveNoun word → [ word ]
   Prepositional phrase → prepPhraseWords phrase
   Coordinate coordinated → coordinatedWords nounModifierWords coordinated
+  Possessive possessive → possessiveWords possessive
 
 -- | The preposition and its adverbs, the object's words, then the
 -- | adverbs of the whole phrase, in tree order.
@@ -212,6 +237,11 @@ prepPhraseWords (PrepPhrase phrase) = [ phrase.preposition.word ]
   <> (adverbPhraseWords =<< phrase.preposition.modifiers)
   <> nominalWords phrase.object
   <> (adverbPhraseWords =<< phrase.phraseModifiers)
+
+-- | The head's words, then each modifier's in turn.
+appositiveWords ∷ Appositive → Array String
+appositiveWords phrase = headWords phrase.head
+  <> (nounModifierWords =<< phrase.modifiers)
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

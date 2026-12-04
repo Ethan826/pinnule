@@ -39,6 +39,15 @@ import Test.CorpusAnalyses
   )
 import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnWith, garamondSettings, withGaramond)
+import Test.NameAnalyses
+  ( aFoolsBolt
+  , bodyOfNapoleon
+  , charterOak
+  , elizabethsFavorite
+  , johnTheDisciple
+  , kingJamessTranslation
+  , stPaulTheApostle
+  )
 import Test.PhraseAnalyses
   ( diedIntoNoon
   , justBelowTheFalls
@@ -84,6 +93,13 @@ analyses =
   , cottonGrows
   , onSundays
   , jamesStudies
+  , bodyOfNapoleon
+  , elizabethsFavorite
+  , stPaulTheApostle
+  , johnTheDisciple
+  , aFoolsBolt
+  , kingJamessTranslation
+  , charterOak
   ]
 
 -- | Each diagram's listed words are its drawing's, as multisets.

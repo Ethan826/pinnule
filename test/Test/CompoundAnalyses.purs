@@ -116,7 +116,7 @@ moonRevolves = analysisOf
   where
   keeps = partOf (verbOf "keeps" [ onVerb (prepPhrase "toward" us) ])
     (Just (single (phrase "side" [ the "the", adjective "same" ])))
-  us = { head: Head.Pronoun "us", modifiers: [] }
+  us = { head: Head.Pronoun "us", modifiers: [], appositive: Nothing }
 
 -- | C19, HL 28.12: a shared modifier on a compound subject, and a
 -- | compound object with understood joiners and a shared phrase.

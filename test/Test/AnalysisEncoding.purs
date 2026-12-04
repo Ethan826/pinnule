@@ -36,8 +36,11 @@ import Domain.Grammar.Modifier
   , nominalConjuncts
   , nominalShared
   )
+import Domain.Grammar.Possessive (Possessive, PossessiveModifier(..))
+import Domain.Grammar.Possessive as Possession
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
+import Domain.Grammar.Word (nameWordText)
 
 -- | The analysis as a format 2 document.
 encodedAnalysis ∷ Analysis → String
@@ -111,14 +114,42 @@ joinerOf joiner = case joiner of
 
 nounPhrase ∷ NounPhrase → String
 nounPhrase phrase = object
-  [ field "head" (headOf phrase.head)
-  , field "modifiers" (list (map nounModifier phrase.modifiers))
-  ]
+  ( [ field "head" (headOf phrase.head)
+    , field "modifiers" (list (map nounModifier phrase.modifiers))
+    ]
+      <> maybe [] (pure <<< field "appositive" <<< appositiveOf)
+        phrase.appositive
+  )
+  where
+  appositiveOf appositive = object
+    [ field "head" (headOf appositive.head)
+    , field "modifiers" (list (map nounModifier appositive.modifiers))
+    ]
 
 headOf ∷ Head → String
 headOf head = case head of
   Noun word → categorized "noun" (quoted word)
   Pronoun word → categorized "pronoun" (quoted word)
+  Name words → categorized "name" (wordList words)
+  where
+  wordList words =
+    list (map (quoted <<< nameWordText) (NonEmptyArray.toArray words))
+
+-- | A possessive: its head and its modifiers (P2-T05 ruling 3).
+possessiveOf ∷ Possessive → String
+possessiveOf (Possession.Possessive possessive) = categorized "possessive"
+  ( object
+      [ field "head" (headOf possessive.head)
+      , field "modifiers" (list (map ofPossessive possessive.modifiers))
+      ]
+  )
+  where
+  ofPossessive modifier = case modifier of
+    PossessiveArticle word → categorized "article" (quoted word)
+    PossessiveAdjective (AdjectivePhrase adjective) → categorized "adjective"
+      (wordObject adjective.word adjective.modifiers)
+    PossessiveNoun word → categorized "noun" (quoted word)
+    NestedPossessive nested → possessiveOf nested
 
 nounModifier ∷ NounModifier → String
 nounModifier modifier = case modifier of
@@ -128,6 +159,7 @@ nounModifier modifier = case modifier of
   AttributiveNoun word → categorized "noun" (quoted word)
   Prepositional phrase → categorized "phrase" (prepPhrase phrase)
   Coordinate coordinated → modifiersOf nounModifier coordinated
+  Possessive possessive → possessiveOf possessive
 
 verbModifier ∷ VerbModifier → String
 verbModifier modifier = case modifier of

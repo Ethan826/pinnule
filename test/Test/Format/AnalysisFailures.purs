@@ -95,7 +95,7 @@ analysisFailuresSpec = describe "refusals" do
     decodedAnalysis (loveConquersWith _ { subject = verbHead })
       `shouldEqual` refused
         { path: "alternatives[0].subject.head"
-        , expected: "one key: \"noun\" or \"pronoun\""
+        , expected: "one key: \"noun\", \"pronoun\" or \"name\""
         , found: "the key \"verb\""
         }
         []
@@ -178,7 +178,7 @@ analysisFailuresSpec = describe "refusals" do
     map _.expected (failuresOf (decodedAnalysis "{"))
       `shouldEqual` [ "JSON" ]
   nounCategories = "one key: \"article\", \"adjective\", \"noun\", "
-    <> "\"phrase\" or \"coordinated\""
+    <> "\"phrase\", \"coordinated\" or \"possessive\""
   verbCategories = "one key: \"adverb\", \"phrase\" or \"coordinated\""
   noAlternatives =
     """{ "format": 2, "sentence": "Love conquers.", "alternatives": [] }"""

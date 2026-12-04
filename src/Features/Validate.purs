@@ -2,6 +2,14 @@
 -- | is a word, and the tree uses the sentence's words, each as many times
 -- | as the sentence has it. This says nothing about whether the analysis
 -- | is grammatically right; only that it is complete and drawable.
+-- |
+-- | A tree word may end in one period when it is an abbreviation, "St."
+-- | (P2-T05 ruling 2). It is compared without that period with a word the
+-- | sentence writes with a period right after it, and drawn as written;
+-- | with no such word left, it is compared as written, as every other
+-- | word is. A tree word ending in any other listed punctuation, or in
+-- | two periods, is malformed (review F3). A name's words are compared
+-- | one by one (ruling 1).
 module Features.Validate
   ( ValidAnalysis
   , ValidationFailure(..)
@@ -18,12 +26,15 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Maybe (maybe)
+import Data.Foldable (foldl)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.String as String
-import Data.String.CodeUnits (fromCharArray, toCharArray)
+import Data.String.CodeUnits (fromCharArray, singleton, toCharArray)
+import Data.String.CodeUnits as CodeUnits
 import Data.Variant (Variant, inj)
 import Domain.Grammar (Analysis, Sentence(..), predicateWords)
 import Domain.Grammar.Modifier (nominalWords)
+import Domain.Grammar.Word (isWord, whitespace)
 import Type.Proxy (Proxy(..))
 
 -- | An analysis that `validate` accepted. Only `validate` builds one.
@@ -54,10 +65,17 @@ instance Show ValidationFailure where
 type ValidationErrors r =
   (invalidAnalysis ∷ NonEmptyArray ValidationFailure | r)
 
--- | Space, tab, line feed, carriage return and no-break space. They split
--- | the sentence into words, and no tree word may hold one.
-whitespace ∷ Array Char
-whitespace = [ ' ', '\t', '\n', '\r', '\x00A0' ]
+-- | A word of the sentence: its punctuation stripped, and whether a
+-- | period follows it there, as in "St. Paul".
+type Written = { token ∷ String, dotted ∷ Boolean }
+
+-- | The sentence's words not yet claimed, and the tree's abbreviations
+-- | that claimed one.
+type Claimed = { written ∷ Array Written, matched ∷ Array String }
+
+-- | The period an abbreviation ends in.
+period ∷ Char
+period = '.'
 
 -- | The em dash and the en dash separate words even with no space around
 -- | them ("Mount Blanc—a daring feat.").
@@ -85,9 +103,14 @@ analysisOf (ValidAnalysis analysis) = analysis
 -- | The sentence's words: split on whitespace and dashes, each piece
 -- | stripped of leading and trailing punctuation, empty pieces dropped.
 writtenWords ∷ String → Array String
-writtenWords sentence = Array.filter (not <<< String.null)
-  (stripPunctuation <$> String.split (String.Pattern " ") spaced)
+writtenWords sentence = _.token <$> writtenOf sentence
+
+-- | The sentence's words, each with whether a period follows it.
+writtenOf ∷ String → Array Written
+writtenOf sentence = writtenPiece <$> Array.filter hasWord pieces
   where
+  pieces = String.split (String.Pattern " ") spaced
+  hasWord piece = not (String.null (stripPunctuation piece))
   spaced = fromCharArray (asSpace <$> toCharArray sentence)
   asSpace character
     | Array.elem character (whitespace <> dashes) = ' '
@@ -97,7 +120,7 @@ failuresOf ∷ Analysis → Array ValidationFailure
 failuresOf analysis = emptiness <> Array.concat
   (Array.mapWithIndex alternativeFailures alternatives)
   where
-  written = writtenWords analysis.sentence
+  written = writtenOf analysis.sentence
   alternatives = NonEmptyArray.toArray analysis.alternatives
   emptiness = if Array.null written then [ EmptySentence ] else []
   alternativeFailures alternative tree =
@@ -105,14 +128,81 @@ failuresOf analysis = emptiness <> Array.concat
 
 -- | An alternative's malformed words, then any mismatch among the rest.
 -- | With no written words there is nothing to compare against.
-treeFailures ∷ Array String → Int → Array String → Array ValidationFailure
+treeFailures ∷ Array Written → Int → Array String → Array ValidationFailure
 treeFailures written alternative tree = (malformedAt <$> sorted.yes)
   <> if Array.null written then [] else mismatch sorted.no
   where
   sorted = Array.partition isMalformed tree
   malformedAt word = MalformedWord { alternative, word }
-  mismatch wellFormed =
-    mismatchOf alternative (written \\ wellFormed) (wellFormed \\ written)
+  mismatch wellFormed = mismatchAmong alternative
+    (abbreviationsMatched written wellFormed)
+    wellFormed
+
+-- | Whether a tree word is malformed: not a word, or ending in listed
+-- | punctuation other than one period, "Bird," or "St.." but not "St."
+-- | (P2-T05 ruling 2, review F3). A lone "." ends in one period and is
+-- | compared as a word, as before.
+isMalformed ∷ String → Boolean
+isMalformed word = not (isWord word) || maybe false isPunctuation lastKept
+  where
+  lastKept = Array.last (toCharArray (withoutPeriod word))
+  isPunctuation character = Array.elem character punctuation
+  withoutPeriod text = fromMaybe text
+    (String.stripSuffix (String.Pattern (singleton period)) text)
+
+-- | The mismatch of the words the abbreviations left: the sentence's
+-- | unclaimed words against the tree's other words.
+mismatchAmong
+  ∷ Int → Claimed → Array String → Array ValidationFailure
+mismatchAmong alternative claimed wellFormed =
+  mismatchOf alternative (left \\ compared) (compared \\ left)
+  where
+  left = _.token <$> claimed.written
+  compared = wellFormed \\ claimed.matched
+
+-- | Each tree word ending in one period, in tree order, claims the first
+-- | unclaimed sentence word that is it without the period and that the
+-- | sentence writes with a period after it. Abbreviations claim first,
+-- | since only they need the period; any word may take what is left.
+abbreviationsMatched ∷ Array Written → Array String → Claimed
+abbreviationsMatched written tree =
+  foldl claim { written, matched: [] } tree
+  where
+  claim claimed word = maybe claimed (claimedBy claimed word)
+    (abbreviationStem word >>= dottedIndex claimed.written)
+  claimedBy claimed word index =
+    { written: fromMaybe claimed.written
+        (Array.deleteAt index claimed.written)
+    , matched: Array.snoc claimed.matched word
+    }
+
+-- | The index of the first sentence word that is the stem and has a
+-- | period after it.
+dottedIndex ∷ Array Written → String → Maybe Int
+dottedIndex written stem = Array.findIndex matches written
+  where
+  matches candidate = candidate.dotted && candidate.token == stem
+
+-- | The word without its one final period, if it ends in exactly one
+-- | after a part that is a word and ends in no punctuation: "St" for
+-- | "St.", nothing for "St..", "Paul,." or ".".
+abbreviationStem ∷ String → Maybe String
+abbreviationStem word = do
+  stem ← String.stripSuffix (String.Pattern (singleton period)) word
+  last ← Array.last (toCharArray stem)
+  if Array.elem last punctuation then Nothing else Just stem
+
+-- | The piece stripped of its punctuation, and whether a period follows
+-- | the word within it.
+writtenPiece ∷ String → Written
+writtenPiece piece =
+  { token
+  , dotted: Array.index afterLeading (CodeUnits.length token) == Just period
+  }
+  where
+  token = stripPunctuation piece
+  afterLeading = Array.dropWhile (flip Array.elem punctuation)
+    (toCharArray piece)
 
 -- | `\\` removes one occurrence per element, so these are multiset
 -- | differences.
@@ -124,10 +214,6 @@ mismatchOf alternative missing surplus
 wordsMismatch ∷ Int → Array String → Array String → ValidationFailure
 wordsMismatch alternative missing surplus =
   WordsMismatch { alternative, missing, surplus }
-
-isMalformed ∷ String → Boolean
-isMalformed word = String.null word
-  || Array.any (flip Array.elem whitespace) (toCharArray word)
 
 stripPunctuation ∷ String → String
 stripPunctuation piece = fromCharArray

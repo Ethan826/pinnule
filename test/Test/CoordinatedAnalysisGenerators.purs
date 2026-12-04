@@ -79,6 +79,7 @@ genSubject count = subjectOf <$> genLongWord <*> genLongWord
   subjectOf head article adjective coordinated =
     { head: Head.Noun head
     , modifiers: [ Modifier.Article article, adjective, coordinated ]
+    , appositive: Nothing
     }
 
 genVerbModifiers ∷ Int → Gen (Array VerbModifier)
@@ -142,6 +143,7 @@ genPhrase levels = phraseOf <$> genLongWord <*> genLongWord <*> genLongWord
     , object: singleNominal
         { head: Head.Noun head
         , modifiers: [ Modifier.Article article ] <> nested
+        , appositive: Nothing
         }
     , phraseModifiers: []
     }

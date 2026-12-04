@@ -29,7 +29,7 @@ analysisCompoundStructureSpec =
     decodedAnalysis (documentOf badSubject (verbOnly "met"))
       `shouldEqual` refused
         { path: subject <> ".conjuncts[0].head"
-        , expected: "one key: \"noun\" or \"pronoun\""
+        , expected: "one key: \"noun\", \"pronoun\" or \"name\""
         , found: "the key \"verb\""
         }
         [ { path: subject <> ".conjuncts"
@@ -70,7 +70,7 @@ analysisCompoundStructureSpec =
       `shouldEqual` refused
         { path: phraseObject <> ".conjuncts[0].modifiers[0]"
         , expected: "one key: \"article\", \"adjective\", \"noun\", "
-            <> "\"phrase\" or \"coordinated\""
+            <> "\"phrase\", \"coordinated\" or \"possessive\""
         , found: "the key \"adverb\""
         }
         [ { path: phraseObject <> ".conjuncts"

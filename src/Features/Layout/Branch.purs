@@ -7,10 +7,9 @@
 -- | measuring it needs as a function, and this one ties them together, so
 -- | that a phrase inside a phrase's object or a fork inside a conjunct, to
 -- | any depth, is measured by the same rules as one under a baseline. A
--- | branch at the top of a baseline's slot hangs in its own role under the
--- | slot's words; one hanging from another, or from a phrase's
--- | horizontal, hangs in the role of what it hangs from (P2-T03 ruling 3).
--- | What each is measured with is a `Features.Layout.Within`.
+-- | branch at the top of a baseline's slot hangs in its own role; one
+-- | hanging from another, or from a phrase's horizontal, in the role of
+-- | what it hangs from (P2-T03 ruling 3), each with a `Within`.
 module Features.Layout.Branch
   ( branchFragment
   , slotFragment
@@ -33,6 +32,7 @@ import Domain.Diagram
   , Role
   , Slot
   )
+import Domain.Diagram.Appositive (slotBranches)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Offset(..), Point(..), Units, fromInt)
 import Features.Layout.Coordination (DepthRule(..), hungCoordination)
@@ -207,7 +207,7 @@ slotAt
 slotAt within roleOf (Point point) slot =
   moved <$> slotFragmentWith branches within.style point.y slot
   where
-  precisions = branchPrecisions within.precision slot.branches
+  precisions = branchPrecisions within.precision (slotBranches slot)
   measure attachment index =
     branchAt (atPrecision within (precisionAt precisions index)) roleOf
       attachment

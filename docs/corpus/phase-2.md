@@ -100,6 +100,34 @@ Scan checks done:
     themselves compounds, out of scope; only the opening is used.
   - C13, C14, C15 and C16 have no diagram in HL; their *Key* diagrams
     match the reference analyses above.
+- C10, C20 to C22 and C24 to C26 (2026-12-04, for P2-T05): HL p. 28
+  for C26 (14.2), p. 33 for C10 (17.14), p. 58 for C20, C21, C24 and
+  C25 (33.1 to 33.4), p. 59 for C22 (33.14); *Key* pp. 55, 57 and 58
+  (*Key* scan `keycontainingdia00reed`, page N = printed page + 9).
+  Wording matches all seven. C23, the compound appositive, moved to
+  P2-T05b with the mixed golden case (owner, 2026-12-04). Printed
+  diagrams:
+  - Simple appositive (*Key* p. 57, HL 33.14; p. 55, HL 33.3; HL p. 58,
+    HL 33.1): `John ( disciple ) lay`. The appositive is written after
+    its noun on the same line, between ordinary text-size parentheses,
+    each set off by a space, and the line runs on unbroken under both.
+    The appositive's modifiers ("the", "beloved"; "the" under
+    "apostle") hang from the line under the appositive's word, between
+    the parentheses; the noun's own modifiers hang under the noun.
+    Moutoux (*Grammatical Terms and Diagramming Symbols*, p. 1,
+    "Appositive") draws the same.
+  - Possessive (HL p. 58, "Elizabeth's"; *Key* p. 55, "King James's",
+    "Tyndale's"): a slant under its noun, like an adjective. Moutoux
+    (p. 5, "Possessive") draws the same.
+  - Nested possessive (*Key* p. 57, "his Master's breast"; p. 56, "A
+    fool's bolt"): "Master's" on a slant from "breast", and "his" on a
+    parallel slant joined to it by a short leg, as a modifier of a
+    modifier (notation reference 2.7).
+  - Names (notation reference 2.21; HL p. 58 "James I"; *Key* p. 55
+    "St. Paul", "King James's"; p. 58 "Charter Oak"): one label, its
+    words separated by spaces, on the line or slant where a one-word
+    noun would stand. Reed and Kellogg print the abbreviation period
+    ("St. Paul"), and so does the drawing (P2-T05 ruling 2).
 
 ## Sentences
 
@@ -127,7 +155,7 @@ Scan checks done:
 | C20 | HL 33.1 | Elizabeth's favorite, Raleigh, was beheaded by James I. | possessive; appositive; name | P2-T05 |
 | C21 | HL 33.3 | St. Paul, the apostle, was beheaded in the reign of Nero. | appositive with its own modifier; names | P2-T05 |
 | C22 | HL 33.14 | John, the beloved disciple, lay on his Master's breast. | appositive; nested possessive ("his" on "Master's") | P2-T05 |
-| C23 | HL 33.10 | The lamp of a man's life has three wicks—brain, blood, and breath. | compound appositive; possessive inside a phrase | P2-T05 |
+| C23 | HL 33.10 | The lamp of a man's life has three wicks—brain, blood, and breath. | compound appositive; possessive inside a phrase | P2-T05b |
 | C24 | HL 33.4 | A fool's bolt is soon shot. | nested possessive ("A" on "fool's") | P2-T05 |
 | C25 | HL 33.2 | The best features of King James's translation of the Bible are derived from Tyndale's version. | possessive name; nested phrases | P2-T05 |
 | C26 | HL 14.2 | The old, historic Charter Oak was blown down. | name as subject; two adjectives | P2-T05 |
@@ -174,7 +202,7 @@ says where it comes from.
 | Possessive, simple | C20, C23, C25 |
 | Possessive, nested | C22, C24 |
 | Name (one label) | C10, C20, C21, C25, C26 |
-| All of Phase 2 in one sentence (Review Focus 1) | C19, and a mixed golden case built in P2-T05 |
+| All of Phase 2 in one sentence (Review Focus 1) | C19, and a mixed golden case built in P2-T05b |
 
 ## Considered and left out
 

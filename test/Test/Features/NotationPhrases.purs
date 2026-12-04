@@ -10,6 +10,7 @@ import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
+import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
 import Domain.Diagram
   ( Branch(..)
@@ -87,7 +88,8 @@ slant word dependents = Slant { role: Secondary, word, dependents }
 
 -- | A slot of a first word and the rest, and its branches.
 slot ∷ String → Array String → Array Branch → Slot
-slot first rest branches = { words: NonEmptyArray.cons' first rest, branches }
+slot first rest branches =
+  { words: NonEmptyArray.cons' first rest, branches, appositive: Nothing }
 
 clause ∷ Slot → Slot → Diagram
 clause subject predicate = ClauseDiagram

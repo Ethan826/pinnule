@@ -24,17 +24,10 @@ module Test.Features.LayoutLegs (layoutLegsSpec) where
 import Prelude
 
 import Data.Array as Array
-import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), maybe)
-import Domain.Diagram
-  ( Branch(..)
-  , Diagram(..)
-  , Divider(..)
-  , Part(..)
-  , Role(..)
-  )
+import Domain.Diagram (Branch(..), Diagram, Role(..))
 import Domain.Extent (fit)
 import Domain.Fragment (shift)
 import Domain.Geometry
@@ -64,6 +57,7 @@ import Test.CorpusAnalyses (stillMoreRapidly, veryQuietly)
 import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
+import Test.LayoutDiagrams (clause, slotOf)
 import Test.LayoutFixtures
   ( Strokes
   , checkedStyle
@@ -238,12 +232,7 @@ requiredGap style branches = case branches of
 
 -- | "entertainment | was" with the slants under the subject.
 subjectWith ∷ Array Branch → Diagram
-subjectWith branches = ClauseDiagram
-  { role: Primary
-  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
-  , rest:
-      [ { divider: SubjectPredicate Primary
-        , slot: Plain { words: NonEmptyArray.singleton "was", branches: [] }
-        }
-      ]
-  }
+subjectWith branches = clause
+  ((slotOf "entertainment" []) { branches = branches })
+  (slotOf "was" [])
+  []

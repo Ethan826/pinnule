@@ -11,13 +11,20 @@
 -- | the first under the start of the words and each next one
 -- | `attachmentSpacing` further on, or, once a branch that reaches below
 -- | and to the side has come, as far on as their extents need
--- | (`placedBranches`). The stretch is long enough for the words and for
--- | every attachment point, with the padding at each end. The slot's
+-- | (`placedBranches`). An appositive follows the words on the same line,
+-- | its labels and its branches placed as `Features.Layout.SlotAppositive`
+-- | says (P2-T05 ruling 4). The stretch is long enough for the words and
+-- | for every attachment point, with the padding at each end. The slot's
 -- | extent is that of its words and branches; its stretch is drawn by
 -- | whoever holds the line and occupies nothing here.
+-- |
+-- | A slot with no appositive is measured as before appositives, with no
+-- | group built and nothing fitted (P2-T05 review F7): the depth scans
+-- | measure slots many times. The path is chosen before anything is
+-- | measured, so a slot with an appositive measures its noun's group once
+-- | (review round 2, F1).
 module Features.Layout.Slot
-  ( MeasureBranch
-  , SlotBranches
+  ( module Exports
   , SlotParts
   , slotFragmentWith
   , branchesExtent
@@ -31,11 +38,11 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl)
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, maybe)
 import Data.String (joinWith)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Branch, Role, Slot)
-import Domain.Extent (Extent, extentOf, merge, noExtent)
+import Domain.Diagram (Slot, SlotAppositive)
+import Domain.Extent (Extent, merge, noExtent)
 import Domain.Fragment
   ( Anchors
   , Fragment
@@ -44,35 +51,22 @@ import Domain.Fragment
   , overlayAll
   , shift
   )
-import Domain.Geometry
-  ( Offset(..)
-  , Point(..)
-  , Units
-  , boxOf
-  , fromInt
-  , negateUnits
-  )
-import Domain.Primitive (Primitive(..), rightward)
-import Domain.TextMetrics (DescenderBox)
+import Domain.Geometry (Offset(..), Point(..), Units, boxOf, fromInt)
 import Features.Layout.Attachments (Placed, placedBranches)
-import Features.Layout.Descenders (Clearance, boxPolygon)
 import Features.Layout.Failure (LayoutFailure, measured)
-import Features.Layout.Style
-  ( Style
-  , descendersOf
-  , settingsOf
-  , sixteenthOfEm
-  , sizeOf
+import Features.Layout.SlotAppositive (Appositive, placedAppositive)
+import Features.Layout.SlotGroup
+  ( Group
+  , SlotBranches
+  , clearanceOf
+  , groupEnd
+  , groupOf
+  , labelFragment
+  , wordsFragment
   )
-import Features.Layout.TextBox (TextSize, levelTextBox, levelTextPolygon)
-
--- | How a branch is measured, attached at the point given, given its
--- | place among the slot's branches.
-type MeasureBranch = Point → Int → Branch → Either LayoutFailure Fragment
-
--- | How the slot's branches are measured, and the role each is drawn in,
--- | which sets how far apart plain slants attach.
-type SlotBranches = { measure ∷ MeasureBranch, roleOf ∷ Branch → Role }
+import Features.Layout.SlotGroup (MeasureBranch, SlotBranches) as Exports
+import Features.Layout.Style (Style, descendersOf, settingsOf, sizeOf)
+import Features.Layout.TextBox (TextSize)
 
 -- | The slot, and its words and its branches alone, each where it is
 -- | drawn.
@@ -83,18 +77,10 @@ type SlotParts =
 -- | tree order, to lay out its words or a branch.
 slotFragmentWith
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
-slotFragmentWith branches style line slot = ado
-  size ← measured (sizeOf style text)
-  boxes ← measured (descendersOf style text)
-  hung ← traverseWithIndex (branches.measure (onLine line (fromInt 0)))
-    slot.branches
-  in slotOf style line text (placed boxes hung) size
+slotFragmentWith branches style line slot =
+  layoutOf branches style line slot
   where
-  text = slotText slot
-  placed boxes hung = placedBranches style branches.roleOf
-    (clearanceOf style line boxes)
-    (paired hung)
-  paired hung = Array.zip slot.branches hung
+  layoutOf = maybe plainSlot appositiveSlot slot.appositive
 
 -- | The merged extent of the slot's branches alone.
 branchesExtent ∷ SlotParts → Extent
@@ -120,87 +106,124 @@ movedSlot style (Offset offset) parts =
 slotText ∷ Slot → String
 slotText slot = joinWith " " (NonEmptyArray.toArray slot.words)
 
--- | What the slants hanging from the line at height `line` must clear:
--- | the descender boxes of the slot's words, which start after the
--- | padding, their baseline the text gap above the line's center.
-clearanceOf ∷ Style → Units → Array DescenderBox → Clearance
-clearanceOf style line boxes =
-  { height: line
-  , margin: sixteenthOfEm settings
-  , boxes: map (boxPolygon start) boxes
-  }
+-- | A slot with no appositive: its words and the branches placed under
+-- | them.
+plainSlot
+  ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
+plainSlot branches style line slot = ado
+  size ← measured (sizeOf style text)
+  boxes ← measured (descendersOf style text)
+  hung ← traverseWithIndex (branches.measure (onLine line (fromInt 0)))
+    slot.branches
+  in plainOf style line text (placed boxes hung) size
   where
-  settings = settingsOf style
-  start = Point
-    { x: settings.wordPadding, y: line <> negateUnits settings.textGap }
+  text = slotText slot
+  padding = (settingsOf style).wordPadding
+  placed boxes hung = placedBranches style branches.roleOf
+    (clearanceOf style line padding boxes)
+    (Array.zip slot.branches hung)
 
 -- | The stretch, the words on it and the branches placed along it.
-slotOf ∷ Style → Units → String → Placed → TextSize → SlotParts
-slotOf style line text placed size =
+plainOf ∷ Style → Units → String → Placed → TextSize → SlotParts
+plainOf style line text placed size =
   { fragment: overlayAll anchors
-      (NonEmptyArray.cons' stretch (Array.cons words placed.fragments))
+      ( NonEmptyArray.cons' (stretchOf anchors)
+          (Array.cons words placed.fragments)
+      )
   , words
   , branches: placed.fragments
   }
   where
-  origin = onLine line (fromInt 0)
-  end = onLine line (stretchLength style size.advance placed.positions)
+  padding = (settingsOf style).wordPadding
+  end = max (padding <> size.advance <> padding)
+    (fromMaybe padding (Array.last placed.positions) <> padding)
   anchors =
-    { left: origin
-    , right: end
+    { left: onLine line (fromInt 0)
+    , right: onLine line end
     , attachments: map (onLine line) placed.positions
-    , marked: markedEnds style line size.advance placed.positions
+    , marked:
+        { first: onLine line (foldl min padding placed.positions)
+        , last: onLine line
+            (foldl max (padding <> size.advance) placed.positions)
+        }
     }
-  stretch =
-    { bounds: boxOf origin end
-    , anchors
-    , primitives: []
-    , shapes: []
-    , extent: noExtent
-    , junctions: []
-    , crossings: []
-    }
-  words = wordsFragment style line anchors size text
+  words = labelFragment style line anchors size text padding
 
--- | The words on the line, their baseline the text gap above its center,
--- | after the padding.
-wordsFragment ∷ Style → Units → Anchors → TextSize → String → Fragment
-wordsFragment style line anchors size text =
-  { bounds: levelTextBox size start
+-- | A slot with the appositive given: the noun's group, then the
+-- | appositive's opening label and closing parenthesis, placed after it.
+-- | The appositive comes first, so that choosing this path measures
+-- | nothing (review round 2, F1).
+appositiveSlot
+  ∷ SlotAppositive
+  → SlotBranches
+  → Style
+  → Units
+  → Slot
+  → Either LayoutFailure SlotParts
+appositiveSlot appositive branches style line slot = do
+  noun ← groupOf branches style line
+    { text: slotText slot
+    , start: (settingsOf style).wordPadding
+    , branches: slot.branches
+    , before: 0
+    }
+  placed ← placedAppositive branches style line
+    { noun, before: Array.length slot.branches }
+    appositive
+  pure (groupedOf style line noun placed)
+
+-- | The stretch, the noun's words and the appositive's labels on it, and
+-- | every branch placed along it.
+groupedOf ∷ Style → Units → Group → Appositive → SlotParts
+groupedOf style line noun appositive =
+  { fragment: overlayAll anchors
+      ( NonEmptyArray.cons' (stretchOf anchors)
+          (Array.concatMap drawnOf groups)
+      )
+  , words: overlayAll anchors (NonEmptyArray.cons' (label noun) labels)
+  , branches: Array.concatMap _.placed.fragments groups
+  }
+  where
+  groups = [ noun, appositive.opening, appositive.closing ]
+  anchors = groupAnchors style line groups
+  label = wordsFragment style line anchors
+  labels = map label [ appositive.opening, appositive.closing ]
+  drawnOf group = Array.cons (label group) group.placed.fragments
+
+-- | The stretch's ends, the attachment points of every group's branches,
+-- | and what it marks on its line: the first and last of the words' ends
+-- | and the attachment points, without the padding beyond them. The
+-- | noun's words come first, so they start first.
+groupAnchors ∷ Style → Units → Array Group → Anchors
+groupAnchors style line groups =
+  { left: onLine line (fromInt 0)
+  , right: onLine line
+      (foldl max (lastPosition <> padding) (map wordsReach groups))
+  , attachments: map (onLine line) positions
+  , marked:
+      { first: onLine line (foldl min padding positions)
+      , last: onLine line (foldl max wordsEnd positions)
+      }
+  }
+  where
+  padding = (settingsOf style).wordPadding
+  positions = Array.concatMap _.placed.positions groups
+  lastPosition = fromMaybe padding (Array.last positions)
+  wordsReach group = groupEnd group <> padding
+  wordsEnd = foldl max padding (map groupEnd groups)
+
+-- | The stretch between the anchors' ends, which draws and occupies
+-- | nothing.
+stretchOf ∷ Anchors → Fragment
+stretchOf anchors =
+  { bounds: boxOf anchors.left anchors.right
   , anchors
-  , primitives: [ LabelPrimitive label ]
-  , shapes: [ polygon ]
-  , extent: extentOf settings.bandHeight polygon
+  , primitives: []
+  , shapes: []
+  , extent: noExtent
   , junctions: []
   , crossings: []
   }
-  where
-  polygon = levelTextPolygon size start
-  settings = settingsOf style
-  start = Point
-    { x: settings.wordPadding, y: line <> negateUnits settings.textGap }
-  label =
-    { text, start, fontSize: settings.fontSize, direction: rightward }
-
--- | Padding, then the longer of the words and the span of the attachment
--- | points, then padding.
-stretchLength ∷ Style → Units → Array Units → Units
-stretchLength style advance positions =
-  max (padding <> advance <> padding) (lastPosition <> padding)
-  where
-  padding = (settingsOf style).wordPadding
-  lastPosition = fromMaybe padding (Array.last positions)
-
--- | The first and last of the words' ends and the attachment points:
--- | what the slot marks on its line, without the padding beyond them.
-markedEnds
-  ∷ Style → Units → Units → Array Units → { first ∷ Point, last ∷ Point }
-markedEnds style line advance positions =
-  { first: onLine line (foldl min wordsStart positions)
-  , last: onLine line (foldl max (wordsStart <> advance) positions)
-  }
-  where
-  wordsStart = (settingsOf style).wordPadding
 
 onLine ∷ Units → Units → Point
 onLine line x = Point { x, y: line }

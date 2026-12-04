@@ -16,7 +16,7 @@ import Domain.Diagram
   )
 import Domain.Grammar (NounPhrase, Sentence)
 import Test.PlainClause (PlainClause, plainOf)
-import Domain.Grammar.Head (headWord)
+import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier (nounModifierWord)
 import Domain.Grammar.VerbModifier (verbModifierWord)
 import Features.Notation (diagrams)
@@ -105,6 +105,6 @@ plainSummary sentence clause =
 
 phraseSummary ∷ NounPhrase → SlotSummary
 phraseSummary phrase =
-  { onLine: [ headWord phrase.head ]
+  { onLine: [ headLabel phrase.head ]
   , slanted: map nounModifierWord phrase.modifiers
   }

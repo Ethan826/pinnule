@@ -51,7 +51,9 @@ highlyEnjoyable = analysisOf
 -- | C03, HL 14.12: "still" modifies "more", which modifies "rapidly".
 stillMoreRapidly ∷ Analysis
 stillMoreRapidly = analysisOf "We now travel still more rapidly." []
-  ( clauseOf { head: Head.Pronoun "We", modifiers: [] } (verb "travel" [])
+  ( clauseOf
+      { head: Head.Pronoun "We", modifiers: [], appositive: Nothing }
+      (verb "travel" [])
       Nothing
       [ adverb "now"
       , adverbWith "rapidly"

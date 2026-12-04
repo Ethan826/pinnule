@@ -48,7 +48,7 @@ drawingDirectory = ".build/corpus"
 
 -- | The tranches whose rows must have a reference file.
 trancheDrawn ∷ Array String
-trancheDrawn = [ "P2-T02", "P2-T03", "P2-T04", "P2-T04b" ]
+trancheDrawn = [ "P2-T02", "P2-T03", "P2-T04", "P2-T04b", "P2-T05" ]
 
 -- | The supplemental rows drawn so far, which the table gives no tranche
 -- | (P2-T04 ruling 7).

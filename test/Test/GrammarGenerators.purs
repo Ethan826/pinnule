@@ -19,12 +19,12 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..), maybe)
 import Data.String (joinWith)
 import Domain.Grammar (Analysis, NounPhrase, Sentence)
-import Domain.Grammar.Head (headWord)
+import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier (NounModifier, nounModifierWord)
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWord)
-import Test.Analyses (adjective, adverb)
+import Test.Analyses (adjective, adverb, phrase)
 import Test.PlainClause (PlainClause, plainOf, plainSentence)
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, oneOf, shuffle, vectorOf)
 
@@ -46,7 +46,7 @@ genSentence = sentenceOf <$> genPhrase <*> genVerb <*> genObject
 genPhrase ∷ Gen NounPhrase
 genPhrase = phraseOf <$> genHead <*> genNounModifiers
   where
-  phraseOf head modifiers = { head, modifiers }
+  phraseOf head modifiers = { head, modifiers, appositive: Nothing }
   genHead = oneOf
     (NonEmptyArray.cons' (Head.Noun <$> genWord) [ Head.Pronoun <$> genWord ])
 
@@ -118,7 +118,7 @@ plainWords clause = phraseWords clause.subject
   <> map verbModifierWord clause.predicate.verb.modifiers
   <> maybe [] phraseWords clause.predicate.directObject
   where
-  phraseWords phrase = [ headWord phrase.head ]
+  phraseWords phrase = [ headLabel phrase.head ]
     <> map nounModifierWord phrase.modifiers
 
 -- | A sentence's text: its tree's words with spaces, then a full stop.
@@ -173,7 +173,7 @@ freeRemovals clause =
     | Array.null object.modifiers = [ objectRemoved object ]
     | otherwise = []
   objectRemoved object =
-    { word: headWord object.head, clause: withObject Nothing }
+    { word: headLabel object.head, clause: withObject Nothing }
   withObjectModifiers object { word, rest } =
     { word, clause: withObject (Just object { modifiers = rest }) }
   withObject directObject =
@@ -188,7 +188,7 @@ refilled { word: donor, clause } =
   where
   predicate = clause.predicate
   subjectRefilled =
-    { word: headWord clause.subject.head
+    { word: headLabel clause.subject.head
     , clause: clause { subject { head = Head.Noun donor } }
     }
   verbRefilled
@@ -202,7 +202,7 @@ refilled { word: donor, clause } =
   objectRefilled = maybe [] (Array.singleton <<< objectHeadRefilled)
     predicate.directObject
   objectHeadRefilled object =
-    { word: headWord object.head
+    { word: headLabel object.head
     , clause: clause
         { predicate
             { directObject = Just (object { head = Head.Noun donor }) }
@@ -219,7 +219,7 @@ plainAdditions ∷ String → PlainClause → Array Sentence
 plainAdditions word clause = plainSentence
   <$> (grown <> maybe [ newObject ] objectAddition predicate.directObject)
   where
-  newObject = objectWith { head: Head.Noun word, modifiers: [] }
+  newObject = objectWith (phrase word [])
   predicate = clause.predicate
   verb = predicate.verb
   grown =

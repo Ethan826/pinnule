@@ -7,9 +7,11 @@
 -- | (`Format.Analysis.Nominal`, P2-T03 ruling 1). A nominal and a
 -- | predicate may be coordinated (`Format.Analysis.Coordination`, P2-T04
 -- | ruling 1), and so may a noun's or a verb's modifiers
--- | (`Format.Analysis.CoordinatedModifiers`, P2-T04b ruling 1). A field
--- | that
--- | holds nothing may be left out, written empty or written null; any
+-- | (`Format.Analysis.CoordinatedModifiers`, P2-T04b ruling 1). A noun
+-- | phrase's head may be a name, its modifiers possessives, and it may
+-- | carry an appositive (`Format.Analysis.Head`,
+-- | `Format.Analysis.Possessive`, P2-T05 rulings 1, 3 and 4). A field
+-- | that holds nothing may be left out, written empty or written null; any
 -- | field the format does not know is refused, and a key the format
 -- | reserves for a later tranche is refused as not supported yet. A
 -- | document without a `format` is format 1, which is no longer read; one

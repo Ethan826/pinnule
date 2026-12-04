@@ -186,7 +186,7 @@ twoAlternatives = Analyses.analysisOf "Love conquers all."
   [ clauseOf (phrase "Love" []) (verb "conquers" []) Nothing [] ]
   ( clauseOf (phrase "Love" [ adjective "true" ])
       (verb "conquers" [])
-      (Just { head: Head.Pronoun "all", modifiers: [] })
+      (Just { head: Head.Pronoun "all", modifiers: [], appositive: Nothing })
       [ adverb "at last" ]
   )
 

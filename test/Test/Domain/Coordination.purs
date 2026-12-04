@@ -151,4 +151,4 @@ part word directObject =
   }
 
 noun ∷ String → NounPhrase
-noun word = { head: Head.Noun word, modifiers: [] }
+noun word = { head: Head.Noun word, modifiers: [], appositive: Nothing }

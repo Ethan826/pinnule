@@ -9,9 +9,12 @@
 // phrase with its own modifiers and phrases, and whose `modifiers` are the
 // adverbs of the whole phrase (P2-T03 ruling 1); and modifiers may be
 // `{ "coordinated": { "conjuncts", "joiners" } }`, whose conjuncts are
-// walked as modifiers (P2-T04b ruling 1). Blind spot: it judges the
-// shape of the JSON only, never whether the analysis is grammatically
-// right; the compiled check decodes it first.
+// walked as modifiers (P2-T04b ruling 1). A name, a possessive and an
+// appositive (P2-T05 ruling 7) are looked for in every object of a
+// clause, so one standing where the format refuses it still counts here.
+// Blind spot: it judges the shape of the JSON only, never whether the
+// analysis is grammatically right or the format reads it where it
+// stands; the compiled check decodes it first.
 
 export const listOf = (value) => Array.isArray(value) ? value : []
 export const alternativesOf = (analysis) => listOf(analysis?.alternatives)
@@ -30,9 +33,12 @@ const modifier = (category) =>
   anyWith((clause) => categories(modifiersOf(clause)).includes(category))
 const headIs = (category) => (clause) =>
   categoryOf(clause?.subject?.head) === category
+// A bare clause: a noun subject with no appositive, which may be left out
+// or written null, a one-word verb, no modifiers and no object (review
+// round 2, F5: an appositive's modifiers are not among the subject's).
 const bare = (clause) => headIs("noun")(clause) &&
   verbWords(clause).length === 1 && modifiersOf(clause).length === 0 &&
-  !hasObject(clause)
+  !hasObject(clause) && (clause?.subject?.appositive ?? null) === null
 // A word object's own adverbs: an adjective's, an adverb's, a preposition's.
 const wordModifiers = (word) => isObject(word) ? listOf(word.modifiers) : []
 const innerOf = (entry) => categoryOf(entry) === "phrase" ? []
@@ -112,10 +118,35 @@ const coordinatedModifiers = (category) => anyWith((clause) =>
     categories(listOf(node.conjuncts))
       .filter((found) => found === category).length >= 2))
 
+// Every object in a value, at any depth, itself first (P2-T05 ruling 7): a
+// name, a possessive and an appositive may stand wherever a noun phrase
+// or a noun's modifier does, so their checks look everywhere.
+const objectsIn = (value) => Array.isArray(value)
+  ? value.flatMap(objectsIn)
+  : !isObject(value) ? []
+  : [value, ...Object.values(value).flatMap(objectsIn)]
+// A noun phrase's head that is a name: `{ "name": [ "St.", "Paul" ] }`,
+// one string or more (P2-T05 ruling 1).
+const isNameHead = (node) => isObject(node.head) &&
+  categoryOf(node.head) === "name" && Array.isArray(node.head.name) &&
+  node.head.name.length > 0 &&
+  node.head.name.every((word) => typeof word === "string")
+// A noun's modifier that is a possessive with a head (ruling 3).
+const isPossessive = (node) => categoryOf(node) === "possessive" &&
+  isObject(node.possessive) && isObject(node.possessive.head)
+// A possessive among a possessive's own modifiers.
+const isNestedPossessive = (node) => isPossessive(node) &&
+  listOf(node.possessive.modifiers).some(isPossessive)
+// A noun phrase with an appositive that has a head (ruling 4).
+const hasAppositive = (node) => isObject(node.head) &&
+  isObject(node.appositive) && isObject(node.appositive.head)
+const anywhere = (shows) => (analysis) => alternativesOf(analysis)
+  .some((clause) => objectsIn(clause).some(shows))
+
 // Each required example's name, what it must show, and the check.
 export const constructs = {
-  "noun-subject": ["a noun head, a one-word verb, no modifiers anywhere " +
-    "and no direct object", (analysis) => alternativesOf(analysis)
+  "noun-subject": ["a noun head, a one-word verb, no modifiers anywhere, " +
+    "no appositive and no direct object", (analysis) => alternativesOf(analysis)
     .length > 0 && alternativesOf(analysis).every(bare)],
   "pronoun-subject": ["a pronoun head in the subject",
     anyWith(headIs("pronoun"))],
@@ -169,4 +200,11 @@ export const constructs = {
     "modifiers", coordinatedModifiers("adverb")],
   "coordinated-phrases": ["two or more phrases coordinated among a word's " +
     "modifiers", coordinatedModifiers("phrase")],
+  name: ["a name of one or more words as a noun phrase's head",
+    anywhere(isNameHead)],
+  possessive: ["a possessive among a noun's modifiers",
+    anywhere(isPossessive)],
+  "nested-possessive": ["a possessive among a possessive's modifiers",
+    anywhere(isNestedPossessive)],
+  appositive: ["a noun phrase with an appositive", anywhere(hasAppositive)],
 }

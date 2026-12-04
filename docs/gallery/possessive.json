@@ -1,0 +1,13 @@
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite sailed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [{ "possessive": { "head": { "noun": "Elizabeth's" } } }]
+      },
+      "predicate": { "verb": { "words": ["sailed"] } }
+    }
+  ]
+}

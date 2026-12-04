@@ -78,7 +78,7 @@ clauseOf subject verbWords directObject modifiers = SimpleSentence
   (simpleClause subject { words: verbWords, modifiers } directObject)
 
 phrase ∷ String → Array NounModifier → NounPhrase
-phrase head modifiers = { head: Head.Noun head, modifiers }
+phrase head modifiers = { head: Head.Noun head, modifiers, appositive: Nothing }
 
 verb ∷ String → Array String → NonEmptyArray String
 verb = NonEmptyArray.cons'

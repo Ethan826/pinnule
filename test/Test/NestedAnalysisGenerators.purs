@@ -59,7 +59,8 @@ genBoundaryAnalysis = analysisOf <$> genSentence
   genSentence = sentenceOf <$> genSubject <*> genLongWord <*> pure Nothing
     <*> (pure <$> genChain)
   genSubject = phraseOf <$> genLongWord <*> genWide
-  phraseOf head modifier = { head: Head.Noun head, modifiers: [ modifier ] }
+  phraseOf head modifier =
+    { head: Head.Noun head, modifiers: [ modifier ], appositive: Nothing }
   genWide = adjectiveOf <$> genLongWord
     <*> vectorOf mostDependents (Modifier.plainAdverb <$> genLongWord)
   adjectiveOf word modifiers =
@@ -99,7 +100,8 @@ sentenceOf subject verb directObject modifiers = SimpleSentence
 genPhrase ∷ Gen NounPhrase
 genPhrase = phraseOf <$> genLongWord <*> genModifiers
   where
-  phraseOf head modifiers = { head: Head.Noun head, modifiers }
+  phraseOf head modifiers =
+    { head: Head.Noun head, modifiers, appositive: Nothing }
   genModifiers = chooseInt 0 mostDependents >>= flip vectorOf genModifier
 
 genModifier ∷ Gen NounModifier
@@ -144,5 +146,5 @@ wordsOf sentence = maybe [] plainWords (plainOf sentence)
     <> [ NonEmptyArray.head clause.predicate.verb.words ]
     <> (verbModifierWords =<< clause.predicate.verb.modifiers)
     <> maybe [] phraseWords clause.predicate.directObject
-  phraseWords phrase = [ Head.headWord phrase.head ]
+  phraseWords phrase = [ Head.headLabel phrase.head ]
     <> (nounModifierWords =<< phrase.modifiers)

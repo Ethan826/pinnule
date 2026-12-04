@@ -77,7 +77,10 @@ partBranches part = case part of
 -- | One word with the modifiers hanging from it on slants.
 slotOf ∷ String → Array String → Slot
 slotOf word modifiers =
-  { words: NonEmptyArray.singleton word, branches: map slant modifiers }
+  { words: NonEmptyArray.singleton word
+  , branches: map slant modifiers
+  , appositive: Nothing
+  }
   where
   slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }
 

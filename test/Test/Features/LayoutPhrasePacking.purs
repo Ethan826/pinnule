@@ -90,13 +90,18 @@ phrase preposition object phraseDependents = Phrase
   }
 
 wordSlot ∷ String → Slot
-wordSlot word = { words: NonEmptyArray.singleton word, branches: [] }
+wordSlot word =
+  { words: NonEmptyArray.singleton word, branches: [], appositive: Nothing }
 
 -- | "entertainment | was" with the branches under the subject.
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = ClauseDiagram
   { role: Primary
-  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
+  , first: Plain
+      { words: NonEmptyArray.singleton "entertainment"
+      , branches
+      , appositive: Nothing
+      }
   , rest:
       [ { divider: SubjectPredicate Primary, slot: Plain (wordSlot "was") } ]
   }

@@ -1,6 +1,8 @@
 -- | Keys JSON v2 reserves for a later tranche (P2-T01 ruling 4): each is
 -- | refused at its own path as not supported yet, which is not the
--- | failure of an unknown field.
+-- | failure of an unknown field. A name, a possessive and an appositive
+-- | are read since P2-T05 (`Test.Format.AnalysisNames`,
+-- | `Test.Format.AnalysisAppositives`).
 module Test.Format.AnalysisLater (analysisLaterSpec) where
 
 import Prelude
@@ -27,11 +29,7 @@ unsupported = "not supported yet (Phase 2)"
 -- | path it must be refused at and what is found there.
 laterKeys ∷ Array { text ∷ String, path ∷ String, found ∷ String }
 laterKeys =
-  [ { text: subjectWith (loveWithModifier possessive)
-    , path: "alternatives[0].subject.modifiers[0].possessive"
-    , found: "an object"
-    }
-  , { text: subjectWith (loveWithModifier (wordObjectUnder "article"))
+  [ { text: subjectWith (loveWithModifier (wordObjectUnder "article"))
     , path: "alternatives[0].subject.modifiers[0].article"
     , found: "an object"
     }
@@ -39,19 +37,9 @@ laterKeys =
     , path: "alternatives[0].subject.modifiers[0].noun"
     , found: "an object"
     }
-  , { text: subjectWith "{ \"head\": { \"name\": [ \"Love\" ] } }"
-    , path: "alternatives[0].subject.head.name"
-    , found: "an array"
-    }
-  , { text: subjectWith appositive
-    , path: "alternatives[0].subject.appositive"
-    , found: "an object"
-    }
   ]
   where
   subjectWith subject = loveConquersWith _ { subject = subject }
   loveWithModifier item =
     "{ \"head\": { \"noun\": \"Love\" }, \"modifiers\": [ " <> item <> " ] }"
-  possessive = "{ \"possessive\": { \"head\": { \"noun\": \"Love\" } } }"
   wordObjectUnder key = "{ \"" <> key <> "\": { \"word\": \"true\" } }"
-  appositive = "{ \"head\": { \"noun\": \"Love\" }, \"appositive\": {} }"

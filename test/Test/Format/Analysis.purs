@@ -98,7 +98,7 @@ loveConquersAll = analysisOf "Love conquers all."
       [ adverb "all" ]
   ]
   ( clauseOf (phrase "Love" []) (verb "conquers" [])
-      (Just { head: Head.Pronoun "all", modifiers: [] })
+      (Just { head: Head.Pronoun "all", modifiers: [], appositive: Nothing })
       []
   )
 
@@ -140,6 +140,6 @@ loveConquersAtLast = analysisOf "Love conquers." []
 loveConquersAllObject ∷ Analysis
 loveConquersAllObject = analysisOf "Love conquers." []
   ( clauseOf (phrase "Love" []) (verb "conquers" [])
-      (Just { head: Head.Pronoun "all", modifiers: [] })
+      (Just { head: Head.Pronoun "all", modifiers: [], appositive: Nothing })
       []
   )

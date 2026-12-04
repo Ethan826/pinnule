@@ -34,6 +34,7 @@ import Domain.Diagram
   , Fork
   , Part(..)
   )
+import Domain.Diagram.Appositive (slotBranches)
 import Domain.Geometry (Units)
 
 -- | How a phrase is measured: its object once and moved to each step
@@ -115,7 +116,7 @@ phraseCount branch = case branch of
 -- | fork's, its conjuncts' parts in order and then its shared modifiers.
 recordedIn ∷ Part → Int
 recordedIn part = case part of
-  Plain slot → countIn slot.branches
+  Plain slot → countIn (slotBranches slot)
   Forked fork → forkCount fork
 
 forkCount ∷ Fork → Int

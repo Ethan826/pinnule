@@ -275,6 +275,44 @@ Analysis: [coordinated-phrases.json](coordinated-phrases.json).
 
 ![hero and came on the baseline; The and of the Book of Job under hero; from and of on slants side by side under came, a dotted line crossing them with and above it; parentage on of's horizontal, and land on from's horizontal below it](coordinated-phrases-panel.svg)
 
+## Name
+
+"The old, historic Charter Oak was blown down." (*Higher Lessons*, 14.2;
+corpus C26.) *Charter Oak* is a name of two words, the subject's head,
+written as one label where a one-word noun would stand. Analysis:
+[name.json](name.json).
+
+![Charter Oak and was blown on the baseline; The, old and historic on slants under Charter Oak, down under was blown](name-panel.svg)
+
+## Possessive
+
+"Elizabeth's favorite sailed." The possessive *Elizabeth's* tells whose
+favorite, and hangs on a slant under *favorite*, as an adjective would.
+Analysis: [possessive.json](possessive.json).
+
+![favorite and sailed on the baseline, Elizabeth's on a slant under favorite](possessive-panel.svg)
+
+## Possessive of a possessive
+
+"John lay on his Master's breast." *Master's* describes *breast*, and
+*his* describes *Master's*: it hangs on a slant parallel to *Master's*,
+joined to it by a short leg, as *Key* p. 57 draws it. Analysis:
+[nested-possessive.json](nested-possessive.json).
+
+![John and lay on the baseline; on hangs from lay with breast on its horizontal; Master's on a slant under breast, his on a slant joined to Master's by a short leg](nested-possessive-panel.svg)
+
+## Appositive
+
+"John, the beloved disciple, lay on his Master's breast." (*Higher
+Lessons*, 33.14; corpus C22.) The appositive *disciple* is written after
+*John* on the same line, in parentheses: "( disciple" is one label and
+")" another, set a word space after the words, or further on when the
+appositive's modifiers reach past them. *The* and *beloved* hang under
+*disciple*, between the parentheses. Analysis:
+[appositive.json](appositive.json).
+
+![John, then ( disciple ) on the same baseline before lay; the and beloved on slants under disciple; on hangs from lay with breast on its horizontal, Master's under breast and his joined to Master's by a short leg](appositive-panel.svg)
+
 ## Alternatives
 
 "French teachers protest." Two readings: *French* as an adjective

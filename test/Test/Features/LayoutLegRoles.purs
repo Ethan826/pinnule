@@ -187,10 +187,18 @@ widthsOf drawing =
 subjectWith ∷ Array Branch → Diagram
 subjectWith branches = ClauseDiagram
   { role: Primary
-  , first: Plain { words: NonEmptyArray.singleton "entertainment", branches }
+  , first: Plain
+      { words: NonEmptyArray.singleton "entertainment"
+      , branches
+      , appositive: Nothing
+      }
   , rest:
       [ { divider: SubjectPredicate Primary
-        , slot: Plain { words: NonEmptyArray.singleton "was", branches: [] }
+        , slot: Plain
+            { words: NonEmptyArray.singleton "was"
+            , branches: []
+            , appositive: Nothing
+            }
         }
       ]
   }

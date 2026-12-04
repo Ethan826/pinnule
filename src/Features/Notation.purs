@@ -1,6 +1,6 @@
 -- | The Reed–Kellogg notation rules: from a valid analysis to one diagram
 -- | per alternative (notation reference, sections 2.1 to 2.3, 2.6 to 2.8,
--- | 2.13 and 2.14). The subject goes on the baseline before a
+-- | 2.13, 2.14, 2.17 and 2.21). The subject goes on the baseline before a
 -- | `SubjectPredicate` divider, the verb after it, and a direct object
 -- | after a `DirectObject` divider. Each modifier hangs on a slant from its
 -- | word's slot, and each adverb of an adjective or an adverb hangs on a
@@ -13,8 +13,10 @@
 -- | after theirs, and a predicate whose parts share an object closes
 -- | again before it. Coordinated modifiers hang as one `Coordination`
 -- | branch (P2-T04b ruling 2). An understood joiner is labeled in
--- | parentheses, "(and)" (owner decision 8). Every order the analysis
--- | gives is kept.
+-- | parentheses, "(and)" (owner decision 8). A name is one word of its
+-- | slot, a possessive a slant whose modifiers hang from it as an
+-- | adjective's adverbs do, and an appositive its slot's appositive
+-- | (P2-T05). Every order the analysis gives is kept.
 module Features.Notation (diagrams) where
 
 import Prelude
@@ -22,7 +24,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Maybe (Maybe, isJust, maybe)
+import Data.Maybe (Maybe(..), isJust, maybe)
 import Domain.Diagram
   ( Branch(..)
   , Conjunct
@@ -44,11 +46,9 @@ import Domain.Grammar
   , predicateSharedObject
   )
 import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner(..))
-import Domain.Grammar.Head (headWord)
+import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier
-  ( AdjectivePhrase(..)
-  , AdverbPhrase(..)
-  , Nominal
+  ( Nominal
   , NounModifier(..)
   , NounPhrase
   , PrepPhrase(..)
@@ -57,6 +57,12 @@ import Domain.Grammar.Modifier
   )
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
+import Features.Notation.Slants
+  ( adjectiveBranch
+  , adverbBranch
+  , possessiveBranch
+  , slant
+  )
 import Features.Validate (ValidAnalysis, analysisOf)
 
 -- | One diagram per alternative, in the order of the alternatives.
@@ -155,13 +161,25 @@ joinerLabel joiner = case joiner of
 
 verbSlot ∷ Verb → Slot
 verbSlot verb =
-  { words: verb.words, branches: verbModifierBranch <$> verb.modifiers }
+  { words: verb.words
+  , branches: verbModifierBranch <$> verb.modifiers
+  , appositive: Nothing
+  }
 
+-- | The head written as one label, a name's words joined by single
+-- | spaces, its modifiers hanging under it, and its appositive after it
+-- | with the appositive's own (P2-T05 rulings 1 and 4).
 phraseSlot ∷ NounPhrase → Slot
 phraseSlot phrase =
-  { words: NonEmptyArray.singleton (headWord phrase.head)
+  { words: NonEmptyArray.singleton (headLabel phrase.head)
   , branches: nounModifierBranch <$> phrase.modifiers
+  , appositive: appositiveOf <$> phrase.appositive
   }
+  where
+  appositiveOf appositive =
+    { words: NonEmptyArray.singleton (headLabel appositive.head)
+    , branches: nounModifierBranch <$> appositive.modifiers
+    }
 
 -- | A slot's modifier hangs on a `Secondary` slant (reference 2.6).
 nounModifierBranch ∷ NounModifier → Branch
@@ -171,6 +189,7 @@ nounModifierBranch modifier = case modifier of
   AttributiveNoun word → slant Secondary word []
   Prepositional phrase → phraseBranch Secondary phrase
   Coordinate coordinated → coordinationBranch nounModifierBranch coordinated
+  Possessive possessive → possessiveBranch possessive
 
 verbModifierBranch ∷ VerbModifier → Branch
 verbModifierBranch modifier = case modifier of
@@ -205,21 +224,3 @@ phraseBranch role (PrepPhrase phrase) = Phrase
   , object: nominalPart role Opening phrase.object
   , phraseDependents: adverbBranch role <$> phrase.phraseModifiers
   }
-
--- | The adjective's slant in the role given, its adverbs' slants hanging
--- | from it in the same role (P2-T02 ruling 3).
-adjectiveBranch ∷ Role → AdjectivePhrase → Branch
-adjectiveBranch role (AdjectivePhrase adjective) =
-  slant role adjective.word (adverbBranch role <$> adjective.modifiers)
-
--- | The adverb's slant in the role given, its own adverbs' slants hanging
--- | from it in the same role, to any depth (notation reference 2.7,
--- | P2-T02 ruling 3).
-adverbBranch ∷ Role → AdverbPhrase → Branch
-adverbBranch role (AdverbPhrase adverb) =
-  slant role adverb.word (adverbBranch role <$> adverb.modifiers)
-
--- | A modifier's word on a slant of the role, and the slants hanging from
--- | it.
-slant ∷ Role → String → Array Branch → Branch
-slant role word dependents = Slant { role, word, dependents }

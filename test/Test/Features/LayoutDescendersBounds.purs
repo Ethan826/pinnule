@@ -113,5 +113,6 @@ deep = clause (slotOf "s" [])
               [ Slant { role: Secondary, word: "m", dependents: [] } ]
           }
       ]
+  , appositive: Nothing
   }
   []

@@ -42,7 +42,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either, either)
-import Data.Maybe (Maybe)
+import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
 import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Part(..), Role(..))
@@ -171,7 +171,8 @@ withPhrase preposition object adverbs = ClauseDiagram
   plain word = Slant { role: Secondary, word, dependents: [] }
 
 wordSlot ∷ String → Array Branch → Diagram.Slot
-wordSlot word branches = { words: NonEmptyArray.singleton word, branches }
+wordSlot word branches =
+  { words: NonEmptyArray.singleton word, branches, appositive: Nothing }
 
 -- | m, read from the drawing, the margins with "only" each number of
 -- | steps nearer, and the oracle's faults.
