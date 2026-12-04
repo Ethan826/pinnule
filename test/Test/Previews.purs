@@ -6,8 +6,14 @@
 -- | `docs/previews/<name>.svg`, byte for byte (P2-T04c ruling 3), and
 -- | drawn without the font each must be what the base of P2-T04c drew,
 -- | kept in `test/fixtures/p2-t04c-plain/previews/`. The drawings are
--- | also checked for faults under EB Garamond's metrics.
-module Test.Previews (previewsSpec) where
+-- | also checked for faults under EB Garamond's metrics. `npm run
+-- | gallery` (scripts/gallery-write.mjs) writes both from `previews`.
+module Test.Previews
+  ( Preview
+  , previews
+  , plainBeforeDirectory
+  , previewsSpec
+  ) where
 
 import Prelude
 

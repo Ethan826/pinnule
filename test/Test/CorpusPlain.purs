@@ -3,8 +3,9 @@
 -- | leaves the plain output as it was. C01 to C09 are kept already, by
 -- | P2-T02 and P2-T03 (`Test.Corpus`); these are the rest drawn so far,
 -- | kept in `test/fixtures/p2-t04c-plain/corpus/`, copied from drawings
--- | of that revision checked against it before the change.
-module Test.CorpusPlain (corpusPlainSpec) where
+-- | of that revision checked against it before the change. `npm run
+-- | gallery` (scripts/gallery-write.mjs) writes them from `compoundRows`.
+module Test.CorpusPlain (compoundRows, plainBefore, corpusPlainSpec) where
 
 import Prelude
 

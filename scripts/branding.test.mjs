@@ -11,7 +11,8 @@ import {
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
-import { embedFont, fontFaceFindings } from "./gallery.mjs"
+import { embedFont, fontFaceFindings, panelOf, previewDirectory,
+  readmeDrawing } from "./gallery.mjs"
 
 const branding = "assets/branding"
 const panelLine =
@@ -36,22 +37,14 @@ describe("branding", () => {
 // Each previews/<name>-panel.svg, shown in the README in dark mode, is
 // docs/previews/<name>.svg with one paper rectangle the size of its
 // viewBox inserted behind the drawing, and nothing else changed.
-const previews = "docs/previews"
-
-const panelOf = (drawing) => {
-  const [first, ...rest] = drawing.split("\n")
-  const [x, y, width, height] =
-    /viewBox="([^"]+)"/.exec(first)[1].split(" ")
-  const rect = `<rect x="${x}" y="${y}" width="${width}" ` +
-    `height="${height}" rx="4" fill="#f6efe1"/>`
-  return [first, rect, ...rest].join("\n")
-}
+// The panel is drawn by scripts/gallery.mjs's panelOf, which `npm run
+// gallery` writes with (P2-T04f ruling 2).
+const previews = previewDirectory
 
 // The README's drawing is under the drift check (P2-T04 ruling 10): its
 // analysis is committed as previews/road-to-hell.json, and road-to-hell.svg
 // must be exactly what `pinnule render --embed-font` draws from it in EB
 // Garamond (P2-T04c ruling 3), the font embedded as embed.woff.
-const readmeDrawing = "road-to-hell"
 const woff = readFileSync("assets/fonts/eb-garamond/embed.woff")
 
 /** The README's drawing as the base of P2-T04c drew it, written from that

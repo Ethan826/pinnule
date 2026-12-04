@@ -34,7 +34,8 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 import { requiredNames } from "./examples.mjs"
 import { analysesIn, findingsFor, fontFaceFindings, gallery, isPanel, page,
-  panelSuffix, relativeFiles, render, renderings, withoutFontFace }
+  panelSuffix, plainGallery, relativeFiles, render, renderings,
+  withoutFontFace }
   from "./gallery.mjs"
 
 /** The findings for a copy of the gallery with one change made. */
@@ -55,11 +56,6 @@ const woff = readFileSync("assets/fonts/eb-garamond/embed.woff")
 
 /** Each drawing as `pinnule render` writes it without `--embed-font`. */
 const plainRenderings = ".build/gallery-plain"
-
-/** Each gallery drawing as the base of P2-T04c drew it, written from that
- * revision's committed SVGs (round 1, F3): the plain output must stay
- * these bytes. Panel copies are left out; they are made from these. */
-const plainBefore = "test/fixtures/p2-t04c-plain/gallery"
 
 const panelRect = new RegExp(String.raw`^<rect x="[^"]+" y="[^"]+" ` +
   String.raw`width="[^"]+" height="[^"]+" rx="4" fill="#f6efe1"\/>$`)
@@ -215,10 +211,10 @@ describe("gallery", () => {
     const plain = relativeFiles(plainRenderings)
     const drawings = plain.filter((path) => !isPanel(path))
     assert.deepEqual(plain, relativeFiles(renderings))
-    assert.deepEqual(relativeFiles(plainBefore), drawings)
+    assert.deepEqual(relativeFiles(plainGallery), drawings)
     for (const path of drawings) {
       assert.ok(readFileSync(join(plainRenderings, path)).equals(
-        readFileSync(join(plainBefore, path))), path)
+        readFileSync(join(plainGallery, path))), path)
     }
     assert.ok(drawings.includes("alternatives/2.svg"), drawings.join(", "))
   })

@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
   writeFileSync } from "node:fs"
 import { join, relative } from "node:path"
+import { fileURLToPath } from "node:url"
 import { requiredNames } from "./examples.mjs"
 
 export const gallery = "docs/gallery"
@@ -38,9 +39,21 @@ export const analysesIn = (root) => relativeFiles(root)
   .map((path) => path.slice(0, -analysisSuffix.length))
   .sort()
 
+/** Each gallery drawing as the base of P2-T04c drew it, without the font
+ * (round 1, F3), kept as the plain output must stay. */
+export const plainGallery = "test/fixtures/p2-t04c-plain/gallery"
+
+/** The published previews, and the one the README shows, whose analysis
+ * is committed beside it with its panel copy (P2-T04 ruling 10). */
+export const previewDirectory = "docs/previews"
+export const readmeDrawing = "road-to-hell"
+
+/** This checkout's command, so a run in a scratch copy draws with it. */
+const command = fileURLToPath(new URL("../bin/pinnule.mjs", import.meta.url))
+
 /** Runs the real command and returns its stdout, failing on any error. */
 const pinnule = (args) => {
-  const result = spawnSync(process.execPath, ["bin/pinnule.mjs", ...args],
+  const result = spawnSync(process.execPath, [command, ...args],
     { encoding: "utf8" })
   assert.deepEqual([result.status, result.stderr], [0, ""], args.join(" "))
   return result.stdout
