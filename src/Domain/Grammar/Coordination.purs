@@ -12,6 +12,8 @@ module Domain.Grammar.Coordination
   , CompoundErrors
   , compoundItems
   , compoundWords
+  , coordinatedItems
+  , coordinatedWords
   , joinerWord
   , compoundFailurePath
   , refusedCompound
@@ -139,14 +141,14 @@ refusedCompound value failures =
   where
   refuse found = Left (inj (Proxy ∷ Proxy "compoundFailure") found)
 
+-- | The items of a coordination in source order.
 coordinatedItems ∷ ∀ a. Coordinated a → NonEmptyArray a
 coordinatedItems coordinated =
   NonEmptyArray.cons coordinated.first (map _.item coordinated.rest)
 
--- | The path of a part's own object.
-ownObjectPath ∷ Int → String
-ownObjectPath index = "conjuncts[" <> show index <> "].directObject"
-
+-- | The written words of a coordination, given each item's: the
+-- | correlative, then each item with the written joiner before it, in
+-- | tree order; an understood joiner is not counted.
 coordinatedWords ∷ ∀ a. (a → Array String) → Coordinated a → Array String
 coordinatedWords wordsOf coordinated =
   Array.fromFoldable coordinated.correlative
@@ -154,6 +156,10 @@ coordinatedWords wordsOf coordinated =
     <> Array.concatMap gapWords (NonEmptyArray.toArray coordinated.rest)
   where
   gapWords gap = writtenJoiner gap.joiner <> wordsOf gap.item
+
+-- | The path of a part's own object.
+ownObjectPath ∷ Int → String
+ownObjectPath index = "conjuncts[" <> show index <> "].directObject"
 
 -- | The joiner's word if the sentence writes it.
 writtenJoiner ∷ Joiner → Array String

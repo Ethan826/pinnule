@@ -1,7 +1,8 @@
 -- | Every word a diagram writes, which is every label layout measures:
 -- | the words on each stretch of line, each modifier's and preposition's
 -- | word, each fork's joiners, an understood one in its parentheses, and
--- | its correlative. Layout measures a stretch's words joined by spaces;
+-- | its correlative, and each coordinated modifiers' joiners the same
+-- | way. Layout measures a stretch's words joined by spaces;
 -- | this lists them one by one.
 module Domain.Diagram.Labels (diagramLabels) where
 
@@ -14,6 +15,7 @@ import Domain.Diagram
   ( Baseline
   , Branch(..)
   , Conjunct
+  , CoordinationBranch
   , Diagram(..)
   , Fork
   , Part(..)
@@ -57,6 +59,7 @@ branchLabels ∷ Branch → Array String
 branchLabels branch = case branch of
   Slant slant → slantLabels slant
   Phrase phrase → phraseLabels phrase
+  Coordination coordination → coordinationLabels coordination
 
 slantLabels ∷ SlantBranch → Array String
 slantLabels slant = Array.cons slant.word
@@ -68,3 +71,11 @@ phraseLabels phrase = Array.cons phrase.preposition
       <> partLabels phrase.object
       <> Array.concatMap branchLabels phrase.phraseDependents
   )
+
+-- | The first conjunct's labels, then each gap's label and the next
+-- | conjunct's.
+coordinationLabels ∷ CoordinationBranch → Array String
+coordinationLabels coordination = branchLabels coordination.first
+  <> Array.concatMap gapLabels (NonEmptyArray.toArray coordination.rest)
+  where
+  gapLabels gap = Array.cons gap.joiner (branchLabels gap.branch)

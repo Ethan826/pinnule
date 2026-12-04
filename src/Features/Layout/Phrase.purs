@@ -16,22 +16,30 @@
 -- | against the phrase as drawn with its junction there (review round 3,
 -- | F1), its object measured once and moved to each candidate, and, when
 -- | the phrase is drawn exactly, measured once more in place at the step
--- | found (`Features.Layout.PhraseObject`, review round 4, F2); a compound
+-- | found (`Features.Layout.PhraseSearch`, review round 4, F2); a compound
 -- | object, measured once for all of these (`Features.Layout.ObjectMeasure`,
 -- | P2-T04 review round 1, F1).
+-- |
+-- | What is the same at every step, the preposition, its adverbs and a
+-- | compound object, is settled once (`preparedPhrase`), so that a
+-- | coordination trying step after step of the junction measures only the
+-- | object again, and that at most once for each band shift
+-- | (`Features.Layout.ObjectCache`, P2-T04b owner ruling R2).
 module Features.Layout.Phrase
   ( Measures
   , hungPhrase
+  , preparedPhrase
   ) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (Either)
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe)
 import Domain.Diagram (Part, PhraseBranch, Role)
+import Domain.Extent (Extent)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Point, Units, fromInt)
+import Domain.Geometry (Point, Units)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Hanging
   ( HangBranch
@@ -40,15 +48,17 @@ import Features.Layout.Hanging
   , dependentsFrom
   , principalOf
   )
-import Features.Layout.Junction
-  ( JunctionInput
-  , Measured
-  , firstTried
-  , junctionParts
-  , junctionPartsAt
+import Features.Layout.Lowering (Lowerable, Lowering)
+import Features.Layout.ObjectCache
+  ( Kept
+  , keptObject
+  , keptShifted
+  , noObjects
   )
 import Features.Layout.ObjectMeasure (ObjectMeasure, objectMeasure)
 import Features.Layout.PhraseAdverbs (phraseAdverbs)
+import Features.Layout.PhraseBound (objectWithin)
+import Features.Layout.PhraseFound (Search)
 import Features.Layout.PhraseObject
   ( MeasuredObject
   , Settled
@@ -56,10 +66,11 @@ import Features.Layout.PhraseObject
   , objectAt
   , objectWordsSize
   , phraseName
-  , stepsBelowLine
   )
 import Features.Layout.PhraseParts (Parts, drawn, lineDrawn, lineEnds)
-import Features.Layout.Precision (Precision(..))
+import Features.Layout.PhraseSearch (searchedParts)
+import Features.Layout.Precision (Precision)
+import Features.Layout.Slant (slantWord)
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, sizeOf)
 import Features.Layout.TextBox (TextSize)
@@ -68,34 +79,39 @@ import Features.Layout.TextBox (TextSize)
 -- | knows every kind of branch and the slot (`Features.Layout.Branch`):
 -- | any branch hung where it is told, a slot whose line starts at the
 -- | point given, its branches hung in the role and at the precision
--- | given, and the precision the phrase is drawn at.
+-- | given, the precision the phrase is drawn at, and how far down a
+-- | coordination asks it to hang its object, if it does (P2-T04b ruling
+-- | 4, owner ruling R1).
 type Measures =
   { hang ∷ HangBranch
   , slotAt ∷ Precision → Role → Point → Part → Either LayoutFailure SlotParts
   , precision ∷ Precision
+  , below ∷ Maybe Lowering
   }
 
 -- | The parts that are the same whatever the junction's step, the object
 -- | as measured once.
 type Fixed = Settled (object ∷ MeasuredObject)
 
--- | What the junction's search works with: its input, the object
--- | measured at a precision with the junction at a step, and the phrase
--- | measured at each step with an object so measured.
-type Search =
-  { input ∷ JunctionInput
-  , objectAt ∷ Precision → Units → Either LayoutFailure MeasuredObject
-  , measuredWith ∷ MeasuredObject → Measured LayoutFailure Parts
-  }
-
--- | The step given for a phrase, and those for the phrases in its object.
-type Split = { head ∷ Units, tail ∷ Array Units }
+-- | Whether the phrase has no adverb of its own, and what its
+-- | preposition's word occupies wherever its junction is.
+type Known = { plain ∷ Boolean, word ∷ Extent }
 
 -- | The phrase, in the role it hangs in, or the first failure in tree
 -- | order to lay it out.
 hungPhrase
   ∷ Measures → Style → Hanging → PhraseBranch → Either LayoutFailure Fragment
-hungPhrase measures style hanging phrase = do
+hungPhrase measures style hanging phrase =
+  preparedPhrase measures style hanging phrase >>= hungOnce
+  where
+  hungOnce lowerable = _.value <$> lowerable.hang measures.below noObjects
+
+-- | The phrase settled where it hangs, ready to be hung lowered as asked,
+-- | again and again, its objects kept from one hanging to the next; or
+-- | the first failure in tree order to settle it.
+preparedPhrase
+  ∷ Measures → Style → Hanging → PhraseBranch → Either LayoutFailure Lowerable
+preparedPhrase measures style hanging phrase = do
   size ← measured (sizeOf style phrase.preposition)
   objectSize ← objectWordsSize style phrase.object
   let principal = principalOf style hanging size
@@ -106,65 +122,36 @@ hungPhrase measures style hanging phrase = do
     phrase.object
   let
     settled = { hanging, phrase, size, ofPreposition }
-    found = searchOf measures style principal settled
+    search = searchOf measures style principal settled
       { objectSize, object }
-    search = belowLine style object.rise found
-  drawn style <$> placed style measures.precision search
+    known = knownOf style hanging phrase size
+  pure (lowerableWith style measures.precision object.rise search known)
   where
   measurePart within = measures.slotAt within hanging.role
 
--- | The search with its least step deep enough that a compound object's
--- | top lies an em / 16 beyond half the heaviest stroke the style has
--- | below the line the phrase hangs from, which may run on past it (P2-T04
--- | ruling 4, owner ruling R2 (a)).
-belowLine ∷ Style → Units → Search → Search
-belowLine style rise search =
-  if rise <= fromInt 0 then search else withFloor deeper search
+-- | What is known of the phrase wherever its junction is: whether it has
+-- | no adverb of its own, and what its preposition's word occupies.
+knownOf ∷ Style → Hanging → PhraseBranch → TextSize → Known
+knownOf style hanging phrase size =
+  { plain: Array.null phrase.phraseDependents, word: word.extent }
   where
-  deeper = max search.input.floor (stepsBelowLine style rise)
+  word = slantWord style hanging.attachment phrase.preposition size
 
--- | The search with the least step given.
-withFloor ∷ Units → Search → Search
-withFloor floor search = search { input = search.input { floor = floor } }
-
--- | The parts at the precision given: found by the rough search, or
--- | measured in place at the step given for the phrase, its object
--- | measured at the steps given for the phrases in it, or else at the
--- | steps the rough search finds.
-placed ∷ Style → Precision → Search → Either LayoutFailure Parts
-placed style precision search = case precision of
-  Rough → roughlyFound style search
-  Exact steps → exactWith style search steps
-
--- | The parts measured in place at the steps given, or at those the
--- | rough search finds when none is given; a case, not `maybe`, so that
--- | the search runs only when it is needed.
-exactWith ∷ Style → Search → Array Units → Either LayoutFailure Parts
-exactWith style search steps = case Array.uncons steps of
-  Nothing → foundThenExact style search
-  Just split → exactAtHead style search split
-
--- | The parts the search finds with the object measured roughly at the
--- | step it tries first and moved to each other.
-roughlyFound ∷ Style → Search → Either LayoutFailure Parts
-roughlyFound style search = do
-  rough ← search.objectAt Rough (firstTried style search.input)
-  junctionParts style search.input (search.measuredWith rough)
-
--- | The parts measured in place at the step the rough search finds, the
--- | phrases in the object at the steps it found for them.
-foundThenExact ∷ Style → Search → Either LayoutFailure Parts
-foundThenExact style search = roughlyFound style search >>= exactly
+-- | The phrase hung from its search, lowered as asked, with the objects
+-- | measured so far; and what it surely draws hung from a step, if that
+-- | can be known (`Features.Layout.PhraseBound`).
+lowerableWith ∷ Style → Precision → Maybe Units → Search → Known → Lowerable
+lowerableWith style precision rise search known = { hang: hungFrom, within }
   where
-  exactly found =
-    exactFrom style search found.steps found.object.fragment.junctions
+  within = objectWithin style precision rise known search
+  hungFrom below objects =
+    keptDrawn <$> searchedParts style precision rise below search objects
 
--- | The parts measured in place at the first step given, the phrases in
--- | the object at the rest.
-exactAtHead ∷ Style → Search → Split → Either LayoutFailure Parts
-exactAtHead style search steps = exactFrom style search steps.head steps.tail
+  keptDrawn ∷ Kept Parts → Kept Fragment
+  keptDrawn kept = { value: drawn style kept.value, objects: kept.objects }
 
--- | The search for the phrase hung as settled.
+-- | The search for the phrase hung as settled, its objects kept and
+-- | reused by band shift.
 searchOf
   ∷ Measures
   → Style
@@ -174,7 +161,8 @@ searchOf
   → Search
 searchOf measures style principal settled found =
   { input: junctionOf style settled found.objectSize
-  , objectAt: found.object.objectAt
+  , objectAt: keptObject style found.object.objectAt
+  , shiftedAt: keptShifted style found.object.objectAt
   , measuredWith
   }
   where
@@ -190,17 +178,6 @@ searchOf measures style principal settled found =
     , ofPreposition: settled.ofPreposition
     , object
     }
-
--- | The parts with the object measured in place at the step given, the
--- | phrases in it at the steps given, if every margin holds there as
--- | drawn, otherwise at the first step after it at which they do.
-exactFrom
-  ∷ Style → Search → Units → Array Units → Either LayoutFailure Parts
-exactFrom style search steps inner =
-  search.objectAt (Exact inner) steps >>= partsFrom
-  where
-  partsFrom object =
-    junctionPartsAt style search.input (search.measuredWith object) steps
 
 -- | The parts with the junction `steps` down the slant: the object moved
 -- | there, the phrase's adverbs hung from it.

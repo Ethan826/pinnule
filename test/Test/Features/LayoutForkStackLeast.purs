@@ -100,9 +100,12 @@ clearOf conjunct o (Tuple above offset) =
 floorHeld ∷ Int → Tuple Stackable Int → Boolean
 floorHeld o (Tuple previous offset) = o >= offset + previous.room
 
-stacked ∷ Stackable → { columns ∷ Extent, room ∷ Units }
+stacked ∷ Stackable → { columns ∷ Extent, room ∷ Units, least ∷ Units }
 stacked conjunct =
-  { columns: columnsOf conjunct.cells, room: fromInt conjunct.room }
+  { columns: columnsOf conjunct.cells
+  , room: fromInt conjunct.room
+  , least: fromInt 0
+  }
 
 columnsOf ∷ Array Cell → Extent
 columnsOf cells = foldl merge noExtent

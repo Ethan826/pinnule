@@ -1131,6 +1131,189 @@ dotted line.
 
 ![friend above foe closing into the divider, and written down the dotted line, Both beside it joined by a short dotted line](gallery/correlative-panel.svg)
 
+## Coordinated modifiers
+
+Modifiers of one word may themselves be joined by conjunctions, as the
+parts of a compound are: several adjectives, adverbs or phrases that
+describe the word together. Pinnule calls them coordinated modifiers and
+writes them as one modifier, `coordinated`, holding the joined
+modifiers as its `conjuncts` and a joiner for each gap. The diagram
+hangs each on its own slant from the word, side by side; one dotted line
+crosses the slants a little below the word's line, and each gap's
+conjunction is written above it, *(and)* for an understood one. A
+modifier that describes the word on its own hangs outside the dotted
+line.
+
+### Coordinated adjectives
+
+"The mental, moral, and muscular powers are improved by use." *mental*,
+*moral* and *muscular* describe *powers* together; *The* describes it on
+its own.
+
+<!-- example: coordinated-adjectives -->
+```json
+{
+  "format": 2,
+  "sentence": "The mental, moral, and muscular powers are improved by use.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "powers" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "coordinated": {
+              "conjuncts": [
+                { "adjective": "mental" },
+                { "adjective": "moral" },
+                { "adjective": "muscular" }
+              ],
+              "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "improved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "noun": "use" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![The on a slant under powers, then mental, moral and muscular on three slants side by side, a dotted line crossing them with (and) and and above it](gallery/coordinated-adjectives-panel.svg)
+
+### Coordinated adverbs
+
+"Some men sin deliberately and presumptuously." Two adverbs, joined by
+*and*, tell how they sin.
+
+<!-- example: coordinated-adverbs -->
+```json
+{
+  "format": 2,
+  "sentence": "Some men sin deliberately and presumptuously.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "men" },
+        "modifiers": [{ "adjective": "Some" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sin"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  { "adverb": "deliberately" },
+                  { "adverb": "presumptuously" }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![deliberately and presumptuously on two slants side by side under sin, a dotted line crossing them with and above it](gallery/coordinated-adverbs-panel.svg)
+
+### Coordinated phrases
+
+"The hero of the Book of Job came from a strange land and of a strange
+parentage." Two whole phrases, each with its own preposition, are joined
+by *and*. The first phrase's object hangs below the foot of the second
+phrase's slant, so the two never cross.
+
+<!-- example: coordinated-phrases -->
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+![from and of on slants side by side under came, a dotted line crossing them with and above it; parentage on of's horizontal, land on from's horizontal below it](gallery/coordinated-phrases-panel.svg)
+
 ## Alternative analysis
 
 Some sentences can be read in more than one way, and nothing in the
@@ -1177,9 +1360,7 @@ the same way.
 
 The current phase draws only the constructs above. These come later:
 
-- modifiers joined side by side (*the mental, moral, and muscular
-  powers*) and joined phrases (*of a strange land and of a strange
-  parentage*);
+- joined modifiers with a correlative (*both quickly and quietly*);
 - clauses, joined or embedded (*when it rains*, *the man who called*);
 - complements (*is happy*, *made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*);

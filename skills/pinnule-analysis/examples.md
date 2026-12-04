@@ -866,3 +866,177 @@ second, *and*, as its joiner.
   ]
 }
 ```
+
+## Coordinated adjectives
+
+"The mental, moral, and muscular powers are improved by use." Which
+powers? The *mental*, *moral* and *muscular* ones: three adjectives,
+joined by conjunctions, that describe *powers* together. Write them as one
+modifier, `{ "coordinated": … }`, among *powers*' modifiers, with the
+adjectives as its `conjuncts` and one joiner per gap. The comma between
+*mental* and *moral* stands for an *and* the sentence leaves out, so that
+joiner is `understood`. *The* describes *powers* on its own, not as one of
+the joined words, so it stays an ordinary modifier beside the
+coordination.
+
+<!-- example: coordinated-adjectives -->
+```json
+{
+  "format": 2,
+  "sentence": "The mental, moral, and muscular powers are improved by use.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "powers" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "coordinated": {
+              "conjuncts": [
+                { "adjective": "mental" },
+                { "adjective": "moral" },
+                { "adjective": "muscular" }
+              ],
+              "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "improved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "noun": "use" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## Coordinated adverbs
+
+"Some men sin deliberately and presumptuously." They sin how?
+*deliberately and presumptuously*: two adverbs joined by *and*, both
+modifying the verb. Write them as one coordinated modifier among the
+verb's modifiers.
+
+<!-- example: coordinated-adverbs -->
+```json
+{
+  "format": 2,
+  "sentence": "Some men sin deliberately and presumptuously.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "men" },
+        "modifiers": [{ "adjective": "Some" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sin"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  { "adverb": "deliberately" },
+                  { "adverb": "presumptuously" }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## Coordinated phrases
+
+"The hero of the Book of Job came from a strange land and of a strange
+parentage." He came from what? *from a strange land* and *of a strange
+parentage*: two whole phrases, each with its own preposition, joined by
+*and*. Write each as a phrase among the coordination's `conjuncts`. Do not
+confuse this with one preposition before a compound object (*in Egypt and
+India*), which is one phrase whose `object` is compound.
+
+<!-- example: coordinated-phrases -->
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```

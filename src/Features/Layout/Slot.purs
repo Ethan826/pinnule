@@ -133,6 +133,7 @@ slotOf style line text placed size =
     , shapes: []
     , extent: noExtent
     , junctions: []
+    , crossings: []
     }
   words = wordsFragment style line anchors size text
 
@@ -146,6 +147,7 @@ wordsFragment style line anchors size text =
   , shapes: [ polygon ]
   , extent: extentOf settings.bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   polygon = levelTextPolygon size start

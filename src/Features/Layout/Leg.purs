@@ -138,6 +138,7 @@ legFragment style role departure end =
   , shapes: [ polygon ]
   , extent: extentOf (settingsOf style).bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   segment = { from: departure, to: end, stroke: strokeFor style role }

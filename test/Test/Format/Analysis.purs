@@ -33,6 +33,9 @@ import Test.AnalysisJson
 import Test.Deferred (deferred)
 import Test.Format.AnalysisCompoundStructure (analysisCompoundStructureSpec)
 import Test.Format.AnalysisCompounds (analysisCompoundsSpec)
+import Test.Format.AnalysisCoordinatedModifiers
+  ( analysisCoordinatedModifiersSpec
+  )
 import Test.Format.AnalysisFailures (analysisFailuresSpec)
 import Test.Format.AnalysisModifiers (analysisModifiersSpec)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
@@ -68,6 +71,7 @@ analysisSpec = describe "Format.Analysis" do
   analysisPhrasesSpec
   analysisCompoundsSpec
   analysisCompoundStructureSpec
+  analysisCoordinatedModifiersSpec
   where
   decodesReferenceSentences _ = do
     decodedAnalysis loveConquersJson `shouldEqual` Right loveConquers

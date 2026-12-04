@@ -5,7 +5,11 @@
 -- | each with its line at y = 0 from x = 0, then stacked
 -- | (`Features.Layout.ForkStack`) with their lines reserved as strips to
 -- | the fork's edges (`Features.Layout.ForkFrame`), and drawn with their
--- | arms, joiner and labels (`Features.Layout.ForkDraw`).
+-- | arms, joiner and labels (`Features.Layout.ForkDraw`). A fork that
+-- | holds coordinated modifiers has each conjunct measured with its line
+-- | where it is drawn, stacked again until the stacking puts every line
+-- | where it was measured (`Features.Layout.ForkHeights`, P2-T04b review
+-- | round 4, F2).
 -- |
 -- | The merged segment that stands for the whole compound lies between
 -- | the apex and the line it meets: before an opening apex, after a
@@ -34,12 +38,12 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
-import Data.Foldable (foldl, maximum, minimum)
+import Data.Foldable (foldl, maximum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Traversable (traverse)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Domain.Diagram (Branch, Conjunct, Fork, Role)
-import Domain.Extent (Extent, bandsOf, columnsOf, fit, merge, noExtent)
+import Domain.Extent (bandsOf, fit)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry
   ( Point(..)
@@ -52,6 +56,13 @@ import Domain.Geometry
 import Domain.Primitive (strokeWidth)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.ForkDraw (bodyOf)
+import Features.Layout.ForkHeights
+  ( Settled
+  , Stacking
+  , settledConjuncts
+  , stackedFrame
+  )
+import Features.Layout.ForkLabels (Label, Spacing)
 import Features.Layout.ForkMerged
   ( Merged
   , anchorsOf
@@ -59,20 +70,8 @@ import Features.Layout.ForkMerged
   , mergedOf
   , partsOf
   )
-import Features.Layout.ForkFrame
-  ( Edges
-  , Frame
-  , Span
-  , edgesOf
-  , frameOf
-  , gapRooms
-  , stripOf
-  )
-import Features.Layout.ForkLabels (Label, Spacing)
-import Features.Layout.ForkStack (stackedOffsets)
 import Features.Layout.Line (Gap, Measured)
 import Features.Layout.Slot (SlotParts)
-import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style
   ( Style
   , settingsOf
@@ -81,20 +80,22 @@ import Features.Layout.Style
   , strokeFor
   )
 
--- | How the caller measures a conjunct's line, given its place from 0,
--- | and a shared modifier, and the role each shared modifier is drawn in.
+-- | How the caller measures a conjunct's line, given its place from 0
+-- | and the height of its line from the apex, given its line at y = 0,
+-- | and a shared modifier; the role each shared modifier is drawn in; and
+-- | whether the fork is measured where it is drawn, as one that holds
+-- | coordinated modifiers is (`Features.Layout.ForkHeights`, P2-T04b
+-- | review round 4, F2).
 type ForkMeasures =
-  { conjunct ∷ Int → Conjunct → Either LayoutFailure Measured
+  { conjunct ∷ Int → Units → Conjunct → Either LayoutFailure Measured
   , shared ∷ Point → Int → Branch → Either LayoutFailure Fragment
   , roleOf ∷ Branch → Role
+  , inPlace ∷ Boolean
   }
 
 -- | The fork as a slot's parts, its shared modifiers and its body as its
 -- | branches, and the stretches of its line not drawn.
 type ForkParts = { parts ∷ SlotParts, gaps ∷ Array Gap }
-
--- | What the gaps are labelled with.
-type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
 
 -- | A correlative's dotted line in sixteenths of an em: half an em, a
 -- | line of several dots (owner ruling R2 (b); HL p. 39).
@@ -105,70 +106,44 @@ linkSixteenths = 8
 -- | the first failure in tree order to measure it.
 forkParts
   ∷ ForkMeasures → Style → Fork → Either LayoutFailure ForkParts
-forkParts measures style fork = ado
-  conjuncts ← traverseWithIndex measures.conjunct (conjunctsOf fork)
+forkParts measures style fork = do
+  first ← measuredAt []
   hung ← traverseWithIndex (measures.shared origin) fork.shared
   joiners ← traverse (labelOf style) (map _.joiner fork.rest)
   correlative ← traverse (labelOf style) fork.correlative
-  in
-    assembled style fork conjuncts
-      { joiners: NonEmptyArray.toArray joiners, correlative }
-      (mergedOf style measures.roleOf fork.shared hung)
+  let
+    stacking =
+      { style
+      , spacing: spacingOf style fork
+      , fork
+      , written: { joiners: NonEmptyArray.toArray joiners, correlative }
+      }
+  settled ← settledConjuncts stacking measures.inPlace measuredAt first
+  pure
+    ( assembled stacking settled
+        (mergedOf style measures.roleOf fork.shared hung)
+    )
   where
   origin = Point { x: fromInt 0, y: fromInt 0 }
+  measuredAt heights = traverseWithIndex (measuredLine heights)
+    (conjunctsOf fork)
+  measuredLine heights index = measures.conjunct index
+    (fromMaybe (fromInt 0) (Array.index heights index))
 
 -- | The body built and placed beside the merged segment.
-assembled
-  ∷ Style → Fork → NonEmptyArray Measured → Written → Merged → ForkParts
-assembled style fork measured written shared =
+assembled ∷ Stacking → Settled → Merged → ForkParts
+assembled stacking settled shared =
   case frame.opening, frame.closing of
     Just opening, closing → openingParts style shared body opening closing
     Nothing, Just closing → closingParts style shared body closing
     Nothing, Nothing → openingParts style shared body (fromInt 0) Nothing
   where
-  spacing = spacingOf style fork
-  conjuncts = map _.fragment measured
-  spans = map spanOf measured
-  edges = edgesOf spacing fork.sides spans
-  frame = stackedFrame style spacing fork edges measured written
+  style = stacking.style
+  fork = stacking.fork
+  conjuncts = map _.fragment settled.conjuncts
+  frame = stackedFrame stacking settled
   body = bodyOf style { role: fork.role, joinerRole: fork.joinerRole } frame
     (NonEmptyArray.toArray conjuncts)
-
--- | The frame with each conjunct stacked below those before it.
-stackedFrame
-  ∷ Style
-  → Spacing
-  → Fork
-  → Edges
-  → NonEmptyArray Measured
-  → Written
-  → Frame
-stackedFrame style spacing fork edges conjuncts written =
-  frameOf spacing fork.sides edges spans offsets written
-  where
-  spans = map spanOf conjuncts
-  rooms = gapRooms spacing written.joiners written.correlative
-  stackable index conjunct =
-    { columns: columnsWith style fork edges conjunct
-    , room: fromMaybe (fromInt 0) (Array.index rooms index)
-    }
-  offsets = stackedOffsets spacing.hair
-    (Array.mapWithIndex stackable (NonEmptyArray.toArray conjuncts))
-
--- | A conjunct's extent in columns, its line reserved as a strip.
-columnsWith ∷ Style → Fork → Edges → Measured → Extent
-columnsWith style fork edges conjunct =
-  foldl merge noExtent (map (columnsOf height) shapes)
-  where
-  height = (settingsOf style).bandHeight
-  reserved = stripOf fork.sides edges (spanOf conjunct)
-  shapes = Array.snoc conjunct.fragment.shapes
-    ( levelPolygon
-        { from: Point { x: reserved.from, y: fromInt 0 }
-        , to: Point { x: reserved.to, y: fromInt 0 }
-        , stroke: strokeFor style fork.role
-        }
-    )
 
 -- | An opening fork: the merged segment, then the body, its apex at the
 -- | least x past the segment that its fit after the shared modifiers
@@ -223,23 +198,6 @@ spacingOf style fork =
   where
   settings = settingsOf style
   lineWidth = strokeWidth (strokeFor style fork.role)
-
--- | A conjunct across: its line's end, the least and greatest x its
--- | extent occupies, its line's ends where it occupies nothing, and the
--- | stretches of its line it leaves undrawn.
-spanOf ∷ Measured → Span
-spanOf conjunct =
-  { end
-  , low: fromMaybe (fromInt 0) (minimum lefts)
-  , high: fromMaybe end (maximum rights)
-  , gaps: conjunct.gaps
-  }
-  where
-  Point right = conjunct.fragment.anchors.right
-  end = right.x
-  bands = bandsOf conjunct.fragment.extent
-  lefts = map _.interval.left bands
-  rights = map _.interval.right bands
 
 -- | Each conjunct in source order.
 conjunctsOf ∷ Fork → NonEmptyArray Conjunct

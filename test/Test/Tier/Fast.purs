@@ -21,6 +21,17 @@ import Test.Domain.TextMetrics (textMetricsSpec)
 import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.Features.Layout (layoutSpec)
 import Test.Features.LayoutComposition (layoutCompositionSpec)
+import Test.Features.LayoutCoordinated (layoutCoordinatedSpec)
+import Test.Features.LayoutCoordinatedCount (layoutCoordinatedCountSpec)
+import Test.Features.LayoutCoordinatedCrossings
+  ( layoutCoordinatedCrossingsSpec
+  )
+import Test.Features.LayoutCoordinatedDepth (layoutCoordinatedDepthSpec)
+import Test.Features.LayoutCoordinatedNested (layoutCoordinatedNestedSpec)
+import Test.Features.LayoutCoordinatedScan (layoutCoordinatedScanSpec)
+import Test.Features.LayoutCoordinatedSpacing
+  ( layoutCoordinatedSpacingSpec
+  )
 import Test.Features.LayoutForkChain (layoutForkChainSpec)
 import Test.Features.LayoutForkDescenders (layoutForkDescendersSpec)
 import Test.Features.LayoutForkLink (layoutForkLinkSpec)
@@ -37,6 +48,7 @@ import Test.Features.LayoutLegRoles (layoutLegRolesSpec)
 import Test.Features.LayoutLegs (layoutLegsSpec)
 import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
 import Test.Features.LayoutMeasure (layoutMeasureSpec)
+import Test.Features.LayoutObjectCache (layoutObjectCacheSpec)
 import Test.Features.LayoutOnTheLine (layoutOnTheLineSpec)
 import Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec)
 import Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec)
@@ -48,10 +60,12 @@ import Test.Features.LayoutPhraseWidened (layoutPhraseWidenedSpec)
 import Test.Features.LayoutPhrases (layoutPhrasesSpec)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
 import Test.Features.LayoutPropertiesSpec (layoutPropertiesSpec)
+import Test.Features.LayoutRemeasured (layoutRemeasuredSpec)
 import Test.Features.LayoutRules (layoutRulesSpec)
 import Test.Features.LayoutSettings (layoutSettingsSpec)
 import Test.Features.LayoutStyle (layoutStyleSpec)
 import Test.Features.Notation (notationSpec)
+import Test.Features.NotationCoordinated (notationCoordinatedSpec)
 import Test.Features.NotationPhrases (notationPhrasesSpec)
 import Test.Features.NotationProperties (notationProperties)
 import Test.Features.StyleRelations (styleRelationsSpec)
@@ -94,6 +108,7 @@ fastSpec = do
   notationSpec
   notationPhrasesSpec
   smallGroup notationProperties
+  notationCoordinatedSpec
   metricsSpec
   layoutStyleSpec
   layoutGeometrySpec
@@ -141,6 +156,15 @@ fastSpec = do
   layoutForkWorkedSpec
   layoutForkLinkSpec
   layoutJunctionFloorSpec
+  layoutObjectCacheSpec
+  layoutCoordinatedSpacingSpec
+  layoutCoordinatedSpec
+  layoutCoordinatedCrossingsSpec
+  layoutCoordinatedDepthSpec
+  layoutCoordinatedScanSpec
+  layoutCoordinatedNestedSpec
+  layoutCoordinatedCountSpec
+  layoutRemeasuredSpec
   corpusSpec
   corpusPlainSpec
   diagramLabelsSpec

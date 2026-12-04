@@ -25,6 +25,7 @@ module Features.Layout.PhraseObject
   , objectAt
   , objectWordsSize
   , stepsBelowLine
+  , stepsBeneath
   , phraseName
   ) where
 
@@ -131,6 +132,21 @@ stepsBelowLine style rise = divideRoundingUp
   where
   heaviest = halfRoundedUp (strokeWidth (heaviestStroke style))
   descenders = (fontOf style).descent <> negateUnits (settingsOf style).textGap
+
+-- | The least step at which the object of a phrase attached at the point,
+-- | rising the height given above its horizontal, and at least as far as
+-- | its words do, the text gap and the ascent, lies an em / 16 below the
+-- | depth given: 4 k ≥ depth + em / 16 + rise - the attachment's height
+-- | (P2-T04b ruling 4).
+stepsBeneath ∷ Style → Point → Units → Units → Units
+stepsBeneath style attachment rise depth = divideRoundingUp
+  ( depth <> sixteenthOfEm settings <> max rise words
+      <> negateUnits (yOf attachment)
+  )
+  slopeFall
+  where
+  settings = settingsOf style
+  words = settings.textGap <> (fontOf style).ascent
 
 -- | The phrase as the user wrote it: its preposition and its object's
 -- | words.

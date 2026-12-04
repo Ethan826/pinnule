@@ -11,8 +11,10 @@
 -- | coordination is a fork (P2-T04 ruling 4): a subject closes into the
 -- | divider; a predicate, a direct object and a phrase's object open
 -- | after theirs, and a predicate whose parts share an object closes
--- | again before it. An understood joiner is labelled in parentheses,
--- | "(and)" (owner decision 8). Every order the analysis gives is kept.
+-- | again before it. Coordinated modifiers hang as one `Coordination`
+-- | branch (P2-T04b ruling 2). An understood joiner is labelled in
+-- | parentheses, "(and)" (owner decision 8). Every order the analysis
+-- | gives is kept.
 module Features.Notation (diagrams) where
 
 import Prelude
@@ -168,11 +170,27 @@ nounModifierBranch modifier = case modifier of
   Adjective adjective → adjectiveBranch Secondary adjective
   AttributiveNoun word → slant Secondary word []
   Prepositional phrase → phraseBranch Secondary phrase
+  Coordinate coordinated → coordinationBranch nounModifierBranch coordinated
 
 verbModifierBranch ∷ VerbModifier → Branch
 verbModifierBranch modifier = case modifier of
   VerbModifier.Adverb adverb → adverbBranch Secondary adverb
   VerbModifier.Prepositional phrase → phraseBranch Secondary phrase
+  VerbModifier.Coordinate coordinated →
+    coordinationBranch verbModifierBranch coordinated
+
+-- | Coordinated modifiers as one branch: each conjunct the branch it
+-- | would be alone, on a `Secondary` slant, the line crossing them
+-- | `Connector`, each gap labelled as a fork's is (P2-T04b ruling 2).
+coordinationBranch ∷ ∀ a. (a → Branch) → Coordinated a → Branch
+coordinationBranch branchOf coordinated = Coordination
+  { role: Secondary
+  , joinerRole: Connector
+  , first: branchOf coordinated.first
+  , rest: map gapOf coordinated.rest
+  }
+  where
+  gapOf gap = { joiner: joinerLabel gap.joiner, branch: branchOf gap.item }
 
 -- | The phrase in the role given: the preposition's adverbs hang from its
 -- | slant and the whole phrase's below its junction, in that role

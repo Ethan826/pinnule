@@ -127,11 +127,19 @@ nounModifier modifier = case modifier of
     categorized "adjective" (wordObject adjective.word adjective.modifiers)
   AttributiveNoun word → categorized "noun" (quoted word)
   Prepositional phrase → categorized "phrase" (prepPhrase phrase)
+  Coordinate coordinated → modifiersOf nounModifier coordinated
 
 verbModifier ∷ VerbModifier → String
 verbModifier modifier = case modifier of
   VerbModifier.Adverb adverb → adverbOf adverb
   VerbModifier.Prepositional phrase → categorized "phrase" (prepPhrase phrase)
+  VerbModifier.Coordinate coordinated → modifiersOf verbModifier coordinated
+
+-- | Coordinated modifiers: their conjuncts and joiners (P2-T04b ruling
+-- | 1).
+modifiersOf ∷ ∀ a. (a → String) → Coordinated a → String
+modifiersOf itemOf coordinated =
+  categorized "coordinated" (object (coordinationFields itemOf coordinated []))
 
 adverbOf ∷ AdverbPhrase → String
 adverbOf (AdverbPhrase adverb) =

@@ -2,7 +2,8 @@
 -- | Each reference analysis is `docs/corpus/phase-2/<ID>.json`, in format
 -- | 2; its source and scan page stay in `docs/corpus/phase-2.md`. Every
 -- | file must be listed there, and every row of the tranches drawn so far
--- | must have its file. Each decodes to the analysis built here by hand,
+-- | must have its file. Each decodes to the analysis built by hand
+-- | (`Test.CorpusReferences`),
 -- | for the sentence the table gives, validates, and is drawn in EB
 -- | Garamond with no bounds or clearance fault; its drawing is written to
 -- | `.build/corpus/` for the owner, as `pinnule render` writes it. P2-T02's
@@ -18,7 +19,6 @@ import Data.Foldable (for_)
 import Data.FoldableWithIndex (forWithIndex_)
 import Data.Maybe (Maybe(..), maybe)
 import Data.String (Pattern(..), stripSuffix)
-import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
@@ -26,23 +26,6 @@ import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
 import Node.FS.Perms (all, mkPerms)
 import Node.FS.Sync (mkdir', readTextFile, readdir, writeTextFile)
-import Test.CompoundAnalyses
-  ( anxiousWives
-  , bothFriendAndFoe
-  , cottonGrows
-  , everyStalk
-  , formsAndKinds
-  , jamesAndJohn
-  , jamesStudies
-  , moonRevolves
-  , onSundays
-  )
-import Test.CorpusAnalyses
-  ( highlyEnjoyable
-  , stillMoreRapidly
-  , veryKindly
-  , veryQuietly
-  )
 import Test.CorpusFiles
   ( corpusDirectory
   , decodedOf
@@ -50,28 +33,20 @@ import Test.CorpusFiles
   , sharedCorpus
   , sharedRows
   )
+import Test.CorpusReferences (Reference, references)
 import Test.CorpusTable (TableRow)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
-import Test.PhraseAnalyses
-  ( diedIntoNoon
-  , justBelowTheFalls
-  , observatoryInEurope
-  , onlyInTheAtmosphere
-  , pitchOfTheNote
-  )
 import Test.Deferred (deferred)
+import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
-
-type Reference = { id ∷ String, analysis ∷ Analysis }
 
 drawingDirectory ∷ String
 drawingDirectory = ".build/corpus"
 
 -- | The tranches whose rows must have a reference file.
 trancheDrawn ∷ Array String
-trancheDrawn = [ "P2-T02", "P2-T03", "P2-T04" ]
+trancheDrawn = [ "P2-T02", "P2-T03", "P2-T04", "P2-T04b" ]
 
 -- | The supplemental rows drawn so far, which the table gives no tranche
 -- | (P2-T04 ruling 7).
@@ -87,29 +62,6 @@ earlierDrawings = "test/fixtures/p2-t02-corpus"
 -- | before P2-T04 changed layout (P2-T04 ruling 6).
 phraseDrawings ∷ String
 phraseDrawings = "test/fixtures/p2-t03-corpus"
-
--- | Each reference analysis drawn so far, built by hand.
-references ∷ Array Reference
-references =
-  [ { id: "C01", analysis: veryQuietly }
-  , { id: "C02", analysis: highlyEnjoyable }
-  , { id: "C03", analysis: stillMoreRapidly }
-  , { id: "C04", analysis: veryKindly }
-  , { id: "C05", analysis: pitchOfTheNote }
-  , { id: "C06", analysis: diedIntoNoon }
-  , { id: "C07", analysis: onlyInTheAtmosphere }
-  , { id: "C08", analysis: justBelowTheFalls }
-  , { id: "C09", analysis: observatoryInEurope }
-  , { id: "C11", analysis: bothFriendAndFoe }
-  , { id: "C16", analysis: formsAndKinds }
-  , { id: "C17", analysis: jamesAndJohn }
-  , { id: "C18", analysis: moonRevolves }
-  , { id: "C19", analysis: everyStalk }
-  , { id: "S01", analysis: anxiousWives }
-  , { id: "S02", analysis: cottonGrows }
-  , { id: "S03", analysis: onSundays }
-  , { id: "S04", analysis: jamesStudies }
-  ]
 
 corpusSpec ∷ Spec Unit
 corpusSpec = describe "the Phase 2 corpus" do

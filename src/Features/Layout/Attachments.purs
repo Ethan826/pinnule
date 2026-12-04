@@ -9,7 +9,9 @@
 -- | branches before it, an em / 16 apart, the hair text keeps from a
 -- | stroke (T04b ruling 1). A stretch with none of them merges and fits no
 -- | extent at all (review round 3, F3). The spacing is that of the role
--- | each branch is drawn in.
+-- | each branch is drawn in. A coordination of modifiers is placed as one
+-- | branch, and each of its later slants counts as attached after it
+-- | (P2-T04b ruling 4).
 module Features.Layout.Attachments
   ( Placed
   , placedBranches
@@ -21,10 +23,10 @@ import Data.Array as Array
 import Data.FoldableWithIndex (foldlWithIndex)
 import Data.Maybe (fromMaybe, maybe)
 import Data.Tuple (Tuple(..), fst)
-import Domain.Diagram (Branch, Role)
+import Domain.Diagram (Branch(..), Role)
 import Domain.Extent (Extent, fit, merge, noExtent)
 import Domain.Fragment (Fragment, shift)
-import Domain.Geometry (Units, fromInt)
+import Domain.Geometry (Point(..), Units, fromInt)
 import Features.Layout.Hanging (hasDependents)
 import Features.Layout.Slant (attachmentSpacing)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
@@ -59,7 +61,8 @@ placeNext
   → Tuple Branch Fragment
   → Placed
 placeNext style roleOf slotNested index placed (Tuple branch fragment) =
-  { positions: Array.snoc placed.positions position
+  { positions: placed.positions
+      <> Array.cons position (laterSlants branch moved)
   , fragments: Array.snoc placed.fragments moved
   , extent: mergedExtent
   , nested
@@ -71,6 +74,14 @@ placeNext style roleOf slotNested index placed (Tuple branch fragment) =
   mergedExtent
     | slotNested = merge placed.extent moved.extent
     | otherwise = placed.extent
+
+-- | Where a coordination's slants after its first attach along the
+-- | stretch, which the stretch must reach and the next branch follow
+-- | (P2-T04b ruling 4); no other branch has any.
+laterSlants ∷ Branch → Fragment → Array Units
+laterSlants branch fragment = case branch of
+  Coordination _ → map xOf (Array.drop 1 fragment.anchors.attachments)
+  _ → []
 
 -- | Where the branch, drawn in the role given, attaches: the padding for
 -- | the first, otherwise the spacing after the one before, and once a
@@ -87,3 +98,6 @@ positionOf style index placed nested role fragment =
   spaced = previous <> attachmentSpacing style role
   fittedAfter least = maybe least (max least)
     (fit (sixteenthOfEm settings) placed.extent fragment.extent)
+
+xOf ∷ Point → Units
+xOf (Point point) = point.x

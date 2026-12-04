@@ -23,7 +23,12 @@ import Data.Foldable (maximum)
 import Data.Maybe (fromMaybe)
 import Data.Traversable (traverse)
 import Data.Tuple (Tuple(..))
-import Domain.Diagram (Branch(..), Diagram(..), PhraseBranch)
+import Domain.Diagram
+  ( Branch(..)
+  , CoordinationBranch
+  , Diagram(..)
+  , PhraseBranch
+  )
 import Domain.Geometry (Units)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
@@ -107,6 +112,11 @@ phraseDepth ∷ Branch → Int
 phraseDepth branch = case branch of
   Slant _ → 0
   Phrase phrase → oneDeeper (partBranches phrase.object)
+  Coordination coordination → deepestOf (conjunctsOf coordination)
+
+-- | The deepest of the branches, or none.
+deepestOf ∷ Array Branch → Int
+deepestOf branches = fromMaybe 0 (maximum (map phraseDepth branches))
 
 -- | One more than the deepest of the branches.
 oneDeeper ∷ Array Branch → Int
@@ -117,6 +127,8 @@ chainOf ∷ Branch → Array Branch
 chainOf branch = case branch of
   Slant _ → []
   Phrase phrase → Array.cons branch (chainsBelow phrase.object)
+  Coordination coordination →
+    Array.concatMap chainOf (conjunctsOf coordination)
   where
   chainsBelow object = Array.concatMap chainOf (partBranches object)
 
@@ -124,6 +136,13 @@ fullyModified ∷ Branch → Boolean
 fullyModified branch = case branch of
   Slant _ → true
   Phrase phrase → bothAdverbs phrase
+  Coordination coordination →
+    Array.all fullyModified (conjunctsOf coordination)
+
+-- | A coordination's conjuncts in order.
+conjunctsOf ∷ CoordinationBranch → Array Branch
+conjunctsOf coordination = Array.cons coordination.first
+  (map _.branch (NonEmptyArray.toArray coordination.rest))
 
 -- | Whether the phrase has an adverb of its preposition and one of
 -- | itself.

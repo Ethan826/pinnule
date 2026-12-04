@@ -34,13 +34,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.FunctorWithIndex (mapWithIndex)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Diagram (Sides(..), closes, opens)
-import Domain.Geometry
-  ( Units
-  , divideRoundingDown
-  , fromInt
-  , negateUnits
-  , times
-  )
+import Domain.Geometry (Units, fromInt, negateUnits)
 import Features.Layout.ForkLabels
   ( Box
   , Label
@@ -56,7 +50,7 @@ import Features.Layout.ForkLabels
   , linkOf
   , roomFor
   )
-import Features.Layout.ForkStack (latticeStep)
+import Features.Layout.ForkStack (apexDepth, lineHeights)
 
 -- | A conjunct across: where its own line ends, the least and greatest x
 -- | it occupies, and the stretches of its line it leaves undrawn.
@@ -141,9 +135,8 @@ frameOf spacing sides edges spans offsets written =
   }
   where
   depth = fromMaybe (fromInt 0) (Array.last offsets)
-  up = times latticeStep
-    (divideRoundingDown depth (2 * latticeStep))
-  heights = map (_ <> negateUnits up) offsets
+  up = apexDepth offsets
+  heights = lineHeights offsets
   firstLine = negateUnits up
   lastLine = depth <> negateUnits up
   labels = placedLabels spacing (opens sides) edges.joiner heights written

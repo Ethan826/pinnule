@@ -88,15 +88,18 @@ branchRole ∷ Branch → Role
 branchRole branch = case branch of
   Slant slant → slant.role
   Phrase phrase → phrase.role
+  Coordination coordination → coordination.role
 
 -- | Whether the branch reaches below and to the side of its own slant: a
 -- | slant with dependents, or any phrase, whose horizontal and object
 -- | reach right and whose adverbs hang left (P2-T02 ruling 5, P2-T03
--- | ruling 5).
+-- | ruling 5), or any coordination, whose later slants stand to the
+-- | right of its first (P2-T04b ruling 4).
 hasDependents ∷ Branch → Boolean
 hasDependents branch = case branch of
   Slant slant → not (Array.null slant.dependents)
   Phrase _ → true
+  Coordination _ → true
 
 principalOf ∷ Style → Hanging → TextSize → Principal
 principalOf style hanging size =

@@ -243,6 +243,38 @@ short dotted line. Analysis: [correlative.json](correlative.json).
 
 ![friend above foe closing into the baseline before the divider, then applauded; and written down the dotted line between them, Both beside it joined by a short dotted line](correlative-panel.svg)
 
+## Coordinated adjectives
+
+"The mental, moral, and muscular powers are improved by use." (*Higher
+Lessons*, 20.3; corpus C12.) Three adjectives describe *powers* together.
+Each hangs on its own slant, side by side; one dotted line crosses from
+the first slant to the last a little below the line, and each gap's
+conjunction is written above it, *(and)* where the sentence leaves it out.
+*The* is not part of the coordination, so it hangs outside it. Analysis:
+[coordinated-adjectives.json](coordinated-adjectives.json).
+
+![powers and are improved on the baseline; The on a slant under powers, then mental, moral and muscular on three slants side by side, a dotted line crossing them, (and) and and written above it between the slants; by use under the verb](coordinated-adjectives-panel.svg)
+
+## Coordinated adverbs
+
+"Some men sin deliberately and presumptuously." (*Higher Lessons*,
+20.13; corpus C13.) Two adverbs joined by *and* modify the verb; they
+hang side by side under *sin*, joined by the dotted line. Analysis:
+[coordinated-adverbs.json](coordinated-adverbs.json).
+
+![men and sin on the baseline, Some under men; deliberately and presumptuously on two slants side by side under sin, a dotted line crossing them with and written above it](coordinated-adverbs-panel.svg)
+
+## Coordinated phrases
+
+"The hero of the Book of Job came from a strange land and of a strange
+parentage." (*Higher Lessons*, 20.4; corpus C14.) Two phrases joined by
+*and* modify *came*. Their slants stand side by side, joined by the
+dotted line; the first phrase's object, *land*, hangs lower than the
+second's, below the foot of *of*'s slant, as Reed and Kellogg draw it.
+Analysis: [coordinated-phrases.json](coordinated-phrases.json).
+
+![hero and came on the baseline; The and of the Book of Job under hero; from and of on slants side by side under came, a dotted line crossing them with and above it; parentage on of's horizontal, and land on from's horizontal below it](coordinated-phrases-panel.svg)
+
 ## Alternatives
 
 "French teachers protest." Two readings: *French* as an adjective

@@ -11,8 +11,7 @@
 -- |   (owner ruling R6), by an em / 16 plus the box's angle allowance;
 -- | - it clears the object's words by the same;
 -- | - the slant as drawn, from its attachment to its end, clears the
--- |   words by an em / 16, the hair text keeps from a stroke (T04b ruling
--- |   1);
+-- |   words by an em / 16, the hair text keeps from a stroke (T04b ruling 1);
 -- |
 -- | each decided along a separating axis (`Features.Layout.Clearance`,
 -- | `clearBeyond`). What is drawn at a step, the horizontal's end, which
@@ -37,6 +36,7 @@ module Features.Layout.Junction
   , junctionParts
   , junctionPartsAt
   , firstTried
+  , takesStep
   ) where
 
 import Prelude
@@ -100,9 +100,8 @@ type JunctionInput =
   }
 
 -- | What is drawn with the junction at a step: the step, the junction,
--- | where the slant ends, the same point unless it runs on, where the
--- | horizontal ends, and how far right of the junction the object's
--- | words start.
+-- | where the slant ends (the junction unless it runs on), where the
+-- | horizontal ends, and how far right of the junction the words start.
 type Drawn =
   { steps ∷ Units
   , junction ∷ Point
@@ -117,8 +116,7 @@ type Measured e a = { measuredAt ∷ Units → Either e a, drawnOf ∷ a → Dra
 
 -- | The parts measured with the junction at its step, or the first
 -- | failure to measure the phrase at a step the search tries.
-junctionParts
-  ∷ ∀ e a. Style → JunctionInput → Measured e a → Either e a
+junctionParts ∷ ∀ e a. Style → JunctionInput → Measured e a → Either e a
 junctionParts style input measured =
   searched (probeOf style input measured) (startingRange style input)
 
@@ -133,6 +131,14 @@ junctionPartsAt style input measured steps =
 -- | The step at which the search first measures the phrase.
 firstTried ∷ Style → JunctionInput → Units
 firstTried style input = firstCandidate (startingRange style input)
+
+-- | Whether the search takes the least step, the one given, whatever a
+-- | phrase with no adverb of its own draws there: every text box lies its
+-- | margin above the line, and the least drawing clears the slant.
+takesStep ∷ Style → JunctionInput → Units → Boolean
+takesStep style input steps = leastStep style input == steps
+  && steps >= lowestBound style input
+  && clearAt style input (leastDrawn style input steps)
 
 -- | How the search measures the phrase at a step and checks the margins
 -- | against what it draws there, or against that moved to another step.
@@ -149,14 +155,11 @@ probeOf style input measured =
 -- | yet, and the least drawing as the model.
 startingRange ∷ ∀ a. Style → JunctionInput → Range a
 startingRange style input =
-  { low: start
-  , top: max start (lowestBound style input)
+  { low: leastStep style input
+  , top: max (leastStep style input) (lowestBound style input)
   , known: Nothing
-  , model: leastHolds
+  , model: clearAt style input <<< leastDrawn style input
   }
-  where
-  start = leastStep style input
-  leastHolds steps = clearAt style input (leastDrawn style input steps)
 
 -- | The first step that carries the word, no higher than the floor.
 leastStep ∷ Style → JunctionInput → Units
@@ -211,12 +214,10 @@ clearAt style input drawn =
   stroke = strokeFor style input.role
   horizontal = { from: drawn.junction, to: drawn.end, stroke }
   slant = { from: input.attachment, to: drawn.slantEnd, stroke }
-  corner = if turnsAt drawn then levelJoinPolygon drawn.junction stroke else []
+  corner
+    | drawn.slantEnd == drawn.junction = levelJoinPolygon drawn.junction stroke
+    | otherwise = []
   words = wordsAt style input drawn
-
--- | Whether the slant ends at the junction, turning there.
-turnsAt ∷ Drawn → Boolean
-turnsAt drawn = drawn.slantEnd == drawn.junction
 
 -- | The exact box of the object's words, standing on the horizontal the
 -- | distance given right of the junction.

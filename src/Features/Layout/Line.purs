@@ -14,6 +14,7 @@ module Features.Layout.Line
   , Gap
   , MeasurePart
   , lineOf
+  , lineAt
   , linePieces
   ) where
 
@@ -40,23 +41,40 @@ type Measured = { fragment ∷ Fragment, gaps ∷ Array Gap }
 
 type Gap = { from ∷ Units, to ∷ Units }
 
+-- | A divider and the height of the line it stands on.
+type Standing = { divider ∷ Divider, height ∷ Units }
+
 -- | How a part is measured, given its place along the line from 0, its
--- | line's left end at the origin.
+-- | line's left end at x = 0 on the line's height.
 type MeasurePart = Int → Part → Either LayoutFailure Measured
 
--- | The line's parts side by side and the dividers between them, or the
--- | first failure in the line's order.
+-- | The line's parts side by side and the dividers between them, the
+-- | line at y = 0, or the first failure in the line's order.
 lineOf
   ∷ Style
   → MeasurePart
   → Part
   → Array Continuation
   → Either LayoutFailure Measured
-lineOf style measure first rest = do
+lineOf style = lineAt style (fromInt 0)
+
+-- | The line's parts side by side and the dividers between them, the
+-- | line at the height given, where a fork that holds coordinated
+-- | modifiers measures its conjuncts' lines (`Features.Layout.ForkPlaced`,
+-- | P2-T04b review round 4, F2), or the first failure in the line's
+-- | order.
+lineAt
+  ∷ Style
+  → Units
+  → MeasurePart
+  → Part
+  → Array Continuation
+  → Either LayoutFailure Measured
+lineAt style height measure first rest = do
   measuredFirst ← measure 0 first
   foldWithIndexM appendAt measuredFirst rest
   where
-  appendAt index = appendPart style (measure (index + 1))
+  appendAt index = appendPart style height (measure (index + 1))
 
 -- | The line from the left end to the right, less its gaps, in order,
 -- | each gap clipped to the line's ends; a piece of no length is not
@@ -80,20 +98,23 @@ linePieces left right gaps =
 -- | after both (`placedAfter`), its gaps moved with it.
 appendPart
   ∷ Style
+  → Units
   → (Part → Either LayoutFailure Measured)
   → Measured
   → Continuation
   → Either LayoutFailure Measured
-appendPart style measure soFar continuation =
+appendPart style height measure soFar continuation =
   joined <$> measure continuation.slot
   where
-  joined next = placedAfter style soFar continuation.divider next
+  joined next = placedAfter style soFar
+    { divider: continuation.divider, height }
+    next
 
 -- | The divider fitted after the line so far, no earlier than the last of
 -- | its words and attachments; then the next part fitted after both, its
 -- | first word or attachment no earlier than the divider. Neither floor
 -- | counts the empty padding of a stretch, which occupies no band.
-placedAfter ∷ Style → Measured → Divider → Measured → Measured
+placedAfter ∷ Style → Measured → Standing → Measured → Measured
 placedAfter style soFar divider next =
   { fragment: overlayAll (joinedAnchors before.anchors part.anchors)
       (NonEmptyArray.cons' placed.fragment [ part ])
@@ -111,7 +132,7 @@ placedAfter style soFar divider next =
 -- | The divider fitted after the line so far, no earlier than the last of
 -- | its words and attachments: where it stands, and the line with it.
 dividerAfter
-  ∷ Style → Fragment → Divider → { at ∷ Units, fragment ∷ Fragment }
+  ∷ Style → Fragment → Standing → { at ∷ Units, fragment ∷ Fragment }
 dividerAfter style before divider =
   { at: dividerAt
   , fragment: overlayAll before.anchors
@@ -136,21 +157,26 @@ joinedAnchors before after =
   , marked: { first: before.marked.first, last: after.marked.last }
   }
 
--- | A divider standing at the origin: the subject–predicate divider
--- | crosses the line, rising and descending; the direct-object divider
--- | rises from it and does not descend (notation reference 2.2, 2.3).
-dividerFragment ∷ Style → Divider → Fragment
-dividerFragment style divider = case divider of
+-- | A divider standing on the line at x = 0: the subject–predicate
+-- | divider crosses the line, rising and descending; the direct-object
+-- | divider rises from it and does not descend (notation reference 2.2,
+-- | 2.3).
+dividerFragment ∷ Style → Standing → Fragment
+dividerFragment style standing = case standing.divider of
   SubjectPredicate role → upright role subjectTop settings.subjectDividerDrop
   DirectObject role → upright role (fromInt 0) objectTop
   where
   settings = settingsOf style
   subjectTop = negateUnits settings.subjectDividerRise
   objectTop = negateUnits settings.objectDividerRise
-  upright role fromY toY = uprightFragment style role fromY toY
+  upright role fromY toY = uprightFragment style role standing.height
+    { from: fromY, to: toY }
 
-uprightFragment ∷ Style → Role → Units → Units → Fragment
-uprightFragment style role fromY toY =
+-- | An upright stroke at x = 0 on the line at the height given, from and
+-- | to the heights given from the line.
+uprightFragment
+  ∷ Style → Role → Units → { from ∷ Units, to ∷ Units } → Fragment
+uprightFragment style role height ends =
   { bounds: segmentBounds segment
   , anchors:
       { left: origin
@@ -162,15 +188,16 @@ uprightFragment style role fromY toY =
   , shapes: [ polygon ]
   , extent: extentOf (settingsOf style).bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   polygon = uprightPolygon segment
   segment =
-    { from: Point { x: fromInt 0, y: fromY }
-    , to: Point { x: fromInt 0, y: toY }
+    { from: Point { x: fromInt 0, y: height <> ends.from }
+    , to: Point { x: fromInt 0, y: height <> ends.to }
     , stroke: strokeFor style role
     }
-  origin = Point { x: fromInt 0, y: fromInt 0 }
+  origin = Point { x: fromInt 0, y: height }
 
 xOf ∷ Point → Units
 xOf (Point point) = point.x

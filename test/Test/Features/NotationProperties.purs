@@ -76,6 +76,7 @@ slotSummary slot =
   branchWord branch = case branch of
     Slant slant → slant.word
     Phrase phrase → phrase.preposition
+    Coordination coordination → branchWord coordination.first
 
 -- | The alternative's words; the subject's slot, the verb's slot with the
 -- | predicate's modifiers, and the object's slot when there is one, each

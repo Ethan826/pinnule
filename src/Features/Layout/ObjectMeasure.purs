@@ -9,6 +9,19 @@
 -- | the work grows with the chain's depth, not as a power of it. The
 -- | steps found for the phrases nested in it are handed on through the
 -- | fork (`Features.Layout.Precision`).
+-- |
+-- | A fork that holds coordinated modifiers (`Features.Layout.InPlace`)
+-- | is measured instead as a slot is, in place at each step, its apex on
+-- | the object's line there (`Features.Layout.ForkPlaced`), so that its
+-- | coordinations are measured at the height they are drawn (P2-T04b
+-- | review round 4, F2); at most once for each residue of the step, as
+-- | every object is (`Features.Layout.ObjectCache`). Its rise is not
+-- | known before it is measured: the search takes it from the object
+-- | measured in place, through the cache (`Features.Layout.PhraseSearch`;
+-- | continuation round 2, F1), never from a measuring outside it, and
+-- | checks it again where the object is drawn, since it can differ there
+-- | by a few units (`Test.Features.LayoutRiseInPlace`, owner ruling R3 of
+-- | the continuation).
 module Features.Layout.ObjectMeasure
   ( MeasurePart
   , ObjectMeasure
@@ -18,6 +31,7 @@ module Features.Layout.ObjectMeasure
 import Prelude
 
 import Data.Either (Either)
+import Data.Maybe (Maybe(..))
 import Domain.Diagram (Part(..))
 import Domain.Geometry
   ( Offset(..)
@@ -28,6 +42,7 @@ import Domain.Geometry
   , negateUnits
   )
 import Features.Layout.Failure (LayoutFailure)
+import Features.Layout.InPlace (forkHolds)
 import Features.Layout.PhraseLine (stepsFrom)
 import Features.Layout.PhraseObject (MeasuredObject)
 import Features.Layout.Precision (Precision, objectPrecision)
@@ -39,10 +54,11 @@ import Features.Layout.Style (Style)
 type MeasurePart =
   Precision → Point → Part → Either LayoutFailure SlotParts
 
--- | How far the object rises above its horizontal, and the object with
--- | the junction at a step, measured at a precision.
+-- | How far the object rises above its horizontal, if that is known
+-- | before it is measured where it stands, and the object with the
+-- | junction at a step, measured at a precision.
 type ObjectMeasure =
-  { rise ∷ Units
+  { rise ∷ Maybe Units
   , objectAt ∷ Precision → Units → Either LayoutFailure MeasuredObject
   }
 
@@ -51,7 +67,9 @@ origin = Point { x: fromInt 0, y: fromInt 0 }
 
 -- | The object of a phrase drawn at the precision given, hanging from the
 -- | attachment: a slot measured afresh at each step, rising nothing; a
--- | fork measured once at the origin, then moved.
+-- | fork that holds coordinated modifiers measured afresh at each step,
+-- | its rise taken from it so measured; any other fork measured once at
+-- | the origin, then moved.
 objectMeasure
   ∷ Style
   → MeasurePart
@@ -61,11 +79,18 @@ objectMeasure
   → Either LayoutFailure ObjectMeasure
 objectMeasure style measure precision attachment object = case object of
   Plain _ → pure (slotMeasure measure attachment object)
-  Forked _ → measuredFork style measure precision attachment object
+  Forked fork
+    | forkHolds fork → pure (inPlaceFork measure attachment object)
+    | otherwise → measuredFork style measure precision attachment object
+
+-- | A fork measured afresh with its apex on the line at each step, its
+-- | rise known only once it is so measured.
+inPlaceFork ∷ MeasurePart → Point → Part → ObjectMeasure
+inPlaceFork measure attachment object =
+  (slotMeasure measure attachment object) { rise = Nothing }
 
 -- | A fork measured once at the origin, at the precision for the object
--- | of a phrase drawn at the precision given; a function, so that a slot
--- | is never measured this way (a value in a where would be).
+-- | of a phrase drawn at the precision given.
 measuredFork
   ∷ Style
   → MeasurePart
@@ -79,7 +104,8 @@ measuredFork style measure precision attachment object =
 
 -- | A slot measured afresh with its line at each step, rising nothing.
 slotMeasure ∷ MeasurePart → Point → Part → ObjectMeasure
-slotMeasure measure attachment object = { rise: fromInt 0, objectAt }
+slotMeasure measure attachment object =
+  { rise: Just (fromInt 0), objectAt }
   where
   objectAt within steps = { steps, parts: _ } <$> measure within
     (stepsFrom attachment steps)
@@ -88,7 +114,7 @@ slotMeasure measure attachment object = { rise: fromInt 0, objectAt }
 -- | A fork measured at the origin: its rise, and it moved to each step.
 forkMeasure ∷ Style → Point → SlotParts → ObjectMeasure
 forkMeasure style attachment parts =
-  { rise: negateUnits (yOf (minCorner parts.fragment.bounds))
+  { rise: Just (negateUnits (yOf (minCorner parts.fragment.bounds)))
   , objectAt: movedAt
   }
   where

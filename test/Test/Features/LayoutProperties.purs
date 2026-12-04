@@ -174,3 +174,4 @@ slantRoles diagram = Array.concatMap branchRoles (plainSlotsOf diagram)
   roleOf branch = case branch of
     Slant slant → slant.role
     Phrase phrase → phrase.role
+    Coordination coordination → coordination.role

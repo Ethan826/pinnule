@@ -12,7 +12,9 @@ module Domain.Fragment
   ( Anchors
   , Fragment
   , shift
+  , Crossing
   , lower
+  , lowerByBands
   , movedWith
   , extentOfShapes
   , overlayAll
@@ -30,6 +32,7 @@ import Domain.Extent
   , TenthPoint
   , extentOf
   , fit
+  , lowerBands
   , merge
   , noExtent
   , shiftExtent
@@ -64,7 +67,11 @@ type Anchors =
 -- | `extent` is their extents merged; `junctions` holds, in tree order,
 -- | how many steps down its slant each prepositional phrase drawn turns
 -- | into its horizontal, which a later measuring of the same tree may
--- | start from (`Features.Layout.PhraseObject`).
+-- | start from (`Features.Layout.PhraseObject`); `crossings` holds, as
+-- | drawn, each dotted line a coordination of modifiers draws with the
+-- | stretches of its own conjuncts' slants, the only strokes that line
+-- | may cross (`Features.Layout.CoordinationDraw`, P2-T04b ruling 2,
+-- | review rounds 2 and 3, F3 and F4).
 type Fragment =
   { bounds ∷ Box
   , anchors ∷ Anchors
@@ -72,7 +79,12 @@ type Fragment =
   , shapes ∷ Array (Array TenthPoint)
   , extent ∷ Extent
   , junctions ∷ Array Units
+  , crossings ∷ Array Crossing
   }
+
+-- | A coordination's dotted line and the stretches of its conjuncts'
+-- | slants it crosses.
+type Crossing = { line ∷ Segment, slants ∷ Array Segment }
 
 tenthsPerUnit ∷ BigInt
 tenthsPerUnit = BigInt.fromInt 10
@@ -96,6 +108,17 @@ lower height distance fragment =
   where
   moved = translated (Offset { x: mempty, y: distance }) fragment
 
+-- | The fragment moved by the offset, whose y is `bands` times the band
+-- | height, and whose x is a whole number of units, its extent moved with
+-- | it band for band (`lowerBands`): every interval is as exact as it
+-- | was, and nothing is measured or built again (owner ruling R2,
+-- | P2-T04b review round 3).
+lowerByBands ∷ BigInt → Offset → Fragment → Fragment
+lowerByBands bands offset@(Offset along) fragment = movedWith offset extent
+  fragment
+  where
+  extent = lowerBands bands (shiftExtent along.x fragment.extent)
+
 -- | The fragment moved by the offset, its extent the one given, already
 -- | built where its shapes then stand.
 movedWith ∷ Offset → Extent → Fragment → Fragment
@@ -118,6 +141,7 @@ overlayAll anchors fragments =
   , shapes: foldMap _.shapes fragments
   , extent: NonEmptyArray.foldl1 merge (map _.extent fragments)
   , junctions: foldMap _.junctions fragments
+  , crossings: foldMap _.crossings fragments
   }
 
 -- | How far along the baseline to move `next` so that, in every band it
@@ -148,9 +172,16 @@ translated offset fragment =
   , shapes: map (map (translateTenths offset)) fragment.shapes
   , extent: fragment.extent
   , junctions: fragment.junctions
+  , crossings: map (translateCrossing offset) fragment.crossings
   }
   where
   move point = displace point offset
+
+translateCrossing ∷ Offset → Crossing → Crossing
+translateCrossing offset crossing =
+  { line: translateSegment offset crossing.line
+  , slants: map (translateSegment offset) crossing.slants
+  }
 
 translatedBox ∷ Offset → Box → Box
 translatedBox offset box =

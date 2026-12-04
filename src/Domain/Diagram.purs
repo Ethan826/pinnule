@@ -2,8 +2,7 @@
 -- | reference, sections 2.1 to 2.3, 2.6 to 2.8, 2.13 and 2.14). Layout
 -- | turns it into primitives; nothing here knows grammar.
 module Domain.Diagram
-  ( Role(..)
-  , Diagram(..)
+  ( Diagram(..)
   , Baseline
   , Continuation
   , Divider(..)
@@ -14,6 +13,7 @@ module Domain.Diagram
   , Branch(..)
   , SlantBranch
   , PhraseBranch
+  , CoordinationBranch
   , module Exports
   ) where
 
@@ -21,32 +21,10 @@ import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe)
+import Domain.Diagram.Role (Role)
+import Domain.Diagram.Role (Role(..)) as Exports
 import Domain.Diagram.Sides (Sides)
 import Domain.Diagram.Sides (Sides(..), opens, closes) as Exports
-
--- | What a line stands for (notation reference, section 2, "Line
--- | weight"): the baseline of an independent clause and its dividers are
--- | `Primary`, a modifier's slant is `Secondary`, a connecting word's line
--- | is `Connector`. A notation policy maps roles to strokes.
-data Role
-  -- | The heavy line of an independent clause: the baseline under "Love"
-  -- | and "conquers" in "Love conquers.", and its dividers (notation
-  -- | reference, section 2, "Line weight").
-  = Primary
-  -- | A light line for everything else: the slant under "cold" in "The
-  -- | cold November rain is falling." (section 2, "Line weight").
-  | Secondary
-  -- | A dotted line for a connecting word: "and" in "Birds sing and
-  -- | fly." No Phase 1 construct draws one (section 2, "Line weight").
-  | Connector
-
-derive instance Eq Role
-
-instance Show Role where
-  show role = case role of
-    Primary → "Primary"
-    Secondary → "Secondary"
-    Connector → "Connector"
 
 -- | A whole diagram. In this slice it is one clause on its baseline;
 -- | later constructs add constructors.
@@ -175,8 +153,9 @@ type Slot =
   }
 
 -- | What hangs below a line: a modifier's word on a slanted line, and the
--- | slants of the words that modify it (reference 2.6 and 2.7); or a
--- | prepositional phrase (reference 2.8).
+-- | slants of the words that modify it (reference 2.6 and 2.7); a
+-- | prepositional phrase (reference 2.8); or modifiers joined by
+-- | conjunctions (2.13).
 data Branch
   -- | A diagonal modifier line with its word: "cold" under "rain" in "The
   -- | cold November rain is falling." (notation reference, section 2.6).
@@ -185,6 +164,10 @@ data Branch
   -- | "depends" in "The pitch of the musical note depends upon the
   -- | rapidity of vibration." (notation reference, section 2.8).
   | Phrase PhraseBranch
+  -- | Coordinated modifiers side by side: "mental, moral, and muscular"
+  -- | under "powers" in "The mental, moral, and muscular powers are
+  -- | improved by use." (notation reference, section 2.13).
+  | Coordination CoordinationBranch
 
 derive instance Eq Branch
 
@@ -192,6 +175,8 @@ instance Show Branch where
   show branch = case branch of
     Slant slant → shownWith "Slant" (show slant)
     Phrase phrase → shownWith "Phrase" (show phrase)
+    Coordination coordination →
+      shownWith "Coordination" (show coordination)
 
 -- | A modifier's word on its slant and the slants of the words that
 -- | modify it (notation reference, sections 2.6 and 2.7).
@@ -241,6 +226,23 @@ type PhraseBranch =
     -- | short level leg that leaves the slant below it (section 2.8, HL
     -- | p. 33).
     phraseDependents ∷ Array Branch
+  }
+
+-- | Branches joined by conjunctions, each on its own slant from the same
+-- | line, side by side in order, one dotted line crossing from the
+-- | first's slant to the last's with each gap's label above it (notation
+-- | reference, section 2.13; HL p. 39).
+type CoordinationBranch =
+  { -- | How heavy every conjunct's slant is drawn: `Secondary` for
+    -- | "mental" in "The mental, moral, and muscular powers" (section 2).
+    role ∷ Role
+  , -- | How the line crossing the slants is drawn: `Connector`, dotted.
+    joinerRole ∷ Role
+  , -- | The first conjunct: "mental" in the same phrase (2.13).
+    first ∷ Branch
+  , -- | Each later conjunct with the label of the gap before it, as a
+    -- | fork's: "(and)" and "moral", "and" and "muscular" (decision 8).
+    rest ∷ NonEmptyArray { joiner ∷ String, branch ∷ Branch }
   }
 
 -- | How `show` writes a constructor applied to one shown argument.

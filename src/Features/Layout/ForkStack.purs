@@ -22,6 +22,10 @@
 -- |   draw (ruling 4: only the first and the last have arms; review round
 -- |   1, F2).
 -- |
+-- | - each lies no higher than the least offset given for it, 0 unless
+-- |   the fork is measured where it is drawn and has been stacked before
+-- |   (`Features.Layout.ForkHeights`, P2-T04b review round 4, F2).
+-- |
 -- | Each conjunct sits at the least offset these allow. No minimality is
 -- | claimed beyond them.
 module Features.Layout.ForkStack
@@ -29,19 +33,30 @@ module Features.Layout.ForkStack
   , stackedOffsets
   , onLattice
   , latticeStep
+  , apexDepth
+  , lineHeights
   ) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.FoldableWithIndex (foldlWithIndex)
+import Data.Maybe (fromMaybe)
 import Domain.Extent (Extent, fitBelow, merge, noExtent, shiftExtent)
-import Domain.Geometry (Units, divideRoundingUp, fromInt, times)
+import Domain.Geometry
+  ( Units
+  , divideRoundingDown
+  , divideRoundingUp
+  , fromInt
+  , negateUnits
+  , times
+  )
 import Features.Layout.TextBox (slopeFall)
 
--- | A conjunct to stack: its extent in columns, its strip included, and
--- | the least distance the next line must lie below its own.
-type Stacked = { columns ∷ Extent, room ∷ Units }
+-- | A conjunct to stack: its extent in columns, its strip included, the
+-- | least distance the next line must lie below its own, and the least
+-- | offset it may take.
+type Stacked = { columns ∷ Extent, room ∷ Units, least ∷ Units }
 
 -- | The lattice an outer line's height above or below the apex keeps: a
 -- | step of (3, 4) drops 4 units.
@@ -61,6 +76,20 @@ stackedOffsets gap conjuncts =
   where
   lastIndex = Array.length conjuncts - 1
   start = { above: noExtent, floor: fromInt 0, offsets: [] }
+
+-- | How far below the first line the apex stands, given the conjuncts'
+-- | offsets below the first: halfway to the last, rounded down onto the
+-- | lattice.
+apexDepth ∷ Array Units → Units
+apexDepth offsets = times latticeStep
+  (divideRoundingDown depth (2 * latticeStep))
+  where
+  depth = fromMaybe (fromInt 0) (Array.last offsets)
+
+-- | Each conjunct's line's height from the apex, given the conjuncts'
+-- | offsets below the first.
+lineHeights ∷ Array Units → Array Units
+lineHeights offsets = map (_ <> negateUnits (apexDepth offsets)) offsets
 
 -- | The length rounded up to the lattice.
 onLattice ∷ Units → Units
@@ -82,7 +111,8 @@ placeNext gap lastIndex index placed conjunct =
   }
   where
   fitted = fitBelow gap placed.floor placed.above conjunct.columns
-  offset
-    | index == 0 = fromInt 0
-    | index == lastIndex = max (onLattice fitted) leastDepth
+  offset = max conjunct.least (stackedAt index)
+  stackedAt at
+    | at == 0 = fromInt 0
+    | at == lastIndex = max (onLattice fitted) leastDepth
     | otherwise = fitted

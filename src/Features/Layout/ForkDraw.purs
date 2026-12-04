@@ -207,6 +207,7 @@ fragmentOf style piece =
   , shapes: piece.shapes
   , extent: extentOfShapes (settingsOf style).bandHeight piece.shapes
   , junctions: []
+  , crossings: []
   }
 
 -- | A conjunct lowered from y = 0 to its line, its extent rebuilt there.

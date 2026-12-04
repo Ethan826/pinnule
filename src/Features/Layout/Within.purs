@@ -1,0 +1,67 @@
+-- | What a branch is measured with as layout descends the tree
+-- | (`Features.Layout.Branch`): how the coordinations where it stands
+-- | find their phrases' depths, the precision, and the style. A
+-- | coordination hanging from a clause's line or a slot at its top scans
+-- | for each phrase's least depth; within a phrase's object, at any
+-- | depth, it hangs each below all to its right (owner ruling R1 of the
+-- | P2-T04b continuation, 2026-12-03).
+module Features.Layout.Within
+  ( Within
+  , topOf
+  , atTop
+  , nestedIn
+  , atPrecision
+  , conjunctPrecision
+  , sharesOf
+  ) where
+
+import Domain.Diagram (CoordinationBranch)
+import Features.Layout.Coordination (DepthRule(..))
+import Features.Layout.Precision
+  ( Precision(..)
+  , branchPrecisions
+  , coordinationConjuncts
+  , precisionAt
+  , withoutSteps
+  )
+import Features.Layout.Style (Style)
+
+-- | The coordinations' depth rule where a branch stands, the precision
+-- | it is measured at, and the style.
+type Within = { rule ∷ DepthRule, precision ∷ Precision, style ∷ Style }
+
+-- | Measured exactly where coordinations scan.
+topOf ∷ Style → Within
+topOf = atTop (Exact [])
+
+-- | Measured at the precision where coordinations scan.
+atTop ∷ Precision → Style → Within
+atTop precision style = { rule: LeastClear, precision, style }
+
+-- | Measured at the precision inside a phrase's object, where every
+-- | coordination hangs its phrases below all to their right.
+nestedIn ∷ Within → Precision → Within
+nestedIn within precision = within { rule = BelowAll, precision = precision }
+
+-- | Measured at the precision, the rule unchanged.
+atPrecision ∷ Within → Precision → Within
+atPrecision within precision = within { precision = precision }
+
+-- | The precision a conjunct is measured at, given each conjunct's share
+-- | of the steps. Where the coordination scans, none takes a share: a
+-- | phrase among them searches at every step tried, so that all nested in
+-- | it is measured where it is drawn (P2-T04b review round 3, F2). Below
+-- | all, each takes its share, as any phrase nested in an object does,
+-- | and is measured again in place where its junction moves
+-- | (`Features.Layout.PhraseSearch`), so that each level of nesting is
+-- | searched once roughly and measured once exactly.
+conjunctPrecision ∷ Within → Array Precision → Int → Precision
+conjunctPrecision within shares index = case within.rule of
+  LeastClear → withoutSteps within.precision
+  BelowAll → precisionAt shares index
+
+-- | Each conjunct's share of the steps given for the coordination, in
+-- | source order, the order its phrases' steps are recorded in.
+sharesOf ∷ Within → CoordinationBranch → Array Precision
+sharesOf within coordination =
+  branchPrecisions within.precision (coordinationConjuncts coordination)

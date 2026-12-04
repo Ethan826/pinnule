@@ -3,27 +3,24 @@
 -- | `Domain.Grammar.VerbModifier`. The constructors name the category of
 -- | the modifier, each type holding only those its position allows. An
 -- | adjective, an adverb or a preposition may carry adverbs to any depth
--- | (notation reference 2.7), and a phrase's object its own modifiers and
--- | phrases (2.8), and it may be compound (2.13).
+-- | (notation reference 2.7, `Domain.Grammar.Adverb`, re-exported here),
+-- | a phrase's object its own modifiers and phrases (2.8), and it may be
+-- | compound (2.13); modifiers may be coordinated (2.13, P2-T04b).
 module Domain.Grammar.Modifier
   ( NounPhrase
   , Nominal
   , NounModifier(..)
-  , AdjectivePhrase(..)
-  , AdverbPhrase(..)
   , PrepPhrase(..)
   , mkNominal
   , singleNominal
   , nominalConjuncts
   , nominalShared
-  , plainAdjective
-  , plainAdverb
   , nounModifierWord
   , nominalWords
   , nounPhraseWords
   , nounModifierWords
-  , adverbPhraseWords
   , prepPhraseWords
+  , module Exports
   ) where
 
 import Prelude
@@ -31,11 +28,26 @@ import Prelude
 import Data.Array as Array
 import Data.Either (Either)
 import Data.Variant (Variant)
+import Domain.Grammar.Adverb
+  ( AdjectivePhrase(..)
+  , AdverbPhrase
+  , adjectivePhraseWords
+  , adverbPhraseWords
+  )
+import Domain.Grammar.Adverb
+  ( AdjectivePhrase(..)
+  , AdverbPhrase(..)
+  , adverbPhraseWords
+  , plainAdjective
+  , plainAdverb
+  ) as Exports
 import Domain.Grammar.Coordination
   ( Compound(..)
   , CompoundErrors
   , CompoundFailure(..)
+  , Coordinated
   , compoundWords
+  , coordinatedWords
   , refusedCompound
   )
 import Domain.Grammar.Head (Head, headWord)
@@ -91,6 +103,13 @@ data NounModifier
   -- | vibration." It hangs on a slant carrying the preposition under its
   -- | noun, its object on a horizontal (section 2.8).
   | Prepositional PrepPhrase
+  -- | Modifiers joined by conjunctions: "mental, moral, and muscular" in
+  -- | "The mental, moral, and muscular powers are improved by use." Each
+  -- | hangs on its own slant, side by side, a dotted line crossing them
+  -- | with each gap's conjunction above it (section 2.13, P2-T04b). The
+  -- | format admits adjectives, attributive nouns and phrases as its
+  -- | items, and no correlative.
+  | Coordinate (Coordinated NounModifier)
 
 derive instance Eq NounModifier
 
@@ -100,41 +119,7 @@ instance Show NounModifier where
     Adjective adjective → shownWith "Adjective" (show adjective)
     AttributiveNoun word → shownWith "AttributiveNoun" (show word)
     Prepositional phrase → shownWith "Prepositional" (show phrase)
-
--- | An adjective and the adverbs that modify it.
-newtype AdjectivePhrase = AdjectivePhrase
-  { -- | The adjective as written: "enjoyable" in "A highly enjoyable
-    -- | entertainment was provided." It is written on a slant under its
-    -- | noun (notation reference, section 2.6).
-    word ∷ String
-  , -- | The adverbs that modify the adjective: "highly" in the same
-    -- | sentence. Each hangs on its own slant, parallel to the
-    -- | adjective's, joined to it by a short leg (section 2.7).
-    modifiers ∷ Array AdverbPhrase
-  }
-
-derive instance Eq AdjectivePhrase
-
-instance Show AdjectivePhrase where
-  show (AdjectivePhrase phrase) = shownWith "AdjectivePhrase" (show phrase)
-
--- | An adverb and the adverbs that modify it, to any depth.
-newtype AdverbPhrase = AdverbPhrase
-  { -- | The adverb as written: "rapidly" in "We now travel still more
-    -- | rapidly." It is written on a slant under the word it modifies
-    -- | (notation reference, sections 2.6 and 2.7).
-    word ∷ String
-  , -- | The adverbs that modify this one: "more" under "rapidly", and
-    -- | "still" under "more", in the same sentence. Each hangs on its own
-    -- | slant, parallel to this one's, joined to it by a short leg
-    -- | (section 2.7).
-    modifiers ∷ Array AdverbPhrase
-  }
-
-derive instance Eq AdverbPhrase
-
-instance Show AdverbPhrase where
-  show (AdverbPhrase phrase) = shownWith "AdverbPhrase" (show phrase)
+    Coordinate coordinated → shownWith "Coordinate" (show coordinated)
 
 -- | A preposition, its object, and the adverbs that modify the whole
 -- | phrase (notation reference, sections 2.7 and 2.8).
@@ -187,22 +172,15 @@ nominalConjuncts (Nominal nominal) = nominal.conjuncts
 nominalShared ∷ Nominal → Array NounModifier
 nominalShared (Nominal nominal) = nominal.shared
 
--- | An adjective that nothing modifies.
-plainAdjective ∷ String → AdjectivePhrase
-plainAdjective word = AdjectivePhrase { word, modifiers: [] }
-
--- | An adverb that nothing modifies.
-plainAdverb ∷ String → AdverbPhrase
-plainAdverb word = AdverbPhrase { word, modifiers: [] }
-
 -- | The modifier's own word, without the words that modify it: for a
--- | phrase, its preposition.
+-- | phrase, its preposition; for a coordination, its first item's.
 nounModifierWord ∷ NounModifier → String
 nounModifierWord modifier = case modifier of
   Article word → word
   Adjective (AdjectivePhrase adjective) → adjective.word
   AttributiveNoun word → word
   Prepositional (PrepPhrase phrase) → phrase.preposition.word
+  Coordinate coordinated → nounModifierWord coordinated.first
 
 -- | The written words of the conjuncts and their joiners, then of the
 -- | shared modifiers, in tree order.
@@ -217,19 +195,15 @@ nounPhraseWords phrase = [ headWord phrase.head ]
   <> (nounModifierWords =<< phrase.modifiers)
 
 -- | The modifier's own word, then every word that modifies it, in tree
--- | order.
+-- | order; a coordination's items with their written joiners, an
+-- | understood joiner not counted.
 nounModifierWords ∷ NounModifier → Array String
 nounModifierWords modifier = case modifier of
   Article word → [ word ]
   Adjective adjective → adjectivePhraseWords adjective
   AttributiveNoun word → [ word ]
   Prepositional phrase → prepPhraseWords phrase
-
--- | The adverb's word, then each of its modifiers' words in turn, in tree
--- | order.
-adverbPhraseWords ∷ AdverbPhrase → Array String
-adverbPhraseWords (AdverbPhrase adverb) =
-  [ adverb.word ] <> (adverbPhraseWords =<< adverb.modifiers)
+  Coordinate coordinated → coordinatedWords nounModifierWords coordinated
 
 -- | The preposition and its adverbs, the object's words, then the
 -- | adverbs of the whole phrase, in tree order.
@@ -238,12 +212,6 @@ prepPhraseWords (PrepPhrase phrase) = [ phrase.preposition.word ]
   <> (adverbPhraseWords =<< phrase.preposition.modifiers)
   <> nominalWords phrase.object
   <> (adverbPhraseWords =<< phrase.phraseModifiers)
-
--- | The adjective's word, then each of its modifiers' words in turn, in
--- | tree order.
-adjectivePhraseWords ∷ AdjectivePhrase → Array String
-adjectivePhraseWords (AdjectivePhrase adjective) =
-  [ adjective.word ] <> (adverbPhraseWords =<< adjective.modifiers)
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

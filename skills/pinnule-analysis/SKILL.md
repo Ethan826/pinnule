@@ -19,7 +19,9 @@ in the atmosphere*, *just below the Falls*), and compound parts: a
 compound subject, predicate or object, or a phrase with a compound object
 (*James and John study and recite grammar and arithmetic*, *in Egypt and
 India*), with written or understood conjunctions, a correlative (*both …
-and*) and modifiers the whole compound shares.
+and*) and modifiers the whole compound shares; and modifiers joined side
+by side (*the mental, moral, and muscular powers*, *deliberately and
+presumptuously*, *from a strange land and of a strange parentage*).
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -52,15 +54,20 @@ Pinnule can draw a sentence only if every word in it is one of these:
   *sing and dance*, *in Egypt and India*), and the first word of a
   correlative pair (*Both* in *Both friend and foe*). Each such part may
   have its own modifiers, and modifiers may describe the whole compound
-  (*Anxious* in *Anxious wives, sisters, and mothers*).
+  (*Anxious* in *Anxious wives, sisters, and mothers*);
+- a conjunction that joins two or more modifiers of one word: adjectives,
+  attributive nouns or phrases of a noun, adverbs or phrases of the verb
+  (*and* in *the mental, moral, and muscular powers*, *deliberately and
+  presumptuously*, *from a strange land and of a strange parentage*). An
+  article is never one of the joined words, and joined modifiers have no
+  correlative (*both … and*) and are not joined again inside.
 
 If the sentence needs anything else, say so and write no analysis. Name
 each construct the sentence needs that Pinnule lacks, and stop. Pinnule
 lacks:
 
-- modifiers joined side by side (*the mental, moral, and muscular
-  powers*) and joined phrases (*of a strange land and of a strange
-  parentage*);
+- joined modifiers with a correlative (*both quickly and quietly*), or
+  joined modifiers that are themselves joined;
 - clauses: a second subject and verb, joined or embedded (*when it
   rains*, *the man who called*);
 - complements: a word after a linking verb that renames or describes the
@@ -83,8 +90,8 @@ that passes the check is worse than no diagram.
 For example, decline these:
 
 ```text
-The tall, dark, and handsome stranger smiled.
-    needs modifiers joined side by side (tall, dark, and handsome)
+She spoke both quickly and quietly.
+    needs joined modifiers with a correlative (both ... and)
 It rains, and the river rises.
     needs two clauses (it rains; the river rises)
 Give me the book.
@@ -136,7 +143,12 @@ its object, then the modifiers, working outward from the core.
    rested and prayed*, *On Sundays* tells when they did both. An object
    two verbs share is the predicate's `sharedObject`. A conjunction the
    sentence leaves out, where a comma stands for *and*, is written
-   `understood`; it is not a word of the sentence.
+   `understood`; it is not a word of the sentence. Where two or more
+   modifiers of one word are joined (*the mental, moral, and muscular
+   powers*, *from a strange land and of a strange parentage*), write them
+   as one `coordinated` modifier of that word ([format.md](format.md),
+   "Coordinated modifiers"); a modifier that describes the word on its
+   own, as *The* does there, stays outside it.
 6. Check that every word of the sentence has a place, then write the JSON
    ([format.md](format.md)).
 

@@ -5,11 +5,16 @@
 -- | hands them on the same way (P2-T04, review round 1, F1): its
 -- | conjuncts' parts in order, each conjunct's from its first stretch to
 -- | its last, then its shared modifiers, as its fragment records them
--- | (`Features.Layout.Fork`).
+-- | (`Features.Layout.Fork`); a coordination of modifiers records its
+-- | conjuncts' in order (P2-T04b, `Features.Layout.Coordination`), and
+-- | hands them on only where it hangs its phrases below all to their
+-- | right: where it scans, each phrase among them searches at every step
+-- | tried (`Features.Layout.Branch`, review round 3, F2).
 module Features.Layout.Precision
   ( Precision(..)
   , ForkPrecisions
   , branchPrecisions
+  , coordinationConjuncts
   , forkPrecisions
   , precisionAt
   , withoutSteps
@@ -22,7 +27,13 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldl, sum)
 import Data.Maybe (fromMaybe)
-import Domain.Diagram (Branch(..), Conjunct, Fork, Part(..))
+import Domain.Diagram
+  ( Branch(..)
+  , Conjunct
+  , CoordinationBranch
+  , Fork
+  , Part(..)
+  )
 import Domain.Geometry (Units)
 
 -- | How a phrase is measured: its object once and moved to each step
@@ -79,6 +90,12 @@ objectPrecision precision = case precision of
   Rough → Rough
   Exact steps → Exact (Array.drop 1 steps)
 
+-- | Each of a coordination's conjuncts in source order, the order its
+-- | phrases' steps are recorded in.
+coordinationConjuncts ∷ CoordinationBranch → Array Branch
+coordinationConjuncts coordination = Array.cons coordination.first
+  (map _.branch (NonEmptyArray.toArray coordination.rest))
+
 -- | Rough for each item, or each item's share of the steps, its size the
 -- | count given for it.
 sharedOut ∷ Precision → Array Int → Array Precision
@@ -92,6 +109,7 @@ phraseCount ∷ Branch → Int
 phraseCount branch = case branch of
   Slant slant → countIn slant.dependents
   Phrase phrase → withPhraseItself (recordedIn phrase.object)
+  Coordination coordination → countIn (coordinationConjuncts coordination)
 
 -- | How many junction steps a part records: a slot's branches', or a
 -- | fork's, its conjuncts' parts in order and then its shared modifiers.

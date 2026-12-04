@@ -1,0 +1,91 @@
+-- | The analyses the coordinated depth scan is checked on
+-- | (`Test.Features.LayoutCoordinatedScan`): the reviewers' two sentences
+-- | (P2-T04b review rounds 2 and 3), and small cases, phrases of one- and
+-- | two-letter words, whose scans run past one band period but are short
+-- | enough to compare with the slow exact scan, every conjunct hung
+-- | afresh at every step (owner ruling R2, review round 4).
+module Test.CoordinatedScanAnalyses
+  ( corridor
+  , wandered
+  , smallCases
+  ) where
+
+import Prelude
+
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Maybe (Maybe(..))
+import Domain.Grammar (Analysis)
+import Domain.Grammar.Modifier as Modifier
+import Test.Analyses
+  ( adjective
+  , adverbPhrase
+  , analysisOf
+  , clauseOf
+  , phrase
+  , verb
+  )
+import Test.Compounds (conjunction)
+import Test.CoordinatedAnalyses (verbsCoordinated)
+import Test.PhraseAnalyses (onNoun, onVerb, prepPhrase, prepPhraseWith)
+
+-- | The reviewer's sentence for round 2, F1.
+corridor ∷ Analysis
+corridor = analysisOf sentence [] clause
+  where
+  sentence =
+    "She spoke in unreasonable awe and through a corridor opposite "
+      <> "industrial machinery."
+  clause = clauseOf (phrase "She" []) (verb "spoke" []) Nothing
+    [ verbsCoordinated (onVerb inAwe)
+        (NonEmptyArray.singleton (conjunction "and" (onVerb through)))
+    ]
+  inAwe = prepPhrase "in" (phrase "awe" [ adjective "unreasonable" ])
+  through = prepPhrase "through" (phrase "corridor" [ a, opposite ])
+  a = Modifier.Article "a"
+  opposite = onNoun
+    (prepPhrase "opposite" (phrase "machinery" [ adjective "industrial" ]))
+
+-- | The reviewer's sentence for round 2, F2.
+wandered ∷ Analysis
+wandered = analysisOf sentence [] clause
+  where
+  sentence = "She wandered in awe or just through town."
+  clause = clauseOf (phrase "She" []) (verb "wandered" []) Nothing
+    [ verbsCoordinated (onVerb (prepPhrase "in" (phrase "awe" [])))
+        (NonEmptyArray.singleton (conjunction "or" (onVerb justThrough)))
+    ]
+  justThrough = prepPhraseWith words (phrase "town" [])
+  words =
+    { preposition: "through"
+    , ofPreposition: [ adverbPhrase "just" [] ]
+    , ofPhrase: []
+    }
+
+-- | Two phrases coordinated on "sat", the second of two-letter words:
+-- | the first's object, long enough to reach past the second's slant,
+-- | must pass below the second phrase, and its preposition is long enough
+-- | that its own step lies a short way above where it clears.
+smallCases ∷ Array Analysis
+smallCases =
+  [ twoPhrases "for" "apples" "by" "me"
+  , twoPhrases "off" "apples" "at" "us"
+  , twoPhrases "into" "apples" "by" "me"
+  , twoPhrases "upon" "apples" "at" "us"
+  ]
+
+-- | "I sat" with the two phrases given, "and" between them.
+twoPhrases ∷ String → String → String → String → Analysis
+twoPhrases first firstObject second secondObject =
+  analysisOf sentence [] clause
+  where
+  sentence = "I sat " <> first <> " " <> firstObject <> " and " <> second
+    <> " "
+    <> secondObject
+    <> "."
+  clause = clauseOf (phrase "I" []) (verb "sat" []) Nothing
+    [ verbsCoordinated (onVerb (prepPhrase first (phrase firstObject [])))
+        ( NonEmptyArray.singleton
+            (conjunction "and" (onVerb (prepPhrase second object)))
+        )
+    ]
+  object = phrase secondObject []

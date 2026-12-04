@@ -69,8 +69,8 @@ analysisCompoundStructureSpec =
     decodedAnalysis (documentOf (nounJson "James") badPhrase)
       `shouldEqual` refused
         { path: phraseObject <> ".conjuncts[0].modifiers[0]"
-        , expected:
-            "one key: \"article\", \"adjective\", \"noun\" or \"phrase\""
+        , expected: "one key: \"article\", \"adjective\", \"noun\", "
+            <> "\"phrase\" or \"coordinated\""
         , found: "the key \"adverb\""
         }
         [ { path: phraseObject <> ".conjuncts"

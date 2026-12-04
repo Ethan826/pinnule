@@ -1,0 +1,135 @@
+-- | Coordinated modifiers laid out (P2-T04b rulings 2 to 4), with the fixed
+-- | metric and the fixtures' settings, worked by hand
+-- | (`Test.Features.LayoutCoordinatedSpacing` works the spacing): C12's
+-- | three slants side by side, one dotted line from "mental"'s slant to
+-- | "muscular"'s, "(and)" and "and" above it in their gaps, "The" hung
+-- | outside it; C14's two phrases side by side, "land"'s horizontal
+-- | below "of"'s slant, which it clears; and a phrase's horizontal
+-- | running on under its object's coordination. What the dotted lines
+-- | cross is checked in `Test.Features.LayoutCoordinatedCrossings`.
+module Test.Features.LayoutCoordinated (layoutCoordinatedSpec) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either(..), note)
+import Data.Maybe (Maybe(..))
+import Domain.Geometry as Geometry
+import Domain.Grammar (Analysis)
+import Domain.Primitive
+  ( Drawing
+  , Pattern(..)
+  , Primitive
+  , Segment
+  , Stroke
+  , mkStroke
+  )
+import Effect.Aff (Aff)
+import Test.Analyses (adjective, analysisOf, clauseOf, phrase, verb)
+import Test.Compounds (conjunction, understood)
+import Test.CoordinatedAnalyses
+  ( heroOfTheBook
+  , mentalMoralMuscular
+  , nounsCoordinated
+  )
+import Test.CoordinatedDrawings
+  ( dividerAt
+  , firstConjunct
+  , phrasesOf
+  , reachOf
+  )
+import Test.CoordinationChecks (dottedLines)
+import Test.Deferred (deferred)
+import Test.Generators (at)
+import Test.LayoutFixtures (drawn, fixtureSettings, level, line, slanted)
+import Test.PhraseAnalyses (onVerb, prepPhrase)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (fail, shouldEqual)
+
+type Strokes = { light ∷ Stroke, dotted ∷ Stroke }
+
+layoutCoordinatedSpec ∷ Spec Unit
+layoutCoordinatedSpec = describe "Features.Layout, coordinated modifiers" do
+  it "draws C12's adjectives side by side under one dotted line" do
+    withDrawing mentalMoralMuscular \strokes drawing → do
+      let
+        p = firstConjunct drawing
+        upper x = line strokes.light x 0 (x + 1605) 2140
+      (p >= 400 + 2147) `shouldEqual` true
+      map (present drawing)
+        [ upper p
+        , upper (p + 6344)
+        , upper (p + 10768)
+        , level "(and)" (p + 1672) 1680
+        , level "and" (p + 8016) 1680
+        ]
+        `shouldEqual` [ true, true, true, true, true ]
+      map (_ > p + 10768) (dividerAt drawing) `shouldEqual` Just true
+      dottedLines drawing
+        `shouldEqual` [ dottedAt strokes (p + 1603) (p + 12372) ]
+  it "hangs C12's first conjunct from the dotted line as it would alone" do
+    withDrawing mentalMoralMuscular \strokes drawing → do
+      let p = firstConjunct drawing
+      map (present drawing)
+        [ slanted "mental" (p + 2981) 3308
+        , line strokes.light (p + 1605) 2140 (p + 6357) 8476
+        , slanted "The" 1776 1168
+        ]
+        `shouldEqual` [ true, true, true ]
+  it "draws C14's phrases side by side, \"land\" clear below \"of\"" do
+    withDrawing heroOfTheBook \_ drawing →
+      phrasesOf drawing `shouldEqual` Just
+        { uppers: 2
+        , gap: 4424
+        , clear: true
+        , belowFoot: true
+        , belowSecond: true
+        }
+  it "runs a phrase's horizontal on past its object's last slant" do
+    withDrawing softWarmAndDry \_ drawing →
+      reachOf "mats" drawing `shouldEqual` Just true
+
+-- | The analysis's one drawing with the fixed metric, and the strokes,
+-- | laid out when the test runs.
+withDrawing ∷ Analysis → (Strokes → Drawing → Aff Unit) → Aff Unit
+withDrawing analysis check = deferred checked
+  where
+  checked _ = case strokesAndDrawing analysis of
+    Right { strokes, drawing } → check strokes drawing
+    Left reason → fail reason
+
+-- | The analysis's one drawing with the fixed metric, and the strokes.
+strokesAndDrawing
+  ∷ Analysis → Either String { strokes ∷ Strokes, drawing ∷ Drawing }
+strokesAndDrawing analysis = do
+  light ← note "light" (mkStroke (Geometry.fromInt 75) Solid)
+  dotted ← note "dotted" (mkStroke (Geometry.fromInt 75) Dotted)
+  drawings ← drawn fixtureSettings analysis
+  drawing ← note "not one drawing" (onlyOne drawings)
+  pure { strokes: { light, dotted }, drawing }
+
+-- | "Cats sleep on soft, warm, and dry mats.": coordinated adjectives on
+-- | a phrase's object, whose line is the phrase's horizontal.
+softWarmAndDry ∷ Analysis
+softWarmAndDry = analysisOf "Cats sleep on soft, warm, and dry mats." []
+  (clauseOf (phrase "Cats" []) (verb "sleep" []) Nothing [ onMats ])
+  where
+  onMats = onVerb (prepPhrase "on" (phrase "mats" [ coordinated ]))
+  coordinated = nounsCoordinated (adjective "soft") gaps
+  gaps = NonEmptyArray.cons' (understood "and" (adjective "warm"))
+    [ conjunction "and" (adjective "dry") ]
+
+-- | The one item, if there is exactly one.
+onlyOne ∷ ∀ a. Array a → Maybe a
+onlyOne items = case items of
+  [ item ] → Just item
+  _ → Nothing
+
+-- | The dotted line at C12's depth, from one x to another.
+dottedAt ∷ Strokes → Int → Int → Segment
+dottedAt strokes from to =
+  { from: at from 2138, to: at to 2138, stroke: strokes.dotted }
+
+present ∷ Drawing → Primitive → Boolean
+present drawing primitive = Array.elem primitive drawing.primitives

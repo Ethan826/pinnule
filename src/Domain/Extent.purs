@@ -18,8 +18,10 @@ module Domain.Extent
   , extentOf
   , bandsOf
   , shiftExtent
+  , lowerBands
   , merge
   , fit
+  , fitMoved
   , fitBelow
   , columnsOf
   ) where
@@ -28,7 +30,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Foldable (maximum, minimum)
-import Data.FoldableWithIndex (foldMapWithIndex)
+import Data.FoldableWithIndex (foldMapWithIndex, foldlWithIndex)
 import Data.Map (Map)
 import Data.Map as Map
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
@@ -95,6 +97,16 @@ shiftExtent amount (Extent bands) = Extent (map moved bands)
   moved interval =
     { left: interval.left <> amount, right: interval.right <> amount }
 
+-- | The extent of a drawing lowered by a whole number of bands: band j's
+-- | interval becomes band j + count's. Band j holds the y with
+-- | j × height < y ≤ (j + 1) × height, so a shape lowered count × height
+-- | occupies band j + count over the x-range it occupied in band j.
+lowerBands ∷ BigInt → Extent → Extent
+lowerBands count (Extent bands) = Extent
+  (foldlWithIndex renumbered Map.empty bands)
+  where
+  renumbered band found interval = Map.insert (band + count) interval found
+
 -- | Two extents joined band by band: in a band both occupy, from the
 -- | lesser left end to the greater right end. When the second has been
 -- | placed by `fit`, this is Kennedy's merge, the first's left end and
@@ -113,6 +125,20 @@ fit gap (Extent first) (Extent second) = maximum
   (Map.intersectionWith needed first second)
   where
   needed before after = before.right <> gap <> negateUnits after.left
+
+-- | `fit` of the first extent lowered `bands` whole bands and moved
+-- | `along` units right, without building the moved extent: the same as
+-- | `fit gap (shiftExtent along (lowerBands bands first)) second`.
+fitMoved ∷ Units → BigInt → Units → Extent → Extent → Maybe Units
+fitMoved gap bands along (Extent first) (Extent second) =
+  foldlWithIndex larger Nothing first
+  where
+  larger band found interval =
+    maybe found (largest found <<< neededBy interval)
+      (Map.lookup (band + bands) second)
+  neededBy before after =
+    before.right <> along <> gap <> negateUnits after.left
+  largest found needed = Just (maybe needed (max needed) found)
 
 -- | Kennedy's fit on the transposed axis (P2-T04 ruling 6, the design's
 -- | fork stacking): for extents whose bands are columns and whose

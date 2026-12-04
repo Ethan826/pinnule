@@ -150,3 +150,4 @@ hungFrom ∷ Branch → Array Branch
 hungFrom branch = case branch of
   Slant slant → slant.dependents
   Phrase phrase → phrase.dependents <> phrase.phraseDependents
+  Coordination _ → []

@@ -19,7 +19,7 @@
 -- | occupancy is a rectangle, as in Knuth's boxes and glue (The TeXbook,
 -- | 1984, chapters 11 and 12): fixed glue that neither stretches nor
 -- | shrinks.
-module Features.Layout (layout) where
+module Features.Layout (Crossed, layout, layoutCrossings) where
 
 import Prelude
 
@@ -27,14 +27,18 @@ import Data.Array as Array
 import Data.Bifunctor (bimap)
 import Data.Either (Either)
 import Data.Variant (Variant, expand)
-import Domain.Diagram (Diagram(..), Role)
+import Domain.Diagram (Baseline, Diagram(..), Role)
+import Domain.Fragment (Crossing)
 import Domain.Geometry (Point(..), Units)
 import Domain.Primitive (Drawing, Primitive(..), Segment, segmentBounds)
 import Domain.TextMetrics (MeasureErrors)
 import Features.Layout.Branch (partFragment)
-import Features.Layout.Failure (PlacementErrors)
+import Features.Layout.Failure (LayoutFailure, PlacementErrors)
 import Features.Layout.Line (Measured, lineOf, linePieces)
 import Features.Layout.Style (Style, strokeFor)
+
+-- | A drawing and the crossings its dotted lines may make.
+type Crossed = { drawing ∷ Drawing, crossings ∷ Array Crossing }
 
 -- | The clause's slots side by side, the dividers in the gaps between
 -- | them, and one baseline from the first slot's left end to the last
@@ -48,10 +52,31 @@ layout
   → Diagram
   → Either (Variant (MeasureErrors (PlacementErrors r))) Drawing
 layout style (ClauseDiagram baseline) =
-  bimap expand (drawingOf style baseline.role) clause
+  bimap expand (drawingOf style baseline.role) (clauseOf style baseline)
+
+-- | What `layout` draws, laid out once, with each dotted line a
+-- | coordination of modifiers draws and the stretches of its own
+-- | conjuncts' slants, the only strokes a check of that line lets it
+-- | cross (P2-T04b ruling 2, review rounds 2 and 3, F3 and F4); or the
+-- | failure `layout` gives.
+layoutCrossings
+  ∷ ∀ r
+  . Style
+  → Diagram
+  → Either (Variant (MeasureErrors (PlacementErrors r))) Crossed
+layoutCrossings style (ClauseDiagram baseline) =
+  bimap expand crossedOf (clauseOf style baseline)
   where
-  clause = lineOf style (const (partFragment style)) baseline.first
-    baseline.rest
+  crossedOf measured =
+    { drawing: drawingOf style baseline.role measured
+    , crossings: measured.fragment.crossings
+    }
+
+-- | The clause's slots measured on one baseline.
+clauseOf ∷ Style → Baseline → Either LayoutFailure Measured
+clauseOf style baseline = lineOf style (const (partFragment style))
+  baseline.first
+  baseline.rest
 
 -- | The clause's fragment under its baseline of the role, in pieces.
 drawingOf ∷ Style → Role → Measured → Drawing

@@ -66,6 +66,7 @@ partsOf branches anchors junctions =
     , shapes: []
     , extent: noExtent
     , junctions: []
+    , crossings: []
     }
 
 -- | Anchors on y = 0 from the left x to the right, marking the first and

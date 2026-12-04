@@ -7,7 +7,9 @@
 // may be `{ "phrase": { "preposition", "object", "modifiers" } }`, whose
 // preposition may be a word object with adverbs, whose object is a noun
 // phrase with its own modifiers and phrases, and whose `modifiers` are the
-// adverbs of the whole phrase (P2-T03 ruling 1). Blind spot: it judges the
+// adverbs of the whole phrase (P2-T03 ruling 1); and modifiers may be
+// `{ "coordinated": { "conjuncts", "joiners" } }`, whose conjuncts are
+// walked as modifiers (P2-T04b ruling 1). Blind spot: it judges the
 // shape of the JSON only, never whether the analysis is grammatically
 // right; the compiled check decodes it first.
 
@@ -38,11 +40,36 @@ const innerOf = (entry) => categoryOf(entry) === "phrase" ? []
 // The phrase a modifier holds, if it is one.
 const phraseIn = (entry) => categoryOf(entry) === "phrase" &&
   isObject(entry.phrase) ? [entry.phrase] : []
-// What hangs inside a modifier: a word's adverbs, or a phrase's adverbs of
-// its preposition, of itself, and its object's modifiers.
+// The coordination a modifier holds, if it is one: `{ "coordinated": {
+// "conjuncts", "joiners" } }` among a noun's or a verb's modifiers
+// (P2-T04b ruling 1).
+const coordinatedIn = (entry) => categoryOf(entry) === "coordinated" &&
+  isObject(entry.coordinated) ? [entry.coordinated] : []
+// What hangs inside a modifier: a word's adverbs, a phrase's adverbs of
+// its preposition, of itself, and its object's modifiers, or a
+// coordination's conjuncts.
 const nestedOf = (entry) => [...innerOf(entry), ...phraseIn(entry)
   .flatMap((phrase) => [...wordModifiers(phrase.preposition),
-    ...listOf(phrase.modifiers), ...listOf(phrase.object?.modifiers)])]
+    ...listOf(phrase.modifiers), ...nominalModifiers(phrase.object)]),
+  ...coordinatedIn(entry).flatMap((node) => listOf(node.conjuncts))]
+// The modifiers of a noun phrase, or of each conjunct of a compound of
+// them and its shared modifiers (P2-T04 ruling 1).
+const nominalModifiers = (part) => !isObject(part) ? []
+  : Array.isArray(part.conjuncts) ? [...listOf(part.shared),
+    ...part.conjuncts.flatMap(nominalModifiers)]
+  : listOf(part.modifiers)
+// The modifiers of a predicate: its verb's and its object's, or each
+// part's of a compound, its shared modifiers and its shared object's.
+const predicateModifiers = (predicate) => !isObject(predicate) ? []
+  : Array.isArray(predicate.conjuncts) ? [...listOf(predicate.shared),
+    ...predicate.conjuncts.flatMap(predicateModifiers),
+    ...nominalModifiers(predicate.sharedObject)]
+  : [...listOf(predicate.verb?.modifiers),
+    ...nominalModifiers(predicate.directObject)]
+// The modifiers a clause holds at its top, in every supported location:
+// its subject's, its predicate's, a compound's conjuncts' and shared ones.
+const clauseModifiers = (clause) => [...nominalModifiers(clause?.subject),
+  ...predicateModifiers(clause?.predicate)]
 // Every modifier in a tree, nested ones included, and every phrase.
 const everyModifier = (entries) =>
   entries.flatMap((entry) => [entry, ...everyModifier(nestedOf(entry))])
@@ -58,13 +85,16 @@ const nounPhrasesOf = (clause) => [clause?.subject, objectOf(clause),
 const holdsPhrase = (words) => categories(listOf(words)).includes("phrase")
 const holdsAdverb = (words) => categories(listOf(words)).includes("adverb")
 const anyPhrase = (shows) => anyWith((clause) => phrasesOf(clause).some(shows))
-// Every coordination in a value, with the field it stands under: a
+// Every compound in a value, with the field it stands under: a
 // `conjuncts` form of a nominal or a predicate (P2-T04 ruling 1), found
-// wherever it stands, in a phrase's object or a part's object as well.
+// wherever it stands, in a phrase's object or a part's object as well,
+// and never a coordination of modifiers, which stands under
+// `coordinated` (P2-T04b, review round 1, F3).
 const coordinationsIn = (value, field) => Array.isArray(value)
   ? value.flatMap((item) => coordinationsIn(item, field))
   : !isObject(value) ? []
-  : [...(Array.isArray(value.conjuncts) ? [{ field, node: value }] : []),
+  : [...(Array.isArray(value.conjuncts) && field !== "coordinated"
+    ? [{ field, node: value }] : []),
     ...Object.entries(value).flatMap(([key, inner]) =>
       coordinationsIn(inner, key))]
 const anyCoordination = (shows) => anyWith((clause) =>
@@ -74,6 +104,13 @@ const isCompound = (value) => isObject(value) && Array.isArray(value.conjuncts)
 const underField = (...fields) => ({ field, node }) =>
   fields.includes(field) && isCompound(node)
 const joinerKinds = ({ node }) => listOf(node.joiners).map(categoryOf)
+// A coordination of modifiers, at any depth and in every supported
+// location, a compound's conjuncts and shared modifiers included (review
+// round 1, F4), two or more of whose conjuncts are of the category.
+const coordinatedModifiers = (category) => anyWith((clause) =>
+  everyModifier(clauseModifiers(clause)).flatMap(coordinatedIn).some((node) =>
+    categories(listOf(node.conjuncts))
+      .filter((found) => found === category).length >= 2))
 
 // Each required example's name, what it must show, and the check.
 export const constructs = {
@@ -126,4 +163,10 @@ export const constructs = {
     anyCoordination((found) => joinerKinds(found).includes("understood"))],
   correlative: ["a compound with a correlative",
     anyCoordination(({ node }) => typeof node.correlative === "string")],
+  "coordinated-adjectives": ["two or more adjectives coordinated among " +
+    "a word's modifiers", coordinatedModifiers("adjective")],
+  "coordinated-adverbs": ["two or more adverbs coordinated among a word's " +
+    "modifiers", coordinatedModifiers("adverb")],
+  "coordinated-phrases": ["two or more phrases coordinated among a word's " +
+    "modifiers", coordinatedModifiers("phrase")],
 }

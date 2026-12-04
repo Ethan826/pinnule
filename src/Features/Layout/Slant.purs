@@ -18,6 +18,7 @@ module Features.Layout.Slant
   , slantDisplacement
   , slantAt
   , slantWord
+  , lineFragment
   , wordBoxAt
   , wordPolygonAt
   , wordSteps
@@ -171,6 +172,20 @@ dropBelowLine style = max settings.hangGap
   settings = settingsOf style
   descent = (fontOf style).descent
 
+-- | A slanted stroke alone, with the anchors given.
+lineFragment ∷ Style → Anchors → Segment → Fragment
+lineFragment style anchors segment =
+  { bounds: segmentBounds segment
+  , anchors
+  , primitives: [ SegmentPrimitive segment ]
+  , shapes: [ polygon ]
+  , extent: extentOf (settingsOf style).bandHeight polygon
+  , junctions: []
+  , crossings: []
+  }
+  where
+  polygon = slantPolygon segment
+
 -- | A slant from its attachment to the end given, and its word.
 slantTo
   ∷ ∀ r
@@ -198,18 +213,6 @@ anchorsAt point =
   , marked: { first: point, last: point }
   }
 
-lineFragment ∷ Style → Anchors → Segment → Fragment
-lineFragment style anchors segment =
-  { bounds: segmentBounds segment
-  , anchors
-  , primitives: [ SegmentPrimitive segment ]
-  , shapes: [ polygon ]
-  , extent: extentOf (settingsOf style).bandHeight polygon
-  , junctions: []
-  }
-  where
-  polygon = slantPolygon segment
-
 -- | The word along the slant, starting at `start`.
 wordFragment ∷ Style → Anchors → Point → TextSize → String → Fragment
 wordFragment style anchors start size word =
@@ -219,6 +222,7 @@ wordFragment style anchors start size word =
   , shapes: [ polygon ]
   , extent: extentOf settings.bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   polygon = slantedTextPolygon size start

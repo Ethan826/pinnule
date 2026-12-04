@@ -41,9 +41,10 @@ intentions.":
 Pre-release. Pinnule draws one-clause sentences: a subject, a verb, an
 optional direct object, modifiers with modifiers of their own ("very
 quietly"), prepositional phrases, nested ("the pitch of the musical
-note"), and compound parts ("James and John study and recite grammar and
-arithmetic"). Modifiers joined side by side, appositives and possessives
-come next, then complements and clauses. The intent is in [vision.md](vision.md), and
+note"), compound parts ("James and John study and recite grammar and
+arithmetic") and modifiers joined side by side ("the mental, moral, and
+muscular powers"). Appositives and possessives come next, then
+complements and clauses. The intent is in [vision.md](vision.md), and
 the current plan in
 [docs/plans/2026-12-01-phase-2-plan.md](docs/plans/2026-12-01-phase-2-plan.md).
 

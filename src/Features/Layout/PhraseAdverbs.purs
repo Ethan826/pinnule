@@ -121,11 +121,13 @@ startedWith steps fragments =
   , bottom: maximum (map bottomOf fragments)
   }
 
--- | The word an adverb's slant carries.
+-- | The word an adverb's slant carries; a coordination's, its first
+-- | conjunct's.
 wordOf ∷ Branch → String
 wordOf branch = case branch of
   Slant slant → slant.word
   Phrase phrase → phrase.preposition
+  Coordination coordination → wordOf coordination.first
 
 bottomOf ∷ Fragment → Units
 bottomOf fragment = yOf (maxCorner fragment.bounds)

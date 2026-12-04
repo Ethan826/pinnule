@@ -110,7 +110,9 @@ describe("examples gate, constructs", () => {
       [{ adjective: "x" }]), predicate: verb("v") }]],
     ["understood-joiner", [{ subject: joined([noun("a"), noun("b")], {},
       { understood: "and" }), predicate: verb("v") }],
-    [{ subject: pair, predicate: verb("v") }]],
+    [{ subject: pair, predicate: verb("v") }, { subject: noun("s",
+      [{ coordinated: joined([{ adjective: "a" }, { adjective: "b" }], {},
+        { understood: "and" }) }]), predicate: verb("v") }]],
     ["correlative", [{ subject: joined([noun("a"), noun("b")],
       { correlative: "Both" }), predicate: verb("v") }],
     [{ subject: pair, predicate: verb("v") }, { subject: noun("Both"),
@@ -135,6 +137,83 @@ describe("examples gate, constructs", () => {
         [`${set.name}: no example named "${name}"`]))
     }
   })
+  // P2-T04b ruling 6: each coordinated-modifier construct where its JSON
+  // shows it, at depth, and not in its near misses.
+  const coordinated = (items) => ({ coordinated: { conjuncts: items,
+    joiners: items.slice(1).map(() => ({ conjunction: "and" })) } })
+  const [adj, adv] = [(w) => ({ adjective: w }), (w) => ({ adverb: w })]
+  const onObject = (modifier) => phrase({ inner: [modifier] })
+  for (const [name, seen, missed] of [
+    ["coordinated-adjectives", [[[coordinated([adj("a"), adj("b")])]],
+      [[], [onObject(coordinated([adj("a"), adj("b"), phrase()]))]]],
+    [[[adj("a"), adj("b")]], [[coordinated([adj("a"), { noun: "b" }])]],
+      [[coordinated([adj("a")])]], [[{ coordinated: [adj("a"), adj("b")] }]],
+      [[], [coordinated([adv("a"), adv("b")])]]]],
+    ["coordinated-adverbs", [[[], [coordinated([adv("a"), adv("b")])]],
+      [[onObject(coordinated([adj("a"), adj("b")]))], [coordinated([
+        phrase({ inner: [coordinated([adj("c"), adj("d")])] }),
+        adv("a"), adv("b")])]]],
+    [[[], [adv("a"), adv("b")]], [[], [coordinated([adv("a"), phrase()])]],
+      [[coordinated([adj("a"), adj("b")])]]]],
+    ["coordinated-phrases", [[[], [coordinated([phrase(), phrase()])]],
+      [[coordinated([phrase(), adj("a"), phrase()])]]],
+    [[[], [phrase(), phrase()]], [[], [coordinated([phrase(), adv("a")])]],
+      [[], [coordinated([adv("a"), adv("b")])]]]],
+  ]) {
+    it(`sees ${name} where it is, at depth, and not in its near misses`,
+      () => assert.deepEqual([...seen, ...missed].map(([subject, verb]) =>
+        shown([name, subject, verb])),
+      [...seen.map(() => true), ...missed.map(() => false)]))
+  }
+  // Review round 1, F3 and F4: a coordination of modifiers is no compound,
+  // and is seen inside a compound's conjuncts and shared modifiers.
+  const galleryClause = (name) => JSON.parse(readFileSync(
+    `docs/gallery/${name}.json`, "utf8")).alternatives[0]
+  it("does not take the coordinated-adjectives analysis for a compound's",
+    () => {
+      const clause = galleryClause("coordinated-adjectives")
+      assert.deepEqual(["understood-joiner", "compound-subject",
+        "shared-modifier", "correlative"].map((name) =>
+        clauseShown(name)(clause)), [false, false, false, false])
+    })
+  it("sees coordinated modifiers inside compounds, in every location", () => {
+    const clause = galleryClause("coordinated-adjectives")
+    const adjectives = coordinated([adj("a"), adj("b")])
+    const adverbs = coordinated([adv("a"), adv("b")])
+    const both = (subject, predicate) => ({ subject, predicate })
+    assert.deepEqual([
+      ["coordinated-adjectives", both(joined([clause.subject, noun("b")]),
+        clause.predicate)],
+      ["coordinated-adjectives", both(joined([noun("a"), noun("b")],
+        { shared: [adjectives] }), verb("v"))],
+      ["coordinated-adjectives", both(noun("s"), { ...parts,
+        sharedObject: joined([noun("a", [adjectives]), noun("b")]) })],
+      ["coordinated-adjectives", onVerb(inPhrase(joined([noun("a"),
+        noun("b", [adjectives])])))],
+      ["coordinated-adverbs", both(noun("s"), joined([verb("v", [adverbs]),
+        verb("w")]))],
+      ["coordinated-adverbs", both(noun("s"), { ...parts,
+        shared: [adverbs] })],
+      ["coordinated-adverbs", both(noun("s"), joined([{ ...verb("v"),
+        directObject: noun("o", [inPhrase(noun("p"))]) }, verb("w")]))],
+    ].map(([name, found]) => clauseShown(name)(found)),
+    [true, true, true, true, true, true, false])
+  })
+  // P2-T04b ruling 6's three names, pinned here apart from the gate's list.
+  const coordinatedNames = ["coordinated-adjectives", "coordinated-adverbs",
+    "coordinated-phrases"]
+  it("requires P2-T04b's three names, and reports a set missing one", () => {
+    assert.deepEqual(coordinatedNames.filter((name) =>
+      !examples.requiredNames.includes(name)), [])
+    for (const set of examples.documentSets().slice(0, 2)) {
+      const found = markdown.scanSet(set.files).examples
+      const without = (name) => examples.coverageFindings(set.name,
+        found.filter((example) => example.name !== name))
+      assert.deepEqual(coordinatedNames.map(without),
+        coordinatedNames.map((name) => [`${set.name}: no example named ` +
+          `"${name}"`]))
+    }
+  })
   it("sees each construct in its gallery analysis, written in v2", () => {
     const fromGallery = examples.requiredNames.map((name) => ({ path: "d.md",
       line: 1, name, json: readFileSync(`docs/gallery/${name}.json`, "utf8") }))
@@ -147,6 +226,7 @@ describe("examples gate, constructs", () => {
       /example "([a-z-]+)"/.exec(finding)[1]), ["noun-subject",
       "pronoun-subject", "article", "adjective", "attributive-noun", "adverb",
       "adverb-of-adjective", "adverb-of-adverb", "adverb-of-phrase",
-      "adverb-of-preposition"])
+      "adverb-of-preposition", "coordinated-adjectives",
+      "coordinated-adverbs"])
   })
 })

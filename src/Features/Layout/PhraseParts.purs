@@ -19,6 +19,7 @@ module Features.Layout.PhraseParts
   , drawn
   , lineDrawn
   , lineEnds
+  , leastObjectShift
   ) where
 
 import Prelude
@@ -27,7 +28,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldl)
 import Data.Maybe (maybe)
-import Domain.Diagram (Part(..), PhraseBranch)
+import Domain.Diagram (Part(..), PhraseBranch, Role)
 import Domain.Extent (fit, merge)
 import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry
@@ -100,6 +101,12 @@ lineDrawn style parts =
 lineEnds ∷ Style → Parts → Line
 lineEnds style parts = lineOf style parts (objectEnd style parts)
 
+-- | The least the object of a phrase drawn in the role moves right: what
+-- | its inset adds to the word padding.
+leastObjectShift ∷ Style → Role → Units
+leastObjectShift style role =
+  objectInset style role <> negateUnits (settingsOf style).wordPadding
+
 -- | Where the horizontal ends: at the end of the object's stretch, moved
 -- | right by the object's shift.
 objectEnd ∷ Style → Parts → Point
@@ -124,8 +131,7 @@ objectShift ∷ Style → Parts → Units
 objectShift style parts = maybe inset (max inset) fitted
   where
   settings = settingsOf style
-  inset = objectInset style parts.hanging.role
-    <> negateUnits settings.wordPadding
+  inset = leastObjectShift style parts.hanging.role
   fitted = fit (sixteenthOfEm settings) hungFromSlant
     (branchesExtent parts.object)
   hung = parts.ofPreposition.fragments <> parts.ofPhrase.fragments

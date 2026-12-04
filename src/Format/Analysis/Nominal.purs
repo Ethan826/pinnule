@@ -17,6 +17,7 @@ import Prelude
 
 import Data.Argonaut.Core (Json, caseJsonObject)
 import Data.Array as Array
+import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Tuple (Tuple(..))
 import Domain.Grammar.Coordination (Compound(..))
@@ -36,11 +37,17 @@ import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Foreign.Object as Object
+import Format.Analysis.Conjuncts (conjunctsKey)
 import Format.Analysis.Coordination
   ( compoundDecoded
-  , conjunctsKey
   , coordinationFields
   , coordinationKeys
+  )
+import Format.Analysis.CoordinatedModifiers
+  ( articleRefused
+  , coordinatedKey
+  , coordinatedModifiers
+  , nestedRefused
   )
 import Format.Analysis.Later (laterAt, laterKeys, unsupported)
 import Format.Analysis.Modifier
@@ -72,14 +79,24 @@ phraseFields = [ "preposition", "object", "modifiers" ]
 nominal ∷ Decoder Nominal
 nominal = nominalAt 0
 
--- | A verb's modifier, at the top of the count.
+-- | A verb's modifier, at the top of the count: an adverb, a phrase, or
+-- | adverbs and phrases coordinated (P2-T04b ruling 1).
 verbModifier ∷ Decoder VerbModifier
 verbModifier = keyedOf
-  ( NonEmptyArray.cons'
-      (Tuple "adverb" (mapDecoder VerbModifier.Adverb adverb))
-      [ Tuple "phrase" (mapDecoder VerbModifier.Prepositional (phraseAt 0)) ]
+  ( NonEmptyArray.snoc verbConjunctChoices
+      (Tuple coordinatedKey (mapDecoder VerbModifier.Coordinate coordinated))
   )
-  (laterKeys [ "coordinated" ])
+  []
+  where
+  coordinated = coordinatedModifiers verbConjunct
+  verbConjunct = keyedOf verbConjunctChoices
+    [ Tuple "article" articleRefused, Tuple coordinatedKey nestedRefused ]
+
+-- | What a verb's modifier is, apart from a coordination of them.
+verbConjunctChoices ∷ NonEmptyArray (Tuple String (Decoder VerbModifier))
+verbConjunctChoices = NonEmptyArray.cons'
+  (Tuple "adverb" (mapDecoder VerbModifier.Adverb adverb))
+  [ Tuple "phrase" (mapDecoder VerbModifier.Prepositional (phraseAt 0)) ]
   where
   adverb = modifiedWord AdverbPhrase 0
 
@@ -131,22 +148,39 @@ nounPhraseAt depth = objectWith (judged known later) phraseOf
     in { head, modifiers }
 
 -- | A noun's modifier `depth` levels down, by its category, or, deeper
--- | than the limit, refused unread. It, `phraseAt` and `nominalAt` call
--- | one another; each takes its arguments, so the recursion is between
--- | functions, which purs allows.
+-- | than the limit, refused unread: an article, an adjective, an
+-- | attributive noun, a phrase, or the last three coordinated, which
+-- | stand at the same depth (P2-T04b ruling 1). It, `phraseAt` and
+-- | `nominalAt` call one another; each takes its arguments, so the
+-- | recursion is between functions, which purs allows.
 nounModifierAt ∷ Int → Decoder NounModifier
 nounModifierAt depth = keyed { decode = decode }
   where
   decode path json = tooDeepAt depth keyed path json
   keyed = keyedOf
-    ( NonEmptyArray.cons' (Tuple "article" article)
-        [ Tuple "adjective" adjective
-        , Tuple "noun" attributiveNoun
-        , Tuple "phrase" phrase
-        ]
+    ( NonEmptyArray.snoc
+        (NonEmptyArray.cons (Tuple "article" article) conjunctChoices)
+        (Tuple coordinatedKey (mapDecoder Modifier.Coordinate coordinated))
     )
-    (laterKeys [ "possessive", "coordinated" ])
+    (laterKeys [ "possessive" ])
   article = mapDecoder Modifier.Article oneWord
+  conjunctChoices = nounConjunctChoices depth
+  coordinated = coordinatedModifiers
+    ( keyedOf conjunctChoices
+        ( [ Tuple "article" articleRefused
+          , Tuple coordinatedKey nestedRefused
+          ]
+            <> laterKeys [ "possessive" ]
+        )
+    )
+
+-- | What a noun's modifier `depth` levels down may be as a conjunct: an
+-- | adjective, an attributive noun or a phrase.
+nounConjunctChoices
+  ∷ Int → NonEmptyArray (Tuple String (Decoder NounModifier))
+nounConjunctChoices depth = NonEmptyArray.cons' (Tuple "adjective" adjective)
+  [ Tuple "noun" attributiveNoun, Tuple "phrase" phrase ]
+  where
   adjective = mapDecoder Modifier.Adjective (modifiedWord AdjectivePhrase depth)
   attributiveNoun = mapDecoder Modifier.AttributiveNoun oneWord
   phrase = mapDecoder Modifier.Prepositional (phraseAt depth)

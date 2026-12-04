@@ -95,6 +95,7 @@ slantFragment style role attachment end =
   , shapes: [ polygon ]
   , extent: extentOf (settingsOf style).bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   segment = { from: attachment, to: end, stroke: strokeFor style role }
@@ -110,6 +111,7 @@ cornerFragment style role line =
   , shapes
   , extent: extentOfShapes (settingsOf style).bandHeight shapes
   , junctions: []
+  , crossings: []
   }
   where
   stroke = strokeFor style role
@@ -128,6 +130,7 @@ levelFragment style role junction end =
   , shapes: [ polygon ]
   , extent: extentOf (settingsOf style).bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   segment = { from: junction, to: end, stroke: strokeFor style role }

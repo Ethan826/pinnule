@@ -142,6 +142,7 @@ connectorFragment style role junction top =
   , shapes: [ polygon ]
   , extent: extentOf (settingsOf style).bandHeight polygon
   , junctions: []
+  , crossings: []
   }
   where
   segment = { from: junction, to: top, stroke: strokeFor style role }

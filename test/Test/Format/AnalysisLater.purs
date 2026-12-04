@@ -31,14 +31,6 @@ laterKeys =
     , path: "alternatives[0].subject.modifiers[0].possessive"
     , found: "an object"
     }
-  , { text: subjectWith (loveWithModifier coordinated)
-    , path: "alternatives[0].subject.modifiers[0].coordinated"
-    , found: "an object"
-    }
-  , { text: verbWith coordinated
-    , path: "alternatives[0].predicate.verb.modifiers[0].coordinated"
-    , found: "an object"
-    }
   , { text: subjectWith (loveWithModifier (wordObjectUnder "article"))
     , path: "alternatives[0].subject.modifiers[0].article"
     , found: "an object"
@@ -58,12 +50,8 @@ laterKeys =
   ]
   where
   subjectWith subject = loveConquersWith _ { subject = subject }
-  verbWith item = loveConquersWith _ { verb = conquersWith item }
-  conquersWith item =
-    "{ \"words\": [ \"conquers\" ], \"modifiers\": [ " <> item <> " ] }"
   loveWithModifier item =
     "{ \"head\": { \"noun\": \"Love\" }, \"modifiers\": [ " <> item <> " ] }"
   possessive = "{ \"possessive\": { \"head\": { \"noun\": \"Love\" } } }"
-  coordinated = "{ \"coordinated\": {} }"
   wordObjectUnder key = "{ \"" <> key <> "\": { \"word\": \"true\" } }"
   appositive = "{ \"head\": { \"noun\": \"Love\" }, \"appositive\": {} }"

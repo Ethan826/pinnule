@@ -8,9 +8,12 @@ that passes the check; copy the shape from there.
 
 A field that holds nothing may be left out. A missing `modifiers` means
 none, and so does `"modifiers": []` or `"modifiers": null`. A missing
-`directObject` means none, and so does `"directObject": null`; a list is
-refused there, since a direct object is one noun phrase. A field Pinnule does not know is refused, not
-ignored, so a misspelled field fails with its path.
+`directObject` means none, and so does `"directObject": null`. A subject,
+a direct object and the object of a preposition are each one object: a
+noun phrase, or a compound of noun phrases in the `conjuncts` form
+("Compound parts" below), never a bare list, which is refused. A field
+Pinnule does not know is refused, not ignored, so a misspelled field fails
+with its path.
 
 ## The document
 
@@ -42,7 +45,7 @@ predicate.
 | Field | Holds |
 |---|---|
 | `words` | A list of the verb's words, one or more, as strings: `["conquers"]`, `["is", "falling"]`. Helping verbs are part of the verb. |
-| `modifiers` | A list of the words and phrases that modify the verb, each written `{ "adverb": "quietly" }`, or with its own modifiers as a word object ("A word with modifiers" below), or `{ "phrase": … }` ("A prepositional phrase" below). Leave it out when there are none. |
+| `modifiers` | A list of the words and phrases that modify the verb, each written `{ "adverb": "quietly" }`, or with its own modifiers as a word object ("A word with modifiers" below), or `{ "phrase": … }` ("A prepositional phrase" below), or several of these joined as `{ "coordinated": … }` ("Coordinated modifiers" below). Leave it out when there are none. |
 
 ## A noun phrase
 
@@ -52,7 +55,7 @@ phrases.
 | Field | Holds |
 |---|---|
 | `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`. |
-| `modifiers` | A list of the words and phrases that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`, or `{ "phrase": … }` ("A prepositional phrase" below); an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
+| `modifiers` | A list of the words and phrases that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`, or `{ "phrase": … }` ("A prepositional phrase" below), or several joined as `{ "coordinated": … }` ("Coordinated modifiers" below); an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
 
 ## A word
 
@@ -62,8 +65,8 @@ it appears in the sentence, with the same capital letters and without the
 punctuation around it. `{ "adjective": "cold" }` is the adjective *cold*.
 
 Each place takes only its own categories. A noun's modifiers are
-`article`, `adjective`, `noun` or `phrase`; a verb's modifiers are
-`adverb` or `phrase`.
+`article`, `adjective`, `noun`, `phrase` or `coordinated`; a verb's
+modifiers are `adverb`, `phrase` or `coordinated`.
 `{ "adverb": "quietly" }` among a noun's modifiers is refused, with its
 path and the categories that place takes. An object with two keys, or
 none, is refused the same way.
@@ -142,6 +145,29 @@ at `shared`, a part's own object beside a shared one at that part's
 `directObject`, and a field of the other form (`head` beside `conjuncts`)
 as unknown.
 
+## Coordinated modifiers
+
+Two or more modifiers of one word may be joined by conjunctions: the
+adjectives *mental, moral, and muscular* of *powers*, the adverbs
+*deliberately and presumptuously* of *sin*, the phrases *from a strange
+land and of a strange parentage* of *came*. Write them as one modifier
+of that word, `{ "coordinated": { … } }`, with these fields:
+
+| Field | Holds |
+|---|---|
+| `conjuncts` | The joined modifiers in the sentence's order, two or more, each written as it would be alone. Under a noun each is an `adjective`, a `noun` or a `phrase`, mixed as the sentence has them; under the verb each is an `adverb` or a `phrase`. |
+| `joiners` | One joiner for each gap between conjuncts, in order, as in a compound: `{ "conjunction": "and" }` or `{ "understood": "and" }`. |
+
+A modifier that describes the word on its own, not as one of the joined
+words, stays outside the coordination, as *The* does in *The mental,
+moral, and muscular powers*. Each of these is refused with its path, and
+reported with whatever else fails: fewer than two conjuncts, a count of
+joiners other than one per gap, an `article` as a conjunct ("an article
+cannot be coordinated"), a `coordinated` inside a conjunct ("a
+coordination cannot hold a coordination"), a `correlative` ("a
+correlative on modifiers is not drawn yet"), and a category the place
+does not take, such as an `adverb` among a noun's conjuncts.
+
 ## Categories
 
 A head may be:
@@ -192,10 +218,9 @@ may be:
 ## Keys for later
 
 Format 2 reserves these keys for constructs Pinnule cannot draw yet:
-`appositive`, `name` (a head of several words), `possessive`,
-`coordinated` (modifiers joined side by side, *tall, dark, and
-handsome*), and a word written as an object under `article` or a noun's
-`noun` (`{ "article": { "word": "The" } }`).
+`appositive`, `name` (a head of several words), `possessive`, and a word
+written as an object under `article` or a noun's `noun`
+(`{ "article": { "word": "The" } }`).
 Each is refused with its path and "not supported yet (Phase 2)". Decline
 a sentence that needs one.
 

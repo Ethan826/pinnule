@@ -18,6 +18,9 @@ import Test.Domain.PrimitiveProperties
   ( directionProperties
   , segmentProperties
   )
+import Test.Features.LayoutCoordinatedGenerated (layoutCoordinatedGenerated)
+import Test.Features.LayoutCoordinatedOracles (layoutCoordinatedOraclesSpec)
+import Test.Features.LayoutCoordinatedTimed (layoutCoordinatedTimedSpec)
 import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
 import Test.Features.LayoutForksGenerated (layoutForksGenerated)
 import Test.Features.LayoutGeometryProperties
@@ -27,6 +30,8 @@ import Test.Features.LayoutGeometryProperties
 import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
 import Test.Features.LayoutProperties (layoutProperties)
+import Test.Features.LayoutRiseInPlace (layoutRiseInPlaceSpec)
+import Test.Features.LayoutScanBudget (layoutScanBudgetSpec)
 import Test.Features.NotationProperties (notationProperties)
 import Test.Features.ValidateProperties (validateProperties)
 import Test.Format.JsonProperties (jsonProperties)
@@ -34,9 +39,15 @@ import Test.Deferred (deferred)
 import Test.Sampled (Sampled, SampledGroup)
 import Test.Spec (Spec, describe, it)
 
--- | Every spec of the slow tier.
+-- | Every spec of the slow tier: the groups at their full sizes, then the
+-- | brute-force oracles.
 slowSpec ∷ Spec Unit
-slowSpec = for_ groups fullGroup
+slowSpec = do
+  for_ groups fullGroup
+  layoutCoordinatedOraclesSpec
+  layoutCoordinatedTimedSpec
+  layoutScanBudgetSpec
+  layoutRiseInPlaceSpec
 
 -- | Every group of generated properties, in the fast tier's order.
 groups ∷ Array SampledGroup
@@ -58,6 +69,7 @@ groups =
   , layoutPhrasesGenerated
   , layoutForksGenerated
   , within "Features.Layout, a fork's spacings" layoutForkStackLeast
+  , layoutCoordinatedGenerated
   ]
 
 -- | The group under one more describe, where the fast tier runs it.
