@@ -81,7 +81,7 @@ that nobody can explain.
 A departure from a published source can be justified, but only with all
 of the following, gathered before approval:
 
-- A demonstrated need. Show that the published mechanism, modelled
+- A demonstrated need. Show that the published mechanism, modeled
   faithfully, fails a real requirement. "It might not handle X" is a
   hypothesis; build the case and run it.
 - A clear argument for why the departure is correct: what it

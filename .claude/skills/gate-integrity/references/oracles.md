@@ -6,7 +6,7 @@ the obligations; this file covers how to meet them.
 
 Two related techniques are covered in adversarial-procedure-review and
 not repeated here: fixing an oracle's grammar and bounds before running
-it (and labelling any change made after a run), with cross-checks of a
+it (and labeling any change made after a run), with cross-checks of a
 fast search's "none found" against brute force; and testing a failure
 classifier by injecting each failure directly.
 

@@ -49,7 +49,7 @@ gate measures a proxy, and the gap needs a test or a written limit.
   configuration: what it cannot see (aliases, re-exports, generated
   code, unscanned directories). Section 10 lists the common ones.
 - A rule that no gate checks yet may stand as a **review convention**,
-  if it is listed, labelled as a convention and given a reason why no
+  if it is listed, labeled as a convention and given a reason why no
   gate exists. Each convention is a candidate for a gate. A budget with a
   standing exception is a convention and does not count as a gate.
 
@@ -209,7 +209,7 @@ the other.
 
 ## 8. Gates that stop looking
 
-A gate is written against a precondition: every colour comes from the
+A gate is written against a precondition: every color comes from the
 token file, every test lives under one directory, every module has a
 marker. When the codebase outgrows the precondition, the gate keeps
 running and passes vacuously, because the things it should check are no
@@ -295,7 +295,7 @@ must-fail cases. skill-update covers registering that check.
 ## Review checklist
 
 1. Does each gate state its rule and its blind spot? Is every ungated
-   rule listed as a labelled convention, with a reason?
+   rule listed as a labeled convention, with a reason?
 2. Does every semantic check use a parser and fail closed on what it
    cannot resolve? Is every text check scoped, over-matching and
    documented as such?
@@ -318,7 +318,7 @@ must-fail cases. skill-update covers registering that check.
 9. Does the authoritative place (CI, or the documented check command)
    run every gate? Does each expensive check name its triggers and its
    required evidence? Is any gate only in a hook?
-10. Are report-only suites labelled, with their failures tracked? Are
+10. Are report-only suites labeled, with their failures tracked? Are
     required correctness checks gating and deterministic?
 11. Are the enforcement limits written down where the gates are
     documented?

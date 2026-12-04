@@ -8,7 +8,7 @@ SKILL.md, section 3, above all its empty-input case and its scan floor.
 Illustrations are in TypeScript or POSIX shell. They are small and the
 same mechanisms occur in other stacks.
 
-## The catalogue
+## The catalog
 
 ### Test files that no runner collects
 
@@ -48,7 +48,7 @@ status is that of `tee`, which succeeds.
 
 ### A resolver that returns null
 
-A gate that resolves names to values (colour tokens to colours, config
+A gate that resolves names to values (color tokens to colors, config
 keys to settings, symbols to definitions) and then skips anything that
 resolved to null measures nothing once resolution breaks.
 

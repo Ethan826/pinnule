@@ -94,7 +94,7 @@ reason (section 5). Under the default policy, the list is empty.
 
 ## 6. A resolver that returned null
 
-**Setup.** An accessibility gate resolved each colour token in the
+**Setup.** An accessibility gate resolved each color token in the
 interface to a value and checked foreground and background pairs for
 contrast.
 
