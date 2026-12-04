@@ -18,6 +18,10 @@ import Test.Domain.PrimitiveProperties
   ( directionProperties
   , segmentProperties
   )
+import Test.Domain.CurveProperties (curveProperties)
+import Test.Features.LayoutAppositivesGenerated
+  ( layoutAppositivesGenerated
+  )
 import Test.Features.LayoutCoordinatedGenerated (layoutCoordinatedGenerated)
 import Test.Features.LayoutCoordinatedOracles (layoutCoordinatedOraclesSpec)
 import Test.Features.LayoutCoordinatedTimed (layoutCoordinatedTimedSpec)
@@ -60,6 +64,7 @@ groups =
   , arithmeticProperties
   , directionProperties
   , segmentProperties
+  , curveProperties
   , extentStackingProperties
   , validateProperties
   , notationProperties
@@ -74,6 +79,7 @@ groups =
   , within "Features.Layout, a fork's spacings" layoutForkStackLeast
   , layoutCoordinatedGenerated
   , layoutDescendersGenerated
+  , layoutAppositivesGenerated
   ]
 
 -- | The group under one more describe, where the fast tier runs it.

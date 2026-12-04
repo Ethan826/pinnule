@@ -38,10 +38,10 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl)
-import Data.Maybe (fromMaybe, maybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String (joinWith)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Slot, SlotAppositive)
+import Domain.Diagram (Apposition(..), Slot, SlotAppositive)
 import Domain.Extent (Extent, merge, noExtent)
 import Domain.Fragment
   ( Anchors
@@ -77,10 +77,10 @@ type SlotParts =
 -- | tree order, to lay out its words or a branch.
 slotFragmentWith
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
-slotFragmentWith branches style line slot =
-  layoutOf branches style line slot
-  where
-  layoutOf = maybe plainSlot appositiveSlot slot.appositive
+slotFragmentWith branches style line slot = case slot.appositive of
+  Just (SimpleApposition appositive) →
+    appositiveSlot appositive branches style line slot
+  _ → plainSlot branches style line slot
 
 -- | The merged extent of the slot's branches alone.
 branchesExtent ∷ SlotParts → Extent

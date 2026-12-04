@@ -141,6 +141,7 @@ straightOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → bothOf (cornerSegments corner)
   LabelPrimitive _ → []
+  CurvePrimitive _ → []
   where
   bothOf parts = [ parts.first, parts.second ]
 

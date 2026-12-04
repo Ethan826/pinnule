@@ -16,7 +16,12 @@
 -- |   the label's font size / 16 rounded up, from each glyph's descender
 -- |   box, measured as `Test.OverlapMargin.apartBy` measures, and
 -- |   equality is clear (`Test.DescenderChecks`);
--- | - no two labels' text boxes overlap.
+-- | - no two labels' text boxes overlap;
+-- | - its bounds hold each curve's ink box, and no curve's envelope meets
+-- |   a label's text box, decided by the separating axis test along the
+-- |   edge normals of both polygons (`Test.Overlap`, `Test.CurveShapes`;
+-- |   P2-T05b ruling 2): a curve's envelope is no rectangle, so the four
+-- |   fixed axes of layout's strokes cannot decide it.
 -- |
 -- | Every box here is computed from the drawing's primitives and the
 -- | metric alone, apart from layout's own code. Touching is not crossing.
@@ -38,17 +43,27 @@ import Domain.Geometry
   , minCorner
   , toBigInt
   )
-import Domain.Primitive (Drawing, Label, Segment, rightward, segmentBounds)
+import Domain.Primitive
+  ( Curve
+  , Drawing
+  , Label
+  , Segment
+  , rightward
+  , segmentBounds
+  )
 import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.CurveShapes (curveInk)
 import Test.DescenderChecks (nearDescenders)
 import Test.DrawingShapes
   ( Shape
   , bodyOf
   , cornerOf
+  , curveOf
   , labelOf
   , meetFault
+  , placedCurve
   , placedJoin
   , placedStroke
   , placedText
@@ -76,6 +91,7 @@ boundsFaults metrics drawing = unplaced <> outside
   required = map segmentRequirement segments
     <> Array.mapMaybe joinRequirement joins
     <> Array.mapMaybe (labelRequirement metrics) labels
+    <> map curveRequirement (Array.mapMaybe curveOf drawing.primitives)
   outside = Array.mapMaybe (outsideFault drawing.bounds) required
 
 -- | Strokes crossing text boxes, and text boxes overlapping, in a drawing
@@ -89,12 +105,18 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
   joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
   texts = map (placedText metrics) labels
   unplaced = Array.mapMaybe unplacedFault (strokes <> joins <> texts)
+  curves = map placedCurve (Array.mapMaybe curveOf drawing.primitives)
   crossings = Array.concatMap labelCrossings labels <> joinCrossings
+    <> curveCrossings
   labelCrossings = crossingsOf metrics (toBigInt textGap) segments
   joinCrossings = do
     join ← joins
     text ← texts
     meetFault " crosses " join text
+  curveCrossings = do
+    curve ← curves
+    text ← texts
+    meetFault " crosses " curve text
   overlaps = do
     pair ← pairs texts
     meetFault " overlaps " pair.first pair.second
@@ -132,6 +154,13 @@ joinRequirement shape = requirementOf <$> shape.polygon
   where
   requirementOf polygon =
     { name: shape.name, corners: roundedOutward polygon }
+
+-- | A curve's ink box (`Test.CurveShapes`), which the bounds must hold.
+curveRequirement ∷ Curve → { name ∷ String, corners ∷ Corners }
+curveRequirement curve =
+  { name: "ink box of curve " <> show curve.from <> " " <> show curve.to
+  , corners: curveInk curve
+  }
 
 -- | T01's box for a segment.
 segmentRequirement ∷ Segment → { name ∷ String, corners ∷ Corners }

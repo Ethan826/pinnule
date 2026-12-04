@@ -46,7 +46,8 @@ import Domain.Diagram (Branch, Conjunct, Fork, Role)
 import Domain.Extent (bandsOf, fit)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry
-  ( Point(..)
+  ( Offset(..)
+  , Point(..)
   , Units
   , fromInt
   , halfRoundedUp
@@ -56,6 +57,8 @@ import Domain.Geometry
 import Domain.Primitive (strokeWidth)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.ForkDraw (bodyOf)
+import Features.Layout.ForkFrame (Frame)
+import Features.Layout.ForkOutline (Outline, movedOutline)
 import Features.Layout.ForkHeights
   ( Settled
   , Stacking
@@ -94,8 +97,13 @@ type ForkMeasures =
   }
 
 -- | The fork as a slot's parts, its shared modifiers and its body as its
--- | branches, and the stretches of its line not drawn.
-type ForkParts = { parts ∷ SlotParts, gaps ∷ Array Gap }
+-- | branches, the stretches of its line not drawn, and its outline
+-- | (`Features.Layout.ForkOutline`), which a compound appositive's
+-- | parentheses stand by (P2-T05b ruling 3).
+type ForkParts = { parts ∷ SlotParts, gaps ∷ Array Gap, outline ∷ Outline }
+
+-- | The body drawn, and its outline on its own axes.
+type Body = { fragment ∷ Fragment, outline ∷ Outline }
 
 -- | A correlative's dotted line in sixteenths of an em: half an em, a
 -- | line of several dots (owner ruling R2 (b); HL p. 39).
@@ -142,22 +150,44 @@ assembled stacking settled shared =
   fork = stacking.fork
   conjuncts = map _.fragment settled.conjuncts
   frame = stackedFrame stacking settled
-  body = bodyOf style { role: fork.role, joinerRole: fork.joinerRole } frame
-    (NonEmptyArray.toArray conjuncts)
+  body =
+    { fragment:
+        bodyOf style { role: fork.role, joinerRole: fork.joinerRole } frame
+          (NonEmptyArray.toArray conjuncts)
+    , outline: bodyOutline frame (NonEmptyArray.toArray conjuncts)
+    }
+
+-- | The body's outline on its own axes: each line's height and end, the
+-- | conjuncts' attachments and the apexes; no shared attachment yet.
+bodyOutline ∷ Frame → Array Fragment → Outline
+bodyOutline frame conjuncts =
+  { lines: map lineEnd frame.lines
+  , attachments: Array.concatMap attachmentsOf conjuncts
+  , opening: frame.opening
+  , closing: frame.closing
+  , firstShared: Nothing
+  }
+  where
+  lineEnd line = { y: line.y, end: line.to }
+  attachmentsOf conjunct = map xOf conjunct.anchors.attachments
+  xOf (Point point) = point.x
 
 -- | An opening fork: the merged segment, then the body, its apex at the
 -- | least x past the segment that its fit after the shared modifiers
 -- | allows; a closing apex, if any, ends the part, the line undrawn
 -- | between the two.
 openingParts
-  ∷ Style → Merged → Fragment → Units → Maybe Units → ForkParts
+  ∷ Style → Merged → Body → Units → Maybe Units → ForkParts
 openingParts style shared body apex closing =
   { parts: partsOf (Array.snoc shared.fragments placed) anchors
-      (body.junctions <> sharedJunctions shared)
+      (body.fragment.junctions <> sharedJunctions shared)
   , gaps: [ { from: placedApex, to: fromMaybe bodyEnd placedClosing } ]
+  , outline: (movedOutline moved body.outline)
+      { firstShared = Array.head shared.positions }
   }
   where
-  atZero = shift (negateUnits apex) body
+  moved = Offset { x: placedApex <> negateUnits apex, y: fromInt 0 }
+  atZero = shift (negateUnits apex) body.fragment
   placedApex = maybe shared.length (max shared.length)
     (fit (sixteenthOfEm (settingsOf style)) shared.extent atZero.extent)
   placed = shift placedApex atZero
@@ -169,15 +199,17 @@ openingParts style shared body apex closing =
 
 -- | A closing fork: the body, then the merged segment from its apex, its
 -- | shared modifiers fitted after the body.
-closingParts ∷ Style → Merged → Fragment → Units → ForkParts
+closingParts ∷ Style → Merged → Body → Units → ForkParts
 closingParts style shared body apex =
-  { parts: partsOf (Array.cons body moved) anchors
-      (body.junctions <> sharedJunctions shared)
+  { parts: partsOf (Array.cons body.fragment moved) anchors
+      (body.fragment.junctions <> sharedJunctions shared)
   , gaps: []
+  , outline: body.outline
+      { firstShared = (_ <> start) <$> Array.head shared.positions }
   }
   where
   start = maybe apex (max apex)
-    (fit (sixteenthOfEm (settingsOf style)) body.extent shared.extent)
+    (fit (sixteenthOfEm (settingsOf style)) body.fragment.extent shared.extent)
   moved = map (shift start) shared.fragments
   lastAttached = foldl max apex (map (_ <> start) shared.positions)
   anchors = anchorsOf apex (start <> shared.length) apex lastAttached

@@ -34,12 +34,13 @@ import Domain.Diagram
   )
 import Domain.Diagram.Appositive (slotBranches)
 import Domain.Fragment (Fragment, shift)
-import Domain.Geometry (Offset(..), Point(..), Units, fromInt)
+import Domain.Geometry (Point(..), Units, fromInt)
+import Features.Layout.Apposed (SlotMeasures)
 import Features.Layout.Coordination (DepthRule(..), hungCoordination)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Fork (ForkParts)
-import Features.Layout.ForkPlaced (forkLine, forkLowered, plainLine)
 import Features.Layout.ForkPlaced as ForkPlaced
+import Features.Layout.Parts as Parts
 import Features.Layout.Hanging (Hanging, branchRole, hungSlant)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Line (Measured)
@@ -57,7 +58,7 @@ import Features.Layout.Precision
   , precisionAt
   , withoutSteps
   )
-import Features.Layout.Slot (SlotParts, movedSlot, slotFragmentWith)
+import Features.Layout.Slot (SlotParts, slotFragmentWith)
 import Features.Layout.Style (Style)
 import Features.Layout.Within
   ( Within
@@ -78,10 +79,11 @@ branchFragment ∷ Style → Branch → Either LayoutFailure Fragment
 branchFragment style = branchAt (topOf style) branchRole origin
 
 -- | A slot on the clause's baseline, its line's left end at the origin,
--- | each branch in its own role, drawn exactly.
+-- | each branch in its own role, drawn exactly: measured as the part it
+-- | is on the baseline, a compound appositive's fork and parentheses
+-- | included (`partFragment`).
 slotFragment ∷ Style → Slot → Either LayoutFailure Fragment
-slotFragment style slot =
-  _.fragment <$> slotAt (topOf style) branchRole origin slot
+slotFragment style slot = _.fragment <$> partFragment style (Plain slot)
 
 -- | A part on the clause's baseline, its line's left end at the origin,
 -- | each branch in its own role, drawn exactly, with the stretches of the
@@ -145,45 +147,35 @@ unloweredAt
 unloweredAt within hanging branch =
   unlowered <$> hangBelow Nothing within hanging branch
 
--- | A part on a line at y = 0 from the origin: a slot, or a fork.
+-- | A part on a line at y = 0 from the origin (`Features.Layout.Parts`).
 partMeasured
   ∷ Within → (Branch → Role) → Part → Either LayoutFailure Measured
-partMeasured within roleOf part = case part of
-  Plain slot → plainLine (slotAt within roleOf origin slot)
-  Forked fork → forkLine (forkAt within roleOf level fork)
-  where
-  level = fromInt 0
+partMeasured within roleOf part =
+  Parts.partMeasured (slotMeasures within roleOf) part
 
--- | A part on a line at the height given from x = 0, as a fork that
--- | holds coordinated modifiers measures its conjuncts' lines where they
--- | are drawn (`Features.Layout.ForkPlaced`): a slot measured there, or a
--- | fork measured there and lowered there, its extent built anew.
+-- | A part on a line at the height given from x = 0.
 partMeasuredAt
   ∷ Within → (Branch → Role) → Units → Part → Either LayoutFailure Measured
-partMeasuredAt within roleOf height part = case part of
-  Plain slot → plainLine (slotAt within roleOf at slot)
-  Forked fork → forkLowered within.style height
-    (forkAt within roleOf height fork)
-  where
-  at = Point { x: fromInt 0, y: height }
+partMeasuredAt within roleOf height part =
+  Parts.partMeasuredAt (slotMeasures within roleOf) height part
 
--- | A part whose line's left end is the point, as a slot's parts: a
--- | slot measured there, or a fork measured at the origin and moved
--- | there, its extents built anew where it then stands.
+-- | A part whose line's left end is the point, as a slot's parts.
 partAt
   ∷ Within → (Branch → Role) → Point → Part → Either LayoutFailure SlotParts
-partAt within roleOf at part = case part of
-  Plain slot → slotAt within roleOf at slot
-  Forked fork → forkMovedTo within roleOf at fork
+partAt within roleOf at part = Parts.partAt (slotMeasures within roleOf) at
+  part
 
--- | A fork measured with its apex at the origin, or at the point's
--- | height if it holds coordinated modifiers, and moved to the point.
-forkMovedTo
-  ∷ Within → (Branch → Role) → Point → Fork → Either LayoutFailure SlotParts
-forkMovedTo within roleOf (Point point) fork =
-  movedTo <$> forkAt within roleOf point.y fork
+-- | How a slot's noun and a fork are measured, each branch in the role
+-- | the function gives it.
+slotMeasures ∷ Within → (Branch → Role) → SlotMeasures
+slotMeasures within roleOf =
+  { noun: slotAt within roleOf
+  , fork: forkThere
+  , precision: within.precision
+  , style: within.style
+  }
   where
-  movedTo found = movedSlot within.style (Offset point) found.parts
+  forkThere precision = forkAt (atPrecision within precision) roleOf
 
 -- | A fork with its apex at the origin, its parts and branches in the
 -- | role the function gives, measured where it is drawn, its apex at the

@@ -26,7 +26,11 @@ import Data.Maybe (Maybe(..), fromMaybe')
 import Domain.Grammar (Analysis, NounPhrase)
 import Domain.Grammar.Head (Head)
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier (Appositive, NounModifier)
+import Domain.Grammar.Modifier
+  ( Appositive(..)
+  , AppositivePhrase
+  , NounModifier
+  )
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.Possessive (PossessiveModifier(..))
 import Domain.Grammar.Possessive as Possession
@@ -69,8 +73,9 @@ possessiveWith head modifiers =
   Modifier.Possessive (Possession.Possessive { head, modifiers })
 
 -- | The noun phrase with the appositive given.
-withAppositive ∷ Appositive → NounPhrase → NounPhrase
-withAppositive appositive phrase = phrase { appositive = Just appositive }
+withAppositive ∷ AppositivePhrase → NounPhrase → NounPhrase
+withAppositive appositive phrase =
+  phrase { appositive = Just (SimpleAppositive appositive) }
 
 -- | C10, HL 17.14: "St. Helena", a name with its abbreviation period, as
 -- | the object of "from".

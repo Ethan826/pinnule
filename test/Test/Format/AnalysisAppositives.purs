@@ -1,7 +1,8 @@
 -- | Appositives in JSON v2 (P2-T05 ruling 4): a noun phrase may carry
 -- | `"appositive": <noun phrase>`, wherever a noun phrase stands on a
--- | level line. An appositive on an appositive and a coordinated
--- | appositive are refused at their paths as not drawn yet. Each
+-- | level line. An appositive on an appositive is refused at its path as
+-- | not drawn yet; a coordinated appositive is read since P2-T05b
+-- | (`Test.Format.AnalysisCompoundAppositives`). Each
 -- | possessive and each appositive level counts toward the depth limit
 -- | (ruling 3).
 module Test.Format.AnalysisAppositives (analysisAppositivesSpec) where
@@ -47,15 +48,11 @@ analysisAppositivesSpec = describe "Format.Analysis, appositives" do
         , found: "an object"
         }
         []
-  it "refuses a coordinated appositive at its path" $ deferred \_ →
-    decodedAnalysis (loveConquersWith _ { subject = loveWith coordinated })
-      `shouldEqual` refused
-        { path: "alternatives[0].subject.appositive.conjuncts"
-        , expected: "one noun phrase: a coordinated appositive is not drawn "
-            <> "yet (P2-T05b)"
-        , found: "an array"
-        }
-        []
+  it "reads a coordinated appositive, which P2-T05b draws" $ deferred \_ →
+    map isRight
+      [ decodedAnalysis (loveConquersWith _ { subject = loveWith coordinated })
+      ]
+      `shouldEqual` [ true ]
   it "decodes possessives nested to the depth limit, and refuses one more"
     $ deferred \_ → do
         map isRight [ decodedAnalysis (possessives 32) ]

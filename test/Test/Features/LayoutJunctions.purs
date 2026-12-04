@@ -114,8 +114,7 @@ slantedLabels drawing = Array.filter slanted labels
   slanted label = label.direction == threeFour
   labelOf primitive = case primitive of
     LabelPrimitive label → [ label ]
-    SegmentPrimitive _ → []
-    CornerPrimitive _ → []
+    _ → []
 
 -- | For each phrase, whether its slant ends where its horizontal starts
 -- | and the two are drawn as one corner, from the slant's start through

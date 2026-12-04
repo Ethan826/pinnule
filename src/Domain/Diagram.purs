@@ -8,6 +8,7 @@ module Domain.Diagram
   , Part(..)
   , Slot
   , SlotAppositive
+  , Apposition(..)
   , Fork
   , Conjunct
   , Branch(..)
@@ -133,14 +134,23 @@ type Slot =
   , -- | What hangs below the stretch: the slants for "The", "cold" and
     -- | "November" under "rain" in the same sentence (section 2.6).
     branches ∷ Array Branch
-  , -- | The appositive written after the words, if any: "disciple" with
-    -- | "the" and "beloved" under it, after "John" (2.17, P2-T05).
-    appositive ∷ Maybe SlotAppositive
+  , -- | The appositive after the words, if any: "disciple" after "John".
+    appositive ∷ Maybe Apposition
   }
 
 -- | An appositive's words, written in parentheses as one label, and the
 -- | branches hanging under them (`Domain.Diagram.Appositive`).
 type SlotAppositive = { words ∷ NonEmptyArray String, branches ∷ Array Branch }
+
+-- | A simple appositive, or a compound one drawn as a fork (P2-T05b).
+data Apposition = SimpleApposition SlotAppositive | CompoundApposition Fork
+
+derive instance Eq Apposition
+
+instance Show Apposition where
+  show apposition = case apposition of
+    SimpleApposition simple → shownWith "SimpleApposition" (show simple)
+    CompoundApposition fork → shownWith "CompoundApposition" (show fork)
 
 -- | What hangs below a line: a modifier's word on a slanted line, and the
 -- | slants of the words that modify it (reference 2.6 and 2.7); a

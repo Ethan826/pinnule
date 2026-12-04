@@ -95,6 +95,7 @@ cornersOf drawing = Array.mapMaybe cornerOf drawing.primitives
     CornerPrimitive corner → Just corner
     SegmentPrimitive _ → Nothing
     LabelPrimitive _ → Nothing
+    CurvePrimitive _ → Nothing
 
 -- | For each band both extents occupy, how far the second's left lies
 -- | right of the first's right: the gap Kennedy's fit keeps.

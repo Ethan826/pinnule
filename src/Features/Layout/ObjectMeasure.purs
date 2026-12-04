@@ -31,8 +31,9 @@ module Features.Layout.ObjectMeasure
 import Prelude
 
 import Data.Either (Either)
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), isJust)
 import Domain.Diagram (Part(..))
+import Domain.Diagram.Appositive (compoundOf)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
@@ -42,7 +43,7 @@ import Domain.Geometry
   , negateUnits
   )
 import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.InPlace (forkHolds)
+import Features.Layout.InPlace (partHolds)
 import Features.Layout.PhraseLine (stepsFrom)
 import Features.Layout.PhraseObject (MeasuredObject)
 import Features.Layout.Precision (Precision, objectPrecision)
@@ -69,7 +70,8 @@ origin = Point { x: fromInt 0, y: fromInt 0 }
 -- | attachment: a slot measured afresh at each step, rising nothing; a
 -- | fork that holds coordinated modifiers measured afresh at each step,
 -- | its rise taken from it so measured; any other fork measured once at
--- | the origin, then moved.
+-- | the origin, then moved. A slot with a compound appositive rises as a
+-- | fork does, and is measured as one (P2-T05b ruling 4).
 objectMeasure
   ∷ Style
   → MeasurePart
@@ -77,11 +79,17 @@ objectMeasure
   → Point
   → Part
   → Either LayoutFailure ObjectMeasure
-objectMeasure style measure precision attachment object = case object of
-  Plain _ → pure (slotMeasure measure attachment object)
-  Forked fork
-    | forkHolds fork → pure (inPlaceFork measure attachment object)
-    | otherwise → measuredFork style measure precision attachment object
+objectMeasure style measure precision attachment object
+  | not (rises object) = pure (slotMeasure measure attachment object)
+  | partHolds object = pure (inPlaceFork measure attachment object)
+  | otherwise = measuredFork style measure precision attachment object
+
+-- | Whether the object rises above its horizontal as a fork does: a fork,
+-- | or a slot with a compound appositive (P2-T05b ruling 4).
+rises ∷ Part → Boolean
+rises object = case object of
+  Plain slot → isJust (compoundOf slot)
+  Forked _ → true
 
 -- | A fork measured afresh with its apex on the line at each step, its
 -- | rise known only once it is so measured.

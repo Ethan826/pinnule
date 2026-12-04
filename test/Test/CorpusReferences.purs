@@ -6,6 +6,7 @@ module Test.CorpusReferences
   ) where
 
 import Domain.Grammar (Analysis)
+import Test.AppositiveAnalyses (lampOfLife, sailorsOfDover)
 import Test.CompoundAnalyses
   ( anxiousWives
   , bothFriendAndFoe
@@ -73,6 +74,7 @@ references =
   , { id: "C20", analysis: elizabethsFavorite }
   , { id: "C21", analysis: stPaulTheApostle }
   , { id: "C22", analysis: johnTheDisciple }
+  , { id: "C23", analysis: lampOfLife }
   , { id: "C24", analysis: aFoolsBolt }
   , { id: "C25", analysis: kingJamessTranslation }
   , { id: "C26", analysis: charterOak }
@@ -80,4 +82,5 @@ references =
   , { id: "S02", analysis: cottonGrows }
   , { id: "S03", analysis: onSundays }
   , { id: "S04", analysis: jamesStudies }
+  , { id: "S05", analysis: sailorsOfDover }
   ]

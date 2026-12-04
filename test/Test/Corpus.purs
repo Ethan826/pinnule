@@ -48,12 +48,13 @@ drawingDirectory = ".build/corpus"
 
 -- | The tranches whose rows must have a reference file.
 trancheDrawn ∷ Array String
-trancheDrawn = [ "P2-T02", "P2-T03", "P2-T04", "P2-T04b", "P2-T05" ]
+trancheDrawn =
+  [ "P2-T02", "P2-T03", "P2-T04", "P2-T04b", "P2-T05", "P2-T05b" ]
 
 -- | The supplemental rows drawn so far, which the table gives no tranche
--- | (P2-T04 ruling 7).
+-- | (P2-T04 ruling 7; S05, P2-T05b ruling 7).
 supplementalDrawn ∷ Array String
-supplementalDrawn = [ "S01", "S02", "S03", "S04" ]
+supplementalDrawn = [ "S01", "S02", "S03", "S04", "S05" ]
 
 -- | Where P2-T02's drawings of its rows are kept, byte for byte, so that
 -- | later tranches can show they leave them as they were.
@@ -83,7 +84,7 @@ corpusSpec = describe "the Phase 2 corpus" do
   it "lists every reference file, and has one for every row drawn" do
     rows ← liftEffect sharedRows
     files ← liftEffect (readdir corpusDirectory)
-    Array.length rows `shouldEqual` 30
+    Array.length rows `shouldEqual` 31
     map _.id (Array.filter drawnSoFar rows)
       `shouldEqual` map _.id references
     inventoryOf rows files `shouldEqual` { unlisted: [], missing: [] }

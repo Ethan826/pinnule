@@ -128,6 +128,21 @@ Scan checks done:
     words separated by spaces, on the line or slant where a one-word
     noun would stand. Reed and Kellogg print the abbreviation period
     ("St. Paul"), and so does the drawing (P2-T05 ruling 2).
+- C23 (2026-12-04, for P2-T05b, by the supervising session): *Key*
+  p. 56 (HL 33.10) and p. 57 (HL 33.13). Printed diagrams:
+  - Compound appositive at the end of a line (C23): `wicks ( brain /
+    blood / breath )`. The object's line runs on from "wicks", through
+    a large "(", to the fork's opening apex; the conjunct lines open to
+    the right, a dotted line between them carries the conjunctions ("x"
+    for the understood one, "and"), and a large ")" stands after the
+    conjuncts' right ends. The fork does not close.
+  - Compound appositive mid-line (HL 33.13): `nations ( Russia / Austria
+    / Prussia ) | united`. The fork opens after "(" and closes at an
+    apex; the line runs on from that apex, through a large ")", to the
+    divider, with no line between the two apexes.
+  - The large parentheses are thin curved strokes spanning the fork's
+    lines with a little to spare, drawn rather than typeset, the line
+    passing through them (P2-T05b ruling 3).
 
 ## Sentences
 
@@ -171,6 +186,7 @@ says where it comes from.
 | S02 | Cotton grows in Egypt, India, and the United States. | compound object of a preposition | phrase from *Graded Lessons* Lesson 46 ("in Egypt, India, and the United States"); sentence invented |
 | S03 | On Sundays the villagers rested and prayed. | modifier shared by a compound predicate | invented; HL 20.2 has the construction but also a shared auxiliary ("may"), which the AST does not represent |
 | S04 | James studies grammar and recites poems. | compound predicate, each part with its own object (contrast with C17) | the design's worked example |
+| S05 | The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm. | the mixed golden case (plan, Review Focus 1): a compound subject sharing a possessive with its own article and an adjective; an adverb and nested phrases on the verb; a compound appositive on a phrase's object whose shared modifiers include a phrase | no textbook source: constructed by the supervising session and approved by the owner, 2026-12-04; "the", "ancient" and "of the realm" describe the port and fortress as one (owner's reading) |
 
 ## Coverage
 
@@ -198,11 +214,11 @@ says where it comes from.
 | Correlative | C11 |
 | Understood joiner, drawn "(and)" | C12, C19, S01, S02 |
 | Appositive, simple | C20, C21, C22 |
-| Appositive, compound | C23 |
+| Appositive, compound | C23, S05 |
 | Possessive, simple | C20, C23, C25 |
 | Possessive, nested | C22, C24 |
 | Name (one label) | C10, C20, C21, C25, C26 |
-| All of Phase 2 in one sentence (Review Focus 1) | C19, and a mixed golden case built in P2-T05b |
+| All of Phase 2 in one sentence (Review Focus 1) | C19, S05 |
 
 ## Considered and left out
 

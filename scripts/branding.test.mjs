@@ -86,16 +86,18 @@ describe("the README's drawing", () => {
 
 /** Every SVG docs/previews publishes, sorted (P2-T04c round 1, F1): a
  * missing, an extra or a renamed preview fails, at any depth (round 2,
- * F6). */
+ * F6). S05, the mixed golden case, is a preview with its panel (P2-T05b
+ * R1). */
 const publishedPreviews = ["clear-thinking.svg", "cold-rain.svg",
-  "love-conquers.svg", "road-to-hell-panel.svg", "road-to-hell.svg"]
+  "love-conquers.svg", "mixed-phase-2-panel.svg", "mixed-phase-2.svg",
+  "road-to-hell-panel.svg", "road-to-hell.svg"]
 
 /** Every SVG under the directory, at any depth, by its path from it. */
 const previewDrawings = (directory = previews) =>
   readdirSync(directory, { recursive: true })
     .filter((name) => name.endsWith(".svg")).sort()
 
-/** A directory holding the five published previews' names and an extra
+/** A directory holding the seven published previews' names and an extra
  * drawing one level down, as files with no content (round 2, F6). */
 const withNestedExtra = () => {
   const directory = mkdtempSync(join(tmpdir(), "previews-"))
@@ -114,7 +116,11 @@ describe("preview panels", () => {
     assert.ok(panels.includes("road-to-hell-panel.svg"))
   })
 
-  it("are exactly the five published previews", () => {
+  it("exist for S05, the mixed golden case (P2-T05b R1)", () => {
+    assert.ok(panels.includes("mixed-phase-2-panel.svg"))
+  })
+
+  it("are exactly the seven published previews", () => {
     assert.deepEqual(previewDrawings(), publishedPreviews)
   })
 

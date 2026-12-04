@@ -11,7 +11,9 @@
 // `{ "coordinated": { "conjuncts", "joiners" } }`, whose conjuncts are
 // walked as modifiers (P2-T04b ruling 1). A name, a possessive and an
 // appositive (P2-T05 ruling 7) are looked for in every object of a
-// clause, so one standing where the format refuses it still counts here.
+// clause, so one standing where the format refuses it still counts here;
+// a compound appositive (P2-T05b ruling 7) is too, except where the
+// format refuses it or refuses, unread, a field that holds it.
 // Blind spot: it judges the shape of the JSON only, never whether the
 // analysis is grammatically right or the format reads it where it
 // stands; the compiled check decodes it first.
@@ -142,6 +144,39 @@ const hasAppositive = (node) => isObject(node.head) &&
   isObject(node.appositive) && isObject(node.appositive.head)
 const anywhere = (shows) => (analysis) => alternativesOf(analysis)
   .some((clause) => objectsIn(clause).some(shows))
+// A value in the `conjuncts` form, whatever the count.
+const inConjunctsForm = (value) => isObject(value) &&
+  Array.isArray(value.conjuncts)
+// The appositives a compound appositive's conjuncts, or a simple
+// appositive, carry: each refused (ruling 5).
+const appositivesOnAppositive = (appositive) => inConjunctsForm(appositive)
+  ? listOf(appositive.conjuncts).map((conjunct) => conjunct?.appositive)
+  : isObject(appositive) ? [appositive.appositive] : []
+// What a possessive holds that the format refuses (P2-T05 ruling 3): a
+// compound possessor whole, an appositive on it, and a phrase or a
+// coordination among its modifiers.
+const refusedInPossessive = (possessive) => !isObject(possessive) ? []
+  : inConjunctsForm(possessive) ? [possessive]
+  : [possessive.appositive, ...listOf(possessive.modifiers).filter((entry) =>
+    ["phrase", "coordinated"].includes(categoryOf(entry)))]
+// The fields under a node that the format refuses unread, at their own
+// path (ruling 5): an appositive in the `conjuncts` form on a conjunct of
+// a fork; any appositive on an appositive or on a compound appositive's
+// conjunct; and what a possessive refuses.
+const refusedUnder = (node) => [
+  ...listOf(node.conjuncts).map((conjunct) => conjunct?.appositive)
+    .filter(inConjunctsForm),
+  ...appositivesOnAppositive(node.appositive),
+  ...refusedInPossessive(node.possessive)].filter(isObject)
+// A noun phrase whose appositive is in the `conjuncts` form, two or more
+// (P2-T05b ruling 7), wherever the format reads it: never inside a field
+// it refuses unread, the appositive itself included. A phrase's object
+// inside a refused host's drawn modifiers is a new host, and counts.
+const refusedObjects = (clause) => objectsIn(clause).flatMap(refusedUnder)
+  .flatMap(objectsIn)
+const hasCompoundAppositive = (clause) => objectsIn(clause).some((node) =>
+  isObject(node.head) && isCompound(node.appositive) &&
+  !refusedObjects(clause).includes(node.appositive))
 
 // Each required example's name, what it must show, and the check.
 export const constructs = {
@@ -207,4 +242,7 @@ export const constructs = {
   "nested-possessive": ["a possessive among a possessive's modifiers",
     anywhere(isNestedPossessive)],
   appositive: ["a noun phrase with an appositive", anywhere(hasAppositive)],
+  "compound-appositive": ["a noun phrase, no conjunct, appositive or " +
+    "possessive, with an appositive of two or more conjuncts",
+  anyWith(hasCompoundAppositive)],
 }

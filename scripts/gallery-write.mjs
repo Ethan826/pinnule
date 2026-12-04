@@ -4,7 +4,9 @@
 // lists the compiled Test.Previews and Test.CorpusPlain export):
 //
 // - every gallery drawing and its panel copy, into docs/gallery/;
-// - every preview and the README drawing's panel copy, into
+// - every preview, and the panel copy of the README's drawing and of
+//   each preview whose analysis is committed in docs/previews/ (the
+//   compiled Test.Previews' `committedPreviews`, P2-T05b R1), into
 //   docs/previews/;
 // - the plain-output fixtures under test/fixtures/p2-t04c-plain/: the
 //   gallery's, the previews' and the corpus rows';
@@ -57,7 +59,8 @@ const drawBoth = (from, into) => {
 }
 
 /** The files to write: each target path with the drawn file it takes. */
-const targetsIn = (work, { previewNames, previewFixtures, kept }) => {
+const targetsIn = (work,
+  { previewNames, previewFixtures, panelNames, kept }) => {
   const drawings = (directory) => relativeFiles(join(work, directory))
   const plain = (directory) => drawings(`${directory}-plain`)
     .filter((path) => !isPanel(path))
@@ -66,7 +69,7 @@ const targetsIn = (work, { previewNames, previewFixtures, kept }) => {
     ...drawings("gallery").map(under(gallery, "gallery")),
     ...plain("gallery").map(under(plainGallery, "gallery-plain")),
     ...previewNames.map((name) => `${name}.svg`)
-      .concat(`${readmeDrawing}${panelSuffix}`)
+      .concat(panelNames.map((name) => `${name}${panelSuffix}`))
       .map(under(previewDirectory, "previews")),
     ...previewNames.map((name) => `${name}.svg`)
       .map(under(previewFixtures, "previews-plain")),
@@ -93,16 +96,21 @@ const write = ([target, source]) => {
 
 const readText = (path) => readFileSync(path, "utf8")
 
-/** Test.Previews' previews and the README's drawing, as analyses, with
- * where their plain fixtures are kept. */
+/** Test.Previews' previews, its committed previews and the README's
+ * drawing, as analyses, with where their plain fixtures are kept and
+ * which have panels: the README's drawing and the committed previews. */
 const previewSources = async () => {
-  const { previews, plainBeforeDirectory } = await compiled("Test.Previews")
-  const readme = join(previewDirectory, `${readmeDrawing}.json`)
+  const { previews, committedPreviews, plainBeforeDirectory } =
+    await compiled("Test.Previews")
+  const panelNames = [readmeDrawing, ...committedPreviews]
+  const committedPair = (name) =>
+    [name, readText(join(previewDirectory, `${name}.json`))]
   const pairOf = ({ name, json }) => [name, json]
   return {
     analyses: Object.fromEntries([...previews.map(pairOf),
-      [readmeDrawing, readText(readme)]]),
+      ...panelNames.map(committedPair)]),
     fixtures: plainBeforeDirectory,
+    panelNames,
   }
 }
 
@@ -128,7 +136,8 @@ const drawAll = async (work) => {
   render(staged(join(work, "row-analyses"), rows.analyses),
     join(work, "corpus-plain"), [])
   return targetsIn(work, { previewNames: Object.keys(previews.analyses),
-    previewFixtures: previews.fixtures, kept: rows.kept })
+    previewFixtures: previews.fixtures, panelNames: previews.panelNames,
+    kept: rows.kept })
 }
 
 /** Draws everything, writes what differs, then names on stderr each SVG

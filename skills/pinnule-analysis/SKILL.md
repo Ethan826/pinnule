@@ -47,7 +47,9 @@ Pinnule can draw a sentence only if every word in it is one of these:
 - an appositive: a noun phrase set off by commas that names the noun
   before it again (*the beloved disciple* in *John, the beloved disciple,
   lay*), with its own modifiers, after a subject, an object, a phrase's
-  object or one part of a compound;
+  object or one part of a compound; or several such noun phrases joined
+  by conjunctions (*three wicks—brain, blood, and breath*), after a
+  subject, an object or a phrase's object;
 - an adverb that describes the verb;
 - an adverb that describes one of those adjectives or adverbs, or another
   such adverb, to any depth: *very* in *very quietly*, *still* in *still
@@ -85,8 +87,10 @@ lacks:
   subject (*is happy*, *became a doctor*), and objective complements
   (*made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*, *swimming*);
-- a compound appositive (*three wicks—brain, blood, and breath*), an
-  appositive of an appositive, and an appositive of a possessive;
+- an appositive of an appositive, an appositive of a possessive, a
+  compound appositive on one part of a compound (*Russia, Austria, and
+  Prussia* after each of two joined nouns), and a correlative in a
+  compound appositive;
 - a possessive described by a phrase or by joined words, a compound
   possessor (*John and Mary's house*), or a possessive among joined
   modifiers (*his and her books*);
@@ -111,8 +115,6 @@ It rains, and the river rises.
     needs two clauses (it rains; the river rises)
 Give me the book.
     needs an understood subject (you) and an indirect object (me)
-The lamp of a man's life has three wicks—brain, blood, and breath.
-    needs a compound appositive (brain, blood, and breath)
 ```
 
 ## The analysis procedure

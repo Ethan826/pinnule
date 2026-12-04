@@ -45,6 +45,7 @@ import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.LayoutFixtures (checkedStyle, drawnDiagram, fixtureSettings)
 import Test.LayoutLegChecks (attachmentsOf, labelNamed, ownSlant)
+import Test.CurveShapes (curveEnvelope)
 import Test.Metrics (advanceIn, referenceMetrics)
 import Test.Overlap (Polygon, mitreJoin, strokeRectangle)
 import Test.PhraseChecks (gapsBetween, horizontalOf)
@@ -202,6 +203,7 @@ polygonsOf primitive = case primitive of
   SegmentPrimitive segment → [ segmentPolygon segment ]
   CornerPrimitive corner → cornerPolygons corner
   LabelPrimitive label → [ labelPolygon label ]
+  CurvePrimitive curve → [ curveEnvelope curve ]
 
 cornerPolygons ∷ Corner → Array Polygon
 cornerPolygons corner =

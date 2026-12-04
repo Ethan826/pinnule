@@ -22,8 +22,8 @@ import Domain.Grammar.Modifier
   ( NounModifier
   , NounPhrase
   , PrepPhrase(..)
-  , nominalWords
   )
+import Domain.Grammar.NounWords (nominalWords)
 import Test.Analyses (phrase)
 import Test.Compounds (coordinatedOf, conjunction, nominalOf, simpleClause)
 import Test.CoordinatedAnalyses (nounsCoordinated)

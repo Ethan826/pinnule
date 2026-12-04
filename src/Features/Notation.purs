@@ -16,7 +16,9 @@
 -- | parentheses, "(and)" (owner decision 8). A name is one word of its
 -- | slot, a possessive a slant whose modifiers hang from it as an
 -- | adjective's adverbs do, and an appositive its slot's appositive
--- | (P2-T05). Every order the analysis gives is kept.
+-- | (P2-T05), a compound one a fork (P2-T05b,
+-- | `Features.Notation.Appositives`). Every order the analysis gives is
+-- | kept.
 module Features.Notation (diagrams) where
 
 import Prelude
@@ -45,7 +47,7 @@ import Domain.Grammar
   , predicateShared
   , predicateSharedObject
   )
-import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner(..))
+import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner)
 import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier
   ( Nominal
@@ -57,6 +59,7 @@ import Domain.Grammar.Modifier
   )
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
+import Features.Notation.Appositives (appositionOf, joinerLabel)
 import Features.Notation.Slants
   ( adjectiveBranch
   , adverbBranch
@@ -125,7 +128,7 @@ objectContinuations role = maybe [] objectContinuation
 -- | its conjuncts on the side given with its shared modifiers.
 nominalPart ∷ Role → Sides → Nominal → Part
 nominalPart role sides nominal = case nominalConjuncts nominal of
-  Single phrase → Plain (phraseSlot phrase)
+  Single phrase → Plain (phraseSlot role sides phrase)
   Coordinated phrases → nominalFork role sides nominal phrases
 
 -- | The nominal's noun phrases as a fork on the side given, its shared
@@ -141,7 +144,7 @@ nominalFork role sides nominal phrases = Forked
   , shared: nounModifierBranch <$> nominalShared nominal
   }
   where
-  alone phrase = { first: phraseSlot phrase, rest: [] }
+  alone phrase = { first: phraseSlot role sides phrase, rest: [] }
 
 -- | A gap's label and the conjunct after it.
 gapWith
@@ -152,13 +155,6 @@ gapWith
 gapWith conjunctOf gap =
   { joiner: joinerLabel gap.joiner, conjunct: conjunctOf gap.item }
 
--- | A written conjunction as written; an understood one in parentheses
--- | (owner decision 8).
-joinerLabel ∷ Joiner → String
-joinerLabel joiner = case joiner of
-  Conjunction word → word
-  Understood word → "(" <> word <> ")"
-
 verbSlot ∷ Verb → Slot
 verbSlot verb =
   { words: verb.words
@@ -168,18 +164,16 @@ verbSlot verb =
 
 -- | The head written as one label, a name's words joined by single
 -- | spaces, its modifiers hanging under it, and its appositive after it
--- | with the appositive's own (P2-T05 rulings 1 and 4).
-phraseSlot ∷ NounPhrase → Slot
-phraseSlot phrase =
+-- | with the appositive's own (P2-T05 rulings 1 and 4), in the role and
+-- | on the sides of the part the slot fills (P2-T05b ruling 4).
+phraseSlot ∷ Role → Sides → NounPhrase → Slot
+phraseSlot role sides phrase =
   { words: NonEmptyArray.singleton (headLabel phrase.head)
   , branches: nounModifierBranch <$> phrase.modifiers
-  , appositive: appositiveOf <$> phrase.appositive
+  , appositive: apposition <$> phrase.appositive
   }
   where
-  appositiveOf appositive =
-    { words: NonEmptyArray.singleton (headLabel appositive.head)
-    , branches: nounModifierBranch <$> appositive.modifiers
-    }
+  apposition = appositionOf nounModifierBranch role sides
 
 -- | A slot's modifier hangs on a `Secondary` slant (reference 2.6).
 nounModifierBranch ∷ NounModifier → Branch

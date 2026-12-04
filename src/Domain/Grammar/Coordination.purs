@@ -92,6 +92,9 @@ data CompoundFailure
   -- | A shared object beside the part's own object, the part counted from
   -- | 0.
   | SharedObjectBesideOwn Int
+  -- | A compound appositive on a conjunct, counted from 0, which no
+  -- | source draws (P2-T05b ruling 5).
+  | CompoundAppositiveOnConjunct Int
 
 derive instance Eq CompoundFailure
 
@@ -101,6 +104,8 @@ instance Show CompoundFailure where
     SharedObjectOnSingle → "SharedObjectOnSingle"
     SharedObjectBesideOwn index →
       shownWith "SharedObjectBesideOwn" (show index)
+    CompoundAppositiveOnConjunct index →
+      shownWith "CompoundAppositiveOnConjunct" (show index)
 
 -- | Every failure found in one compound.
 type CompoundErrors r =
@@ -132,6 +137,7 @@ compoundFailurePath failure = case failure of
   SharedOnSingle → "shared"
   SharedObjectOnSingle → "sharedObject"
   SharedObjectBesideOwn index → ownObjectPath index
+  CompoundAppositiveOnConjunct index → conjunctAppositivePath index
 
 -- | The value, unless any failure was found.
 refusedCompound
@@ -160,6 +166,10 @@ coordinatedWords wordsOf coordinated =
 -- | The path of a part's own object.
 ownObjectPath ∷ Int → String
 ownObjectPath index = "conjuncts[" <> show index <> "].directObject"
+
+-- | The path of a conjunct's appositive.
+conjunctAppositivePath ∷ Int → String
+conjunctAppositivePath index = "conjuncts[" <> show index <> "].appositive"
 
 -- | The joiner's word if the sentence writes it.
 writtenJoiner ∷ Joiner → Array String

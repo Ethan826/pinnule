@@ -1147,6 +1147,67 @@ slant joined to *Master's* by a short leg, as it hangs *very* from
 }
 ```
 
+## A compound appositive
+
+"The lamp of a man's life has three wicks—brain, blood, and breath." What
+has three wicks? *The lamp*, described by *of a man's life*, in which *a*
+describes the possessive *man's*. *Brain, blood, and breath* name the
+wicks again: a compound appositive. Write it as *wicks*' `appositive` in
+the `conjuncts` form, one noun phrase per conjunct, and one joiner per
+gap; the sentence writes no conjunction between *brain* and *blood*, so
+that joiner is understood. Pinnule draws it as a fork after *wicks*, in
+large parentheses. Modifiers that describe all the conjuncts together go
+in its `shared` list.
+
+<!-- example: compound-appositive -->
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
 ## An appositive
 
 "John, the beloved disciple, lay on his Master's breast." Who lay? *John*.

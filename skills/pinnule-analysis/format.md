@@ -56,7 +56,7 @@ phrases.
 |---|---|
 | `head` | The main word, written `{ "noun": "rain" }` or `{ "pronoun": "she" }`; or a name of several words, `{ "name": ["St.", "Paul"] }` ("A name" below). |
 | `modifiers` | A list of the words and phrases that describe the head, each written `{ "article": "The" }`, `{ "adjective": "cold" }` or `{ "noun": "November" }`, or `{ "possessive": … }` ("A possessive" below), or `{ "phrase": … }` ("A prepositional phrase" below), or several joined as `{ "coordinated": … }` ("Coordinated modifiers" below); an adjective with its own modifiers is a word object ("A word with modifiers" below). Leave it out when there are none. |
-| `appositive` | A second noun phrase that names the head again, set off by commas in the sentence: *the beloved disciple* in "John, the beloved disciple, lay on his Master's breast." ("An appositive" below). Leave it out when there is none. |
+| `appositive` | A second noun phrase that names the head again, set off by commas in the sentence: *the beloved disciple* in "John, the beloved disciple, lay on his Master's breast.", or several joined, in the `conjuncts` form: *brain, blood, and breath* ("An appositive" below). Leave it out when there is none. |
 
 ## A word
 
@@ -167,12 +167,26 @@ beloved disciple, lay on his Master's breast." Write it as the noun
 phrase's `appositive`, a noun phrase with its own `head` and `modifiers`.
 Pinnule writes it after the noun on the same line, in parentheses, its
 modifiers hanging under its own word and always between the parentheses;
-the noun's modifiers stay under the noun. An appositive may stand on a subject, a direct object, the object of
-a preposition or one conjunct of a compound. An appositive on an
-appositive and a compound appositive (`conjuncts` in place of `head`,
-*three wicks—brain, blood, and breath*) are refused with their paths and
-"not drawn yet". [examples.md](examples.md), "An appositive", works one
-through.
+the noun's modifiers stay under the noun. An appositive may stand on a
+subject, a direct object, the object of a preposition or one conjunct of
+a compound.
+
+An appositive may be compound: *brain, blood, and breath* in "The lamp of
+a man's life has three wicks—brain, blood, and breath." Write it in the
+`conjuncts` form of "Compound parts" below, in place of the noun phrase:
+`conjuncts`, two or more noun phrases; `joiners`, one per gap; and
+`shared`, the modifiers that describe the conjuncts together, if any
+("the ancient port and fortress": *the* and *ancient* are shared).
+Pinnule draws it as a fork after the noun, inside large parentheses. A
+compound appositive may stand on a subject, a direct object or the object
+of a preposition, but not on one conjunct of a compound.
+
+Each of these is refused with its path and "not drawn yet": an
+appositive on an appositive, simple or compound; an appositive on a
+conjunct of a compound appositive; a compound appositive on a conjunct of
+a compound; and a `correlative` in a compound appositive.
+[examples.md](examples.md), "An appositive" and "A compound appositive",
+works one of each through.
 
 ## Compound parts
 

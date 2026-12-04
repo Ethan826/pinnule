@@ -7,6 +7,7 @@ module Domain.Primitive
   , Segment
   , Corner
   , Label
+  , Curve
   , Primitive(..)
   , Drawing
   , mkStroke
@@ -76,10 +77,17 @@ type Corner = { from ∷ Point, corner ∷ Point, to ∷ Point, stroke ∷ Strok
 type Label =
   { text ∷ String, start ∷ Point, fontSize ∷ Units, direction ∷ Direction }
 
+-- | A quadratic Bezier stroke from `from` to `to`, drawn toward `control`
+-- | (SVG 1.1, path command `Q`), butt-capped and unfilled: an appositive's
+-- | large parenthesis (P2-T05b ruling 1). Its bounds, ink box and
+-- | envelope are in `Domain.Curve`.
+type Curve = { from ∷ Point, control ∷ Point, to ∷ Point, stroke ∷ Stroke }
+
 data Primitive
   = SegmentPrimitive Segment
   | CornerPrimitive Corner
   | LabelPrimitive Label
+  | CurvePrimitive Curve
 
 derive instance Eq Primitive
 
@@ -88,6 +96,7 @@ instance Show Primitive where
     SegmentPrimitive segment → shownWith "SegmentPrimitive" (show segment)
     CornerPrimitive corner → shownWith "CornerPrimitive" (show corner)
     LabelPrimitive label → shownWith "LabelPrimitive" (show label)
+    CurvePrimitive curve → shownWith "CurvePrimitive" (show curve)
 
 -- | Primitives with the box the caller says holds them. A label's box
 -- | needs text metrics, so the caller supplies the bounds; whether the

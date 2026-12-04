@@ -12,7 +12,8 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (maybe)
 import Domain.Diagram
-  ( Baseline
+  ( Apposition(..)
+  , Baseline
   , Branch(..)
   , Conjunct
   , CoordinationBranch
@@ -22,6 +23,7 @@ import Domain.Diagram
   , PhraseBranch
   , SlantBranch
   , Slot
+  , SlotAppositive
   )
 import Domain.Diagram.Appositive (closingLabel, openingLabel)
 
@@ -55,12 +57,20 @@ conjunctLabels conjunct = slotLabels conjunct.first
 slotLabels ∷ Slot → Array String
 slotLabels slot = NonEmptyArray.toArray slot.words
   <> Array.concatMap branchLabels slot.branches
-  <> maybe [] appositiveLabels slot.appositive
-  where
-  appositiveLabels appositive =
-    Array.cons (openingLabel appositive.words)
-      (Array.concatMap branchLabels appositive.branches)
-      <> [ closingLabel ]
+  <> maybe [] appositionLabels slot.appositive
+
+-- | A simple appositive's labels with its parentheses; a compound one's
+-- | as a fork's, its parentheses drawn, not written (P2-T05b).
+appositionLabels ∷ Apposition → Array String
+appositionLabels apposition = case apposition of
+  SimpleApposition appositive → simpleLabels appositive
+  CompoundApposition fork → forkLabels fork
+
+simpleLabels ∷ SlotAppositive → Array String
+simpleLabels appositive =
+  Array.cons (openingLabel appositive.words)
+    (Array.concatMap branchLabels appositive.branches)
+    <> [ closingLabel ]
 
 branchLabels ∷ Branch → Array String
 branchLabels branch = case branch of

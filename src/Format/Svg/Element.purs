@@ -22,6 +22,7 @@ import Domain.FontInstance
 import Domain.Geometry (Point(..))
 import Domain.Primitive
   ( Corner
+  , Curve
   , Direction
   , Label
   , Pattern(..)
@@ -58,6 +59,7 @@ elementOf typeface primitive = case primitive of
   SegmentPrimitive segment → lineElement segment
   CornerPrimitive corner → polylineElement corner
   LabelPrimitive label → textElement typeface label
+  CurvePrimitive curve → pathElement curve
 
 -- | ` name="value"`, the value written as given.
 attribute ∷ String → String → String
@@ -93,6 +95,26 @@ polylineElement corner = "<polyline"
   <> "/>\n"
   where
   width = formatUnits (strokeWidth corner.stroke)
+
+-- | A quadratic curve as one unfilled path, a move to its start and a
+-- | quadratic Bezier through its control point to its end (SVG 1.1,
+-- | 8.3.6, `Q`); its ends are butt-capped by default.
+pathElement ∷ Curve → String
+pathElement curve = "<path"
+  <> attribute "d"
+    ( "M " <> pointText curve.from <> " Q "
+        <> pointText curve.control
+        <> " "
+        <> pointText curve.to
+    )
+  <> attribute "fill" "none"
+  <> attribute "stroke" strokeColor
+  <> attribute "stroke-width" width
+  <> dashOf (strokePattern curve.stroke) width
+  <> "/>\n"
+  where
+  width = formatUnits (strokeWidth curve.stroke)
+  pointText (Point point) = formatUnits point.x <> " " <> formatUnits point.y
 
 -- | Each point as `x,y`, separated by spaces.
 pointsOf ∷ Array Point → String

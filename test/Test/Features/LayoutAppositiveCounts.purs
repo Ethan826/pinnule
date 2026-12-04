@@ -11,7 +11,7 @@ import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Part(..), Role(..), Slot)
+import Domain.Diagram (Apposition(..), Branch(..), Part(..), Role(..), Slot)
 import Domain.Geometry (Units, fromInt)
 import Features.Layout.InPlace (partHolds)
 import Features.Layout.Precision (Precision(..), branchPrecisions)
@@ -46,7 +46,9 @@ stepsOf precision = case precision of
 -- | "a" with an appositive "b" whose branches are given.
 withAppositive ∷ Array Branch → Slot
 withAppositive branches = (slotOf "a" [])
-  { appositive = Just { words: NonEmptyArray.singleton "b", branches } }
+  { appositive = Just
+      (SimpleApposition { words: NonEmptyArray.singleton "b", branches })
+  }
 
 -- | A phrase "in" whose object is the slot given.
 phraseOn ∷ Slot → Branch

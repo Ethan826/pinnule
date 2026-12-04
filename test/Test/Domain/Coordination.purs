@@ -29,10 +29,10 @@ import Domain.Grammar.Modifier
   ( Nominal
   , NounPhrase
   , mkNominal
-  , nominalWords
   , singleNominal
   )
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.NounWords (nominalWords)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)

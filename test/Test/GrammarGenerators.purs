@@ -21,8 +21,8 @@ import Data.String (joinWith)
 import Domain.Grammar (Analysis, NounPhrase, Sentence)
 import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Head as Head
-import Domain.Grammar.Modifier (NounModifier, nounModifierWord)
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.NounWords (nounModifierWord)
 import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWord)
 import Test.Analyses (adjective, adverb, phrase)
 import Test.PlainClause (PlainClause, plainOf, plainSentence)
@@ -50,7 +50,7 @@ genPhrase = phraseOf <$> genHead <*> genNounModifiers
   genHead = oneOf
     (NonEmptyArray.cons' (Head.Noun <$> genWord) [ Head.Pronoun <$> genWord ])
 
-genNounModifiers ∷ Gen (Array NounModifier)
+genNounModifiers ∷ Gen (Array Modifier.NounModifier)
 genNounModifiers = chooseInt 0 3 >>= flip vectorOf genModifier
   where
   genModifier = oneOf

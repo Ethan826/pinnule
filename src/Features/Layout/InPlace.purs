@@ -17,13 +17,21 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Domain.Diagram (Branch(..), Conjunct, Fork, Part(..), PhraseBranch)
-import Domain.Diagram.Appositive (slotBranches)
+import Data.Maybe (maybe)
+import Domain.Diagram
+  ( Branch(..)
+  , Conjunct
+  , Fork
+  , Part(..)
+  , PhraseBranch
+  , Slot
+  )
+import Domain.Diagram.Appositive (compoundOf, slotBranches)
 
 -- | Whether the part holds coordinated modifiers.
 partHolds ∷ Part → Boolean
 partHolds part = case part of
-  Plain slot → anyHolds (slotBranches slot)
+  Plain slot → slotHolds slot
   Forked fork → forkHolds fork
 
 -- | Whether a conjunct of the fork or a modifier they share holds
@@ -34,8 +42,14 @@ forkHolds fork = Array.any conjunctHolds conjuncts || anyHolds fork.shared
   conjuncts = Array.cons fork.first
     (map _.conjunct (NonEmptyArray.toArray fork.rest))
 
+-- | Whether the slot's branches, or its compound appositive, hold
+-- | coordinated modifiers.
+slotHolds ∷ Slot → Boolean
+slotHolds slot = anyHolds (slotBranches slot)
+  || maybe false forkHolds (compoundOf slot)
+
 conjunctHolds ∷ Conjunct → Boolean
-conjunctHolds conjunct = anyHolds (slotBranches conjunct.first)
+conjunctHolds conjunct = slotHolds conjunct.first
   || Array.any (partHolds <<< _.slot) conjunct.rest
 
 -- | Whether any of the branches holds coordinated modifiers; written

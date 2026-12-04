@@ -22,9 +22,9 @@ import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
   , NounModifier
-  , nounModifierWords
   )
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.NounWords (nounModifierWords)
 import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWords)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Test.Compounds (simpleClause)

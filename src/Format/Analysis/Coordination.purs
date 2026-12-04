@@ -11,6 +11,8 @@ module Format.Analysis.Coordination
   , coordinationFields
   , ownObjectsBesideShared
   , compoundDecoded
+  , compoundOnConjunct
+  , sharedField
   ) where
 
 import Prelude
@@ -61,6 +63,12 @@ coordinationKeys = [ conjunctsKey, joinersKey, "correlative", "shared" ]
 sharedExpected ∷ String
 sharedExpected = "one shared modifier or more"
 
+-- | What a compound appositive on a conjunct is refused as (P2-T05b
+-- | ruling 5).
+compoundOnConjunct ∷ String
+compoundOnConjunct = "a simple appositive: a compound appositive on a "
+  <> "conjunct is not drawn yet"
+
 -- | Whether the object is written in the `conjuncts` form.
 isCoordination ∷ Fields → Boolean
 isCoordination fields = Object.member conjunctsKey fields.object
@@ -103,6 +111,17 @@ compoundDecoded fields = either refused pure
     NonEmptyArray.foldl1 keepBoth (map (refusal <<< failureAt fields) failures)
   keepBoth earlier later = earlier <* later
 
+-- | The shared modifiers: none if left out or null, and one or more if
+-- | written.
+sharedField ∷ ∀ s. Decoder s → Fields → Decoded (Array s)
+sharedField item fields = fromMaybe [] <$> andThen nonEmpty
+  (optionalField "shared" (arrayOf item) fields)
+  where
+  nonEmpty found = case found of
+    Just [] → refuseAt (atField "shared" fields.path) sharedExpected
+      "an empty array"
+    _ → pure found
+
 -- | Each part's own object refused, at its path.
 ownObjectsRefused ∷ Fields → Decoded Unit
 ownObjectsRefused fields = traverseWithIndex_ (ownRefused fields)
@@ -126,28 +145,19 @@ failureAt fields failure =
   , found: foundFor failure
   }
 
--- | The shared modifiers: none if left out or null, and one or more if
--- | written.
-sharedField ∷ ∀ s. Decoder s → Fields → Decoded (Array s)
-sharedField item fields = fromMaybe [] <$> andThen nonEmpty
-  (optionalField "shared" (arrayOf item) fields)
-  where
-  nonEmpty found = case found of
-    Just [] → refuseAt (atField "shared" fields.path) sharedExpected
-      "an empty array"
-    _ → pure found
-
 expectedFor ∷ CompoundFailure → String
 expectedFor failure = case failure of
   SharedOnSingle → "shared modifiers only on two conjuncts or more"
   SharedObjectOnSingle → "a shared object only on two parts or more"
   SharedObjectBesideOwn _ → "no object of its own beside the shared object"
+  CompoundAppositiveOnConjunct _ → compoundOnConjunct
 
 foundFor ∷ CompoundFailure → String
 foundFor failure = case failure of
   SharedOnSingle → "an array"
   SharedObjectOnSingle → "an object"
   SharedObjectBesideOwn _ → "an object"
+  CompoundAppositiveOnConjunct _ → "an object"
 
 joinedPath ∷ String → String → String
 joinedPath base relative

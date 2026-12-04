@@ -37,6 +37,7 @@ import Test.CompoundAnalyses
   , jamesStudies
   , onSundays
   )
+import Test.AppositiveAnalyses (lampOfLife)
 import Test.CorpusAnalyses (highlyEnjoyable, veryQuietly)
 import Test.Analyses
   ( adjective
@@ -102,7 +103,8 @@ faultsIn inventory metrics = join <$> traverse named inventory
   named entry = map (prefixed entry.name) <$> faultsOf metrics entry
   prefixed name fault = name <> ": " <> fault
 
--- | One entry per required example name of the examples gate.
+-- | One entry per required example name of the examples gate, and the
+-- | mixed golden case, S05 (P2-T05b ruling 7).
 entries ∷ Array { name ∷ String, analysis ∷ Analysis }
 entries =
   [ { name: "noun-subject", analysis: loveConquers }
@@ -134,6 +136,7 @@ entries =
   , { name: "possessive", analysis: elizabethsFavoriteSailed }
   , { name: "nested-possessive", analysis: hisMastersBreast }
   , { name: "appositive", analysis: johnTheDisciple }
+  , { name: "compound-appositive", analysis: lampOfLife }
   ]
 
 sheSings ∷ Analysis

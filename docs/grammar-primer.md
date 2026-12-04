@@ -1482,6 +1482,71 @@ is the appositive of *John*, and *the* and *beloved* describe *disciple*.
 
 ![John, then ( disciple ) on the same baseline before lay; the and beloved on slants under disciple](gallery/appositive-panel.svg)
 
+## Compound appositive
+
+An appositive can itself be compound: two or more noun phrases joined by
+a conjunction that together name the noun again, as *brain, blood, and
+breath* name the *three wicks* in "The lamp of a man's life has three
+wicks—brain, blood, and breath." Reed–Kellogg diagrams draw it as a fork
+after the noun, inside a large pair of parentheses: the line runs from
+the noun through "(" to the fork's point, each noun phrase stands on a
+line of its own, and a dotted line between them carries the
+conjunctions, "(and)" for one the sentence leaves out. Modifiers the
+noun phrases share hang from the line between "(" and the point. On a
+subject, the fork closes again and the line runs on through ")" to the
+verb's divider.
+
+<!-- example: compound-appositive -->
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+![wicks on the baseline after has, three on a slant under it; then a large opening parenthesis, a fork of brain, blood and breath with (and) and and on its dotted line, and a large closing parenthesis](gallery/compound-appositive-panel.svg)
+
 ## Alternative analysis
 
 Some sentences can be read in more than one way, and nothing in the
@@ -1532,9 +1597,9 @@ The current phase draws only the constructs above. These come later:
 - clauses, joined or embedded (*when it rains*, *the man who called*);
 - complements (*is happy*, *made him captain*);
 - verbals: participles, gerunds and infinitives (*to swim*);
-- compound appositives (*three wicks—brain, blood, and breath*), an
-  appositive of an appositive, and a compound possessor (*John and
-  Mary's house*);
+- an appositive of an appositive, a compound appositive on one part of
+  a compound, or a correlative in a compound appositive, and a compound
+  possessor (*John and Mary's house*);
 - understood elements, such as the *you* of a command;
 - indirect objects (*gave her a book*).
 

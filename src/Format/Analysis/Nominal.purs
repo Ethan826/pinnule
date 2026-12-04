@@ -6,8 +6,10 @@
 -- | word's adverbs, a preposition's and a phrase's one level below what
 -- | they modify. Deeper than `deepestNesting` a modifier is refused
 -- | unread, at its path (P2-T02 R5); nothing inside an object resets the
--- | count. A possessive's levels and an appositive's count as well
--- | (P2-T05 ruling 3, `Format.Analysis.Possessive`).
+-- | count. A possessive's levels and an appositive's count as well, a
+-- | compound appositive's as a simple one's (P2-T05 ruling 3,
+-- | `Format.Analysis.Possessive`, `Format.Analysis.Appositive`; P2-T05b
+-- | ruling 5).
 module Format.Analysis.Nominal
   ( nominal
   , verbModifier
@@ -15,7 +17,7 @@ module Format.Analysis.Nominal
 
 import Prelude
 
-import Data.Argonaut.Core (caseJsonObject, isNull)
+import Data.Argonaut.Core (Json, caseJsonObject, isNull)
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..), maybe)
@@ -36,9 +38,11 @@ import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Foreign.Object as Object
+import Format.Analysis.Appositive (appositiveAt)
 import Format.Analysis.Conjuncts (conjunctsKey)
 import Format.Analysis.Coordination
   ( compoundDecoded
+  , compoundOnConjunct
   , coordinationFields
   , coordinationKeys
   )
@@ -66,11 +70,9 @@ import Format.Json
   , field
   , foundOf
   , keyedOf
-  , knownOnly
   , mapDecoder
   , nullOr
   , objectOf
-  , objectWith
   , refuseAt
   )
 
@@ -81,20 +83,8 @@ phraseFields = [ "preposition", "object", "modifiers" ]
 appositiveKey ∷ String
 appositiveKey = "appositive"
 
--- | The fields of an appositive.
-appositiveFields ∷ Array String
-appositiveFields = [ "head", "modifiers" ]
-
 possessiveKey ∷ String
 possessiveKey = "possessive"
-
-nestedAppositive ∷ String
-nestedAppositive =
-  "no appositive: an appositive on an appositive is not drawn yet"
-
-coordinatedAppositive ∷ String
-coordinatedAppositive = "one noun phrase: a coordinated appositive is not "
-  <> "drawn yet (P2-T05b)"
 
 -- | A subject's or a direct object's nominal, at the top of the count.
 nominal ∷ Decoder Nominal
@@ -139,7 +129,7 @@ nominalAt depth = { expected: "an object", decode }
   isCoordinationObject object = Object.member conjunctsKey object
   coordinated = objectOf coordinationKeys coordinationOf
   coordinationOf fields = andThen (built fields)
-    ( coordinationFields (nounPhraseAt depth) (nounModifierAt depth)
+    ( coordinationFields (conjunctAt depth) (nounModifierAt depth)
         fields
     )
   built fields { coordinated: conjuncts, shared } = compoundDecoded fields
@@ -149,13 +139,43 @@ nominalAt depth = { expected: "an object", decode }
 -- | never itself compound, and its appositive, if any, whose modifiers
 -- | lie one level further down (P2-T05 ruling 3).
 nounPhraseAt ∷ Int → Decoder NounPhrase
-nounPhraseAt depth = objectOf [ "head", "modifiers", appositiveKey ] phraseOf
+nounPhraseAt depth = nounPhraseWith appositiveField depth
+
+-- | A conjunct of a fork, `depth` levels down: a noun phrase on which a
+-- | compound appositive is refused unread at its path as not drawn yet
+-- | (P2-T05b ruling 5), whatever else in the coordination fails (review
+-- | F5); `mkNominal` refuses it as well, for analyses built in code.
+conjunctAt ∷ Int → Decoder NounPhrase
+conjunctAt depth = nounPhraseWith conjunctAppositiveField depth
+
+-- | A noun phrase `depth` levels down, its appositive read as given.
+nounPhraseWith
+  ∷ (Int → Fields → Decoded (Maybe Appositive)) → Int → Decoder NounPhrase
+nounPhraseWith appositiveOf depth =
+  objectOf [ "head", "modifiers", appositiveKey ] phraseOf
   where
   phraseOf fields = ado
     head ← field "head" headDecoder fields
     modifiers ← listField "modifiers" (nounModifierAt depth) fields
-    appositive ← appositiveField (depth + 1) fields
+    appositive ← appositiveOf (depth + 1) fields
     in { head, modifiers, appositive }
+
+-- | A conjunct's appositive field: in the `conjuncts` form, refused at
+-- | its path; otherwise read as any noun phrase's.
+conjunctAppositiveField ∷ Int → Fields → Decoded (Maybe Appositive)
+conjunctAppositiveField depth fields =
+  maybe (appositiveField depth fields) refused
+    (Object.lookup appositiveKey fields.object >>= compoundForm)
+  where
+  refused json = refuseAt (atField appositiveKey fields.path)
+    compoundOnConjunct
+    (foundOf json)
+
+-- | The JSON, if it is an object in the `conjuncts` form.
+compoundForm ∷ Json → Maybe Json
+compoundForm json
+  | caseJsonObject false (Object.member conjunctsKey) json = Just json
+  | otherwise = Nothing
 
 -- | A noun phrase's appositive field, `depth` levels down, which may be
 -- | left out or written null: deeper than the limit, refused unread at
@@ -169,29 +189,9 @@ appositiveField depth fields = maybe (pure Nothing) present
   present json
     | isNull json = pure Nothing
     | otherwise = limited json
-  limited = tooDeepAt depth (nullOr (appositiveAt depth)) path
-
--- | An appositive whose modifiers lie `depth` levels down: a head and
--- | its modifiers; an appositive on it refused at its path, and a
--- | coordinated appositive refused unread at its conjuncts, a path the
--- | field's own wording does not replace (P2-T05 ruling 4).
-appositiveAt ∷ Int → Decoder Appositive
-appositiveAt depth = { expected: "an object", decode }
-  where
-  decode path json = maybe (single.decode path json) (coordinatedAt path)
-    (caseJsonObject Nothing (Object.lookup conjunctsKey) json)
-  coordinatedAt path conjuncts = refuseAt (atField conjunctsKey path)
-    coordinatedAppositive
-    (foundOf conjuncts)
-  single = objectWith judgedField fieldsOf
-  judgedField path name value
-    | name == appositiveKey = onAppositive path value
-    | otherwise = knownOnly appositiveFields path name value
-  onAppositive path value = refuseAt path nestedAppositive (foundOf value)
-  fieldsOf fields = ado
-    head ← field "head" headDecoder fields
-    modifiers ← listField "modifiers" (nounModifierAt depth) fields
-    in { head, modifiers }
+  limited = tooDeepAt depth
+    (nullOr (appositiveAt nounModifierAt depth))
+    path
 
 -- | A noun's modifier `depth` levels down, by its category, or, deeper
 -- | than the limit, refused unread: an article, an adjective, an

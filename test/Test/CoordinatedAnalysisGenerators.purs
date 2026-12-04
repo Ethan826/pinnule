@@ -31,10 +31,10 @@ import Domain.Grammar.Modifier
   , NounModifier
   , NounPhrase
   , PrepPhrase(..)
-  , nominalWords
   , singleNominal
   )
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.NounWords (nominalWords)
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Test.Compounds (simpleClause)

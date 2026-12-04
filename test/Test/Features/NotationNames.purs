@@ -13,7 +13,14 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
-import Domain.Diagram (Branch(..), Diagram(..), Part(..), Role(..), Slot)
+import Domain.Diagram
+  ( Apposition(..)
+  , Branch(..)
+  , Diagram(..)
+  , Part(..)
+  , Role(..)
+  , Slot
+  )
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier (AdjectivePhrase(..))
@@ -66,7 +73,7 @@ notationNamesSpec = describe "Features.Notation, names and possessives" do
         subjects elizabethsFavorite `shouldEqual` Right
           [ Just
               ( (slot "favorite" [ slant "Elizabeth's" [] ])
-                  { appositive = Just
+                  { appositive = Just $ SimpleApposition
                       { words: NonEmptyArray.singleton "Raleigh"
                       , branches: []
                       }

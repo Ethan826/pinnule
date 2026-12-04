@@ -13,7 +13,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Maybe (maybe)
+import Data.Maybe (Maybe(..), maybe)
 import Data.String (Pattern(..), Replacement(..), joinWith, replaceAll)
 import Domain.Grammar
   ( Analysis
@@ -29,6 +29,9 @@ import Domain.Grammar.Head (Head(..))
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
+  , Appositive(..)
+  , AppositivePhrase
+  , CompoundAppositive
   , Nominal
   , NounModifier(..)
   , NounPhrase
@@ -120,11 +123,27 @@ nounPhrase phrase = object
       <> maybe [] (pure <<< field "appositive" <<< appositiveOf)
         phrase.appositive
   )
-  where
-  appositiveOf appositive = object
-    [ field "head" (headOf appositive.head)
-    , field "modifiers" (list (map nounModifier appositive.modifiers))
-    ]
+
+-- | An appositive: a noun phrase, or the `conjuncts` form (P2-T05b ruling
+-- | 5).
+appositiveOf ∷ Appositive → String
+appositiveOf appositive = case appositive of
+  SimpleAppositive simple → appositivePhrase simple
+  CompoundAppositive compound → compoundObject compound
+
+-- | A compound appositive's conjuncts, joiners and shared modifiers.
+compoundObject ∷ CompoundAppositive → String
+compoundObject compound = object
+  ( coordinationFields appositivePhrase
+      { first: compound.first, rest: compound.rest, correlative: Nothing }
+      (map nounModifier compound.shared)
+  )
+
+appositivePhrase ∷ AppositivePhrase → String
+appositivePhrase appositive = object
+  [ field "head" (headOf appositive.head)
+  , field "modifiers" (list (map nounModifier appositive.modifiers))
+  ]
 
 headOf ∷ Head → String
 headOf head = case head of

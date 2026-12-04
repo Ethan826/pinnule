@@ -29,8 +29,9 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldl)
-import Data.Maybe (maybe)
+import Data.Maybe (isJust, maybe)
 import Domain.Diagram (Part(..), PhraseBranch, Role)
+import Domain.Diagram.Appositive (compoundOf)
 import Domain.Extent (bandsOf, fit, merge)
 import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry
@@ -155,10 +156,13 @@ objectShift style parts = maybe inset (max inset) fitted
 
 -- | The preposition's word, which a compound object's upper conjuncts,
 -- | rising beside the slant, must clear as they clear the slant (P2-T04
--- | ruling 4); none beside a slot, whose words stand on the horizontal.
+-- | ruling 4), as must a compound appositive's on the object (P2-T05b);
+-- | none beside any other slot, whose words stand on the horizontal.
 prepositionBesideFork ∷ Style → Parts → Array Fragment
 prepositionBesideFork style parts = case parts.phrase.object of
-  Plain _ → []
+  Plain slot
+    | isJust (compoundOf slot) → [ word ]
+    | otherwise → []
   Forked _ → [ word ]
   where
   word = slantWord style parts.hanging.attachment parts.phrase.preposition

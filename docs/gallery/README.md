@@ -313,6 +313,21 @@ appositive's modifiers reach past them. *The* and *beloved* hang under
 
 ![John, then ( disciple ) on the same baseline before lay; the and beloved on slants under disciple; on hangs from lay with breast on its horizontal, Master's under breast and his joined to Master's by a short leg](appositive-panel.svg)
 
+## Compound appositive
+
+"The lamp of a man's life has three wicks—brain, blood, and breath."
+(*Higher Lessons*, 33.10; corpus C23.) *Brain, blood, and breath* name
+the wicks again: a compound appositive, drawn as a fork after *wicks*
+inside large parentheses, as the *Key* (p. 56) draws it. The object's
+line runs from *wicks* through "(" to the fork's point and ends there;
+the conjunct lines open to the right, the dotted line between them
+carries "(and)", for the conjunction the sentence leaves out, and "and";
+")" stands past the lines' right ends. The parentheses are curves the
+height of the fork, drawn in the light stroke of a modifier's slant.
+Analysis: [compound-appositive.json](compound-appositive.json).
+
+![lamp and has on the baseline, wicks after the object divider with three on a slant under it; a large opening parenthesis, then a fork of brain, blood and breath with (and) and and on its dotted line, and a large closing parenthesis](compound-appositive-panel.svg)
+
 ## Alternatives
 
 "French teachers protest." Two readings: *French* as an adjective

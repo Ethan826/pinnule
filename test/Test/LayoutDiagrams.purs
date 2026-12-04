@@ -92,6 +92,7 @@ segmentsOf drawing = Array.concatMap segmentOf drawing.primitives
     SegmentPrimitive segment → [ segment ]
     CornerPrimitive corner → bothOf (cornerSegments corner)
     LabelPrimitive _ → []
+    CurvePrimitive _ → []
   bothOf parts = [ parts.first, parts.second ]
 
 labelsOf ∷ Drawing → Array Label
@@ -101,6 +102,7 @@ labelsOf drawing = Array.mapMaybe labelOf drawing.primitives
     LabelPrimitive label → Just label
     SegmentPrimitive _ → Nothing
     CornerPrimitive _ → Nothing
+    CurvePrimitive _ → Nothing
 
 isLevel ∷ Segment → Boolean
 isLevel segment = yOf segment.from == yOf segment.to

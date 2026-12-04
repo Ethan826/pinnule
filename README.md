@@ -89,7 +89,13 @@ exact where that font is installed. For a drawing that will be viewed
 where it isn't, such as on GitHub, add `--embed-font` to carry the font
 inside the SVG. Fonts are configuration: see
 [assets/fonts](assets/fonts) and `--font <id>`. Example drawings are in
-[docs/previews](docs/previews).
+[docs/previews](docs/previews). One of them puts most of Phase 2 in a
+single sentence: "The king's brave sailors and soldiers marched swiftly
+through the narrow streets of Dover, the ancient port and fortress of the
+realm." It has a compound subject with shared modifiers, an adverb,
+nested phrases and a compound appositive
+([drawing](docs/previews/mixed-phase-2-panel.svg),
+[analysis](docs/previews/mixed-phase-2.json)).
 
 ## Development
 

@@ -18,6 +18,7 @@ module Features.Layout.Precision
   , forkPrecisions
   , precisionAt
   , withoutSteps
+  , appositivePrecision
   , objectPrecision
   ) where
 
@@ -26,15 +27,16 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldl, sum)
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, maybe)
 import Domain.Diagram
   ( Branch(..)
   , Conjunct
   , CoordinationBranch
   , Fork
   , Part(..)
+  , Slot
   )
-import Domain.Diagram.Appositive (slotBranches)
+import Domain.Diagram.Appositive (compoundOf, slotBranches)
 import Domain.Geometry (Units)
 
 -- | How a phrase is measured: its object once and moved to each step
@@ -83,6 +85,14 @@ withoutSteps precision = case precision of
   Rough → Rough
   Exact _ → Exact []
 
+-- | The precision for a slot's compound appositive given the slot's:
+-- | rough, or exact at the steps after those of the slot's own branches,
+-- | which come first in tree order.
+appositivePrecision ∷ Precision → Slot → Precision
+appositivePrecision precision slot = case precision of
+  Rough → Rough
+  Exact steps → Exact (afterBranches slot steps)
+
 -- | The precision for a phrase's object given the phrase's: rough, or
 -- | exact at the steps for the phrases nested in it, which follow the
 -- | phrase's own.
@@ -112,12 +122,22 @@ phraseCount branch = case branch of
   Phrase phrase → withPhraseItself (recordedIn phrase.object)
   Coordination coordination → countIn (coordinationConjuncts coordination)
 
--- | How many junction steps a part records: a slot's branches', or a
--- | fork's, its conjuncts' parts in order and then its shared modifiers.
+-- | How many junction steps a part records: a slot's branches', then its
+-- | compound appositive's as a fork's (P2-T05b), or a fork's, its
+-- | conjuncts' parts in order and then its shared modifiers.
 recordedIn ∷ Part → Int
 recordedIn part = case part of
-  Plain slot → countIn (slotBranches slot)
+  Plain slot → slotCount slot
   Forked fork → forkCount fork
+
+-- | A slot's branches' steps, then its compound appositive's, if any.
+slotCount ∷ Slot → Int
+slotCount slot = countIn (slotBranches slot)
+  + maybe 0 forkCount (compoundOf slot)
+
+-- | The steps after those of the slot's own branches.
+afterBranches ∷ Slot → Array Units → Array Units
+afterBranches slot steps = Array.drop (countIn slot.branches) steps
 
 forkCount ∷ Fork → Int
 forkCount fork =

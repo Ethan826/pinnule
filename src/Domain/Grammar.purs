@@ -45,7 +45,8 @@ import Domain.Grammar.Coordination
   , compoundWords
   , refusedCompound
   )
-import Domain.Grammar.Modifier (Nominal, nominalWords)
+import Domain.Grammar.Modifier (Nominal)
+import Domain.Grammar.NounWords (nominalWords)
 import Domain.Grammar.Modifier (Nominal, NounPhrase) as Exports
 import Domain.Grammar.VerbModifier (VerbModifier, verbModifierWords)
 

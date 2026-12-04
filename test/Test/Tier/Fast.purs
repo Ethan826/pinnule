@@ -11,6 +11,9 @@ import Test.Corpus (corpusSpec)
 import Test.CorpusPlain (corpusPlainSpec)
 import Test.Domain.Arithmetic (arithmeticSpec)
 import Test.Domain.Coordination (coordinationSpec)
+import Test.Domain.Curve (curveSpec)
+import Test.DrawingChecksCurves (drawingChecksCurvesSpec)
+import Test.Format.SvgCurve (svgCurveSpec)
 import Test.Domain.DiagramLabels (diagramLabelsSpec)
 import Test.Domain.Extent (extentSpec)
 import Test.Domain.ExtentStackingSpec (extentStackingSpec)
@@ -21,7 +24,22 @@ import Test.Domain.TextMetrics (textMetricsSpec)
 import Test.DrawingChecksDescenders (drawingChecksDescendersSpec)
 import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.Features.Layout (layoutSpec)
+import Test.Features.LayoutAppositivesGenerated
+  ( layoutAppositivesGenerated
+  )
+import Test.Features.LayoutClosingParenthesis
+  ( layoutClosingParenthesisSpec
+  )
 import Test.Features.LayoutComposition (layoutCompositionSpec)
+import Test.Features.LayoutSlotFragment (layoutSlotFragmentSpec)
+import Test.Features.LayoutCompoundAppositivePlaces
+  ( layoutCompoundAppositivePlacesSpec
+  )
+import Test.Features.LayoutCompoundAppositives
+  ( layoutCompoundAppositivesSpec
+  )
+import Test.Features.LayoutNamesDrawn (layoutNamesDrawnSpec)
+import Test.Features.LayoutParentheses (layoutParenthesesSpec)
 import Test.Features.LayoutAppositiveCounts (layoutAppositiveCountsSpec)
 import Test.Features.LayoutAppositiveParentheses
   ( layoutAppositiveParenthesesSpec
@@ -80,6 +98,7 @@ import Test.Features.LayoutRules (layoutRulesSpec)
 import Test.Features.LayoutSettings (layoutSettingsSpec)
 import Test.Features.LayoutStyle (layoutStyleSpec)
 import Test.Features.Notation (notationSpec)
+import Test.Features.NotationAppositives (notationAppositivesSpec)
 import Test.Features.NotationCoordinated (notationCoordinatedSpec)
 import Test.Features.NotationNames (notationNamesSpec)
 import Test.Features.NotationPhrases (notationPhrasesSpec)
@@ -91,6 +110,9 @@ import Test.Features.ValidateNames (validateNamesSpec)
 import Test.Features.ValidateProperties (validateProperties)
 import Test.Format.Analysis (analysisSpec)
 import Test.Format.AnalysisAppositives (analysisAppositivesSpec)
+import Test.Format.AnalysisCompoundAppositives
+  ( analysisCompoundAppositivesSpec
+  )
 import Test.Format.AnalysisNames (analysisNamesSpec)
 import Test.Format.Base64 (base64Spec)
 import Test.Format.Descenders (descendersDecodingSpec)
@@ -116,11 +138,13 @@ fastSpec = do
   geometrySpec
   arithmeticSpec
   primitiveSpec
+  curveSpec
   extentSpec
   coordinationSpec
   extentStackingSpec
   textMetricsSpec
   svgSpec
+  svgCurveSpec
   base64Spec
   validateSpec
   smallGroup validateProperties
@@ -129,6 +153,7 @@ fastSpec = do
   notationSpec
   notationPhrasesSpec
   notationNamesSpec
+  notationAppositivesSpec
   smallGroup notationProperties
   notationCoordinatedSpec
   metricsSpec
@@ -136,6 +161,7 @@ fastSpec = do
   layoutGeometrySpec
   overlapSpec
   drawingChecksSpec
+  drawingChecksCurvesSpec
   drawingChecksDescendersSpec
   layoutSpec
   layoutRulesSpec
@@ -146,6 +172,7 @@ fastSpec = do
   analysisSpec
   analysisNamesSpec
   analysisAppositivesSpec
+  analysisCompoundAppositivesSpec
   gallerySpec
   metricsDecodingSpec
   descendersDecodingSpec
@@ -201,6 +228,13 @@ fastSpec = do
   layoutAppositivePlacesSpec
   layoutAppositiveCountsSpec
   layoutAppositiveMeasuredSpec
+  layoutNamesDrawnSpec
+  layoutParenthesesSpec
+  layoutCompoundAppositivesSpec
+  layoutCompoundAppositivePlacesSpec
+  layoutClosingParenthesisSpec
+  layoutSlotFragmentSpec
+  smallGroup layoutAppositivesGenerated
   corpusSpec
   corpusPlainSpec
   diagramLabelsSpec

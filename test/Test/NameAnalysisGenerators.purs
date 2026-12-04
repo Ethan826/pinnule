@@ -26,13 +26,13 @@ import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
-  , Appositive
+  , Appositive(..)
   , NounModifier
   , PrepPhrase(..)
-  , nominalWords
   , singleNominal
   )
 import Domain.Grammar.Modifier as Modifier
+import Domain.Grammar.NounWords (nominalWords)
 import Domain.Grammar.Possessive (Possessive(..), PossessiveModifier(..))
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
@@ -110,7 +110,7 @@ genNounPhrase = phraseOf <$> genHead <*> genModifiers <*> genAppositive
 genAppositiveWith ∷ Gen (Array NounModifier) → Gen Appositive
 genAppositiveWith genGiven = appositiveOf <$> genHead <*> genGiven
   where
-  appositiveOf head modifiers = { head, modifiers }
+  appositiveOf head modifiers = SimpleAppositive { head, modifiers }
 
 genModifiers ∷ Gen (Array NounModifier)
 genModifiers = chooseInt 0 2 >>= flip vectorOf genNounModifier

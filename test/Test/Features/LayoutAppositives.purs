@@ -16,7 +16,14 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Foldable (foldl, maximum, minimum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Diagram (Branch(..), Diagram, Part(..), Role(..), Slot)
+import Domain.Diagram
+  ( Apposition(..)
+  , Branch(..)
+  , Diagram
+  , Part(..)
+  , Role(..)
+  , Slot
+  )
 import Domain.Extent
   ( Extent
   , extentOf
@@ -172,7 +179,7 @@ subjectOf subject = clause subject (slotOf "v" []) []
 -- | The slot with an appositive of one word and the slants given.
 withAppositive ∷ Slot → String → Array String → Slot
 withAppositive slot word modifiers = slot
-  { appositive = Just
+  { appositive = Just $ SimpleApposition
       { words: NonEmptyArray.singleton word, branches: map slant modifiers }
   }
   where

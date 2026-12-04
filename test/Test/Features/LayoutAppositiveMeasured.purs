@@ -6,6 +6,8 @@
 -- | its advance is asked for recorded.
 module Test.Features.LayoutAppositiveMeasured
   ( layoutAppositiveMeasuredSpec
+  , recorded
+  , countedFor
   ) where
 
 import Prelude

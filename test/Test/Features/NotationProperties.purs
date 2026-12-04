@@ -17,7 +17,7 @@ import Domain.Diagram
 import Domain.Grammar (NounPhrase, Sentence)
 import Test.PlainClause (PlainClause, plainOf)
 import Domain.Grammar.Head (headLabel)
-import Domain.Grammar.Modifier (nounModifierWord)
+import Domain.Grammar.NounWords (nounModifierWord)
 import Domain.Grammar.VerbModifier (verbModifierWord)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)

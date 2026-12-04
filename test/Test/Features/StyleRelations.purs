@@ -142,5 +142,6 @@ baselineLengths primitives = Array.take 1 (Array.mapMaybe lengthOf primitives)
     SegmentPrimitive segment → Just (lengthAlong segment.from segment.to)
     CornerPrimitive _ → Nothing
     LabelPrimitive _ → Nothing
+    CurvePrimitive _ → Nothing
   lengthAlong from to = xOf (offsetBetween from to)
   xOf (Offset offset) = offset.x

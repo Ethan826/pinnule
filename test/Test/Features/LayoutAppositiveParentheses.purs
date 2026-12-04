@@ -30,7 +30,7 @@ import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String.CodePoints as CodePoints
 import Data.String.CodeUnits as CodeUnits
 import Data.Variant (Variant)
-import Domain.Diagram (Branch(..), Diagram, Role(..), Slot)
+import Domain.Diagram (Apposition(..), Branch(..), Diagram, Role(..), Slot)
 import Domain.Geometry (Point(..), fromInt, toBigInt)
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Head as Head
@@ -220,7 +220,7 @@ narrowSpace = referenceMetrics { advance = advanceOf }
 -- | "ab" with an appositive "cd" and the slants given under it.
 apposed ∷ Array String → Slot
 apposed modifiers = (slotOf "ab" [])
-  { appositive = Just
+  { appositive = Just $ SimpleApposition
       { words: NonEmptyArray.singleton "cd", branches: map slant modifiers }
   }
   where

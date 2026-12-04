@@ -1,14 +1,17 @@
 -- | The shapes the drawing checks read from a drawing's primitives, each
 -- | named for the report: a stroke's rectangle, a corner's mitred join
 -- | (owner ruling R6), a label's text box and its body above the
--- | baseline, all from `Test.Overlap`, apart from layout's own code.
+-- | baseline, all from `Test.Overlap`, and a curve's envelope, from
+-- | `Test.CurveShapes`, apart from layout's own code.
 module Test.DrawingShapes
   ( Shape
   , segmentsOf
   , cornerOf
   , labelOf
+  , curveOf
   , placedStroke
   , placedJoin
+  , placedCurve
   , placedText
   , bodyOf
   , unplacedFault
@@ -22,12 +25,14 @@ import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Geometry (toBigInt)
 import Domain.Primitive
   ( Corner
+  , Curve
   , Label
   , Primitive(..)
   , Segment
   , cornerSegments
   )
 import Domain.TextMetrics (TextMetrics, lengthUnits)
+import Test.CurveShapes (curveEnvelope)
 import Test.Metrics (advanceIn)
 import Test.Overlap
   ( Polygon
@@ -47,6 +52,7 @@ segmentsOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → bothOf (cornerSegments corner)
   LabelPrimitive _ → []
+  CurvePrimitive _ → []
   where
   bothOf parts = [ parts.first, parts.second ]
 
@@ -55,12 +61,29 @@ cornerOf primitive = case primitive of
   CornerPrimitive corner → Just corner
   SegmentPrimitive _ → Nothing
   LabelPrimitive _ → Nothing
+  CurvePrimitive _ → Nothing
 
 labelOf ∷ Primitive → Maybe Label
 labelOf primitive = case primitive of
   LabelPrimitive label → Just label
   SegmentPrimitive _ → Nothing
   CornerPrimitive _ → Nothing
+  CurvePrimitive _ → Nothing
+
+curveOf ∷ Primitive → Maybe Curve
+curveOf primitive = case primitive of
+  CurvePrimitive curve → Just curve
+  SegmentPrimitive _ → Nothing
+  CornerPrimitive _ → Nothing
+  LabelPrimitive _ → Nothing
+
+-- | A curve's envelope (`Test.CurveShapes`), checked against every
+-- | label's whole text box.
+placedCurve ∷ Curve → Shape
+placedCurve curve =
+  { name: "curve " <> show curve.from <> " " <> show curve.to
+  , polygon: Just (curveEnvelope curve)
+  }
 
 placedStroke ∷ Segment → Shape
 placedStroke segment =

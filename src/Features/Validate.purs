@@ -33,7 +33,7 @@ import Data.String.CodeUnits (fromCharArray, singleton, toCharArray)
 import Data.String.CodeUnits as CodeUnits
 import Data.Variant (Variant, inj)
 import Domain.Grammar (Analysis, Sentence(..), predicateWords)
-import Domain.Grammar.Modifier (nominalWords)
+import Domain.Grammar.NounWords (nominalWords)
 import Domain.Grammar.Word (isWord, whitespace)
 import Type.Proxy (Proxy(..))
 

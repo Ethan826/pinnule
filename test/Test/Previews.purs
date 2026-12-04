@@ -8,9 +8,16 @@
 -- | kept in `test/fixtures/p2-t04c-plain/previews/`. The drawings are
 -- | also checked for faults under EB Garamond's metrics. `npm run
 -- | gallery` (scripts/gallery-write.mjs) writes both from `previews`.
+-- |
+-- | The previews in `committedPreviews` are checked the same way, their
+-- | analyses read from `docs/previews/<name>.json`, committed beside
+-- | their drawings and panels: S05, the mixed golden case, which the
+-- | owner placed among the previews rather than the gallery (P2-T05b,
+-- | session ruling R1).
 module Test.Previews
   ( Preview
   , previews
+  , committedPreviews
   , plainBeforeDirectory
   , previewsSpec
   , faultsOf
@@ -77,25 +84,46 @@ previews =
   , { name: "cold-rain", json: coldRainJson }
   ]
 
+-- | The previews whose analyses are committed as
+-- | `docs/previews/<name>.json`: S05, the mixed golden case (P2-T05b R1).
+committedPreviews ∷ Array String
+committedPreviews = [ "mixed-phase-2" ]
+
 previewsSpec ∷ Spec Unit
 previewsSpec = describe "previews for the owner" do
   it "writes each reference sentence's SVG in EB Garamond, font embedded" do
     font ← embeddedGaramond
+    every ← everyPreview
     liftEffect (mkdir' previewDirectory { recursive: true, mode: perms })
-    either fail (for_ previews <<< writePreview) font
+    either fail (for_ every <<< writePreview) font
   it "draws each as committed in docs/previews, byte for byte" do
     -- P2-T04c ruling 3: every published drawing embeds the font.
     font ← embeddedGaramond
-    either fail (for_ previews <<< matchesCommitted) font
+    every ← everyPreview
+    either fail (for_ every <<< matchesCommitted) font
   it "draws each without the font as before P2-T04c, byte for byte" do
     font ← embeddedGaramond
-    either fail (for_ previews <<< matchesPlainBefore) font
+    every ← everyPreview
+    either fail (for_ every <<< matchesPlainBefore) font
   it "draws them with no faults under EB Garamond's metrics" do
     measuring ← ebGaramondMetrics
-    either fail noFaults (measuring >>= faultsIn)
+    every ← everyPreview
+    either fail noFaults (measuring >>= faultsIn every)
   where
   perms = mkPerms all all all
   noFaults faults = faults `shouldEqual` []
+
+-- | The reference sentences, then each committed preview read from its
+-- | analysis in `docs/previews`.
+everyPreview ∷ Aff (Array Preview)
+everyPreview = (previews <> _) <$> traverse committedPreview
+  committedPreviews
+
+committedPreview ∷ String → Aff Preview
+committedPreview name = liftEffect (previewOf <$> readTextFile UTF8 path)
+  where
+  path = "docs/previews/" <> name <> ".json"
+  previewOf json = { name, json }
 
 -- | EB Garamond's metrics, its embed.json and its embed.woff's bytes, or
 -- | why the WOFF could not be read.
@@ -163,9 +191,9 @@ documentOf font preview = lmap (joinWith "; ") do
   valid ← checkedAnalysis preview.json
   NonEmptyArray.head <$> documentsFor drawer valid
 
--- | Every bounds and clearance fault of every preview's drawings.
-faultsIn ∷ TextMetrics → Either String (Array String)
-faultsIn metrics = join <$> traverse (faultsOf metrics) previews
+-- | Every bounds and clearance fault of every given preview's drawings.
+faultsIn ∷ Array Preview → TextMetrics → Either String (Array String)
+faultsIn every metrics = join <$> traverse (faultsOf metrics) every
 
 -- | Every bounds and clearance fault of every alternative of an analysis
 -- | given as JSON, drawn as the command line draws it.

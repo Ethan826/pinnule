@@ -5,10 +5,14 @@
 -- | adjective, an adverb or a preposition may carry adverbs to any depth
 -- | (notation reference 2.7, `Domain.Grammar.Adverb`, re-exported here),
 -- | a phrase's object its own modifiers and phrases (2.8), and it may be
--- | compound (2.13); modifiers may be coordinated (2.13, P2-T04b).
+-- | compound (2.13); modifiers may be coordinated (2.13, P2-T04b). A noun
+-- | phrase may carry an appositive, simple or compound (2.17, P2-T05 and
+-- | P2-T05b). The words of each are in `Domain.Grammar.NounWords`.
 module Domain.Grammar.Modifier
   ( NounPhrase
-  , Appositive
+  , AppositivePhrase
+  , Appositive(..)
+  , CompoundAppositive
   , Nominal
   , NounModifier(..)
   , PrepPhrase(..)
@@ -16,25 +20,20 @@ module Domain.Grammar.Modifier
   , singleNominal
   , nominalConjuncts
   , nominalShared
-  , nounModifierWord
-  , nominalWords
-  , nounPhraseWords
-  , nounModifierWords
-  , prepPhraseWords
+  , appositiveConjuncts
   , module Exports
   ) where
 
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty (NonEmptyArray)
+import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
+import Data.FoldableWithIndex (foldMapWithIndex)
+import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
-import Domain.Grammar.Adverb
-  ( AdjectivePhrase(..)
-  , AdverbPhrase
-  , adjectivePhraseWords
-  , adverbPhraseWords
-  )
+import Domain.Grammar.Adverb (AdjectivePhrase, AdverbPhrase)
 import Domain.Grammar.Adverb
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
@@ -47,17 +46,12 @@ import Domain.Grammar.Coordination
   , CompoundErrors
   , CompoundFailure(..)
   , Coordinated
-  , compoundWords
-  , coordinatedWords
+  , Joiner
+  , compoundItems
   , refusedCompound
   )
-import Data.Maybe (Maybe, maybe)
-import Domain.Grammar.Head (Head, headWords)
-import Domain.Grammar.Possessive
-  ( Possessive
-  , possessiveLabel
-  , possessiveWords
-  )
+import Domain.Grammar.Head (Head)
+import Domain.Grammar.Possessive (Possessive)
 
 -- | A head and the modifiers hanging from it, in the author's order.
 -- |
@@ -68,19 +62,47 @@ import Domain.Grammar.Possessive
 -- | - `modifiers`: the words and phrases that describe the head: "The",
 -- |   "cold" and "November" in the same sentence. Each hangs on a slant
 -- |   under the head (notation reference, sections 2.6 and 2.8).
--- | - `appositive`: a noun phrase naming the head again, if there is one:
--- |   "the beloved disciple" in "John, the beloved disciple, lay on his
--- |   Master's breast." It is written after the head on the same line,
--- |   in parentheses, its modifiers under it (section 2.17).
+-- | - `appositive`: what names the head again, if anything: "the beloved
+-- |   disciple" in "John, the beloved disciple, lay on his Master's
+-- |   breast.", or "brain, blood, and breath" after "wicks". It stands
+-- |   after the head on the same line, in parentheses (section 2.17).
 type NounPhrase =
   { head ∷ Head
   , modifiers ∷ Array NounModifier
   , appositive ∷ Maybe Appositive
   }
 
--- | An appositive: a head and its modifiers, with no appositive of its
--- | own (P2-T05 ruling 4).
-type Appositive = { head ∷ Head, modifiers ∷ Array NounModifier }
+-- | A noun phrase that names another again: a head and its modifiers,
+-- | with no appositive of its own (P2-T05 ruling 4).
+type AppositivePhrase = { head ∷ Head, modifiers ∷ Array NounModifier }
+
+-- | What names a noun phrase's head again.
+data Appositive
+  -- | One noun phrase, written after the head in parentheses, its
+  -- | modifiers under it: "the beloved disciple" (2.17, P2-T05).
+  = SimpleAppositive AppositivePhrase
+  -- | Noun phrases joined by conjunctions, drawn as a fork in large
+  -- | parentheses: "brain, blood, and breath" after "wicks" (2.17,
+  -- | P2-T05b).
+  | CompoundAppositive CompoundAppositive
+
+derive instance Eq Appositive
+
+instance Show Appositive where
+  show appositive = case appositive of
+    SimpleAppositive phrase → shownWith "SimpleAppositive" (show phrase)
+    CompoundAppositive compound →
+      shownWith "CompoundAppositive" (show compound)
+
+-- | Two or more noun phrases, each with no appositive of its own, each
+-- | later one with the joiner in the gap before it, and the modifiers
+-- | they share: "the" and "ancient" in "the ancient port and fortress".
+-- | It has no correlative, which no source draws (P2-T05b ruling 5).
+type CompoundAppositive =
+  { first ∷ AppositivePhrase
+  , rest ∷ NonEmptyArray { joiner ∷ Joiner, item ∷ AppositivePhrase }
+  , shared ∷ Array NounModifier
+  }
 
 -- | A subject, a direct object or a phrase's object. Built by `mkNominal`.
 -- |
@@ -171,17 +193,15 @@ derive instance Eq PrepPhrase
 instance Show PrepPhrase where
   show (PrepPhrase phrase) = shownWith "PrepPhrase" (show phrase)
 
--- | The nominal; shared modifiers on one noun phrase refused (ruling 2).
+-- | The nominal, or every failure (ruling 2): shared modifiers on one
+-- | noun phrase, and a compound appositive on a conjunct of a
+-- | coordination, at its path (P2-T05b ruling 5).
 mkNominal
   ∷ ∀ r
   . { conjuncts ∷ Compound NounPhrase, shared ∷ Array NounModifier }
   → Either (Variant (CompoundErrors r)) Nominal
 mkNominal nominal =
-  refusedCompound (Nominal nominal) (sharedFailures nominal)
-  where
-  sharedFailures { conjuncts, shared } = case conjuncts of
-    Single _ | not (Array.null shared) → [ SharedOnSingle ]
-    _ → []
+  refusedCompound (Nominal nominal) (nominalFailures nominal)
 
 -- | One noun phrase, which nothing is shared with.
 singleNominal ∷ NounPhrase → Nominal
@@ -193,55 +213,32 @@ nominalConjuncts (Nominal nominal) = nominal.conjuncts
 nominalShared ∷ Nominal → Array NounModifier
 nominalShared (Nominal nominal) = nominal.shared
 
--- | The modifier's own word, without the words that modify it: for a
--- | phrase, its preposition; for a coordination, its first item's.
-nounModifierWord ∷ NounModifier → String
-nounModifierWord modifier = case modifier of
-  Article word → word
-  Adjective (AdjectivePhrase adjective) → adjective.word
-  AttributiveNoun word → word
-  Prepositional (PrepPhrase phrase) → phrase.preposition.word
-  Coordinate coordinated → nounModifierWord coordinated.first
-  Possessive possessive → possessiveLabel possessive
+-- | A compound appositive's noun phrases in source order.
+appositiveConjuncts ∷ CompoundAppositive → NonEmptyArray AppositivePhrase
+appositiveConjuncts compound =
+  NonEmptyArray.cons compound.first (map _.item compound.rest)
 
--- | The written words of the conjuncts and their joiners, then of the
--- | shared modifiers, in tree order.
-nominalWords ∷ Nominal → Array String
-nominalWords (Nominal nominal) =
-  compoundWords nounPhraseWords nominal.conjuncts
-    <> (nounModifierWords =<< nominal.shared)
+-- | Shared modifiers on one noun phrase; a compound appositive on any
+-- | conjunct of a coordination.
+nominalFailures
+  ∷ { conjuncts ∷ Compound NounPhrase, shared ∷ Array NounModifier }
+  → Array CompoundFailure
+nominalFailures { conjuncts, shared } = case conjuncts of
+  Single _
+    | not (Array.null shared) → [ SharedOnSingle ]
+    | otherwise → []
+  Coordinated _ → conjunctFailures conjuncts
 
--- | The head's words, each modifier's in turn, then the appositive's, in
--- | tree order.
-nounPhraseWords ∷ NounPhrase → Array String
-nounPhraseWords phrase =
-  appositiveWords { head: phrase.head, modifiers: phrase.modifiers }
-    <> maybe [] appositiveWords phrase.appositive
+-- | Each conjunct refused whose appositive is compound.
+conjunctFailures ∷ Compound NounPhrase → Array CompoundFailure
+conjunctFailures conjuncts = foldMapWithIndex compoundAt
+  (NonEmptyArray.toArray (compoundItems conjuncts))
 
--- | The modifier's own word, then every word that modifies it, in tree
--- | order; a coordination's items with their written joiners, an
--- | understood joiner not counted.
-nounModifierWords ∷ NounModifier → Array String
-nounModifierWords modifier = case modifier of
-  Article word → [ word ]
-  Adjective adjective → adjectivePhraseWords adjective
-  AttributiveNoun word → [ word ]
-  Prepositional phrase → prepPhraseWords phrase
-  Coordinate coordinated → coordinatedWords nounModifierWords coordinated
-  Possessive possessive → possessiveWords possessive
-
--- | The preposition and its adverbs, the object's words, then the
--- | adverbs of the whole phrase, in tree order.
-prepPhraseWords ∷ PrepPhrase → Array String
-prepPhraseWords (PrepPhrase phrase) = [ phrase.preposition.word ]
-  <> (adverbPhraseWords =<< phrase.preposition.modifiers)
-  <> nominalWords phrase.object
-  <> (adverbPhraseWords =<< phrase.phraseModifiers)
-
--- | The head's words, then each modifier's in turn.
-appositiveWords ∷ Appositive → Array String
-appositiveWords phrase = headWords phrase.head
-  <> (nounModifierWords =<< phrase.modifiers)
+-- | The conjunct refused if its appositive is compound.
+compoundAt ∷ Int → NounPhrase → Array CompoundFailure
+compoundAt index phrase = case phrase.appositive of
+  Just (CompoundAppositive _) → [ CompoundAppositiveOnConjunct index ]
+  _ → []
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

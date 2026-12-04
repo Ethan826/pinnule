@@ -16,8 +16,8 @@ import Domain.Grammar.Modifier
   ( AdverbPhrase(..)
   , PrepPhrase(..)
   , adverbPhraseWords
-  , prepPhraseWords
   )
+import Domain.Grammar.NounWords (prepPhraseWords)
 
 -- | A modifier of a verb.
 data VerbModifier

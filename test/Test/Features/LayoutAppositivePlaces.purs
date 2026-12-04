@@ -23,7 +23,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Tuple (Tuple)
-import Domain.Diagram (Branch(..), Diagram, Role(..))
+import Domain.Diagram (Apposition(..), Branch(..), Diagram, Role(..))
 import Domain.Geometry (Point(..), Units, fromInt, toBigInt)
 import JS.BigInt (BigInt)
 import Domain.Primitive (Drawing)
@@ -155,7 +155,7 @@ appositiveOn ∷ String → Diagram
 appositiveOn word = clause subject (slotOf "v" []) []
   where
   subject = (slotOf "ab" [])
-    { appositive = Just
+    { appositive = Just $ SimpleApposition
         { words: NonEmptyArray.singleton word, branches: [ slant "m" ] }
     }
   slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }
