@@ -11,7 +11,12 @@
 -- | extent at all (review round 3, F3). The spacing is that of the role
 -- | each branch is drawn in. A coordination of modifiers is placed as one
 -- | branch, and each of its later slants counts as attached after it
--- | (P2-T04b ruling 4).
+-- | (P2-T04b ruling 4). That position is each branch's floor: it attaches
+-- | at the least whole position at or above it at which every slant it
+-- | hangs from the line, a coordination's all moved together, keeps an
+-- | em / 16 from the descenders of the words on the line
+-- | (`Features.Layout.Descenders`, P2-T04d ruling 5); the next floor
+-- | follows from where it then stands.
 module Features.Layout.Attachments
   ( Placed
   , placedBranches
@@ -27,6 +32,7 @@ import Domain.Diagram (Branch(..), Role)
 import Domain.Extent (Extent, fit, merge, noExtent)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Point(..), Units, fromInt)
+import Features.Layout.Descenders (Clearance, clearShift)
 import Features.Layout.Hanging (hasDependents)
 import Features.Layout.Slant (attachmentSpacing)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
@@ -40,27 +46,38 @@ type Placed =
   , nested ∷ Boolean
   }
 
--- | Each branch attached along the stretch and moved there.
+-- | What placing each branch reads: the style, each branch's role, the
+-- | descenders to clear, and whether any branch reaches below and aside.
+type Placing =
+  { style ∷ Style
+  , roleOf ∷ Branch → Role
+  , clearance ∷ Clearance
+  , slotNested ∷ Boolean
+  }
+
+-- | Each branch attached along the stretch and moved there, its slants
+-- | clear of the descenders the clearance names.
 placedBranches
-  ∷ Style → (Branch → Role) → Array (Tuple Branch Fragment) → Placed
-placedBranches style roleOf branches =
-  foldlWithIndex (placeNext style roleOf slotNested) nothingPlaced branches
+  ∷ Style
+  → (Branch → Role)
+  → Clearance
+  → Array (Tuple Branch Fragment)
+  → Placed
+placedBranches style roleOf clearance branches =
+  foldlWithIndex (placeNext placing) nothingPlaced branches
   where
+  placing = { style, roleOf, clearance, slotNested }
   slotNested = Array.any (hasDependents <<< fst) branches
   nothingPlaced =
     { positions: [], fragments: [], extent: noExtent, nested: false }
 
--- | The next branch placed; its extent merged only in a stretch where
--- | some branch reaches below and aside, which alone fits extents.
-placeNext
-  ∷ Style
-  → (Branch → Role)
-  → Boolean
-  → Int
-  → Placed
-  → Tuple Branch Fragment
-  → Placed
-placeNext style roleOf slotNested index placed (Tuple branch fragment) =
+-- | The next branch placed at the least position at or above its floor
+-- | at which its slants clear the descenders (P2-T04d ruling 5), a
+-- | coordination's slants all moving with it; its extent merged only in
+-- | a stretch where some branch reaches below and aside, which alone
+-- | fits extents.
+placeNext ∷ Placing → Int → Placed → Tuple Branch Fragment → Placed
+placeNext placing index placed (Tuple branch fragment) =
   { positions: placed.positions
       <> Array.cons position (laterSlants branch moved)
   , fragments: Array.snoc placed.fragments moved
@@ -68,8 +85,12 @@ placeNext style roleOf slotNested index placed (Tuple branch fragment) =
   , nested
   }
   where
+  style = placing.style
+  slotNested = placing.slotNested
   nested = placed.nested || hasDependents branch
-  position = positionOf style index placed nested (roleOf branch) fragment
+  floor = positionOf style index placed nested (placing.roleOf branch)
+    fragment
+  position = clearShift placing.clearance fragment.primitives floor
   moved = shift position fragment
   mergedExtent
     | slotNested = merge placed.extent moved.extent

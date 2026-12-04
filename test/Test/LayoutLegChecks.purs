@@ -9,17 +9,19 @@ module Test.LayoutLegChecks
   , labelNamed
   , ownSlant
   , hangsByLeg
+  , onSlotStretch
   ) where
 
 import Prelude
 
 import Data.Array as Array
+import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe, fromMaybe)
 import Domain.Geometry (Point(..), Units, toBigInt)
 import Domain.Primitive (Drawing, Label, Segment, threeFour)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
-import Test.LayoutDiagrams (isLevel, labelsOf, segmentsOf)
+import Test.LayoutDiagrams (isLevel, isUpright, labelsOf, segmentsOf)
 
 type Vector = { x ∷ BigInt, y ∷ BigInt }
 
@@ -68,6 +70,31 @@ hangsByLeg textGap drawing dependent principal = fromMaybe false do
     leg.to == dependentSlant.from
       && xOf leg.from > xOf leg.to
       && onSlant principalSlant leg.from
+
+-- | Whether the dependent's slant starts on the baseline, y = 0, within
+-- | the stretch of the slot holding the word (owner ruling R1, P2-T04d):
+-- | after the last divider or baseline start at or before the word's
+-- | start, and before the first divider or baseline end after it. A
+-- | divider is an upright stroke crossing the baseline.
+onSlotStretch ∷ Units → Drawing → String → String → Boolean
+onSlotStretch textGap drawing dependent word = fromMaybe false do
+  dependentLabel ← labelNamed dependent drawing
+  slant ← ownSlant textGap drawing dependentLabel
+  under ← labelNamed word drawing
+  lower ← maximum (Array.filter (_ <= xOf under.start) (starts <> dividers))
+  upper ← minimum (Array.filter (_ > xOf under.start) (ends <> dividers))
+  pure (yOf slant.from == zero && within lower upper (xOf slant.from))
+  where
+  segments = segmentsOf drawing
+  baseline = Array.filter onBaseline segments
+  onBaseline segment = isLevel segment && yOf segment.from == zero
+  starts = map (xOf <<< _.from) baseline
+  ends = map (xOf <<< _.to) baseline
+  dividers = map (xOf <<< _.from) (Array.filter crossesLine segments)
+  crossesLine segment = isUpright segment
+    && yOf segment.from < zero
+    && yOf segment.to > zero
+  within lower upper x = lower < x && x < upper
 
 -- | Whether a point lies on the slant's center line, strictly between
 -- | its ends.

@@ -11,6 +11,7 @@ module Features.Layout.Style
   , mkStyle
   , settingsOf
   , sizeOf
+  , descendersOf
   , fontOf
   , strokeFor
   , heaviestStroke
@@ -28,7 +29,12 @@ import Data.Variant (Variant, inj)
 import Domain.Diagram (Role(..))
 import Domain.Geometry (Units)
 import Domain.Primitive (Stroke, mkStroke, strokeWidth)
-import Domain.TextMetrics (TextMetrics, Unmeasurable, lengthUnits)
+import Domain.TextMetrics
+  ( DescenderBox
+  , TextMetrics
+  , Unmeasurable
+  , lengthUnits
+  )
 import Features.Layout.Settings
   ( Line
   , Settings
@@ -84,6 +90,11 @@ sizeOf style text = sizeWith <$> (metricsOf style).advance text
   font = fontOf style
   sizeWith advance =
     { advance: lengthUnits advance, ascent: font.ascent, descent: font.descent }
+
+-- | A text's descender boxes (P2-T04d ruling 1), or the character the
+-- | font cannot measure.
+descendersOf ∷ Style → String → Either Unmeasurable (Array DescenderBox)
+descendersOf style text = (metricsOf style).descenders text
 
 -- | The font's rise above and fall below a baseline, whatever the text.
 fontOf ∷ Style → { ascent ∷ Units, descent ∷ Units }

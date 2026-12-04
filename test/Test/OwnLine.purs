@@ -14,14 +14,23 @@
 -- |   (3, 4), not collinear with the own line, that starts on the own
 -- |   line's center line, within its ends.
 -- |
+-- | Apart from both it names the strokes that carry a hanging slant on
+-- | along (3, 4) from where it stops: each stroke starting at the lower
+-- | end of a hanging slant, or of such a stroke, and running down along
+-- | (3, 4). They are no exemption: they are checked against the whole
+-- | box, and as parts of the slant against the descenders too (P2-T04d
+-- | ruling 3, every segment of a slant).
+-- |
 -- | These may cross the zone below the baseline and never the body above
--- | it; the caller checks them against the body alone. Strokes are named
+-- | it; the caller checks them against the body, and each hanging slant
+-- | also against the descenders of a level label (P2-T04d ruling 6), so
+-- | the two are given apart. Strokes are named
 -- | by their position in the drawing, not compared by value. Every other
 -- | stroke (a divider, a second parallel line, every stroke at the gap
 -- | when several are, a stroke running along the own line, a slant
 -- | starting elsewhere) is checked against the whole box. All arithmetic
 -- | is exact, on `BigInt`.
-module Test.OwnLine (zoneCrossers) where
+module Test.OwnLine (Crossers, zoneCrossers) where
 
 import Prelude
 
@@ -45,21 +54,62 @@ type Vector = { x ∷ BigInt, y ∷ BigInt }
 -- | style's text gap, in units.
 type Placed = { label ∷ Label, advance ∷ BigInt, textGap ∷ BigInt }
 
+-- | The position of the label's own line, if one stroke carries it, the
+-- | positions of the slants hanging from it, and the positions of the
+-- | strokes that carry those slants on below where they stop, as a
+-- | coordination of modifiers draws each below its dotted line.
+type Crossers =
+  { carrier ∷ Maybe Int, hanging ∷ Array Int, continuing ∷ Array Int }
+
 -- | The positions, among the segments, of the strokes that may cross the
--- | placed label's zone: its own line, the one stroke that carries it,
--- | and the slants hanging from it. None when no stroke carries it, or
--- | when more than one does, since then the own line is ambiguous.
-zoneCrossers ∷ Placed → Array Segment → Array Int
-zoneCrossers placed segments = maybe [] withHanging soleCarrier
+-- | placed label's zone, apart: its own line, the one stroke that carries
+-- | it, and the slants hanging from it, which may cross the zone only
+-- | where no glyph descends (P2-T04d ruling 6). None when no stroke
+-- | carries it, or when more than one does, since then the own line is
+-- | ambiguous.
+zoneCrossers ∷ Placed → Array Segment → Crossers
+zoneCrossers placed segments = maybe noCrossers withHanging soleCarrier
   where
   carriers = Array.catMaybes (Array.mapWithIndex carrierAt segments)
   carrierAt position segment = guard (carries placed segment) $> position
   soleCarrier = case carriers of
     [ ownAt ] → Just ownAt
     _ → Nothing
-  withHanging ownAt = Array.cons ownAt (hangingFrom ownAt)
+  withHanging ownAt = slantsOf ownAt (hangingFrom ownAt)
+  slantsOf ownAt hanging =
+    { carrier: Just ownAt
+    , hanging
+    , continuing: continuingFrom segments hanging [] hanging
+    }
   hangingFrom ownAt = maybe [] (positionsHangingFrom segments)
     (Array.index segments ownAt)
+
+-- | No stroke carries the label, so none hangs from its line.
+noCrossers ∷ Crossers
+noCrossers = { carrier: Nothing, hanging: [], continuing: [] }
+
+-- | The positions of the strokes that run on along (3, 4) from the lower
+-- | end of a stroke in the frontier, then on from those, given the
+-- | hanging slants, those found so far and the frontier last found. Each
+-- | round goes deeper, so the search ends; a loop in tail position.
+continuingFrom ∷ Array Segment → Array Int → Array Int → Array Int → Array Int
+continuingFrom segments hanging found frontier =
+  if Array.null next then found
+  else continuingFrom segments hanging grown next
+  where
+  grown = found <> next
+  ends = map _.to (Array.mapMaybe (Array.index segments) frontier)
+  seen position = Array.elem position hanging || Array.elem position found
+  next = Array.catMaybes (Array.mapWithIndex runsOn segments)
+  runsOn position segment =
+    guard (not (seen position) && runsOnFrom ends segment) $> position
+
+-- | Whether the stroke runs down along (3, 4) from one of the points.
+runsOnFrom ∷ Array Point → Segment → Boolean
+runsOnFrom ends segment = Array.elem segment.from ends && slantDown
+  where
+  run = offsetFrom segment.from segment.to
+  slantDown = run.x * four == run.y * three && run.x > zero
 
 -- | The positions of the segments hanging from the own line.
 positionsHangingFrom ∷ Array Segment → Segment → Array Int

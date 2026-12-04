@@ -27,6 +27,7 @@ import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram (Branch(..))
 import Domain.Fragment (Fragment)
+import Domain.Primitive (Primitive)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
@@ -44,14 +45,24 @@ import Features.Layout.Hanging
   , Principal
   , dependentsAfter
   )
+import Features.Layout.LineDescenders (boxesOnLine)
 import Features.Layout.PhraseLine (Line)
 import Features.Layout.Style (Style, sizeOf)
 import Features.Layout.TextBox (slopeFall, slopeRun)
 
 -- | Where the phrase's horizontal leaves the preposition's slant, in steps
 -- | of (3, 4) down it, the phrase's line when the adverbs given hang
--- | from the slant below the junction, and the phrase's name.
-type Junction = { steps ∷ Units, lineFor ∷ Hung → Line, phrase ∷ String }
+-- | from the slant below the junction, the phrase's name, and what the
+-- | object draws there, moved as those adverbs move it, whose words'
+-- | descenders the first adverb's slants must clear (P2-T04d ruling 4),
+-- | and whether the object stands still whatever hangs there.
+type Junction =
+  { steps ∷ Units
+  , lineFor ∷ Hung → Line
+  , phrase ∷ String
+  , objectFor ∷ Hung → Array Primitive
+  , objectStill ∷ Boolean
+  }
 
 -- | The adverbs of the whole phrase at the junction given: the first
 -- | from the junction, each later one on a leg below it.
@@ -103,6 +114,8 @@ firstAdverb hang style principal junction split = do
       , adverb: split.head
       , size
       , names: { phrase: junction.phrase, adverb: word }
+      , boxesFor
+      , objectStill: junction.objectStill
       }
   steps ← offsetSteps placing
   startedWith junction.steps <$> hungAt placing steps
@@ -112,6 +125,8 @@ firstAdverb hang style principal junction split = do
   withLater fragments = laterAdverbs hang style principal split.tail
     (startedWith junction.steps fragments)
   lineFor fragments = junction.lineFor <$> withLater fragments
+  boxesFor fragments = withLater fragments
+    >>= boxesOnLine style (yOf at) <<< junction.objectFor
 
 -- | The first adverb's fragments, hung from the junction `steps` down.
 startedWith ∷ Units → Array Fragment → Hung

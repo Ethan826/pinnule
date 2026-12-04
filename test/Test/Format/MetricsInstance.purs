@@ -15,10 +15,10 @@ import Prelude
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Variant (Variant, inj)
-import Domain.Font (FontTable, familyOf, fontInstanceOf)
+import Domain.Font (fontInstanceOf)
 import Domain.FontInstance (FontInstance)
 import Format.Json (DecodeFailure)
-import Format.Metrics (MetricsErrors, decodeMetrics)
+import Format.Metrics (MetricsErrors, MetricsTable, decodeMetrics)
 import Test.Deferred (deferred)
 import Test.Fonts (ebGaramond)
 import Test.Spec (Spec, it)
@@ -85,10 +85,11 @@ instanceDecodingSpec = do
     """{ "family": "T", "unitsPerEm": 1000, "ascender": 800,"""
       <> """ "descender": 200, "advances": { "76": 584 } }"""
 
--- | A table with the units per em, ascender, advances and `builtFrom`.
+-- | A table with the units per em, ascender, advances and `builtFrom`,
+-- | its id "t".
 tableOf ∷ String → String → String → String → String
 tableOf perEm ascender advances built =
-  """{ "family": "T", "unitsPerEm": """ <> perEm
+  """{ "family": "T", "id": "t", "unitsPerEm": """ <> perEm
     <> """, "ascender": """
     <> ascender
     <> """, "descender": 200, "advances": """
@@ -108,15 +109,17 @@ builtFromInstance axes =
 
 -- | The decoded table's family, or the failures.
 decoded ∷ String → Outcome
-decoded text = map familyOf closed
+decoded text = map _.family closed
   where
-  closed = decodeMetrics text ∷ Either (Variant (MetricsErrors ())) FontTable
+  closed =
+    decodeMetrics text ∷ Either (Variant (MetricsErrors ())) MetricsTable
 
 -- | The decoded table's instance, written out, or the failures.
 decodedInstance ∷ String → Outcome
-decodedInstance text = map (shownInstance <<< fontInstanceOf) closed
+decodedInstance text = map (shownInstance <<< _.fontInstance) closed
   where
-  closed = decodeMetrics text ∷ Either (Variant (MetricsErrors ())) FontTable
+  closed =
+    decodeMetrics text ∷ Either (Variant (MetricsErrors ())) MetricsTable
 
 -- | The weight, then the other axes, each as `show` writes it.
 shownInstance ∷ FontInstance → String

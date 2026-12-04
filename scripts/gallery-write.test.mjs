@@ -1,9 +1,11 @@
 // Tests for `npm run gallery` (P2-T04f rulings 2 and 3). `npm run gallery`
 // itself runs, build included, twice in one built scratch copy of the
 // project. First as checked out: it must exit 0 and write nothing (round
-// 2, F1). Then a gallery analysis, the README's preview analysis and a
-// corpus row with a plain fixture are changed, a preview and a preview
-// fixture are deleted, and SVGs no analysis draws are planted in the
+// 2, F1). Then a gallery analysis, the README's preview analysis, a
+// corpus row with a plain fixture and a corpus row whose historical
+// fixture P2-T04d superseded (ruling 8) are changed, a preview, a preview
+// fixture and a superseded fixture are deleted, and SVGs no analysis
+// draws are planted in the
 // gallery and its plain fixtures (a stale drawing and an unrelated one),
 // with stray files elsewhere. It must rewrite exactly each changed
 // analysis's drawing, panel copy and plain fixture and restore the deleted
@@ -33,15 +35,21 @@ const undrawn = [`${gallery}/alternatives/3.svg`, `${gallery}/logo.svg`,
 const strays = ["docs/stray.txt", "test/fixtures/stray.svg",
   `${plainFixtures}/stray.txt`, "docs/previews/stray.txt"]
 
+/** The historical corpus fixtures P2-T04d's descenders superseded
+ * (ruling 8), which the writer now keeps. */
+const superseded = "test/fixtures/p2-t02-corpus/C04.svg"
+const supersededDeleted = "test/fixtures/p2-t03-corpus/C08.svg"
+
 /** Each analysis the copy changes, with the word it replaces. */
 const edits = [[`${gallery}/noun-subject.json`, "Love", "Hope"],
   ["docs/previews/road-to-hell.json", "intentions", "deeds"],
-  ["docs/corpus/phase-2/C11.json", "foe", "rival"]]
+  ["docs/corpus/phase-2/C11.json", "foe", "rival"],
+  ["docs/corpus/phase-2/C04.json", "timely", "prompt"]]
 
-/** Drawings of the previews kept in Test.Previews, deleted from the copy
- * for the writer to restore. */
+/** Drawings of the previews kept in Test.Previews and a superseded corpus
+ * fixture, deleted from the copy for the writer to restore. */
 const deleted = ["docs/previews/love-conquers.svg",
-  `${plainFixtures}/previews/clear-thinking.svg`]
+  `${plainFixtures}/previews/clear-thinking.svg`, supersededDeleted]
 
 /** What the writer must write: each edited analysis's drawing, panel copy
  * and plain fixture, and the deleted drawings. */
@@ -49,7 +57,7 @@ const rewritten = [...deleted, "docs/previews/road-to-hell-panel.svg",
   "docs/previews/road-to-hell.svg", `${gallery}/noun-subject-panel.svg`,
   `${gallery}/noun-subject.svg`, `${plainFixtures}/corpus/C11.svg`,
   `${plainFixtures}/gallery/noun-subject.svg`,
-  `${plainFixtures}/previews/road-to-hell.svg`]
+  `${plainFixtures}/previews/road-to-hell.svg`, superseded]
 
 /** What `pinnule render` writes for the analysis with the switches. */
 const drawnFrom = (file, switches) => {
@@ -149,6 +157,12 @@ describe("npm run gallery", () => {
     assert.equal(at(`${plainFixtures}/corpus/C11.svg`),
       drawnFrom(join(root, "docs/corpus/phase-2/C11.json"), []))
   })
+
+  it("draws a superseded corpus fixture as pinnule does, without the font",
+    () => {
+      assert.equal(at(superseded),
+        drawnFrom(join(root, "docs/corpus/phase-2/C04.json"), []))
+    })
 
   it("leaves a copy the gallery and branding tests pass, once the planted " +
     "files are removed", () => {

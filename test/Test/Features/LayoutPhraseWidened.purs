@@ -52,6 +52,7 @@ import Test.DrawingChecks (clearanceFaults)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
+import Test.Metrics (noDescenders)
 import Test.Overlap (Polygon, mitreJoin, strokeRectangle)
 import Test.PhraseAnalyses (birdsAlongsideBarePond, birdsAlongsidePond)
 import Test.PhraseChecks
@@ -111,7 +112,12 @@ wideGap _ = (settingsAt (fromInt 1600))
 -- | Ascent 20, descent 0, an advance of 10,000 for "alongside" and of 10
 -- | for any other word.
 narrowMetrics ∷ TextMetrics
-narrowMetrics = { advance, ascent: lengthOf 20, descent: lengthOf 0 }
+narrowMetrics =
+  { advance
+  , ascent: lengthOf 20
+  , descent: lengthOf 0
+  , descenders: noDescenders
+  }
   where
   advance text = Right (lengthOf (if text == "alongside" then 10000 else 10))
 

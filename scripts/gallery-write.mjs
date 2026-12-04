@@ -7,7 +7,9 @@
 // - every preview and the README drawing's panel copy, into
 //   docs/previews/;
 // - the plain-output fixtures under test/fixtures/p2-t04c-plain/: the
-//   gallery's, the previews' and the corpus rows'.
+//   gallery's, the previews' and the corpus rows';
+// - the historical corpus fixtures P2-T04d superseded (its ruling 8),
+//   where Test.Corpus's `supersededRows` says each is kept.
 //
 // It draws into a temporary directory first, then writes each of those
 // files whose bytes differ, printing `wrote <path>` for each, and touches
@@ -55,8 +57,7 @@ const drawBoth = (from, into) => {
 }
 
 /** The files to write: each target path with the drawn file it takes. */
-const targetsIn = (work, { previewNames, previewFixtures, rows,
-  corpusFixtures }) => {
+const targetsIn = (work, { previewNames, previewFixtures, kept }) => {
   const drawings = (directory) => relativeFiles(join(work, directory))
   const plain = (directory) => drawings(`${directory}-plain`)
     .filter((path) => !isPanel(path))
@@ -69,8 +70,8 @@ const targetsIn = (work, { previewNames, previewFixtures, rows,
       .map(under(previewDirectory, "previews")),
     ...previewNames.map((name) => `${name}.svg`)
       .map(under(previewFixtures, "previews-plain")),
-    ...rows.map((row) => `${row}.svg`)
-      .map(under(corpusFixtures, "corpus-plain")),
+    ...kept.map(({ row, directory }) =>
+      under(directory, "corpus-plain")(`${row}.svg`)),
   ]
 }
 
@@ -105,13 +106,16 @@ const previewSources = async () => {
   }
 }
 
-/** Test.CorpusPlain's rows, as analyses, with where they are kept. */
+/** Test.CorpusPlain's rows and Test.Corpus's superseded rows, as
+ * analyses, with where each is kept. */
 const rowSources = async () => {
   const { compoundRows, plainBefore } = await compiled("Test.CorpusPlain")
-  const pairOf = (row) =>
+  const { supersededRows } = await compiled("Test.Corpus")
+  const kept = [...compoundRows.map((row) => ({ row, directory: plainBefore })),
+    ...supersededRows]
+  const pairOf = ({ row }) =>
     [row, readText(join(corpusDirectory, `${row}.json`))]
-  return { rows: compoundRows, analyses: Object.fromEntries(
-    compoundRows.map(pairOf)), fixtures: plainBefore }
+  return { kept, analyses: Object.fromEntries(kept.map(pairOf)) }
 }
 
 /** Draws everything into work; returns each target with its drawing. */
@@ -124,8 +128,7 @@ const drawAll = async (work) => {
   render(staged(join(work, "row-analyses"), rows.analyses),
     join(work, "corpus-plain"), [])
   return targetsIn(work, { previewNames: Object.keys(previews.analyses),
-    previewFixtures: previews.fixtures, rows: rows.rows,
-    corpusFixtures: rows.fixtures })
+    previewFixtures: previews.fixtures, kept: rows.kept })
 }
 
 /** Draws everything, writes what differs, then names on stderr each SVG

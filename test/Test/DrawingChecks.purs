@@ -11,6 +11,11 @@
 -- |   baseline, and must clear the body above it (`Test.OwnLine` finds
 -- |   them, by their position in the drawing, from the drawing and the
 -- |   style's text gap alone);
+-- | - a slant hanging from a level label's own line crosses the zone only
+-- |   where no glyph descends (P2-T04d ruling 6): it keeps an em / 16,
+-- |   the label's font size / 16 rounded up, from each glyph's descender
+-- |   box, measured as `Test.OverlapMargin.apartBy` measures, and
+-- |   equality is clear (`Test.DescenderChecks`);
 -- | - no two labels' text boxes overlap.
 -- |
 -- | Every box here is computed from the drawing's primitives and the
@@ -37,6 +42,7 @@ import Domain.Primitive (Drawing, Label, Segment, rightward, segmentBounds)
 import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.DescenderChecks (nearDescenders)
 import Test.DrawingShapes
   ( Shape
   , bodyOf
@@ -50,7 +56,7 @@ import Test.DrawingShapes
   , unplacedFault
   )
 import Test.Metrics (advanceIn)
-import Test.OwnLine (zoneCrossers)
+import Test.OwnLine (Crossers, zoneCrossers)
 import Test.Overlap (Polygon)
 
 -- | A required box in whole units.
@@ -95,19 +101,29 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
 
 -- | Each stroke crossing the label: its own line and the slants hanging
 -- | from it are checked against the body, every other stroke against the
--- | whole box.
+-- | whole box; and each slant hanging from a level label's own line, or
+-- | stroke carrying one on below where it stops, that comes near one of
+-- | its descenders.
 crossingsOf
   ∷ TextMetrics → BigInt → Array Segment → Label → Array String
 crossingsOf metrics textGap segments label =
-  Array.concat (Array.mapWithIndex faultsAt segments)
+  Array.concat (Array.mapWithIndex faultsAt segments) <> descenderFaults
   where
   faultsAt position segment =
     meetFault " crosses " (placedStroke segment) (boxAt position)
   text = placedText metrics label
   body = text { polygon = bodyOf metrics label }
-  exempt = maybe [] crossersOf (advanceIn metrics label.text)
+  crossers = maybe noneCross crossersOf (advanceIn metrics label.text)
+  noneCross = { carrier: Nothing, hanging: [], continuing: [] } ∷ Crossers
   crossersOf advance = zoneCrossers { label, advance, textGap } segments
+  exempt = Array.fromFoldable crossers.carrier <> crossers.hanging
   boxAt position = if Array.elem position exempt then body else text
+  hangingSlants = Array.mapMaybe (Array.index segments)
+    (crossers.hanging <> crossers.continuing)
+  descenderFaults = nearDescenders metrics label hangingSlants
+
+ten ∷ BigInt
+ten = BigInt.fromInt 10
 
 -- | A join's exact polygon rounded outward to whole units, which the
 -- | bounds must hold.
@@ -156,7 +172,6 @@ roundedOutward polygon =
   highest coordinate = fromMaybe zero (maximum (map coordinate polygon))
   floorTenths value = value / ten
   ceilTenths value = ceilingDivide value ten
-  ten = BigInt.fromInt 10
 
 grown ∷ BigInt → Corners → Corners
 grown amount corners =

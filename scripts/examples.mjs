@@ -34,8 +34,10 @@ import { frontMatterFindings, scanSet } from "./examples-markdown.mjs"
 const skillRoot = "skills/pinnule-analysis"
 const [primerPath, exampleFile] = ["docs/grammar-primer.md", "example.json"]
 const readmePath = "README.md"
-const metricsPath = "assets/fonts/eb-garamond/metrics.json"
-const [fontsRoot, fontMetrics] = ["fonts", "fonts/eb-garamond/metrics.json"]
+const fontPath = "assets/fonts/eb-garamond"
+const fontsRoot = "fonts"
+const fontFiles = { metrics: "fonts/eb-garamond/metrics.json",
+  descenders: "fonts/eb-garamond/descenders.json" }
 const outputDirectory = "out"
 const when = (condition, problem) => condition ? [problem] : []
 const parsed = (json) => { try { return JSON.parse(json) } catch {} }
@@ -54,11 +56,20 @@ export const coverageFindings = (setName, examples,
         `at ${example.path}:${example.line} does not show ${description}`)
   })
 
-// The compiled command on in-memory files, with EB Garamond's metrics under
-// the fonts root unless `metrics` is null.
-export const programRunner = (metrics) => (args, files) => {
+// EB Garamond's metrics.json and descenders.json (P2-T04d ruling 9), read
+// from the committed entry under `base`.
+export const garamondTables = (base = ".") => ({
+  metrics: readFileSync(join(base, fontPath, "metrics.json"), "utf8"),
+  descenders: readFileSync(join(base, fontPath, "descenders.json"), "utf8"),
+})
+// The compiled command on in-memory files, with EB Garamond's tables under
+// the fonts root unless `tables` is null.
+export const programRunner = (tables) => (args, files) => {
   const disk = new Map(Object.entries(files))
-  if (metrics !== null) disk.set(fontMetrics, metrics)
+  if (tables !== null) {
+    disk.set(fontFiles.metrics, tables.metrics)
+    disk.set(fontFiles.descenders, tables.descenders)
+  }
   const writes = {}
   const readFile = (path) => disk.has(path) ? Right.create(disk.get(path))
     : Left.create(Missing.create(`ENOENT: no such file, open '${path}'`))
@@ -177,7 +188,7 @@ export const setFindings = (set, runner) => {
     ...runs.flat()]
 }
 if (import.meta.main) {
-  const runner = programRunner(readFileSync(metricsPath, "utf8"))
+  const runner = programRunner(garamondTables())
   const sets = documentSets()
   const findings = sets.flatMap((set) => setFindings(set, runner))
   for (const { name, files } of sets) console.log(`${name}: ` + [...new Set(

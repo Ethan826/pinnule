@@ -32,6 +32,7 @@ import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Primitive (segmentBounds)
 import Domain.Primitive (Primitive(..)) as Primitive
 import Features.Layout.Failure (LayoutFailure)
+import Features.Layout.LineDescenders (clearAcross)
 import Features.Layout.StrokePolygon (uprightPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 
@@ -104,7 +105,7 @@ appendPart
   → Continuation
   → Either LayoutFailure Measured
 appendPart style height measure soFar continuation =
-  joined <$> measure continuation.slot
+  measure continuation.slot >>= joined
   where
   joined next = placedAfter style soFar
     { divider: continuation.divider, height }
@@ -112,22 +113,40 @@ appendPart style height measure soFar continuation =
 
 -- | The divider fitted after the line so far, no earlier than the last of
 -- | its words and attachments; then the next part fitted after both, its
--- | first word or attachment no earlier than the divider. Neither floor
--- | counts the empty padding of a stretch, which occupies no band.
-placedAfter ∷ Style → Measured → Standing → Measured → Measured
-placedAfter style soFar divider next =
-  { fragment: overlayAll (joinedAnchors before.anchors part.anchors)
-      (NonEmptyArray.cons' placed.fragment [ part ])
-  , gaps: soFar.gaps <> map (movedGap distance) next.gaps
-  }
+-- | first word or attachment no earlier than the divider, and moved on
+-- | until its slants and the line so far's clear each other's descenders
+-- | (`Features.Layout.LineDescenders`). Neither floor counts the empty
+-- | padding of a stretch, which occupies no band.
+placedAfter
+  ∷ Style → Measured → Standing → Measured → Either LayoutFailure Measured
+placedAfter style soFar divider next = joinedAt <$> clearAcross style
+  divider.height
+  soFar
+  next
+  fitted
   where
   before = soFar.fragment
   measured = next.fragment
   gap = (settingsOf style).slotGap
   placed = dividerAfter style before divider
   slotFloor = placed.at <> negateUnits (xOf measured.anchors.marked.first)
-  distance = placement gap slotFloor placed.fragment measured
-  part = shift distance measured
+  fitted = placement gap slotFloor placed.fragment measured
+  joinedAt distance = joinedParts soFar placed.fragment
+    { distance, part: shift distance measured, gaps: next.gaps }
+
+-- | The line so far with its divider, then the part moved along it, its
+-- | gaps moved with it.
+joinedParts
+  ∷ Measured
+  → Fragment
+  → { distance ∷ Units, part ∷ Fragment, gaps ∷ Array Gap }
+  → Measured
+joinedParts soFar withDivider next =
+  { fragment: overlayAll
+      (joinedAnchors soFar.fragment.anchors next.part.anchors)
+      (NonEmptyArray.cons' withDivider [ next.part ])
+  , gaps: soFar.gaps <> map (movedGap next.distance) next.gaps
+  }
 
 -- | The divider fitted after the line so far, no earlier than the last of
 -- | its words and attachments: where it stands, and the line with it.

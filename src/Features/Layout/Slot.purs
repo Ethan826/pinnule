@@ -53,9 +53,17 @@ import Domain.Geometry
   , negateUnits
   )
 import Domain.Primitive (Primitive(..), rightward)
+import Domain.TextMetrics (DescenderBox)
 import Features.Layout.Attachments (Placed, placedBranches)
+import Features.Layout.Descenders (Clearance, boxPolygon)
 import Features.Layout.Failure (LayoutFailure, measured)
-import Features.Layout.Style (Style, settingsOf, sizeOf)
+import Features.Layout.Style
+  ( Style
+  , descendersOf
+  , settingsOf
+  , sixteenthOfEm
+  , sizeOf
+  )
 import Features.Layout.TextBox (TextSize, levelTextBox, levelTextPolygon)
 
 -- | How a branch is measured, attached at the point given, given its
@@ -77,12 +85,15 @@ slotFragmentWith
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
 slotFragmentWith branches style line slot = ado
   size ← measured (sizeOf style text)
+  boxes ← measured (descendersOf style text)
   hung ← traverseWithIndex (branches.measure (onLine line (fromInt 0)))
     slot.branches
-  in slotOf style line text (placed hung) size
+  in slotOf style line text (placed boxes hung) size
   where
   text = slotText slot
-  placed hung = placedBranches style branches.roleOf (paired hung)
+  placed boxes hung = placedBranches style branches.roleOf
+    (clearanceOf style line boxes)
+    (paired hung)
   paired hung = Array.zip slot.branches hung
 
 -- | The merged extent of the slot's branches alone.
@@ -108,6 +119,20 @@ movedSlot style (Offset offset) parts =
 -- | The words of a slot as one text.
 slotText ∷ Slot → String
 slotText slot = joinWith " " (NonEmptyArray.toArray slot.words)
+
+-- | What the slants hanging from the line at height `line` must clear:
+-- | the descender boxes of the slot's words, which start after the
+-- | padding, their baseline the text gap above the line's center.
+clearanceOf ∷ Style → Units → Array DescenderBox → Clearance
+clearanceOf style line boxes =
+  { height: line
+  , margin: sixteenthOfEm settings
+  , boxes: map (boxPolygon start) boxes
+  }
+  where
+  settings = settingsOf style
+  start = Point
+    { x: settings.wordPadding, y: line <> negateUnits settings.textGap }
 
 -- | The stretch, the words on it and the branches placed along it.
 slotOf ∷ Style → Units → String → Placed → TextSize → SlotParts

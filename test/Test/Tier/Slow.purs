@@ -21,6 +21,7 @@ import Test.Domain.PrimitiveProperties
 import Test.Features.LayoutCoordinatedGenerated (layoutCoordinatedGenerated)
 import Test.Features.LayoutCoordinatedOracles (layoutCoordinatedOraclesSpec)
 import Test.Features.LayoutCoordinatedTimed (layoutCoordinatedTimedSpec)
+import Test.Features.LayoutDescendersGenerated (layoutDescendersGenerated)
 import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
 import Test.Features.LayoutForksGenerated (layoutForksGenerated)
 import Test.Features.LayoutGeometryProperties
@@ -70,6 +71,7 @@ groups =
   , layoutForksGenerated
   , within "Features.Layout, a fork's spacings" layoutForkStackLeast
   , layoutCoordinatedGenerated
+  , layoutDescendersGenerated
   ]
 
 -- | The group under one more describe, where the fast tier runs it.

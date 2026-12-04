@@ -3,6 +3,7 @@
 -- | alternative to an SVG document. A failure is a list of message lines.
 module Program.Render
   ( Drawer
+  , FontFiles
   , checkedAnalysis
   , drawerFor
   , withEmbeddedFont
@@ -45,7 +46,12 @@ import Format.Analysis (AnalysisErrors, decodeAnalysis)
 import Format.Base64 (encodeBytes)
 import Format.Embedding (EmbeddingErrors, decodeEmbedding)
 import Format.Json (DecodeFailure)
-import Format.Metrics (MetricsErrors, decodeMetrics)
+import Format.Font
+  ( DescendersErrors
+  , DescendersFailure(..)
+  , decodeFont
+  )
+import Format.Metrics (MetricsErrors)
 import Format.Svg (EmbeddedFont, SvgErrors, checkCoverage, serialize)
 import Program.Messages
   ( decodeLine
@@ -70,16 +76,22 @@ type Drawer =
   , embeddedFont ∷ Maybe EmbeddedFont
   }
 
+-- | A font's two tables, each read as text, and the path the descenders
+-- | were read from.
+type FontFiles =
+  { metrics ∷ String, descenders ∷ String, descendersPath ∷ String }
+
 -- | The analysis decoded and validated, or every failure, one a line.
 checkedAnalysis ∷ String → Either (Array String) ValidAnalysis
 checkedAnalysis text = lmap analysisLines (valid text)
 
 -- | The reference settings naming the font (T04 ruling 5, T04b ruling
 -- | 1), checked into a style with its metrics at the reference size, or
--- | every failure, one a line.
-drawerFor ∷ String → String → Either (Array String) Drawer
-drawerFor font text = do
-  table ← lmap (metricsLines font) (decodedMetrics text)
+-- | every failure, one a line. A failure of the descenders names their
+-- | file by the path given (P2-T04d ruling 2).
+drawerFor ∷ String → FontFiles → Either (Array String) Drawer
+drawerFor font files = do
+  table ← lmap (fontLines font files.descendersPath) (decodedFont files)
   size ← note [ styleLine font (Negative "fontSize") ]
     (mkLength referenceFontSize)
   drawerWith font table (fontMetrics table size)
@@ -162,13 +174,29 @@ analysisLines = match
   , invalidAnalysis: map validationLine <<< NonEmptyArray.toArray
   }
 
-metricsLines ∷ String → Variant (MetricsErrors ()) → Array String
-metricsLines font = match
-  { undecodableMetrics: map (metricsLine font) <<< NonEmptyArray.toArray }
+fontLines
+  ∷ String
+  → String
+  → Variant (MetricsErrors (DescendersErrors ()))
+  → Array String
+fontLines font path = match
+  { undecodableMetrics: map (metricsLine font) <<< NonEmptyArray.toArray
+  , unusableDescenders: descendersLines font path
+  }
 
 metricsLine ∷ String → DecodeFailure → String
 metricsLine font failure =
   "font " <> font <> ": metrics.json: " <> decodeLine failure
+
+-- | Each failure of the descenders, named with the font and their path.
+descendersLines ∷ String → String → DescendersFailure → Array String
+descendersLines font path failure = map named (lines failure)
+  where
+  named line = "font " <> font <> ": " <> path <> ": " <> line
+  lines = case _ of
+    UndecodableDescenders failures →
+      map decodeLine (NonEmptyArray.toArray failures)
+    MismatchedDescenders mismatches → NonEmptyArray.toArray mismatches
 
 embeddingLines ∷ String → Variant (EmbeddingErrors ()) → Array String
 embeddingLines font = match
@@ -188,8 +216,11 @@ valid
   → Either (Variant (AnalysisErrors (ValidationErrors ()))) ValidAnalysis
 valid text = decodeAnalysis text >>= validate
 
-decodedMetrics ∷ String → Either (Variant (MetricsErrors ())) FontTable
-decodedMetrics = decodeMetrics
+decodedFont
+  ∷ FontFiles
+  → Either (Variant (MetricsErrors (DescendersErrors ()))) FontTable
+decodedFont files =
+  decodeFont { metrics: files.metrics, descenders: files.descenders }
 
 decodedEmbedding ∷ String → Either (Variant (EmbeddingErrors ())) (Set Int)
 decodedEmbedding = decodeEmbedding

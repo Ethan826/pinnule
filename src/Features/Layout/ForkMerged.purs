@@ -25,7 +25,7 @@ import Domain.Fragment (Anchors, Fragment, overlayAll)
 import Domain.Geometry (Point(..), Units, boxOf, fromInt, times)
 import Features.Layout.Attachments (placedBranches)
 import Features.Layout.Slot (SlotParts)
-import Features.Layout.Style (Style, settingsOf)
+import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 
 -- | The shared modifiers placed along the merged segment, where each
 -- | attaches, their extent, and the segment's length.
@@ -37,7 +37,8 @@ type Merged =
   }
 
 -- | The shared modifiers along the merged segment, and its length: the
--- | padding at each end and every attachment point between.
+-- | padding at each end and every attachment point between. The segment
+-- | carries no words, so no descender moves them (P2-T04d ruling 4).
 mergedOf
   ∷ Style → (Branch → Role) → Array Branch → Array Fragment → Merged
 mergedOf style roleOf branches hung =
@@ -49,7 +50,10 @@ mergedOf style roleOf branches hung =
   }
   where
   padding = (settingsOf style).wordPadding
-  placed = placedBranches style roleOf (Array.zipWith Tuple branches hung)
+  placed = placedBranches style roleOf noWords
+    (Array.zipWith Tuple branches hung)
+  noWords =
+    { height: fromInt 0, margin: sixteenthOfEm (settingsOf style), boxes: [] }
 
 -- | The fork as a slot's parts: no words, the branches given, all drawn
 -- | with the anchors, and the junction steps given, in the order the

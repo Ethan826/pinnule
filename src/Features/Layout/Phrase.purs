@@ -67,7 +67,14 @@ import Features.Layout.PhraseObject
   , objectWordsSize
   , phraseName
   )
-import Features.Layout.PhraseParts (Parts, drawn, lineDrawn, lineEnds)
+import Features.Layout.PhraseParts
+  ( Parts
+  , drawn
+  , lineDrawn
+  , lineEnds
+  , objectDrawn
+  , objectStaysPut
+  )
 import Features.Layout.PhraseSearch (searchedParts)
 import Features.Layout.Precision (Precision)
 import Features.Layout.Slant (slantWord)
@@ -203,4 +210,11 @@ measuredAt measures style principal fixed steps =
     , object
     }
   lineFor hung = lineEnds style (partsWith hung)
-  junction = { steps, lineFor, phrase: phraseName fixed.phrase }
+  objectFor hung = (objectDrawn style (partsWith hung)).primitives
+  junction =
+    { steps
+    , lineFor
+    , phrase: phraseName fixed.phrase
+    , objectFor
+    , objectStill: objectStaysPut object
+    }

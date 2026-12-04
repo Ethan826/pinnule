@@ -17,6 +17,7 @@ import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile)
 import Program.Command (Outcome)
 import Test.AnalysisJson (loveConquersJson, loveConquersWith, nounPhrase)
+import Test.FontDisk (garamondFiles)
 import Test.Program.Expected (expectedLoveConquers, usageLine)
 import Test.Program.Memory (Disk, memoryCapabilities)
 import Test.Program.Running (runOnDisk)
@@ -132,15 +133,16 @@ descriptionPath = "fonts/eb-garamond/embed.json"
 -- | "foo" as its WOFF, which is "Zm9v" in base64.
 diskWithEmbedding ∷ Aff Disk
 diskWithEmbedding = do
-  metrics ← committed "metrics.json"
+  font ← garamondFiles "eb-garamond"
   description ← committed "embed.json"
   pure
     ( Map.fromFoldable
-        [ Tuple "love.json" loveConquersJson
-        , Tuple "fonts/eb-garamond/metrics.json" metrics
-        , Tuple descriptionPath description
-        , Tuple woffPath "foo"
-        ]
+        ( font <>
+            [ Tuple "love.json" loveConquersJson
+            , Tuple descriptionPath description
+            , Tuple woffPath "foo"
+            ]
+        )
     )
   where
   committed name =

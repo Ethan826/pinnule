@@ -7,6 +7,9 @@
 -- | from "rapidity"'s horizontal; and each junction is the first legal
 -- | step at which every margin holds, which one step (3, 4) higher fails,
 -- | each margin measured directly along the four axes layout draws on.
+-- | "of the note" attaches on "pitch"'s slot's own stretch of line, not
+-- | necessarily under the word, since its descender may move it past
+-- | (owner ruling R1, P2-T04d).
 module Test.Features.LayoutJunctions (layoutJunctionsSpec) where
 
 import Prelude
@@ -24,7 +27,7 @@ import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutDiagrams (segmentsOf)
-import Test.LayoutLegChecks (labelNamed, ownSlant)
+import Test.LayoutLegChecks (labelNamed, onSlotStretch, ownSlant)
 import Test.Metrics (advanceIn)
 import Test.Overlap (Polygon, strokeRectangle)
 import Test.PhraseAnalyses (pitchOfTheNote)
@@ -67,10 +70,11 @@ layoutJunctionsSpec = describe "Features.Layout, C05's junctions" do
               stubsPastJunctions drawing `shouldEqual` []
               map (startHeight drawing) [ "upon", "of" ]
                 `shouldEqual` [ Just zero, Just zero ]
-              [ attachedUnder metrics drawing "upon" "depends"
-              , attachedUnder metrics drawing "of" "pitch"
-              ]
-                `shouldEqual` [ Just true, Just true ]
+              attachedUnder metrics drawing "upon" "depends"
+                `shouldEqual` Just true
+              onSlotStretch (garamondSettings unit).textGap drawing "of"
+                "pitch"
+                `shouldEqual` true
               nestedUnder drawing "vibration" "rapidity" `shouldEqual` true
             outcome → unexpected outcome
   it "puts each C05 junction at the first legal step meeting every margin"
@@ -156,8 +160,8 @@ startHeight drawing text = do
 
 -- | Whether the phrase of the preposition given that leaves the baseline
 -- | leaves it under the word given, between the start of its text and
--- | its end (P2-T03 review 5, F2): "upon" under "depends", "of" under
--- | "pitch".
+-- | its end (P2-T03 review 5, F2): "upon" under "depends". "of" is held
+-- | only to "pitch"'s slot's stretch (P2-T04d owner ruling R1).
 attachedUnder ∷ TextMetrics → Drawing → String → String → Maybe Boolean
 attachedUnder metrics drawing preposition word = do
   slant ← Array.find onBaseline

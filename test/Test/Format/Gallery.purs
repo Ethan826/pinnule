@@ -2,19 +2,31 @@
 -- | decodes to the analysis built here by hand. `scripts/gallery.test.mjs`
 -- | renders the same files and requires the committed drawings byte for
 -- | byte, so together they pin the migration to v2 (P2-T01 ruling 7).
+-- | Every analysis the directory holds, read from it rather than listed
+-- | here, draws every alternative with no bounds or clearance fault under
+-- | EB Garamond's metrics, as the command line draws it (P2-T04d ruling
+-- | 6), so that a gallery drawing written again cannot bring a fault with
+-- | it.
 module Test.Format.Gallery (gallerySpec) where
 
 import Prelude
 
-import Data.Either (Either(..))
+import Data.Array as Array
+import Data.Either (Either(..), either)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..))
+import Data.String (Pattern(..), stripSuffix)
+import Data.Traversable (traverse)
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier as Modifier
+import Domain.TextMetrics (TextMetrics)
+import Effect (Effect)
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
+import Node.FS.Sync (readTextFile, readdir)
+import Test.Fonts (ebGaramondMetrics)
+import Test.Previews (Preview, faultsOf)
 import Test.CompoundAnalyses
   ( anxiousWives
   , bothFriendAndFoe
@@ -46,16 +58,43 @@ import Test.PhraseAnalyses
   , pitchOfTheNote
   )
 import Test.Spec (Spec, describe, it)
-import Test.Spec.Assertions (shouldEqual)
+import Test.Spec.Assertions (fail, shouldEqual)
 
 gallerySpec ∷ Spec Unit
 gallerySpec = describe "the gallery's analyses" do
   it "decode, each, to the analysis built by hand" do
     for_ entries \{ name, analysis } → do
       text ← liftEffect
-        (readTextFile UTF8 ("docs/gallery/" <> name <> ".json"))
+        (readTextFile UTF8 (galleryDirectory <> "/" <> name <> ".json"))
       { name, decoded: decodedAnalysis text }
         `shouldEqual` { name, decoded: Right analysis }
+  it "draw, every alternative of every one, with no fault in EB Garamond"
+    do
+      inventory ← liftEffect galleryInventory
+      Array.filter (_ `Array.notElem` map _.name inventory)
+        (map _.name entries)
+        `shouldEqual` []
+      measuring ← ebGaramondMetrics
+      either fail (_ `shouldEqual` []) (measuring >>= faultsIn inventory)
+
+galleryDirectory ∷ String
+galleryDirectory = "docs/gallery"
+
+-- | Every analysis in the gallery, as `npm run gallery` draws it: each
+-- | `.json` file directly in its directory, named without the suffix.
+galleryInventory ∷ Effect (Array Preview)
+galleryInventory = readdir galleryDirectory
+  >>= traverse readEntry <<< Array.mapMaybe (stripSuffix (Pattern ".json"))
+  where
+  readEntry name = { name, json: _ } <$> readTextFile UTF8
+    (galleryDirectory <> "/" <> name <> ".json")
+
+-- | Every fault of every entry, each named with its entry.
+faultsIn ∷ Array Preview → TextMetrics → Either String (Array String)
+faultsIn inventory metrics = join <$> traverse named inventory
+  where
+  named entry = map (prefixed entry.name) <$> faultsOf metrics entry
+  prefixed name fault = name <> ": " <> fault
 
 -- | One entry per required example name of the examples gate.
 entries ∷ Array { name ∷ String, analysis ∷ Analysis }

@@ -12,17 +12,22 @@
 // pinned value; embed.json exists, names embed.woff, records that it was
 // built from the pinned font hash and instance, and records exactly the
 // code points `embeddedCodePoints` lists, ascending, once each (ruling
-// 4); embed.woff exists and hashes to embed.json's sha256. Blind spot: it
-// cannot check that metrics.json matches the font's real advances, or
-// that embed.woff covers the code points embed.json records, without the
-// font file, fontTools and network; rebuilding with tools/fonts/build.py
-// does that, and its output is byte-for-byte reproducible.
+// 4); embed.woff exists and hashes to embed.json's sha256; descenders.json
+// is well formed and matches metrics.json and source.json (P2-T04d ruling
+// 9, scripts/fonts-descenders.mjs). Blind spot: it cannot check that
+// metrics.json matches the font's real advances, that embed.woff covers
+// the code points embed.json records, or that descenders.json holds every
+// glyph with ink below the baseline: a real descender left out, or a box
+// drawn too small, passes. Only rebuilding with tools/fonts/build.py, with
+// the font file, fontTools and network, checks those, and its output is
+// byte-for-byte reproducible.
 //
 //   node scripts/fonts.mjs [fontsRoot]   (default: assets/fonts)
 
 import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
+import { descendersFindings } from "./fonts-descenders.mjs"
 
 const sourceFields = ["id", "family", "license", "instance", "font",
   "licenseFile"]
@@ -140,18 +145,22 @@ const embedFindings = (name, source, embed, embedSha256) => [
 ]
 
 /** Every finding for one entry: { name, source, metrics, licenseSha256,
- * embed, embedSha256 }. */
+ * embed, embedSha256, descenders }, descenders.json as its text. */
 export const findingsIn = ({ name, source, metrics, licenseSha256, embed,
-  embedSha256 }) => [
+  embedSha256, descenders }) => [
   ...idFindings(name, source, metrics),
   ...sourceFindings(name, source),
   ...metricsFindings(name, source, metrics),
   ...licenseFindings(name, source, licenseSha256),
   ...embedFindings(name, source, embed, embedSha256),
+  ...descendersFindings(name, source, metrics, descenders),
 ]
 
 const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined
+
+const readText = (path) =>
+  existsSync(path) ? readFileSync(path, "utf8") : undefined
 
 const sha256Of = (path) => existsSync(path)
   ? createHash("sha256").update(readFileSync(path)).digest("hex")
@@ -165,6 +174,7 @@ export const readEntry = (root, name) => ({
   licenseSha256: sha256Of(join(root, name, "LICENSE.txt")),
   embed: readJson(join(root, name, "embed.json")),
   embedSha256: sha256Of(join(root, name, "embed.woff")),
+  descenders: readText(join(root, name, "descenders.json")),
 })
 
 /** Every finding under a fonts root, and how many entries it read. */

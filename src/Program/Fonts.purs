@@ -1,5 +1,6 @@
 -- | A configured font loaded from its entry under the fonts root (T04
--- | ruling 6): its metrics checked into a drawer and, when asked for, its
+-- | ruling 6): its metrics and descenders checked into a drawer and,
+-- | when asked for, its
 -- | `embed.json` and `embed.woff` added as the font to embed (P2-T04c
 -- | ruling 1). An id that is not one directory name, or names no entry,
 -- | is an unknown font; a file of the entry that cannot be read or
@@ -22,11 +23,16 @@ import Program.Outcome
   , unreadableFont
   , usageFailure
   )
-import Program.Render (Drawer, drawerFor, withEmbeddedFont)
+import Program.Render (Drawer, FontFiles, drawerFor, withEmbeddedFont)
 import Runtime.Files (ReadFailure(..))
 
 metricsFile ∷ String
 metricsFile = "metrics.json"
+
+-- | The boxes of the font's ink below the baseline, which a missing or
+-- | unreadable file never leaves out: it is a failure naming its path.
+descendersFile ∷ String
+descendersFile = "descenders.json"
 
 -- | The code points `embed.woff` covers, and where it was built from.
 descriptionFile ∷ String
@@ -45,16 +51,21 @@ loadedDrawer capabilities font embed =
   embedded drawer =
     if embed then embeddingIn capabilities drawer else pure (Right drawer)
 
--- | The checked style of the font with this id, or why there is none.
+-- | The checked style of the font with this id, from its metrics and its
+-- | descenders (P2-T04d ruling 2), or why there is none.
 measuredDrawer ∷ ∀ m. Monad m ⇒ Capabilities m → String → Step m Drawer
 measuredDrawer capabilities font =
-  if isDirectoryName font then metrics else unknown
+  if isDirectoryName font then andThen metrics withMetrics else unknown
   where
-  path = concat [ capabilities.fontsRoot, font, metricsFile ]
-  metrics = fromMetrics <$> capabilities.readFile path
+  root = capabilities.fontsRoot
+  path = concat [ root, font, metricsFile ]
+  descendersPath = concat [ root, font, descendersFile ]
+  metrics = lmap (unloadable font path) <$> capabilities.readFile path
   unknown = pure (Left (unknownFont font))
-  fromMetrics read =
-    lmap (unloadable font path) read >>= drawerOf font
+  withMetrics text = map (_ >>= drawerOf font <<< filesWith text)
+    (fontFile capabilities.readFile root font descendersFile)
+  filesWith text descenders =
+    { metrics: text, descenders, descendersPath }
 
 -- | The drawer with its font's `embed.json` and `embed.woff`, read and
 -- | decoded, as the font to embed.
@@ -92,9 +103,9 @@ unloadable font path failure = case failure of
   Missing _ → unknownFont font
   Unreadable _ → unreadableFont font path failure
 
-drawerOf ∷ String → String → Either Outcome Drawer
-drawerOf font text =
-  lmap (failed usageFailure) (drawerFor font text)
+drawerOf ∷ String → FontFiles → Either Outcome Drawer
+drawerOf font files =
+  lmap (failed usageFailure) (drawerFor font files)
 
 unknownFont ∷ String → Outcome
 unknownFont font = refused ("unknown font " <> show font)

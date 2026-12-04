@@ -8,8 +8,10 @@
 -- | Garamond with no bounds or clearance fault; its drawing is written to
 -- | `.build/corpus/` for the owner, as `pinnule render` writes it. P2-T02's
 -- | rows are drawn byte for byte as that tranche drew them (P2-T03
--- | ruling 5), kept in `test/fixtures/p2-t02-corpus/`.
-module Test.Corpus (corpusSpec, drawnAsKept) where
+-- | ruling 5), kept in `test/fixtures/p2-t02-corpus/`, and P2-T03's as it
+-- | drew them, in `test/fixtures/p2-t03-corpus/`, except the rows P2-T04d
+-- | redrew (`supersededRows`).
+module Test.Corpus (corpusSpec, drawnAsKept, supersededRows) where
 
 import Prelude
 
@@ -63,6 +65,19 @@ earlierDrawings = "test/fixtures/p2-t02-corpus"
 phraseDrawings ∷ String
 phraseDrawings = "test/fixtures/p2-t03-corpus"
 
+-- | The kept rows whose slants P2-T04d moved clear of a descender, the
+-- | oracle having found them crossing one (ruling 8): each kept drawing is
+-- | the new one, which `npm run gallery` (scripts/gallery-write.mjs)
+-- | writes where it is kept. C04's second slant clears the g of
+-- | "suggestion"; C05's first the p of "pitch"; C08's second the g of
+-- | "Bridge".
+supersededRows ∷ Array { row ∷ String, directory ∷ String }
+supersededRows =
+  [ { row: "C04", directory: earlierDrawings }
+  , { row: "C05", directory: phraseDrawings }
+  , { row: "C08", directory: phraseDrawings }
+  ]
+
 corpusSpec ∷ Spec Unit
 corpusSpec = describe "the Phase 2 corpus" do
   it "lists every reference file, and has one for every row drawn" do
@@ -100,10 +115,12 @@ corpusSpec = describe "the Phase 2 corpus" do
   it "writes each drawing to .build/corpus as pinnule render draws it" do
     liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
     for_ references writeDrawings
-  it "draws C01 to C04 byte for byte as P2-T02 drew them" do
-    for_ [ "C01", "C02", "C03", "C04" ] (drawnAsKept earlierDrawings)
-  it "draws C05 to C09 byte for byte as P2-T03 drew them" do
-    for_ [ "C05", "C06", "C07", "C08", "C09" ] (drawnAsKept phraseDrawings)
+  it "draws C01 to C03 byte for byte as P2-T02 drew them" do
+    for_ [ "C01", "C02", "C03" ] (drawnAsKept earlierDrawings)
+  it "draws C06, C07 and C09 byte for byte as P2-T03 drew them" do
+    for_ [ "C06", "C07", "C09" ] (drawnAsKept phraseDrawings)
+  it "draws C04, C05 and C08 byte for byte as P2-T04d redrew them" do
+    for_ supersededRows \kept → drawnAsKept kept.directory kept.row
   where
   perms = mkPerms all all all
 

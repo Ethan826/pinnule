@@ -47,7 +47,7 @@ import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
 import Test.ForkReading (armRuns, closingCorners, labelNamed, threeFour, yOf)
 import Test.LayoutFixtures (laidOut)
-import Test.Metrics (referenceMetrics)
+import Test.Metrics (noDescenders, referenceMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -88,7 +88,11 @@ type Refusal = Variant (StyleErrors ())
 -- | Words of no advance, ascent or descent.
 tinyMetrics ∷ TextMetrics
 tinyMetrics =
-  { advance: const (Right noLength), ascent: noLength, descent: noLength }
+  { advance: const (Right noLength)
+  , ascent: noLength
+  , descent: noLength
+  , descenders: noDescenders
+  }
 
 -- | The settings at a font size of 16 with strokes one unit wide and
 -- | gaps of one unit: an em / 16 is one unit. Built when a test runs.

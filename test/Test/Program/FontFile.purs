@@ -23,13 +23,11 @@ import Data.String
   )
 import Data.Tuple (Tuple(..), fst)
 import Effect.Aff (Aff)
-import Effect.Class (liftEffect)
-import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
 import Program.Command (Capabilities, Outcome)
 import Runtime.Files (ReadFailure(..))
 import Test.AnalysisJson (loveConquersJson)
 import Test.Deferred (deferred)
+import Test.FontDisk (garamondTexts)
 import Test.Program.Expected (expectedLoveConquers)
 import Test.Program.Memory (Disk, Memory, memoryCapabilities)
 import Test.Program.Running (runOnDisk)
@@ -87,6 +85,30 @@ fontFileSpec = do
         )
   it "reports an unreadable font's metrics path and read error, exit 2"
     (deferred reportsUnreadable)
+  it "refuses a font with no descenders file, naming its path, exit 2"
+    $ deferred \_ →
+        -- P2-T04d ruling 2: never a font treated as having no descenders.
+        outcomeOf (withoutDescenders unit) `shouldEqual` refusedWith
+          ( "font eb-garamond: cannot read \"" <> descendersPath
+              <> "\": ENOENT: no such file or directory, open '"
+              <> descendersPath
+              <> "'\n"
+          )
+  it "refuses descenders that are not JSON, naming their path, exit 2"
+    $ deferred \_ →
+        outcomeOf (diskWithTables (brokenTable "1007" fine) "{")
+          `shouldEqual` refusedWith
+            ( "font eb-garamond: " <> descendersPath
+                <> ": document: expected JSON, found Expected property"
+                <> " name or '}' in JSON at position 1 (line 1 column 2)\n"
+            )
+  it "refuses descenders of another font, naming their path, exit 2"
+    $ deferred \_ →
+        outcomeOf (diskWithTables (brokenTable "1007" fine) (otherFont unit))
+          `shouldEqual` refusedWith
+            ( "font eb-garamond: " <> descendersPath
+                <> ": builtFrom.font is \"g\", but metrics.json's is \"f\"\n"
+            )
   it "still calls a font with no metrics file unknown, exit 2" $ deferred \_ →
     outcomeWith refusingMetrics (Map.singleton "love.json" loveConquersJson)
       `shouldEqual` refusedWith "unknown font \"eb-garamond\"\n"
@@ -100,6 +122,14 @@ fontFileSpec = do
           <> "'\n"
       )
   refusedWith message = { stdout: "", stderr: message, exit: 2 }
+  fine = """{ "76": 584 }"""
+  withoutDescenders _ = Map.delete descendersPath
+    (diskWithTable (brokenTable "1007" fine))
+  otherFont _ = replace (Pattern "\"f\"") (Replacement "\"g\"")
+    brokenDescenders
+
+descendersPath ∷ String
+descendersPath = "fonts/eb-garamond/descenders.json"
 
 -- | `pinnule render love.json` on the disk.
 outcomeOf ∷ Disk → Outcome
@@ -133,19 +163,36 @@ deniedIfThere path read = read >>= const (Left (Unreadable denied))
 -- | instance: the committed advances stand in for that instance's.
 diskWithInstance ∷ String → Aff Disk
 diskWithInstance axes = do
-  metrics ← liftEffect
-    (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
-  pure (diskWithTable (rebuilt metrics))
+  texts ← garamondTexts
+  pure
+    ( diskWithTables (rebuilt texts.metrics)
+        (rebuiltDescenders texts.descenders)
+    )
   where
   rebuilt = replace (Pattern "\"instance\":{\"wght\":400}")
     (Replacement ("\"instance\":" <> axes))
+  rebuiltDescenders = replace
+    (Pattern "\"instance\": {\n   \"wght\": 400\n  }")
+    (Replacement ("\"instance\": " <> axes))
 
--- | A disk holding "Love conquers." and the metrics table.
+-- | A disk holding "Love conquers.", the metrics table, and descenders
+-- | that match a table built as `brokenTable` builds one.
 diskWithTable ∷ String → Disk
-diskWithTable table = Map.fromFoldable
+diskWithTable table = diskWithTables table brokenDescenders
+
+-- | A disk holding "Love conquers." and the two tables.
+diskWithTables ∷ String → String → Disk
+diskWithTables table descenders = Map.fromFoldable
   [ Tuple "love.json" loveConquersJson
   , Tuple "fonts/eb-garamond/metrics.json" table
+  , Tuple "fonts/eb-garamond/descenders.json" descenders
   ]
+
+-- | Descenders matching `brokenTable`'s id, units, font and instance.
+brokenDescenders ∷ String
+brokenDescenders =
+  """{ "builtFrom": { "font": "f", "instance": { "wght": 400 } },"""
+    <> """ "descenders": [], "id": "eb-garamond", "unitsPerEm": 1000 }"""
 
 -- | A metrics table with the given ascender and advances, otherwise well
 -- | formed.

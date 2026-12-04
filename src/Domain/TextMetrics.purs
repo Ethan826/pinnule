@@ -9,8 +9,15 @@
 -- | string holding a character the font lacks has no advance: measuring
 -- | it is a failure that names the character, never a guess (T04
 -- | ruling 2).
+-- |
+-- | A string's descender boxes say where its glyphs' ink falls below the
+-- | baseline (P2-T04d ruling 1): one box for each glyph with such ink,
+-- | its left and right measured from the string's start along the
+-- | baseline, and its depth below the baseline. Layout keeps the slants
+-- | hanging from a line clear of them.
 module Domain.TextMetrics
   ( TextMetrics
+  , DescenderBox
   , Unmeasurable
   , MeasureErrors
   , Length
@@ -38,13 +45,21 @@ import Domain.Geometry
   , toBigInt
   )
 
--- | How far a string advances along its baseline, and how far the font
--- | rises above and falls below the baseline.
+-- | How far a string advances along its baseline, how far the font rises
+-- | above and falls below the baseline, and the string's descender boxes.
 type TextMetrics =
   { advance ∷ String → Either Unmeasurable Length
   , ascent ∷ Length
   , descent ∷ Length
+  , descenders ∷ String → Either Unmeasurable (Array DescenderBox)
   }
+
+-- | A glyph's ink below the baseline, in units: from `left` to `right`
+-- | along the baseline from the string's start, which `left` may lie
+-- | before, and down `depth`, one unit or more, from the baseline; and
+-- | the character, to name it by.
+type DescenderBox =
+  { left ∷ Units, right ∷ Units, depth ∷ Units, character ∷ String }
 
 -- | A character the font cannot measure, its code point, and the word
 -- | that holds it.

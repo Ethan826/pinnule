@@ -6,13 +6,12 @@ module Test.Program.FormatVersion (formatVersionSpec) where
 
 import Prelude
 
+import Data.Array as Array
 import Data.Foldable (for_)
 import Data.Map as Map
 import Data.Tuple (Tuple(..), fst)
-import Effect.Class (liftEffect)
-import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
 import Program.Command (Outcome)
+import Test.FontDisk (garamondFiles)
 import Test.Program.Memory (Disk, memoryCapabilities)
 import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, it)
@@ -21,13 +20,10 @@ import Test.Spec.Assertions (shouldEqual)
 formatVersionSpec ∷ Spec Unit
 formatVersionSpec =
   it "refuses a format 1 or unknown analysis once, at the root" do
-    metrics ← liftEffect
-      (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
+    font ← garamondFiles "eb-garamond"
     let
       disk = Map.fromFoldable
-        [ Tuple "old.json" formatOneDocument
-        , Tuple "fonts/eb-garamond/metrics.json" metrics
-        ]
+        (Array.cons (Tuple "old.json" formatOneDocument) font)
     outcomeOf disk [ "check", "old.json" ] `shouldEqual` formatOneRefused
     outcomeOf disk [ "render", "old.json" ] `shouldEqual` formatOneRefused
     for_ unknownFormats \(Tuple written found) → do

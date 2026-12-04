@@ -54,8 +54,11 @@ import Features.Layout.TextBox
 -- | What the first adverb's offset is decided from: how to hang it, the
 -- | preposition's slant, the junction, the phrase's line as drawn with
 -- | the fragments given hung below the junction and the adverbs after
--- | them, whether the slant runs on, the adverb and its word's size, and
--- | the names a failure gives.
+-- | them, whether the slant runs on, the adverb and its word's size, the
+-- | names a failure gives, and the descender boxes, in tenths, of the
+-- | object's words on the horizontal, standing where the object is drawn
+-- | with the fragments given hung (P2-T04d ruling 4), and whether the
+-- | object stands still whatever hangs, so that those boxes do too.
 type Placing =
   { hang ∷ HangBranch
   , style ∷ Style
@@ -66,6 +69,8 @@ type Placing =
   , adverb ∷ Branch
   , size ∷ TextSize
   , names ∷ Unplaceable
+  , boxesFor ∷ Array Fragment → Either LayoutFailure (Array (Array TenthPoint))
+  , objectStill ∷ Boolean
   }
 
 -- | The adverb hung `steps` steps off, after its connector if it has one.

@@ -19,10 +19,9 @@ import Features.Layout.Style
   , mkStyle
   , settingsAt
   )
-import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
-import Program.Render (Drawer, drawerFor)
+import Program.Render (Drawer, FontFiles, drawerFor)
 import Test.Deferred (deferred)
+import Test.FontDisk (garamondDrawerFiles)
 import Test.Fonts (ebGaramond, ebGaramondMetrics)
 import Test.Format.MetricsInstance
   ( builtFromInstance
@@ -75,11 +74,10 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
     -- EB Garamond's descent at 1600 is 477; the minimal table's, 200 per
     -- 1000, is 320. Both get textGap 75 + 100 = 175 and hangGap 75 + 600
     -- = 675 (T04b ruling 1).
-    text ← liftEffect
-      (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
-    map gapsOf (drawerFor "eb-garamond" text)
+    files ← liftEffect garamondDrawerFiles
+    map gapsOf (drawerFor "eb-garamond" files)
       `shouldEqual` Right [ fromInt 175, fromInt 675 ]
-    map gapsOf (drawerFor "t" (tableWith "1000" """{ "76": 584 }"""))
+    map gapsOf (drawerFor "t" (filesOf (tableWith "1000" """{ "76": 584 }""")))
       `shouldEqual` Right [ fromInt 175, fromInt 675 ]
   it "refuses a table with a missing field, naming it" $ deferred \_ → do
     decoded withoutAscender `shouldEqual` refused
@@ -157,6 +155,19 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
   tableWithAscender ascender =
     tableOf "1000" ascender """{ "76": 584 }""" builtFrom
   builtFrom = builtFromInstance """{ "wght": 400 }"""
+
+-- | The metrics table given, with descenders that match it: none, for
+-- | the minimal tables `tableOf` builds.
+filesOf ∷ String → FontFiles
+filesOf metrics =
+  { metrics, descenders: noDescenders, descendersPath: "t/descenders.json" }
+
+-- | A descenders table matching `tableOf`'s at 1000 units per em and
+-- | weight 400, with no record.
+noDescenders ∷ String
+noDescenders =
+  """{ "builtFrom": { "font": "f", "instance": { "wght": 400 } },"""
+    <> """ "descenders": [], "id": "t", "unitsPerEm": 1000 }"""
 
 -- | Runs the check with EB Garamond at 1600 units, or fails.
 withMetrics ∷ (TextMetrics → Aff Unit) → Aff Unit

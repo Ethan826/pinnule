@@ -13,10 +13,9 @@ import Data.Tuple (Tuple(..), fst)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
-import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
 import Program.Command (Outcome)
 import Test.AnalysisJson (loveConquersJson)
+import Test.FontDisk (garamondFiles)
 import Test.Program.Memory (memoryCapabilities)
 import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, describe, it)
@@ -45,12 +44,9 @@ cliSpec = describe "bin/pinnule.mjs, end to end" do
 -- | `run` on the same fixture with in-memory files.
 programOutcome ∷ Aff Outcome
 programOutcome = do
-  metrics ← liftEffect
-    (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
-  pure (fst (runOnDisk memoryCapabilities (disk metrics) arguments))
+  font ← garamondFiles "eb-garamond"
+  pure (fst (runOnDisk memoryCapabilities (disk font) arguments))
   where
   arguments = [ "render", "love.json" ]
-  disk metrics = Map.fromFoldable
-    [ Tuple "love.json" loveConquersJson
-    , Tuple "fonts/eb-garamond/metrics.json" metrics
-    ]
+  disk font = Map.fromFoldable
+    (Array.cons (Tuple "love.json" loveConquersJson) font)

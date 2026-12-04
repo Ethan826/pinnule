@@ -13,6 +13,7 @@ module Test.Previews
   , previews
   , plainBeforeDirectory
   , previewsSpec
+  , faultsOf
   ) where
 
 import Prelude
@@ -44,7 +45,8 @@ import Node.Encoding (Encoding(..))
 import Node.FS.Perms (all, mkPerms)
 import Node.FS.Sync (mkdir', readTextFile, writeTextFile)
 import Program.Render
-  ( checkedAnalysis
+  ( FontFiles
+  , checkedAnalysis
   , documentsFor
   , drawerFor
   , withEmbeddedFont
@@ -52,6 +54,7 @@ import Program.Render
 import Runtime.Files (failureReason, readBytes)
 import Test.AnalysisJson (clearThinkingJson, coldRainJson, loveConquersJson)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
+import Test.FontDisk (garamondDrawerFiles)
 import Test.Fonts (ebGaramondMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -61,7 +64,8 @@ type Preview = { name ∷ String, json ∷ String }
 type LayoutErrors = MeasureErrors (PlacementErrors ())
 
 -- | A font's metrics, its embed.json and its embed.woff's bytes.
-type Font = { metrics ∷ String, description ∷ String, bytes ∷ Array Int }
+type Font =
+  { metrics ∷ FontFiles, description ∷ String, bytes ∷ Array Int }
 
 previewDirectory ∷ String
 previewDirectory = ".build/previews"
@@ -97,7 +101,7 @@ previewsSpec = describe "previews for the owner" do
 -- | why the WOFF could not be read.
 embeddedGaramond ∷ Aff (Either String Font)
 embeddedGaramond = do
-  metrics ← liftEffect (readTextFile UTF8 (fontFile "metrics.json"))
+  metrics ← liftEffect garamondDrawerFiles
   description ← liftEffect (readTextFile UTF8 (fontFile "embed.json"))
   read ← liftEffect (readBytes (fontFile "embed.woff"))
   pure (bimap failureReason (fontOf metrics description) read)
@@ -163,6 +167,8 @@ documentOf font preview = lmap (joinWith "; ") do
 faultsIn ∷ TextMetrics → Either String (Array String)
 faultsIn metrics = join <$> traverse (faultsOf metrics) previews
 
+-- | Every bounds and clearance fault of every alternative of an analysis
+-- | given as JSON, drawn as the command line draws it.
 faultsOf ∷ TextMetrics → Preview → Either String (Array String)
 faultsOf metrics preview = do
   valid ← lmap (joinWith "; ") (checkedAnalysis preview.json)

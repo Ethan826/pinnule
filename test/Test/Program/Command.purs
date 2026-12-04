@@ -11,9 +11,6 @@ import Data.Foldable (for_)
 import Data.Map as Map
 import Data.Tuple (Tuple(..), fst)
 import Effect.Aff (Aff)
-import Effect.Class (liftEffect)
-import Node.Encoding (Encoding(..))
-import Node.FS.Sync (readTextFile)
 import Program.Command (Capabilities, Outcome)
 import Test.AnalysisJson
   ( loveConquersAllJson
@@ -27,6 +24,7 @@ import Test.Program.Expected
   , expectedLoveConquers
   , usageLine
   )
+import Test.FontDisk (garamondTexts, tablesAt)
 import Test.Program.FontFile (fontFileSpec)
 import Test.Program.FormatVersion (formatVersionSpec)
 import Test.Program.Memory (Disk, Memory, memoryCapabilities)
@@ -224,12 +222,13 @@ diskWith files = diskWithFont "eb-garamond" files
 diskWithFont ∷ String → Array (Tuple String String) → Aff Disk
 diskWithFont font = diskWithMetricsAt [ "fonts/" <> font <> "/metrics.json" ]
 
--- | A disk holding the files and EB Garamond's metrics at each path.
+-- | A disk holding the files and EB Garamond's metrics at each path, its
+-- | descenders beside them.
 diskWithMetricsAt ∷ Array String → Array (Tuple String String) → Aff Disk
-diskWithMetricsAt paths files = do
-  metrics ← liftEffect
-    (readTextFile UTF8 "assets/fonts/eb-garamond/metrics.json")
-  pure (Map.fromFoldable (files <> map (flip Tuple metrics) paths))
+diskWithMetricsAt paths files = diskOf <$> garamondTexts
+  where
+  diskOf texts =
+    Map.fromFoldable (files <> Array.concatMap (tablesAt texts) paths)
 
 run' ∷ Disk → Array String → Tuple Outcome Disk
 run' disk arguments = runOnDisk memoryCapabilities disk arguments

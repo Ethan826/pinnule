@@ -18,6 +18,7 @@ import Test.Domain.Font (fontSpec)
 import Test.Domain.Geometry (geometrySpec)
 import Test.Domain.Primitive (primitiveSpec)
 import Test.Domain.TextMetrics (textMetricsSpec)
+import Test.DrawingChecksDescenders (drawingChecksDescendersSpec)
 import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.Features.Layout (layoutSpec)
 import Test.Features.LayoutComposition (layoutCompositionSpec)
@@ -32,6 +33,10 @@ import Test.Features.LayoutCoordinatedScan (layoutCoordinatedScanSpec)
 import Test.Features.LayoutCoordinatedSpacing
   ( layoutCoordinatedSpacingSpec
   )
+import Test.Features.LayoutDescenders (layoutDescendersSpec)
+import Test.Features.LayoutDescendersBounds (layoutDescendersBoundsSpec)
+import Test.Features.LayoutDescendersGenerated (layoutDescendersGenerated)
+import Test.Features.LayoutDescendersLine (layoutDescendersLineSpec)
 import Test.Features.LayoutForkChain (layoutForkChainSpec)
 import Test.Features.LayoutForkDescenders (layoutForkDescendersSpec)
 import Test.Features.LayoutForkLink (layoutForkLinkSpec)
@@ -74,6 +79,7 @@ import Test.Features.ValidateCompounds (validateCompoundsSpec)
 import Test.Features.ValidateProperties (validateProperties)
 import Test.Format.Analysis (analysisSpec)
 import Test.Format.Base64 (base64Spec)
+import Test.Format.Descenders (descendersDecodingSpec)
 import Test.Format.Embedding (embeddingDecodingSpec)
 import Test.Format.Gallery (gallerySpec)
 import Test.Format.Json (jsonSpec)
@@ -114,6 +120,7 @@ fastSpec = do
   layoutGeometrySpec
   overlapSpec
   drawingChecksSpec
+  drawingChecksDescendersSpec
   layoutSpec
   layoutRulesSpec
   layoutCompositionSpec
@@ -123,6 +130,7 @@ fastSpec = do
   analysisSpec
   gallerySpec
   metricsDecodingSpec
+  descendersDecodingSpec
   embeddingDecodingSpec
   commandSpec
   embedFontSpec
@@ -165,6 +173,10 @@ fastSpec = do
   layoutCoordinatedNestedSpec
   layoutCoordinatedCountSpec
   layoutRemeasuredSpec
+  layoutDescendersSpec
+  layoutDescendersLineSpec
+  layoutDescendersBoundsSpec
+  smallGroup layoutDescendersGenerated
   corpusSpec
   corpusPlainSpec
   diagramLabelsSpec

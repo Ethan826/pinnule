@@ -19,6 +19,8 @@ module Features.Layout.PhraseParts
   , drawn
   , lineDrawn
   , lineEnds
+  , objectDrawn
+  , objectStaysPut
   , leastObjectShift
   ) where
 
@@ -29,7 +31,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldl)
 import Data.Maybe (maybe)
 import Domain.Diagram (Part(..), PhraseBranch, Role)
-import Domain.Extent (fit, merge)
+import Domain.Extent (bandsOf, fit, merge)
 import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry
   ( Offset(..)
@@ -76,7 +78,7 @@ drawn style parts = whole { junctions = junctions }
   junctions = Array.cons parts.steps object.junctions
   word = slantWord style parts.hanging.attachment parts.phrase.preposition
     parts.size
-  object = shift (objectShift style parts) parts.object.fragment
+  object = objectDrawn style parts
   line = lineOf style parts object.anchors.right
   rest = parts.ofPreposition.fragments
     <> lineFragments style parts.hanging.role line
@@ -100,6 +102,17 @@ lineDrawn style parts =
 -- | phrase the parts hold.
 lineEnds ∷ Style → Parts → Line
 lineEnds style parts = lineOf style parts (objectEnd style parts)
+
+-- | The object as drawn: moved right by its shift.
+objectDrawn ∷ Style → Parts → Fragment
+objectDrawn style parts = shift (objectShift style parts) parts.object.fragment
+
+-- | Whether the object stands in the same place whatever hangs from the
+-- | slant: it moves right by the larger of its inset and Kennedy's fit
+-- | of its branches after what hangs there (`objectShift`), and with no
+-- | branches there is nothing to fit, so it moves by its inset alone.
+objectStaysPut ∷ SlotParts → Boolean
+objectStaysPut object = Array.null (bandsOf (branchesExtent object))
 
 -- | The least the object of a phrase drawn in the role moves right: what
 -- | its inset adds to the word padding.

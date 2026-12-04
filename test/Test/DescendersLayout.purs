@@ -1,0 +1,118 @@
+-- | Helpers for the descender layout specs (P2-T04d): diagrams built by
+-- | hand, drawn with the fixed metric with descenders and the reference
+-- | settings, and the attachments and stretches read back from the
+-- | drawing.
+module Test.DescendersLayout
+  ( ink
+  , deepInk
+  , subjectOf
+  , predicateOf
+  , drawnWith
+  , faultsOf
+  , hangingXs
+  , stretchOf
+  , horizontalOf
+  , whole
+  ) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Bifunctor (lmap)
+import Data.Either (Either)
+import Data.Foldable (maximum)
+import Data.Maybe (Maybe)
+import Data.Tuple (Tuple(..))
+import Data.Variant (Variant)
+import Domain.Diagram (Diagram)
+import Domain.Geometry (Point(..), fromInt, toBigInt)
+import Domain.Primitive (Drawing)
+import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
+import JS.BigInt (BigInt)
+import JS.BigInt as BigInt
+import Test.DrawingChecks (clearanceFaults)
+import Test.LayoutDiagrams (clause, isLevel, labelsOf, segmentsOf, slotOf)
+import Test.LayoutFixtures (laidOut)
+import Test.Metrics (Ink, descendingMetrics)
+
+-- | A character whose ink runs from `left` to `right` from its origin,
+-- | 320 down.
+ink ∷ String → Int → Int → Tuple String Ink
+ink character left right = deepInk character left right 320
+
+-- | A character whose ink runs from `left` to `right` from its origin,
+-- | `depth` down.
+deepInk ∷ String → Int → Int → Int → Tuple String Ink
+deepInk character left right depth = Tuple character { left, right, depth }
+
+-- | A clause whose subject is the word with the modifiers given.
+subjectOf ∷ String → Array String → Diagram
+subjectOf word modifiers = clause (slotOf word modifiers) (slotOf "v" []) []
+
+-- | A clause whose predicate, the last slot, is the word with the
+-- | modifiers given.
+predicateOf ∷ String → Array String → Diagram
+predicateOf word modifiers = clause (slotOf "s" []) (slotOf word modifiers) []
+
+drawnWith ∷ Array (Tuple String Ink) → Diagram → Either String Drawing
+drawnWith inks diagram = styleWith inks >>= drawn
+  where
+  drawn style = laidOut style diagram
+
+faultsOf ∷ Array (Tuple String Ink) → Diagram → Either String (Array String)
+faultsOf inks diagram =
+  clearanceFaults (descendingMetrics inks) (fromInt 175) <$> drawnWith inks
+    diagram
+
+-- | Where each slant hanging from the baseline attaches, left to right.
+hangingXs ∷ Drawing → Array BigInt
+hangingXs drawing = Array.sort
+  (map (xOf <<< _.from) (Array.filter fromBaseline (segmentsOf drawing)))
+  where
+  fromBaseline segment = yOf segment.from == zero && yOf segment.to > zero
+    && xOf segment.to > xOf segment.from
+
+-- | How far the baseline runs past the start of the last slot's stretch,
+-- | which lies the padding of 400 before its words.
+stretchOf ∷ String → Drawing → Maybe BigInt
+stretchOf word drawing = ado
+  end ← maximum (map rightEnd (Array.filter onBaseline (segmentsOf drawing)))
+  start ← Array.find (_.text >>> eq word) (labelsOf drawing)
+  in end - (xOf start.start - whole 400)
+  where
+  onBaseline segment = isLevel segment && yOf segment.from == zero
+  rightEnd segment = max (xOf segment.from) (xOf segment.to)
+
+-- | The level line below the baseline, a phrase's horizontal when the
+-- | drawing has one and no leg: where it ends, and where each slant
+-- | hanging from it attaches, left to right.
+horizontalOf ∷ Drawing → Maybe { end ∷ BigInt, slants ∷ Array BigInt }
+horizontalOf drawing = do
+  height ← map (yOf <<< _.from) (Array.head below)
+  end ← maximum (map rightEnd below)
+  pure { end, slants: Array.sort (map (xOf <<< _.from) (hanging height)) }
+  where
+  segments = segmentsOf drawing
+  below = Array.filter belowBaseline segments
+  belowBaseline segment = isLevel segment && yOf segment.from > zero
+  rightEnd segment = max (xOf segment.from) (xOf segment.to)
+  hanging height = Array.filter (hangsFrom height) segments
+  hangsFrom height segment = yOf segment.from == height
+    && yOf segment.to > height
+    && xOf segment.to > xOf segment.from
+
+whole ∷ Int → BigInt
+whole = BigInt.fromInt
+
+styleWith ∷ Array (Tuple String Ink) → Either String Style
+styleWith inks = lmap show checked
+  where
+  checked =
+    mkStyle (descendingMetrics inks) (settingsAt (fromInt 1600))
+      ∷ Either (Variant (StyleErrors ())) Style
+
+xOf ∷ Point → BigInt
+xOf (Point point) = toBigInt point.x
+
+yOf ∷ Point → BigInt
+yOf (Point point) = toBigInt point.y

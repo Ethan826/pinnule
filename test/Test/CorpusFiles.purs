@@ -31,6 +31,7 @@ import Node.Encoding (Encoding(..))
 import Node.FS.Sync (readTextFile, readdir)
 import Program.Render (Drawer, checkedAnalysis, documentsFor, drawerFor)
 import Test.CorpusTable (TableRow, tableRows)
+import Test.FontDisk (garamondDrawerFiles)
 import Test.Format.AnalysisOutcome (Outcome, decodedAnalysis)
 import Test.Shared (once)
 
@@ -49,9 +50,6 @@ corpusTable = "docs/corpus/phase-2.md"
 corpusDirectory ∷ String
 corpusDirectory = "docs/corpus/phase-2"
 
-metricsPath ∷ String
-metricsPath = "assets/fonts/eb-garamond/metrics.json"
-
 fileOf ∷ String → String
 fileOf id = corpusDirectory <> "/" <> id <> ".json"
 
@@ -68,13 +66,12 @@ sharedCorpus = once (readdir corpusDirectory >>= traverse corpusFile <<< ids)
   fileWith id text =
     { id, text, decoded: decodedAnalysis text, checked: checkedAnalysis text }
 
--- | The EB Garamond drawer, prepared from the committed metrics as
--- | `pinnule render` prepares it.
+-- | The EB Garamond drawer, prepared from the committed metrics and
+-- | descenders as `pinnule render` prepares it.
 sharedDrawer ∷ Effect (Either (Array String) Drawer)
-sharedDrawer =
-  once (garamondDrawer <$> readTextFile UTF8 metricsPath)
+sharedDrawer = once (garamondDrawer <$> garamondDrawerFiles)
   where
-  garamondDrawer metrics = drawerFor "eb-garamond" metrics
+  garamondDrawer files = drawerFor "eb-garamond" files
 
 -- | The decoding of the file with the ID, if there is one.
 decodedOf ∷ Array CorpusFile → String → Maybe Outcome

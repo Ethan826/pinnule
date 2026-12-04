@@ -5,13 +5,19 @@
 -- | and the advances are refused where `scripts/fonts.mjs` refuses them:
 -- | an ascender below one, an object of no advances (F11). `id` and
 -- | `builtFrom`'s hashes record where the table came from
--- | (`tools/fonts/build.py`): `id` is allowed, the hashes are required,
--- | and none is read. Any other field is refused. An instance's
--- | coordinates may be fractional, as the font builder allows (T04 round
--- | 4, F13).
+-- | (`tools/fonts/build.py`): `id` is allowed and the hashes are
+-- | required; the id and the font's hash are kept, for `Format.Font` to
+-- | match against `descenders.json` (P2-T04d ruling 2). Any other field
+-- | is refused. An instance's coordinates may be fractional, as the font
+-- | builder allows (T04 round 4, F13). The table alone is not a font:
+-- | `Format.Font` builds one from it and its descenders.
 module Format.Metrics
   ( MetricsErrors
+  , MetricsTable
   , decodeMetrics
+  , instanceAxes
+  , positive
+  , lastCodePoint
   ) where
 
 import Prelude
@@ -25,7 +31,6 @@ import Data.Map as Map
 import Data.Maybe (Maybe(..), maybe)
 import Data.Tuple (Tuple(..))
 import Data.Variant (Variant, inj)
-import Domain.Font (FontTable, fontTable)
 import Domain.FontInstance
   ( AxisTag
   , AxisValue
@@ -49,6 +54,7 @@ import Format.Json
   , mapDecoder
   , number
   , objectOf
+  , optionalField
   , refined
   , refuseAt
   , string
@@ -58,6 +64,22 @@ import Type.Proxy (Proxy(..))
 
 type MetricsErrors r =
   (undecodableMetrics ∷ NonEmptyArray DecodeFailure | r)
+
+-- | The fields of `metrics.json`, and where it says it came from: its id,
+-- | if it names one, and the hash of the font file it was built from.
+type MetricsTable =
+  { family ∷ String
+  , unitsPerEm ∷ Positive
+  , ascender ∷ Positive
+  , descender ∷ Length
+  , advances ∷ NonEmptyArray (Tuple Int Length)
+  , fontInstance ∷ FontInstance
+  , id ∷ Maybe String
+  , font ∷ String
+  }
+
+-- | Where the table came from: the font file's hash and the instance.
+type Origin = { font ∷ String, fontInstance ∷ FontInstance }
 
 -- | One axis of an instance: the weight, or another axis by its tag.
 data Axis = WeightAxis FontWeight | OtherAxis AxisTag AxisValue
@@ -78,7 +100,7 @@ knownFields =
   , "unitsPerEm"
   ]
 
-table ∷ Decoder FontTable
+table ∷ Decoder MetricsTable
 table = objectOf knownFields fieldsOf
   where
   fieldsOf fields = ado
@@ -87,22 +109,30 @@ table = objectOf knownFields fieldsOf
     ascender ← field "ascender" positive fields
     descender ← field "descender" fontUnits fields
     advances ← field "advances" advanceTable fields
-    fontInstance ← field "builtFrom" builtFrom fields
+    origin ← field "builtFrom" builtFrom fields
+    id ← optionalField "id" string fields
     in
-      fontTable
-        { family, unitsPerEm, ascender, descender, advances, fontInstance }
+      { family
+      , unitsPerEm
+      , ascender
+      , descender
+      , advances
+      , fontInstance: origin.fontInstance
+      , id
+      , font: origin.font
+      }
 
 -- | Where the table came from: the font file's and the license's hashes,
 -- | which `scripts/fonts.mjs` checks against the source, and the instance
 -- | the font was measured at, which a drawing must ask for.
-builtFrom ∷ Decoder FontInstance
+builtFrom ∷ Decoder Origin
 builtFrom = objectOf [ "font", "instance", "licenseFile" ] fieldsOf
   where
   fieldsOf fields = ado
-    _ ← field "font" string fields
+    font ← field "font" string fields
     fontInstance ← field "instance" instanceAxes fields
     _ ← field "licenseFile" string fields
-    in fontInstance
+    in { font, fontInstance }
 
 -- | Each axis of the instance, by its tag. JSON names each tag once, so
 -- | there is at most one weight.
@@ -129,7 +159,7 @@ positive ∷ Decoder Positive
 positive = refined "a whole number of one or more" mkPositive wholeNumber
 
 -- | The table, or every failure in the text.
-decodeMetrics ∷ ∀ r. String → Either (Variant (MetricsErrors r)) FontTable
+decodeMetrics ∷ ∀ r. String → Either (Variant (MetricsErrors r)) MetricsTable
 decodeMetrics text = lmap refuse (decodeText table text)
   where
   refuse failures = inj (Proxy ∷ Proxy "undecodableMetrics") failures

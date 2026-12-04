@@ -4,8 +4,7 @@
 
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync,
-  writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, it } from "node:test"
@@ -13,7 +12,7 @@ import * as markdown from "./examples-markdown.mjs"
 import * as examples from "./examples.mjs"
 
 describe("examples gate", () => {
-  const [fence, metrics] = ["```", "assets/fonts/eb-garamond/metrics.json"]
+  const fence = "```"
   const analysis = (sentence, ...alternatives) => JSON.stringify({
     format: 2, sentence, alternatives: alternatives.map(([subject, words,
       modifiers = []]) => ({ subject, predicate: { verb: { words,
@@ -133,7 +132,7 @@ describe("examples gate", () => {
       ' "adverb-of-adverb": check exited 1') && found.includes(cause)), [true],
     String(failing))
   })
-  const runner = examples.programRunner(readFileSync(metrics, "utf8"))
+  const runner = examples.programRunner(examples.garamondTables())
   const ran = (json, run = runner) =>
     examples.runFindings({ path: "d.md", line: 2, name: "a", json }, run)
   const tampered = (change) => (args, files) => change(runner(args, files))

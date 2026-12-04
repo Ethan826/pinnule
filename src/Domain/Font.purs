@@ -6,9 +6,21 @@
 -- | no kerning. A code point the table lacks makes the string
 -- | unmeasurable; nothing stands in for it. The table keeps the instance
 -- | of the font it was measured at, for a drawing to ask for.
+-- |
+-- | A glyph with ink below the baseline has a descender record, in font
+-- | units: `left` and `right`, the least and greatest x of that ink from
+-- | the glyph's origin, and its `depth` (P2-T04d ruling 1). Its box in a
+-- | string at a size runs from floor((P + left) × size / unitsPerEm) to
+-- | ceil((P + right) × size / unitsPerEm) and down
+-- | ceil(depth × size / unitsPerEm), where P, the sum of the advances
+-- | before the glyph, is summed exactly in font units and unkerned. A
+-- | code point with no record has no box.
 module Domain.Font
   ( FontTable
   , FontFields
+  , Descender
+  , Depth
+  , mkDepth
   , fontTable
   , familyOf
   , fontInstanceOf
@@ -18,27 +30,41 @@ module Domain.Font
 
 import Prelude
 
+import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Char (toCharCode)
 import Data.Either (Either, note)
 import Data.Foldable (sum, traverse_)
 import Data.Map (Map)
 import Data.Map as Map
+import Data.Maybe (Maybe(..))
 import Data.String (Pattern(..), split)
 import Data.String.CodePoints (CodePoint, singleton, toCodePointArray)
 import Data.String.CodeUnits (toCharArray)
 import Data.Traversable (traverse)
 import Data.Tuple (Tuple)
 import Domain.FontInstance (FontInstance)
+import Domain.Geometry
+  ( Units
+  , divideRoundingDown
+  , divideRoundingUp
+  , fromBigInt
+  , fromInt
+  , toBigInt
+  )
 import Domain.TextMetrics
-  ( Length
+  ( DescenderBox
+  , Length
   , Positive
   , TextMetrics
   , Unmeasurable
+  , lengthUnits
+  , positiveCount
   , positiveLength
   , scaledLength
   , sumLengths
   )
+import JS.BigInt (BigInt)
 
 -- | A font's metrics. Every field is valid by its type, so `fontTable`
 -- | checks nothing.
@@ -54,16 +80,27 @@ type FontFields =
   , ascender ∷ Positive
   , descender ∷ Length
   , advances ∷ NonEmptyArray (Tuple Int Length)
+  , descenders ∷ Array (Tuple Int Descender)
   , fontInstance ∷ FontInstance
   }
 
--- | The fields as measuring reads them: the advances by code point.
+-- | A glyph's ink below the baseline, in whole font units from its
+-- | origin, exact however large (P2-T04d ruling 9: any safe integer).
+type Descender = { left ∷ Units, right ∷ Units, depth ∷ Depth }
+
+-- | How far a glyph's ink reaches below the baseline: a whole number of
+-- | font units, one or more. Built by `mkDepth`.
+newtype Depth = Depth Units
+
+-- | The fields as measuring reads them: the advances and the descender
+-- | records by code point.
 type Table =
   { family ∷ String
   , unitsPerEm ∷ Positive
   , ascender ∷ Positive
   , descender ∷ Length
   , advances ∷ Map Int Length
+  , descenders ∷ Map Int Descender
   , fontInstance ∷ FontInstance
   }
 
@@ -92,8 +129,15 @@ fontTable fields = FontTable
   , ascender: fields.ascender
   , descender: fields.descender
   , advances: Map.fromFoldable fields.advances
+  , descenders: Map.fromFoldable fields.descenders
   , fontInstance: fields.fontInstance
   }
+
+-- | The depth, or `Nothing` for one below one unit.
+mkDepth ∷ Units → Maybe Depth
+mkDepth units
+  | units < fromInt 1 = Nothing
+  | otherwise = Just (Depth units)
 
 familyOf ∷ FontTable → String
 familyOf (FontTable table) = table.family
@@ -114,16 +158,57 @@ fontMetrics (FontTable table) size =
   , ascent: scaledLength (positiveLength table.ascender) size
       table.unitsPerEm
   , descent: scaledLength table.descender size table.unitsPerEm
+  , descenders: descendersOf table size
   }
+
+-- | The text's descender boxes at the size, in the order of its glyphs,
+-- | or the first code point missing from the table, named as `advance`
+-- | names it.
+descendersOf
+  ∷ Table → Length → String → Either Unmeasurable (Array DescenderBox)
+descendersOf table size text = boxesOf <$> measuredAdvances table text
+  where
+  codePoints = toCodePointArray text
+  boxesOf advances = Array.catMaybes
+    (Array.zipWith (boxAt table size) (prefixesOf advances) codePoints)
+
+-- | The sum of the advances before each, in font units, exact.
+prefixesOf ∷ Array Length → Array BigInt
+prefixesOf advances = Array.cons zero
+  (Array.scanl add zero (toBigInt <<< lengthUnits <$> advances))
+
+-- | The box of the glyph with the prefix given, if it descends: its
+-- | left rounded down, its right and depth rounded up, each once.
+boxAt ∷ Table → Length → BigInt → CodePoint → Maybe DescenderBox
+boxAt table size prefix codePoint = boxOf <$> Map.lookup
+  (codePointValue codePoint)
+  table.descenders
+  where
+  perEm = positiveCount table.unitsPerEm
+  scaled units = fromBigInt (units * toBigInt (lengthUnits size))
+  edge value = prefix + toBigInt value
+  depthOf (Depth depth) = toBigInt depth
+  boxOf descender =
+    { left: divideRoundingDown (scaled (edge descender.left)) perEm
+    , right: divideRoundingUp (scaled (edge descender.right)) perEm
+    , depth: divideRoundingUp (scaled (depthOf descender.depth)) perEm
+    , character: singleton codePoint
+    }
 
 -- | The advance of the whole text, or the first code point missing from
 -- | the table, named with the space-separated word that holds it. Only a
 -- | missing space is named with the whole text.
 advanceOf ∷ Table → Length → String → Either Unmeasurable Length
-advanceOf table size text = do
+advanceOf table size text = sized <$> measuredAdvances table text
+  where
+  sized advances = scaledLength (sumLengths advances) size table.unitsPerEm
+
+-- | Each code point's advance in font units, or the first code point
+-- | missing, named with the space-separated word that holds it.
+measuredAdvances ∷ Table → String → Either Unmeasurable (Array Length)
+measuredAdvances table text = do
   traverse_ (advancesOf table) (split (Pattern " ") text)
-  advances ← advancesOf table text
-  pure (scaledLength (sumLengths advances) size table.unitsPerEm)
+  advancesOf table text
 
 -- | Each code point's advance in font units, or the first one missing,
 -- | named with the given word.

@@ -10,7 +10,12 @@ export const countedImpl = (metrics) => () => {
     return metrics.advance(text)
   }
   return {
-    metrics: { advance, ascent: metrics.ascent, descent: metrics.descent },
+    metrics: {
+      advance,
+      ascent: metrics.ascent,
+      descent: metrics.descent,
+      descenders: metrics.descenders,
+    },
     calls: () => counter.calls,
   }
 }

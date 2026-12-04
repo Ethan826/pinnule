@@ -2,69 +2,12 @@
 // real entries pass.
 
 import assert from "node:assert/strict"
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync }
-  from "node:fs"
-import { tmpdir } from "node:os"
+import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
+import { embed, entry, metrics, requiredSet, scanAfter, sha, source }
+  from "./fonts-fixtures.mjs"
 import * as fonts from "./fonts.mjs"
-
-const sha = (digit) => digit.repeat(64)
-
-const pinned = (file) => `https://example.org/${"0".repeat(40)}/${file}`
-
-const source = {
-  id: "demo",
-  family: "Demo",
-  license: "OFL-1.1",
-  instance: { wght: 400 },
-  font: { url: pinned("f.ttf"), sha256: sha("a") },
-  licenseFile: { url: pinned("OFL.txt"), sha256: sha("b") },
-}
-
-const metrics = {
-  id: "demo",
-  family: "Demo",
-  unitsPerEm: 1000,
-  ascender: 800,
-  descender: 200,
-  advances: { 32: 200, 76: 584 },
-  builtFrom: { font: sha("a"), licenseFile: sha("b"), instance: { wght: 400 } },
-}
-
-/** U+0020 to U+007E, U+00A0 to U+00FF, the dashes and the curly quotes. */
-const requiredSet = [
-  ...Array.from({ length: 0x7F - 0x20 }, (_, index) => 0x20 + index),
-  ...Array.from({ length: 0x100 - 0xA0 }, (_, index) => 0xA0 + index),
-  0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
-]
-
-const embed = {
-  builtFrom: { font: sha("a"), instance: { wght: 400 } },
-  codePoints: requiredSet,
-  file: "embed.woff",
-  sha256: sha("e"),
-}
-
-const entry = (changes = {}) => ({
-  name: "demo",
-  source,
-  metrics,
-  licenseSha256: sha("b"),
-  embed,
-  embedSha256: sha("e"),
-  ...changes,
-})
-
-/** A copy of the repository's fonts with one change made, scanned. */
-const scanAfter = (change) => {
-  const copy = mkdtempSync(join(tmpdir(), "fonts-"))
-  cpSync("assets/fonts", copy, { recursive: true })
-  change(join(copy, "eb-garamond"))
-  const { findings } = fonts.scan(copy)
-  rmSync(copy, { recursive: true, force: true })
-  return findings
-}
 
 describe("fonts gate", () => {
   it("passes a complete, consistent entry", () => {
@@ -87,7 +30,8 @@ describe("fonts gate", () => {
   it("reports an id that differs from the directory name", () => {
     assert.deepEqual(fonts.findingsIn(entry({ name: "other" })),
       ["other: source.json id is demo",
-        "other: metrics.json id is demo"])
+        "other: metrics.json id is demo",
+        "other: descenders.json id is demo"])
   })
 
   it("reports metrics built from other bytes", () => {
@@ -109,7 +53,7 @@ describe("fonts gate", () => {
   })
 
   it("reports malformed metrics", () => {
-    const bad = { ...metrics, unitsPerEm: 0, advances: { 76: -1 } }
+    const bad = { ...metrics, unitsPerEm: 0, advances: { 32: 200, 76: -1 } }
     assert.deepEqual(fonts.findingsIn(entry({ metrics: bad })),
       ["demo: metrics.json unitsPerEm is not a positive integer",
         "demo: metrics.json advance for 76 is not a non-negative integer"])
