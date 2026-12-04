@@ -98,7 +98,7 @@ mapping. Method: skill adversarial-procedure-review.
   | 3 | 2 | 3 | 250,047 | 0 | 8,640 | 41,598 |
   | 2 | 3 | 3 | 110,592 | 0 | 3,496 | 19,253 |
 
-- **Grammar change after the runs** (labelled): each fragment also gets
+- **Grammar change after the runs** (labeled): each fragment also gets
   a line row L occupying every column (the reserved strip). Runs: 343,
   3,375 and 17,576 stacks for the same three bounds; accumulated equals
   brute force on all; previous-only has no violations (a full-width row

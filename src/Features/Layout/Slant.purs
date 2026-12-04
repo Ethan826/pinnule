@@ -3,7 +3,7 @@
 -- | it on its upper-right side, the text gap off it, so its descenders
 -- | cross the slant as a level word's cross its line (T04b ruling 1). The
 -- | word starts far enough along that its text box lies the hang gap
--- | below the centre of the line it hangs from, and an em / 16 below the
+-- | below the center of the line it hangs from, and an em / 16 below the
 -- | descenders of the words on that line (ruling 2); the slant runs on
 -- | past the word by the slant extension, and at least as far as the
 -- | caller asks (past its legs, `Features.Layout.Branch`).
@@ -118,7 +118,7 @@ wordPolygonAt style attachment size =
 -- | which its text box lies the drop below the line it hangs from. With
 -- | s = 5a along and the text gap g = 5b off,
 -- | the start is a (3, 4) + b (4, -3), and the box's highest corner lies
--- | (4s - 3 (g + ascent)) / 5 below the line's centre, which must be at
+-- | (4s - 3 (g + ascent)) / 5 below the line's center, which must be at
 -- | least the drop t: a = ceil((5 t + 3 (g + ascent)) / 20). `mkStyle`
 -- | ensures the hang gap clears half the line's width (T04b ruling 4), so
 -- | the line's width plays no part here.
@@ -160,11 +160,11 @@ attachmentSpacing style role = max settings.attachmentGap
     (times (2 * slopeLength) reach <> times slopeLength width)
     (2 * slopeFall)
 
--- | How far below the centre of the line a slant hangs from its word's
+-- | How far below the center of the line a slant hangs from its word's
 -- | text box must begin (T04b ruling 2), and a leg from it its top
 -- | (P2-T02, review round 1, F4): at least the hang gap, and at least an
 -- | em / 16 below the descenders of the words on that line, which stand
--- | the text gap above its centre and reach descent - text gap below it.
+-- | the text gap above its center and reach descent - text gap below it.
 dropBelowLine ∷ Style → Units
 dropBelowLine style = max settings.hangGap
   (descent <> negateUnits settings.textGap <> sixteenthOfEm settings)

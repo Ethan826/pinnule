@@ -5,7 +5,7 @@
 -- | shown to fail it. Worked with the fixed metric at 1600 and the
 -- | fixtures' settings: an em / 16 of 100, a label box from 400 (the hang
 -- | gap) to 2000 below the line (ascent 1280, descent 320), the dotted
--- | stroke 75 wide, so its centre at 2000 + 100 + 38 = 2138; conjuncts
+-- | stroke 75 wide, so its center at 2000 + 100 + 38 = 2138; conjuncts
 -- | hang ceil(2138 / 4) = 535 steps down; "(and)" advances 4800, and its
 -- | gap is ceil((6 × 2000 + 10 × 100 + 5 × 75) / 8) = 1672, plus 4800,
 -- | plus ceil((10 × 100 + 5 × 75 - 6 × 400) / 8) = -128: 6344.
@@ -104,7 +104,7 @@ withNarrowGaps check = deferred checked
 
 -- | Whether "(and)"'s box, moved down by the amount given (up, if it is
 -- | negative), lies an em / 16 below the heaviest line the style draws,
--- | centred at 0: the line a coordination hangs from at its heaviest.
+-- | centered at 0: the line a coordination hangs from at its heaviest.
 labelClearsHanging ∷ Style → Margins → Units → Maybe Boolean
 labelClearsHanging style margins moved = do
   label ← labelAt margins (fromInt 0)
@@ -113,7 +113,7 @@ labelClearsHanging style margins moved = do
   pure (clearBeyond margins.hair line (map (lowered moved) label))
 
 -- | Whether "(and)"'s box lies an em / 16 above a dotted stroke 75 wide
--- | whose centre is at the depth given.
+-- | whose center is at the depth given.
 labelClearsLine ∷ Margins → Units → Maybe Boolean
 labelClearsLine margins depth = do
   label ← labelAt margins (fromInt 0)

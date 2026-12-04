@@ -175,7 +175,7 @@ movedSegment offset segment = segment
 movedLabel ∷ Offset → Label → Label
 movedLabel offset label = label { start = displace label.start offset }
 
--- | Whether the point lies on the slant's centre line, after its start
+-- | Whether the point lies on the slant's center line, after its start
 -- | and no further than its end.
 onPastStart ∷ Segment → Point → Boolean
 onPastStart slant point = four * run.x == three * run.y && run.x > zero

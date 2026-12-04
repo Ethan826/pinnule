@@ -71,15 +71,15 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
     meets (vertical 5000 (-2000) 4000) `shouldEqual` Just false
   it "decides a stroke touching the box at one corner as apart" do
     -- The corner (39040, 30720) tenths is (3904, 3072) units. A heavy
-    -- stroke (half width 75) centred at x = 3979 from y = 3072 down has
+    -- stroke (half width 75) centered at x = 3979 from y = 3072 down has
     -- its upper-left corner there and lies right of and below it,
     -- outside the box's angle at that corner. At x = 3978 it reaches one
     -- unit into the box.
     meets (vertical 3979 3072 5000) `shouldEqual` Just false
     meets (vertical 3978 3072 5000) `shouldEqual` Just true
   it "decides a light stroke half a unit clear of a box as apart" do
-    -- A box from x = 0; a light stroke centred at x = -38 reaches
-    -- -38 + 37.5 = -0.5, clear of it; centred at -37 it reaches 0.5
+    -- A box from x = 0; a light stroke centered at x = -38 reaches
+    -- -38 + 37.5 = -0.5, clear of it; centered at -37 it reaches 0.5
     -- into it. A half width rounded up to 38 would make the first touch
     -- and the second overlap by one unit.
     (interiorsMeet <$> levelBox <*> lightStroke (-38) 0 (-38) 100)

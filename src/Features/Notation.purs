@@ -12,7 +12,7 @@
 -- | divider; a predicate, a direct object and a phrase's object open
 -- | after theirs, and a predicate whose parts share an object closes
 -- | again before it. Coordinated modifiers hang as one `Coordination`
--- | branch (P2-T04b ruling 2). An understood joiner is labelled in
+-- | branch (P2-T04b ruling 2). An understood joiner is labeled in
 -- | parentheses, "(and)" (owner decision 8). Every order the analysis
 -- | gives is kept.
 module Features.Notation (diagrams) where
@@ -181,7 +181,7 @@ verbModifierBranch modifier = case modifier of
 
 -- | Coordinated modifiers as one branch: each conjunct the branch it
 -- | would be alone, on a `Secondary` slant, the line crossing them
--- | `Connector`, each gap labelled as a fork's is (P2-T04b ruling 2).
+-- | `Connector`, each gap labeled as a fork's is (P2-T04b ruling 2).
 coordinationBranch ∷ ∀ a. (a → Branch) → Coordinated a → Branch
 coordinationBranch branchOf coordinated = Coordination
   { role: Secondary

@@ -4,7 +4,7 @@
 -- | entry point; and the first leg clears the words on the line its
 -- | principal hangs from as a slanted word does (T04b ruling 2, F4),
 -- | at least max(hang gap, descent - text gap + em / 16) below the
--- | line's centre, here in EB Garamond with the hang gap at 76, which
+-- | line's center, here in EB Garamond with the hang gap at 76, which
 -- | `mkStyle` accepts and which leaves the descenders the deeper reach;
 -- | and a second leg leaves its principal below the principal's word, as
 -- | well as below the dependent before it, so it never crosses the word;
@@ -84,7 +84,7 @@ layoutLegRolesSpec = describe "Features.Layout, a leg's role and depth" do
   -- "more" hangs from the first leg, which carries no text, so its leg
   -- leaves at the least t with 8 t ≥ 2 × 76 + 75, t = 29, 4 × 29 = 116
   -- below the first leg at y = 440: y = 556. Only the first leg, under
-  -- the labelled line, keeps the descenders' reach.
+  -- the labeled line, keeps the descenders' reach.
   it "hangs a leg under a leg by the hang gap alone (C03, hang gap 76)"
     $ deferred \_ →
         withGaramond (smallHangGap unit) \metrics style →

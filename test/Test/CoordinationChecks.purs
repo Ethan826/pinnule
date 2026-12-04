@@ -108,9 +108,9 @@ isDottedLevel segment = strokePattern segment.stroke == Dotted
 segmentsIn ∷ Drawing → Array Segment
 segmentsIn drawing = Array.concatMap segmentsOf drawing.primitives
 
--- | Whether the stroke runs along (3, 4), its centre line meeting the
+-- | Whether the stroke runs along (3, 4), its center line meeting the
 -- | dotted line's height within its ends, to the unit, and it starts no
--- | further below that height than its own width: 4 x on the centre line
+-- | further below that height than its own width: 4 x on the center line
 -- | at that height lies between 4 (from - 1) and 4 (to + 1).
 crossedBy ∷ Segment → Segment → Boolean
 crossedBy dotted segment = along && near && within

@@ -52,12 +52,12 @@ kindOf = either failureKind (const "read")
 
 failureKind ∷ ReadFailure → String
 failureKind failure = case failure of
-  Missing reason → labelled "missing" reason
-  Unreadable reason → labelled "unreadable" reason
+  Missing reason → labeled "missing" reason
+  Unreadable reason → labeled "unreadable" reason
 
 -- | The label, then the text before the message's first colon: Node's
 -- | error code.
-labelled ∷ String → String → String
-labelled label reason = label <> ": " <> code
+labeled ∷ String → String → String
+labeled label reason = label <> ": " <> code
   where
   code = fromMaybe reason (Array.head (split (Pattern ":") reason))

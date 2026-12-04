@@ -74,8 +74,8 @@ faultsAndLegs metrics drawing =
   , legs: Array.length (levelLegs drawing)
   }
 
--- | Whether the leg's top, half its width above its centre, lies at
--- | least max(hang gap, descent - text gap + em / 16) below the centre
+-- | Whether the leg's top, half its width above its center, lies at
+-- | least max(hang gap, descent - text gap + em / 16) below the center
 -- | of the line, y = 0; in halves, 2 y - width ≥ 2 × that.
 clearOfLine ∷ TextMetrics → Segment → Boolean
 clearOfLine metrics leg = BigInt.fromInt 2 * yOf leg.from - widthOf leg

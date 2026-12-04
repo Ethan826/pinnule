@@ -13,7 +13,7 @@
 -- |   word, which reads between the two slants, clears the principal's
 -- |   stroke and word by the hair text keeps from a line (T04b ruling 1);
 -- | - the first leg leaves the principal at the least whole step at which
--- |   its top lies the drop below the centre of the line the principal
+-- |   its top lies the drop below the center of the line the principal
 -- |   hangs from: under a line of words, the larger of the hang gap and
 -- |   the reach of that line's descenders plus an em / 16, as a slanted
 -- |   word's box does (T04b ruling 2); under a leg, which carries no
@@ -144,7 +144,7 @@ legFragment style role departure end =
   segment = { from: departure, to: end, stroke: strokeFor style role }
   polygon = levelPolygon segment
 
--- | How far below the centre of the line it hangs from a principal's
+-- | How far below the center of the line it hangs from a principal's
 -- | first leg must lie: the drop a slanted word keeps under words, and
 -- | the hang gap alone under a leg (P2-T02, review round 2, F2).
 dropBelow ∷ Style → Support → Units

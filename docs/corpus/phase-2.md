@@ -83,7 +83,7 @@ Scan checks done:
     closed).
   - Coordinated modifiers (C12 on HL p. 39, C13 on *Key* p. 45): the
     slants stand side by side under the word, a dotted line crosses
-    between neighbouring slants a little below the word's line, and each
+    between neighboring slants a little below the word's line, and each
     conjunction ("x" if understood) is written above it in its gap. In
     C12 "The" hangs apart, outside the dotted line, so the article is
     not shared by a coordination; it is an ordinary modifier of

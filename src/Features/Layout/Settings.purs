@@ -28,9 +28,9 @@ import Domain.Geometry
   )
 import Domain.Primitive (Pattern(..))
 
--- | The constants of layout. `textGap` is the space between the centre
+-- | The constants of layout. `textGap` is the space between the center
 -- | of a line and the baseline of the text written on it; `hangGap` is
--- | the least distance from the centre of a line down to the highest
+-- | the least distance from the center of a line down to the highest
 -- | corner of the text box of a slant's word hanging from it;
 -- | `wordPadding` lies at each end of a slot's words; `attachmentGap` is
 -- | the least distance between two slants' attachment points;

@@ -29,7 +29,7 @@ import Data.Maybe (Maybe, maybe)
 import Data.Variant (Variant, inj)
 import Type.Proxy (Proxy(..))
 
--- | What joins two neighbouring items of a coordination.
+-- | What joins two neighboring items of a coordination.
 data Joiner
   -- | A conjunction written in the sentence: "and" in "Both friend and foe
   -- | applauded." It is written in its gap beside the fork's dotted joiner

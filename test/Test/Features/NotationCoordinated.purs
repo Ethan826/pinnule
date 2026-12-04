@@ -2,7 +2,7 @@
 -- | 2): validation counts a written joiner and not an understood one, and
 -- | notation hangs a coordination as one `Coordination` branch among the
 -- | word's other modifiers, each conjunct the branch it would be alone, an
--- | understood joiner labelled "(and)", and every word in the diagram's
+-- | understood joiner labeled "(and)", and every word in the diagram's
 -- | labels.
 module Test.Features.NotationCoordinated (notationCoordinatedSpec) where
 

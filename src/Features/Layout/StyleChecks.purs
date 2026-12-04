@@ -59,11 +59,11 @@ relationFailures settings =
     ]
 
 -- | T04b ruling 4, replacing T04 ruling 3 (a). A word stands the text gap
--- | above the centre of its line, and a slant's word the text gap off its
+-- | above the center of its line, and a slant's word the text gap off its
 -- | slant, so its body clears the line's stroke when the gap is more than
 -- | half the line's width: twice the gap more than the width. Its
 -- | descenders may cross the line. A slant's word lies at least the hang
--- | gap below the centre of the line it hangs from, so the same holds for
+-- | gap below the center of the line it hangs from, so the same holds for
 -- | the hang gap. The slant's upper end reaches 3/10 of its width above
 -- | that line, less than half, so the text gap keeps it below the bodies
 -- | of the words there.
@@ -72,7 +72,7 @@ clearOfLine field gap { role, line }
   | twice gap > line.width = Nothing
   | otherwise = Just (touchesLine field role)
 
--- | T04 ruling 3 (b). A divider stands on the centre of the baseline it
+-- | T04 ruling 3 (b). A divider stands on the center of the baseline it
 -- | crosses or rises from, so half the baseline's width hides it; at least
 -- | one full stroke width must show beyond the baseline's edge: twice the
 -- | height at least three times the width. The baseline may have any role.

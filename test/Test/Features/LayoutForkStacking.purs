@@ -44,7 +44,7 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutForkStackingSpec ∷ Spec Unit
 layoutForkStackingSpec = describe "Features.Layout, fork stacking" do
-  it "clears a short middle conjunct's neighbours by the accumulated fit"
+  it "clears a short middle conjunct's neighbors by the accumulated fit"
     $ deferred \_ →
         withDrawn shortMiddle \drawing → faultsOf drawing `shouldEqual` []
   it "keeps a long conjunct's rising fork below a short one's line"

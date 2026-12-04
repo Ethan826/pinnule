@@ -188,7 +188,7 @@ cross-check and none of its code.
   (`ConjNP : Conj -> [NP] -> NP`). Types rule out a category in the wrong
   place. The parser mapping has real work to do (re-heading copulas and
   coordination), which is the architecture test the owner wants.
-- **B. A dependency-shaped AST**, every node a head with UD-labelled
+- **B. A dependency-shaped AST**, every node a head with UD-labeled
   dependents. The parser mapping is nearly trivial, but "an adverb cannot
   modify a noun" moves from the types to runtime checks, and Reed and
   Kellogg's units (a prepositional phrase as one piece, conjuncts as
@@ -318,7 +318,7 @@ the existing extents:
   Kennedy's fit, as slants are today.
 - **Fork** (2.13): conjunct lines stacked vertically, in source order
   from top to bottom, and joined to a shared segment by arms; a dotted
-  vertical joiner carrying the conjunction between neighbouring conjunct
+  vertical joiner carrying the conjunction between neighboring conjunct
   lines.
   - *Stacking* is Kennedy's fit on the transposed axis, against the
     accumulated extent: each conjunct's extent is measured in vertical
@@ -379,7 +379,7 @@ the existing extents:
 - **Coordinated modifiers** (2.13, "the mental, moral, and muscular
   powers") are not a vertical fork: their slants stand side by side under
   the word they modify, packed by the existing horizontal fit, with a
-  dotted line between neighbouring slants carrying the conjunction.
+  dotted line between neighboring slants carrying the conjunction.
 - **A coordinated appositive** is a fork with both sides inside one pair
   of large parentheses after its noun; the line continues after the
   closing apex.
@@ -465,7 +465,7 @@ Every new spacing constant is a fraction of the em.
   (one label, 2.21).
 - **Fixtures** include `Mr. Smith arrived.`, "Blanc—a", "Mary's
   brother's car", "the old men and women" with and without enhanced
-  edges, "in the park and garden", spaCy-labelled input, a compound
+  edges, "in the park and garden", spaCy-labeled input, a compound
   sentence, `Marie's` as two syntactic words, a shared object
   ("study and recite grammar") and a conjunct-local one ("studies grammar
   and recites poems") each with and without enhanced edges, an empty

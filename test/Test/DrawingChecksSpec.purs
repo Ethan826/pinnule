@@ -59,7 +59,7 @@ cornerSpec = describe "Test.DrawingChecks, a corner" do
 zoneSpec ∷ Spec Unit
 zoneSpec = describe "Test.DrawingChecks, the descender zone" do
   it "lets the own line cross the descender zone" do
-    -- Baseline 175 above the line's centre: the body ends at y = -175,
+    -- Baseline 175 above the line's center: the body ends at y = -175,
     -- the stroke reaches -75, the zone runs from -175 to 145.
     faults 175 [ ownLine ] (level "ab" 0 (-175)) `shouldEqual` pure []
   it "reports the own line through the body" do
@@ -68,7 +68,7 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
       `shouldEqual` pure [ crossing ownLine ]
   it "lets a slant hanging from the own line cross the zone" do
     -- The light slant's upper corner lies 3/10 × 75 = 22.5 above the
-    -- line's centre, below the body; it runs down through the zone.
+    -- line's center, below the body; it runs down through the zone.
     faults 175 [ ownLine, hanging 75 ] (level "ab" 0 (-175))
       `shouldEqual` pure []
   it "reports a slant hanging from the own line that reaches the body" do
@@ -81,7 +81,7 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
     faults 175 [ ownLine, divider ] (level "ab" 0 (-175))
       `shouldEqual` pure [ crossing divider ]
   it "reports a slant through the zone that does not hang from the line" do
-    -- It starts at y = -100, off the line's centre.
+    -- It starts at y = -100, off the line's center.
     faults 175 [ ownLine, loose ] (level "ab" 0 (-175))
       `shouldEqual` pure [ crossing loose ]
   it "reports a second level line through the zone" do
@@ -104,7 +104,7 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
   it "lets a slanted label's own slant cross its zone, not its body" do
     -- The slant runs from the origin along (3, 4) for 5000. A start of
     -- 100 × (3, 4) + b × (4, -3) lies 5b off it: b = 35 puts the
-    -- baseline 175 off the centre, clear of the stroke's 37.5; b = 5
+    -- baseline 175 off the center, clear of the stroke's 37.5; b = 5
     -- puts it 25 off, inside the stroke.
     faults 175 [ ownSlant ] (slanted "ab" 440 295) `shouldEqual` pure []
     faults 25 [ ownSlant ] (slanted "ab" 320 385)
@@ -118,7 +118,7 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
       `shouldEqual` pure [ crossing ownSlant ]
   it "reports a stroke running along the own slant through the zone" do
     -- The label of the case above, its baseline 175 off the slant. The
-    -- heavy stroke starts at 120 × (3, 4), on the slant's centre line,
+    -- heavy stroke starts at 120 × (3, 4), on the slant's center line,
     -- and runs along it to 500 × (3, 4): it reaches 75 to either side,
     -- inside the zone, which runs from 175 off to 175 - 320 = -145. It
     -- runs along the own line rather than hanging from it, so it must
@@ -131,9 +131,9 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
     -- the zone.
     faults 175 [ ownLine, ownLine ] (level "ab" 0 (-175))
       `shouldEqual` pure [ crossing ownLine, crossing ownLine ]
-  it "reports a heavier stroke on the own line's centre line" do
+  it "reports a heavier stroke on the own line's center line" do
     -- The fixture's gap of 400: the box ends at y = -80. The own line
-    -- reaches -75, clear of it; a 200-unit stroke on the same centre
+    -- reaches -75, clear of it; a 200-unit stroke on the same center
     -- line reaches -100, inside the zone. Both lie at the gap and span
     -- the label, so neither is taken for the own line, and each is
     -- checked against the whole box, in either order.

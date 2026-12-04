@@ -48,7 +48,7 @@ primer, gallery and corpus rows C12 to C15.
 3. **Spacing is derived, not chosen by eye**, from the clearances layout
    already keeps (em / 16 between text and strokes, the hang gap): the
    dotted line stands at the least depth at which every gap's label fits
-   above it, clear of the word's line and of both slants; neighbouring
+   above it, clear of the word's line and of both slants; neighboring
    conjuncts' slants stand at least far enough apart for their gap's
    label at that depth. Any new constant is a fraction of the em. Show
    the owner previews of C12, C14 and C15 before the values are final.

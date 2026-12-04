@@ -19,11 +19,11 @@
 -- |   beyond both slants' strokes, measured at right angles to them, as
 -- |   the clearance oracle measures (`Features.Layout.Clearance`): for a
 -- |   slant through (q, 0) along (3, 4) of width w, a point (x, y) on its
--- |   upper right lies (4 (x - q) - 3 y) / 5 from its centre line, so the
+-- |   upper right lies (4 (x - q) - 3 y) / 5 from its center line, so the
 -- |   box's lower-left corner keeps 8 (x - q) ≥ 6 bottom + 10 hair + 5 w
 -- |   from the slant on its left, and its upper-right corner
 -- |   8 (q' - x - advance) ≥ 10 hair + 5 w - 6 top from the one on its
--- |   right. A wider gap centres its label in the room it leaves.
+-- |   right. A wider gap centers its label in the room it leaves.
 module Features.Layout.CoordinationSpacing
   ( Margins
   , marginsOf
@@ -89,7 +89,7 @@ marginsOf style role joinerRole =
 labelBaseline ∷ Margins → Units
 labelBaseline margins = margins.labelTop <> margins.ascent
 
--- | How far below the line the dotted line's centre stands.
+-- | How far below the line the dotted line's center stands.
 lineDepth ∷ Margins → Units
 lineDepth margins =
   labelBottom margins <> margins.hair <> margins.halfConnector
@@ -104,7 +104,7 @@ gapWidth margins advance =
   leftClearance margins <> advance <> rightClearance margins
 
 -- | How far right of the gap's left slant its label starts, in a gap of
--- | the width given, centred in the room the gap leaves.
+-- | the width given, centered in the room the gap leaves.
 labelOffset ∷ Margins → Units → Units → Units
 labelOffset margins width advance =
   leftClearance margins <> divideRoundingDown slack 2

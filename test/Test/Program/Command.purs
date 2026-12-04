@@ -104,8 +104,8 @@ commandSpec = describe "Program.Command, the command line" do
     disk ← diskWith [ Tuple "love.json" loveConquersJson ]
     outcomeOf disk [ "draw", "love.json" ]
       `shouldEqual` usage "unknown command \"draw\""
-    outcomeOf disk [ "render", "love.json", "--colour", "red" ]
-      `shouldEqual` usage "unknown flag \"--colour\""
+    outcomeOf disk [ "render", "love.json", "--tint", "red" ]
+      `shouldEqual` usage "unknown flag \"--tint\""
     outcomeOf disk [ "check", "love.json", "--font", "eb-garamond" ]
       `shouldEqual` usage "unknown flag \"--font\""
     outcomeOf disk [ "render", "love.json", "--font", "comic" ]

@@ -1,5 +1,5 @@
 -- | Diagrams with words of 1 to 30 code points, so that a long modifier
--- | sits beside a short neighbouring slot, and with every role
+-- | sits beside a short neighboring slot, and with every role
 -- | assignment: the baseline, each divider and each slant takes any of
 -- | `Primary`, `Secondary` and `Connector`, which notation never
 -- | produces; and diagrams whose slants carry dependents (notation

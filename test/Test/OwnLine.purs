@@ -3,16 +3,16 @@
 -- | apart from layout's code:
 -- |
 -- | - the label's own line: a stroke parallel to the label, running its
--- |   whole advance, whose centre line lies exactly the text gap below
+-- |   whole advance, whose center line lies exactly the text gap below
 -- |   the baseline, on its descender side. Off a slant the gap is
 -- |   rounded up to whole fifths, 5 × ceil(gap / 5), so that the label's
 -- |   start is a whole point (T04b ruling 2). Nearness alone does not
 -- |   make a line the own line, and when more than one stroke fits (a
--- |   copy of the line, or a stroke of another width on its centre
+-- |   copy of the line, or a stroke of another width on its center
 -- |   line), none is taken for it;
 -- | - each slant hanging from it: a stroke along a positive multiple of
 -- |   (3, 4), not collinear with the own line, that starts on the own
--- |   line's centre line, within its ends.
+-- |   line's center line, within its ends.
 -- |
 -- | These may cross the zone below the baseline and never the body above
 -- | it; the caller checks them against the body alone. Strokes are named
@@ -69,10 +69,10 @@ positionsHangingFrom segments own =
   positionIfHanging position segment =
     guard (hangsFrom own segment) $> position
 
--- | Whether the stroke is parallel to the label, its centre line exactly
+-- | Whether the stroke is parallel to the label, its center line exactly
 -- | the gap below the baseline, and it runs from before the label's
 -- | start to past its end. A dot product with the label's direction d is
--- | a distance times d's length, so the centre line's depth g satisfies
+-- | a distance times d's length, so the center line's depth g satisfies
 -- | depth² = g² × (d · d), and the label's end lies at advance × |d|;
 -- | both are compared exactly through their squares.
 carries ∷ Placed → Segment → Boolean
@@ -105,7 +105,7 @@ toWholeFifths ∷ BigInt → BigInt
 toWholeFifths length = five * ((length + four) / five)
 
 -- | Whether the stroke runs down along (3, 4), across the own line rather
--- | than along it, from a point on the own line's centre line, between
+-- | than along it, from a point on the own line's center line, between
 -- | its ends.
 hangsFrom ∷ Segment → Segment → Boolean
 hangsFrom own segment = slantDown && branches && onLine && within

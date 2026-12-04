@@ -3,7 +3,7 @@
 -- | clause's baseline, or a phrase's horizontal lowered to its junction
 -- | (P2-T03 ruling 5), so that every shape is measured in the bands it
 -- | occupies where it is drawn. The words, joined by spaces, sit on the
--- | line, their baseline the text gap above its centre so their
+-- | line, their baseline the text gap above its center so their
 -- | descenders cross it (T04b ruling 1), after the word padding. The
 -- | branches hang in the order given, measured by the function the caller
 -- | passes, each in the role the caller gives it (its own under a
@@ -137,7 +137,7 @@ slotOf style line text placed size =
     }
   words = wordsFragment style line anchors size text
 
--- | The words on the line, their baseline the text gap above its centre,
+-- | The words on the line, their baseline the text gap above its center,
 -- | after the padding.
 wordsFragment ∷ Style → Units → Anchors → TextSize → String → Fragment
 wordsFragment style line anchors size text =

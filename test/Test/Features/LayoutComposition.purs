@@ -89,7 +89,7 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
   it "starts a slot's words no earlier than its divider" $ deferred \_ → do
     -- Text gap 2000, hang gap 400 and a divider dropping 8000. The
     -- slant's word hangs max(400, 320 - 2000 + 100) = 400 below the
-    -- line's centre, so it starts
+    -- line's center, so it starts
     -- a = ceil((5 × 400 + 3 (2000 + 1280)) / 20) = 592 steps along and
     -- b = 2000 / 5 = 400 off: 592 (3, 4) + 400 (4, -3) = (3376, 1168),
     -- so at (3776, 1168). Its top edge starts at 1280 (4, -3) / 5 from

@@ -72,7 +72,7 @@ linkFacts drawing =
   clearOfEvery link = all (clearOf link) arms
 
 -- | Whether each corner of the link's stroke, its ends cut square, lies
--- | at least half the arm's width and a hair from the arm's centre line,
+-- | at least half the arm's width and a hair from the arm's center line,
 -- | all on one side of it. Five times the distance from the line through
 -- | the apex along (3, ±4) is 4 (x − ax) ∓ 3 (y − ay), an exact integer.
 clearOf ∷ Segment → Corner → Boolean

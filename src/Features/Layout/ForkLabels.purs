@@ -8,7 +8,7 @@
 -- |
 -- | - a label's box lies an em / 16, the hair text keeps from a stroke
 -- |   (T04b ruling 1), beyond the joiner's stroke, and beyond each line's
--- |   stroke above and below it, centred in its gap; so a gap is at least
+-- |   stroke above and below it, centered in its gap; so a gap is at least
 -- |   the label's advance, two hairs and a line's width deep (`roomFor`);
 -- | - the correlative's box lies the dotted line, half an em long (owner
 -- |   ruling R2 (b)), and a hair at each end of it, beyond the
@@ -87,14 +87,14 @@ roomFor ∷ Spacing → Units → Units
 roomFor spacing advance =
   advance <> times 2 (spacing.hair <> spacing.halfLine)
 
--- | The gap's label, centred between the lines at the heights given,
+-- | The gap's label, centered between the lines at the heights given,
 -- | beside the joiner at x on the apex's side, which `opening` says is
 -- | the left.
 gapLabel
   ∷ Spacing → Boolean → Units → Units → Units → Label → PlacedLabel
 gapLabel spacing opening joiner above below label =
   placedAt label (sideOf spacing opening joiner label.size)
-    (centredBetween spacing above below label.size.advance)
+    (centeredBetween spacing above below label.size.advance)
 
 -- | The correlative beside the first gap's label, on the apex's side.
 correlativeLabel
@@ -104,7 +104,7 @@ correlativeLabel spacing opening beside above below label =
   where
   box = labelBox beside
   apart = times 2 spacing.hair <> spacing.link
-  down = centredBetween spacing above below label.size.advance
+  down = centeredBetween spacing above below label.size.advance
   leftBox = xOf box.least <> negateUnits (apart <> widthOf label.size)
   leftStart = leftBox <> label.size.descent
   rightStart = xOf box.greatest <> apart <> label.size.descent
@@ -205,10 +205,10 @@ sideOf spacing opening joiner size =
   before = joiner <> negateUnits (apart <> size.ascent)
   after = joiner <> apart <> size.descent
 
--- | Where a label of the advance starts down its gap: centred, a hair and
+-- | Where a label of the advance starts down its gap: centered, a hair and
 -- | half a line inside each line.
-centredBetween ∷ Spacing → Units → Units → Units → Units
-centredBetween spacing above below advance =
+centeredBetween ∷ Spacing → Units → Units → Units → Units
+centeredBetween spacing above below advance =
   inside <> divideRoundingDown slack 2
   where
   margin = spacing.halfLine <> spacing.hair

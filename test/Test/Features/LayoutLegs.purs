@@ -96,7 +96,7 @@ layoutLegsSpec = describe "Features.Layout, modifiers of modifiers" do
     map (flip legLength Secondary) (checkedStyle (referenceSettings unit))
       `shouldEqual` Right (fromInt 2125)
     -- very's box lies 4 L / 5 - (175 + 1280) = 1700 - 1455 = 245 from
-    -- quietly's centre line; the farther of the stroke's edge, 37.5, and
+    -- quietly's center line; the farther of the stroke's edge, 37.5, and
     -- quietly's descenders, 320 - 175 = 145, lies 145 from it: 100
     -- clear, an em / 16. One unit less moves very 4/5 nearer: 99.2,
     -- short of 100. In tenths, 1000 and 992 against 1000.
@@ -164,7 +164,7 @@ veryQuietlyWorked { light } drawing = maybe [] worked
 -- | reach of "quietly"'s descenders past its slant (R1), with the leg as
 -- | drawn and with it one unit shorter, which moves "very" 4/5 of a unit
 -- | nearer. The box's near side lies the ascent, 1280, off its baseline,
--- | whose distance from the principal's centre line is the start's
+-- | whose distance from the principal's center line is the start's
 -- | offset along (-4, 3) / 5: 10 × that is 2 (-4 dx + 3 dy). The
 -- | descenders reach the descent, 320, less the text gap, 175, past it.
 veryClearances ∷ Drawing → Maybe (Array BigInt)

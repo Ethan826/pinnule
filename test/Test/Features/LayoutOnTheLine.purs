@@ -1,7 +1,7 @@
 -- | Words on the line (T04b rulings 1 to 3 and 5), in EB Garamond at 1600
 -- | units: ascent 1612, descent 477, textGap 75 + 100 = 175 and hangGap
 -- | 75 + 600 = 675. A level word's baseline stands 175 above its line's
--- | centre, so its descenders cross the line; a slanted word's baseline
+-- | center, so its descenders cross the line; a slanted word's baseline
 -- | lies 175 off its slant, and its text box at least 675 below the line
 -- | it hangs from. Distances are in units; text boxes in tenths.
 module Test.Features.LayoutOnTheLine (layoutOnTheLineSpec) where
@@ -50,7 +50,7 @@ import Test.Spec.Assertions (shouldEqual)
 
 layoutOnTheLineSpec ∷ Spec Unit
 layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
-  it "stands every level word 175 above its line's centre" $ deferred \_ →
+  it "stands every level word 175 above its line's center" $ deferred \_ →
     withGaramond (garamondSettings unit) \_ style →
       map (map levelRises) (traverse (drawnAll style) references)
         `shouldEqual` Right
@@ -129,7 +129,7 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
   -- 400-unit bands -4 to 3, the last up to y = 1600, where that edge
   -- reaches 2740.6 + (1600 - 675.8) × 3 / 4 = 3433.75, rounded up to
   -- 3434: x = 5624 + 3434 = 9058. The slant's own right edge, 37.5
-  -- across from its centre, there reaches 30 + (1600 + 22.5) × 3 / 4
+  -- across from its center, there reaches 30 + (1600 + 22.5) × 3 / 4
   -- = 1246.9 past 5624, less; the earlier words lie 2612 further
   -- left. So the divider stands at 9058 + 800 + 75 = 9933. "is
   -- falling", padded by 400, starts 800 past the divider's right
@@ -192,7 +192,7 @@ crossesItsLine metrics word drawing = Array.any meetsLine
     (interiorsMeet <$> quadrilateral metrics label <*> line)
 
 -- | The highest point of each slanted word's exact box below the level
--- | line's centre, in tenths.
+-- | line's center, in tenths.
 slantedTops ∷ TextMetrics → Drawing → Array BigInt
 slantedTops metrics drawing = Array.mapMaybe depthOf
   (Array.filter isSlantedLabel (labelsOf drawing))

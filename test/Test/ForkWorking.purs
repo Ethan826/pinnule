@@ -14,9 +14,9 @@
 -- |   the last line stands the greater, rounded up onto the 4-unit
 -- |   lattice, 3232 below the first, and the apex half that, rounded down
 -- |   onto the lattice, 1616, below the first.
--- | - The label is centred in its gap. Its box is its advance long and
+-- | - The label is centered in its gap. Its box is its advance long and
 -- |   its ascent and descent wide, a hair and half the joiner from the
--- |   joiner's centre, which stands a hair and half the joiner beyond the
+-- |   joiner's center, which stands a hair and half the joiner beyond the
 -- |   conjuncts' common edge: the longest line on a closing side, x = 0
 -- |   on an opening one.
 -- | - The apex stands as near the joiner as lets every label box lie a
@@ -126,7 +126,7 @@ leftBound edge = fromMaybe edge (minimum (map boundAt labelHeights))
     (eighths * edge + 6 * height - apexMargin)
 
 -- | The label's top and bottom from the apex, each signed toward its
--- | arm: centred in the gap below the first line, `up` above the apex.
+-- | arm: centered in the gap below the first line, `up` above the apex.
 labelHeights ∷ Array Int
 labelHeights = [ top, negate (top + advance) ]
   where

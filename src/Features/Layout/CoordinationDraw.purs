@@ -2,9 +2,9 @@
 -- | (`Features.Layout.Coordination`; P2-T04b ruling 2): each conjunct's
 -- | slant from the line down to where the conjunct hangs, the conjunct,
 -- | one dotted line at the dotted line's depth from the first slant to
--- | the last, and each gap's label upright above it, centred in the room
+-- | the last, and each gap's label upright above it, centered in the room
 -- | its gap leaves (`Features.Layout.CoordinationSpacing`). The dotted
--- | line ends where it meets the first and the last slant's centre line,
+-- | line ends where it meets the first and the last slant's center line,
 -- | to the nearer whole unit outward. It is recorded with its own
 -- | conjuncts' slants, the only strokes it may cross.
 module Features.Layout.CoordinationDraw

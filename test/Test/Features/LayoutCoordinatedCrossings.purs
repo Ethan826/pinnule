@@ -166,7 +166,7 @@ twoCoordinations = analysisOf sentence []
   adverbs = verbsCoordinated (adverb "deliberately")
     (NonEmptyArray.singleton (conjunction "and" (adverb "presumptuously")))
 
--- | A slant along (3, 4), 1200 by 1600 long, centred on the dotted line a
+-- | A slant along (3, 4), 1200 by 1600 long, centered on the dotted line a
 -- | quarter of the way along it.
 across ∷ Strokes → Segment → Segment
 across strokes dotted =

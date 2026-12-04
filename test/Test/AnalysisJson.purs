@@ -73,7 +73,7 @@ coldRainJson =
   ]
 }"""
 
--- | "Love conquers all." analysed two ways that draw differently: "all" as
+-- | "Love conquers all." analyzed two ways that draw differently: "all" as
 -- | the direct object, then as an adverb on the verb.
 loveConquersAllJson ∷ String
 loveConquersAllJson =
@@ -98,11 +98,11 @@ loveConquersAllJson =
   ]
 }"""
 
--- | "Love conquers." analysed twice, the same way.
+-- | "Love conquers." analyzed twice, the same way.
 twoAlternativesJson ∷ String
 twoAlternativesJson = twoAlternativesOf "Love"
 
--- | "<subject> conquers." analysed twice, the same way.
+-- | "<subject> conquers." analyzed twice, the same way.
 twoAlternativesOf ∷ String → String
 twoAlternativesOf subject = documentOf sentence [ clause, clause ]
   where

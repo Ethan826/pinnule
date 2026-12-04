@@ -95,7 +95,7 @@ check.
    them here. Docstrings as T05 ruling 5 (plain name, example, notation
    reference section), attached where the compiler records them.
 7. **Everything else follows.** `Features.Validate`, `Features.Notation`,
-   `Program` and the tests move to the v2 AST with unchanged behaviour.
+   `Program` and the tests move to the v2 AST with unchanged behavior.
    Every committed drawing (`docs/gallery/`, `docs/previews/`) and every
    expected SVG in the tests stays byte-identical.
 8. **Migration to v2**: the skill (`SKILL.md`, `format.md` rewritten for

@@ -66,7 +66,7 @@ import Features.Layout.Style (Style, settingsOf, strokeFor)
 type Stacking =
   { style ∷ Style, spacing ∷ Spacing, fork ∷ Fork, written ∷ Written }
 
--- | What the gaps are labelled with.
+-- | What the gaps are labeled with.
 type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
 
 -- | The conjuncts as measured, and the least offset each line may take,

@@ -69,7 +69,7 @@ hangsByLeg textGap drawing dependent principal = fromMaybe false do
       && xOf leg.from > xOf leg.to
       && onSlant principalSlant leg.from
 
--- | Whether a point lies on the slant's centre line, strictly between
+-- | Whether a point lies on the slant's center line, strictly between
 -- | its ends.
 onSlant ∷ Segment → Point → Boolean
 onSlant slant point = isAlong start && yOf point < yOf slant.to

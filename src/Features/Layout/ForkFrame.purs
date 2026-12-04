@@ -187,11 +187,11 @@ apexesOf
   → Array Box
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
 apexesOf spacing sides edges up down boxes = case sides of
-  Opening → { opening: Just labelled, closing: Nothing }
-  Closing → { opening: Nothing, closing: Just labelled }
-  OpeningAndClosing → { opening: Just labelled, closing: beyondEdge }
+  Opening → { opening: Just labeled, closing: Nothing }
+  Closing → { opening: Nothing, closing: Just labeled }
+  OpeningAndClosing → { opening: Just labeled, closing: beyondEdge }
   where
-  labelled = apexBound spacing (opens sides) edges.joiner up down boxes
+  labeled = apexBound spacing (opens sides) edges.joiner up down boxes
   beyondEdge = Just (edges.high <> armRun (max up down))
 
 -- | Each conjunct's line: an outer one from its arm, an inner one from

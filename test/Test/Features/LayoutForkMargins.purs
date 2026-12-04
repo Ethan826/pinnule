@@ -150,7 +150,7 @@ townsOfEgypt = clauseWith (Plain (word "Men" []))
     )
 
 -- | Whether the top of "Egypt"'s box lies at least half the secondary
--- | stroke and an em / 16 below the centre of the line "towns" stands on.
+-- | stroke and an em / 16 below the center of the line "towns" stands on.
 marginBelowTowns ∷ Drawing → Maybe Boolean
 marginBelowTowns drawing = do
   towns ← labelNamed "towns" drawing

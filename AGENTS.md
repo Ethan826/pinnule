@@ -120,7 +120,10 @@ allowlists.
 
 ## Writing
 
-American spelling. Run the humanizer skill on README prose.
+American spelling, in code and prose alike: `scripts/spelling.mjs`
+(part of `check`) refuses the British forms listed in
+`scripts/spelling-words.txt`; add a form there when one slips past it.
+Run the humanizer skill on README prose.
 
 <!-- agent-baseline:start v2 -->
 ## Agent baseline

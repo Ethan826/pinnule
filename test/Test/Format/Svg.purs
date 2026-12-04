@@ -140,7 +140,7 @@ viewportSpec = describe "the viewport" do
 characterSpec ∷ Spec Unit
 characterSpec = describe "characters XML forbids" do
   it "refuses NUL, U+FFFE and a lone surrogate in label text" $ deferred \_ →
-    map labelled [ "a\x0", "\xFFFE", "b\xD800" ] `shouldEqual`
+    map labeled [ "a\x0", "\xFFFE", "b\xD800" ] `shouldEqual`
       [ Just (invalid "a\x0" "\x0")
       , Just (invalid "\xFFFE" "\xFFFE")
       , Just (invalid "b\xD800" "\xD800")
@@ -166,8 +166,8 @@ characterSpec = describe "characters XML forbids" do
     $ deferred \_ → do
         render style laterInvalid `shouldEqual` Just (invalid "b\x0" "\x0")
   where
-  labelled text = render style (labelDrawing text 1 0)
-  accepted text = isRight <$> labelled text
+  labeled text = render style (labelDrawing text 1 0)
+  accepted text = isRight <$> labeled text
   quoted = labelDrawing "a < b & \"c\"" 1 0
 
 -- | XML turns a carriage return in text into a line feed, and a tab, line
@@ -176,15 +176,15 @@ characterSpec = describe "characters XML forbids" do
 whitespaceSpec ∷ Spec Unit
 whitespaceSpec = describe "whitespace a parser would change" do
   it "writes a carriage return in label text as a reference" $ deferred \_ →
-    labelled "a\rb" `shouldEqual` printed "serif" "a&#13;b"
+    labeled "a\rb" `shouldEqual` printed "serif" "a&#13;b"
   it "writes tab and line feed in label text unchanged" $ deferred \_ → do
-    labelled "a\tb\nc" `shouldEqual` printed "serif" "a\tb\nc"
+    labeled "a\tb\nc" `shouldEqual` printed "serif" "a\tb\nc"
   it "writes tab, line feed and carriage return in the font family"
     $ deferred \_ → do
         render spaced (labelDrawing "word" 1 0)
           `shouldEqual` printed "A&#9;B&#10;C&#13;D" "word"
   where
-  labelled text = render style (labelDrawing text 1 0)
+  labeled text = render style (labelDrawing text 1 0)
   spaced = style { fontFamily = "A\tB\nC\rD" }
   printed fontFamily text = Just (Right (labelDocumentWith fontFamily text))
 
