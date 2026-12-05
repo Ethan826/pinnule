@@ -1,0 +1,13 @@
+{
+ "format": 2,
+ "sentence": "Her cat slept.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": { "noun": "cat" },
+    "modifiers": [ { "possessive": { "head": { "pronoun": "Her" } } } ]
+   },
+   "predicate": { "verb": { "words": [ "slept" ] } }
+  }
+ ]
+}

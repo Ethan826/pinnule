@@ -6,6 +6,7 @@ module Test.Program.Memory
   , Memory
   , memoryCapabilities
   , runMemory
+  , standardInput
   ) where
 
 import Prelude
@@ -42,7 +43,8 @@ instance Bind Memory where
 
 instance Monad Memory
 
--- | Reads and writes on the disk; the fonts live under `fonts`. A file's
+-- | Reads and writes on the disk; the fonts live under `fonts`, and
+-- | standard input under `standardInput`. A file's
 -- | bytes are its text's UTF-16 code units, so a test writes bytes below
 -- | 256 as the characters with those codes. A missing file's message
 -- | holds its path as it is, as Node's does.
@@ -55,8 +57,17 @@ memoryCapabilities =
         disk
   , writeFile: \path text → Memory \disk →
       Tuple (Right unit) (Map.insert path text disk)
+  , readStdin: Memory \disk →
+      Tuple (note noStandardInput (Map.lookup standardInput disk)) disk
   , fontsRoot: "fonts"
   }
+
+-- | Where the disk keeps what standard input holds; no file has this name.
+standardInput ∷ String
+standardInput = "<standard input>"
+
+noStandardInput ∷ String
+noStandardInput = "standard input is closed"
 
 runMemory ∷ ∀ a. Memory a → Disk → Tuple a Disk
 runMemory (Memory step) disk = step disk

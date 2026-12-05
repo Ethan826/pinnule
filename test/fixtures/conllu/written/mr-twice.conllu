@@ -1,0 +1,7 @@
+# text = Mr Smith met Mr. Jones.
+1	Mr	Mr	PROPN	NNP	_	2	nmod:desc	_	_
+2	Smith	Smith	PROPN	NNP	_	3	nsubj	_	_
+3	met	meet	VERB	VBD	_	0	root	_	_
+4	Mr.	Mr.	PROPN	NNP	_	5	nmod:desc	_	_
+5	Jones	Jones	PROPN	NNP	_	3	obj	_	SpaceAfter=No
+6	.	.	PUNCT	.	_	3	punct	_	_

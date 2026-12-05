@@ -1,0 +1,5 @@
+# text = Her cat slept.
+1	Her	she	PRON	PRP$	_	2	det:poss	_	_
+2	cat	cat	NOUN	NN	_	3	nsubj	_	_
+3	slept	sleep	VERB	VBD	_	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	.	_	3	punct	_	_

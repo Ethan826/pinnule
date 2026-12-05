@@ -1,0 +1,13 @@
+{
+ "format": 2,
+ "sentence": "Mr Smith met Mr. Jones.",
+ "alternatives": [
+  {
+   "subject": { "head": { "name": [ "Mr", "Smith" ] } },
+   "predicate": {
+    "verb": { "words": [ "met" ] },
+    "directObject": { "head": { "name": [ "Mr.", "Jones" ] } }
+   }
+  }
+ ]
+}

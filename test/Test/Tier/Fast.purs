@@ -7,6 +7,7 @@ module Test.Tier.Fast (fastSpec) where
 import Prelude
 
 import Test.Cli (cliSpec)
+import Test.Conllu.Specs (conlluSpecs)
 import Test.Corpus (corpusSpec)
 import Test.CorpusPlain (corpusPlainSpec)
 import Test.Domain.Arithmetic (arithmeticSpec)
@@ -180,6 +181,7 @@ fastSpec = do
   commandSpec
   embedFontSpec
   cliSpec
+  conlluSpecs
   filesSpec
   styleRelationsSpec
   layoutMeasureSpec

@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "split-word",
+  "culprit": "3",
+  "says": "\"not\" shares one written word with another"
+ }
+}

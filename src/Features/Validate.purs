@@ -17,6 +17,8 @@ module Features.Validate
   , validate
   , analysisOf
   , writtenWords
+  , dashes
+  , punctuation
   ) where
 
 import Prelude

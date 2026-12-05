@@ -1,0 +1,6 @@
+# text = Birds cannot sing.
+1	Birds	bird	NOUN	NNS	_	4	nsubj	_	_
+2	can	can	AUX	MD	_	4	aux	_	SpaceAfter=No
+3	not	not	PART	RB	_	4	advmod	_	_
+4	sing	sing	VERB	VB	_	0	root	_	SpaceAfter=No
+5	.	.	PUNCT	.	_	4	punct	_	_

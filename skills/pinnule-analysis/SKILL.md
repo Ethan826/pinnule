@@ -196,6 +196,19 @@ The two analyses may draw the same diagram, as in the example above, where
 an adjective and an attributive noun both hang on a slant under the noun.
 They are still different analyses; keep both.
 
+## Starting from a parser
+
+Pinnule also reads one sentence of CoNLL-U, as Stanza or UDPipe writes
+it: pipe the parse into `node bin/pinnule.mjs render - --from conllu`, or
+give it a `.conllu` file. It maps a clause with one subject, its verb,
+auxiliaries, object, adverbs and phrases, and nouns with articles,
+adjectives, possessives, names and a simple appositive. Anything else is
+refused by name, with the word's ID: coordination (read in P2-T06b),
+contractions, copula clauses, understood words, spaCy's ClearNLP labels
+and any relation it does not read. This JSON stays the primary path. Use
+a parse as a first draft at most, and write the JSON when the parser is
+wrong or the sentence is refused.
+
 ## Checking an encoding
 
 From a checkout of Pinnule, with the analysis saved as `sentence.json`:

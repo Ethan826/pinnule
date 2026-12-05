@@ -1,0 +1,13 @@
+{
+ "format": 2,
+ "sentence": "O'Brien's dog barked.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": { "noun": "dog" },
+    "modifiers": [ { "possessive": { "head": { "noun": "O'Brien's" } } } ]
+   },
+   "predicate": { "verb": { "words": [ "barked" ] } }
+  }
+ ]
+}

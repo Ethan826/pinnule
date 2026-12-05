@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "text-mismatch",
+  "culprit": "0",
+  "says": "the word forms do not reproduce the text"
+ }
+}

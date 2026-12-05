@@ -1,5 +1,6 @@
--- | The real capabilities (T04 ruling 6): files on disk, and the fonts
--- | under the package's `assets/fonts`, wherever the command is run from.
+-- | The real capabilities (T04 ruling 6): files on disk, the process's
+-- | standard input (P2-T06 ruling 4), and the fonts under the package's
+-- | `assets/fonts`, wherever the command is run from.
 module Program.Live
   ( liveCapabilities
   , writeStdout
@@ -22,6 +23,7 @@ liveCapabilities = capabilitiesAt <$> packageRoot
     { readFile: readText
     , readBytes
     , writeFile: writeText
+    , readStdin: Process.readStdin
     , fontsRoot: concat [ root, "assets", "fonts" ]
     }
 

@@ -1,0 +1,7 @@
+# text = Birds seem happy and calm.
+1	Birds	bird	NOUN	NNS	_	2	nsubj	_	_
+2	seem	seem	VERB	VBP	_	0	root	_	_
+3	happy	happy	ADJ	JJ	_	2	xcomp	_	_
+4	and	and	CCONJ	CC	_	5	cc	_	_
+5	calm	calm	ADJ	JJ	_	3	conj	_	SpaceAfter=No
+6	.	.	PUNCT	.	_	2	punct	_	_

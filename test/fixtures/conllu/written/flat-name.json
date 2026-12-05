@@ -1,0 +1,10 @@
+{
+ "format": 2,
+ "sentence": "Mary Jane sang.",
+ "alternatives": [
+  {
+   "subject": { "head": { "name": [ "Mary", "Jane" ] } },
+   "predicate": { "verb": { "words": [ "sang" ] } }
+  }
+ ]
+}

@@ -26,11 +26,14 @@ import Program.Arguments (usage)
 import Program.Messages (oneLine)
 import Runtime.Files (ReadFailure, failureReason)
 
--- | Read a file's text or bytes, write a file, and where the fonts are.
+-- | Read a file's text or bytes, write a file, read standard input's
+-- | text, which is read only when the arguments name it, and where the
+-- | fonts are.
 type Capabilities m =
   { readFile ∷ String → m (Either ReadFailure String)
   , readBytes ∷ String → m (Either ReadFailure (Array Int))
   , writeFile ∷ String → String → m (Either String Unit)
+  , readStdin ∷ m (Either String String)
   , fontsRoot ∷ String
   }
 

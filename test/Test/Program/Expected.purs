@@ -44,8 +44,9 @@ type DrawErrors =
 usageLine ∷ String
 usageLine =
   "usage: pinnule render <analysis.json> [--font <id>] [--out-dir <dir>]\n"
-    <> "                      [--embed-font]\n"
-    <> "       pinnule check <analysis.json>\n"
+    <> "                      [--embed-font] [--from json|conllu]\n"
+    <> "       pinnule check <analysis.json> [--from json|conllu]\n"
+    <> "A .conllu file is read as CoNLL-U; - reads standard input.\n"
 
 -- | EB Garamond's settings at 1600 units, written out by hand from T04b
 -- | rulings 1 and 2: textGap 150 / 2 + 1600 / 16 = 175, hangGap 150 / 2

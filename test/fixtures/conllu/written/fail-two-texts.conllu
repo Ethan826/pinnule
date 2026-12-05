@@ -1,0 +1,5 @@
+# text = Birds sing.
+# text = Birds sang.
+1	Birds	bird	NOUN	NNS	_	2	nsubj	_	_
+2	sing	sing	VERB	VBP	_	0	root	_	SpaceAfter=No
+3	.	.	PUNCT	.	_	2	punct	_	_

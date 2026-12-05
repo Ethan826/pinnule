@@ -1,0 +1,7 @@
+# text = Birds sing 'loudly'.
+1	Birds	bird	NOUN	NNS	_	2	nsubj	_	_
+2	sing	sing	VERB	VBP	_	0	root	_	_
+3	'	'	PUNCT	``	_	4	punct	_	SpaceAfter=No
+4	loudly	loudly	ADV	RB	_	2	advmod	_	SpaceAfter=No
+5	'	'	PUNCT	''	_	4	punct	_	SpaceAfter=No
+6	.	.	PUNCT	.	_	2	punct	_	_

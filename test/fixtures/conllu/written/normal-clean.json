@@ -1,0 +1,10 @@
+{
+ "format": 2,
+ "sentence": "Birds sing.",
+ "alternatives": [
+  {
+   "subject": { "head": { "noun": "Birds" } },
+   "predicate": { "verb": { "words": [ "sing" ] } }
+  }
+ ]
+}

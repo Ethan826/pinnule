@@ -1,0 +1,14 @@
+{
+ "undecodable": [
+  { "line": 5, "field": "ID" },
+  { "line": 5, "field": "FORM" },
+  { "line": 5, "field": "LEMMA" },
+  { "line": 5, "field": "UPOS" },
+  { "line": 5, "field": "XPOS" },
+  { "line": 5, "field": "FEATS" },
+  { "line": 5, "field": "HEAD" },
+  { "line": 5, "field": "DEPREL" },
+  { "line": 5, "field": "DEPS" },
+  { "line": 5, "field": "MISC" }
+ ]
+}

@@ -39,6 +39,9 @@ import Test.Features.LayoutProperties (layoutProperties)
 import Test.Features.LayoutRiseInPlace (layoutRiseInPlaceSpec)
 import Test.Features.LayoutScanBudget (layoutScanBudgetSpec)
 import Test.Features.NotationProperties (notationProperties)
+import Test.Features.FromDependenciesProperties
+  ( fromDependenciesProperties
+  )
 import Test.Features.ValidateProperties (validateProperties)
 import Test.Format.JsonProperties (jsonProperties)
 import Test.Deferred (deferred)
@@ -80,6 +83,7 @@ groups =
   , layoutCoordinatedGenerated
   , layoutDescendersGenerated
   , layoutAppositivesGenerated
+  , fromDependenciesProperties
   ]
 
 -- | The group under one more describe, where the fast tier runs it.

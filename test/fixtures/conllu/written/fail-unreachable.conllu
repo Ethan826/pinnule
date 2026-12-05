@@ -1,0 +1,5 @@
+# text = The birds sing well.
+1	The	the	DET	DT	_	2	det	_	_
+2	birds	bird	NOUN	NNS	_	3	nsubj	_	_
+3	sing	sing	VERB	VBP	_	2	advcl	_	_
+4	well	well	ADV	RB	_	0	root	_	SpaceAfter=No

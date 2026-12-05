@@ -1,0 +1,5 @@
+# text = Birds sang Monday.
+1	Birds	bird	NOUN	NNS	_	2	nsubj	_	_
+2	sang	sing	VERB	VBD	_	0	root	_	_
+3	Monday	Monday	PROPN	NNP	_	2	obl:tmod	_	SpaceAfter=No
+4	.	.	PUNCT	.	_	2	punct	_	_

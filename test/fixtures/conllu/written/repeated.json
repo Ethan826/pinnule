@@ -1,0 +1,19 @@
+{
+ "format": 2,
+ "sentence": "The dog saw the dog.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": { "noun": "dog" },
+    "modifiers": [ { "article": "The" } ]
+   },
+   "predicate": {
+    "verb": { "words": [ "saw" ] },
+    "directObject": {
+     "head": { "noun": "dog" },
+     "modifiers": [ { "article": "the" } ]
+    }
+   }
+  }
+ ]
+}

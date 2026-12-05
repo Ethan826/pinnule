@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "unsupported-relation",
+  "culprit": "3",
+  "says": "\"Monday\" has the relation obl:tmod"
+ }
+}

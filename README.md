@@ -107,6 +107,30 @@ inside the SVG. Fonts are configuration: see
 [docs/previews](docs/previews), with the analysis each one is drawn
 from, such as the [first drawing above](docs/previews/mixed-phase-2.json).
 
+### From a dependency parse
+
+Pinnule can also draw from a parser's output, in the CoNLL-U format that
+Stanza and UDPipe write (Universal Dependencies v2). A `.conllu` file is
+read that way; `-` reads standard input and needs `--from`:
+
+```sh
+node bin/pinnule.mjs render parse.conllu > parse.svg
+# or from standard input, as a pipe from the parser gives it:
+node bin/pinnule.mjs render - --from conllu < parse.conllu > parse.svg
+```
+
+`--from json` or `--from conllu` overrides a file's suffix. The bridge
+reads one sentence of one clause: a verb with one subject, its
+auxiliaries, an object, adverbs and phrases, and nouns with articles,
+adjectives, possessives, names and a simple appositive. Anything else is
+refused by name with status 1: the code, the word's ID and why, as
+`coordination at 3: "and" has the relation cc: …`. Coordination is read in
+the next tranche, P2-T06b. Contractions, copula clauses, clauses within
+clauses, understood words, spaCy's ClearNLP labels and relations it does
+not know (`obl:tmod` is not taken as `obl`) are refused too. A parser
+guesses, so check its drawing; the JSON analysis stays the main way in,
+and the place to fix a parse the parser got wrong.
+
 ## Development
 
 You need purs 0.15.16, spago 1.0.4, purs-tidy 0.11.1 and Node 24.2 or
