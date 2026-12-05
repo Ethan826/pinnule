@@ -58,8 +58,10 @@ optional direct object, modifiers with modifiers of their own ("very
 quietly"), prepositional phrases, nested ("the pitch of the musical
 note"), compound parts ("James and John study and recite grammar and
 arithmetic") and modifiers joined side by side ("the mental, moral, and
-muscular powers"). Appositives and possessives come next, then
-complements and clauses. The intent is in [vision.md](vision.md), and
+muscular powers"), possessives ("his Master's breast"), multiword names
+("St. Paul") and appositives, simple or compound. It can also read a
+parser's dependency output for sentences without coordination (below).
+Complements and clauses come in Phase 3. The intent is in [vision.md](vision.md), and
 the current plan in
 [docs/plans/2026-12-01-phase-2-plan.md](docs/plans/2026-12-01-phase-2-plan.md).
 
