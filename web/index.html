@@ -35,12 +35,33 @@
 </section>
 
 <section aria-labelledby="status-title">
-  <h2 id="status-title">Status</h2>
-  <p>Pre-release. Pinnule draws simple sentences from a JSON analysis on the command line: a subject, a verb, an optional direct object, and modifiers one level deep, measured with a real font's metrics. Prepositional phrases, complements, compound parts and clauses come in later phases.</p>
-  <p>Pinnule will also ship an agent skill that teaches a language model to write an analysis in Pinnule's format, with every example in it checked against the engine.</p>
-</section>
+      <h2 id="status-title">Status</h2>
+      <p>Pre-release. From a JSON analysis on the command line, Pinnule draws one-clause sentences with:</p>
+      <ul>
+        <li>a subject, a verb and an optional direct object;</li>
+        <li>modifiers, and modifiers of those modifiers;</li>
+        <li>prepositional phrases, nested to any depth;</li>
+        <li>compound parts, and modifiers joined side by side;</li>
+        <li>possessives, multiword names and appositives, simple or compound.</li>
+      </ul>
+      <p>Every word is measured with a real font&rsquo;s metrics. Subordinate clauses, infinitives and participles come in later phases.</p>
+      <p>Pinnule ships an agent skill that teaches a language model to write an analysis in Pinnule&rsquo;s format, with every example in it checked against the engine. Reading a parser's output (Universal Dependencies, as Stanza and UDPipe write it) is in progress.</p>
+    </section>
 
-<section aria-labelledby="more-title">
+    <section aria-labelledby="example-title">
+      <h2 id="example-title">An example</h2>
+      <p>&ldquo;The king&rsquo;s brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.&rdquo;</p>
+      <figure class="diagram">
+        <picture>
+          <source media="(prefers-color-scheme: dark)"
+            srcset="mixed-phase-2-panel.svg">
+          <img src="mixed-phase-2.svg"
+            alt="A Reed–Kellogg diagram: sailors and soldiers on two lines joined by a dotted line marked and, closing into the baseline before the divider; The king's and brave hang below; marched on the right with swiftly and the phrase through the narrow streets below it; of Dover hangs from streets, and after Dover a large curved opening parenthesis, the, ancient and of the realm hanging from the line, a fork of port and fortress joined by and, and a large closing parenthesis">
+        </picture>
+      </figure>
+    </section>
+
+    <section aria-labelledby="more-title">
   <h2 id="more-title">Read more</h2>
   <p>The source, the vision and the plans are on <a href="https://github.com/Ethan826/pinnule">GitHub</a>. Pinnule is MIT-licensed.</p>
 </section>

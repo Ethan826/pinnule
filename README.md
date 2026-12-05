@@ -24,8 +24,23 @@ on its own and placed without knowing where it will end up, so the same
 rules draw "Birds fly." and a 97-word records-release authorization, with
 no coordinates written by hand.
 
-Here is Pinnule's drawing of "The road to hell is paved with good
-intentions.":
+Here is Pinnule's drawing of "The king's brave sailors and soldiers
+marched swiftly through the narrow streets of Dover, the ancient port and
+fortress of the realm." It has every construct Pinnule draws so far: a
+compound subject whose shared modifiers hang below the point where its
+lines join, a possessive with its own article, nested prepositional
+phrases, and a compound appositive in large parentheses.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="docs/previews/mixed-phase-2-panel.svg">
+    <img src="docs/previews/mixed-phase-2.svg" width="760"
+      alt="A Reed–Kellogg diagram: sailors and soldiers on two lines joined by a dotted line marked and, closing into the baseline before the divider; The king's and brave hang below; marched on the right with swiftly and the phrase through the narrow streets below it; of Dover hangs from streets, and after Dover a large curved opening parenthesis, the, ancient and of the realm hanging from the line, a fork of port and fortress joined by and, and a large closing parenthesis">
+  </picture>
+</p>
+
+A simpler one, "The road to hell is paved with good intentions.":
 
 <p align="center">
   <picture>
@@ -89,13 +104,8 @@ exact where that font is installed. For a drawing that will be viewed
 where it isn't, such as on GitHub, add `--embed-font` to carry the font
 inside the SVG. Fonts are configuration: see
 [assets/fonts](assets/fonts) and `--font <id>`. Example drawings are in
-[docs/previews](docs/previews). One of them puts most of Phase 2 in a
-single sentence: "The king's brave sailors and soldiers marched swiftly
-through the narrow streets of Dover, the ancient port and fortress of the
-realm." It has a compound subject with shared modifiers, an adverb,
-nested phrases and a compound appositive
-([drawing](docs/previews/mixed-phase-2-panel.svg),
-[analysis](docs/previews/mixed-phase-2.json)).
+[docs/previews](docs/previews), with the analysis each one is drawn
+from, such as the [first drawing above](docs/previews/mixed-phase-2.json).
 
 ## Development
 
