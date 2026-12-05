@@ -1,8 +1,9 @@
--- | The command line on CoNLL-U (P2-T06 ruling 4), through
--- | `Program.Command.run` with in-memory capabilities: a `.conllu` file or
--- | `--from conllu` goes through the bridge, `--from json` overrides the
--- | suffix, `-` reads standard input and needs `--from`, and a decoding
--- | or mapping failure exits 1 with its message.
+-- | The command line on CoNLL-U (P2-T06 ruling 4, P2-T06b ruling 5),
+-- | through `Program.Command.run` with in-memory capabilities: a `.conllu`
+-- | file or `--from conllu` goes through the bridge, `--from json`
+-- | overrides the suffix, `-` reads standard input and needs `--from`, a
+-- | coordination (C11) checks, and a decoding or mapping failure exits 1
+-- | with its message (a compound sentence, N06).
 module Test.Program.CommandConllu (commandConlluSpec) where
 
 import Prelude
@@ -54,12 +55,17 @@ commandConlluSpec = describe "Program.Command, CoNLL-U" do
     (outcomeOf disk [ "check", "love.conllu", "--from", "json" ]).exit
       `shouldEqual` 0
     (outcomeOf disk [ "check", "love.conllu" ]).exit `shouldEqual` 1
-  it "exits 1 for a refused capture, with the refusal on stderr" do
+  it "checks a coordination" do
     disk ← diskWithCapture "C11"
     outcomeOf disk [ "check", "C11.conllu" ] `shouldEqual`
+      { stdout: "", stderr: "", exit: 0 }
+  it "exits 1 for a refused capture, with the refusal on stderr" do
+    disk ← diskWithCapture "N06"
+    outcomeOf disk [ "check", "N06.conllu" ] `shouldEqual`
       { stdout: ""
-      , stderr: "coordination at 3: \"and\" has the relation cc: "
-          <> "coordination is read in P2-T06b\n"
+      , stderr: "compound-sentence at 7: \"sang\" is a conjunct verb with "
+          <> "a subject of its own, so a compound sentence: a second "
+          <> "clause, Phase 3\n"
       , exit: 1
       }
   it "exits 1 for text that does not decode, naming line and field" do

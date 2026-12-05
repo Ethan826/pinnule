@@ -1,14 +1,17 @@
--- | The bridge on every CoNLL-U fixture (P2-T06): each of the 41 Stanza
--- | captures and each hand-written fixture gives exactly the outcome
--- | written for it before the code, and the fixtures and their expected
--- | files match one to one.
+-- | The bridge on every CoNLL-U fixture (P2-T06, P2-T06b): each of the 41
+-- | Stanza captures, the 7 with enhanced edges and each hand-written
+-- | fixture gives exactly the outcome written for it before the code,
+-- | readings in order, and the fixtures and their expected files match
+-- | one to one. The plan's pins are checked by count as well.
 module Test.Features.FromDependencies (fromDependenciesSpec) where
 
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (hush, isRight)
 import Data.Foldable (for_)
+import Data.Maybe (Maybe(..))
 import Data.String (Pattern(..), Replacement(..), replaceAll)
 import Format.Analysis (decodeAnalysis)
 import Effect.Aff (Aff)
@@ -21,6 +24,10 @@ import Test.Conllu.Files
   , captureFile
   , captureIds
   , capturesDirectory
+  , enhancedDirectory
+  , enhancedExpected
+  , enhancedFile
+  , enhancedIds
   , idsWithSuffix
   , writtenDirectory
   , writtenExpected
@@ -49,8 +56,18 @@ fromDependenciesSpec = describe "Features.FromDependencies, the fixtures" do
     expected ← liftEffect (idsWithSuffix ".json" writtenDirectory)
     written `shouldEqual` writtenIds
     expected `shouldEqual` writtenIds
+  it "has one expected file for each enhanced capture and no other" do
+    enhanced ← liftEffect (idsWithSuffix ".conllu" enhancedDirectory)
+    expected ← liftEffect
+      (idsWithSuffix ".json" (enhancedDirectory <> "/expected"))
+    enhanced `shouldEqual` enhancedIds
+    expected `shouldEqual` enhancedIds
   describe "each capture gives its expected outcome" do
     for_ captureIds captureMatches
+  describe "each enhanced capture gives its expected outcome" do
+    for_ enhancedIds enhancedMatches
+  describe "gives the plan's number of readings" do
+    for_ readingCounts readingCountMatches
   describe "each written fixture gives its expected outcome" do
     for_ writtenIds writtenMatches
   it "decodes Windows line endings, alone and with the rest, as clean" do
@@ -67,6 +84,29 @@ captureMatches id = it id (fixtureMatches (captureFile id) (captureExpected id))
 
 writtenMatches ∷ String → Spec Unit
 writtenMatches id = it id (fixtureMatches (writtenFile id) (writtenExpected id))
+
+enhancedMatches ∷ String → Spec Unit
+enhancedMatches id =
+  it id (fixtureMatches (enhancedFile id) (enhancedExpected id))
+
+-- | The readings the plan pins (Review Focus): "grammar" shared or
+-- | "recite"'s own in N08; one reading where it lies between the
+-- | conjuncts (N09) or another part has an object (S04); one where
+-- | complete enhanced edges keep it "recite"'s own (E05).
+readingCounts ∷ Array { file ∷ String, readings ∷ Int }
+readingCounts =
+  [ { file: captureFile "N08", readings: 2 }
+  , { file: captureFile "N09", readings: 1 }
+  , { file: captureFile "S04", readings: 1 }
+  , { file: enhancedFile "E05", readings: 1 }
+  ]
+
+readingCountMatches ∷ { file ∷ String, readings ∷ Int } → Spec Unit
+readingCountMatches pin = it pin.file do
+  text ← readText pin.file
+  map readingCount (hush (bridged text)) `shouldEqual` Just pin.readings
+  where
+  readingCount analysis = NonEmptyArray.length analysis.alternatives
 
 -- | The capture maps to its row's reference analysis in the corpus.
 givesReference ∷ String → Spec Unit

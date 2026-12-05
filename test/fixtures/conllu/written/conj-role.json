@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "unsupported-relation",
+  "culprit": "4",
+  "says": "\"happy\" has the relation conj"
+ }
+}

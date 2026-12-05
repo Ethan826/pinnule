@@ -202,12 +202,19 @@ Pinnule also reads one sentence of CoNLL-U, as Stanza or UDPipe writes
 it: pipe the parse into `node bin/pinnule.mjs render - --from conllu`, or
 give it a `.conllu` file. It maps a clause with one subject, its verb,
 auxiliaries, object, adverbs and phrases, and nouns with articles,
-adjectives, possessives, names and a simple appositive. Anything else is
-refused by name, with the word's ID: coordination (read in P2-T06b),
-contractions, copula clauses, understood words, spaCy's ClearNLP labels
-and any relation it does not read. This JSON stays the primary path. Use
-a parse as a first draft at most, and write the JSON when the parser is
-wrong or the sentence is refused.
+adjectives, possessives, names and an appositive, any of them
+coordinated. A word beside a coordination may belong to every conjunct or
+to one: without enhanced edges it gives alternative readings, at most
+four. Enhanced edges in the DEPS column settle it when they show sharing,
+an edge from a word to two or more conjuncts or from a later conjunct to
+the first's head; a graph of basic edges only leaves the alternative
+readings. Anything else is
+refused by name, with the word's ID: compound sentences, coordinations
+nested in coordinations, contractions, copula clauses, understood words,
+spaCy's ClearNLP labels and any relation it does not read. This JSON
+stays the primary path. Use a parse as a first draft at most, and write
+the JSON when the parser is wrong or the sentence is refused; when it
+gives several readings, keep the one you mean.
 
 ## Checking an encoding
 

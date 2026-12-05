@@ -1,8 +1,8 @@
--- | Why the bridge refuses a parse (P2-T06 rulings 2 and 3): the kind of
--- | refusal, the word it concerns, and a message naming that word. When
--- | several apply, the first kind in `RefusalKind`'s order is reported,
--- | and within one kind the first in sentence order, so the report never
--- | depends on the order in which the tree was read.
+-- | Why the bridge refuses a parse (P2-T06 rulings 2 and 3, P2-T06b ruling
+-- | 3): the kind of refusal, the word it concerns, and a message naming
+-- | that word. When several apply, the first kind in `RefusalKind`'s order
+-- | is reported, and within one kind the first in sentence order, so the
+-- | report never depends on the order in which the tree was read.
 module Features.FromDependencies.Refusal
   ( Refusal
   , RefusalKind(..)
@@ -31,16 +31,22 @@ type Refusal = { kind ∷ RefusalKind, culprit ∷ Culprit, says ∷ String }
 
 type DependencyErrors r = (refusedDependencies ∷ Refusal | r)
 
--- | The kinds, in the order ruling 3 reports them; the kinds ruling 3
--- | does not order (a modifier nested deeper than JSON v2 reads, then the
--- | alignment's) follow, with a word no head reaches last.
+-- | The kinds, in the order P2-T06b ruling 3 reports them: what the
+-- | sentence holds that the bridge does not read, then its enhanced
+-- | edges, then its readings, a modifier nested deeper than JSON v2
+-- | reads, the alignment's, and a word no head reaches last.
 data RefusalKind
   = EmptyNode
   | FusedClitic
   | SeveralRoots
   | ClearNlpLabels
-  | Coordination
+  | CompoundSentence
   | UnsupportedRelation
+  | MalformedDeps
+  | IncompleteEnhanced
+  | PartialSharing
+  | TooManyReadings
+  | NoReading
   | TooDeep
   | TextMismatch
   | Punctuation
@@ -73,9 +79,14 @@ refusalCode kind = case kind of
   FusedClitic → "fused-clitic"
   SeveralRoots → "several-roots"
   ClearNlpLabels → "clearnlp-labels"
-  Coordination → "coordination"
-  TooDeep → "too-deep"
+  CompoundSentence → "compound-sentence"
   UnsupportedRelation → "unsupported-relation"
+  MalformedDeps → "malformed-deps"
+  IncompleteEnhanced → "incomplete-enhanced"
+  PartialSharing → "partial-sharing"
+  TooManyReadings → "too-many-readings"
+  NoReading → "no-reading"
+  TooDeep → "too-deep"
   TextMismatch → "text-mismatch"
   Punctuation → "punctuation"
   SplitWord → "split-word"

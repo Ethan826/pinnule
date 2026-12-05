@@ -60,7 +60,7 @@ note"), compound parts ("James and John study and recite grammar and
 arithmetic") and modifiers joined side by side ("the mental, moral, and
 muscular powers"), possessives ("his Master's breast"), multiword names
 ("St. Paul") and appositives, simple or compound. It can also read a
-parser's dependency output for sentences without coordination (below).
+parser's dependency output (below).
 Complements and clauses come in Phase 3. The intent is in [vision.md](vision.md), and
 the current plan in
 [docs/plans/2026-12-01-phase-2-plan.md](docs/plans/2026-12-01-phase-2-plan.md).
@@ -124,14 +124,31 @@ node bin/pinnule.mjs render - --from conllu < parse.conllu > parse.svg
 `--from json` or `--from conllu` overrides a file's suffix. The bridge
 reads one sentence of one clause: a verb with one subject, its
 auxiliaries, an object, adverbs and phrases, and nouns with articles,
-adjectives, possessives, names and a simple appositive. Anything else is
-refused by name with status 1: the code, the word's ID and why, as
-`coordination at 3: "and" has the relation cc: …`. Coordination is read in
-the next tranche, P2-T06b. Contractions, copula clauses, clauses within
-clauses, understood words, spaCy's ClearNLP labels and relations it does
-not know (`obl:tmod` is not taken as `obl`) are refused too. A parser
-guesses, so check its drawing; the JSON analysis stays the main way in,
-and the place to fix a parse the parser got wrong.
+adjectives, possessives, names and an appositive. Each of these may be
+coordinated ("James and John study and recite grammar"), with its
+conjunctions, correlatives such as "both … and", and the joiners a list
+leaves out.
+
+A basic dependency tree does not say whether a word next to a
+coordination belongs to every conjunct or only to the nearest: "old" in
+"the old men and women". Without enhanced edges, each such word gives two
+readings, and `render` writes each one to its own numbered file in
+`--out-dir`; a sentence with more than four readings is refused. A DEPS
+column with enhanced edges (the enhanced graph of Universal Dependencies)
+settles each word, giving one reading, when it shows what the conjuncts
+share: a word with edges to two or more conjuncts, or a later conjunct
+with an edge to the first conjunct's head. A graph of basic edges only
+leaves the alternative readings, and a DEPS column that is malformed, or
+missing on some rows, is refused.
+
+Anything else is refused by name with status 1: the code, the word's ID
+and why, as `compound-sentence at 7: "sang" is a conjunct verb with a
+subject of its own, …`. Compound sentences, coordinations nested inside
+coordinations, contractions, copula clauses, clauses within clauses,
+understood words, spaCy's ClearNLP labels and relations it does not know
+(`obl:tmod` is not taken as `obl`) are refused. A parser guesses, so check
+its drawing; the JSON analysis stays the main way in, and the place to fix
+a parse the parser got wrong.
 
 ## Development
 

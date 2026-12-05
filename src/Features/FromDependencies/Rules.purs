@@ -15,6 +15,8 @@ module Features.FromDependencies.Rules
   , firstOnly
   , inSentenceOrder
   , refusalAt
+  , hasCase
+  , without
   ) where
 
 import Prelude
@@ -29,6 +31,7 @@ import Features.FromDependencies.Refusal
   , Refusal
   , RefusalKind(..)
   )
+import Features.FromDependencies.Relations (caseMarker)
 import Features.FromDependencies.Role (roleOf)
 import Features.FromDependencies.Tree (Tree, childrenOf, firstOf)
 
@@ -49,9 +52,7 @@ unread node = refusalAt UnsupportedRelation node
 -- | relation gives it (P2-T06 review F9).
 unreadNode ∷ ∀ a. Node → Mapped a
 unreadNode node = refusedPending (unread node)
-  (Array.fromFoldable (map pendingAs (roleOf node)))
-  where
-  pendingAs role = { role, node }
+  [ { role: roleOf node, node } ]
 
 -- | Each node refused as unread.
 unreadEach ∷ Array Node → Mapped Unit
@@ -82,6 +83,17 @@ inSentenceOrder tree nodes = Array.sortWith (firstOf tree) nodes
 
 refusalAt ∷ RefusalKind → Node → String → Refusal
 refusalAt kind node says = { kind, culprit: WordAt node.id, says }
+
+-- | Whether the node has a `case` child, a preposition.
+hasCase ∷ Tree → Node → Boolean
+hasCase tree node = Array.any (hasRelation caseMarker) (childrenOf tree node)
+
+-- | The nodes but those given, compared by ID.
+without ∷ Array Node → Array Node → Array Node
+without removed nodes = Array.filter kept nodes
+  where
+  kept node = not (Array.any (sameId node) removed)
+  sameId node other = node.id == other.id
 
 readJust ∷ ∀ a. (Node → Mapped a) → Node → Mapped (Maybe a)
 readJust read node = map Just (read node)

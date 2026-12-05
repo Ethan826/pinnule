@@ -1,7 +1,7 @@
 {
  "refusal": {
-  "code": "coordination",
-  "culprit": "4",
-  "says": "coordination is read in P2-T06b"
+  "code": "compound-sentence",
+  "culprit": "6",
+  "says": "a second clause, Phase 3"
  }
 }

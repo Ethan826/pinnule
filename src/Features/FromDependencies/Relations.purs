@@ -1,8 +1,14 @@
 -- | The UD v2 relations and parts of speech the mapping reads (P2-T06
--- | ruling 3; Universal Dependencies, "Universal Dependency Relations"
--- | and "Universal POS tags"), each written once here.
+-- | ruling 3, P2-T06b ruling 1; Universal Dependencies, "Universal
+-- | Dependency Relations" and "Universal POS tags"), each written once
+-- | here.
 module Features.FromDependencies.Relations
   ( subjects
+  , conjunct
+  , coordinator
+  , preconjunct
+  , sharable
+  , correlatives
   , auxiliaries
   , object
   , verbAdverbs
@@ -23,6 +29,7 @@ module Features.FromDependencies.Relations
   , pronoun
   , properNoun
   , verb
+  , verbal
   , articles
   ) where
 
@@ -30,6 +37,34 @@ import Prelude
 
 subjects ∷ Array String
 subjects = [ "nsubj", "nsubj:pass" ]
+
+-- | A later conjunct, on the first.
+conjunct ∷ String
+conjunct = "conj"
+
+-- | A conjunction, on the conjunct it stands before.
+coordinator ∷ String
+coordinator = "cc"
+
+-- | The first word of a correlative pair, on the first conjunct.
+preconjunct ∷ String
+preconjunct = "cc:preconj"
+
+-- | The relations of a conjunct's dependent that may be shared by every
+-- | conjunct (P2-T06b ruling 2).
+sharable ∷ Array String
+sharable =
+  [ "amod", "nummod", "nmod", "nmod:poss", "advmod", "obj", "obl" ]
+    <> [ "obl:agent", "compound" ]
+
+-- | Each determiner that opens a correlative pair, in lower case, with the
+-- | conjunction that closes it (P2-T06b ruling 1).
+correlatives ∷ Array { opening ∷ String, closing ∷ String }
+correlatives =
+  [ { opening: "both", closing: "and" }
+  , { opening: "either", closing: "or" }
+  , { opening: "neither", closing: "nor" }
+  ]
 
 auxiliaries ∷ Array String
 auxiliaries = [ "aux", "aux:pass" ]
@@ -87,6 +122,7 @@ punctuationRelation = "punct"
 readRelations ∷ Array String
 readRelations = [ rootRelation, object, determiner, attributive ]
   <> [ nominalModifier, caseMarker, apposition, punctuationRelation ]
+  <> [ conjunct, coordinator, preconjunct ]
   <> subjects
   <> auxiliaries
   <> verbAdverbs
@@ -104,6 +140,10 @@ properNoun = "PROPN"
 
 verb ∷ String
 verb = "VERB"
+
+-- | The tags of a word that would head a clause: a verb or an auxiliary.
+verbal ∷ Array String
+verbal = [ verb, "AUX" ]
 
 -- | The articles, in lower case.
 articles ∷ Array String

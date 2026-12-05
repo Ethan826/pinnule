@@ -1,7 +1,8 @@
--- | The CoNLL-U fixtures on disk (P2-T06): the captured Stanza parses with
--- | their expected outcomes under `expected/`, and the hand-written ones
--- | with theirs beside them. Each list names its fixtures, so a test can
--- | check them one to one against the directory.
+-- | The CoNLL-U fixtures on disk (P2-T06, P2-T06b): the captured Stanza
+-- | parses and the captures with enhanced edges written by hand, each
+-- | with its expected outcome under `expected/`, and the hand-written
+-- | ones with theirs beside them. Each list names its fixtures, so a test
+-- | can check them one to one against the directory.
 module Test.Conllu.Files
   ( capturesDirectory
   , writtenDirectory
@@ -11,6 +12,10 @@ module Test.Conllu.Files
   , captureExpected
   , writtenFile
   , writtenExpected
+  , enhancedDirectory
+  , enhancedIds
+  , enhancedFile
+  , enhancedExpected
   , idsWithSuffix
   ) where
 
@@ -27,6 +32,13 @@ capturesDirectory = "test/fixtures/conllu/stanza"
 writtenDirectory ∷ String
 writtenDirectory = "test/fixtures/conllu/written"
 
+enhancedDirectory ∷ String
+enhancedDirectory = "test/fixtures/conllu/enhanced"
+
+-- | Every capture with enhanced edges written by hand (P2-T06b).
+enhancedIds ∷ Array String
+enhancedIds = [ "E01", "E02", "E03", "E04", "E05", "E06", "E07" ]
+
 -- | Every capture: the corpus rows and the design's named cases.
 captureIds ∷ Array String
 captureIds =
@@ -40,6 +52,15 @@ captureIds =
 writtenIds ∷ Array String
 writtenIds =
   [ "clearnlp"
+  , "conj-appositive"
+  , "conj-correlative"
+  , "conj-nested"
+  , "conj-phrase-mixed"
+  , "conj-possessive"
+  , "conj-role"
+  , "conj-second-cc"
+  , "conj-verb-adjective"
+  , "conj-verb-subject"
   , "copula"
   , "det-poss"
   , "empty-node-blank"
@@ -91,6 +112,12 @@ writtenFile id = writtenDirectory <> "/" <> id <> ".conllu"
 
 writtenExpected ∷ String → String
 writtenExpected id = writtenDirectory <> "/" <> id <> ".json"
+
+enhancedFile ∷ String → String
+enhancedFile id = enhancedDirectory <> "/" <> id <> ".conllu"
+
+enhancedExpected ∷ String → String
+enhancedExpected id = enhancedDirectory <> "/expected/" <> id <> ".json"
 
 -- | The names in the directory that end in the suffix, without it, sorted.
 idsWithSuffix ∷ String → String → Effect (Array String)

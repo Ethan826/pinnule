@@ -1,0 +1,6 @@
+# text = Birds sing and happy.
+1	Birds	bird	NOUN	NNS	_	2	nsubj	_	_
+2	sing	sing	VERB	VBP	_	0	root	_	_
+3	and	and	CCONJ	CC	_	4	cc	_	_
+4	happy	happy	ADJ	JJ	_	2	conj	_	SpaceAfter=No
+5	.	.	PUNCT	.	_	2	punct	_	_

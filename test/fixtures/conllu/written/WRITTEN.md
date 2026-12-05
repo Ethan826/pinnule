@@ -1,4 +1,4 @@
-# Hand-written CoNLL-U fixtures (P2-T06 ruling 5)
+# Hand-written CoNLL-U fixtures (P2-T06 ruling 5, P2-T06b)
 
 Each `<id>.conllu` has its expected outcome beside it in `<id>.json`,
 written before the code: a JSON v2 analysis document; a refusal
@@ -21,7 +21,9 @@ decode exactly as the clean file does.
 | obl-tmod | an unknown subtype, refused by name, not read as `obl` |
 | repeated, mr-twice, inner-apostrophe | repeated words, "Mr" and "Mr." in one sentence, and "O'Brien's", aligned by position |
 | several-roots, copula, punctuation, split-word | refusals the captures do not show |
-| two-faults | an unread relation (`xcomp`, word 3) before coordination (word 4): coordination is reported, as ruling 3 orders it first |
+| two-faults | an unread relation (`xcomp`, word 3) before a compound sentence (word 6): the compound sentence is reported, as P2-T06b ruling 3 orders it first (rewritten for P2-T06b, whose ruling 3 drops P2-T06's `coordination` refusal, the fault this fixture held before) |
+| conj-nested, conj-phrase-mixed, conj-role, conj-possessive, conj-appositive, conj-correlative, conj-second-cc | each refusal of P2-T06b ruling 1, at its word: a coordination nested in a later conjunct, a later phrase conjunct with no preposition beside one with its own, a later conjunct that cannot take the first's role, a coordination inside a possessive, a compound appositive on a conjunct, a correlative on coordinated modifiers, and a second `cc` on one conjunct (P2-T06b) |
+| conj-verb-subject, conj-verb-adjective | a later conjunct tagged `VERB` among subjects and among adjectives: a verb there would be a clause (Phase 3), so it cannot take the first conjunct's role and is refused at itself (P2-T06b review 1 F3) |
 | fail-tab-row | a last row of nine tabs: a row, each field refused at its line, not a blank line (review F1) |
 | normal-leading, trailing-comment | blank lines before the sentence, and a comment after a blank line after it, both ignored (review F1, F6) |
 | punct-untagged, punct-object | punctuation is the relation `punct`, not the tag `PUNCT`: a period tagged `_` is dropped, and one tagged `PUNCT` as an object is read as a word (review F3) |

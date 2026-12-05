@@ -1,0 +1,8 @@
+# text = Both red and blue cats sing.
+1	Both	both	CCONJ	CC	_	2	cc:preconj	_	_
+2	red	red	ADJ	JJ	_	5	amod	_	_
+3	and	and	CCONJ	CC	_	4	cc	_	_
+4	blue	blue	ADJ	JJ	_	2	conj	_	_
+5	cats	cat	NOUN	NNS	_	6	nsubj	_	_
+6	sing	sing	VERB	VBP	_	0	root	_	SpaceAfter=No
+7	.	.	PUNCT	.	_	6	punct	_	_

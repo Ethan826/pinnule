@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "unsupported-relation",
+  "culprit": "3",
+  "says": "\"or\" has the relation cc"
+ }
+}

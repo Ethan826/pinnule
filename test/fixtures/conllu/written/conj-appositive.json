@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "unsupported-relation",
+  "culprit": "6",
+  "says": "\"dog\" is a compound appositive on a conjunct"
+ }
+}

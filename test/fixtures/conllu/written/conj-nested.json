@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "unsupported-relation",
+  "culprit": "5",
+  "says": "\"mice\" has the relation conj"
+ }
+}

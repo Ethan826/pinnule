@@ -1,0 +1,7 @@
+# text = Cats and or dogs sing.
+1	Cats	cat	NOUN	NNS	_	5	nsubj	_	_
+2	and	and	CCONJ	CC	_	4	cc	_	_
+3	or	or	CCONJ	CC	_	4	cc	_	_
+4	dogs	dog	NOUN	NNS	_	1	conj	_	_
+5	sing	sing	VERB	VBP	_	0	root	_	SpaceAfter=No
+6	.	.	PUNCT	.	_	5	punct	_	_

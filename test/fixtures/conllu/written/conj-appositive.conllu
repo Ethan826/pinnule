@@ -1,0 +1,12 @@
+# text = Cats and Tom, a dog and cat, sing.
+1	Cats	cat	NOUN	NNS	_	10	nsubj	_	_
+2	and	and	CCONJ	CC	_	3	cc	_	_
+3	Tom	Tom	PROPN	NNP	_	1	conj	_	SpaceAfter=No
+4	,	,	PUNCT	,	_	6	punct	_	_
+5	a	a	DET	DT	_	6	det	_	_
+6	dog	dog	NOUN	NN	_	3	appos	_	_
+7	and	and	CCONJ	CC	_	8	cc	_	_
+8	cat	cat	NOUN	NN	_	6	conj	_	SpaceAfter=No
+9	,	,	PUNCT	,	_	6	punct	_	_
+10	sing	sing	VERB	VBP	_	0	root	_	SpaceAfter=No
+11	.	.	PUNCT	.	_	10	punct	_	_

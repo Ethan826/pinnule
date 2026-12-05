@@ -1,0 +1,7 @@
+# text = Red and run cats wait.
+1	Red	red	ADJ	JJ	_	4	amod	_	_
+2	and	and	CCONJ	CC	_	3	cc	_	_
+3	run	run	VERB	VB	_	1	conj	_	_
+4	cats	cat	NOUN	NNS	_	5	nsubj	_	_
+5	wait	wait	VERB	VBP	_	0	root	_	SpaceAfter=No
+6	.	.	PUNCT	.	_	5	punct	_	_
