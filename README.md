@@ -130,8 +130,8 @@ conjunctions, correlatives such as "both … and", and the joiners a list
 leaves out.
 
 A basic dependency tree does not say whether a word next to a
-coordination belongs to every conjunct or only to the nearest: "old" in
-"the old men and women". Without enhanced edges, each such word gives two
+coordination belongs to every conjunct or only to the conjunct it hangs
+from in the tree: "old" in "the old men and women". Without enhanced edges, each such word gives two
 readings, and `render` writes each one to its own numbered file in
 `--out-dir`; a sentence with more than four readings is refused. A DEPS
 column with enhanced edges (the enhanced graph of Universal Dependencies)

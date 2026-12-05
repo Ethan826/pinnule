@@ -20,8 +20,9 @@ landed, and P2-T04c (the font embedded in published drawings) and
 P2-T04e (fast and slow test tiers), P2-T04b (coordinated modifiers) and
 P2-T04f (format and gallery scripts), P2-T04d (descenders clear the slants
 under them) and P2-T05 (names, possessives, simple appositives), P2-T05b
-(compound appositives) and P2-T06 (the CoNLL-U bridge without
-coordination); next: P2-T06b (coordination in the bridge). The plan, each tranche's task file and the deferred work
+(compound appositives), P2-T06 (the CoNLL-U bridge without
+coordination) and P2-T06b (coordination in the bridge); next: P2-T07
+(an optional parser package, or its recorded rejection). The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
