@@ -1,0 +1,28 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C19
+# text = Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.
+1	Every	every	DET	DT	PronType=Ind	2	det	_	start_char=0|end_char=5
+2	stalk	stalk	NOUN	NN	Number=Sing	10	nsubj	_	SpaceAfter=No|start_char=6|end_char=11
+3	,	,	PUNCT	,	_	4	punct	_	start_char=11|end_char=12
+4	bud	bud	NOUN	NN	Number=Sing	2	conj	_	SpaceAfter=No|start_char=13|end_char=16
+5	,	,	PUNCT	,	_	6	punct	_	start_char=16|end_char=17
+6	flower	flower	NOUN	NN	Number=Sing	2	conj	_	SpaceAfter=No|start_char=18|end_char=24
+7	,	,	PUNCT	,	_	9	punct	_	start_char=24|end_char=25
+8	and	and	CCONJ	CC	_	9	cc	_	start_char=26|end_char=29
+9	seed	seed	NOUN	NN	Number=Sing	2	conj	_	start_char=30|end_char=34
+10	displays	display	VERB	VBZ	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	start_char=35|end_char=43
+11	a	a	DET	DT	Definite=Ind|PronType=Art	12	det	_	start_char=44|end_char=45
+12	figure	figure	NOUN	NN	Number=Sing	10	obj	_	SpaceAfter=No|start_char=46|end_char=52
+13	,	,	PUNCT	,	_	15	punct	_	start_char=52|end_char=53
+14	a	a	DET	DT	Definite=Ind|PronType=Art	15	det	_	start_char=54|end_char=55
+15	proportion	proportion	NOUN	NN	Number=Sing	12	conj	_	SpaceAfter=No|start_char=56|end_char=66
+16	,	,	PUNCT	,	_	18	punct	_	start_char=66|end_char=67
+17	a	a	DET	DT	Definite=Ind|PronType=Art	18	det	_	start_char=68|end_char=69
+18	harmony	harmony	NOUN	NN	Number=Sing	12	conj	_	SpaceAfter=No|start_char=70|end_char=77
+19	,	,	PUNCT	,	_	22	punct	_	start_char=77|end_char=78
+20	beyond	beyond	ADP	IN	_	22	case	_	start_char=79|end_char=85
+21	the	the	DET	DT	Definite=Def|PronType=Art	22	det	_	start_char=86|end_char=89
+22	reach	reach	NOUN	NN	Number=Sing	12	nmod	_	start_char=90|end_char=95
+23	of	of	ADP	IN	_	24	case	_	start_char=96|end_char=98
+24	art	art	NOUN	NN	Number=Sing	22	nmod	_	SpaceAfter=No|start_char=99|end_char=102
+25	.	.	PUNCT	.	_	10	punct	_	SpaceAfter=No|start_char=102|end_char=103

@@ -1,0 +1,29 @@
+{
+ "format": 2,
+ "sentence": "Marie's cat slept.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "cat"
+    },
+    "modifiers": [
+     {
+      "possessive": {
+       "head": {
+        "noun": "Marie's"
+       }
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "slept"
+     ]
+    }
+   }
+  }
+ ]
+}

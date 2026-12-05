@@ -1,0 +1,15 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = S02
+# text = Cotton grows in Egypt, India, and the United States.
+1	Cotton	Cotton	PROPN	NNP	Number=Sing	2	nsubj	_	start_char=0|end_char=6
+2	grows	grow	VERB	VBZ	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	start_char=7|end_char=12
+3	in	in	ADP	IN	_	4	case	_	start_char=13|end_char=15
+4	Egypt	Egypt	PROPN	NNP	Number=Sing	2	obl	_	SpaceAfter=No|start_char=16|end_char=21
+5	,	,	PUNCT	,	_	6	punct	_	start_char=21|end_char=22
+6	India	India	PROPN	NNP	Number=Sing	4	conj	_	SpaceAfter=No|start_char=23|end_char=28
+7	,	,	PUNCT	,	_	11	punct	_	start_char=28|end_char=29
+8	and	and	CCONJ	CC	_	11	cc	_	start_char=30|end_char=33
+9	the	the	DET	DT	Definite=Def|PronType=Art	11	det	_	start_char=34|end_char=37
+10	United	Unite	VERB	NNP	Tense=Past|VerbForm=Part	11	amod	_	start_char=38|end_char=44
+11	States	State	PROPN	NNPS	Number=Plur	4	conj	_	SpaceAfter=No|start_char=45|end_char=51
+12	.	.	PUNCT	.	_	2	punct	_	SpaceAfter=No|start_char=51|end_char=52

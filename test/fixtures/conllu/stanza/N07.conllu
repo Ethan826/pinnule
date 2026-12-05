@@ -1,0 +1,9 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = N07
+# text = Marie's cat slept.
+1-2	Marie's	_	_	_	_	_	_	_	start_char=0|end_char=7
+1	Marie	Marie	PROPN	NNP	Number=Sing	3	nmod:poss	_	start_char=0|end_char=5
+2	's	's	PART	POS	_	1	case	_	start_char=5|end_char=7
+3	cat	cat	NOUN	NN	Number=Sing	4	nsubj	_	start_char=8|end_char=11
+4	slept	sleep	VERB	VBD	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	0	root	_	SpaceAfter=No|start_char=12|end_char=17
+5	.	.	PUNCT	.	_	4	punct	_	SpaceAfter=No|start_char=17|end_char=18

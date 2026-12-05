@@ -1,0 +1,69 @@
+{
+ "format": 2,
+ "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "observatory"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     },
+     {
+      "adjective": "first"
+     },
+     {
+      "adjective": "astronomical"
+     },
+     {
+      "phrase": {
+       "preposition": "in",
+       "object": {
+        "head": {
+         "noun": "Europe"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "was",
+      "erected"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "at",
+        "object": {
+         "head": {
+          "noun": "Seville"
+         }
+        }
+       }
+      },
+      {
+       "phrase": {
+        "preposition": "by",
+        "object": {
+         "head": {
+          "noun": "Saracens"
+         },
+         "modifiers": [
+          {
+           "article": "the"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

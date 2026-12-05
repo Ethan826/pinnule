@@ -1,0 +1,87 @@
+{
+ "format": 2,
+ "sentence": "The best features of King James's translation of the Bible are derived from Tyndale's version.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "features"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     },
+     {
+      "adjective": "best"
+     },
+     {
+      "phrase": {
+       "preposition": "of",
+       "object": {
+        "head": {
+         "noun": "translation"
+        },
+        "modifiers": [
+         {
+          "possessive": {
+           "head": {
+            "name": [
+             "King",
+             "James's"
+            ]
+           }
+          }
+         },
+         {
+          "phrase": {
+           "preposition": "of",
+           "object": {
+            "head": {
+             "noun": "Bible"
+            },
+            "modifiers": [
+             {
+              "article": "the"
+             }
+            ]
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "are",
+      "derived"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "from",
+        "object": {
+         "head": {
+          "noun": "version"
+         },
+         "modifiers": [
+          {
+           "possessive": {
+            "head": {
+             "noun": "Tyndale's"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = S03
+# text = On Sundays the villagers rested and prayed.
+1	On	on	ADP	IN	_	2	case	_	start_char=0|end_char=2
+2	Sundays	Sunday	PROPN	NNPS	Number=Plur	5	obl	_	start_char=3|end_char=10
+3	the	the	DET	DT	Definite=Def|PronType=Art	4	det	_	start_char=11|end_char=14
+4	villagers	villager	NOUN	NNS	Number=Plur	5	nsubj	_	start_char=15|end_char=24
+5	rested	rest	VERB	VBD	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	0	root	_	start_char=25|end_char=31
+6	and	and	CCONJ	CC	_	7	cc	_	start_char=32|end_char=35
+7	prayed	pray	VERB	VBD	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	5	conj	_	SpaceAfter=No|start_char=36|end_char=42
+8	.	.	PUNCT	.	_	5	punct	_	SpaceAfter=No|start_char=42|end_char=43

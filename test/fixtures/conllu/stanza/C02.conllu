@@ -1,0 +1,10 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C02
+# text = A highly enjoyable entertainment was provided.
+1	A	a	DET	DT	Definite=Ind|PronType=Art	4	det	_	start_char=0|end_char=1
+2	highly	highly	ADV	RB	_	3	advmod	_	start_char=2|end_char=8
+3	enjoyable	enjoyable	ADJ	JJ	Degree=Pos	4	amod	_	start_char=9|end_char=18
+4	entertainment	entertainment	NOUN	NN	Number=Sing	6	nsubj:pass	_	start_char=19|end_char=32
+5	was	be	AUX	VBD	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	6	aux:pass	_	start_char=33|end_char=36
+6	provided	provide	VERB	VBN	Tense=Past|VerbForm=Part|Voice=Pass	0	root	_	SpaceAfter=No|start_char=37|end_char=45
+7	.	.	PUNCT	.	_	6	punct	_	SpaceAfter=No|start_char=45|end_char=46

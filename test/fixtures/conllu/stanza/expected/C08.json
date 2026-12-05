@@ -1,0 +1,69 @@
+{
+ "format": 2,
+ "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "name": [
+      "Suspension",
+      "Bridge"
+     ]
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "is",
+      "stretched"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "across",
+        "object": {
+         "head": {
+          "noun": "river"
+         },
+         "modifiers": [
+          {
+           "article": "the"
+          },
+          {
+           "noun": "Niagara"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "phrase": {
+        "preposition": "below",
+        "object": {
+         "head": {
+          "noun": "Falls"
+         },
+         "modifiers": [
+          {
+           "article": "the"
+          }
+         ]
+        },
+        "modifiers": [
+         {
+          "adverb": "just"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

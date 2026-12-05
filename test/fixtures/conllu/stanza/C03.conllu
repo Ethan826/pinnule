@@ -1,0 +1,10 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C03
+# text = We now travel still more rapidly.
+1	We	we	PRON	PRP	Case=Nom|Number=Plur|Person=1|PronType=Prs	3	nsubj	_	start_char=0|end_char=2
+2	now	now	ADV	RB	PronType=Dem	3	advmod	_	start_char=3|end_char=6
+3	travel	travel	VERB	VBP	Mood=Ind|Number=Plur|Person=1|Tense=Pres|VerbForm=Fin	0	root	_	start_char=7|end_char=13
+4	still	still	ADV	RB	_	3	advmod	_	start_char=14|end_char=19
+5	more	more	ADV	RBR	Degree=Cmp	6	advmod	_	start_char=20|end_char=24
+6	rapidly	rapidly	ADV	RB	_	3	advmod	_	SpaceAfter=No|start_char=25|end_char=32
+7	.	.	PUNCT	.	_	3	punct	_	SpaceAfter=No|start_char=32|end_char=33

@@ -1,0 +1,14 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C07
+# text = Genius can breathe freely only in the atmosphere of freedom.
+1	Genius	genius	NOUN	NN	Number=Sing	3	nsubj	_	start_char=0|end_char=6
+2	can	can	AUX	MD	VerbForm=Fin	3	aux	_	start_char=7|end_char=10
+3	breathe	breathe	VERB	VB	VerbForm=Inf	0	root	_	start_char=11|end_char=18
+4	freely	freely	ADV	RB	_	3	advmod	_	start_char=19|end_char=25
+5	only	only	ADV	RB	_	8	advmod	_	start_char=26|end_char=30
+6	in	in	ADP	IN	_	8	case	_	start_char=31|end_char=33
+7	the	the	DET	DT	Definite=Def|PronType=Art	8	det	_	start_char=34|end_char=37
+8	atmosphere	atmosphere	NOUN	NN	Number=Sing	3	obl	_	start_char=38|end_char=48
+9	of	of	ADP	IN	_	10	case	_	start_char=49|end_char=51
+10	freedom	freedom	NOUN	NN	Number=Sing	8	nmod	_	SpaceAfter=No|start_char=52|end_char=59
+11	.	.	PUNCT	.	_	3	punct	_	SpaceAfter=No|start_char=59|end_char=60

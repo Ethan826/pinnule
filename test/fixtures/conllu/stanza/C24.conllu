@@ -1,0 +1,12 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C24
+# text = A fool's bolt is soon shot.
+1	A	a	DET	DT	Definite=Ind|PronType=Art	2	det	_	start_char=0|end_char=1
+2-3	fool's	_	_	_	_	_	_	_	start_char=2|end_char=8
+2	fool	fool	NOUN	NN	Number=Sing	4	nmod:poss	_	start_char=2|end_char=6
+3	's	's	PART	POS	_	2	case	_	start_char=6|end_char=8
+4	bolt	bolt	NOUN	NN	Number=Sing	7	nsubj:pass	_	start_char=9|end_char=13
+5	is	be	AUX	VBZ	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	7	aux:pass	_	start_char=14|end_char=16
+6	soon	soon	ADV	RB	Degree=Pos	7	advmod	_	start_char=17|end_char=21
+7	shot	shoot	VERB	VBN	Tense=Past|VerbForm=Part|Voice=Pass	0	root	_	SpaceAfter=No|start_char=22|end_char=26
+8	.	.	PUNCT	.	_	7	punct	_	SpaceAfter=No|start_char=26|end_char=27

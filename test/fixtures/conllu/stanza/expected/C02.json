@@ -1,0 +1,36 @@
+{
+ "format": 2,
+ "sentence": "A highly enjoyable entertainment was provided.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "entertainment"
+    },
+    "modifiers": [
+     {
+      "article": "A"
+     },
+     {
+      "adjective": {
+       "word": "enjoyable",
+       "modifiers": [
+        {
+         "adverb": "highly"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "was",
+      "provided"
+     ]
+    }
+   }
+  }
+ ]
+}

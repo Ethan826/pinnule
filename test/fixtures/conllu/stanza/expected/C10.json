@@ -1,0 +1,72 @@
+{
+ "format": 2,
+ "sentence": "The body of the great Napoleon was carried back from St. Helena to France.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "body"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     },
+     {
+      "phrase": {
+       "preposition": "of",
+       "object": {
+        "head": {
+         "noun": "Napoleon"
+        },
+        "modifiers": [
+         {
+          "article": "the"
+         },
+         {
+          "adjective": "great"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "was",
+      "carried"
+     ],
+     "modifiers": [
+      {
+       "adverb": "back"
+      },
+      {
+       "phrase": {
+        "preposition": "from",
+        "object": {
+         "head": {
+          "name": [
+           "St.",
+           "Helena"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "phrase": {
+        "preposition": "to",
+        "object": {
+         "head": {
+          "noun": "France"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

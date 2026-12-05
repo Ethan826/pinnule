@@ -1,0 +1,22 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C15
+# text = A sort of gunpowder was used at an early period in China and in other parts of Asia.
+1	A	a	DET	DT	Definite=Ind|PronType=Art	2	det	_	start_char=0|end_char=1
+2	sort	sort	NOUN	NN	Number=Sing	6	nsubj:pass	_	start_char=2|end_char=6
+3	of	of	ADP	IN	_	4	case	_	start_char=7|end_char=9
+4	gunpowder	gunpowder	NOUN	NN	Number=Sing	2	nmod	_	start_char=10|end_char=19
+5	was	be	AUX	VBD	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	6	aux:pass	_	start_char=20|end_char=23
+6	used	use	VERB	VBN	Tense=Past|VerbForm=Part|Voice=Pass	0	root	_	start_char=24|end_char=28
+7	at	at	ADP	IN	_	10	case	_	start_char=29|end_char=31
+8	an	a	DET	DT	Definite=Ind|PronType=Art	10	det	_	start_char=32|end_char=34
+9	early	early	ADJ	JJ	Degree=Pos	10	amod	_	start_char=35|end_char=40
+10	period	period	NOUN	NN	Number=Sing	6	obl	_	start_char=41|end_char=47
+11	in	in	ADP	IN	_	12	case	_	start_char=48|end_char=50
+12	China	China	PROPN	NNP	Number=Sing	10	nmod	_	start_char=51|end_char=56
+13	and	and	CCONJ	CC	_	16	cc	_	start_char=57|end_char=60
+14	in	in	ADP	IN	_	16	case	_	start_char=61|end_char=63
+15	other	other	ADJ	JJ	Degree=Pos	16	amod	_	start_char=64|end_char=69
+16	parts	part	NOUN	NNS	Number=Plur	10	conj	_	start_char=70|end_char=75
+17	of	of	ADP	IN	_	18	case	_	start_char=76|end_char=78
+18	Asia	Asia	PROPN	NNP	Number=Sing	16	nmod	_	SpaceAfter=No|start_char=79|end_char=83
+19	.	.	PUNCT	.	_	6	punct	_	SpaceAfter=No|start_char=83|end_char=84

@@ -1,0 +1,11 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = N06
+# text = The sun rose and the birds sang.
+1	The	the	DET	DT	Definite=Def|PronType=Art	2	det	_	start_char=0|end_char=3
+2	sun	sun	NOUN	NN	Number=Sing	3	nsubj	_	start_char=4|end_char=7
+3	rose	rise	VERB	VBD	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	0	root	_	start_char=8|end_char=12
+4	and	and	CCONJ	CC	_	7	cc	_	start_char=13|end_char=16
+5	the	the	DET	DT	Definite=Def|PronType=Art	6	det	_	start_char=17|end_char=20
+6	birds	bird	NOUN	NNS	Number=Plur	7	nsubj	_	start_char=21|end_char=26
+7	sang	sing	VERB	VBD	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	3	conj	_	SpaceAfter=No|start_char=27|end_char=31
+8	.	.	PUNCT	.	_	3	punct	_	SpaceAfter=No|start_char=31|end_char=32

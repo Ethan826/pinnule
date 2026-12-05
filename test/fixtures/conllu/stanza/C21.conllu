@@ -1,0 +1,17 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C21
+# text = St. Paul, the apostle, was beheaded in the reign of Nero.
+1	St.	St.	PROPN	NNP	Number=Sing	2	nmod:desc	_	start_char=0|end_char=3
+2	Paul	Paul	PROPN	NNP	Number=Sing	8	nsubj:pass	_	SpaceAfter=No|start_char=4|end_char=8
+3	,	,	PUNCT	,	_	5	punct	_	start_char=8|end_char=9
+4	the	the	DET	DT	Definite=Def|PronType=Art	5	det	_	start_char=10|end_char=13
+5	apostle	apostle	NOUN	NN	Number=Sing	2	appos	_	SpaceAfter=No|start_char=14|end_char=21
+6	,	,	PUNCT	,	_	2	punct	_	start_char=21|end_char=22
+7	was	be	AUX	VBD	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	8	aux:pass	_	start_char=23|end_char=26
+8	beheaded	behead	VERB	VBN	Tense=Past|VerbForm=Part|Voice=Pass	0	root	_	start_char=27|end_char=35
+9	in	in	ADP	IN	_	11	case	_	start_char=36|end_char=38
+10	the	the	DET	DT	Definite=Def|PronType=Art	11	det	_	start_char=39|end_char=42
+11	reign	reign	NOUN	NN	Number=Sing	8	obl	_	start_char=43|end_char=48
+12	of	of	ADP	IN	_	13	case	_	start_char=49|end_char=51
+13	Nero	Nero	PROPN	NNP	Number=Sing	11	nmod	_	SpaceAfter=No|start_char=52|end_char=56
+14	.	.	PUNCT	.	_	8	punct	_	SpaceAfter=No|start_char=56|end_char=57

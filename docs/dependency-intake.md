@@ -292,3 +292,39 @@ disk of the command-line specs is a `Data.Map`. They add nothing to
   (`node-process`).
 - Supervising session's record of the owner-approved tranche,
   2026-12-03 (the implementer could not edit `docs/`).
+
+## Tooling: Stanza 1.15.1 (owner-side, P2-T06 fixtures, 2026-12-04)
+
+- Why: the plan asks for captured Stanza fixtures, real parser output in
+  CoNLL-U for the corpus sentences and the design's named cases, so the
+  UD bridge is tested against what a parser actually emits (punctuation
+  tokens, `MISC` fields such as `SpaceAfter=No`, its attachment habits).
+  Nothing in the standard library or the project produces UD parses.
+- Alternatives considered: hand-written CoNLL-U only (no evidence of real
+  parser output; still used for cases a parser will not emit, such as
+  enhanced edges, empty nodes and range rows); UDPipe 2 through its
+  public web service (no install, but its English models are CC BY-NC-SA
+  and the service is a network dependency at capture time); spaCy (emits
+  ClearNLP labels, not UD v2; the bridge refuses it by design, and one
+  spaCy-labeled fixture can be written by hand).
+- Footprint: none in the project. Installed once into a throwaway
+  virtual environment outside the repository, with its English model
+  downloaded to a directory outside it. Pulls in PyTorch, numpy,
+  protobuf, networkx, emoji, orjson, requests, huggingface-hub, tqdm,
+  platformdirs, udtools and tomli (about 2 GB with PyTorch). Only the
+  captured `.conllu` files are committed.
+- Fit: used for one capture run; no import from the project.
+- Release cycle and maintenance: Stanford NLP group, regular releases
+  (1.15.1 is current). The fixtures record the Stanza version and the
+  model package name and version they came from; recapturing is a
+  deliberate, reviewed step.
+- Security and supply chain: pip installs from PyPI, and the model is
+  downloaded from Hugging Face at first use. Run outside the repository
+  and the sandbox, never by an implementer step.
+- License: Stanza is Apache-2.0. Its English models are trained on UD
+  treebanks (English EWT is CC BY-SA 4.0). The fixtures are the model's
+  annotations of the project's own public-domain sentences, not copies
+  of treebank data; recorded here so the question can be reopened if
+  that reading is challenged.
+- Pinning: `stanza==1.15.1` exactly, with the model version written into
+  each fixture's header comment.

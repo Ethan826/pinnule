@@ -1,0 +1,38 @@
+{
+ "format": 2,
+ "sentence": "Mary's brother's car stopped.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "car"
+    },
+    "modifiers": [
+     {
+      "possessive": {
+       "head": {
+        "noun": "brother's"
+       },
+       "modifiers": [
+        {
+         "possessive": {
+          "head": {
+           "noun": "Mary's"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "stopped"
+     ]
+    }
+   }
+  }
+ ]
+}

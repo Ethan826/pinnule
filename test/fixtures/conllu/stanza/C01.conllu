@@ -1,0 +1,9 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C01
+# text = The leaves fall very quietly.
+1	The	the	DET	DT	Definite=Def|PronType=Art	2	det	_	start_char=0|end_char=3
+2	leaves	leaf	NOUN	NNS	Number=Plur	3	nsubj	_	start_char=4|end_char=10
+3	fall	fall	VERB	VBP	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	start_char=11|end_char=15
+4	very	very	ADV	RB	_	5	advmod	_	start_char=16|end_char=20
+5	quietly	quietly	ADV	RB	_	3	advmod	_	SpaceAfter=No|start_char=21|end_char=28
+6	.	.	PUNCT	.	_	3	punct	_	SpaceAfter=No|start_char=28|end_char=29

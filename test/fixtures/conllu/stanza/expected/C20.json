@@ -1,0 +1,50 @@
+{
+ "format": 2,
+ "sentence": "Elizabeth's favorite, Raleigh, was beheaded by James I.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "favorite"
+    },
+    "modifiers": [
+     {
+      "possessive": {
+       "head": {
+        "noun": "Elizabeth's"
+       }
+      }
+     }
+    ],
+    "appositive": {
+     "head": {
+      "noun": "Raleigh"
+     }
+    }
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "was",
+      "beheaded"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "by",
+        "object": {
+         "head": {
+          "name": [
+           "James",
+           "I"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

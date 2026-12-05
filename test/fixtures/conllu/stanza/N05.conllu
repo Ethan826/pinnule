@@ -1,0 +1,11 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = N05
+# text = We walked in the park and garden.
+1	We	we	PRON	PRP	Case=Nom|Number=Plur|Person=1|PronType=Prs	2	nsubj	_	start_char=0|end_char=2
+2	walked	walk	VERB	VBD	Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin	0	root	_	start_char=3|end_char=9
+3	in	in	ADP	IN	_	5	case	_	start_char=10|end_char=12
+4	the	the	DET	DT	Definite=Def|PronType=Art	5	det	_	start_char=13|end_char=16
+5	park	park	NOUN	NN	Number=Sing	2	obl	_	start_char=17|end_char=21
+6	and	and	CCONJ	CC	_	7	cc	_	start_char=22|end_char=25
+7	garden	garden	NOUN	NN	Number=Sing	5	conj	_	SpaceAfter=No|start_char=26|end_char=32
+8	.	.	PUNCT	.	_	2	punct	_	SpaceAfter=No|start_char=32|end_char=33

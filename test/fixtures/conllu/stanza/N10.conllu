@@ -1,0 +1,10 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = N10
+# text = The bird doesn't sing.
+1	The	the	DET	DT	Definite=Def|PronType=Art	2	det	_	start_char=0|end_char=3
+2	bird	bird	NOUN	NN	Number=Sing	5	nsubj	_	start_char=4|end_char=8
+3-4	doesn't	_	_	_	_	_	_	_	start_char=9|end_char=16
+3	does	do	AUX	VBZ	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	5	aux	_	start_char=9|end_char=13
+4	n't	not	PART	RB	Polarity=Neg	5	advmod	_	start_char=13|end_char=16
+5	sing	sing	VERB	VB	VerbForm=Inf	0	root	_	SpaceAfter=No|start_char=17|end_char=21
+6	.	.	PUNCT	.	_	5	punct	_	SpaceAfter=No|start_char=21|end_char=22

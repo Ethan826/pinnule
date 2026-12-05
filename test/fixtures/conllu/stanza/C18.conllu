@@ -1,0 +1,15 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C18
+# text = The moon revolves, and keeps the same side toward us.
+1	The	the	DET	DT	Definite=Def|PronType=Art	2	det	_	start_char=0|end_char=3
+2	moon	moon	NOUN	NN	Number=Sing	3	nsubj	_	start_char=4|end_char=8
+3	revolves	revolve	VERB	VBZ	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	SpaceAfter=No|start_char=9|end_char=17
+4	,	,	PUNCT	,	_	6	punct	_	start_char=17|end_char=18
+5	and	and	CCONJ	CC	_	6	cc	_	start_char=19|end_char=22
+6	keeps	keep	VERB	VBZ	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	3	conj	_	start_char=23|end_char=28
+7	the	the	DET	DT	Definite=Def|PronType=Art	9	det	_	start_char=29|end_char=32
+8	same	same	ADJ	JJ	Degree=Pos	9	amod	_	start_char=33|end_char=37
+9	side	side	NOUN	NN	Number=Sing	6	obj	_	start_char=38|end_char=42
+10	toward	toward	ADP	IN	_	11	case	_	start_char=43|end_char=49
+11	us	we	PRON	PRP	Case=Acc|Number=Plur|Person=1|PronType=Prs	6	obl	_	SpaceAfter=No|start_char=50|end_char=52
+12	.	.	PUNCT	.	_	3	punct	_	SpaceAfter=No|start_char=52|end_char=53

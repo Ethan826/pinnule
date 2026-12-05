@@ -1,0 +1,21 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C16
+# text = All forms of the lever and all the principal kinds of hinges are found in the body.
+1	All	all	DET	DT	PronType=Tot	2	det	_	start_char=0|end_char=3
+2	forms	form	NOUN	NNS	Number=Plur	14	nsubj:pass	_	start_char=4|end_char=9
+3	of	of	ADP	IN	_	5	case	_	start_char=10|end_char=12
+4	the	the	DET	DT	Definite=Def|PronType=Art	5	det	_	start_char=13|end_char=16
+5	lever	lever	NOUN	NN	Number=Sing	2	nmod	_	start_char=17|end_char=22
+6	and	and	CCONJ	CC	_	10	cc	_	start_char=23|end_char=26
+7	all	all	DET	PDT	PronType=Tot	10	det:predet	_	start_char=27|end_char=30
+8	the	the	DET	DT	Definite=Def|PronType=Art	10	det	_	start_char=31|end_char=34
+9	principal	principal	ADJ	JJ	Degree=Pos	10	amod	_	start_char=35|end_char=44
+10	kinds	kind	NOUN	NNS	Number=Plur	2	conj	_	start_char=45|end_char=50
+11	of	of	ADP	IN	_	12	case	_	start_char=51|end_char=53
+12	hinges	hinge	NOUN	NNS	Number=Plur	10	nmod	_	start_char=54|end_char=60
+13	are	be	AUX	VBP	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	14	aux:pass	_	start_char=61|end_char=64
+14	found	find	VERB	VBN	Tense=Past|VerbForm=Part|Voice=Pass	0	root	_	start_char=65|end_char=70
+15	in	in	ADP	IN	_	17	case	_	start_char=71|end_char=73
+16	the	the	DET	DT	Definite=Def|PronType=Art	17	det	_	start_char=74|end_char=77
+17	body	body	NOUN	NN	Number=Sing	14	obl	_	SpaceAfter=No|start_char=78|end_char=82
+18	.	.	PUNCT	.	_	14	punct	_	SpaceAfter=No|start_char=82|end_char=83

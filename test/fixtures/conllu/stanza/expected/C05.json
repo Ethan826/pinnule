@@ -1,0 +1,70 @@
+{
+ "format": 2,
+ "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "pitch"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     },
+     {
+      "phrase": {
+       "preposition": "of",
+       "object": {
+        "head": {
+         "noun": "note"
+        },
+        "modifiers": [
+         {
+          "article": "the"
+         },
+         {
+          "adjective": "musical"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "depends"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "upon",
+        "object": {
+         "head": {
+          "noun": "rapidity"
+         },
+         "modifiers": [
+          {
+           "article": "the"
+          },
+          {
+           "phrase": {
+            "preposition": "of",
+            "object": {
+             "head": {
+              "noun": "vibration"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "format": 2,
+ "sentence": "They scaled Mount Blanc—a daring feat.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "pronoun": "They"
+    }
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "scaled"
+     ]
+    },
+    "directObject": {
+     "head": {
+      "name": [
+       "Mount",
+       "Blanc"
+      ]
+     },
+     "appositive": {
+      "head": {
+       "noun": "feat"
+      },
+      "modifiers": [
+       {
+        "article": "a"
+       },
+       {
+        "adjective": "daring"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

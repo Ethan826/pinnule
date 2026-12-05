@@ -1,0 +1,10 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C13
+# text = Some men sin deliberately and presumptuously.
+1	Some	some	DET	DT	PronType=Ind	2	det	_	start_char=0|end_char=4
+2	men	man	NOUN	NNS	Number=Plur	3	nsubj	_	start_char=5|end_char=8
+3	sin	sin	VERB	VBP	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	start_char=9|end_char=12
+4	deliberately	deliberately	ADV	RB	_	3	advmod	_	start_char=13|end_char=25
+5	and	and	CCONJ	CC	_	6	cc	_	start_char=26|end_char=29
+6	presumptuously	presumptuously	ADV	RB	_	4	conj	_	SpaceAfter=No|start_char=30|end_char=44
+7	.	.	PUNCT	.	_	3	punct	_	SpaceAfter=No|start_char=44|end_char=45

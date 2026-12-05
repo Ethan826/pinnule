@@ -1,0 +1,23 @@
+# generator = stanza 1.15.1, resources 1.15.0, en combined package (depparse combined_charlm.pt, sha256 e2b22ebadcfd3599...)
+# sent_id = C25
+# text = The best features of King James's translation of the Bible are derived from Tyndale's version.
+1	The	the	DET	DT	Definite=Def|PronType=Art	3	det	_	start_char=0|end_char=3
+2	best	good	ADJ	JJS	Degree=Sup	3	amod	_	start_char=4|end_char=8
+3	features	feature	NOUN	NNS	Number=Plur	13	nsubj:pass	_	start_char=9|end_char=17
+4	of	of	ADP	IN	_	8	case	_	start_char=18|end_char=20
+5	King	King	PROPN	NNP	Number=Sing	6	compound	_	start_char=21|end_char=25
+6-7	James's	_	_	_	_	_	_	_	start_char=26|end_char=33
+6	James	James	PROPN	NNP	Number=Sing	8	nmod:poss	_	start_char=26|end_char=31
+7	's	's	PART	POS	_	6	case	_	start_char=31|end_char=33
+8	translation	translation	NOUN	NN	Number=Sing	3	nmod	_	start_char=34|end_char=45
+9	of	of	ADP	IN	_	11	case	_	start_char=46|end_char=48
+10	the	the	DET	DT	Definite=Def|PronType=Art	11	det	_	start_char=49|end_char=52
+11	Bible	Bible	PROPN	NNP	Number=Sing	8	nmod	_	start_char=53|end_char=58
+12	are	be	AUX	VBP	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	13	aux:pass	_	start_char=59|end_char=62
+13	derived	derive	VERB	VBN	Tense=Past|VerbForm=Part|Voice=Pass	0	root	_	start_char=63|end_char=70
+14	from	from	ADP	IN	_	17	case	_	start_char=71|end_char=75
+15-16	Tyndale's	_	_	_	_	_	_	_	start_char=76|end_char=85
+15	Tyndale	Tyndale	PROPN	NNP	Number=Sing	17	nmod:poss	_	start_char=76|end_char=83
+16	's	's	PART	POS	_	15	case	_	start_char=83|end_char=85
+17	version	version	NOUN	NN	Number=Sing	13	obl	_	SpaceAfter=No|start_char=86|end_char=93
+18	.	.	PUNCT	.	_	13	punct	_	SpaceAfter=No|start_char=93|end_char=94

@@ -1,0 +1,37 @@
+{
+ "format": 2,
+ "sentence": "The leaves fall very quietly.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "leaves"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "fall"
+     ],
+     "modifiers": [
+      {
+       "adverb": {
+        "word": "quietly",
+        "modifiers": [
+         {
+          "adverb": "very"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
