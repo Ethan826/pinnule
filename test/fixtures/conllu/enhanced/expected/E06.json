@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "malformed-deps",
+  "culprit": "2",
+  "says": "3:amod|x"
+ }
+}

@@ -1,7 +1,7 @@
 {
  "refusal": {
-  "code": "coordination",
-  "culprit": "6",
-  "says": "coordination is read in P2-T06b"
+  "code": "too-many-readings",
+  "culprit": "18",
+  "says": "more than four readings"
  }
 }

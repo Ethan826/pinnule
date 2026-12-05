@@ -1,0 +1,10 @@
+# derived = test/fixtures/conllu/stanza/N08.conllu, enhanced edges written by hand (P2-T06b)
+# note = "grammar" is the object of study and of recite
+# sent_id = E02
+# text = Students study and recite grammar.
+1	Students	student	NOUN	NNS	Number=Plur	2	nsubj	2:nsubj	start_char=0|end_char=8
+2	study	study	VERB	VBP	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	0:root	start_char=9|end_char=14
+3	and	and	CCONJ	CC	_	4	cc	4:cc	start_char=15|end_char=18
+4	recite	recite	VERB	VBP	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	2	conj	2:conj:and	start_char=19|end_char=25
+5	grammar	grammar	NOUN	NN	Number=Sing	4	obj	2:obj|4:obj	SpaceAfter=No|start_char=26|end_char=33
+6	.	.	PUNCT	.	_	2	punct	2:punct	SpaceAfter=No|start_char=33|end_char=34

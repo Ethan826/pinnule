@@ -1,7 +1,100 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "6",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "On Sundays the villagers rested and prayed.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "villagers"
+    },
+    "modifiers": [
+     {
+      "article": "the"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "rested"
+       ],
+       "modifiers": [
+        {
+         "phrase": {
+          "preposition": "On",
+          "object": {
+           "head": {
+            "noun": "Sundays"
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "prayed"
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   }
+  },
+  {
+   "subject": {
+    "head": {
+     "noun": "villagers"
+    },
+    "modifiers": [
+     {
+      "article": "the"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "rested"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "prayed"
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "shared": [
+     {
+      "phrase": {
+       "preposition": "On",
+       "object": {
+        "head": {
+         "noun": "Sundays"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
 }

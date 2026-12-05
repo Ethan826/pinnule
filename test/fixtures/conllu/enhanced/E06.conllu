@@ -1,0 +1,11 @@
+# derived = test/fixtures/conllu/stanza/N04.conllu, enhanced edges written by hand (P2-T06b)
+# note = a malformed DEPS entry on "old"
+# sent_id = E06
+# text = The old men and women waited.
+1	The	the	DET	DT	Definite=Def|PronType=Art	3	det	3:det	start_char=0|end_char=3
+2	old	old	ADJ	JJ	Degree=Pos	3	amod	3:amod|x	start_char=4|end_char=7
+3	men	man	NOUN	NNS	Number=Plur	6	nsubj	6:nsubj	start_char=8|end_char=11
+4	and	and	CCONJ	CC	_	5	cc	5:cc	start_char=12|end_char=15
+5	women	woman	NOUN	NNS	Number=Plur	3	conj	3:conj	start_char=16|end_char=21
+6	waited	wait	VERB	VBD	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	0	root	0:root	SpaceAfter=No|start_char=22|end_char=28
+7	.	.	PUNCT	.	_	6	punct	6:punct	SpaceAfter=No|start_char=28|end_char=29

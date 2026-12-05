@@ -1,0 +1,41 @@
+{
+ "format": 2,
+ "sentence": "Students study and recite grammar.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "Students"
+    }
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "study"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "recite"
+       ]
+      },
+      "directObject": {
+       "head": {
+        "noun": "grammar"
+       }
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   }
+  }
+ ]
+}

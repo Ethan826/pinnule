@@ -1,7 +1,44 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "5",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "Some men sin deliberately and presumptuously.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "men"
+    },
+    "modifiers": [
+     {
+      "adjective": "Some"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "sin"
+     ],
+     "modifiers": [
+      {
+       "coordinated": {
+        "conjuncts": [
+         {
+          "adverb": "deliberately"
+         },
+         {
+          "adverb": "presumptuously"
+         }
+        ],
+        "joiners": [
+         {
+          "conjunction": "and"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

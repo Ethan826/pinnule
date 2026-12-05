@@ -1,7 +1,46 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "4",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "She studies grammar and recites poems.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "pronoun": "She"
+    }
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "studies"
+       ]
+      },
+      "directObject": {
+       "head": {
+        "noun": "grammar"
+       }
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "recites"
+       ]
+      },
+      "directObject": {
+       "head": {
+        "noun": "poems"
+       }
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   }
+  }
+ ]
 }

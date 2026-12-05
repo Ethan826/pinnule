@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "partial-sharing",
+  "culprit": "1",
+  "says": "shared by some conjuncts only"
+ }
+}

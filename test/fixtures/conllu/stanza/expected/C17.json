@@ -1,7 +1,132 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "2",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "James and John study and recite grammar and arithmetic.",
+ "alternatives": [
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "James"
+      }
+     },
+     {
+      "head": {
+       "noun": "John"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "study"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "recite"
+       ]
+      },
+      "directObject": {
+       "conjuncts": [
+        {
+         "head": {
+          "noun": "grammar"
+         }
+        },
+        {
+         "head": {
+          "noun": "arithmetic"
+         }
+        }
+       ],
+       "joiners": [
+        {
+         "conjunction": "and"
+        }
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   }
+  },
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "James"
+      }
+     },
+     {
+      "head": {
+       "noun": "John"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "study"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "recite"
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "sharedObject": {
+     "conjuncts": [
+      {
+       "head": {
+        "noun": "grammar"
+       }
+      },
+      {
+       "head": {
+        "noun": "arithmetic"
+       }
+      }
+     ],
+     "joiners": [
+      {
+       "conjunction": "and"
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

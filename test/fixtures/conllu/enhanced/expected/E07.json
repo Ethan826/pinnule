@@ -1,0 +1,7 @@
+{
+ "refusal": {
+  "code": "incomplete-enhanced",
+  "culprit": "6",
+  "says": "DEPS missing on a row of an enhanced sentence"
+ }
+}

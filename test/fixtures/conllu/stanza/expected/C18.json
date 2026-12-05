@@ -1,7 +1,246 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "5",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "The moon revolves, and keeps the same side toward us.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "moon"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "revolves"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "keeps"
+       ],
+       "modifiers": [
+        {
+         "phrase": {
+          "preposition": "toward",
+          "object": {
+           "head": {
+            "pronoun": "us"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "directObject": {
+       "head": {
+        "noun": "side"
+       },
+       "modifiers": [
+        {
+         "article": "the"
+        },
+        {
+         "adjective": "same"
+        }
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   }
+  },
+  {
+   "subject": {
+    "head": {
+     "noun": "moon"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "revolves"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "keeps"
+       ]
+      },
+      "directObject": {
+       "head": {
+        "noun": "side"
+       },
+       "modifiers": [
+        {
+         "article": "the"
+        },
+        {
+         "adjective": "same"
+        }
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "shared": [
+     {
+      "phrase": {
+       "preposition": "toward",
+       "object": {
+        "head": {
+         "pronoun": "us"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "subject": {
+    "head": {
+     "noun": "moon"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "revolves"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "keeps"
+       ],
+       "modifiers": [
+        {
+         "phrase": {
+          "preposition": "toward",
+          "object": {
+           "head": {
+            "pronoun": "us"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "sharedObject": {
+     "head": {
+      "noun": "side"
+     },
+     "modifiers": [
+      {
+       "article": "the"
+      },
+      {
+       "adjective": "same"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "subject": {
+    "head": {
+     "noun": "moon"
+    },
+    "modifiers": [
+     {
+      "article": "The"
+     }
+    ]
+   },
+   "predicate": {
+    "conjuncts": [
+     {
+      "verb": {
+       "words": [
+        "revolves"
+       ]
+      }
+     },
+     {
+      "verb": {
+       "words": [
+        "keeps"
+       ]
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "sharedObject": {
+     "head": {
+      "noun": "side"
+     },
+     "modifiers": [
+      {
+       "article": "the"
+      },
+      {
+       "adjective": "same"
+      }
+     ]
+    },
+    "shared": [
+     {
+      "phrase": {
+       "preposition": "toward",
+       "object": {
+        "head": {
+         "pronoun": "us"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
 }

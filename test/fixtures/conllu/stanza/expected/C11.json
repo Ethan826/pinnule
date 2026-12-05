@@ -1,7 +1,35 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "3",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "Both friend and foe applauded.",
+ "alternatives": [
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "friend"
+      }
+     },
+     {
+      "head": {
+       "noun": "foe"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "correlative": "Both"
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "applauded"
+     ]
+    }
+   }
+  }
+ ]
 }

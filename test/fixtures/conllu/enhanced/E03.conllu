@@ -1,0 +1,30 @@
+# derived = test/fixtures/conllu/stanza/S05.conllu, enhanced edges written by hand (P2-T06b)
+# note = every peripheral dependent shared, as the owner read S05
+# sent_id = E03
+# text = The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.
+1	The	the	DET	DT	Definite=Def|PronType=Art	2	det	2:det	start_char=0|end_char=3
+2-3	king's	_	_	_	_	_	_	_	start_char=4|end_char=10
+2	king	king	NOUN	NN	Number=Sing	5	nmod:poss	5:nmod:poss|7:nmod:poss	start_char=4|end_char=8
+3	's	's	PART	POS	_	2	case	2:case	start_char=8|end_char=10
+4	brave	brave	ADJ	JJ	Degree=Pos	5	amod	5:amod|7:amod	start_char=11|end_char=16
+5	sailors	sailor	NOUN	NNS	Number=Plur	8	nsubj	8:nsubj	start_char=17|end_char=24
+6	and	and	CCONJ	CC	_	7	cc	7:cc	start_char=25|end_char=28
+7	soldiers	soldier	NOUN	NNS	Number=Plur	5	conj	5:conj:and|8:nsubj	start_char=29|end_char=37
+8	marched	march	VERB	VBD	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	0	root	0:root	start_char=38|end_char=45
+9	swiftly	swiftly	ADV	RB	_	8	advmod	8:advmod	start_char=46|end_char=53
+10	through	through	ADP	IN	_	13	case	13:case	start_char=54|end_char=61
+11	the	the	DET	DT	Definite=Def|PronType=Art	13	det	13:det	start_char=62|end_char=65
+12	narrow	narrow	ADJ	JJ	Degree=Pos	13	amod	13:amod	start_char=66|end_char=72
+13	streets	street	NOUN	NNS	Number=Plur	8	obl	8:obl	start_char=73|end_char=80
+14	of	of	ADP	IN	_	15	case	15:case	start_char=81|end_char=83
+15	Dover	Dover	PROPN	NNP	Number=Sing	13	nmod	13:nmod	SpaceAfter=No|start_char=84|end_char=89
+16	,	,	PUNCT	,	_	19	punct	19:punct	start_char=89|end_char=90
+17	the	the	DET	DT	Definite=Def|PronType=Art	19	det	19:det	start_char=91|end_char=94
+18	ancient	ancient	ADJ	JJ	Degree=Pos	19	amod	19:amod|21:amod	start_char=95|end_char=102
+19	port	port	NOUN	NN	Number=Sing	15	appos	15:appos	start_char=103|end_char=107
+20	and	and	CCONJ	CC	_	21	cc	21:cc	start_char=108|end_char=111
+21	fortress	fortress	NOUN	NN	Number=Sing	19	conj	19:conj:and|15:appos	start_char=112|end_char=120
+22	of	of	ADP	IN	_	24	case	24:case	start_char=121|end_char=123
+23	the	the	DET	DT	Definite=Def|PronType=Art	24	det	24:det	start_char=124|end_char=127
+24	realm	realm	NOUN	NN	Number=Sing	19	nmod	19:nmod|21:nmod	SpaceAfter=No|start_char=128|end_char=133
+25	.	.	PUNCT	.	_	8	punct	8:punct	SpaceAfter=No|start_char=133|end_char=134

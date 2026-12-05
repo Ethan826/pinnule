@@ -1,7 +1,62 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "6",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "Cotton grows in Egypt, India, and the United States.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "noun": "Cotton"
+    }
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "grows"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "in",
+        "object": {
+         "conjuncts": [
+          {
+           "head": {
+            "noun": "Egypt"
+           }
+          },
+          {
+           "head": {
+            "noun": "India"
+           }
+          },
+          {
+           "head": {
+            "noun": "States"
+           },
+           "modifiers": [
+            {
+             "article": "the"
+            },
+            {
+             "adjective": "United"
+            }
+           ]
+          }
+         ],
+         "joiners": [
+          {
+           "understood": "and"
+          },
+          {
+           "conjunction": "and"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

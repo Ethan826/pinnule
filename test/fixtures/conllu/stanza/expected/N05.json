@@ -1,7 +1,51 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "6",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "We walked in the park and garden.",
+ "alternatives": [
+  {
+   "subject": {
+    "head": {
+     "pronoun": "We"
+    }
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "walked"
+     ],
+     "modifiers": [
+      {
+       "phrase": {
+        "preposition": "in",
+        "object": {
+         "conjuncts": [
+          {
+           "head": {
+            "noun": "park"
+           },
+           "modifiers": [
+            {
+             "article": "the"
+            }
+           ]
+          },
+          {
+           "head": {
+            "noun": "garden"
+           }
+          }
+         ],
+         "joiners": [
+          {
+           "conjunction": "and"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

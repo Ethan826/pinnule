@@ -1,7 +1,80 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "4",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "The old men and women waited.",
+ "alternatives": [
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "men"
+      },
+      "modifiers": [
+       {
+        "article": "The"
+       },
+       {
+        "adjective": "old"
+       }
+      ]
+     },
+     {
+      "head": {
+       "noun": "women"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "waited"
+     ]
+    }
+   }
+  },
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "men"
+      },
+      "modifiers": [
+       {
+        "article": "The"
+       }
+      ]
+     },
+     {
+      "head": {
+       "noun": "women"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "conjunction": "and"
+     }
+    ],
+    "shared": [
+     {
+      "adjective": "old"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "waited"
+     ]
+    }
+   }
+  }
+ ]
 }

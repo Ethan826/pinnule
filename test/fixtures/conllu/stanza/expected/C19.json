@@ -1,7 +1,240 @@
 {
- "refusal": {
-  "code": "coordination",
-  "culprit": "4",
-  "says": "coordination is read in P2-T06b"
- }
+ "format": 2,
+ "sentence": "Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.",
+ "alternatives": [
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "stalk"
+      },
+      "modifiers": [
+       {
+        "adjective": "Every"
+       }
+      ]
+     },
+     {
+      "head": {
+       "noun": "bud"
+      }
+     },
+     {
+      "head": {
+       "noun": "flower"
+      }
+     },
+     {
+      "head": {
+       "noun": "seed"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "understood": "and"
+     },
+     {
+      "understood": "and"
+     },
+     {
+      "conjunction": "and"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "displays"
+     ]
+    },
+    "directObject": {
+     "conjuncts": [
+      {
+       "head": {
+        "noun": "figure"
+       },
+       "modifiers": [
+        {
+         "article": "a"
+        },
+        {
+         "phrase": {
+          "preposition": "beyond",
+          "object": {
+           "head": {
+            "noun": "reach"
+           },
+           "modifiers": [
+            {
+             "article": "the"
+            },
+            {
+             "phrase": {
+              "preposition": "of",
+              "object": {
+               "head": {
+                "noun": "art"
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       ]
+      },
+      {
+       "head": {
+        "noun": "proportion"
+       },
+       "modifiers": [
+        {
+         "article": "a"
+        }
+       ]
+      },
+      {
+       "head": {
+        "noun": "harmony"
+       },
+       "modifiers": [
+        {
+         "article": "a"
+        }
+       ]
+      }
+     ],
+     "joiners": [
+      {
+       "understood": "and"
+      },
+      {
+       "understood": "and"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "subject": {
+    "conjuncts": [
+     {
+      "head": {
+       "noun": "stalk"
+      },
+      "modifiers": [
+       {
+        "adjective": "Every"
+       }
+      ]
+     },
+     {
+      "head": {
+       "noun": "bud"
+      }
+     },
+     {
+      "head": {
+       "noun": "flower"
+      }
+     },
+     {
+      "head": {
+       "noun": "seed"
+      }
+     }
+    ],
+    "joiners": [
+     {
+      "understood": "and"
+     },
+     {
+      "understood": "and"
+     },
+     {
+      "conjunction": "and"
+     }
+    ]
+   },
+   "predicate": {
+    "verb": {
+     "words": [
+      "displays"
+     ]
+    },
+    "directObject": {
+     "conjuncts": [
+      {
+       "head": {
+        "noun": "figure"
+       },
+       "modifiers": [
+        {
+         "article": "a"
+        }
+       ]
+      },
+      {
+       "head": {
+        "noun": "proportion"
+       },
+       "modifiers": [
+        {
+         "article": "a"
+        }
+       ]
+      },
+      {
+       "head": {
+        "noun": "harmony"
+       },
+       "modifiers": [
+        {
+         "article": "a"
+        }
+       ]
+      }
+     ],
+     "joiners": [
+      {
+       "understood": "and"
+      },
+      {
+       "understood": "and"
+      }
+     ],
+     "shared": [
+      {
+       "phrase": {
+        "preposition": "beyond",
+        "object": {
+         "head": {
+          "noun": "reach"
+         },
+         "modifiers": [
+          {
+           "article": "the"
+          },
+          {
+           "phrase": {
+            "preposition": "of",
+            "object": {
+             "head": {
+              "noun": "art"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
 }
