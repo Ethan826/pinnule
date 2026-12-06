@@ -1,0 +1,60 @@
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "rank" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "phrase": {
+              "preposition": "with",
+              "object": {
+                "head": { "noun": "schools" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "greatest" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Europe" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

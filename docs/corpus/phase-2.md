@@ -188,6 +188,30 @@ says where it comes from.
 | S04 | James studies grammar and recites poems. | compound predicate, each part with its own object (contrast with C17) | the design's worked example |
 | S05 | The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm. | the mixed golden case (plan, Review Focus 1): a compound subject sharing a possessive with its own article and an adjective; an adverb and nested phrases on the verb; a compound appositive on a phrase's object whose shared modifiers include a phrase | no textbook source: constructed by the supervising session and approved by the owner, 2026-12-04; "the", "ancient" and "of the realm" describe the port and fortress as one (owner's reading) |
 
+## Held-out set (P2-T08)
+
+Ten sentences from the same lessons that appear nowhere in the analysis
+skill, the corpus above or the tests, so a skill run on them cannot copy
+a worked answer (owner, 2026-12-05: 18 of the 31 rows above appear word
+for word in the skill's files, and the run reports the two groups apart).
+References are in `docs/corpus/held-out/`. Wording checked against the
+HL text and the *Key*'s diagrams (pp. 42, 43, 45, 49, 50 and 57); each
+reference follows the *Key*'s printed diagram. The owner approved the
+list and the references on 2026-12-05.
+
+| ID | Source | Sentence | Constructs |
+|---|---|---|---|
+| H01 | HL 14.11 | A somewhat dangerous pass had been reached quite unexpectedly. | modifiers of an adjective and of an adverb; three-word verb |
+| H02 | HL 14.14 | You will undoubtedly be very cordially welcomed. | adverbs inside the verb, one modified |
+| H03 | HL 14.15 | A furious equinoctial gale has just swept by. | two adjectives; "just" and "by" on the verb |
+| H04 | HL 17.2 | The Gulf Stream can be traced along the shores of the United States by the blueness of the water. | names; nested phrases |
+| H05 | HL 17.10 | In Mother Goose the cow jumps clear over the moon. | a phrase before the subject; "clear" on the preposition |
+| H06 | HL 20.15 | The opinions of the New York press are quoted in every port and in every capital. | coordinated phrases; "New" and "York" as two attributive nouns, as the *Key* draws them (owner's choice: a name cannot be a modifier) |
+| H07 | HL 28.7 | Benjamin Franklin invented the lightning-rod. | name as subject; hyphenated object |
+| H08 | HL 28.8 | At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe. | compound predicate with a shared object; two phrases shared by the predicate |
+| H09 | HL 28.11 | The history of the Trojan war rests on the authority of Homer, and forms the subject of the noblest poem of antiquity. | compound predicate, one part with its own object |
+| H10 | HL 33.15 | The petals of the daisy, day's-eye, close at night and in rainy weather. | appositive on a phrase's object; coordinated phrases |
+
 ## Coverage
 
 | Construct (design) | Rows |

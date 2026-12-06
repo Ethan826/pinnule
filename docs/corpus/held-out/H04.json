@@ -1,0 +1,59 @@
+{
+  "format": 2,
+  "sentence": "The Gulf Stream can be traced along the shores of the United States by the blueness of the water.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Gulf", "Stream"] },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["can", "be", "traced"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "along",
+                "object": {
+                  "head": { "noun": "shores" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "name": ["United", "States"] },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "blueness" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "water" },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
