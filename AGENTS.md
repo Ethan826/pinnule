@@ -23,7 +23,9 @@ under them) and P2-T05 (names, possessives, simple appositives), P2-T05b
 (compound appositives), P2-T06 (the CoNLL-U bridge without
 coordination) and P2-T06b (coordination in the bridge); P2-T07 ended
 in the recorded rejection of a parser package (piping, with a Stanza
-recipe in the README); next: P2-T08 (the skill run). The plan, each tranche's task file and the deferred work
+recipe in the README); P2-T08 (the skill run: replies compared with
+their references, `npm run skill-report`) has landed; next: settling the
+first run's mismatches with the owner. The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
