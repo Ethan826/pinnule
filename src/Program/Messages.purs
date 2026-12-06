@@ -2,6 +2,7 @@
 -- | each, starting with the JSON path or field it concerns.
 module Program.Messages
   ( decodeLine
+  , decodingLines
   , retiredFormatLine
   , unknownFormatLine
   , validationLine
@@ -16,6 +17,7 @@ module Program.Messages
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
 import Data.Char (toCharCode)
 import Data.Foldable (foldMap)
 import Data.Int (hexadecimal, toStringAs)
@@ -28,6 +30,7 @@ import Domain.TextMetrics (Unmeasurable)
 import Features.Layout.Failure (Unplaceable)
 import Features.Layout.Style (StyleFailure(..))
 import Features.Validate (ValidationFailure(..))
+import Format.Analysis (AnalysisErrors)
 import Format.Json (DecodeFailure)
 import Format.Svg (EmptyViewport, InvalidCharacter, UncoveredCharacter)
 
@@ -74,6 +77,15 @@ retiredFormatLine = "document: format 1 is no longer read; " <> writeFormatTwo
 unknownFormatLine ∷ String → String
 unknownFormatLine found = "document: format " <> found <> " is not known; "
   <> writeFormatTwo
+
+-- | The lines for an analysis that does not decode, one a failure, as
+-- | the command line and the skill run's report both write them.
+decodingLines ∷ Variant (AnalysisErrors ()) → Array String
+decodingLines = match
+  { undecodableAnalysis: map decodeLine <<< NonEmptyArray.toArray
+  , retiredFormat: const [ retiredFormatLine ]
+  , unknownFormat: Array.singleton <<< unknownFormatLine
+  }
 
 -- | The text with every character that could break a line or drive a
 -- | terminal escaped (see `breaksLine`), so one diagnostic is one line

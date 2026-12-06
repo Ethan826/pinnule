@@ -13,6 +13,7 @@
     "denylist": "node scripts/denylist.mjs tree",
     "format": "node scripts/format.mjs",
     "gallery": "node scripts/build.mjs && node scripts/gallery-write.mjs",
+    "skill-report": "node scripts/build.mjs && node scripts/skill-report.mjs",
     "test": "node scripts/build.mjs && node scripts/module-load.mjs && node scripts/build.mjs . run fast && node scripts/tiers.mjs && node --test scripts/*.test.mjs",
     "test:slow": "node scripts/build.mjs && node scripts/module-load.mjs && node scripts/build.mjs . run slow",
     "verify": "npm run check && npm run test && npm run test:slow"

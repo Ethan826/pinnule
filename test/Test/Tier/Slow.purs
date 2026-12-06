@@ -39,6 +39,7 @@ import Test.Features.LayoutProperties (layoutProperties)
 import Test.Features.LayoutRiseInPlace (layoutRiseInPlaceSpec)
 import Test.Features.LayoutScanBudget (layoutScanBudgetSpec)
 import Test.Features.NotationProperties (notationProperties)
+import Test.Features.CompareProperties (compareProperties)
 import Test.Features.FromDependenciesProperties
   ( fromDependenciesProperties
   )
@@ -86,6 +87,7 @@ groups =
   , layoutAppositivesGenerated
   , fromDependenciesProperties
   , roundTripProperties
+  , compareProperties
   ]
 
 -- | The group under one more describe, where the fast tier runs it.

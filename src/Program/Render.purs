@@ -21,7 +21,7 @@ import Data.Maybe (Maybe(..))
 import Data.Foldable (traverse_)
 import Data.Set (Set)
 import Data.Traversable (sequence)
-import Data.Variant (Variant, match)
+import Data.Variant (Variant, match, onMatch)
 import Domain.Diagram (Diagram)
 import Domain.Diagram.Labels (diagramLabels)
 import Domain.Font (FontTable, familyOf, fontInstanceOf, fontMetrics)
@@ -55,10 +55,9 @@ import Format.Metrics (MetricsErrors)
 import Format.Svg (EmbeddedFont, SvgErrors, checkCoverage, serialize)
 import Program.Messages
   ( decodeLine
-  , retiredFormatLine
+  , decodingLines
   , styleLine
   , svgLine
-  , unknownFormatLine
   , unmeasurableLine
   , unplaceableLine
   , validationLine
@@ -167,12 +166,9 @@ allDrawn drawn = lmap Array.singleton (sequence drawn)
 
 analysisLines
   ∷ Variant (AnalysisErrors (ValidationErrors ())) → Array String
-analysisLines = match
-  { undecodableAnalysis: map decodeLine <<< NonEmptyArray.toArray
-  , retiredFormat: const [ retiredFormatLine ]
-  , unknownFormat: Array.singleton <<< unknownFormatLine
-  , invalidAnalysis: map validationLine <<< NonEmptyArray.toArray
-  }
+analysisLines = onMatch
+  { invalidAnalysis: map validationLine <<< NonEmptyArray.toArray }
+  decodingLines
 
 fontLines
   ∷ String

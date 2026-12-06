@@ -129,6 +129,7 @@ import Test.Program.Command (commandSpec)
 import Test.Program.EmbedFont (embedFontSpec)
 import Test.Runtime.Files (filesSpec)
 import Test.SharedSpec (sharedSpec)
+import Test.SkillRun.Specs (skillRunSpecs)
 import Test.Spec (Spec)
 import Test.Tier.FastSampled (smallGroup)
 import Test.TimingSpec (timingSpec)
@@ -242,3 +243,4 @@ fastSpec = do
   diagramLabelsSpec
   timingSpec
   sharedSpec
+  skillRunSpecs

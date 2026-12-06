@@ -20,6 +20,7 @@
 module Format.Analysis
   ( AnalysisErrors
   , decodeAnalysis
+  , analysisOf
   ) where
 
 import Prelude
@@ -160,12 +161,18 @@ verbDecoder = objectOf [ "words", "modifiers" ] fieldsOf
 -- | The analysis, or every failure in the text; a document of any format
 -- | but 2 fails once, at its root, whatever else is wrong with it.
 decodeAnalysis ∷ ∀ r. String → Either (Variant (AnalysisErrors r)) Analysis
-decodeAnalysis text = lmap refuse (parsedText text) >>= versioned
-  where
-  versioned json = maybe (lmap refuse (decodeJson analysis json))
-    Left
-    (versionFailure json)
-  refuse failures = inj (Proxy ∷ Proxy "undecodableAnalysis") failures
+decodeAnalysis text = lmap refuse (parsedText text) >>= analysisOf
+
+-- | The analysis, or every failure in JSON already parsed, as
+-- | `decodeAnalysis` gives them; for a caller that parses the text itself
+-- | and keeps the parser's own message (P2-T08 ruling 1; review 2, F3).
+analysisOf ∷ ∀ r. Json → Either (Variant (AnalysisErrors r)) Analysis
+analysisOf json =
+  maybe (lmap refuse (decodeJson analysis json)) Left (versionFailure json)
+
+refuse
+  ∷ ∀ r. NonEmptyArray DecodeFailure → Variant (AnalysisErrors r)
+refuse failures = inj (Proxy ∷ Proxy "undecodableAnalysis") failures
 
 -- | The one failure of an object whose `format` is not 2: retired when it
 -- | is left out or 1 (P2-T01 ruling 5), not known, with its value as
