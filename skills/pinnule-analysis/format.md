@@ -136,6 +136,16 @@ holding a space of any kind (a thin space included) are each refused
 with its path. [examples.md](examples.md),
 "A name", works one through.
 
+A name of several words that describes another noun, as *Hudson River*
+does in *the Hudson River steamers*, is not a head, and a modifier holds
+one word, so it cannot be one `name`. Write each of its words as an
+attributive noun, in order: `{ "noun": "Hudson" }, { "noun": "River" }`.
+Reed and Kellogg draw it this way, each word on its own slant under the
+noun (*Key* to *Higher Lessons*, p. 45). It is the notation's own form,
+not an approximation: do not decline a sentence for it.
+[examples.md](examples.md), "A name that describes a noun", works one
+through.
+
 ## A possessive
 
 A possessive is a word that tells whose: *Elizabeth's* in *Elizabeth's

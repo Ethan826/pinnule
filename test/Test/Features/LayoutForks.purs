@@ -98,7 +98,7 @@ layoutForksSpec = describe "Features.Layout, forks worked" do
   innerEndsAtJoiner drawing =
     map (endsAt drawing) (Array.head (joinersOf drawing))
   objectsBelow drawing = Array.mapMaybe (clearBelowLine drawing)
-    [ "Egypt", "India", "States" ]
+    [ "Egypt", "India", "United States" ]
 
 -- | The fact read from the drawing is the one expected.
 shows ∷ ∀ a. Eq a ⇒ Show a ⇒ (Drawing → a) → a → Drawing → Aff Unit

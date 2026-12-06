@@ -39,7 +39,9 @@ Pinnule can draw a sentence only if every word in it is one of these:
   and *can*;
 - the direct object's main word, a noun, a pronoun or a name;
 - an article (*a*, *an*, *the*), an adjective or a noun that describes the
-  subject's or the object's main word;
+  subject's or the object's main word, including each word of a name
+  that describes it (*Hudson* and *River* in *the Hudson River
+  steamers*, written as two such nouns);
 - a possessive (*Elizabeth's*, *his*, *King James's*) that describes a
   noun, and the articles, adjectives, nouns and possessives that describe
   the possessive in turn (*A* in *A fool's bolt*, *his* in *his Master's
@@ -166,7 +168,13 @@ its object, then the modifiers, working outward from the core.
    conjunct, and goes among that conjunct's modifiers, or the whole
    compound, and goes in its `shared` list: in *On Sundays the villagers
    rested and prayed*, *On Sundays* tells when they did both. An object
-   two verbs share is the predicate's `sharedObject`. A conjunction the
+   two verbs share is the predicate's `sharedObject`. A phrase after a
+   shared object describes the object only when it tells which or what
+   kind of thing the object is (*shoes of fine leather*); when it tells
+   how, where, when, for whom or in whose company the action is done,
+   it describes the verbs and goes in the predicate's `shared` list
+   (*made and sold shoes for the whole town*: for whom they made and
+   sold them). A conjunction the
    sentence leaves out, where a comma stands for *and*, is written
    `understood`; it is not a word of the sentence. Where two or more
    modifiers of one word are joined (*the mental, moral, and muscular

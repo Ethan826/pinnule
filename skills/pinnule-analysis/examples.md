@@ -689,6 +689,48 @@ too.
 }
 ```
 
+Ask the same of a phrase that comes after a shared object. In "The
+cobblers made and sold shoes for the whole town.", *for the whole town*
+tells for whom they made and sold the shoes, not which shoes they were,
+so it describes both verbs and goes in the predicate's `shared` list. In
+"made and sold shoes of fine leather", *of fine leather* tells what kind
+of shoes, so it would describe the object.
+
+<!-- example: shared-object-and-phrase -->
+```json
+{
+  "format": 2,
+  "sentence": "The cobblers made and sold shoes for the whole town.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cobblers" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["made"] } },
+          { "verb": { "words": ["sold"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "shoes" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "for",
+              "object": {
+                "head": { "noun": "town" },
+                "modifiers": [{ "article": "the" }, { "adjective": "whole" }]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
 ## A compound object
 
 "Dogs chase cats and squirrels." Dogs chase what? *cats* and
@@ -1068,6 +1110,48 @@ abbreviation's period: *St. Helena* is `["St.", "Helena"]`.
       },
       "predicate": {
         "verb": { "words": ["was", "blown"], "modifiers": [{ "adverb": "down" }] }
+      }
+    }
+  ]
+}
+```
+
+## A name that describes a noun
+
+"The Hudson River steamers sail at noon." What sails? The *steamers*.
+*Hudson River* is a name, but here it describes the steamers, telling
+which ones, as an attributive noun would. A modifier holds one word, so
+write each word of the name as an attributive noun, in order, after
+*The*. Reed and Kellogg draw such a name this way, each word on its own
+slant; it is the notation's form, not a reason to decline.
+
+<!-- example: name-modifier -->
+```json
+{
+  "format": 2,
+  "sentence": "The Hudson River steamers sail at noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "steamers" },
+        "modifiers": [
+          { "article": "The" },
+          { "noun": "Hudson" },
+          { "noun": "River" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sail"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "noon" } }
+              }
+            }
+          ]
+        }
       }
     }
   ]

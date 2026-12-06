@@ -1,0 +1,7 @@
+{
+  "claude-opus-5-5/H06": "Declined: the skill had no way to write a name that describes a noun; revised 2026-12-06 to write each word as an attributive noun, as the Key draws it (owner).",
+  "claude-opus-5-5/S02": "Wrote \"United States\" as one name, which is right; the reference was revised to the name (owner, 2026-12-06).",
+  "claude-sonnet-5-5/H06": "Declined: the skill had no way to write a name that describes a noun; revised 2026-12-06 to write each word as an attributive noun, as the Key draws it (owner).",
+  "claude-sonnet-5-5/H08": "Hung \"with the greatest schools of Europe\" on the shared object; the Key hangs it from the predicate; the skill now says when such a phrase describes the verbs (revised 2026-12-06, owner).",
+  "claude-sonnet-5-5/S02": "Wrote \"United States\" as one name, which is right; the reference was revised to the name (owner, 2026-12-06)."
+}

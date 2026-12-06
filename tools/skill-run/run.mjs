@@ -39,6 +39,11 @@ const corpusDirectories = ["docs/corpus/phase-2", "docs/corpus/held-out"]
 
 const parallelSessions = 4
 
+// A session that runs past this is taken as stalled, killed and tried
+// again, up to `tries` times in all; a normal one takes seconds.
+const sessionTimeoutMs = 300000
+const tries = 3
+
 const messageFor = (sentence) =>
   `Encode this sentence for Pinnule:\n\n${sentence}`
 
@@ -78,10 +83,13 @@ const groupOf = (item, prompt) =>
 const session = async (model, prompt, sentence) => {
   const empty = await mkdtemp(join(tmpdir(), "skill-run-"))
   try {
-    const { stdout } = await run("claude",
+    const launched = run("claude",
       [...flags, "--model", model, "--system-prompt", prompt,
         messageFor(sentence)],
-      { cwd: empty, maxBuffer: 1 << 26, timeout: 600000 })
+      { cwd: empty, maxBuffer: 1 << 26, timeout: sessionTimeoutMs })
+    // Close standard input, or the CLI waits for it before it starts.
+    launched.child.stdin.end()
+    const { stdout } = await launched
     return JSON.parse(stdout)
   } finally {
     await rm(empty, { recursive: true, force: true })
@@ -91,11 +99,12 @@ const session = async (model, prompt, sentence) => {
 const recordOne = async (outDirectory, model, prompt, item, log) => {
   const path = join(outDirectory, model, `${item.id}.txt`)
   if (existsSync(path)) return
-  const result = await session(model, prompt, item.sentence)
+  const { result, attempts } = await withRetries(() =>
+    session(model, prompt, item.sentence), `${model} ${item.id}`)
   if (result.is_error) throw new Error(`${model} ${item.id}: ${result.result}`)
   await writeFile(path, result.result)
   const usage = result.usage
-  log.push({ model, id: item.id,
+  log.push({ model, id: item.id, attempts,
     servedBy: Object.keys(result.modelUsage ?? {}),
     inputTokens: usage.input_tokens,
     cacheCreationTokens: usage.cache_creation_input_tokens,
@@ -134,6 +143,18 @@ const refuseChangedInputs = async (outDirectory, models, prompt, chosen) => {
   }
 }
 
+// Runs a session, trying a stalled (killed) one again; any other failure,
+// or a third stall, stops the run.
+const withRetries = async (start, label, attempt = 1) => {
+  try {
+    return { result: await start(), attempts: attempt }
+  } catch (error) {
+    if (!error.killed || attempt >= tries) throw error
+    console.log(`${label} stalled; trying again (${attempt + 1} of ${tries})`)
+    return withRetries(start, label, attempt + 1)
+  }
+}
+
 const inBatches = async (jobs, size) => {
   for (let start = 0; start < jobs.length; start += size) {
     await Promise.all(jobs.slice(start, start + size).map((job) => job()))
@@ -165,7 +186,16 @@ const main = async () => {
   }
   const jobs = models.flatMap((model) => chosen.map((item) =>
     () => recordOne(outDirectory, model, prompt, item, log)))
-  await inBatches(jobs, parallelSessions)
+  try {
+    await inBatches(jobs, parallelSessions)
+  } finally {
+    await writeRecord(outDirectory, models, prompt, chosen, log)
+  }
+}
+
+// Writes run.json, after a run that stopped part-way too, so the replies
+// already written keep their record.
+const writeRecord = async (outDirectory, models, prompt, chosen, log) => {
   const { stdout: version } = await run("claude", ["--version"])
   const { stdout: commit } = await run("git", ["rev-parse", "HEAD"])
   const recordPath = join(outDirectory, "run.json")

@@ -206,12 +206,13 @@ Analysis: [compound-object.json](compound-object.json).
 
 "Cotton grows in Egypt, India, and the United States." (A phrase from
 *Graded Lessons*, Lesson 46; corpus S02.) The phrase's object has three
-parts. The fork opens from the phrase's horizontal, a short stretch after
+parts, the last the name *United States*, one label like any name. The
+fork opens from the phrase's horizontal, a short stretch after
 the corner where the slant turns, and stands wholly below the line the
 phrase hangs from. Analysis:
 [compound-phrase-object.json](compound-phrase-object.json).
 
-![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and States, the and United under States; (and) and and written down the dotted line](compound-phrase-object-panel.svg)
+![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and United States, the under United States; (and) and and written down the dotted line](compound-phrase-object-panel.svg)
 
 ## Shared modifier
 

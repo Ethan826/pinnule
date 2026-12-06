@@ -49,7 +49,7 @@ a ruling change. Readings are in the task file's order.
 | N09 | 1 reading (no reference) | One reading: "grammar" lies between the conjuncts, so it is "studies"' own. |
 | N10 | refused: fused-clitic at 3-4 | "doesn't" joins "does" (aux) and "n't" (advmod), a fused clitic. |
 | S01 | 2 readings, the reference is reading 2 | Two readings: "Anxious" is "wives"' own or shared; the reference is the second. |
-| S02 | a parse-faithful alternate | Stanza tags "United" as a verb with amod, so it is an adjective; the reference has an attributive noun. |
+| S02 | a parse-faithful alternate | Stanza tags "United" as a verb with amod, so it is an adjective; the reference has the name "United States" (revised 2026-12-06, after the skill run). |
 | S03 | 2 readings, the reference is reading 2 | Two readings: "On Sundays" is "rested"'s own or shared; the reference is the second. |
 | S04 | the reference analysis |  |
 | S05 | refused: too-many-readings at 18 | Four ambiguous dependents ("king's", "brave", "ancient", "of the realm") make 16 readings, past the cap of four. E03 is the same sentence with enhanced edges. |

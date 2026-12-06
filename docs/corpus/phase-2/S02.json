@@ -16,11 +16,8 @@
                     { "head": { "noun": "Egypt" } },
                     { "head": { "noun": "India" } },
                     {
-                      "head": { "noun": "States" },
-                      "modifiers": [
-                        { "article": "the" },
-                        { "noun": "United" }
-                      ]
+                      "head": { "name": ["United", "States"] },
+                      "modifiers": [{ "article": "the" }]
                     }
                   ],
                   "joiners": [{ "understood": "and" }, { "conjunction": "and" }]

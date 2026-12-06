@@ -32,6 +32,7 @@ import Test.Compounds
   , single
   , understood
   )
+import Test.NameAnalyses (name)
 import Test.PhraseAnalyses (onNoun, onVerb, prepPhrase)
 
 -- | C11, HL 20.16: a correlative on a compound subject.
@@ -190,11 +191,10 @@ cottonGrows = analysisOf "Cotton grows in Egypt, India, and the United States."
   places = nominalOf
     ( coordinatedOf Nothing (phrase "Egypt" [])
         ( NonEmptyArray.cons' (understood "and" (phrase "India" []))
-            [ conjunction "and" theStates ]
+            [ conjunction "and" (name "United" [ "States" ] [ the "the" ]) ]
         )
     )
     []
-  theStates = phrase "States" [ the "the", Modifier.AttributiveNoun "United" ]
 
 -- | S03: a phrase shared by a compound predicate.
 onSundays ∷ Analysis
