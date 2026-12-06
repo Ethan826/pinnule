@@ -1,0 +1,43 @@
+Here is the Pinnule analysis of "The leaves fall very quietly."
+
+```json
+{
+  "format": 2,
+  "sentence": "The leaves fall very quietly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "quietly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *fall*. It has no direct object.
+- **Subject:** *leaves*, modified by the article *The*.
+- **Adverbs:** *quietly* tells how the leaves fall, so it modifies the verb. *Very* tells how quietly, so it modifies *quietly*.
+
+The sentence has only one sensible reading, so there is one alternative.
+
+I haven't run Pinnule's check on this. From a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

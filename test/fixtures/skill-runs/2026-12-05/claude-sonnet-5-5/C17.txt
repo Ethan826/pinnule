@@ -1,0 +1,43 @@
+This sentence is a simple clause with a compound subject (*James and John*), a compound predicate (*study and recite*) and a compound object that both verbs share (*grammar and arithmetic*):
+
+```json
+{
+  "format": 2,
+  "sentence": "James and John study and recite grammar and arithmetic.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "James" } },
+          { "head": { "noun": "John" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["study"] } },
+          { "verb": { "words": ["recite"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": {
+          "conjuncts": [
+            { "head": { "noun": "grammar" } },
+            { "head": { "noun": "arithmetic" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+*Grammar and arithmetic* is written once as `sharedObject` because it is what they both study and recite, so neither verb has an object of its own. I gave only one analysis because that is the natural reading.
+
+I haven't run Pinnule's check here, though this matches the skill's worked example for this sentence. To check and draw it, save the JSON as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

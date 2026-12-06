@@ -1,0 +1,59 @@
+This is the analysis in Pinnule's format 2. I didn't run `check` or `render` on it.
+
+```json
+{
+  "format": 2,
+  "sentence": "The mental, moral, and muscular powers are improved by use.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "powers" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "coordinated": {
+              "conjuncts": [
+                { "adjective": "mental" },
+                { "adjective": "moral" },
+                { "adjective": "muscular" }
+              ],
+              "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "improved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "noun": "use" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How the sentence breaks down:
+
+- **Verb:** *are improved*, including the helping verb *are*.
+- **Subject:** *powers*. There is no direct object.
+- **Article:** *The* modifies *powers* on its own, so it stays outside the joined group.
+- **Joined adjectives:** *mental, moral, and muscular* modify *powers* together. The comma between *mental* and *moral* stands for an understood *and*, while the *and* before *muscular* is written in the sentence.
+- **Prepositional phrase:** *by use* tells how the powers are improved, so it modifies the verb.
+
+I gave only one alternative because ordinary sense settles the reading.
+
+To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,33 @@
+"Benjamin Franklin invented the lightning-rod." is a simple sentence that Pinnule can draw.
+
+```json
+{
+  "format": 2,
+  "sentence": "Benjamin Franklin invented the lightning-rod.",
+  "alternatives": [
+    {
+      "subject": { "head": { "name": ["Benjamin", "Franklin"] } },
+      "predicate": {
+        "verb": { "words": ["invented"] },
+        "directObject": {
+          "head": { "noun": "lightning-rod" },
+          "modifiers": [{ "article": "the" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *invented*.
+- **Subject:** *Benjamin Franklin* is one person's name, so it is a single `name` head.
+- **Direct object:** *lightning-rod* is what he invented. The hyphen keeps it as one word.
+- **Modifier:** *the* is an article describing *lightning-rod*.
+
+The sentence has only one natural reading, so I gave one alternative. I haven't run Pinnule's `check` or `render` on this. To do that, save the JSON as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

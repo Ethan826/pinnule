@@ -1,0 +1,84 @@
+Every word of this sentence fits Pinnule's slots: a subject, a verb of three words and two prepositional phrases on the verb, each with a nested phrase. So it can be drawn.
+
+**Analysis**
+
+- **Verb:** *can be traced*. The helping verbs *can* and *be* are part of the verb.
+- **Subject:** What can be traced? *Gulf Stream*, the name of one thing written in two words, so it is a `name` head. *The* describes it.
+- **Direct object:** None. The verb is passive, and nothing after it receives the action.
+- **Modifiers of the verb:**
+  - *along the shores* tells where it can be traced. Inside it, *of the United States* tells which shores, so it modifies *shores*. *United States* is a name, and *the* describes it.
+  - *by the blueness* tells by what means it can be traced. Inside it, *of the water* tells which blueness, so it modifies *blueness*.
+
+**Word count:** *the* (lower case) appears four times: before *shores*, *United States*, *blueness* and *water*. *of* appears twice. The tree matches both counts.
+
+```json
+{
+  "format": 2,
+  "sentence": "The Gulf Stream can be traced along the shores of the United States by the blueness of the water.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Gulf", "Stream"] },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["can", "be", "traced"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "along",
+                "object": {
+                  "head": { "noun": "shores" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "name": ["United", "States"] },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "blueness" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "water" },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+There is one analysis, not several. Grammatically, *by the blueness of the water* could attach to *States* or *shores*, but ordinary sense settles it: it tells how the Stream is traced.
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

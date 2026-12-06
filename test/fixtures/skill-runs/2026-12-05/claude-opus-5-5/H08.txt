@@ -1,0 +1,85 @@
+Pinnule can draw this sentence. Every word fits a slot it supports: a compound predicate with a shared object, a modifier shared by the compound, and nested prepositional phrases.
+
+**Analysis**
+
+- **Verb.** *took* and *held* are two finite verbs with one subject, joined by *and*. The predicate is compound.
+- **Subject.** Who took and held? *Oxford*.
+- **Object.** Took and held what? *rank*. Both verbs share it, so it is the predicate's `sharedObject`.
+- **Modifiers.**
+  - *At the opening of the thirteenth century* tells when Oxford took rank and when it held it. It modifies both verbs, so it goes in `shared`. Inside it, *of the thirteenth century* tells which opening, so it modifies *opening*.
+  - *with the greatest schools of Europe* tells how Oxford took and held rank: alongside those schools. I've treated it as a second shared modifier of the two verbs. Inside it, *of Europe* tells which schools, so it modifies *schools*.
+
+```json
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "rank" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "phrase": {
+              "preposition": "with",
+              "object": {
+                "head": { "noun": "schools" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "greatest" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Europe" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+**Word count.** The sentence has three *the* and two *of*, and each one has its own place in the tree.
+
+**Another possible reading.** *with the greatest schools of Europe* could also describe the noun *rank* ("rank equal with the greatest schools"). In that case it would go among the `modifiers` of `sharedObject`, not in `shared`. I chose the verb reading because the phrase seems to say how Oxford took and held rank.
+
+**Checking it.** Save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

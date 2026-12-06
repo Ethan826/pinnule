@@ -1,0 +1,68 @@
+This sentence is a single clause, and every word fits a slot Pinnule can draw.
+
+- **Verb:** *was carried*, the helping verb *was* plus *carried*.
+- **Subject:** What was carried? The *body*.
+  - *The* describes *body*.
+  - *of the great Napoleon* tells which body, so it is a phrase on *body*. Inside that phrase, *the* and *great* describe *Napoleon*.
+- **Object:** There is no direct object, because nothing receives the action.
+- **Modifiers of the verb:**
+  - *back* tells where it was carried, so it is an adverb.
+  - *from St. Helena* and *to France* tell where from and where to. They are two separate phrases on the verb. They are not coordinated, because no conjunction joins them.
+  - *St. Helena* is a name of two words. *St.* keeps its period.
+
+```json
+{
+  "format": 2,
+  "sentence": "The body of the great Napoleon was carried back from St. Helena to France.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "body" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Napoleon" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "great" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "carried"],
+          "modifiers": [
+            { "adverb": "back" },
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": { "head": { "name": ["St.", "Helena"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "to",
+                "object": { "head": { "noun": "France" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I did not run Pinnule's checker on this. To check it and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

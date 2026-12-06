@@ -1,0 +1,58 @@
+The verb is *is stretched*, the subject head is *Bridge*, and there is no direct object. This sentence is also one of the skill's worked examples ("An adverb of a preposition").
+
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How the words attach:
+
+- **Subject:** *The* is an article and *Suspension* an attributive noun, both modifying *Bridge*.
+- **First phrase:** *across the Niagara river* modifies the verb. *Niagara* is an attributive noun on *river*.
+- **Second phrase:** *below the Falls* also modifies the verb. *just* says how far below, so it modifies the preposition *below* rather than the whole phrase.
+
+I haven't run `check` or `render` on this. To do that, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

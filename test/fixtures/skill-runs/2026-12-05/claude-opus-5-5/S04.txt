@@ -1,0 +1,43 @@
+This is the compound-predicate case: one subject with two verbs, and each verb has its own object.
+
+- **Verb:** two finite verbs, *studies* and *recites*, joined by *and*, with one subject. That makes a compound predicate.
+- **Subject:** *James*, a noun.
+- **Objects:** studies what? *grammar*. Recites what? *poems*. Each object belongs to its own verb only, so neither is a `sharedObject`.
+- **Joiner:** *and*, written in the sentence.
+
+Every word has a place: James, studies, grammar, and, recites, poems.
+
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+This is the same as the skill's own worked example for a compound predicate, which passes both `check` and `render`.

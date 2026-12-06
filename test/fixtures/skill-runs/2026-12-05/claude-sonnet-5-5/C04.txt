@@ -1,0 +1,33 @@
+```json
+{
+  "format": 2,
+  "sentence": "The timely suggestion was very kindly received.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "suggestion" },
+        "modifiers": [{ "article": "The" }, { "adjective": "timely" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "received"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "kindly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *was received*, including the helping verb *was*. It has no direct object.
+- **Subject:** *suggestion*, modified by the article *The* and the adjective *timely*.
+- **Adverbs:** *kindly* tells how the suggestion was received, so it modifies the verb. *Very* tells how kindly, so it modifies *kindly*.
+
+I haven't run this through Pinnule's `check` command.

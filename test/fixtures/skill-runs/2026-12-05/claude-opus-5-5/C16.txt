@@ -1,0 +1,79 @@
+**Analysis**
+
+- **Verb:** *are found*. *are* is a helping verb.
+- **Subject:** What are found? *forms* and *kinds*. Two noun phrases joined by *and* make a compound subject.
+  - *forms* is described by *All* and by the phrase *of the lever*.
+  - *kinds* is described by *all*, *the*, *principal* and the phrase *of hinges*. *All* and *all* differ in their capital letter, so each is written as the sentence has it.
+- **Direct object:** none. The verb is passive.
+- **Verb modifier:** *in the body* tells where they are found, so it modifies *are found*.
+
+Every word has a place. *the* appears three times, once each in *the lever*, *the principal kinds* and *the body*. Ordinary sense settles the reading: *of* does not take *the lever and all the principal kinds of hinges* as its object. So there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "forms" },
+            "modifiers": [
+              { "adjective": "All" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": {
+                    "head": { "noun": "lever" },
+                    "modifiers": [{ "article": "the" }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "kinds" },
+            "modifiers": [
+              { "adjective": "all" },
+              { "article": "the" },
+              { "adjective": "principal" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": { "head": { "noun": "hinges" } }
+                }
+              }
+            ]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "found"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "body" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run Pinnule's check on this. To check it and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

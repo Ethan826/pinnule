@@ -1,0 +1,60 @@
+Pinnule can draw this sentence. Every word fits one of its slots.
+
+**Analysis**
+
+1. **Verb:** *can breathe*. The helping verb *can* and the main verb *breathe* both go in `words`.
+2. **Subject:** Who can breathe? *Genius*, a noun.
+3. **Direct object:** none. *Breathe* takes no object here.
+4. **Modifiers:**
+   - *freely* tells how genius breathes, so it is an adverb of the verb.
+   - *in the atmosphere* tells where, so it is a phrase on the verb. Its object is *atmosphere*, which has the article *the*.
+   - *of freedom* tells which atmosphere, so it is a phrase nested among *atmosphere*'s modifiers.
+   - *only* limits the whole phrase *in the atmosphere of freedom* (there and nowhere else), not just the preposition *in*. It therefore goes in the phrase's own `modifiers`.
+
+Each of the 10 words appears in the tree exactly once.
+
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

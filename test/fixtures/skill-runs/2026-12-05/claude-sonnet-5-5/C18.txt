@@ -1,0 +1,53 @@
+```json
+{
+  "format": 2,
+  "sentence": "The moon revolves, and keeps the same side toward us.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "moon" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["revolves"] }
+          },
+          {
+            "verb": {
+              "words": ["keeps"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "toward",
+                    "object": { "head": { "pronoun": "us" } }
+                  }
+                }
+              ]
+            },
+            "directObject": {
+              "head": { "noun": "side" },
+              "modifiers": [{ "article": "the" }, { "adjective": "same" }]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+How I read it:
+
+- **Compound predicate:** *The moon* is the one subject of both *revolves* and *keeps*, joined by *and*. The comma doesn't start a second clause, since there is no new subject.
+- **Direct object:** *side*, modified by *the* and *same*, belongs only to *keeps*. *Revolves* has no object.
+- **Phrase:** *toward us* modifies *keeps*, since it tells which way the side is kept. It isn't shared with *revolves*. I read it as modifying the verb rather than describing *side*, so I gave only one analysis.
+
+I haven't run `check` or `render` on this. To verify it, save the JSON as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

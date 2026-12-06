@@ -1,0 +1,54 @@
+Pinnule can draw this sentence. It has one subject, *moon*, and a compound predicate of two verbs joined by *and*: *revolves*, which has no object, and *keeps*, whose object is *side*.
+
+- **Verb:** two finite verbs share the subject *moon*, so the predicate is compound. The comma before *and* is only punctuation. The sentence writes the conjunction *and*, so there is one written joiner.
+- **Subject:** *moon*, with the article *The*.
+- **Objects:** *revolves* has none. *Keeps* what? *side*, so *side* is the direct object of the second part only.
+- **Modifiers:** *the* and *same* describe *side*. *toward us* tells how or where the moon keeps the side, so it modifies *keeps* as a verb phrase, not the noun *side*. It belongs to the second part only, not to both verbs.
+
+```json
+{
+  "format": 2,
+  "sentence": "The moon revolves, and keeps the same side toward us.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "moon" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["revolves"] } },
+          {
+            "verb": {
+              "words": ["keeps"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "toward",
+                    "object": { "head": { "pronoun": "us" } }
+                  }
+                }
+              ]
+            },
+            "directObject": {
+              "head": { "noun": "side" },
+              "modifiers": [{ "article": "the" }, { "adjective": "same" }]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+The check confirms only that every word is placed exactly once. It cannot confirm that the grammar is right, so read the analysis against the reasoning above.

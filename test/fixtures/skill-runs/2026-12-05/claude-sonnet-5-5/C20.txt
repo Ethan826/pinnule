@@ -1,0 +1,44 @@
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite, Raleigh, was beheaded by James I.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [{ "possessive": { "head": { "noun": "Elizabeth's" } } }],
+        "appositive": { "head": { "noun": "Raleigh" } }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "name": ["James", "I"] } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How the sentence breaks down:
+
+- **Verb:** *was beheaded*, including the helping verb *was*.
+- **Subject:** *favorite*. The possessive *Elizabeth's* modifies it.
+- **Appositive:** *Raleigh*, set off by commas, names the favorite again.
+- **Phrase:** *by James I* modifies the verb. *James I* is a single name. I read the final period as ending the sentence, not as part of *I*.
+- **Direct object:** there is none, since the verb is passive.
+
+I wrote only one alternative because I see no real ambiguity here. I haven't run `check` or `render` on this JSON. To do that, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

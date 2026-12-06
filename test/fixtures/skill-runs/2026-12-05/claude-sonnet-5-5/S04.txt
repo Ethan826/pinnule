@@ -1,0 +1,36 @@
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+- **Subject:** *James*, a noun, shared by both verbs.
+- **Predicate:** compound, with *studies* and *recites* joined by the written conjunction *and*.
+- **Objects:** each verb has its own, *grammar* for *studies* and *poems* for *recites*, so there is no `sharedObject`.
+
+The sentence has only one sensible reading, so there is one alternative. It matches the compound-predicate example in the skill's `examples.md`. I haven't run `check` or `render` on it here. To do that from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

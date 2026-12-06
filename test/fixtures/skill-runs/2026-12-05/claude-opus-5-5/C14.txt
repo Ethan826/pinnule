@@ -1,0 +1,92 @@
+Pinnule can draw this sentence. Every word fits a slot it supports: a subject with an article and nested prepositional phrases, a one-word verb, and two coordinated phrases on the verb.
+
+**Analysis**
+
+1. **Verb:** *came*.
+2. **Subject:** Who came? *hero*.
+   - *The* is an article on *hero*.
+   - *of the Book* tells which hero, so it is a phrase on *hero*.
+   - Inside that phrase, *of Job* tells which Book, so it is a phrase on *Book*.
+3. **Direct object:** none. *Came* takes no object.
+4. **Verb modifiers:** He came from what? *from a strange land* and *of a strange parentage*. These are two whole phrases, each with its own preposition, joined by *and*. So they form one `coordinated` modifier of *came*. This is not one preposition with a compound object.
+
+I treated *Book of Job* as a noun with a phrase, which is how traditional grammar diagrams it. You could instead write the title as one name, `["Book", "of", "Job"]`, but that would hide the inner phrase.
+
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Each repeated word appears in the tree as often as in the sentence: *of* three times, *a* twice and *strange* twice. To check and draw it, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

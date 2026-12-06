@@ -1,0 +1,75 @@
+Pinnule can draw this sentence. Every word fits a slot it supports.
+
+**Analysis**
+
+1. **Verb:** *close*.
+2. **Subject:** what closes? The *petals*. *The* describes them, and so does the phrase *of the daisy*, which tells which petals.
+3. **Appositive:** *day's-eye* is set off by commas and names the daisy again. It is an appositive on *daisy*, the object of the phrase. It is a hyphenated compound noun, not a possessive, so it is one word with its apostrophe and hyphen kept.
+4. **Direct object:** none.
+5. **Verb modifiers:** the petals close when? *at night* and *in rainy weather*. These are two whole phrases, each with its own preposition, joined by *and*, so they form one coordinated modifier of the verb. *rainy* describes *weather* inside the second phrase.
+
+The sentence supports only one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "The petals of the daisy, day's-eye, close at night and in rainy weather.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "petals" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "daisy" },
+                "modifiers": [{ "article": "the" }],
+                "appositive": { "head": { "noun": "day's-eye" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["close"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "at",
+                      "object": { "head": { "noun": "night" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "weather" },
+                        "modifiers": [{ "adjective": "rainy" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I didn't run this through Pinnule's checker. To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,62 @@
+```json
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+**How the sentence breaks down:**
+- **Verb:** *was erected*
+- **Subject:** *observatory*, modified by *The*, *first*, *astronomical* and the phrase *in Europe*
+- **Direct object:** none, since the verb is passive
+- **Verb modifiers:** *at Seville* (where) and *by the Saracens* (by whom)
+
+I wrote one analysis because the ordinary sense is clear: *in Europe* says which observatory, while *at Seville* says where it was erected.
+
+This matches the worked example for this sentence in the Pinnule skill. I didn't run the check here. To check and draw it, save the JSON as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,65 @@
+"Day's-eye" is an appositive to *daisy*, since it renames the flower, not the petals. *At night* and *in rainy weather* are two phrases joined by *and*, and both modify *close*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The petals of the daisy, day's-eye, close at night and in rainy weather.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "petals" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "daisy" },
+                "modifiers": [{ "article": "the" }],
+                "appositive": { "head": { "noun": "day's-eye" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["close"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "at",
+                      "object": { "head": { "noun": "night" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "weather" },
+                        "modifiers": [{ "adjective": "rainy" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run this through Pinnule's checker. To check and draw it, save it as `sentence.json` and run this from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

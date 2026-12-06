@@ -1,0 +1,16 @@
+**Pinnule can't draw this sentence yet, so I haven't written an analysis.**
+
+**The missing construct:** *New York* is a name of two words used to describe a noun. *New York* tells which press, so it is a modifier of *press*. Pinnule accepts a name of several words (`{ "name": [...] }`) only as a head or as a possessive's head. Among a noun's modifiers it takes only `article`, `adjective`, `noun`, `possessive`, `phrase` or `coordinated`.
+
+I won't work around this, because each workaround would give a wrong analysis:
+- **`{ "noun": "New York" }`** is refused, because a word can't contain a space.
+- **Splitting it**, with *New* as an adjective of *press* and *York* as an attributive noun, misrepresents the grammar. *New* doesn't describe the press.
+- **Making *New* modify *York*** isn't possible either, because an attributive noun can't carry modifiers.
+- **Making `["New", "York", "press"]` one name** is wrong, because *press* isn't part of the name.
+
+**The rest of the sentence is drawable:**
+- **Verb:** *are quoted*.
+- **Subject:** *opinions*, with *The* and the phrase *of the … press*. Inside that phrase, *press* has the article *the*.
+- **Verb modifier:** *in every port and in every capital*. This is two phrases, each with its own preposition, joined by *and*. It would be written as one `coordinated` modifier of the verb, and *every* would be an adjective in each phrase.
+
+Once Pinnule accepts a name among a noun's modifiers, this sentence can be encoded.

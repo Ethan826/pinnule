@@ -1,0 +1,86 @@
+This is the analysis of the sentence, which has one reading:
+
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+**How it breaks down**
+- **Core:** The subject is *hero* and the verb is *came*. There is no direct object.
+- **Subject modifiers:** *The* and the phrase *of the Book* describe *hero*. Inside that phrase, *of Job* describes *Book*.
+- **Verb modifiers:** *from a strange land* and *of a strange parentage* are two complete phrases joined by *and*, so they form one coordinated modifier of *came*. Each *a strange* belongs to its own phrase's object.
+
+I haven't run the check on this. To check and draw it, save the JSON as `sentence.json` and run this from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

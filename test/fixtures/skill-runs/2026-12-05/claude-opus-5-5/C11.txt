@@ -1,0 +1,34 @@
+Pinnule can draw this sentence. Every word has a place:
+
+- **Verb:** *applauded*.
+- **Subject:** who applauded? *friend* and *foe*, two nouns joined by *and*, so the subject is compound.
+- **Correlative:** *Both … and* is a correlative pair. *Both* goes in the compound's `correlative` field, and *and* is its joiner.
+- **Direct object:** there is none, and no word modifies anything else.
+
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+This is the skill's own worked example of a correlative, which is documented to pass `check` and `render`. I did not run the checker here. To check it and draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

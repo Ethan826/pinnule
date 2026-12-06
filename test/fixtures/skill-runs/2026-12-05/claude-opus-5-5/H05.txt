@@ -1,0 +1,60 @@
+Pinnule can draw this sentence: every word fits one of its slots.
+
+**Analysis**
+
+1. **Verb:** *jumps*.
+2. **Subject:** *cow*, with the article *the*.
+3. **Direct object:** none. Nothing receives the jumping.
+4. **Modifiers of the verb:**
+   - *In Mother Goose* tells where the cow jumps, so it is a phrase on the verb. *Mother Goose* is the name of one thing in two words, so it is one `name` head.
+   - *over the moon* tells where the cow jumps, so it is a second phrase on the verb.
+   - *clear* means "completely" and tells how far over. It modifies the preposition *over* alone, as *just* does in *just below the Falls*. So *over* is written as a word object with *clear* among its modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "In Mother Goose the cow jumps clear over the moon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cow" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["jumps"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "In",
+                "object": { "head": { "name": ["Mother", "Goose"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "over",
+                  "modifiers": [{ "adverb": "clear" }]
+                },
+                "object": {
+                  "head": { "noun": "moon" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+**Another reading:** *clear* could instead limit the whole phrase *over the moon*. In that case, take `clear` out of the preposition's word object, make the preposition the plain string `"over"`, and put `"modifiers": [{ "adverb": "clear" }]` on the phrase. I judge the preposition reading the natural one, because *clear* measures how far over, so I wrote one alternative.

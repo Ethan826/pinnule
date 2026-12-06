@@ -1,0 +1,91 @@
+Pinnule can draw this sentence. Every word fills a slot it supports.
+
+**Analysis**
+
+- **Verb:** *was used*. *Was* is a helping verb.
+- **Subject:** What was used? *sort*. It takes the article *A* and the phrase *of gunpowder*, which says what sort.
+- **Direct object:** none. The verb is passive.
+- **Modifiers of the verb:**
+  - *at an early period* says when it was used.
+  - *in China* and *in other parts of Asia* say where. They are two whole phrases, each with its own *in*, joined by *and*. So they are one coordinated modifier of the verb, not one phrase with a compound object.
+  - Inside the second phrase, *other* and *of Asia* describe *parts*.
+- *in China* could in principle describe *period*. In ordinary sense, though, it says where the gunpowder was used, the same as *in other parts of Asia*. So it modifies the verb, and I give only one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "A sort of gunpowder was used at an early period in China and in other parts of Asia.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "sort" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": { "head": { "noun": "gunpowder" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "used"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": {
+                  "head": { "noun": "period" },
+                  "modifiers": [
+                    { "article": "an" },
+                    { "adjective": "early" }
+                  ]
+                }
+              }
+            },
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": { "head": { "noun": "China" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "parts" },
+                        "modifiers": [
+                          { "adjective": "other" },
+                          {
+                            "phrase": {
+                              "preposition": "of",
+                              "object": { "head": { "noun": "Asia" } }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

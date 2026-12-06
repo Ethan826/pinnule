@@ -1,0 +1,40 @@
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

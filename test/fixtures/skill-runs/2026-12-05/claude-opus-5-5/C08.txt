@@ -1,0 +1,63 @@
+Pinnule can draw this sentence. Every word fits a slot it supports.
+
+**Analysis**
+
+1. **Verb:** *is stretched*. This is a passive verb, so the helping verb *is* goes in the verb's words.
+2. **Subject:** What is stretched? *Bridge*. *The* is an article that modifies it. *Suspension* is an attributive noun that tells what kind of bridge.
+3. **Direct object:** None. The verb is passive, and nothing after it receives the action.
+4. **Modifiers of the verb:**
+   - *across the Niagara river* tells where it is stretched, so it is a phrase on the verb. Its object *river* has the article *the* and the attributive noun *Niagara*.
+   - *below the Falls* is a second phrase on the verb. *just* tells how far below, so it modifies the preposition *below* alone, not the whole phrase. *below* is therefore written as a word object with *just* as its modifier.
+
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I gave one analysis because ordinary sense settles the reading. *just* measures the distance below the Falls. It does not limit the phrase the way *only* would.
+
+This is the same analysis as the skill's worked example, "An adverb of a preposition," which passes the check. To check it in a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

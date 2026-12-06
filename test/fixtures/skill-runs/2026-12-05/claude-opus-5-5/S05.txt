@@ -1,0 +1,99 @@
+I've written the analysis to `sentence.json`. It parses as valid JSON, but I couldn't run Pinnule's `check` because there's no Pinnule install on this machine. To check it from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+## The analysis
+
+```json
+{
+  "format": 2,
+  "sentence": "The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "sailors" } },
+          { "head": { "noun": "soldiers" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "possessive": {
+              "head": { "noun": "king's" },
+              "modifiers": [{ "article": "The" }]
+            }
+          },
+          { "adjective": "brave" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["marched"],
+          "modifiers": [
+            { "adverb": "swiftly" },
+            {
+              "phrase": {
+                "preposition": "through",
+                "object": {
+                  "head": { "noun": "streets" },
+                  "modifiers": [
+                    { "article": "the" },
+                    { "adjective": "narrow" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "Dover" },
+                          "appositive": {
+                            "conjuncts": [
+                              { "head": { "noun": "port" } },
+                              { "head": { "noun": "fortress" } }
+                            ],
+                            "joiners": [{ "conjunction": "and" }],
+                            "shared": [
+                              { "article": "the" },
+                              { "adjective": "ancient" },
+                              {
+                                "phrase": {
+                                  "preposition": "of",
+                                  "object": {
+                                    "head": { "noun": "realm" },
+                                    "modifiers": [{ "article": "the" }]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## How the sentence breaks down
+
+- **Verb:** *marched*.
+- **Subject:** *sailors and soldiers* is a compound subject. *The king's* and *brave* go in its `shared` list because they describe both groups. *The* goes among the modifiers of the possessive *king's*, because it describes the king, not the sailors.
+- **Verb modifiers:**
+  - *swiftly* is an adverb.
+  - *through the narrow streets* is a phrase.
+  - Inside that phrase, *of Dover* describes *streets*.
+- **Appositive:** *the ancient port and fortress of the realm* renames *Dover* and is set off by a comma. It is a compound appositive on the object of a preposition, which Pinnule allows. *the*, *ancient* and *of the realm* describe both *port* and *fortress*, so they are shared.
+- **Word count:** all 22 words are placed, including each *the*, *of* and *and* as often as the sentence has them.
+
+## A judgement call
+
+*brave* and *of the realm* could each describe only the nearest noun: brave sailors only, or a fortress of the realm only. Ordinary sense reads them as describing both nouns, so I gave one analysis rather than alternatives. If you mean one of the narrower readings, move that modifier from `shared` into that conjunct's own `modifiers`.

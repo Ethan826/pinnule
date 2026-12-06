@@ -1,0 +1,44 @@
+This is the worked example in the skill. The analysis:
+
+- **Verb:** *died*
+- **Subject:** *morning*, described by the article *The* and the adjective *breezy*
+- **Direct object:** none
+- **Verb modifier:** *died* into what? The phrase *into silent noon* tells where, so it modifies the verb. Its object *noon* has its own adjective, *silent*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reading, so the analysis has one alternative. All seven words appear exactly once, with their original capitalization. To check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

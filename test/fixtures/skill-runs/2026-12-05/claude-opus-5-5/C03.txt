@@ -1,0 +1,54 @@
+Pinnule can draw this sentence. Every word fits one of its slots: a pronoun subject, a one-word verb, and adverbs nested inside one another.
+
+**Analysis**
+
+1. **Verb:** *travel*.
+2. **Subject:** Who travels? *We*, a pronoun.
+3. **Direct object:** none. Nothing answers "travel what?"
+4. **Modifiers:**
+   - *now* tells when we travel, so it modifies the verb.
+   - *rapidly* tells how we travel, so it modifies the verb.
+   - *more* tells how rapidly, so it modifies *rapidly*.
+   - *still* tells how much more, so it modifies *more*.
+
+So *still* goes inside *more*, which goes inside *rapidly*. *Now* has no modifiers, so it stays a plain string. Nothing in the sentence supports a second reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "We now travel still more rapidly.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "We" } },
+      "predicate": {
+        "verb": {
+          "words": ["travel"],
+          "modifiers": [
+            { "adverb": "now" },
+            {
+              "adverb": {
+                "word": "rapidly",
+                "modifiers": [
+                  {
+                    "adverb": {
+                      "word": "more",
+                      "modifiers": [{ "adverb": "still" }]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+This sentence is also the skill's own worked example for "an adverb that modifies an adverb," so the encoding matches the documented shape exactly. To check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

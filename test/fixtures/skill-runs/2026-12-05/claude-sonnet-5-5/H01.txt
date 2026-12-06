@@ -1,0 +1,48 @@
+```json
+{
+  "format": 2,
+  "sentence": "A somewhat dangerous pass had been reached quite unexpectedly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pass" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "dangerous",
+              "modifiers": [{ "adverb": "somewhat" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["had", "been", "reached"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "unexpectedly",
+                "modifiers": [{ "adverb": "quite" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *had been reached*, including both helping verbs. It is passive, so there is no direct object.
+- **Subject:** *pass*, a noun, modified by the article *A* and the adjective *dangerous*.
+- ***somewhat*:** It tells how dangerous, so it modifies *dangerous* rather than *pass*.
+- ***quite unexpectedly*:** *Unexpectedly* tells how the pass was reached, so it modifies the verb. *Quite* tells how unexpectedly, so it modifies *unexpectedly*.
+
+There is only one sensible reading, so I gave one alternative. I haven't run Pinnule's `check` or `render` on this. To do that, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

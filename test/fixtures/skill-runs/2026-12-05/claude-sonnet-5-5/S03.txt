@@ -1,0 +1,43 @@
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+- **Subject:** *villagers*, modified by the article *the*.
+- **Predicate:** a compound of *rested* and *prayed*, joined by *and*. Neither verb has a direct object.
+- **Shared modifier:** *On Sundays* tells when the villagers both rested and prayed, so it is in the predicate's `shared` list rather than under one verb.
+
+I wrote one analysis because ordinary sense favors reading *On Sundays* as applying to both verbs.
+
+This matches the worked example for this sentence in the skill's `examples.md`. I didn't run the checker here. To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

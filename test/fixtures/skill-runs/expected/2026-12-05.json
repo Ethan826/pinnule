@@ -1,0 +1,342 @@
+{
+  "claude-opus-5-5/C01": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C02": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C03": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C04": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C05": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C06": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C07": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C08": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C09": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C10": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C11": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C12": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C13": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C14": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C15": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C16": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C17": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C18": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C19": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C20": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C21": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C22": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C23": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C24": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C25": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/C26": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H01": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H02": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H03": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H04": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H05": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H06": {
+    "group": "held-out",
+    "outcome": "no-json-found"
+  },
+  "claude-opus-5-5/H07": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H08": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H09": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/H10": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/S01": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/S02": {
+    "group": "corpus",
+    "outcome": "differs",
+    "differences": [
+      "alternatives[0].predicate.verb.modifiers[0].phrase.object.conjuncts[2].head",
+      "alternatives[0].predicate.verb.modifiers[0].phrase.object.conjuncts[2].modifiers"
+    ]
+  },
+  "claude-opus-5-5/S03": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/S04": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-opus-5-5/S05": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C01": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C02": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C03": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C04": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C05": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C06": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C07": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C08": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C09": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C10": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C11": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C12": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C13": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C14": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C15": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C16": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C17": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C18": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C19": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C20": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C21": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C22": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C23": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C24": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C25": {
+    "group": "corpus",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/C26": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H01": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H02": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H03": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H04": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H05": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H06": {
+    "group": "held-out",
+    "outcome": "no-json-found"
+  },
+  "claude-sonnet-5-5/H07": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H08": {
+    "group": "held-out",
+    "outcome": "differs",
+    "differences": [
+      "alternatives[0].predicate.shared",
+      "alternatives[0].predicate.sharedObject.modifiers"
+    ]
+  },
+  "claude-sonnet-5-5/H09": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/H10": {
+    "group": "held-out",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/S01": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/S02": {
+    "group": "corpus",
+    "outcome": "differs",
+    "differences": [
+      "alternatives[0].predicate.verb.modifiers[0].phrase.object.conjuncts[2].head",
+      "alternatives[0].predicate.verb.modifiers[0].phrase.object.conjuncts[2].modifiers"
+    ]
+  },
+  "claude-sonnet-5-5/S03": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/S04": {
+    "group": "in-skill",
+    "outcome": "match"
+  },
+  "claude-sonnet-5-5/S05": {
+    "group": "corpus",
+    "outcome": "match"
+  }
+}

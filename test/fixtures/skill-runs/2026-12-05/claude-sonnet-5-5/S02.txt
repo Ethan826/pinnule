@@ -1,0 +1,52 @@
+Here is the Pinnule analysis. The sentence has one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "Cotton grows in Egypt, India, and the United States.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Cotton" } },
+      "predicate": {
+        "verb": {
+          "words": ["grows"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "conjuncts": [
+                    { "head": { "noun": "Egypt" } },
+                    { "head": { "noun": "India" } },
+                    {
+                      "head": { "name": ["United", "States"] },
+                      "modifiers": [{ "article": "the" }]
+                    }
+                  ],
+                  "joiners": [
+                    { "understood": "and" },
+                    { "conjunction": "and" }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Core:** *Cotton* is the subject and *grows* is the verb. There is no direct object.
+- **Phrase:** *in Egypt, India, and the United States* modifies *grows*. It is one preposition with a compound object of three parts.
+- **Conjunctions:** The comma between *Egypt* and *India* stands for an understood *and*. The *and* before *the United States* is written in the sentence.
+- **Name:** *United States* is a single two-word name. *the* modifies only that part, so it isn't shared across the compound.
+
+I checked this against the format rules by reading it through, but I didn't run it through Pinnule. To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

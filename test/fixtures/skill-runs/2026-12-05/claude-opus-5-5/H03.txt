@@ -1,0 +1,42 @@
+The verb is *has swept*, with the helping verb *has*. What has swept? A *gale*, the subject's head, described by the article *A* and the adjectives *furious* and *equinoctial*. Nothing receives the action, so there is no direct object.
+
+Two adverbs modify the verb:
+
+- *just* tells when the gale swept. It means "a moment ago."
+- *by* tells where the gale swept. It has no object, so it is an adverb, not a preposition.
+
+```json
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [
+            { "adverb": "just" },
+            { "adverb": "by" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check it and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

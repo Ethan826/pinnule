@@ -1,0 +1,40 @@
+This is a simple sentence that Pinnule can draw.
+
+- **Verb:** *will be welcomed*. The helping verbs *will* and *be* belong to it, even though adverbs come between the words.
+- **Subject:** *You*, a pronoun.
+- **Direct object:** none, since the verb is passive.
+- **Modifiers:** *undoubtedly* and *cordially* are adverbs of the verb. *Very* tells how cordially, so it modifies *cordially*.
+
+```json
+{
+  "format": 2,
+  "sentence": "You will undoubtedly be very cordially welcomed.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "You" } },
+      "predicate": {
+        "verb": {
+          "words": ["will", "be", "welcomed"],
+          "modifiers": [
+            { "adverb": "undoubtedly" },
+            {
+              "adverb": {
+                "word": "cordially",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run `check` or `render` on this. To do so from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

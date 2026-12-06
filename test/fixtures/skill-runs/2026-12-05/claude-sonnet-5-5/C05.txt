@@ -1,0 +1,66 @@
+This sentence is within what Pinnule can draw, and it has one sensible reading:
+
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+**How it breaks down:**
+- **Verb:** *depends*
+- **Subject:** *pitch*, modified by *The* and the phrase *of the musical note*
+- **Direct object:** none
+- **Verb modifier:** the phrase *upon the rapidity of vibration*
+- **Nested phrase:** *of vibration* modifies *rapidity*
+
+I haven't run the check on this. It matches the worked example for this sentence in the skill's `examples.md`. To check and draw it, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

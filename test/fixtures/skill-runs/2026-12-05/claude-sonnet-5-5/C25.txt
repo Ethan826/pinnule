@@ -1,0 +1,72 @@
+"Are derived" is the verb and "features" is the subject head, with no direct object. Pinnule can draw every construct in the sentence.
+
+```json
+{
+  "format": 2,
+  "sentence": "The best features of King James's translation of the Bible are derived from Tyndale's version.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "features" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "best" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "translation" },
+                "modifiers": [
+                  { "possessive": { "head": { "name": ["King", "James's"] } } },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "Bible" },
+                        "modifiers": [{ "article": "the" }]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "derived"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": {
+                  "head": { "noun": "version" },
+                  "modifiers": [
+                    { "possessive": { "head": { "noun": "Tyndale's" } } }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How the words attach:
+
+- **"of King James's translation"** modifies *features*.
+- **"King James's"** is a single possessive name modifying *translation*.
+- **"of the Bible"** modifies *translation*.
+- **"from Tyndale's version"** modifies the verb *are derived*.
+
+I wrote one analysis because the sense of the sentence settles these attachments. I haven't run `check` or `render` on it. To do so, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

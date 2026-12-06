@@ -1,0 +1,55 @@
+Here is the Pinnule analysis. The sentence supports one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+**How the words attach:**
+- **Subject:** *Genius*
+- **Verb:** *can breathe*, including the helping verb *can*. There is no direct object.
+- ***freely*:** an adverb telling how genius can breathe.
+- ***in the atmosphere*:** a prepositional phrase modifying the verb, telling where.
+- ***of freedom*:** a phrase inside that one, describing *atmosphere*.
+- ***only*:** an adverb limiting the whole *in* phrase (only there), so it sits in the phrase's own `modifiers`.
+
+I haven't run `check` or `render` on this. To do so from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

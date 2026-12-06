@@ -1,0 +1,97 @@
+The sentence has one subject, *history*, and two verbs joined by *and*: *rests* and *forms*. That makes it a compound predicate, not two clauses.
+
+- **Verbs:** *rests* has no object. Its phrase *on the authority of Homer* tells what it rests on, so the phrase modifies *rests*. *forms* has the direct object *subject*.
+- **Subject:** The head is *history*. *The* describes it, and so does the phrase *of the Trojan war*. Inside that phrase, *the* and *Trojan* describe *war*.
+- **Inner phrases:** *of Homer* describes *authority*. *of the noblest poem* describes *subject*, and *of antiquity* describes *poem*.
+
+Each part keeps its own modifiers, so nothing goes in `shared`.
+
+```json
+{
+  "format": 2,
+  "sentence": "The history of the Trojan war rests on the authority of Homer, and forms the subject of the noblest poem of antiquity.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "history" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "war" },
+                "modifiers": [{ "article": "the" }, { "adjective": "Trojan" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": {
+              "words": ["rests"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "on",
+                    "object": {
+                      "head": { "noun": "authority" },
+                      "modifiers": [
+                        { "article": "the" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "Homer" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "verb": { "words": ["forms"] },
+            "directObject": {
+              "head": { "noun": "subject" },
+              "modifiers": [
+                { "article": "the" },
+                {
+                  "phrase": {
+                    "preposition": "of",
+                    "object": {
+                      "head": { "noun": "poem" },
+                      "modifiers": [
+                        { "article": "the" },
+                        { "adjective": "noblest" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "antiquity" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+I checked the word counts by hand against the sentence:
+- *The* appears once.
+- *the* appears 4 times: *the Trojan*, *the authority*, *the subject*, *the noblest*.
+- *of* appears 4 times.
+- Every other word appears once.
+
+I haven't run Pinnule's own `check` on it. If you'd like that confirmation, save the JSON as `sentence.json` in a Pinnule checkout and run `node bin/pinnule.mjs check sentence.json`. To draw it, run `node bin/pinnule.mjs render sentence.json > sentence.svg`.

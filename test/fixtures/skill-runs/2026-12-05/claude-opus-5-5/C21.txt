@@ -1,0 +1,58 @@
+**Analysis:**
+
+- **Verb:** *was beheaded*, a helping verb and the main verb.
+- **Subject:** Who was beheaded? *St. Paul*, the name of one person in two words, so it is one `name` head. The period stays on *St.*
+- **Appositive:** *the apostle*, set off by commas, names St. Paul again. Its head is *apostle*, and its article is *the*.
+- **Direct object:** none.
+- **Modifiers:** *in the reign* tells when he was beheaded, so it modifies the verb. Inside that phrase, *of Nero* tells which reign, so it goes among the modifiers of *reign*.
+
+```json
+{
+  "format": 2,
+  "sentence": "St. Paul, the apostle, was beheaded in the reign of Nero.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["St.", "Paul"] },
+        "appositive": {
+          "head": { "noun": "apostle" },
+          "modifiers": [{ "article": "the" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "reign" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "Nero" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word of the sentence has exactly one place in this analysis. The sentence has two *the*s, and each appears once: one on *apostle*, one on *reign*.
+
+I haven't run the check. To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

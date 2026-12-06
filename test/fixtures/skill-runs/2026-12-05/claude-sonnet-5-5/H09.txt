@@ -1,0 +1,100 @@
+This sentence has one subject, *history*, and a compound predicate, *rests … and forms …*. Pinnule can draw it.
+
+```json
+{
+  "format": 2,
+  "sentence": "The history of the Trojan war rests on the authority of Homer, and forms the subject of the noblest poem of antiquity.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "history" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "war" },
+                "modifiers": [{ "article": "the" }, { "adjective": "Trojan" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": {
+              "words": ["rests"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "on",
+                    "object": {
+                      "head": { "noun": "authority" },
+                      "modifiers": [
+                        { "article": "the" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "Homer" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "verb": { "words": ["forms"] },
+            "directObject": {
+              "head": { "noun": "subject" },
+              "modifiers": [
+                { "article": "the" },
+                {
+                  "phrase": {
+                    "preposition": "of",
+                    "object": {
+                      "head": { "noun": "poem" },
+                      "modifiers": [
+                        { "article": "the" },
+                        { "adjective": "noblest" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "antiquity" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+**How the sentence breaks down**
+
+- **Subject:** *history*, modified by *The* and by the phrase *of the Trojan war*.
+- **First predicate:** *rests*, modified by *on the authority of Homer*.
+- **Second predicate:** *forms*, with the direct object *subject*. The phrase *of the noblest poem of antiquity* modifies *subject*, and *of antiquity* modifies *poem*.
+- **Conjunction:** *and* joins the two predicates. Neither has its own subject, so this is a compound predicate rather than two clauses.
+
+I read *Trojan* as an adjective, and there is only one alternative because I see no real ambiguity.
+
+I haven't run Pinnule's `check` or `render` on this. To do that from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,35 @@
+Benjamin Franklin invented the lightning-rod.
+
+- **Verb:** *invented*.
+- **Subject:** Who invented? *Benjamin Franklin*, the name of one person in two words, so it is one `name` head.
+- **Direct object:** Invented what? *lightning-rod*. The hyphen keeps it one word, and it is written as the sentence prints it.
+- **Modifier:** *the* is an article describing *lightning-rod*.
+
+Every word has a place, and the sentence uses only constructs Pinnule draws. It has one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "Benjamin Franklin invented the lightning-rod.",
+  "alternatives": [
+    {
+      "subject": { "head": { "name": ["Benjamin", "Franklin"] } },
+      "predicate": {
+        "verb": { "words": ["invented"] },
+        "directObject": {
+          "head": { "noun": "lightning-rod" },
+          "modifiers": [{ "article": "the" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run the checker on this. To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

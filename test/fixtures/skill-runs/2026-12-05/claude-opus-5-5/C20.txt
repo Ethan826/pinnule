@@ -1,0 +1,50 @@
+Pinnule can draw this sentence. Every word fits one of its slots:
+
+- **Verb:** *was beheaded*, the helping verb and the main verb together.
+- **Subject:** Who was beheaded? The *favorite*, so that is the subject's head.
+- **Possessive:** Whose favorite? *Elizabeth's*, a possessive that modifies *favorite*.
+- **Appositive:** *Raleigh*, set off by commas, names the favorite again. It is the subject's appositive.
+- **Phrase on the verb:** *by James I* tells by whom he was beheaded. Its object is the name *James I*, written as one head, `["James", "I"]`. The sentence's final period is stripped from *I* by the check.
+
+There is no direct object, since a passive verb takes none here.
+
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite, Raleigh, was beheaded by James I.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [
+          { "possessive": { "head": { "noun": "Elizabeth's" } } }
+        ],
+        "appositive": { "head": { "noun": "Raleigh" } }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "name": ["James", "I"] } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Pinnule should draw *favorite ( Raleigh )* on the subject line, with *Elizabeth's* on a slant beneath *favorite*. *Was beheaded* stands on the verb line, and *by* hangs under it with *James I* as its object.
+
+To verify, save the analysis as `sentence.json` in a Pinnule checkout and run these commands:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,44 @@
+In this analysis, the verb is *travel* and the subject is *We*. There is no direct object. *Now* (when) and *rapidly* (how) modify the verb, *more* modifies *rapidly*, and *still* modifies *more*.
+
+```json
+{
+  "format": 2,
+  "sentence": "We now travel still more rapidly.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "We" } },
+      "predicate": {
+        "verb": {
+          "words": ["travel"],
+          "modifiers": [
+            { "adverb": "now" },
+            {
+              "adverb": {
+                "word": "rapidly",
+                "modifiers": [
+                  {
+                    "adverb": {
+                      "word": "more",
+                      "modifiers": [{ "adverb": "still" }]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I wrote one alternative because ordinary sense reads *still* as intensifying *more* ("even more rapidly").
+
+This matches the worked example for this sentence in the skill, but I haven't run `check` or `render` on it here. To do that from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,46 @@
+This analysis follows Pinnule's format 2. The sentence is also one of the skill's worked examples. I haven't run `check` or `render` on it here.
+
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *died*. It has no direct object.
+- **Subject:** *morning*, modified by the article *The* and the adjective *breezy*.
+- **Phrase:** *into silent noon* modifies *died*. *into* is the preposition, *noon* is its object, and *silent* describes *noon*.
+
+I gave only one alternative because ordinary sense settles the reading.
+
+To check and draw it, save the JSON as `sentence.json` and run this from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

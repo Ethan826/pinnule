@@ -1,0 +1,49 @@
+Pinnule can draw this sentence. It is a simple passive sentence with no clauses, complements or verbals.
+
+**Analysis**
+
+1. **Verb:** *is shot*. This is a passive verb, with the helping verb *is* and the participle *shot*. Both go in `words`. *Shot* is part of the verb here, not a complement describing the subject.
+2. **Subject:** What is shot? The *bolt*, so *bolt* is the head.
+3. **Direct object:** There is none, because the verb is passive.
+4. **Modifiers:**
+   - Whose bolt? *fool's*. It is a possessive of *bolt*.
+   - *A* describes *fool's* ("a fool"), not *bolt*. So it goes among the possessive's own modifiers. This matches the *A fool's bolt* case in the skill.
+   - *soon* tells when the bolt is shot, so it is an adverb of the verb.
+
+Every word has a place: A, fool's, bolt, is, soon, shot.
+
+```json
+{
+  "format": 2,
+  "sentence": "A fool's bolt is soon shot.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bolt" },
+        "modifiers": [
+          {
+            "possessive": {
+              "head": { "noun": "fool's" },
+              "modifiers": [{ "article": "A" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "shot"],
+          "modifiers": [{ "adverb": "soon" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

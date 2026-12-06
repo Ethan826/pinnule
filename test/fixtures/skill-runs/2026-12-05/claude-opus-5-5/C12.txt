@@ -1,0 +1,60 @@
+Pinnule can draw this sentence. Every word fits a slot it supports:
+
+- **Verb:** *are improved*. The helping verb *are* and the main verb *improved* both go in `words`.
+- **Subject:** What is improved? *powers*, the head.
+- **Direct object:** None. The verb is passive, so nothing receives the action after it.
+- **Modifiers of *powers*:**
+  - *The* describes *powers* by itself, so it is an ordinary article.
+  - *mental, moral, and muscular* are three adjectives joined to describe *powers* together, so they form one `coordinated` modifier.
+  - The comma between *mental* and *moral* stands for an *and* the sentence leaves out, so that joiner is `understood`. The written *and* is a `conjunction`.
+- **Modifier of the verb:** *by use* tells how the powers are improved. It is a prepositional phrase on the verb, with object *use*.
+
+The sentence has only one reasonable reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "The mental, moral, and muscular powers are improved by use.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "powers" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "coordinated": {
+              "conjuncts": [
+                { "adjective": "mental" },
+                { "adjective": "moral" },
+                { "adjective": "muscular" }
+              ],
+              "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "improved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "noun": "use" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+This is the same as the skill's worked example "Coordinated adjectives", which the documentation says passes `check` and `render`. To check and draw it yourself from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,44 @@
+Pinnule can draw this sentence.
+
+1. **Verb:** *rested* and *prayed* are two finite verbs joined by *and*. They share one subject, so the predicate is compound. Neither verb has an object.
+2. **Subject:** Who rested and prayed? *villagers*, a noun. The article *the* describes it.
+3. **Modifier:** *On Sundays* tells when the villagers did both things. It is a phrase that describes the whole compound predicate, so it goes in the predicate's `shared` list rather than under either verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+The analysis uses every word exactly once, and the capitalized *On* is copied as the sentence writes it. I wrote a single alternative because the phrase comes before the whole predicate, which makes the shared reading the natural one.
+
+To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

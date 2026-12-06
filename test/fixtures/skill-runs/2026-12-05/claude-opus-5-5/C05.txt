@@ -1,0 +1,64 @@
+This is exactly the worked example "A phrase inside a phrase" in the skill. Here is the analysis.
+
+**Analysis**
+- **Verb:** *depends*
+- **Subject:** *pitch*, with the article *The* and the phrase *of the musical note*. The phrase tells which pitch.
+- **Direct object:** none
+- **Verb modifier:** the phrase *upon the rapidity of vibration*, which tells what the pitch depends upon. Inside it, *of vibration* describes *rapidity*, so it sits among the modifiers of that object.
+
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Each of the 12 words appears once in the tree. *The* and *the* are kept distinct, and both instances of *of* are placed. The sentence has one reading, so I gave one alternative. To check and draw it, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

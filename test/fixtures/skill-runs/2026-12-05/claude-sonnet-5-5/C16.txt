@@ -1,0 +1,76 @@
+This analysis uses a compound subject (*forms* and *kinds*, joined by *and*), the verb *are found*, and the phrase *in the body* modifying the verb. I haven't run it through Pinnule's `check` or `render`.
+
+```json
+{
+  "format": 2,
+  "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "forms" },
+            "modifiers": [
+              { "adjective": "All" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": {
+                    "head": { "noun": "lever" },
+                    "modifiers": [{ "article": "the" }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "kinds" },
+            "modifiers": [
+              { "adjective": "all" },
+              { "article": "the" },
+              { "adjective": "principal" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": { "head": { "noun": "hinges" } }
+                }
+              }
+            ]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "found"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "body" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How the words attach:
+
+- **Compound subject:** each *all* belongs to its own noun, so neither is shared. The first describes *forms* and the second describes *kinds*.
+- **The *of* phrases:** *of the lever* modifies *forms*, and *of hinges* modifies *kinds*.
+- **Verb:** *are found* is a passive verb with no direct object. *In the body* tells where they are found.
+
+To check and draw it, save the JSON as `sentence.json` and run this from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

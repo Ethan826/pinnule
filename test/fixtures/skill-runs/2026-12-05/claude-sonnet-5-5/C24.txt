@@ -1,0 +1,43 @@
+"A fool's bolt is soon shot." can be drawn by Pinnule, and it has one reading.
+
+```json
+{
+  "format": 2,
+  "sentence": "A fool's bolt is soon shot.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bolt" },
+        "modifiers": [
+          {
+            "possessive": {
+              "head": { "noun": "fool's" },
+              "modifiers": [{ "article": "A" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "shot"],
+          "modifiers": [{ "adverb": "soon" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *is shot* is a passive verb with its helping verb *is*. There is no direct object.
+- **Subject:** *bolt* is the head.
+- **Possessive:** *fool's* tells whose bolt, so it modifies *bolt*.
+- **Article:** *A* goes with *fool's* (a fool), not with *bolt*, so it sits among the possessive's modifiers.
+- **Adverb:** *soon* tells when the bolt is shot, so it modifies the verb.
+
+I haven't run `check` or `render` on this. To do so from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

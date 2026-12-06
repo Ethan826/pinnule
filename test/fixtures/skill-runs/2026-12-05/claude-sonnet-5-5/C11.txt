@@ -1,0 +1,31 @@
+"Both friend and foe applauded." has a compound subject, *friend* and *foe*, joined by the correlative pair *Both … and*. The verb is *applauded*, and it has no direct object or modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+*Both* goes in `correlative` and *and* in `joiners`, so every word of the sentence appears once. There is only one alternative because the sentence isn't ambiguous.
+
+This matches the correlative example in the skill's documentation, but I haven't run `check` or `render` on it here. To do that from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

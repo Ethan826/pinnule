@@ -1,0 +1,44 @@
+Here is the Pinnule analysis. I haven't run `check` or `render` on it.
+
+```json
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [
+            { "adverb": "just" },
+            { "adverb": "by" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *has swept*, with the helping verb *has*.
+- **Subject:** *gale*, described by the article *A* and the adjectives *furious* and *equinoctial*.
+- **Adverbs:** *just* tells when the gale swept by. *By* has no object here, so it is an adverb telling where or how it swept, not a preposition. Both modify the verb.
+- **Direct object:** there is none.
+
+I gave only one alternative because the sentence has one natural reading.
+
+To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

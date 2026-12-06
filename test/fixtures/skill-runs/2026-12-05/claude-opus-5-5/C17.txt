@@ -1,0 +1,47 @@
+Pinnule can draw this sentence: a compound subject, a compound predicate, and a compound object that both verbs share.
+
+1. **Verb:** *study* and *recite*, two finite verbs with one subject, joined by *and*. That makes a compound predicate.
+2. **Subject:** Who studies and recites? *James* and *John*, a compound subject joined by *and*.
+3. **Object:** They study what, and recite what? The same thing: *grammar and arithmetic*. Since both verbs take it, it goes once as the predicate's `sharedObject`, and neither part has its own object. The shared object is itself a compound.
+4. **Modifiers:** None. Every word is a head, a verb or a conjunction.
+
+The sentence supports only one reading.
+
+```json
+{
+  "format": 2,
+  "sentence": "James and John study and recite grammar and arithmetic.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "James" } },
+          { "head": { "noun": "John" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["study"] } },
+          { "verb": { "words": ["recite"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": {
+          "conjuncts": [
+            { "head": { "noun": "grammar" } },
+            { "head": { "noun": "arithmetic" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+The tree uses each word exactly as often as the sentence does, including all three *and*s. This is the same analysis as the skill's worked example "An object shared by a compound predicate," which passes `check` and `render`. To draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

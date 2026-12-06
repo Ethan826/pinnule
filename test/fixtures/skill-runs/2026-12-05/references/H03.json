@@ -1,0 +1,22 @@
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [{ "adverb": "just" }, { "adverb": "by" }]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+Every word fits a slot Pinnule can draw:
+
+- **Verb:** *had been reached*, with its helping verbs.
+- **Subject:** what had been reached? The *pass*. *A* is its article, and *dangerous* is its adjective.
+- **Adverb on the adjective:** *somewhat* tells how dangerous, so it modifies *dangerous*.
+- **Adverb on the verb:** *unexpectedly* tells how it had been reached.
+- **Adverb on that adverb:** *quite* tells how unexpectedly, so it modifies *unexpectedly*.
+
+There is no direct object, and the sentence has only one reading.
+
+```json
+{
+  "format": 2,
+  "sentence": "A somewhat dangerous pass had been reached quite unexpectedly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pass" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "dangerous",
+              "modifiers": [{ "adverb": "somewhat" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["had", "been", "reached"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "unexpectedly",
+                "modifiers": [{ "adverb": "quite" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

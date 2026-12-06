@@ -1,0 +1,62 @@
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+How the sentence is analyzed:
+
+- **Core:** *lamp* (subject), *has* (verb), *wicks* (direct object).
+- **Subject modifiers:** *The* and the phrase *of a man's life* describe *lamp*. Within the phrase, *man's* is a possessive of *life*, and *a* describes *man's*.
+- **Object modifier:** *three* is a limiting adjective on *wicks*.
+- **Appositive:** *brain, blood, and breath* renames *wicks*, so it is a compound appositive. The sentence sets it off with a dash rather than commas, and it fills the same role. The comma between *brain* and *blood* stands for an understood *and*.
+
+I wrote only one alternative because I see no real ambiguity. I haven't run `check` or `render` on this. To do so, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

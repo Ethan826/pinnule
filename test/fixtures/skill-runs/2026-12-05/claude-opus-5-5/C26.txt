@@ -1,0 +1,35 @@
+The verb is *was blown*. *Down* tells where it was blown, so it is an adverb of the verb. What was blown down? *Charter Oak*, the name of one tree, so it is a single `name` head. *The*, *old* and *historic* each describe it. There is no direct object.
+
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "blown"],
+          "modifiers": [{ "adverb": "down" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+This analysis is the same as the worked example "A name" in the skill's examples, which passes `check` and `render`. No conjunction joins *old* and *historic*; only a comma separates them. So they are written as two separate adjectives of *Charter Oak*, not as a `coordinated` modifier with an understood *and*.
+
+To check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

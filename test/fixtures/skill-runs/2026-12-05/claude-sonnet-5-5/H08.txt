@@ -1,0 +1,81 @@
+```json
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "sharedObject": {
+          "head": { "noun": "rank" },
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "with",
+                "object": {
+                  "head": { "noun": "schools" },
+                  "modifiers": [
+                    { "article": "the" },
+                    { "adjective": "greatest" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "Europe" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I read it:
+
+- **Predicate:** *took and held* is a compound predicate with one subject, *Oxford*, and a shared object, *rank*.
+- ***At the opening of the thirteenth century*:** This tells when Oxford did both, so it is shared by the two verbs. *Of the thirteenth century* describes *opening*.
+- ***With the greatest schools of Europe*:** I attached this to *rank*, since it says what rank Oxford took and held: one alongside those schools. Some grammarians might attach it to the verbs instead. If you prefer that, move the phrase into the predicate's `shared` list, after the *At* phrase.
+- ***Of Europe*:** This describes *schools*.
+
+I haven't run Pinnule's `check` or `render` on this JSON. To do so, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

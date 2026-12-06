@@ -1,0 +1,53 @@
+```json
+{
+  "format": 2,
+  "sentence": "In Mother Goose the cow jumps clear over the moon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cow" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["jumps"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "In",
+                "object": { "head": { "name": ["Mother", "Goose"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "over",
+                  "modifiers": [{ "adverb": "clear" }]
+                },
+                "object": {
+                  "head": { "noun": "moon" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I read the sentence:
+
+- **Core:** The verb is *jumps* and the subject is *cow*. There is no direct object, since *the moon* is the object of *over*.
+- ***In Mother Goose*:** This phrase tells where the cow does its jumping, so it modifies the verb. *Mother Goose* is written as a single name.
+- ***clear*:** I took this as an adverb modifying the preposition *over*, saying how completely over, much like *just* in *just below the Falls*.
+
+I haven't run `check` or `render` on this analysis. To do so, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

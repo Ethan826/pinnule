@@ -1,0 +1,68 @@
+Pinnule can draw this sentence. It is one clause with a compound subject, a verb and a compound object.
+
+1. **Verb:** *displays*.
+2. **Subject:** what displays? *stalk, bud, flower, and seed*, four nouns joined into a compound subject. The sentence writes only the last *and*, so the first two joiners are understood. *Every* describes all four, so it goes in the compound's `shared` list.
+3. **Object:** displays what? *a figure, a proportion, a harmony*, a compound direct object. The sentence writes no conjunction here, so both joiners are understood. Each noun has its own *a*.
+4. **The phrase:** *beyond the reach of art* says what kind of figure, proportion and harmony. It describes all three nouns together, so it goes in the object's `shared` list. Inside the phrase, *of art* describes *reach*, so it sits among the modifiers of *reach*.
+
+```json
+{
+  "format": 2,
+  "sentence": "Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "stalk" } },
+          { "head": { "noun": "bud" } },
+          { "head": { "noun": "flower" } },
+          { "head": { "noun": "seed" } }
+        ],
+        "joiners": [
+          { "understood": "and" },
+          { "understood": "and" },
+          { "conjunction": "and" }
+        ],
+        "shared": [{ "adjective": "Every" }]
+      },
+      "predicate": {
+        "verb": { "words": ["displays"] },
+        "directObject": {
+          "conjuncts": [
+            { "head": { "noun": "figure" }, "modifiers": [{ "article": "a" }] },
+            { "head": { "noun": "proportion" }, "modifiers": [{ "article": "a" }] },
+            { "head": { "noun": "harmony" }, "modifiers": [{ "article": "a" }] }
+          ],
+          "joiners": [{ "understood": "and" }, { "understood": "and" }],
+          "shared": [
+            {
+              "phrase": {
+                "preposition": "beyond",
+                "object": {
+                  "head": { "noun": "reach" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "art" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word appears in the tree exactly once, including the three separate *a*s. I have not run Pinnule on it. To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

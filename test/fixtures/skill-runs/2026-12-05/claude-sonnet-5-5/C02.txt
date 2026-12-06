@@ -1,0 +1,35 @@
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+- **Verb:** *was provided*, including the helping verb *was*. There is no direct object.
+- **Subject:** *entertainment*.
+- **Modifiers:** *A* and *enjoyable* describe *entertainment*. *Highly* tells how enjoyable it was, so it modifies *enjoyable* rather than the noun or the verb.
+
+The sentence has only one reasonable reading, so there is one alternative. This matches the skill's worked example for this sentence. I didn't run `check` or `render` here. To do that from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

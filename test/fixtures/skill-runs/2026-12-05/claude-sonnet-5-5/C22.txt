@@ -1,0 +1,57 @@
+Here is the Pinnule analysis:
+
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Core:** *lay* is the verb and *John* is the subject. There is no direct object.
+- **Appositive:** *the beloved disciple* renames *John*, so *the* and *beloved* modify *disciple*.
+- **Phrase:** *on his Master's breast* modifies *lay*.
+- **Possessives:** *Master's* modifies *breast*, and *his* modifies *Master's*, since it tells whose Master.
+
+I wrote one alternative because the sentence has one sensible reading. This analysis matches the worked appositive example in the skill's documentation. I didn't run the checker here. To check and draw it, save it as `sentence.json` and run this from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

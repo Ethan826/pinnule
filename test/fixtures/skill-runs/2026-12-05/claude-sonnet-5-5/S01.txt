@@ -1,0 +1,51 @@
+```json
+{
+  "format": 2,
+  "sentence": "Anxious wives, sisters, and mothers wait for the news.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "wives" } },
+          { "head": { "noun": "sisters" } },
+          { "head": { "noun": "mothers" } }
+        ],
+        "joiners": [{ "understood": "and" }, { "conjunction": "and" }],
+        "shared": [{ "adjective": "Anxious" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["wait"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "for",
+                "object": {
+                  "head": { "noun": "news" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How the sentence is analyzed:
+
+- **Verb:** *wait*.
+- **Subject:** a compound of *wives*, *sisters* and *mothers*. The comma between *wives* and *sisters* stands for an understood *and*, while the second *and* is written.
+- **Anxious:** it describes all three nouns, so it is in the compound's `shared` list.
+- **for the news:** a prepositional phrase modifying *wait*, with *the* describing *news*.
+- **Direct object:** none.
+
+I haven't run `check` or `render` on this. To do so from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,17 @@
+I can't encode this sentence for Pinnule as written, so I haven't written an analysis.
+
+**Missing construct: a multi-word name used to describe another noun.** In *the New York press*, *New York* is one name that modifies *press*. Pinnule accepts a `name` as a head or as the head of a possessive, but not as an ordinary noun modifier. An attributive `noun` must be a single word.
+
+The possible workarounds would all misstate the sentence:
+
+- **`New` and `York` as separate modifiers of *press*:** this says each describes the press independently.
+- **`New` as a modifier of `York`:** Pinnule doesn't allow an attributive noun to have modifiers, and this would also break up the name.
+- **`"New York"` or `New-York` as one noun:** a word can't contain a space, and adding a hyphen changes the sentence.
+
+The rest of the sentence is within what Pinnule can draw:
+
+- **Verb:** *are quoted*
+- **Subject:** *opinions*, modified by *The* and by the phrase *of the … press*
+- **Verb modifiers:** *in every port and in every capital*, two coordinated prepositional phrases joined by *and*
+
+If you'd like to diagram a reworded sentence, such as *"The opinions of the London press are quoted in every port and in every capital,"* I can encode that. It would be a different sentence, though, not an analysis of yours.

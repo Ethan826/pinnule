@@ -1,0 +1,44 @@
+Here is the Pinnule analysis for "Some men sin deliberately and presumptuously."
+
+```json
+{
+  "format": 2,
+  "sentence": "Some men sin deliberately and presumptuously.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "men" },
+        "modifiers": [{ "adjective": "Some" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sin"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  { "adverb": "deliberately" },
+                  { "adverb": "presumptuously" }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *sin*, with no direct object.
+- **Subject:** *men*, modified by *Some*. Traditional grammar counts limiting words like this as adjectives.
+- **Adverbs:** *deliberately* and *presumptuously* both tell how they sin. They are joined by the written *and*, so they form one coordinated modifier of the verb.
+
+The sentence has one natural reading, so there is only one alternative. This matches the skill's worked example for coordinated adverbs. I didn't run `check` or `render` here. To do that from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

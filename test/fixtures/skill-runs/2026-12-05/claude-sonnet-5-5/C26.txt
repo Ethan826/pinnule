@@ -1,0 +1,39 @@
+"The old, historic Charter Oak was blown down." encodes as follows:
+
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "blown"],
+          "modifiers": [{ "adverb": "down" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *was blown*, with the helping verb included. There is no direct object.
+- **Subject:** *Charter Oak* names one particular tree, so it is a single `name` head.
+- **Subject modifiers:** *The*, *old* and *historic* each describe the tree. The comma between *old* and *historic* separates two adjectives, and the sentence writes no conjunction, so I listed them as separate modifiers.
+- **Verb modifier:** *down* tells where the tree was blown, so it is an adverb.
+
+I haven't run Pinnule's check on this. With the JSON saved as `sentence.json`, you can check and draw it from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

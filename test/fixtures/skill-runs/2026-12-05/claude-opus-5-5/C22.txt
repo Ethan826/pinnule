@@ -1,0 +1,61 @@
+Every word fits a slot Pinnule can draw, so here is the analysis.
+
+**How the sentence breaks down**
+
+1. **Verb:** *lay*.
+2. **Subject:** Who lay? *John*. *The beloved disciple*, set off by commas, names John again, so it is John's appositive. Its head is *disciple*, with *the* and *beloved* as its modifiers.
+3. **Direct object:** None. *Lay* takes no object here.
+4. **Modifiers:**
+   - *on his Master's breast* tells where he lay, so it is a phrase on the verb. *Breast* is the object of *on*.
+   - *Master's* tells whose breast, so it is a possessive of *breast*.
+   - *his* tells whose Master, so it is a possessive of *Master's*, not of *breast*.
+
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reading, so there is one alternative. This matches the skill's own worked "appositive" example, which passes `check` and `render`. To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,40 @@
+Every word fits a slot Pinnule can draw, so here is the analysis:
+
+- **Verb:** *was provided*. The helping verb *was* and the main verb *provided* go together in `words`.
+- **Subject:** What was provided? *entertainment*, a noun, is the head.
+- **Direct object:** none. The verb is passive, and nothing follows it.
+- **Modifiers of *entertainment*:** the article *A* and the adjective *enjoyable*.
+- ***highly*:** It tells how enjoyable the entertainment was, not what kind it was. So it modifies the adjective *enjoyable*, and *enjoyable* is written as a word object holding *highly* among its modifiers.
+
+The sentence has only one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+This matches the skill's worked example "An adverb that modifies an adjective," which is documented as passing the check. I did not run it myself. To check it and draw it, run these from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
