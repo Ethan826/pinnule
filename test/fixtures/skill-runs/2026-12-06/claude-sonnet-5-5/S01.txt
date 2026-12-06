@@ -1,0 +1,39 @@
+```json
+{
+  "format": 2,
+  "sentence": "Anxious wives, sisters, and mothers wait for the news.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "wives" } },
+          { "head": { "noun": "sisters" } },
+          { "head": { "noun": "mothers" } }
+        ],
+        "joiners": [{ "understood": "and" }, { "conjunction": "and" }],
+        "shared": [{ "adjective": "Anxious" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["wait"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "for",
+                "object": {
+                  "head": { "noun": "news" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The subject is compound (*wives, sisters, and mothers*). The comma between *wives* and *sisters* stands for an unwritten *and*, so that joiner is `understood`. *Anxious* describes all three nouns, so it goes in `shared`. *For the news* tells what they wait for, so it modifies the verb.
+
+To check it, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`. Then run `node bin/pinnule.mjs render sentence.json > sentence.svg` to draw it.

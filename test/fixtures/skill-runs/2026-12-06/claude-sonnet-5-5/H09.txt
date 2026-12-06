@@ -1,0 +1,89 @@
+This sentence has one subject and two finite verbs joined by *and*, so the predicate is compound. Each verb keeps its own modifiers.
+
+- **Subject:** *The history of the Trojan war*. The head is *history*, and *of the Trojan war* tells which history.
+- **First part:** *rests* with the phrase *on the authority of Homer*. The phrase modifies the verb, and *of Homer* tells which authority.
+- **Second part:** *forms*, whose direct object is *the subject of the noblest poem of antiquity*. *Of the noblest poem* tells which subject, and *of antiquity* tells which poem.
+
+```json
+{
+  "format": 2,
+  "sentence": "The history of the Trojan war rests on the authority of Homer, and forms the subject of the noblest poem of antiquity.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "history" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "war" },
+                "modifiers": [{ "article": "the" }, { "adjective": "Trojan" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": {
+              "words": ["rests"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "on",
+                    "object": {
+                      "head": { "noun": "authority" },
+                      "modifiers": [
+                        { "article": "the" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "Homer" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "verb": { "words": ["forms"] },
+            "directObject": {
+              "head": { "noun": "subject" },
+              "modifiers": [
+                { "article": "the" },
+                {
+                  "phrase": {
+                    "preposition": "of",
+                    "object": {
+                      "head": { "noun": "poem" },
+                      "modifiers": [
+                        { "article": "the" },
+                        { "adjective": "noblest" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "antiquity" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+I haven't run `check` on this file. Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` to confirm it is well formed.

@@ -197,6 +197,13 @@ what they teach (they teach French). Nothing in the sentence settles it.
 - Choose one analysis when the context you were given, or ordinary
   sense, settles the reading. Do not add alternatives to cover your own
   doubt about grammar; work the doubt out.
+- A phrase after a noun near the end of the sentence can often be read,
+  by grammar alone, as describing that noun or the verb. In "The ships
+  were built in a short time at Bristol.", *at Bristol* tells where they
+  were built, not which time is meant. Read such a phrase with the verb
+  when it tells where, when or how the action happened, unless the noun
+  cannot be understood without it, and do not add the noun's reading as
+  a second alternative only because the grammar allows it.
 - Each alternative is a complete analysis of the same sentence. Give them
   in order of likelihood, most likely first.
 

@@ -1,0 +1,68 @@
+This sentence is drawable. Oxford is the subject. *Took and held* is a compound predicate, and the two verbs share the object *rank*. Both phrases tell when and with whom the action is done, so they describe both verbs and go in the predicate's `shared` list. They do not describe *rank*.
+
+```json
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "rank" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "phrase": {
+              "preposition": "with",
+              "object": {
+                "head": { "noun": "schools" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "greatest" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Europe" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+Save it as `sentence.json`, then run `node bin/pinnule.mjs check sentence.json` and `node bin/pinnule.mjs render sentence.json > sentence.svg`. I haven't run either command.
+
+I read *with the greatest schools of Europe* as describing the verbs (in whose company Oxford held rank), not the noun *rank*. If you prefer the other reading, move that phrase into `sharedObject.modifiers`.

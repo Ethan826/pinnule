@@ -1,0 +1,77 @@
+Pinnule can draw this sentence. Every word fits a slot it supports: a passive verb of two words, nested prepositional phrases, and possessives, including the two-word name *King James's*.
+
+**Analysis**
+
+- **Verb:** *are derived*. The helping verb *are* and *derived* together state the action. This is a passive verb, like *was erected*, not a linking verb with a complement.
+- **Subject:** What is derived? *features*. It is described by:
+  - *The* (article)
+  - *best* (adjective)
+  - *of King James's translation*, a phrase telling which features. Inside it:
+    - Whose translation? *King James's*, a possessive name of two words.
+    - Which translation? *of the Bible*, a phrase on *translation*. It tells which translation, not which features.
+- **Direct object:** none.
+- **Verb modifier:** *from Tyndale's version* tells where the features are derived from. *Tyndale's* is a possessive of *version*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The best features of King James's translation of the Bible are derived from Tyndale's version.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "features" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "best" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "translation" },
+                "modifiers": [
+                  { "possessive": { "head": { "name": ["King", "James's"] } } },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "Bible" },
+                        "modifiers": [{ "article": "the" }]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "derived"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": {
+                  "head": { "noun": "version" },
+                  "modifiers": [
+                    { "possessive": { "head": { "noun": "Tyndale's" } } }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I didn't run Pinnule on this. To verify and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

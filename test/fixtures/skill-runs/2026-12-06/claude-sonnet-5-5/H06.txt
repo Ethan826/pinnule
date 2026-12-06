@@ -1,0 +1,67 @@
+This analysis has not been run through `check` or `render`.
+
+```json
+{
+  "format": 2,
+  "sentence": "The opinions of the New York press are quoted in every port and in every capital.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "opinions" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "press" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "noun": "New" },
+                  { "noun": "York" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "quoted"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "port" },
+                        "modifiers": [{ "adjective": "every" }]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "capital" },
+                        "modifiers": [{ "adjective": "every" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Phrases on *opinions*:** *of the New York press* tells which opinions, so it modifies *opinions*.
+- **New York:** the name describes *press*, and a modifier holds one word. I wrote *New* and *York* as two attributive nouns, as the format requires for such a name.
+- **Phrases on the verb:** *in every port* and *in every capital* each tell where the opinions are quoted. They are two whole phrases joined by *and*, so I wrote them as one coordinated modifier of the verb. This is not one preposition with a compound object.

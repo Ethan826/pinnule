@@ -1,0 +1,55 @@
+This sentence is worked as an example in the skill: *now* modifies the verb, *rapidly* modifies the verb, *more* modifies *rapidly*, and *still* modifies *more*.
+
+```json
+{
+  "format": 2,
+  "sentence": "We now travel still more rapidly.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "We" } },
+      "predicate": {
+        "verb": {
+          "words": ["travel"],
+          "modifiers": [
+            { "adverb": "now" },
+            {
+              "adverb": {
+                "word": "rapidly",
+                "modifiers": [
+                  {
+                    "adverb": {
+                      "word": "more",
+                      "modifiers": [{ "adverb": "still" }]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *travel*, with no helping verbs.
+- **Subject:** *We*, a pronoun. There is no direct object.
+- ***now*:** tells when we travel, so it modifies the verb.
+- ***rapidly*:** tells how we travel, so it modifies the verb.
+- ***more*:** tells how rapidly, so it modifies *rapidly*.
+- ***still*:** tells how much more, so it modifies *more*.
+
+Each modified adverb is a word object holding the adverb that modifies it, so *still* sits inside *more*, which sits inside *rapidly*. *Now* has no modifiers of its own, so it stays a plain string.
+
+To check and draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run these here. The check only proves the analysis is well formed and uses every word once; the grammar is the part I worked out above.

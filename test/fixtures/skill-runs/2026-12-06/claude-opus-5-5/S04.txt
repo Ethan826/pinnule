@@ -1,0 +1,38 @@
+This sentence has one subject and a compound predicate, so Pinnule can draw it.
+
+- **Verbs:** *studies* and *recites*. They are two finite verbs with one subject, joined by *and*, so the predicate is compound.
+- **Subject:** Who studies and recites? *James*, a noun.
+- **Objects:** Studies what? *grammar*. Recites what? *poems*. Each verb has its own object, so neither is shared. Each goes in its own part's `directObject`.
+- **Joiner:** *and* is written in the sentence, so it is a `conjunction`.
+
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reasonable reading, so there is one alternative. This is the same analysis as the worked example "A compound predicate," which passes `check` and `render`. To draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

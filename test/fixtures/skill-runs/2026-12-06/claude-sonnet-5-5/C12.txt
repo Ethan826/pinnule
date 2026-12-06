@@ -1,0 +1,48 @@
+```json
+{
+  "format": 2,
+  "sentence": "The mental, moral, and muscular powers are improved by use.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "powers" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "coordinated": {
+              "conjuncts": [
+                { "adjective": "mental" },
+                { "adjective": "moral" },
+                { "adjective": "muscular" }
+              ],
+              "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "improved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "noun": "use" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *are improved* (helping verb *are* plus *improved*). There is no direct object.
+- **Subject:** the head is *powers*. *The* describes it on its own, so it stays outside the coordination.
+- **Coordinated adjectives:** *mental, moral, and muscular* are three adjectives joined together that describe *powers*. The comma after *mental* stands for an *and* the sentence leaves out, so that joiner is `understood`. The second joiner is the written *and*.
+- **Phrase:** *by use* tells by what means the powers are improved, so it modifies the verb.
+
+I haven't run `check` or `render` on this. To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`. Then run `node bin/pinnule.mjs render sentence.json > sentence.svg`.

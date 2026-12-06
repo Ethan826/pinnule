@@ -1,0 +1,48 @@
+Pinnule can draw this one. Every word fits a slot it supports.
+
+**Analysis**
+
+1. **Verb:** *is shot*. This is a passive verb. The helping verb *is* and the participle *shot* together state what happens to the subject, so both go in the verb's `words`.
+2. **Subject:** What is shot? The *bolt*, so *bolt* is the head.
+3. **Direct object:** None. A passive verb takes no object here.
+4. **Modifiers:**
+   - Whose bolt? *fool's*. This is a possessive of *bolt*.
+   - *A* describes *fool's*, not *bolt*, because it is "a fool" whose bolt this is. It goes among the possessive's own modifiers.
+   - *soon* tells when the bolt is shot. It is an adverb of the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "A fool's bolt is soon shot.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bolt" },
+        "modifiers": [
+          {
+            "possessive": {
+              "head": { "noun": "fool's" },
+              "modifiers": [{ "article": "A" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "shot"],
+          "modifiers": [{ "adverb": "soon" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I wrote a single alternative because the sentence is not ambiguous. Reading *shot* as a complement adjective ("is shot" meaning "is spent") would need a predicate adjective, which Pinnule can't draw. The plain reading is the passive verb *is shot*, as the traditional grammars take it.

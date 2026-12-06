@@ -1,0 +1,88 @@
+Pinnule can draw this sentence. It is a simple sentence with a two-word verb, a subject with an article and a phrase, and three phrases of the verb, two of which are joined.
+
+**Analysis**
+
+- **Verb:** *was used*.
+- **Subject:** What was used? A *sort*. *A* is its article. *of gunpowder* tells which sort, so it is a phrase on *sort*.
+- **Direct object:** none, since the verb is passive.
+- **Verb modifiers:**
+  - *at an early period* tells when it was used.
+  - *in China* and *in other parts of Asia* tell where. They are two whole phrases, each with its own preposition, joined by *and*, so they form one `coordinated` modifier of the verb.
+  - Inside the second phrase, *other* describes *parts*, and *of Asia* tells which parts, so it is a phrase on *parts*.
+- **One reading only:** *in China* could in principle describe *period*. But it is joined to *in other parts of Asia*, which can only tell where the gunpowder was used. Ordinary sense therefore settles it as a modifier of the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "A sort of gunpowder was used at an early period in China and in other parts of Asia.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "sort" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": { "head": { "noun": "gunpowder" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "used"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": {
+                  "head": { "noun": "period" },
+                  "modifiers": [{ "article": "an" }, { "adjective": "early" }]
+                }
+              }
+            },
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": { "head": { "noun": "China" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "parts" },
+                        "modifiers": [
+                          { "adjective": "other" },
+                          {
+                            "phrase": {
+                              "preposition": "of",
+                              "object": { "head": { "noun": "Asia" } }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word appears exactly as often as in the sentence, including *in* and *of* twice each. To check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

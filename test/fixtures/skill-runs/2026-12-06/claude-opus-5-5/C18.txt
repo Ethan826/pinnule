@@ -1,0 +1,56 @@
+This sentence has one subject, *moon*, and two verbs joined by *and*, so the predicate is compound. Pinnule can draw it.
+
+```json
+{
+  "format": 2,
+  "sentence": "The moon revolves, and keeps the same side toward us.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "moon" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["revolves"] } },
+          {
+            "verb": {
+              "words": ["keeps"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "toward",
+                    "object": { "head": { "pronoun": "us" } }
+                  }
+                }
+              ]
+            },
+            "directObject": {
+              "head": { "noun": "side" },
+              "modifiers": [{ "article": "the" }, { "adjective": "same" }]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+**How I analysed it**
+
+- **Verbs:** *revolves* and *keeps* are both finite and share one subject. The predicate is therefore compound, not two clauses. The comma before *and* does not change this.
+- **Subject:** *moon* is the head, and the article *The* modifies it.
+- **Objects:** *revolves* has no object. *Keeps* takes *side* as its object, which only that verb has, so it goes on that part rather than in `sharedObject`. *the* and *same* modify *side*.
+- ***toward us*:** This phrase tells where the moon keeps the side turned. It modifies *keeps*, not *side*, and it does not describe *revolves*. So it belongs to that part's verb and not to the predicate's `shared` list.
+
+Every word has a place: The, moon, revolves, and, keeps, the, same, side, toward, us.
+
+I haven't run `check` on this, because there is no Pinnule checkout in this directory. To check and draw it, save the JSON as `sentence.json` and run these commands from a checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,40 @@
+This sentence is one of the worked examples, and it is drawable: a compound predicate (*rested and prayed*) with a shared modifier (*On Sundays*).
+
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verbs:** *rested* and *prayed* share one subject, joined by *and*, so the predicate is compound. Neither has an object.
+- **Subject:** *villagers* is the head, and *the* is its article.
+- **Shared modifier:** *On Sundays* tells when they did both, so it describes the whole compound. It goes in the predicate's `shared` list, not under either verb.
+- **Capitalization:** the preposition is `"On"`, as the sentence writes it.
+
+To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

@@ -1,0 +1,24 @@
+```json
+{
+  "format": 2,
+  "sentence": "Benjamin Franklin invented the lightning-rod.",
+  "alternatives": [
+    {
+      "subject": { "head": { "name": ["Benjamin", "Franklin"] } },
+      "predicate": {
+        "verb": { "words": ["invented"] },
+        "directObject": {
+          "head": { "noun": "lightning-rod" },
+          "modifiers": [{ "article": "the" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Subject:** *Benjamin Franklin* is the name of one person, so it is a single `name` head.
+- **Verb:** *invented*.
+- **Direct object:** *lightning-rod* answers "invented what?". Pinnule splits words only at spaces and dashes like — and –, not at hyphens, so the hyphenated word is one noun. *the* is its article.
+
+I haven't run `check` or `render` on it. To do so, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.

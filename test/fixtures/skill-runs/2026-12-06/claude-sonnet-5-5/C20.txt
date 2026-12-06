@@ -1,0 +1,36 @@
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite, Raleigh, was beheaded by James I.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [
+          { "possessive": { "head": { "noun": "Elizabeth's" } } }
+        ],
+        "appositive": { "head": { "noun": "Raleigh" } }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "name": ["James", "I"] } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Subject:** *favorite* is the head. *Elizabeth's* tells whose, so it is a possessive. *Raleigh*, set off by commas, names the favorite again, so it is the subject's appositive.
+- **Verb:** *was beheaded*, with *by James I* as a phrase that modifies it.
+- ***James I*:** this is one name of several words, so it is a single `name` head. I wrote the last word as `"I"` without a period, because the period in the sentence is the sentence's own punctuation, not part of the name.
+
+I did not run `check` or `render` on this file. Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` to confirm.

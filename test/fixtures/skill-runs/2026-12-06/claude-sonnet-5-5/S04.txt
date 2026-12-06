@@ -1,0 +1,33 @@
+This is a compound predicate: *James* does two things, each with its own object.
+
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+- **Subject:** *James*, a noun, is the head.
+- **Predicate:** *studies* and *recites* share one subject and are joined by *and*, so the predicate is compound. Each part carries its own verb and direct object (*grammar*, *poems*), so there is no `sharedObject`.
+- **Joiner:** one gap between two conjuncts, so one written `and`.
+- **Modifiers:** none, so those fields are left out.
+
+I haven't run `check` or `render` on it, so it hasn't been validated here. Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` from a Pinnule checkout. The shape matches the "A compound predicate" example in the skill.

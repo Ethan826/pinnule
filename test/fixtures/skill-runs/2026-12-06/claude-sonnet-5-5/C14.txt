@@ -1,0 +1,81 @@
+This sentence is one of the worked examples, so the analysis below is the complete encoding. *Of the Book of Job* describes *hero*, and the two joined phrases *from a strange land* and *of a strange parentage* both modify the verb *came* as one coordinated modifier.
+
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Notes on the choices:
+
+- **Subject:** *hero* is the head. *The* is an article. *of the Book of Job* tells which hero, so it is a phrase on *hero*. Inside it, *of Job* tells which book, so it sits among *Book*'s modifiers.
+- **Verb:** *came* is the only verb word. Its modifiers are two whole phrases, each with its own preposition, joined by *and*. This is a coordination of phrases, not one preposition with a compound object.
+- **Alternatives:** I wrote one. Nothing in the sentence supports a second reading.
+
+To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

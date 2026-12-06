@@ -1,0 +1,98 @@
+Pinnule can draw this sentence. It is one clause with a compound predicate: *history* both *rests* and *forms*. The comma before *and* joins two verbs that share one subject. It does not start a second clause.
+
+- **Subject:** *history*, described by *The* and by the phrase *of the Trojan war*. In that phrase, *Trojan* is an adjective modifying *war*.
+- **First part of the predicate:** *rests*, with no object. *On the authority of Homer* tells what it rests on, so it modifies *rests*. Inside that phrase, *of Homer* tells whose authority, so it modifies *authority*.
+- **Second part of the predicate:** *forms*, whose direct object is *subject*. *Of the noblest poem* tells the subject of what, so it modifies *subject*. *Of antiquity* tells which poem, so it modifies *poem*.
+- **Joiner:** the written conjunction *and*. Neither phrase describes both verbs, so the predicate has no `shared` modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "The history of the Trojan war rests on the authority of Homer, and forms the subject of the noblest poem of antiquity.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "history" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "war" },
+                "modifiers": [{ "article": "the" }, { "adjective": "Trojan" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": {
+              "words": ["rests"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "on",
+                    "object": {
+                      "head": { "noun": "authority" },
+                      "modifiers": [
+                        { "article": "the" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "Homer" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "verb": { "words": ["forms"] },
+            "directObject": {
+              "head": { "noun": "subject" },
+              "modifiers": [
+                { "article": "the" },
+                {
+                  "phrase": {
+                    "preposition": "of",
+                    "object": {
+                      "head": { "noun": "poem" },
+                      "modifiers": [
+                        { "article": "the" },
+                        { "adjective": "noblest" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "antiquity" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+I have not run Pinnule's check on this. Every word appears in the tree as often as it does in the sentence: *the* four times in lowercase, *The* once, and *of* four times.
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

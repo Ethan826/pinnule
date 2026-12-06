@@ -1,0 +1,48 @@
+This sentence is a worked example in the skill, so the analysis follows directly. The verb is *is stretched*. What is stretched? The *Bridge*, described by *The* and the attributive noun *Suspension*. *across the Niagara river* tells where, so it modifies the verb. *just below the Falls* also modifies the verb, and *just* says how far below, so it modifies the preposition *below* alone.
+
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Save it as `sentence.json` and check it with `node bin/pinnule.mjs check sentence.json`, then draw it with `node bin/pinnule.mjs render sentence.json > sentence.svg`. I haven't run these here.
+
+Every word of the sentence is used exactly once, and there is only one alternative because nothing in the sentence is ambiguous.

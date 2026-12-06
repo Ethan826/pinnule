@@ -1,0 +1,66 @@
+Every word of this sentence has a place Pinnule can draw.
+
+- **Verb:** *has*.
+- **Subject:** *lamp* is the head. *The* is its article, and *of a man's life* is a phrase describing it. Inside that phrase, *man's* is a possessive of *life*, and *a* describes *man's*, not *life*.
+- **Direct object:** *wicks*, described by the adjective *three*.
+- **Compound appositive:** *brain, blood, and breath* name the wicks again. The sentence writes no conjunction between *brain* and *blood*; the comma stands for *and*, so that joiner is `understood`.
+
+The em dash separates words, so *wicks* and *brain* are checked as two words.
+
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+This sentence is the skill's own worked example for a compound appositive, and the JSON above matches that example. I haven't run the check myself.

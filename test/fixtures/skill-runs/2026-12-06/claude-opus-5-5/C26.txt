@@ -1,0 +1,42 @@
+Pinnule can draw this sentence. Every word fits a slot it supports.
+
+**Analysis**
+- **Verb:** *was blown* (the helping verb *was* plus *blown*).
+- **Subject:** What was blown down? *Charter Oak*. It is the name of one tree written in two words, so it is a single `name` head.
+- **Direct object:** none.
+- **Modifiers of the subject:** the article *The* and the adjectives *old* and *historic*. All three describe *Charter Oak*.
+- **Modifier of the verb:** *down* tells where it was blown, so it is an adverb.
+
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "blown"],
+          "modifiers": [{ "adverb": "down" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+The comma between *old* and *historic* could also be read as an understood *and*. That reading would make the two adjectives one `coordinated` modifier with an `{ "understood": "and" }` joiner. However, the skill's own worked example for this exact sentence writes them as two separate adjectives, so I've followed that.
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,34 @@
+Pinnule can draw this sentence: it has a compound subject (*friend and foe*) with a correlative (*Both … and*) and a one-word verb. The analysis is below.
+
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+- The verb is *applauded*, and the subject is the two nouns *friend* and *foe*.
+- *and* is the written conjunction, so it goes in `joiners`.
+- *Both* is the first word of the correlative pair, so it goes in `correlative`.
+- Nothing receives the action, so there is no direct object.
+
+To check and draw it, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

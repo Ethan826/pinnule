@@ -1,0 +1,73 @@
+The sentence is one clause with a compound subject, so Pinnule can draw it.
+
+**Analysis**
+
+- **Verb:** *are found*. The helping verb *are* and *found* are both words of the verb. It is passive, so there is no complement and no object.
+- **Subject:** What are found? *All forms of the lever* and *all the principal kinds of hinges*. These are two noun phrases joined by *and*, so the subject is compound.
+  - *forms* is described by the adjective *All* and by the phrase *of the lever*.
+  - *kinds* is described by the adjective *all*, the article *the*, the adjective *principal* and the phrase *of hinges*.
+  - Each conjunct has its own *all*, so nothing is shared.
+- **Verb modifier:** *in the body* tells where they are found, so it is a phrase on the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "forms" },
+            "modifiers": [
+              { "adjective": "All" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": {
+                    "head": { "noun": "lever" },
+                    "modifiers": [{ "article": "the" }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "kinds" },
+            "modifiers": [
+              { "adjective": "all" },
+              { "article": "the" },
+              { "adjective": "principal" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": { "head": { "noun": "hinges" } }
+                }
+              }
+            ]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "found"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "body" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word has exactly one place: *of* twice, *the* three times, and *All* and *all* separately. I haven't run Pinnule's check on this. To check and draw it from a Pinnule checkout, run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

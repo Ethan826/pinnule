@@ -1,0 +1,64 @@
+This sentence is within what Pinnule can draw. The subject is compound: *All forms of the lever* and *all the principal kinds of hinges*, joined by *and*. The verb is *are found*, and *in the body* tells where, so it modifies the verb. I haven't run `check` on it, so run that before you rely on the drawing.
+
+```json
+{
+  "format": 2,
+  "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "forms" },
+            "modifiers": [
+              { "adjective": "All" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": {
+                    "head": { "noun": "lever" },
+                    "modifiers": [{ "article": "the" }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "kinds" },
+            "modifiers": [
+              { "adjective": "all" },
+              { "article": "the" },
+              { "adjective": "principal" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": { "head": { "noun": "hinges" } }
+                }
+              }
+            ]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "found"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "body" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I wrote one analysis because the sentence supports only one reading. *All* is a limiting adjective, so it is written as an `adjective` on each head.

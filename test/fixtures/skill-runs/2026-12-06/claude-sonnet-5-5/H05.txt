@@ -1,0 +1,47 @@
+Here is the analysis. I didn't run `check` or `render` on it.
+
+```json
+{
+  "format": 2,
+  "sentence": "In Mother Goose the cow jumps clear over the moon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cow" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["jumps"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "In",
+                "object": { "head": { "name": ["Mother", "Goose"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "over",
+                  "modifiers": [{ "adverb": "clear" }]
+                },
+                "object": {
+                  "head": { "noun": "moon" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb and subject:** *jumps* is the verb and *cow* is the subject, with the article *the*. There is no direct object.
+- **In Mother Goose:** this phrase tells where the jumping happens, so it modifies the verb. *Mother Goose* is the name of one thing, so it is a single `name` head.
+- **clear over the moon:** *clear* tells how far over, so I treated it as an adverb of the preposition *over* alone, as *just* is in *just below the Falls*.
+
+I did not add an alternative reading. *clear* could instead be read as an adverb of the verb *jumps*, but I judged the preposition reading the more natural one.

@@ -1,0 +1,45 @@
+Pinnule can draw this sentence. It is a simple sentence with a passive verb of three words and two adverbs, one of which has its own adverb.
+
+**Analysis**
+
+- **Verb:** *will be welcomed*. The helping verbs *will* and *be* belong to the verb. *Undoubtedly* stands between them in the sentence, but it is not part of the verb.
+- **Subject:** Who will be welcomed? *You*, a pronoun.
+- **Direct object:** none. The verb is passive, so nothing comes after it as an object.
+- **Modifiers:**
+  - *undoubtedly* tells how certain the action is, so it modifies the verb.
+  - *cordially* tells how you will be welcomed, so it also modifies the verb.
+  - *very* tells how cordially, so it modifies the adverb *cordially*, not the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "You will undoubtedly be very cordially welcomed.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "You" } },
+      "predicate": {
+        "verb": {
+          "words": ["will", "be", "welcomed"],
+          "modifiers": [
+            { "adverb": "undoubtedly" },
+            {
+              "adverb": {
+                "word": "cordially",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check it and draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

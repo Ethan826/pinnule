@@ -1,0 +1,99 @@
+The sentence is drawable: it is one clause with a compound subject, a possessive, an adverb, a prepositional phrase with a nested phrase, and a compound appositive with shared modifiers.
+
+**Analysis**
+
+- **Verb:** *marched*.
+- **Subject:** Who marched? *sailors and soldiers*, a compound subject joined by *and*.
+  - *The king's* tells whose sailors and soldiers. It describes both, so it goes in the compound's `shared` list as a possessive.
+  - *The* describes *king's*, not the sailors, so it sits among the possessive's own modifiers.
+  - *brave* also describes both nouns, so it is shared.
+- **Direct object:** none.
+- **Verb modifiers:**
+  - *swiftly* tells how they marched.
+  - *through the narrow streets of Dover* tells where. Inside it, *the* and *narrow* describe *streets*, and *of Dover* tells which streets.
+- **Appositive:** *the ancient port and fortress of the realm*, set off by a comma, names *Dover* again. It is a compound appositive on the object of *of*.
+  - *the*, *ancient* and *of the realm* describe *port* and *fortress* together, so they go in its `shared` list.
+
+```json
+{
+  "format": 2,
+  "sentence": "The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "sailors" } },
+          { "head": { "noun": "soldiers" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "possessive": {
+              "head": { "noun": "king's" },
+              "modifiers": [{ "article": "The" }]
+            }
+          },
+          { "adjective": "brave" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["marched"],
+          "modifiers": [
+            { "adverb": "swiftly" },
+            {
+              "phrase": {
+                "preposition": "through",
+                "object": {
+                  "head": { "noun": "streets" },
+                  "modifiers": [
+                    { "article": "the" },
+                    { "adjective": "narrow" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "Dover" },
+                          "appositive": {
+                            "conjuncts": [
+                              { "head": { "noun": "port" } },
+                              { "head": { "noun": "fortress" } }
+                            ],
+                            "joiners": [{ "conjunction": "and" }],
+                            "shared": [
+                              { "article": "the" },
+                              { "adjective": "ancient" },
+                              {
+                                "phrase": {
+                                  "preposition": "of",
+                                  "object": {
+                                    "head": { "noun": "realm" },
+                                    "modifiers": [{ "article": "the" }]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+**Notes**
+
+- **Reading choices:** I gave one analysis. Strictly, *brave* could describe only the sailors, and *ancient* or *of the realm* only *port* or only *fortress*. In each case the ordinary reading is that the modifier covers the whole pair, so I did not add alternatives.
+- **Word counts:** every word appears as often as in the sentence. That includes *the* three times, *of* twice, *and* twice, and *The* once, as the article of *king's*.
+- **Next step:** I haven't run the checker here. To confirm, save the JSON as `sentence.json` in a Pinnule checkout, then run:
+  1. `npm run build`
+  2. `node bin/pinnule.mjs check sentence.json`
+  3. `node bin/pinnule.mjs render sentence.json > sentence.svg`

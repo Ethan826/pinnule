@@ -1,0 +1,30 @@
+This sentence is a simple one. The verb is *was blown*. The subject's head is the name *Charter Oak*, written as one `name` head. *The*, *old* and *historic* describe it. *down* tells where the oak was blown, so it modifies the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "blown"],
+          "modifiers": [{ "adverb": "down" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+I didn't run `check` or `render`. To do that, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.
+
+I wrote *old* and *historic* as two plain adjectives of the name, as Pinnule's own example does, not as a coordinated pair with an understood *and*. The sentence has only one reading, so I wrote one alternative.

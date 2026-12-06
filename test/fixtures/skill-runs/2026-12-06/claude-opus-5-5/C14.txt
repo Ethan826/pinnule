@@ -1,0 +1,93 @@
+This sentence is fully drawable. It is the skill's own worked example for coordinated phrases.
+
+**Analysis**
+
+- **Verb:** *came*
+- **Subject:** Who came? *hero*, with *The*. Which hero? The one *of the Book*, a phrase on *hero*. Inside that phrase, *of Job* tells which Book, so it goes among *Book*'s modifiers.
+- **Direct object:** none.
+- **Modifiers of the verb:** *from a strange land* and *of a strange parentage* both tell where he came from. They are two whole phrases, each with its own preposition, joined by *and*. So they form one `coordinated` modifier of *came*. This is not one preposition with a compound object, as in *in Egypt and India*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check it, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+The word count matches the sentence:
+- *of* appears three times.
+- *a* and *strange* appear twice each.
+- *The* and *the* are counted separately because the check matches capital letters.

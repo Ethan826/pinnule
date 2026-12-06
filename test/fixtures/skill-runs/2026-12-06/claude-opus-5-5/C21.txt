@@ -1,0 +1,60 @@
+Every word fits a slot Pinnule can draw:
+
+- **Verb:** *was beheaded*, with the helping verb *was*.
+- **Subject:** *St. Paul*, a name of two words written as one head, keeping the period of *St.*
+- **Appositive:** *the apostle*, set off by commas, names Paul again. Its head is *apostle*, and *the* modifies it.
+- **Direct object:** none.
+- **Phrase on the verb:** *in the reign* tells when he was beheaded, so it modifies *was beheaded*.
+- **Phrase inside that phrase:** *of Nero* tells which reign, so it goes among *reign*'s modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "St. Paul, the apostle, was beheaded in the reign of Nero.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["St.", "Paul"] },
+        "appositive": {
+          "head": { "noun": "apostle" },
+          "modifiers": [{ "article": "the" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "reign" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "Nero" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run the check here because there's no Pinnule checkout in this directory.

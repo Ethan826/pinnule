@@ -1,0 +1,51 @@
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *lay*. **Subject:** *John*.
+- *the beloved disciple*, set off by commas, names John again, so it is John's `appositive`, with its own head *disciple* and modifiers *the* and *beloved*.
+- *on his Master's breast* tells where John lay, so the phrase modifies the verb. Its object is *breast*.
+- *Master's* tells whose breast, so it is a possessive of *breast*. *his* tells whose Master, so it goes among the possessive's own modifiers.
+
+Every word of the sentence is used once. I haven't run `check` or `render` here; to verify, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` from a Pinnule checkout.

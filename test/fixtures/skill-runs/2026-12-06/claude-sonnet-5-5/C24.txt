@@ -1,0 +1,33 @@
+```json
+{
+  "format": 2,
+  "sentence": "A fool's bolt is soon shot.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bolt" },
+        "modifiers": [
+          {
+            "possessive": {
+              "head": { "noun": "fool's" },
+              "modifiers": [{ "article": "A" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "shot"],
+          "modifiers": [{ "adverb": "soon" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *is shot*, with the helping verb *is*. *Soon* tells when the bolt is shot, so it is an adverb of the verb.
+- **Subject:** *bolt*. *Fool's* tells whose bolt it is, so it is a possessive of *bolt*.
+- **Article:** *A* describes *fool's*, not *bolt* (it is *a fool's*), so it goes among the possessive's own modifiers.
+
+I haven't run this through `check`. To do that, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.

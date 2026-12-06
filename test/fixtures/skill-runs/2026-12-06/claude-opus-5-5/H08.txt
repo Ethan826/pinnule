@@ -1,0 +1,77 @@
+The sentence is drawable as a compound predicate with a shared object and shared phrases.
+
+**Analysis**
+
+1. **Verb:** there are two finite verbs, *took* and *held*. They share one subject and are joined by *and*, so the predicate is compound.
+2. **Subject:** who took and held? *Oxford*.
+3. **Object:** took and held what? *rank*. Both verbs share it, so it is the predicate's `sharedObject`.
+4. **Modifiers:**
+   - *At the opening of the thirteenth century* tells when Oxford took and held rank. It describes both verbs, so it goes in the predicate's `shared` list. Inside it, *of the thirteenth century* tells which opening, so it describes *opening*.
+   - *with the greatest schools of Europe* tells in whose company Oxford took and held rank. It does not tell which rank, so it also describes both verbs and goes in `shared`. Inside it, *of Europe* describes *schools*.
+
+```json
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "rank" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "phrase": {
+              "preposition": "with",
+              "object": {
+                "head": { "noun": "schools" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "greatest" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Europe" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+Every word appears in the tree once, including each of the three *the*'s and both *of*'s. This is a single alternative: in "took and held rank with", the *with*-phrase works with the verbs, as "ranked with" would.
+
+To check and draw it, run `node bin/pinnule.mjs check sentence.json` and then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

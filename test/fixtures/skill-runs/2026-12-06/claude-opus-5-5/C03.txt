@@ -1,0 +1,51 @@
+Pinnule can draw this sentence: every word is a subject, a verb, or an adverb in a chain of modifiers.
+
+- **Verb:** *travel*
+- **Subject:** who travels? *We*, a pronoun.
+- **Direct object:** none.
+- **Modifiers:**
+  - *now* tells when we travel, so it modifies the verb.
+  - *rapidly* tells how we travel, so it also modifies the verb.
+  - *more* tells how rapidly, so it modifies *rapidly*.
+  - *still* tells how much more, so it modifies *more*.
+
+```json
+{
+  "format": 2,
+  "sentence": "We now travel still more rapidly.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "We" } },
+      "predicate": {
+        "verb": {
+          "words": ["travel"],
+          "modifiers": [
+            { "adverb": "now" },
+            {
+              "adverb": {
+                "word": "rapidly",
+                "modifiers": [
+                  {
+                    "adverb": {
+                      "word": "more",
+                      "modifiers": [{ "adverb": "still" }]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reading, so the analysis has a single alternative. This is the skill's own worked example for an adverb that modifies an adverb, which passes the check. To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

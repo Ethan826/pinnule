@@ -1,0 +1,58 @@
+This sentence is one of the worked examples, so the analysis below is the encoding for it. Pinnule can draw it: the possessive *man's* carries *a*, and *brain, blood, and breath* is a compound appositive of *wicks*. The comma after *brain* stands for an *and* the sentence leaves out, so that joiner is `understood`.
+
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+How it is analyzed:
+
+- **Verb:** *has*.
+- **Subject:** *lamp*, with the article *The*. *Of a man's life* tells which lamp, so the phrase is among *lamp*'s modifiers. Inside it, *man's* tells whose life, so it is a possessive of *life*, and *a* describes *man's*.
+- **Direct object:** *wicks*, with the adjective *three*. *Has what? Wicks.*
+- **Appositive:** *brain, blood, and breath* names the wicks again, so it is the object's `appositive` in the `conjuncts` form. Pinnule draws it as a fork after *wicks*, in large parentheses.
+
+To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`. The check proves the analysis is well formed and uses every word once, not that the grammar is right.

@@ -1,0 +1,56 @@
+Pinnule can draw this sentence. Here is the analysis:
+
+- **Verb:** *grows*
+- **Subject:** *Cotton*, a noun.
+- **Direct object:** none.
+- **Verb modifier:** *in Egypt, India, and the United States* tells where cotton grows. It is one phrase: one preposition, *in*, with a compound object of three parts.
+  - *Egypt* is a noun.
+  - *India* is a noun.
+  - *United States* is a name of two words, written as one `name` head. The article *the* describes only that third part, so it goes among that part's own modifiers.
+- **Joiners:** No conjunction is written between *Egypt* and *India*; the comma stands for one, so that joiner is `understood`. The written *and* joins *India* and *the United States*.
+
+```json
+{
+  "format": 2,
+  "sentence": "Cotton grows in Egypt, India, and the United States.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Cotton" } },
+      "predicate": {
+        "verb": {
+          "words": ["grows"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "conjuncts": [
+                    { "head": { "noun": "Egypt" } },
+                    { "head": { "noun": "India" } },
+                    {
+                      "head": { "name": ["United", "States"] },
+                      "modifiers": [{ "article": "the" }]
+                    }
+                  ],
+                  "joiners": [
+                    { "understood": "and" },
+                    { "conjunction": "and" }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word of the sentence appears exactly once in the analysis, and the understood *and* is not counted. To verify the analysis and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,39 @@
+This is the worked example "A prepositional phrase on the verb."
+
+- **Verb:** *died*.
+- **Subject:** What died? *morning*. The article *The* and the adjective *breezy* describe it.
+- **Direct object:** none. Nothing receives the action.
+- **Modifiers:** *into silent noon* tells where the morning died, so it is a phrase on the verb. Its object *noon* has its own adjective, *silent*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The analysis uses each word exactly once, and *The* keeps its capital letter. There is one alternative because the sentence has only one reading. The skill's examples say this analysis passes the check. I did not run `check` here. To confirm it and draw the diagram, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

@@ -1,0 +1,85 @@
+This sentence is drawable. Here is the analysis. I haven't run `check` on it.
+
+```json
+{
+  "format": 2,
+  "sentence": "The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "sailors" } },
+          { "head": { "noun": "soldiers" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "possessive": {
+              "head": { "noun": "king's" },
+              "modifiers": [{ "article": "The" }]
+            }
+          },
+          { "adjective": "brave" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["marched"],
+          "modifiers": [
+            { "adverb": "swiftly" },
+            {
+              "phrase": {
+                "preposition": "through",
+                "object": {
+                  "head": { "noun": "streets" },
+                  "modifiers": [
+                    { "article": "the" },
+                    { "adjective": "narrow" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "Dover" },
+                          "appositive": {
+                            "conjuncts": [
+                              { "head": { "noun": "port" } },
+                              { "head": { "noun": "fortress" } }
+                            ],
+                            "joiners": [{ "conjunction": "and" }],
+                            "shared": [
+                              { "article": "the" },
+                              { "adjective": "ancient" },
+                              {
+                                "phrase": {
+                                  "preposition": "of",
+                                  "object": {
+                                    "head": { "noun": "realm" },
+                                    "modifiers": [{ "article": "the" }]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Choices I made:
+
+- **Compound subject:** *sailors and soldiers* is a compound. *The king's* and *brave* describe both nouns, so they go in `shared`. *The* hangs on the possessive *king's*, not on the sailors.
+- **Verb:** *swiftly* modifies *marched*. *through the narrow streets* modifies *marched* too. *of Dover* modifies *streets*.
+- **Appositive:** *the ancient port and fortress of the realm* names Dover again, so it is a compound appositive on *Dover*. The trailing comma is not part of the word, so `"Dover"` has none.
+- **Shared modifiers of the appositive:** *the*, *ancient* and *of the realm* describe *port* and *fortress* together, so they go in the appositive's `shared` list.
+
+If you'd read *of the realm* as describing only *fortress*, move that phrase into the second conjunct's `modifiers`.

@@ -1,0 +1,59 @@
+Here is the analysis, worked from the verb outward:
+
+- **Verb:** *is stretched*. The helping verb *is* and *stretched* are both words of the verb.
+- **Subject:** What is stretched? *Bridge*. *The* is an article, and *Suspension* is an attributive noun telling which bridge.
+- **Direct object:** None. The verb is passive and nothing follows that receives the action.
+- **Verb modifiers:** Two phrases tell where the bridge is stretched:
+  - *across the Niagara river*: *river* takes the article *the* and the attributive noun *Niagara*. Because *river* is lowercase, this is not the name *Niagara River* used as one head.
+  - *just below the Falls*: *just* tells how far below, so it modifies the preposition *below* alone, not the whole phrase.
+
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+This matches the skill's own worked example, "An adverb of a preposition," for this sentence. I haven't run it through `check` here. To verify it from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

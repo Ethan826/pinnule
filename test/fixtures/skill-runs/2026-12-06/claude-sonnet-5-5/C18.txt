@@ -1,0 +1,41 @@
+This is a compound predicate: *revolves* and *keeps the same side* share the subject *moon*. The phrase *toward us* tells where the moon keeps the side, so it modifies *keeps* alone. The comma before *and* is punctuation, and the conjunction is written.
+
+```json
+{
+  "format": 2,
+  "sentence": "The moon revolves, and keeps the same side toward us.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "moon" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["revolves"] } },
+          {
+            "verb": {
+              "words": ["keeps"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "toward",
+                    "object": { "head": { "pronoun": "us" } }
+                  }
+                }
+              ]
+            },
+            "directObject": {
+              "head": { "noun": "side" },
+              "modifiers": [{ "article": "the" }, { "adjective": "same" }]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+Save it as `sentence.json` and check it with `node bin/pinnule.mjs check sentence.json`. Then draw it with `node bin/pinnule.mjs render sentence.json > sentence.svg`. I have not run either command.

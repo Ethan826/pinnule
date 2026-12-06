@@ -1,0 +1,51 @@
+Pinnule can draw this sentence. It is one clause with a verb of three words, a subject with its modifiers, and an adverb on the verb. Two of the modifiers carry an adverb of their own.
+
+- **Verb:** *had been reached*, with the helping verbs *had* and *been*. It is passive, so there is no direct object.
+- **Subject:** What had been reached? *pass*, a noun. *A* is its article and *dangerous* describes it as an adjective.
+- ***somewhat*** says how dangerous the pass was. It modifies the adjective *dangerous*, not *pass*.
+- ***unexpectedly*** says how the pass was reached, so it modifies the verb.
+- ***quite*** says how unexpectedly, so it modifies *unexpectedly*.
+
+```json
+{
+  "format": 2,
+  "sentence": "A somewhat dangerous pass had been reached quite unexpectedly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pass" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "dangerous",
+              "modifiers": [{ "adverb": "somewhat" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["had", "been", "reached"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "unexpectedly",
+                "modifiers": [{ "adverb": "quite" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

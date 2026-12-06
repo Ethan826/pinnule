@@ -1,0 +1,36 @@
+This sentence is drawable, and I've given one analysis because nothing in it is ambiguous.
+
+- **Verb:** *has swept*, where *has* is a helping verb.
+- **Subject:** *gale*, described by the article *A* and the adjectives *furious* and *equinoctial*.
+- **Direct object:** none.
+- **Verb modifiers:** *just* tells when (it has only now happened), and *by* is an adverb here, not a preposition, since it has no object. Both modify the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [
+            { "adverb": "just" },
+            { "adverb": "by" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run `check` or `render` on it. To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.

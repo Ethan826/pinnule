@@ -1,0 +1,27 @@
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+The verb is *was provided*, with the helping verb included. The subject is *entertainment*, described by the article *A* and the adjective *enjoyable*. *Highly* tells how enjoyable it was, so it modifies the adjective, not the noun or the verb.
+
+Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` to confirm it is well formed. Then run `node bin/pinnule.mjs render sentence.json > sentence.svg` to draw it.

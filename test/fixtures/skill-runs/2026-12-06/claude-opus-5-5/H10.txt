@@ -1,0 +1,76 @@
+Pinnule can draw this sentence.
+
+**Analysis**
+
+- **Verb:** *close*.
+- **Subject:** what closes? *petals*, described by *The*.
+- **Phrase on the subject:** which petals? *of the daisy*, a phrase on *petals*. Its object, *daisy*, has the article *the*.
+- **Appositive:** *day's-eye*, set off by commas, names the daisy again. It is the appositive of the phrase's object. The hyphen and apostrophe stay in the word, so it is one noun.
+- **Object:** *close* has no direct object.
+- **Phrases on the verb:** when do they close? *at night* and *in rainy weather*. These are two whole phrases, each with its own preposition, joined by *and*. So they are one `coordinated` modifier of the verb, not one phrase with a compound object.
+
+```json
+{
+  "format": 2,
+  "sentence": "The petals of the daisy, day's-eye, close at night and in rainy weather.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "petals" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "daisy" },
+                "modifiers": [{ "article": "the" }],
+                "appositive": {
+                  "head": { "noun": "day's-eye" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["close"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "at",
+                      "object": { "head": { "noun": "night" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "weather" },
+                        "modifiers": [{ "adjective": "rainy" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+All 13 words have a place: The, petals, of, the, daisy, day's-eye, close, at, night, and, in, rainy and weather. To verify and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

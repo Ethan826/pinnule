@@ -1,0 +1,61 @@
+Pinnule can draw this sentence. Every word fits one of its slots:
+
+1. **Verb:** *lay*.
+2. **Subject:** Who lay? *John*. *The beloved disciple* is set off by commas and names John again, so it is John's **appositive**. Its head is *disciple*, and *the* and *beloved* modify it.
+3. **Direct object:** none. *Lay* takes no object here.
+4. **Modifiers:**
+   - *On his Master's breast* tells where John lay, so it is a prepositional phrase on the verb. Its object is *breast*.
+   - Whose breast? *Master's*, a possessive of *breast*.
+   - Whose Master? *his*, a possessive that describes *Master's*, not *breast*. It goes among the possessive's own modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reasonable reading, so there is one alternative. This analysis matches the worked "An appositive" example in the skill's examples, which passes `check` and `render`. To verify and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+In the drawing, "( disciple )" follows *John* on the subject line, with *the* and *beloved* hanging under *disciple*. *His* hangs from *Master's* on a short leg under *breast*.

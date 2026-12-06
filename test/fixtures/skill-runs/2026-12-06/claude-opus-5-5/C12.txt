@@ -1,0 +1,51 @@
+Pinnule can draw this sentence; every word fits a slot it supports.
+
+- **Verb:** *are improved*, the helping verb and the main verb together.
+- **Subject:** What is improved? *powers*, the head.
+- **Direct object:** none, since the verb is passive.
+- **Modifiers of *powers*:**
+  - *The* describes *powers* on its own, so it is an ordinary article.
+  - *mental, moral, and muscular* are three adjectives joined to describe *powers* together, so they form one `coordinated` modifier. The comma between *mental* and *moral* stands for an *and* the sentence leaves out, so that joiner is `understood`.
+- **Modifier of the verb:** *by use* tells how the powers are improved. It is a prepositional phrase on the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "The mental, moral, and muscular powers are improved by use.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "powers" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "coordinated": {
+              "conjuncts": [
+                { "adjective": "mental" },
+                { "adjective": "moral" },
+                { "adjective": "muscular" }
+              ],
+              "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "improved"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "noun": "use" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reasonable reading, so there is one alternative. This analysis is the same as the skill's worked example "Coordinated adjectives", which passes `check` and `render`. To draw it, save it as `sentence.json` and run `node bin/pinnule.mjs render sentence.json > sentence.svg` in a built Pinnule checkout.

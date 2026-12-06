@@ -1,0 +1,76 @@
+Pinnule can draw this sentence: it is one simple clause with no complement, verbal or understood word.
+
+**Analysis**
+
+- **Verb:** *are quoted*. The helping verb *are* belongs to the verb.
+- **Subject:** What are quoted? The *opinions*.
+  - *The* is an article on *opinions*.
+  - *of the New York press* tells which opinions, so it is a phrase on *opinions*. Inside that phrase, *the* describes *press*. *New York* is a name that describes *press*, so its two words are written as attributive nouns, in order.
+- **Direct object:** none. The verb is passive and nothing receives the action.
+- **Verb modifiers:** *in every port* and *in every capital* tell where the opinions are quoted. They are two whole phrases, each with its own *in*, joined by *and*. So they form one `coordinated` modifier of the verb, not one phrase with a compound object. *every* is an adjective on each object.
+
+Every word has one place. *in* and *every* each appear twice in the sentence and twice in the tree.
+
+```json
+{
+  "format": 2,
+  "sentence": "The opinions of the New York press are quoted in every port and in every capital.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "opinions" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "press" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "noun": "New" },
+                  { "noun": "York" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "quoted"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "port" },
+                        "modifiers": [{ "adjective": "every" }]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "capital" },
+                        "modifiers": [{ "adjective": "every" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run this through Pinnule's check. To check and draw it, save it as `sentence.json` in a Pinnule checkout and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

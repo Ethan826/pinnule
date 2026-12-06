@@ -1,0 +1,42 @@
+Every word has a place Pinnule can draw:
+
+- **Verb:** *fall*.
+- **Subject:** What falls? *leaves*, a noun, with the article *The*.
+- **Direct object:** none.
+- **Modifiers:** *quietly* tells how they fall, so it is an adverb of the verb. *very* tells how quietly, so it modifies *quietly*, not the verb. That makes *quietly* a word object with *very* among its modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "The leaves fall very quietly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "quietly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run Pinnule's check on this. To check it and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

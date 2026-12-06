@@ -1,0 +1,39 @@
+The verb is *has swept*: the helping verb *has* and the main verb *swept*. The subject is what swept, the *gale*. The article *A* and the adjectives *furious* and *equinoctial* describe it. There is no direct object.
+
+*Just* tells when the gale swept, so it is an adverb of the verb. *By* has no object here, so it is an adverb, not a preposition. It tells where the gale swept (past), so it also modifies the verb. Every word has a place, so Pinnule can draw the sentence.
+
+```json
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [
+            { "adverb": "just" },
+            { "adverb": "by" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I did not run `node bin/pinnule.mjs check` on this because there is no Pinnule checkout in this directory. To check it and draw it from a checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

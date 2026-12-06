@@ -1,0 +1,47 @@
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *can breathe*, with the helping verb *can* included.
+- **Subject:** *Genius*, a noun.
+- **Modifiers of the verb:** *freely* tells how, so it is an adverb of the verb. *in the atmosphere of freedom* tells where, so it is a phrase on the verb.
+- **Inside the phrase:** *the* and *of freedom* modify *atmosphere*, the object of *in*. *of freedom* tells which atmosphere.
+- **`only`:** it limits the whole phrase (breathing freely there and nowhere else), so it goes in the phrase's own `modifiers`, not on the preposition.
+
+To check it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

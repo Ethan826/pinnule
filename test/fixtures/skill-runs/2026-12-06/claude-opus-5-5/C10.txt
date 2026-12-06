@@ -1,0 +1,72 @@
+Pinnule can draw this sentence. It is one clause with a passive verb, two adverbial phrases and one adjectival phrase.
+
+**Analysis**
+
+1. **Verb:** *was carried*, the helping verb *was* plus *carried*.
+2. **Subject:** What was carried? *The body*. The head is *body*, with the article *The*. *of the great Napoleon* tells whose body, so it is a phrase on *body*. Its object is *Napoleon*, described by *the* and *great*.
+3. **Direct object:** None. The verb is passive, so nothing comes after it to receive the action.
+4. **Modifiers of the verb:**
+   - *back* tells where it was carried, so it is an adverb of the verb.
+   - *from St. Helena* tells from where. Its object is the name *St. Helena*, written as one `name` head with the period kept.
+   - *to France* tells to where.
+
+   These are two separate phrases, each with its own preposition. They are not joined by a conjunction, so they are not a coordination.
+
+```json
+{
+  "format": 2,
+  "sentence": "The body of the great Napoleon was carried back from St. Helena to France.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "body" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Napoleon" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "great" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "carried"],
+          "modifiers": [
+            { "adverb": "back" },
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": { "head": { "name": ["St.", "Helena"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "to",
+                "object": { "head": { "noun": "France" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+All 14 words of the sentence are placed exactly once: The, body, of, the, great, Napoleon, was, carried, back, from, St., Helena, to, France.
+
+I haven't run this through Pinnule's checker. To check and draw it from a Pinnule checkout, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

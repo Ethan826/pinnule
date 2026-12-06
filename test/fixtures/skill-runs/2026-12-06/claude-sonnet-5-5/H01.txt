@@ -1,0 +1,42 @@
+```json
+{
+  "format": 2,
+  "sentence": "A somewhat dangerous pass had been reached quite unexpectedly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pass" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "dangerous",
+              "modifiers": [{ "adverb": "somewhat" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["had", "been", "reached"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "unexpectedly",
+                "modifiers": [{ "adverb": "quite" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *had been reached*, with both helping verbs included.
+- **Subject:** *pass*, described by the article *A* and the adjective *dangerous*.
+- **Adverbs of adverbs and adjectives:** *somewhat* tells how dangerous, so it modifies *dangerous*. *quite* tells how unexpectedly, so it modifies *unexpectedly*, which modifies the verb.
+- **No object:** the verb is passive, so there is no direct object.
+
+I haven't run `check` or `render` on this. Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` to confirm it is well formed.

@@ -1,0 +1,133 @@
+I'll write the analysis to a file and check whether a Pinnule checkout is available to validate it.
+
+
+<invoke name="Bash">
+<parameter name="command">cat > sentence.json <<'EOF'
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+EOF
+ls; ls bin/pinnule.mjs 2>/dev/null || echo "no pinnule checkout here"</parameter>
+</invoke>
+
+<invoke name="Bash">
+<parameter name="command">python3 -I -c "import json;json.load(open('sentence.json'));print('valid JSON')"</parameter>
+</invoke>
+
+```
+sentence.json
+no pinnule checkout here
+valid JSON
+```
+
+The analysis is written to `sentence.json`, and Pinnule can draw the sentence. It is a simple sentence with a passive verb, adjectives and three prepositional phrases.
+
+**Analysis**
+- **Verb:** *was erected*. The helping verb *was* and *erected* both go in `words`.
+- **Subject:** What was erected? The *observatory*.
+  - *The* is an article.
+  - *first* and *astronomical* are adjectives.
+  - *in Europe* tells which observatory. It is a phrase on the noun, so it goes among *observatory*'s modifiers.
+- **Direct object:** none. The verb is passive.
+- **Verb modifiers:**
+  - *at Seville* tells where it was erected.
+  - *by the Saracens* tells by whom it was erected.
+  - Both phrases describe the act of erecting, not the observatory, so they modify the verb.
+
+There is only one reading, so the analysis has one alternative. Every word appears exactly once, with the capitals matching the sentence (*The* and *the*).
+
+```json
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I confirmed the file is valid JSON, but I couldn't run Pinnule's own check because there's no Pinnule checkout here. The analysis is the same as the skill's worked example for this sentence (*Higher Lessons*, Lesson 17), which is documented as passing. To check and draw it yourself, run this from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

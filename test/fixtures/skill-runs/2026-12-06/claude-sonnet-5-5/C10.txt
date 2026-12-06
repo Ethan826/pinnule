@@ -1,0 +1,55 @@
+This sentence is within what Pinnule can draw.
+
+- **Subject:** *body*, with *The* and the phrase *of the great Napoleon*. *Napoleon* is the phrase's object, with *the* and *great*.
+- **Verb:** *was carried*. *back* tells where, so it is an adverb of the verb. The phrases *from St. Helena* and *to France* tell from where and to where, so they modify the verb too.
+- **Name:** *St. Helena* is one name, written as a single head.
+
+```json
+{
+  "format": 2,
+  "sentence": "The body of the great Napoleon was carried back from St. Helena to France.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "body" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Napoleon" },
+                "modifiers": [{ "article": "the" }, { "adjective": "great" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "carried"],
+          "modifiers": [
+            { "adverb": "back" },
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": { "head": { "name": ["St.", "Helena"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "to",
+                "object": { "head": { "noun": "France" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run `check` on this. To verify it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.
+
+I read *back* as modifying the verb alone. If you want it to modify *from* instead, as in *back from St. Helena*, write the preposition as a word object with *back* among its modifiers.

@@ -1,0 +1,40 @@
+```json
+{
+  "format": 2,
+  "sentence": "Cotton grows in Egypt, India, and the United States.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Cotton" } },
+      "predicate": {
+        "verb": {
+          "words": ["grows"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "conjuncts": [
+                    { "head": { "noun": "Egypt" } },
+                    { "head": { "noun": "India" } },
+                    {
+                      "head": { "name": ["United", "States"] },
+                      "modifiers": [{ "article": "the" }]
+                    }
+                  ],
+                  "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Compound object:** *in Egypt, India, and the United States* is one phrase with one preposition, so the three places are conjuncts of the phrase's `object`.
+- **Joiners:** the comma between *Egypt* and *India* stands for an *and* the sentence leaves out, so that joiner is `understood`. The written *and* is the second.
+- **Name:** *United States* is one name of two words, so it is a single `name` head, with *the* as its article.
+
+I haven't run `check` or `render` on it. To do so, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.

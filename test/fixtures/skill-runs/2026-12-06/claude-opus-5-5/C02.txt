@@ -1,0 +1,40 @@
+Every word of the sentence is something Pinnule can draw, so here is the analysis.
+
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+- **Verb:** *was provided*. *was* is a helping verb, so it goes in `words` with *provided*.
+- **Subject:** What was provided? *entertainment*, which is the head.
+- **Direct object:** There is none, because the verb is passive.
+- **Modifiers:**
+  - *A* is an article that describes *entertainment*.
+  - *enjoyable* is an adjective that describes *entertainment*.
+  - *highly* tells how enjoyable the entertainment was, so it modifies the adjective *enjoyable*, not the noun. That is why *enjoyable* is written as a word object with *highly* among its modifiers.
+
+The sentence has only one reasonable reading, so the analysis has one alternative. This is the same as the worked example in the skill's `examples.md`. If you save the JSON as `sentence.json`, you can check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

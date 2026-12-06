@@ -1,0 +1,39 @@
+```json
+{
+  "format": 2,
+  "sentence": "James and John study and recite grammar and arithmetic.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "James" } },
+          { "head": { "noun": "John" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["study"] } },
+          { "verb": { "words": ["recite"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": {
+          "conjuncts": [
+            { "head": { "noun": "grammar" } },
+            { "head": { "noun": "arithmetic" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+The analysis:
+
+- **Subject:** *James and John* is a compound subject, with one `and` joining the two nouns.
+- **Predicate:** *study and recite* is a compound predicate, two verbs joined by `and`.
+- **Object:** *grammar and arithmetic* is a compound direct object that both verbs share, so it is written once as the predicate's `sharedObject`. No part has an object of its own.
+
+Save it as `sentence.json` and check it with `node bin/pinnule.mjs check sentence.json`. Render it with `node bin/pinnule.mjs render sentence.json > sentence.svg`.

@@ -1,0 +1,58 @@
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *depends*. **Subject head:** *pitch*, with the article *The*.
+- *of the musical note* tells which pitch, so it modifies *pitch*. Its object *note* takes *the* and *musical*.
+- *upon the rapidity …* tells what the pitch depends upon, so it modifies the verb.
+- *of vibration* tells which rapidity, so it sits among *rapidity*'s modifiers, inside the *upon* phrase.
+
+The sentence has one reading, so there is a single alternative. Save it as `sentence.json` and check it with `node bin/pinnule.mjs check sentence.json`, then draw it with `node bin/pinnule.mjs render sentence.json > sentence.svg`. I have not run the check myself, but the analysis matches the worked example in the skill.

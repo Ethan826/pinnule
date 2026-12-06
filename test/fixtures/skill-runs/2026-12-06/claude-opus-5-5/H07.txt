@@ -1,0 +1,35 @@
+Every word fits a slot Pinnule can draw:
+
+- **Verb:** *invented*.
+- **Subject:** Who invented? *Benjamin Franklin*, the name of one person in two words. It is one `name` head.
+- **Direct object:** Invented what? *lightning-rod*. The hyphen keeps it as one word, so it is a single noun head.
+- **Modifiers:** *the* is an article on *lightning-rod*.
+
+The sentence has one reading, so the analysis has one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "Benjamin Franklin invented the lightning-rod.",
+  "alternatives": [
+    {
+      "subject": { "head": { "name": ["Benjamin", "Franklin"] } },
+      "predicate": {
+        "verb": { "words": ["invented"] },
+        "directObject": {
+          "head": { "noun": "lightning-rod" },
+          "modifiers": [{ "article": "the" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run it through Pinnule. To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

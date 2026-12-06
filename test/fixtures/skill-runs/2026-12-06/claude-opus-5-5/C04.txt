@@ -1,0 +1,45 @@
+The verb is *was received*, with the helping verb *was*. What was received? The *suggestion*, which is the subject's head. *The* and *timely* describe it. *Kindly* tells how it was received, so it modifies the verb. *Very* tells how kindly, so it modifies *kindly*. That makes *kindly* a word object with *very* among its modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "The timely suggestion was very kindly received.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "suggestion" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "timely" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "received"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "kindly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Notes:
+- *Timely* ends in *-ly* but is an adjective here: it describes the suggestion, not the action.
+- *Was received* is a passive verb of two words, not a linking verb with a complement. *Received* states the action, so both words go in the verb.
+- Only one reading is plausible, so there is one alternative.
+
+To check and draw it, save it as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

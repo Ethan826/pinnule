@@ -1,0 +1,28 @@
+This matches the worked example exactly. The verb is *applauded*. Who applauded? *friend* and *foe*, two nouns joined by the correlative pair *Both … and*, so the subject is compound. *Both* goes in `correlative` and *and* is the joiner. There is no object and no modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+Every word has a place: *Both* (correlative), *friend* and *foe* (conjuncts), *and* (joiner), *applauded* (verb). The sentence has only one reading, so there is one alternative. This is the same analysis as the "A correlative" example in the skill's examples.md, which passes `check`. To verify and draw it, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

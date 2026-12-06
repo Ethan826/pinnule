@@ -1,0 +1,73 @@
+This sentence can be drawn, so here is the analysis. I haven't run it through `check`.
+
+```json
+{
+  "format": 2,
+  "sentence": "The Gulf Stream can be traced along the shores of the United States by the blueness of the water.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Gulf", "Stream"] },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["can", "be", "traced"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "along",
+                "object": {
+                  "head": { "noun": "shores" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "name": ["United", "States"] },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "blueness" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "water" },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *can be traced*, with both helping verbs included.
+- **Subject:** *Gulf Stream* is a single name, so it is one `name` head, and *The* describes it.
+- **Verb phrases:** *along the shores…* tells where the Gulf Stream can be traced. *by the blueness…* tells how. Both modify the verb.
+- **Noun phrases:** *of the United States* tells which shores, so it sits inside *shores*. *United States* is a two-word name used as a head. *of the water* tells which blueness, so it sits inside *blueness*.
+- **Object:** There is none, since *traced* is passive.
+
+To check it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `render` to draw it.

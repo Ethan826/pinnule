@@ -1,0 +1,58 @@
+Pinnule can draw this sentence. Every word fills one of its slots.
+
+**Analysis**
+
+1. **Verb:** *can breathe*. The helping verb *can* and the main verb *breathe* both go in `words`.
+2. **Subject:** Who can breathe? *Genius*, a noun with no modifiers.
+3. **Direct object:** None. *Breathe* takes no object here.
+4. **Modifiers:**
+   - *freely* tells how genius breathes, so it is an adverb of the verb.
+   - *in the atmosphere of freedom* tells where it breathes, so it is a phrase on the verb.
+     - Its object *atmosphere* takes the article *the*.
+     - It also takes the nested phrase *of freedom*, which tells which atmosphere.
+   - *only* limits the whole phrase: genius breathes freely there and nowhere else. It is not the verb's adverb or the preposition's. It goes in the phrase's own `modifiers`.
+
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+There is one alternative, because nothing in the sentence supports a second reading. Save it as `sentence.json`, then check and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

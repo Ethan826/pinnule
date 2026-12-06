@@ -1,0 +1,63 @@
+Every word of this sentence fits a slot Pinnule can draw, so here is the analysis:
+
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How each part was placed:
+
+- **Verb:** *depends*.
+- **Subject:** What depends? The *pitch*, with the article *The*.
+- **Direct object:** There is none. *depends* takes a phrase, not an object.
+- ***of the musical note***: This phrase tells which pitch, so it modifies *pitch*. Its object *note* carries *the* and *musical*.
+- ***upon the rapidity***: This phrase tells what the pitch depends upon, so it modifies the verb.
+- ***of vibration***: This phrase tells which rapidity, so it sits inside the *upon* phrase, among the modifiers of *rapidity*.
+- **Repeated words:** The sentence has two *the*, plus *The*, and two *of*. Each appears in the tree exactly as often as in the sentence.
+
+The sentence has only one reading, so there is one alternative. To check it, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`. Then run `node bin/pinnule.mjs render sentence.json > sentence.svg` to draw it.
