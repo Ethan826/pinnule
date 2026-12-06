@@ -1,0 +1,34 @@
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The verb is *died*, and *morning* is the subject's head, described by *The* and *breezy*. *Into silent noon* tells where the morning died, so the phrase modifies the verb. Its object, *noon*, carries the adjective *silent*.
+
+I haven't run `check` on it, but every word is used once, in the sentence's order.

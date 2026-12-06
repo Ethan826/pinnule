@@ -1,0 +1,46 @@
+This is a simple sentence with a **compound predicate**: one subject, *moon*, does two things. The comma before *and* doesn't make a second clause, because *keeps* has no subject of its own.
+
+- **Verb:** *revolves* and *keeps*, joined by *and*, which the sentence writes.
+- **Subject:** *moon*, modified by the article *The*.
+- **Objects:** *revolves* has none. *keeps* takes *side*, modified by *the* and the adjective *same*. The object belongs to *keeps* only, so it goes in that part's `directObject` rather than in `sharedObject`.
+- **Modifiers:** *toward us* tells in what direction the moon keeps the side, so it modifies *keeps*. It doesn't modify *side*, since it doesn't say which side is meant. It goes on the second part's verb only, not in `shared`, because it doesn't describe *revolves*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The moon revolves, and keeps the same side toward us.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "moon" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["revolves"] } },
+          {
+            "verb": {
+              "words": ["keeps"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "toward",
+                    "object": { "head": { "pronoun": "us" } }
+                  }
+                }
+              ]
+            },
+            "directObject": {
+              "head": { "noun": "side" },
+              "modifiers": [{ "article": "the" }, { "adjective": "same" }]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+All ten words have a place. *The* and *the* are kept distinct by their capital letters. To verify it, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` from a built Pinnule checkout. To draw it, run `node bin/pinnule.mjs render sentence.json > sentence.svg`.

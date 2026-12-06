@@ -1,0 +1,89 @@
+This sentence is within what Pinnule can draw. I haven't run `check` or `render` on it, so please run them before relying on the file.
+
+```json
+{
+  "format": 2,
+  "sentence": "The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "sailors" } },
+          { "head": { "noun": "soldiers" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "possessive": {
+              "head": { "noun": "king's" },
+              "modifiers": [{ "article": "The" }]
+            }
+          },
+          { "adjective": "brave" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["marched"],
+          "modifiers": [
+            { "adverb": "swiftly" },
+            {
+              "phrase": {
+                "preposition": "through",
+                "object": {
+                  "head": { "noun": "streets" },
+                  "modifiers": [
+                    { "article": "the" },
+                    { "adjective": "narrow" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "Dover" },
+                          "appositive": {
+                            "conjuncts": [
+                              { "head": { "noun": "port" } },
+                              { "head": { "noun": "fortress" } }
+                            ],
+                            "joiners": [{ "conjunction": "and" }],
+                            "shared": [
+                              { "article": "the" },
+                              { "adjective": "ancient" },
+                              {
+                                "phrase": {
+                                  "preposition": "of",
+                                  "object": {
+                                    "head": { "noun": "realm" },
+                                    "modifiers": [{ "article": "the" }]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I read it:
+
+- **Subject:** *sailors and soldiers* is a compound subject. *The king's* (a possessive, with *The* describing it) and *brave* describe both nouns, so they are in `shared`.
+- **Verb:** *marched* takes *swiftly* as an adverb and the phrase *through the narrow streets…*. *of Dover* tells which streets, so it sits among *streets*' modifiers.
+- **Appositive:** *the ancient port and fortress of the realm* names Dover again, so it is a compound appositive on *Dover*. *the*, *ancient* and *of the realm* are shared by both conjuncts. I read the phrase as describing both *port* and *fortress*. If you meant it to describe only *fortress*, move it into that conjunct's `modifiers`.
+
+To check and draw it, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

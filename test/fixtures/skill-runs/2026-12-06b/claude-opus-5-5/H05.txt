@@ -1,0 +1,51 @@
+```json
+{
+  "format": 2,
+  "sentence": "In Mother Goose the cow jumps clear over the moon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cow" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["jumps"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "In",
+                "object": { "head": { "name": ["Mother", "Goose"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "over",
+                  "modifiers": [{ "adverb": "clear" }]
+                },
+                "object": {
+                  "head": { "noun": "moon" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+**How I analyzed it**
+
+- **Verb:** *jumps*.
+- **Subject:** Who jumps? The *cow*. Its article *the* describes it.
+- **Direct object:** None. The cow doesn't jump anything; *over the moon* tells where it jumps.
+- **In Mother Goose:** This phrase tells where, meaning in which book, the jumping happens, so it modifies the verb. Its object is the title *Mother Goose*. That is the name of one thing written in two words, so I wrote it as a single `name` head.
+- **clear over the moon:** This phrase tells where the cow jumps, so it also modifies the verb. *Clear* means "completely," and it tells how far over. That makes it an adverb of the preposition *over* alone, the same pattern as *just below the Falls* in the examples. So I wrote the preposition as a word object with *clear* among its modifiers.
+
+Every word has a place, and both *the*s are lowercase, matching the sentence.
+
+I didn't run `node bin/pinnule.mjs check`, because there's no Pinnule checkout in this directory. Running it on this file should print nothing if the analysis is well formed. To draw it, use `render sentence.json > sentence.svg`.

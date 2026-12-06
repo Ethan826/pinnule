@@ -1,0 +1,43 @@
+This is a compound predicate. *Revolves* and *keeps* share the subject *The moon* and are joined by a written *and*. Only *keeps* has an object, *side*, described by *the* and *same*. *Toward us* tells where the same side is kept turned, so it modifies *keeps* alone.
+
+```json
+{
+  "format": 2,
+  "sentence": "The moon revolves, and keeps the same side toward us.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "moon" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["revolves"] }
+          },
+          {
+            "verb": {
+              "words": ["keeps"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "toward",
+                    "object": { "head": { "pronoun": "us" } }
+                  }
+                }
+              ]
+            },
+            "directObject": {
+              "head": { "noun": "side" },
+              "modifiers": [{ "article": "the" }, { "adjective": "same" }]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+I haven't run `node bin/pinnule.mjs check` on it. Save it as `sentence.json` and run that command to confirm it is well formed.

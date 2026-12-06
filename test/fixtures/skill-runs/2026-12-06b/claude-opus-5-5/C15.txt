@@ -1,0 +1,86 @@
+The verb is *was used*. What was used? A *sort*, the subject's head, with the article *A* and the phrase *of gunpowder*, which tells what sort.
+
+The rest of the sentence modifies the verb:
+
+- *at an early period* tells when it was used.
+- *in China and in other parts of Asia* tells where. These are two whole phrases, each with its own *in*, joined by *and*. So they form one coordinated modifier of the verb, not one phrase with a compound object.
+- Inside the second phrase, *of Asia* tells which parts, so it goes among *parts*' modifiers, beside the adjective *other*.
+
+Grammar alone would let *in China* describe *period*. But it tells where the gunpowder was used, so I read it with the verb and gave one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "A sort of gunpowder was used at an early period in China and in other parts of Asia.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "sort" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": { "head": { "noun": "gunpowder" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "used"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": {
+                  "head": { "noun": "period" },
+                  "modifiers": [{ "article": "an" }, { "adjective": "early" }]
+                }
+              }
+            },
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": { "head": { "noun": "China" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "parts" },
+                        "modifiers": [
+                          { "adjective": "other" },
+                          {
+                            "phrase": {
+                              "preposition": "of",
+                              "object": { "head": { "noun": "Asia" } }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+All 18 words appear exactly as often as in the sentence; *in* and *of* each appear twice. I haven't run Pinnule's checker, because there's no Pinnule checkout here. To check and draw it, save the JSON as `sentence.json` and run these from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

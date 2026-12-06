@@ -1,0 +1,47 @@
+The sentence is drawable: it is one clause with a verb, a subject with modifiers, and a prepositional phrase on the verb.
+
+- **Verb:** *died*.
+- **Subject:** What died? *morning*. *The* is an article that describes it, and *breezy* is an adjective that describes it.
+- **Direct object:** None. Nothing receives the action.
+- **Phrase:** *into silent noon* tells where the morning died, so it modifies the verb. Its object is *noon*, and the adjective *silent* describes *noon*.
+
+Every word has a place, and there is only one reasonable reading.
+
+```json
+{
+  "format": 2,
+  "sentence": "The breezy morning died into silent noon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "morning" },
+        "modifiers": [{ "article": "The" }, { "adjective": "breezy" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["died"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "into",
+                "object": {
+                  "head": { "noun": "noon" },
+                  "modifiers": [{ "adjective": "silent" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

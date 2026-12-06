@@ -1,0 +1,54 @@
+Pinnule can draw this sentence. It is one clause with a compound subject, a verb and a phrase on the verb.
+
+- **Verb:** *wait*.
+- **Subject:** Who waits? *wives, sisters, and mothers*. That is three nouns joined into a compound subject.
+  - The sentence writes only one *and*, before *mothers*. The comma between *wives* and *sisters* stands for an *and* that is left out, so that joiner is `understood`.
+  - *Anxious* describes all three nouns together, so it goes in the compound's `shared` list and not under *wives* alone.
+- **Direct object:** none.
+- **Verb modifier:** *for the news* is a prepositional phrase that tells what they wait for. It modifies *wait*, and *the* modifies *news*.
+
+```json
+{
+  "format": 2,
+  "sentence": "Anxious wives, sisters, and mothers wait for the news.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "wives" } },
+          { "head": { "noun": "sisters" } },
+          { "head": { "noun": "mothers" } }
+        ],
+        "joiners": [{ "understood": "and" }, { "conjunction": "and" }],
+        "shared": [{ "adjective": "Anxious" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["wait"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "for",
+                "object": {
+                  "head": { "noun": "news" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+There is only one alternative. Reading *Anxious* as describing only *wives* would be strained, because the adjective sits before the whole list.

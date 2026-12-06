@@ -1,0 +1,71 @@
+Pinnule can draw this sentence. It is a simple sentence with a passive verb, a subject with modifiers, and three prepositional phrases.
+
+**Analysis**
+
+1. **Verb:** *was erected*. This is the helping verb *was* plus *erected*.
+2. **Subject:** What was erected? The *observatory*. Four modifiers describe it:
+   - the article *The*
+   - the adjectives *first* and *astronomical*
+   - the phrase *in Europe*, which tells which observatory.
+3. **Direct object:** There is none. The verb is passive.
+4. **Modifiers of the verb:**
+   - *at Seville* tells where it was erected.
+   - *by the Saracens* tells by whom.
+
+   Both phrases describe the action, not a noun. Inside the second phrase, *the* modifies *Saracens*.
+
+Every word has exactly one place, and nothing in the sentence makes another reading likely. So the analysis has one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+This matches the worked example in the skill's documentation, which uses this sentence from Reed and Kellogg's *Higher Lessons in English*, Lesson 17. To verify and draw it from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

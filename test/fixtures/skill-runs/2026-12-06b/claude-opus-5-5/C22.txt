@@ -1,0 +1,62 @@
+I wrote the analysis to `sentence.json`. Pinnule can draw this sentence.
+
+**Analysis**
+
+1. **Verb:** *lay*.
+2. **Subject:** Who lay? *John*. *The beloved disciple* is set off by commas and names John again, so it is John's **appositive**. Its head is *disciple*, described by the article *the* and the adjective *beloved*.
+3. **Direct object:** none. *Lay* is intransitive.
+4. **Modifiers:**
+   - *on his Master's breast* tells where John lay, so it is a phrase on the verb. Its object is *breast*.
+   - Whose breast? *Master's*, a possessive of *breast*.
+   - Whose Master? *his*, a possessive that describes *Master's*, not *breast*.
+5. Every word has a place. Only one reading is reasonable, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run `check` on it because this directory has no Pinnule checkout. The analysis matches the skill's worked appositive example for this sentence, which is documented as passing. To check and draw it yourself, run these from a Pinnule checkout:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

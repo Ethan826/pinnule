@@ -1,0 +1,36 @@
+"A furious equinoctial gale has just swept by." is drawable: a simple sentence with a verb of two words, a subject with an article and two adjectives, and two adverbs on the verb.
+
+- **Verb:** *has swept*, with the helping verb *has*.
+- **Subject:** *gale*, described by the article *A* and the adjectives *furious* and *equinoctial*.
+- **Adverbs of the verb:** *just* tells when, and *by* tells where. Here *by* has no object, so it is an adverb, not a preposition.
+- **Object:** none.
+
+```json
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [
+            { "adverb": "just" },
+            { "adverb": "by" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run the checker. To do so, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

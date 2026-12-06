@@ -1,0 +1,57 @@
+Pinnule can draw this sentence. Every word fits one of its slots.
+
+- **Verb:** *can breathe*. The helping verb *can* goes with the main verb *breathe*.
+- **Subject:** *Genius*, a noun. Who or what can breathe? Genius.
+- **Direct object:** none.
+- **Verb modifiers:**
+  - *freely* is an adverb. It tells how genius breathes.
+  - *in the atmosphere of freedom* is a prepositional phrase. It tells where genius breathes.
+- **Inside that phrase:**
+  - *the* is an article on *atmosphere*.
+  - *of freedom* is a phrase that tells which atmosphere, so it goes among *atmosphere*'s modifiers.
+- ***only*** limits the whole phrase: genius breathes freely there and nowhere else. It therefore goes in the phrase's own `modifiers`, not on the preposition *in* alone or on the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+This analysis matches the skill's worked example for this sentence, "An adverb of a whole phrase," which passes `check` and `render`. To draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

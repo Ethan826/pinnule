@@ -1,0 +1,45 @@
+This sentence is one of Pinnule's worked examples ("A name"), and it can be drawn.
+
+**Analysis**
+
+1. **Verb:** *was blown*. The helping verb *was* and the main verb *blown* both go in `words`.
+2. **Subject:** What was blown down? *Charter Oak*, the name of one tree written in two words. It is one head: `{ "name": ["Charter", "Oak"] }`.
+3. **Direct object:** none. The verb is passive and nothing receives the action.
+4. **Modifiers:**
+   - *The*, *old* and *historic* each describe *Charter Oak*, so they go among the subject's modifiers in sentence order. The comma between *old* and *historic* has no conjunction, so I followed the example and kept them as two separate adjectives rather than a `coordinated` modifier.
+   - *down* tells where the oak was blown, so it is an adverb of the verb.
+
+**sentence.json**
+
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "blown"],
+          "modifiers": [{ "adverb": "down" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+All eight words of the sentence appear once each, with the capitals matching the sentence. To check and draw it from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

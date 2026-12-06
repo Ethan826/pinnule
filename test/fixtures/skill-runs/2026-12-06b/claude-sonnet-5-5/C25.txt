@@ -1,0 +1,67 @@
+This sentence is within what Pinnule can draw, so here is the analysis. I haven't run `check` on it.
+
+- **Verb:** *are derived*.
+- **Subject:** *features*, with *The*, *best* and the phrase *of King James's translation of the Bible*, which tells which features.
+- **Inside that phrase:**
+  - The object is *translation*.
+  - *King James's* is a possessive name of two words, written as a `name` head.
+  - *of the Bible* tells which translation, so it sits among *translation*'s modifiers.
+- **Verb modifier:** *from Tyndale's version* tells the source of the derivation, so it modifies the verb. *Tyndale's* is a possessive of *version*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The best features of King James's translation of the Bible are derived from Tyndale's version.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "features" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "best" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "translation" },
+                "modifiers": [
+                  { "possessive": { "head": { "name": ["King", "James's"] } } },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "Bible" },
+                        "modifiers": [{ "article": "the" }]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "derived"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": {
+                  "head": { "noun": "version" },
+                  "modifiers": [
+                    { "possessive": { "head": { "noun": "Tyndale's" } } }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I gave a single alternative. *from Tyndale's version* could only reasonably modify the verb, since it says where the features come from. To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `render`.

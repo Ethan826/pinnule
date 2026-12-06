@@ -1,0 +1,41 @@
+This is the skill's own worked example. The analysis goes like this:
+
+- **Verb:** *was provided*. The helping verb *was* and the main verb *provided* together.
+- **Subject:** What was provided? The *entertainment*, which is the head.
+- **Direct object:** None. The verb is passive and nothing follows it.
+- **Modifiers of *entertainment*:** the article *A* and the adjective *enjoyable*.
+- ***highly*** does not describe the entertainment. It tells how enjoyable it was, so it modifies the adjective *enjoyable*. That makes *enjoyable* a word object with *highly* among its modifiers.
+
+Every word has a place: *A*, *highly*, *enjoyable*, *entertainment*, *was*, *provided*. No other reading is plausible, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

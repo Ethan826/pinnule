@@ -1,0 +1,28 @@
+This is the compound-predicate example from the skill. The subject is *James*. He does two things, and each verb has its own object: *studies grammar* and *recites poems*. So the predicate is compound, with two parts joined by *and*.
+
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+Every word appears exactly once: *James*, *studies*, *grammar*, *and*, *recites*, *poems*. The sentence has only one reading, so there is one alternative. To check and draw it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

@@ -1,0 +1,72 @@
+{
+  "format": 2,
+  "sentence": "The king's brave sailors and soldiers marched swiftly through the narrow streets of Dover, the ancient port and fortress of the realm.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "sailors" } },
+          { "head": { "noun": "soldiers" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "possessive": {
+              "head": { "noun": "king's" },
+              "modifiers": [{ "article": "The" }]
+            }
+          },
+          { "adjective": "brave" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["marched"],
+          "modifiers": [
+            { "adverb": "swiftly" },
+            {
+              "phrase": {
+                "preposition": "through",
+                "object": {
+                  "head": { "noun": "streets" },
+                  "modifiers": [
+                    { "article": "the" },
+                    { "adjective": "narrow" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "Dover" },
+                          "appositive": {
+                            "conjuncts": [
+                              { "head": { "noun": "port" } },
+                              { "head": { "noun": "fortress" } }
+                            ],
+                            "joiners": [{ "conjunction": "and" }],
+                            "shared": [
+                              { "article": "the" },
+                              { "adjective": "ancient" },
+                              {
+                                "phrase": {
+                                  "preposition": "of",
+                                  "object": {
+                                    "head": { "noun": "realm" },
+                                    "modifiers": [{ "article": "the" }]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

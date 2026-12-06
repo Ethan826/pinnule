@@ -1,0 +1,58 @@
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *depends*, a single finite verb.
+- **Subject:** *pitch* is the head, with the article *The*. *of the musical note* tells which pitch, so that phrase modifies *pitch*. Inside it, *note* takes *the* and *musical*.
+- **No direct object:** *upon the rapidity…* tells what the pitch depends upon, so it is a phrase on the verb.
+- **Nested phrase:** *of vibration* tells which rapidity, so it sits among the modifiers of *rapidity*, inside the *upon* phrase.
+
+Only one reading is sensible, so there is a single alternative. I haven't run `check` on it, but it is the same analysis as the worked example "A phrase inside a phrase". To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `render` to draw it.

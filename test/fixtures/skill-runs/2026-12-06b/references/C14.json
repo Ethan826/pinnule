@@ -1,0 +1,69 @@
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

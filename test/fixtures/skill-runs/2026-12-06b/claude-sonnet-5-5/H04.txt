@@ -1,0 +1,74 @@
+```json
+{
+  "format": 2,
+  "sentence": "The Gulf Stream can be traced along the shores of the United States by the blueness of the water.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Gulf", "Stream"] },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["can", "be", "traced"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "along",
+                "object": {
+                  "head": { "noun": "shores" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "name": ["United", "States"] },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "blueness" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": {
+                          "head": { "noun": "water" },
+                          "modifiers": [{ "article": "the" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Subject:** *Gulf Stream* is the name of one thing, so it is a single `name` head. *The* describes it.
+- **Verb:** *can be traced*, with both helping verbs included.
+- **Phrases on the verb:** *along the shores…* tells where it can be traced, and *by the blueness…* tells how. Both are verb modifiers.
+- **Phrases inside phrases:**
+  - *of the United States* tells which shores, so it hangs on *shores*. *United States* is a `name` head, with *the* on it.
+  - *of the water* tells which blueness, so it hangs on *blueness*.
+
+I read *of the United States* with *shores* because it says which shores are meant. I did not give it as a second alternative reading.
+
+I have not run `check` on this file. To verify it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` from a Pinnule checkout.

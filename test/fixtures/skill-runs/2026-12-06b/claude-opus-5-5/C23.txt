@@ -1,0 +1,66 @@
+The sentence is drawable. Every word fills a slot Pinnule supports.
+
+**Analysis**
+
+1. **Verb:** *has*.
+2. **Subject:** What has? The *lamp*. *The* describes it, and so does the phrase *of a man's life*, which tells which lamp. Inside that phrase, *man's* is a possessive of *life*. The article *a* describes *man's*, not *life*, so it goes among the possessive's own modifiers.
+3. **Direct object:** Has what? *wicks*, described by the adjective *three*.
+4. **Appositive:** *brain, blood, and breath* names the wicks again, so it is a compound appositive on *wicks*. No conjunction is written between *brain* and *blood*, so that joiner is `understood`. The one before *breath* is the written *and*.
+
+The em dash separates words, so *wicks* and *brain* are separate words for the check.
+
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+This is the same analysis as the skill's worked example "A compound appositive," which passes `check` and `render`. To draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

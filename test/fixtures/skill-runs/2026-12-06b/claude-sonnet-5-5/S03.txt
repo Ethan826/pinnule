@@ -1,0 +1,33 @@
+Here is the analysis. *Rested* and *prayed* are two verbs with one subject, so the predicate is compound. *On Sundays* tells when they did both, so it goes in the predicate's `shared` list. *The* describes *villagers*.
+
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, save it as `sentence.json` and run `npm run build`, then `node bin/pinnule.mjs check sentence.json` and `node bin/pinnule.mjs render sentence.json > sentence.svg`. I have not run these here.

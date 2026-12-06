@@ -1,0 +1,63 @@
+This sentence is fully drawable. It matches the worked example in the skill ("An adverb of a preposition").
+
+**Analysis**
+
+- **Verb:** *is stretched*. The helping verb *is* belongs to the verb.
+- **Subject:** What is stretched? *Bridge*. *The* is an article, and *Suspension* is an attributive noun that tells what kind of bridge.
+- **Direct object:** none.
+- **Phrases on the verb:**
+  - *across the Niagara river* tells where it is stretched. *the* and the attributive noun *Niagara* describe *river*.
+  - *just below the Falls* also tells where. *just* says how far below, so it modifies the preposition *below* alone, not the whole phrase. *the* describes *Falls*.
+
+Every word has a place, and only one reading is reasonable, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,33 @@
+```json
+{
+  "format": 2,
+  "sentence": "You will undoubtedly be very cordially welcomed.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "You" } },
+      "predicate": {
+        "verb": {
+          "words": ["will", "be", "welcomed"],
+          "modifiers": [
+            { "adverb": "undoubtedly" },
+            {
+              "adverb": {
+                "word": "cordially",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *will be welcomed*, with both helping verbs, *will* and *be*, written in order.
+- **Subject:** *You*, a pronoun.
+- **Direct object:** none. The verb is passive, so nothing receives the action.
+- **Modifiers:** *undoubtedly* tells how certain the welcome is, so it modifies the verb. *Cordially* tells how they are welcomed, so it also modifies the verb. *Very* tells how cordially, so it modifies *cordially* and sits inside its word object.
+- **Alternatives:** one. Nothing in the sentence supports a second reading.
+
+I haven't run `check` on it. To verify, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.

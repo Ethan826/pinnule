@@ -1,0 +1,54 @@
+This sentence is within what Pinnule can draw, so here is the analysis:
+
+- **Verb:** *was carried*, with the helping verb *was*.
+- **Subject:** *body*, described by the article *The* and the phrase *of the great Napoleon*, whose object *Napoleon* is described by *the* and *great*.
+- **Verb modifiers:** the adverb *back*, then the phrases *from St. Helena* and *to France*. These tell where the body was carried from and to, so they modify the verb.
+- **Name:** *St. Helena* is a single name, written as one `name` head, with the abbreviation's period kept.
+
+```json
+{
+  "format": 2,
+  "sentence": "The body of the great Napoleon was carried back from St. Helena to France.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "body" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Napoleon" },
+                "modifiers": [{ "article": "the" }, { "adjective": "great" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "carried"],
+          "modifiers": [
+            { "adverb": "back" },
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": { "head": { "name": ["St.", "Helena"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "to",
+                "object": { "head": { "noun": "France" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I wrote one alternative, since the sentence has no real ambiguity. Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `render` to draw it. I haven't run the check myself.

@@ -1,0 +1,25 @@
+{
+  "format": 2,
+  "sentence": "The timely suggestion was very kindly received.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "suggestion" },
+        "modifiers": [{ "article": "The" }, { "adjective": "timely" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "received"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "kindly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

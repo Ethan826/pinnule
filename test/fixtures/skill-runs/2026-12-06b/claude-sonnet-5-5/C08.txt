@@ -1,0 +1,52 @@
+```json
+{
+  "format": 2,
+  "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Bridge" },
+        "modifiers": [{ "article": "The" }, { "noun": "Suspension" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "stretched"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "across",
+                "object": {
+                  "head": { "noun": "river" },
+                  "modifiers": [{ "article": "the" }, { "noun": "Niagara" }]
+                }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "below",
+                  "modifiers": [{ "adverb": "just" }]
+                },
+                "object": {
+                  "head": { "noun": "Falls" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *is stretched* (helping verb *is* plus *stretched*).
+- **Subject:** *Bridge* is the head. *The* is its article, and *Suspension* is an attributive noun describing it.
+- **No direct object.**
+- **Phrase 1, *across the Niagara river*:** it tells where the bridge is stretched, so it modifies the verb. *the* and the attributive noun *Niagara* describe *river*.
+- **Phrase 2, *just below the Falls*:** it also modifies the verb. *just* tells how far below, so it modifies the preposition *below* alone (a word object), not the whole phrase.
+
+To check and draw it, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` and then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

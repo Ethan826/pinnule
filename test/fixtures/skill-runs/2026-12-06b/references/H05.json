@@ -1,0 +1,37 @@
+{
+  "format": 2,
+  "sentence": "In Mother Goose the cow jumps clear over the moon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cow" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["jumps"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "In",
+                "object": { "head": { "name": ["Mother", "Goose"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "over",
+                  "modifiers": [{ "adverb": "clear" }]
+                },
+                "object": {
+                  "head": { "noun": "moon" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

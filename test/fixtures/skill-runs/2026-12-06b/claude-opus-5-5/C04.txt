@@ -1,0 +1,34 @@
+The verb is *was received*: the helping verb *was* and *received*, a passive verb of two words. What was received? The *suggestion*, which is the subject's head. *The* and the adjective *timely* describe it. *Kindly* tells how it was received, so it modifies the verb. *Very* tells how kindly, so it modifies the adverb *kindly*, not the verb. The sentence has no direct object.
+
+```json
+{
+  "format": 2,
+  "sentence": "The timely suggestion was very kindly received.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "suggestion" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "timely" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "received"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "kindly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run the check on this. To check it from a Pinnule checkout, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`. Then run `node bin/pinnule.mjs render sentence.json > sentence.svg` to draw it.

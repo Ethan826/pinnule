@@ -1,0 +1,64 @@
+This sentence is drawable. Here is the analysis:
+
+```json
+{
+  "format": 2,
+  "sentence": "Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "stalk" } },
+          { "head": { "noun": "bud" } },
+          { "head": { "noun": "flower" } },
+          { "head": { "noun": "seed" } }
+        ],
+        "joiners": [
+          { "understood": "and" },
+          { "understood": "and" },
+          { "conjunction": "and" }
+        ],
+        "shared": [{ "adjective": "Every" }]
+      },
+      "predicate": {
+        "verb": { "words": ["displays"] },
+        "directObject": {
+          "conjuncts": [
+            { "head": { "noun": "figure" }, "modifiers": [{ "article": "a" }] },
+            { "head": { "noun": "proportion" }, "modifiers": [{ "article": "a" }] },
+            { "head": { "noun": "harmony" }, "modifiers": [{ "article": "a" }] }
+          ],
+          "joiners": [{ "understood": "and" }, { "understood": "and" }],
+          "shared": [
+            {
+              "phrase": {
+                "preposition": "beyond",
+                "object": {
+                  "head": { "noun": "reach" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "art" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Choices I made:
+
+- **Subject:** *stalk, bud, flower, and seed* is a compound subject. *Every* describes all four, so it goes in `shared`. The commas after *stalk* and *bud* stand for an omitted *and*, so those joiners are `understood`.
+- **Object:** *a figure, a proportion, a harmony* is a compound direct object with no written conjunction, so both joiners are `understood`. Each noun keeps its own article *a*.
+- **Phrase:** *beyond the reach of art* is set off by a comma and tells what kind of figure, proportion and harmony it is. It describes the whole compound object, so it goes in the object's `shared` list rather than under *harmony* alone or the verb. Inside it, *of art* describes *reach*.
+
+I haven't run `check` or `render` on this, since no shell was available here. To verify it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`.

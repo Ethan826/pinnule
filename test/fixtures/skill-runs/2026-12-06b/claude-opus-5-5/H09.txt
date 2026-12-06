@@ -1,0 +1,95 @@
+**The analysis**
+
+- **Verb:** The predicate is compound. *rests* and *forms* share one subject and are joined by *and*. The comma before *and* is punctuation, not a word.
+- **Subject:** What rests and forms? *history*. *The* and the phrase *of the Trojan war* describe it, and *Trojan* is an adjective on *war*.
+- **First part:** *rests* has no object. *on the authority* tells what it rests on, so the phrase modifies *rests*. Inside it, *of Homer* describes *authority*.
+- **Second part:** *forms* takes the direct object *subject*. Its modifiers are *the* and *of the noblest poem*. Inside that phrase, *of antiquity* describes *poem* (the noblest poem of antiquity).
+
+```json
+{
+  "format": 2,
+  "sentence": "The history of the Trojan war rests on the authority of Homer, and forms the subject of the noblest poem of antiquity.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "history" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "war" },
+                "modifiers": [{ "article": "the" }, { "adjective": "Trojan" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": {
+              "words": ["rests"],
+              "modifiers": [
+                {
+                  "phrase": {
+                    "preposition": "on",
+                    "object": {
+                      "head": { "noun": "authority" },
+                      "modifiers": [
+                        { "article": "the" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "Homer" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "verb": { "words": ["forms"] },
+            "directObject": {
+              "head": { "noun": "subject" },
+              "modifiers": [
+                { "article": "the" },
+                {
+                  "phrase": {
+                    "preposition": "of",
+                    "object": {
+                      "head": { "noun": "poem" },
+                      "modifiers": [
+                        { "article": "the" },
+                        { "adjective": "noblest" },
+                        {
+                          "phrase": {
+                            "preposition": "of",
+                            "object": { "head": { "noun": "antiquity" } }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+I haven't run Pinnule's check on this; no Pinnule checkout is available here. Every word is placed once, as often as the sentence has it: *the* four times, *The* once and *of* four times. To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

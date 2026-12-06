@@ -1,0 +1,97 @@
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John," },
+        "appositive": {
+          "head": { "noun": "disciple," },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Wait, I need to correct that: the words must be written without the surrounding commas. Here is the correct analysis:
+
+```json
+{
+  "format": 2,
+  "sentence": "John, the beloved disciple, lay on his Master's breast.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "John" },
+        "appositive": {
+          "head": { "noun": "disciple" },
+          "modifiers": [{ "article": "the" }, { "adjective": "beloved" }]
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["lay"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "breast" },
+                  "modifiers": [
+                    {
+                      "possessive": {
+                        "head": { "noun": "Master's" },
+                        "modifiers": [
+                          { "possessive": { "head": { "pronoun": "his" } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How it breaks down:
+
+- **Verb:** *lay*. Who lay? *John*, the subject's head.
+- **Appositive:** *the beloved disciple* names John again and is set off by commas, so it is John's `appositive`, with its own head *disciple* and modifiers *the* and *beloved*.
+- **Phrase on the verb:** *on his Master's breast* tells where John lay, so it modifies *lay*.
+- **Possessives:** *Master's* tells whose breast, so it is a possessive of *breast*. *his* tells whose Master, so it sits among *Master's* own modifiers.
+- **Alternatives:** one. The sentence supports only this reading.
+
+The first block was wrong because I left the commas on *John* and *disciple*; the check strips them, so use the second block. I haven't run `check` or `render` on it, since nothing was saved to a file here. Save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` to confirm.

@@ -1,0 +1,66 @@
+This sentence can be drawn. Oxford is the subject, *took and held* is a compound predicate, and *rank* is the object both verbs share. Both phrases tell when and in whose company Oxford did it, so they describe both verbs and go in the predicate's `shared` list. *With the greatest schools of Europe* does not say what kind of rank, so I did not attach it to *rank*.
+
+```json
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "rank" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "phrase": {
+              "preposition": "with",
+              "object": {
+                "head": { "noun": "schools" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "greatest" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Europe" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+I haven't run `check` on it. To do so, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json` from a Pinnule checkout.

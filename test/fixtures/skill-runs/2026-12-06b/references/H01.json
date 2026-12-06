@@ -1,0 +1,33 @@
+{
+  "format": 2,
+  "sentence": "A somewhat dangerous pass had been reached quite unexpectedly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pass" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "dangerous",
+              "modifiers": [{ "adverb": "somewhat" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["had", "been", "reached"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "unexpectedly",
+                "modifiers": [{ "adverb": "quite" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

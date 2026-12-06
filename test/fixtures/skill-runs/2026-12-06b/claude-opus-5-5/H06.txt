@@ -1,0 +1,73 @@
+**Analysis:**
+
+- **Verb:** *are quoted*, the helping verb *are* plus *quoted*.
+- **Subject:** what is quoted? *opinions*, with the article *The*.
+- **Phrase on the subject:** *of the New York press* tells which opinions, so it modifies *opinions*.
+  - Its object is *press*, with *the*.
+  - *New York* is a name that describes *press*, so each of its words is written as an attributive noun, in order.
+- **No direct object:** the verb is passive.
+- **Modifiers of the verb:** *in every port* and *in every capital* are two whole phrases joined by *and*. Each tells where the opinions are quoted, so they form one coordinated modifier of the verb. In each phrase, *every* is a limiting adjective.
+
+```json
+{
+  "format": 2,
+  "sentence": "The opinions of the New York press are quoted in every port and in every capital.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "opinions" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "press" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "noun": "New" },
+                  { "noun": "York" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "quoted"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "port" },
+                        "modifiers": [{ "adjective": "every" }]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "capital" },
+                        "modifiers": [{ "adjective": "every" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word of the sentence appears exactly once in the analysis, and *in* and *every* each appear twice, as they do in the sentence. To check and draw it, save the JSON as `sentence.json`, then run `node bin/pinnule.mjs check sentence.json` and `node bin/pinnule.mjs render sentence.json > sentence.svg`.

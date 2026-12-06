@@ -1,0 +1,72 @@
+This sentence is within what Pinnule can draw: one clause with a compound predicate (*took and held*), one object the two verbs share, and prepositional phrases.
+
+- **Verb:** *took* and *held*, joined by *and*, both with the subject *Oxford*. That makes a compound predicate.
+- **Subject:** *Oxford*.
+- **Object:** *rank*. Oxford took what, and held what? *Rank*. Both verbs share it, so it is the predicate's `sharedObject`.
+- **At the opening of the thirteenth century** tells when Oxford took and held rank, so it modifies both verbs. It goes in the predicate's `shared` list. Inside it, *of the thirteenth century* tells which opening, so it modifies *opening*.
+- **with the greatest schools of Europe** tells in whose company Oxford took and held rank, not which rank is meant. Following the skill's rule for a phrase after a shared object, it also goes in `shared`. Inside it, *of Europe* modifies *schools*.
+
+```json
+{
+  "format": 2,
+  "sentence": "At the opening of the thirteenth century, Oxford took and held rank with the greatest schools of Europe.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Oxford" } },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["took"] } },
+          { "verb": { "words": ["held"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": { "head": { "noun": "rank" } },
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "At",
+              "object": {
+                "head": { "noun": "opening" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "century" },
+                        "modifiers": [
+                          { "article": "the" },
+                          { "adjective": "thirteenth" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "phrase": {
+              "preposition": "with",
+              "object": {
+                "head": { "noun": "schools" },
+                "modifiers": [
+                  { "article": "the" },
+                  { "adjective": "greatest" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Europe" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+Every word appears in the tree as often as in the sentence: *the* three times, *of* twice and each other word once. I haven't run Pinnule on it, since there is no Pinnule checkout here. From a checkout, `node bin/pinnule.mjs check sentence.json` validates it, and `render sentence.json > sentence.svg` draws it.

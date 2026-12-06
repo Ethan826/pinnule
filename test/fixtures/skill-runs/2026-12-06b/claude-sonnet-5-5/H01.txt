@@ -1,0 +1,43 @@
+The analysis follows the procedure in the skill.
+
+- **Verb:** *had been reached*, with both helping verbs included.
+- **Subject:** *pass*, described by the article *A* and the adjective *dangerous*. *Somewhat* tells how dangerous, so it modifies the adjective.
+- **Adverb:** *unexpectedly* tells how the pass was reached, so it modifies the verb. *Quite* tells how unexpectedly, so it modifies *unexpectedly*.
+
+```json
+{
+  "format": 2,
+  "sentence": "A somewhat dangerous pass had been reached quite unexpectedly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pass" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "dangerous",
+              "modifiers": [{ "adverb": "somewhat" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["had", "been", "reached"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "unexpectedly",
+                "modifiers": [{ "adverb": "quite" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Only one analysis is given, because nothing in the sentence is ambiguous. I have not run it through Pinnule. To check and draw it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

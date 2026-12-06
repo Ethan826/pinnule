@@ -1,0 +1,55 @@
+The verb is *was carried*. What was carried? The *body*, the subject's head. *The* and *of the great Napoleon* describe it, and inside that phrase *the* and *great* describe *Napoleon*. *Back* tells where it was carried, so it is an adverb of the verb. *From St. Helena* and *to France* tell from where and to where, so both phrases modify the verb. *St. Helena* is a name of two words, so it is one `name` head, and *St.* keeps its period.
+
+```json
+{
+  "format": 2,
+  "sentence": "The body of the great Napoleon was carried back from St. Helena to France.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "body" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Napoleon" },
+                "modifiers": [{ "article": "the" }, { "adjective": "great" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "carried"],
+          "modifiers": [
+            { "adverb": "back" },
+            {
+              "phrase": {
+                "preposition": "from",
+                "object": { "head": { "name": ["St.", "Helena"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "to",
+                "object": { "head": { "noun": "France" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I have not run Pinnule's check on this, because no Pinnule checkout was available. To check it and draw it, save it as `sentence.json` in a checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

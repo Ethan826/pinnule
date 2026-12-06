@@ -1,0 +1,47 @@
+```json
+{
+  "format": 2,
+  "sentence": "Some men sin deliberately and presumptuously.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "men" },
+        "modifiers": [{ "adjective": "Some" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sin"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  { "adverb": "deliberately" },
+                  { "adverb": "presumptuously" }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *sin*. Who sins? *men*, the subject's head.
+- **Subject modifier:** *Some* limits *men*, so it is an adjective (traditional grammar counts limiting words like *some* as adjectives).
+- **Verb modifiers:** *deliberately* and *presumptuously* both tell how they sin, and *and* joins them. They are written as one `coordinated` modifier of the verb, with one joiner for the single gap.
+- No direct object, and every word of the sentence has a place.
+
+To check and draw it, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run these, so the check is still to be done.

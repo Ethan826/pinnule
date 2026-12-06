@@ -1,0 +1,45 @@
+**Analysis**
+
+- **Verb:** *will be welcomed*. This is a passive verb with two helping verbs, like *was erected*. Its words are listed in the sentence's order, even though *undoubtedly* stands between *will* and *be*.
+- **Subject:** Who will be welcomed? *You*, a pronoun.
+- **Direct object:** None.
+- **Modifiers:**
+  - *undoubtedly* is an adverb of the verb. It says how certain the welcoming is.
+  - *cordially* is an adverb of the verb. It says how you will be welcomed.
+  - *very* tells how cordially, so it modifies *cordially* and sits inside its word object.
+
+Every word has a place: You, will, undoubtedly, be, very, cordially, welcomed. The sentence has only one natural reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "You will undoubtedly be very cordially welcomed.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "You" } },
+      "predicate": {
+        "verb": {
+          "words": ["will", "be", "welcomed"],
+          "modifiers": [
+            { "adverb": "undoubtedly" },
+            {
+              "adverb": {
+                "word": "cordially",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

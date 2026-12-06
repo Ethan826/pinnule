@@ -1,0 +1,33 @@
+{
+  "format": 2,
+  "sentence": "Anxious wives, sisters, and mothers wait for the news.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "wives" } },
+          { "head": { "noun": "sisters" } },
+          { "head": { "noun": "mothers" } }
+        ],
+        "joiners": [{ "understood": "and" }, { "conjunction": "and" }],
+        "shared": [{ "adjective": "Anxious" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["wait"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "for",
+                "object": {
+                  "head": { "noun": "news" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

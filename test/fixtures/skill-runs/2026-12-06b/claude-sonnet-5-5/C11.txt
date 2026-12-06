@@ -1,0 +1,23 @@
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+The verb is *applauded*. Who applauded? *friend* and *foe*, a compound subject joined by *and*. *Both* is the first word of the correlative pair *both … and*, so it goes in `correlative`, not among the modifiers. The sentence has no other words, so nothing is left unplaced.
+
+To check it, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`. I haven't run these here.

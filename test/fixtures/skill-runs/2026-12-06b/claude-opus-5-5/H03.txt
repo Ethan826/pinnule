@@ -1,0 +1,48 @@
+Pinnule can draw this sentence. Every word fits one of its places.
+
+**Analysis**
+
+- **Verb:** *has swept*, made of the helping verb *has* and the main verb *swept*.
+- **Subject:** What has swept? The *gale*. It is described by:
+  - the article *A*
+  - the adjectives *furious* and *equinoctial*
+- **Direct object:** none. Nothing receives the action, and *by* has no object.
+- **Adverbs of the verb:**
+  - *just* tells when it swept: just now, recently.
+  - *by* tells where it swept: past. It is an adverb here, not a preposition, because no object follows it.
+
+```json
+{
+  "format": 2,
+  "sentence": "A furious equinoctial gale has just swept by.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "gale" },
+        "modifiers": [
+          { "article": "A" },
+          { "adjective": "furious" },
+          { "adjective": "equinoctial" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["has", "swept"],
+          "modifiers": [
+            { "adverb": "just" },
+            { "adverb": "by" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run this through Pinnule's checker. To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

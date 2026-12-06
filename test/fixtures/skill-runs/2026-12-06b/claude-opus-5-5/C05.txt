@@ -1,0 +1,67 @@
+The sentence is one clause, and Pinnule can draw every word in it.
+
+- **Verb:** *depends*.
+- **Subject:** What depends? *pitch*. It is modified by *The* and by the phrase *of the musical note*, which tells which pitch.
+- **Direct object:** none.
+- **Phrase on the verb:** *upon the rapidity* tells what the pitch depends upon, so it modifies *depends*.
+- **Phrase inside that phrase:** *of vibration* tells which rapidity, so it goes among the modifiers of *rapidity*, the object of *upon*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The pitch of the musical note depends upon the rapidity of vibration.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "pitch" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "note" },
+                "modifiers": [{ "article": "the" }, { "adjective": "musical" }]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["depends"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "upon",
+                "object": {
+                  "head": { "noun": "rapidity" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "vibration" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I gave one analysis because the sentence has only one sensible reading. *of vibration* could not describe the verb, because "depends of vibration" is not English.
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

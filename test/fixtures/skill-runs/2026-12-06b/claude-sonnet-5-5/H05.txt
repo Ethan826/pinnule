@@ -1,0 +1,48 @@
+This sentence is within what Pinnule can draw, so here is the analysis. I haven't run `check` on it.
+
+```json
+{
+  "format": 2,
+  "sentence": "In Mother Goose the cow jumps clear over the moon.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cow" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["jumps"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "In",
+                "object": { "head": { "name": ["Mother", "Goose"] } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": {
+                  "word": "over",
+                  "modifiers": [{ "adverb": "clear" }]
+                },
+                "object": {
+                  "head": { "noun": "moon" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *jumps*, with subject *cow* and the article *the*. There is no direct object.
+- **In Mother Goose:** this tells where the cow jumps, so it modifies the verb. *Mother Goose* is one name, written as a single `name` head.
+- **clear over the moon:** this also modifies the verb. *clear* tells how far over, so it modifies the preposition *over* alone, the same way *just* does in *just below the Falls*.
+- **Alternatives:** I wrote only one. *In Mother Goose* could be read as describing *cow*, but it plainly tells where the action happens.
+
+To check it, save the JSON as `sentence.json`, then run `npm run build` and `node bin/pinnule.mjs render sentence.json > sentence.svg`.

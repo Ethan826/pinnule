@@ -1,0 +1,48 @@
+Every word fits a slot Pinnule draws: a compound subject, a compound predicate, and a compound object that both verbs share.
+
+- **Verb:** *study* and *recite*, joined by *and*, both with the same subject. The predicate is compound, with two parts.
+- **Subject:** Who studies and recites? *James* and *John*, joined by *and*. The subject is compound.
+- **Object:** They study what, and recite what? The same thing, *grammar and arithmetic*. Since both verbs share it, it is written once as the predicate's `sharedObject`, and neither part gets an object of its own. The object is itself compound.
+- **Modifiers:** none.
+
+```json
+{
+  "format": 2,
+  "sentence": "James and John study and recite grammar and arithmetic.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "James" } },
+          { "head": { "noun": "John" } }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["study"] } },
+          { "verb": { "words": ["recite"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedObject": {
+          "conjuncts": [
+            { "head": { "noun": "grammar" } },
+            { "head": { "noun": "arithmetic" } }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+The tree uses each word exactly once, including all three *and*s. There is only one reasonable reading, so there is one alternative. This analysis is the same as the skill's worked "shared object" example, which the skill says passes `check`; I didn't run `check` on this copy.
+
+To check and draw it yourself from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

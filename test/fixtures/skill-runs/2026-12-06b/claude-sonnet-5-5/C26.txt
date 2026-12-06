@@ -1,0 +1,33 @@
+The sentence is drawable. The verb is *was blown*, with *down* as an adverb telling where. The subject's head is *Charter Oak*, the name of one tree, so it is a single `name` head. *The*, *old* and *historic* describe it.
+
+```json
+{
+  "format": 2,
+  "sentence": "The old, historic Charter Oak was blown down.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "name": ["Charter", "Oak"] },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "old" },
+          { "adjective": "historic" }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "blown"],
+          "modifiers": [{ "adverb": "down" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+Two points about the encoding:
+
+- **Adjectives:** *old* and *historic* are written as two separate adjectives, not as a coordinated modifier. The comma between them is not a written conjunction, and the check takes each adjective as a plain modifier of *Oak*.
+- **Single analysis:** The sentence has only one reasonable reading, so I wrote one alternative.
+
+I haven't run the check. To do so, save the JSON as `sentence.json`, then run `npm run build`, `node bin/pinnule.mjs check sentence.json` and `node bin/pinnule.mjs render sentence.json > sentence.svg`.

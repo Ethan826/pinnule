@@ -1,0 +1,63 @@
+This sentence is within what Pinnule can draw. *Day's-eye* is an appositive of *daisy*, and *at night and in rainy weather* is two coordinated phrases on the verb. I have not run `check` on it.
+
+```json
+{
+  "format": 2,
+  "sentence": "The petals of the daisy, day's-eye, close at night and in rainy weather.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "petals" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "daisy" },
+                "modifiers": [{ "article": "the" }],
+                "appositive": { "head": { "noun": "day's-eye" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["close"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "at",
+                      "object": { "head": { "noun": "night" } }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "in",
+                      "object": {
+                        "head": { "noun": "weather" },
+                        "modifiers": [{ "adjective": "rainy" }]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Subject:** *petals* takes *The* and the phrase *of the daisy*. *Day's-eye*, set off by commas, names the daisy again, so it is the `appositive` of *daisy*, the phrase's object. It is one word, `"day's-eye"`, because the check removes only the trailing comma and keeps the apostrophe and hyphen.
+- **Predicate:** *close* is the verb. *At night* and *in rainy weather* each tell when the petals close, and each has its own preposition. They are therefore coordinated phrases on the verb, not one preposition with a compound object. *Rainy* describes *weather*.
+- **Alternatives:** I wrote one, because the sentence supports only one reading.
+
+To check and draw it, save the JSON as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

@@ -1,0 +1,94 @@
+The sentence is a simple clause that Pinnule can draw, so here is the analysis.
+
+**Analysis**
+
+- **Verb:** *came*
+- **Subject:** *hero*. *The* modifies it, and so does the phrase *of the Book*, which tells which hero. Inside that phrase, *of Job* modifies *Book*.
+- **Direct object:** none.
+- **Modifiers of the verb:** *from a strange land* and *of a strange parentage* both tell where he came from. Each is a whole phrase with its own preposition, and *and* joins them. So they form one `coordinated` modifier of *came*. This is not one phrase with a compound object, as in *in Egypt and India*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "hero" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "Book" },
+                "modifiers": [
+                  { "article": "the" },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": { "head": { "noun": "Job" } }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["came"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  {
+                    "phrase": {
+                      "preposition": "from",
+                      "object": {
+                        "head": { "noun": "land" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "phrase": {
+                      "preposition": "of",
+                      "object": {
+                        "head": { "noun": "parentage" },
+                        "modifiers": [
+                          { "article": "a" },
+                          { "adjective": "strange" }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word appears in the tree as often as it does in the sentence:
+
+- *of* three times
+- *a* and *strange* twice each
+- *the* once and *The* once
+
+To verify and draw it, save the JSON as `sentence.json` and run these commands from a Pinnule checkout:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

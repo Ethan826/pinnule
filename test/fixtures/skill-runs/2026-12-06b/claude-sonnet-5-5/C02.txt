@@ -1,0 +1,33 @@
+Pinnule can draw this sentence. The verb is *was provided*, and the subject's head is *entertainment*. *A* is an article, and *enjoyable* is an adjective describing the entertainment. *Highly* tells how enjoyable it is, so it modifies the adjective, not the noun or the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "A highly enjoyable entertainment was provided.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "entertainment" },
+        "modifiers": [
+          { "article": "A" },
+          {
+            "adjective": {
+              "word": "enjoyable",
+              "modifiers": [{ "adverb": "highly" }]
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["was", "provided"] } }
+    }
+  ]
+}
+```
+
+Only one alternative is needed, since nothing in the sentence is ambiguous. I haven't run the checker. To verify and draw it, save the JSON as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

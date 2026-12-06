@@ -1,0 +1,78 @@
+**Analysis**
+
+- **Verb:** *are found*, with the helping verb *are*.
+- **Subject:** What are found? Two noun phrases joined by *and*, so the subject is compound:
+  - *All forms of the lever*: head *forms*. *All* is a limiting adjective. *of the lever* tells which forms, so it is a phrase on *forms*.
+  - *all the principal kinds of hinges*: head *kinds*. *all*, *the* and *principal* describe it, in that order. *of hinges* tells which kinds, so it is a phrase on *kinds*.
+- **Direct object:** None. The verb is passive.
+- **Modifier of the verb:** *in the body* tells where they are found, so it modifies *are found*.
+- **Shared modifiers:** None. Each *all* belongs to its own conjunct.
+- **Ambiguity:** There is only one sensible reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "forms" },
+            "modifiers": [
+              { "adjective": "All" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": {
+                    "head": { "noun": "lever" },
+                    "modifiers": [{ "article": "the" }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "kinds" },
+            "modifiers": [
+              { "adjective": "all" },
+              { "article": "the" },
+              { "adjective": "principal" },
+              {
+                "phrase": {
+                  "preposition": "of",
+                  "object": { "head": { "noun": "hinges" } }
+                }
+              }
+            ]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["are", "found"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "body" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run this through Pinnule's check. Every word is used once, with the sentence's capitalization (*All* and *all*, *the* three times). To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,33 @@
+Every word has a place, so Pinnule can draw this sentence.
+
+- **Verb:** *invented*.
+- **Subject:** Who invented? *Benjamin Franklin*, the name of one person written in two words. It is one head: `{ "name": ["Benjamin", "Franklin"] }`.
+- **Direct object:** Invented what? *lightning-rod*, a noun. The hyphen stays in the word, so it counts as one word.
+- **Modifier:** *the* is an article that describes *lightning-rod*.
+
+```json
+{
+  "format": 2,
+  "sentence": "Benjamin Franklin invented the lightning-rod.",
+  "alternatives": [
+    {
+      "subject": { "head": { "name": ["Benjamin", "Franklin"] } },
+      "predicate": {
+        "verb": { "words": ["invented"] },
+        "directObject": {
+          "head": { "noun": "lightning-rod" },
+          "modifiers": [{ "article": "the" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

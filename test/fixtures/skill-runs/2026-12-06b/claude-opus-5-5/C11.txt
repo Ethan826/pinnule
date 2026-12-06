@@ -1,0 +1,29 @@
+This is the worked example from the skill. The verb is *applauded*. Who applauded? *friend* and *foe*, a compound subject. *Both … and* is a correlative pair: *Both* goes in `correlative`, and *and* is the joiner.
+
+```json
+{
+  "format": 2,
+  "sentence": "Both friend and foe applauded.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "friend" } },
+          { "head": { "noun": "foe" } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "correlative": "Both"
+      },
+      "predicate": { "verb": { "words": ["applauded"] } }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save this as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,60 @@
+This sentence is the worked example in the skill (Reed and Kellogg, Lesson 17). *in Europe* tells which observatory, so it modifies the noun. *at Seville* and *by the Saracens* tell where and by whom it was erected, so they modify the verb.
+
+```json
+{
+  "format": 2,
+  "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "observatory" },
+        "modifiers": [
+          { "article": "The" },
+          { "adjective": "first" },
+          { "adjective": "astronomical" },
+          {
+            "phrase": {
+              "preposition": "in",
+              "object": { "head": { "noun": "Europe" } }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "erected"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "Seville" } }
+              }
+            },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "Saracens" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I wrote a single alternative. Read in isolation, *at Seville* could be taken as describing *Europe*, but it plainly tells where the observatory was erected, so I did not add a second reading.
+
+To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I have not run these commands here. The check confirms the analysis is well formed and uses every word exactly once, but it cannot confirm the grammar is right.

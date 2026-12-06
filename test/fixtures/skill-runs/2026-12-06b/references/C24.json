@@ -1,0 +1,22 @@
+{
+  "format": 2,
+  "sentence": "A fool's bolt is soon shot.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bolt" },
+        "modifiers": [
+          {
+            "possessive": {
+              "head": { "noun": "fool's" },
+              "modifiers": [{ "article": "A" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["is", "shot"], "modifiers": [{ "adverb": "soon" }] }
+      }
+    }
+  ]
+}

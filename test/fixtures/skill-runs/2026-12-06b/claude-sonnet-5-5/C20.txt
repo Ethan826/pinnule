@@ -1,0 +1,42 @@
+The sentence is drawable. *Elizabeth's* is a possessive of *favorite*. *Raleigh*, set off by commas, is an appositive naming the favorite again. *by James I* tells by whom he was beheaded, so it modifies the verb. *James I* is a name of several words, so it is one `name` head. I write *I* without the sentence-final period, which the check strips anyway.
+
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite, Raleigh, was beheaded by James I.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [
+          { "possessive": { "head": { "noun": "Elizabeth's" } } }
+        ],
+        "appositive": {
+          "head": { "noun": "Raleigh" }
+        }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "name": ["James", "I"] } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run the check. To do so, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

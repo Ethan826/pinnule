@@ -1,0 +1,41 @@
+This sentence is drawable. *in Egypt, India, and the United States* is one phrase on the verb *grows*, with a compound object of three nouns. The comma after *Egypt* stands for an *and* the sentence leaves out, so that joiner is `understood`. *United States* is the name of one country, so it is one `name` head, and *the* modifies it.
+
+```json
+{
+  "format": 2,
+  "sentence": "Cotton grows in Egypt, India, and the United States.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Cotton" } },
+      "predicate": {
+        "verb": {
+          "words": ["grows"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "conjuncts": [
+                    { "head": { "noun": "Egypt" } },
+                    { "head": { "noun": "India" } },
+                    {
+                      "head": { "name": ["United", "States"] },
+                      "modifiers": [{ "article": "the" }]
+                    }
+                  ],
+                  "joiners": [
+                    { "understood": "and" },
+                    { "conjunction": "and" }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run the check on it. To do so, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`, then `node bin/pinnule.mjs render sentence.json > sentence.svg`.

@@ -1,0 +1,46 @@
+Every word of this sentence fits a slot Pinnule can draw.
+
+- **Verb:** *sin*.
+- **Subject:** Who sins? *men*, described by the limiting adjective *Some*.
+- **Direct object:** none. *sin* takes no object here.
+- **Modifiers:** How do they sin? *deliberately and presumptuously*. These are two adverbs joined by *and*, and both modify the verb. So they are one `coordinated` modifier among the verb's modifiers.
+
+```json
+{
+  "format": 2,
+  "sentence": "Some men sin deliberately and presumptuously.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "men" },
+        "modifiers": [{ "adjective": "Some" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sin"],
+          "modifiers": [
+            {
+              "coordinated": {
+                "conjuncts": [
+                  { "adverb": "deliberately" },
+                  { "adverb": "presumptuously" }
+                ],
+                "joiners": [{ "conjunction": "and" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+The sentence has only one reasonable reading, so the analysis has one alternative. This matches the "Coordinated adverbs" worked example in the skill, which passes `check` and `render`.
+
+To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

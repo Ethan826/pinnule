@@ -1,0 +1,37 @@
+The verb is *fall*, and what falls is *leaves*, with the article *The*. *Quietly* tells how they fall, so it modifies the verb. *Very* tells how quietly, so it modifies *quietly*, which becomes a word object.
+
+```json
+{
+  "format": 2,
+  "sentence": "The leaves fall very quietly.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "leaves" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["fall"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "quietly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

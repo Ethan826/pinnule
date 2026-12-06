@@ -1,0 +1,50 @@
+Pinnule can draw this sentence. Every word fits a slot it supports, and *A* describing the possessive is the skill's own example.
+
+**Analysis**
+
+1. **Verb:** *is shot*, a passive verb made of the helping verb *is* and the participle *shot*. It states an action done to the bolt, so *shot* is part of the verb, not a complement.
+2. **Subject:** What is shot? The *bolt*, a noun, so it is the head.
+3. **Direct object:** None, because a passive verb takes no object here.
+4. **Modifiers:**
+   - *fool's* tells whose bolt it is, so it is a possessive of *bolt*.
+   - *A* describes *fool's* (a fool), not *bolt*, so it goes among the possessive's own modifiers.
+   - *soon* tells when the bolt is shot, so it is an adverb of the verb.
+5. **Completeness:** Every word has exactly one place: A, fool's, bolt, is, soon, shot.
+
+The sentence has only one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "A fool's bolt is soon shot.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bolt" },
+        "modifiers": [
+          {
+            "possessive": {
+              "head": { "noun": "fool's" },
+              "modifiers": [{ "article": "A" }]
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["is", "shot"],
+          "modifiers": [{ "adverb": "soon" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it from a Pinnule checkout, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

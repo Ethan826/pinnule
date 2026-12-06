@@ -1,0 +1,52 @@
+This sentence is the worked example from the skill, and every word has a place: *We* is the subject, *travel* the verb, *now* an adverb of the verb, and *rapidly* an adverb of the verb that carries *more*, which in turn carries *still*.
+
+```json
+{
+  "format": 2,
+  "sentence": "We now travel still more rapidly.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "We" } },
+      "predicate": {
+        "verb": {
+          "words": ["travel"],
+          "modifiers": [
+            { "adverb": "now" },
+            {
+              "adverb": {
+                "word": "rapidly",
+                "modifiers": [
+                  {
+                    "adverb": {
+                      "word": "more",
+                      "modifiers": [{ "adverb": "still" }]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *travel* is the finite verb. Who travels? *We*, a pronoun, so it is the subject's head. Nothing receives the action, so there is no direct object.
+- **now:** it tells when we travel, so it modifies the verb.
+- **rapidly:** it tells how we travel, so it modifies the verb too.
+- **more:** it tells how rapidly, so it modifies *rapidly*.
+- **still:** it tells how much more, so it modifies *more*.
+
+Only one analysis is needed, since nothing in the sentence supports a second reading.
+
+To check and draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run these, so the check is still to do. It would confirm the analysis is well formed and uses each word once, but not that the grammar is right.

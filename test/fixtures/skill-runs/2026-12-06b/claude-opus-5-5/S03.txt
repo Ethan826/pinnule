@@ -1,0 +1,47 @@
+This sentence is fully drawable. It is a simple sentence with a compound predicate and a modifier the two verbs share.
+
+**Analysis**
+
+1. **Verb:** two finite verbs, *rested* and *prayed*, share one subject and are joined by *and*. That makes a compound predicate. Neither verb has a direct object.
+2. **Subject:** ask "who rested and prayed?" The answer is *villagers*, described by the article *the*.
+3. **Modifiers:** *On Sundays* tells when the villagers rested and when they prayed, so it modifies both verbs. It goes once in the predicate's `shared` list, not under either conjunct.
+
+Every word has a place: *On*, *Sundays*, *the*, *villagers*, *rested*, *and*, *prayed*. The sentence has one reading, so there is one alternative.
+
+```json
+{
+  "format": 2,
+  "sentence": "On Sundays the villagers rested and prayed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "villagers" },
+        "modifiers": [{ "article": "the" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["rested"] } },
+          { "verb": { "words": ["prayed"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "shared": [
+          {
+            "phrase": {
+              "preposition": "On",
+              "object": { "head": { "noun": "Sundays" } }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, run these from a Pinnule checkout with the analysis saved as `sentence.json`:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

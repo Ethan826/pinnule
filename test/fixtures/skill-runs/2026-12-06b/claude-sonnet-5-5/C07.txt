@@ -1,0 +1,64 @@
+This sentence is one of the worked examples, and every word fits a slot Pinnule can draw. Here is the analysis:
+
+```json
+{
+  "format": 2,
+  "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Genius" } },
+      "predicate": {
+        "verb": {
+          "words": ["can", "breathe"],
+          "modifiers": [
+            { "adverb": "freely" },
+            {
+              "phrase": {
+                "preposition": "in",
+                "object": {
+                  "head": { "noun": "atmosphere" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "freedom" } }
+                      }
+                    }
+                  ]
+                },
+                "modifiers": [{ "adverb": "only" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+How I analyzed it:
+
+- **Verb:** *can breathe*, with the helping verb *can* included.
+- **Subject:** *Genius*, a noun.
+- **No direct object.**
+- **Modifiers of the verb:**
+  - *freely* tells how genius breathes, so it is an adverb of the verb.
+  - *in the atmosphere of freedom* tells where, so it is a phrase on the verb.
+- **Inside the *in* phrase:**
+  - *the* is an article of *atmosphere*.
+  - *of freedom* tells which atmosphere, so it is a phrase among *atmosphere*'s modifiers.
+  - *only* limits the whole phrase (genius breathes freely there and nowhere else), so it goes in the phrase's own `modifiers`, not on the preposition.
+
+I chose a single analysis because the sentence supports one reading. *In the atmosphere* tells where the breathing happens, so it belongs with the verb.
+
+To check and draw it, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run these here. The check confirms the analysis is well formed and uses every word exactly once, but it can't confirm the grammar is right. I did that against the procedure.

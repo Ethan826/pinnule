@@ -1,0 +1,82 @@
+Pinnule can draw this sentence: a compound subject, one verb, and a compound object with a modifier shared by its parts.
+
+**Analysis**
+
+- **Verb:** *displays*.
+- **Subject:** What displays? *stalk, bud, flower, and seed*. This is a compound of four nouns. Only the last gap has a written *and*; the commas stand for understood *and*s. *Every* describes all four nouns, so it goes in the compound's `shared` list.
+- **Direct object:** Displays what? *a figure, a proportion, a harmony*. This is a compound of three nouns, each with its own article *a*. The sentence writes no conjunction, so both joiners are understood.
+- **The phrase *beyond the reach of art*:** It tells what kind of figure, proportion and harmony, not how or where the displaying happens. It describes the whole object compound, so it goes in that compound's `shared` list. The comma after *harmony* also suggests it applies to all three. Inside the phrase, *of art* tells which reach, so it modifies *reach*.
+
+```json
+{
+  "format": 2,
+  "sentence": "Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          { "head": { "noun": "stalk" } },
+          { "head": { "noun": "bud" } },
+          { "head": { "noun": "flower" } },
+          { "head": { "noun": "seed" } }
+        ],
+        "joiners": [
+          { "understood": "and" },
+          { "understood": "and" },
+          { "conjunction": "and" }
+        ],
+        "shared": [{ "adjective": "Every" }]
+      },
+      "predicate": {
+        "verb": { "words": ["displays"] },
+        "directObject": {
+          "conjuncts": [
+            {
+              "head": { "noun": "figure" },
+              "modifiers": [{ "article": "a" }]
+            },
+            {
+              "head": { "noun": "proportion" },
+              "modifiers": [{ "article": "a" }]
+            },
+            {
+              "head": { "noun": "harmony" },
+              "modifiers": [{ "article": "a" }]
+            }
+          ],
+          "joiners": [
+            { "understood": "and" },
+            { "understood": "and" }
+          ],
+          "shared": [
+            {
+              "phrase": {
+                "preposition": "beyond",
+                "object": {
+                  "head": { "noun": "reach" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "phrase": {
+                        "preposition": "of",
+                        "object": { "head": { "noun": "art" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Every word of the sentence has a place, and *a* is used three times, as the sentence has it. To check and draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

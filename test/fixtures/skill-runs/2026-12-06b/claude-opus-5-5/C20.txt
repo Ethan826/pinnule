@@ -1,0 +1,51 @@
+Pinnule can draw this sentence. Every word fills a slot it supports.
+
+**Analysis**
+
+1. **Verb:** *was beheaded*, with the helping verb *was*.
+2. **Subject:** Who was beheaded? The *favorite*, so *favorite* is the head.
+   - *Elizabeth's* tells whose favorite. It is a possessive.
+   - *Raleigh* is set off by commas and names the favorite again. It is the subject's appositive.
+3. **Direct object:** none. The verb is passive and nothing receives the action.
+4. **Modifiers:** *by James I* tells by whom he was beheaded, so it is a phrase on the verb.
+   - Its object, *James I*, is a name of two words, so it is written as one `name` head.
+   - The final period is the sentence's punctuation, not part of the name, so the word is written `"I"`.
+
+```json
+{
+  "format": 2,
+  "sentence": "Elizabeth's favorite, Raleigh, was beheaded by James I.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "favorite" },
+        "modifiers": [
+          { "possessive": { "head": { "noun": "Elizabeth's" } } }
+        ],
+        "appositive": { "head": { "noun": "Raleigh" } }
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "beheaded"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": { "head": { "name": ["James", "I"] } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check it and draw it, save the JSON as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```

@@ -1,0 +1,55 @@
+This sentence is drawable. Its compound appositive (*brain, blood, and breath*) names *wicks* again. The comma between *brain* and *blood* stands for an *and* the sentence leaves out, so that joiner is `understood`.
+
+```json
+{
+  "format": 2,
+  "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "lamp" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "phrase": {
+              "preposition": "of",
+              "object": {
+                "head": { "noun": "life" },
+                "modifiers": [
+                  {
+                    "possessive": {
+                      "head": { "noun": "man's" },
+                      "modifiers": [{ "article": "a" }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["has"] },
+        "directObject": {
+          "head": { "noun": "wicks" },
+          "modifiers": [{ "adjective": "three" }],
+          "appositive": {
+            "conjuncts": [
+              { "head": { "noun": "brain" } },
+              { "head": { "noun": "blood" } },
+              { "head": { "noun": "breath" } }
+            ],
+            "joiners": [{ "understood": "and" }, { "conjunction": "and" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+- **Verb:** *has*.
+- **Subject:** *lamp*, with the article *The* and the phrase *of a man's life*. In that phrase, the possessive *man's* describes *life* and carries its own article *a*.
+- **Direct object:** *wicks*, with the adjective *three* and the compound appositive.
+
+There is a single alternative because nothing in the sentence is ambiguous. To check it, save it as `sentence.json` and run `node bin/pinnule.mjs check sentence.json`. Then run `node bin/pinnule.mjs render sentence.json > sentence.svg` to draw it.

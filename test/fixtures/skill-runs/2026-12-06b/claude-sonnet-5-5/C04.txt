@@ -1,0 +1,31 @@
+Here is the analysis. The verb is *was received*, and the subject is *suggestion*, described by the article *The* and the adjective *timely*. *Kindly* tells how it was received, so it modifies the verb. *Very* tells how kindly, so it modifies *kindly*.
+
+```json
+{
+  "format": 2,
+  "sentence": "The timely suggestion was very kindly received.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "suggestion" },
+        "modifiers": [{ "article": "The" }, { "adjective": "timely" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["was", "received"],
+          "modifiers": [
+            {
+              "adverb": {
+                "word": "kindly",
+                "modifiers": [{ "adverb": "very" }]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+I haven't run it through `check` or `render`. To do that, save it as `sentence.json` in a Pinnule checkout and run `npm run build`, then `node bin/pinnule.mjs check sentence.json`.

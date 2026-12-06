@@ -1,0 +1,30 @@
+The sentence is drawable. *Benjamin Franklin* is a two-word name, so it is one `name` head. *lightning-rod* is one word, because the hyphen stays in it, and the check removes the final period. The verb is *invented*, and the direct object is *lightning-rod*, described by *the*.
+
+```json
+{
+  "format": 2,
+  "sentence": "Benjamin Franklin invented the lightning-rod.",
+  "alternatives": [
+    {
+      "subject": { "head": { "name": ["Benjamin", "Franklin"] } },
+      "predicate": {
+        "verb": { "words": ["invented"] },
+        "directObject": {
+          "head": { "noun": "lightning-rod" },
+          "modifiers": [{ "article": "the" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+To check and draw it, save it as `sentence.json` and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run these here, so the check is still to be done.

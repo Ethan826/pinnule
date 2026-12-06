@@ -1,0 +1,38 @@
+This sentence has one subject (*James*) and two finite verbs joined by *and*, each with its own object, so the predicate is compound. It's the same shape as the "A compound predicate" example.
+
+```json
+{
+  "format": 2,
+  "sentence": "James studies grammar and recites poems.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "James" } },
+      "predicate": {
+        "conjuncts": [
+          {
+            "verb": { "words": ["studies"] },
+            "directObject": { "head": { "noun": "grammar" } }
+          },
+          {
+            "verb": { "words": ["recites"] },
+            "directObject": { "head": { "noun": "poems" } }
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      }
+    }
+  ]
+}
+```
+
+Every word has a place: *James* is the subject head, *studies* and *recites* are the two verbs, *grammar* and *poems* are their direct objects, and *and* is the joiner. The sentence has no modifiers and is unambiguous, so I wrote a single alternative.
+
+To check and draw it, save it as `sentence.json` in a Pinnule checkout and run:
+
+```sh
+npm run build
+node bin/pinnule.mjs check sentence.json
+node bin/pinnule.mjs render sentence.json > sentence.svg
+```
+
+I haven't run these here.
