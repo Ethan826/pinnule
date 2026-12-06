@@ -1,0 +1,851 @@
+# Phase 3 design: clauses and verbals
+
+Status: approved by the owner, 2026-12-06, after the builder check and two adversarial passes.
+
+## Intent
+
+Phase 2 draws simple sentences whose parts nest: modifiers of modifiers,
+prepositional phrases, compounds, appositives. Phase 3 (`vision.md`,
+"Phase 3: Clauses and verbals") draws sentences that contain other
+clauses and verb forms used as nouns, adjectives and adverbs:
+complements, indirect objects, participles, gerunds, infinitives,
+relative (adjective) clauses, adverb clauses, noun clauses and compound
+sentences, with the notation that goes with them (pedestals, bent and
+stepped lines, the dotted connector).
+
+The owner wants Phase 3 to move Pinnule toward the stress-test sentence
+in `vision.md` (the stylized stand-in; see `AGENTS.md`, "Sensitive
+material"). That sentence needs a relative clause ("… specialist, that
+holds any of my donated materials"), a verb with an indirect object and
+an infinitive phrase ("permit the Committee … to furnish …"), and
+participial phrases ("pertaining to my ancestry", "concerning any
+domestic, or foreign expedition"). Phase 3 builds those first and ends
+with a drawing of the whole sentence, uncompacted; Phase 4 makes it
+compact and polished.
+
+Phase 3 also keeps proving the claim Phase 2 set out to prove: layout is
+compositional, every subtree measured without knowing where it will end
+up (`vision.md`, "Layout algebra"). The dotted connector is the first
+line whose two ends lie in different subtrees, so it is the hardest test
+of that claim yet.
+
+## Decisions the owner made (2026-12-06)
+
+1. **Scope: the whole list, the stress sentence's constructs first.**
+   Phase 3 covers every construct in `vision.md`'s Phase 3 entry plus
+   what Phase 2 deferred to it (compound sentences, indirect objects,
+   understood elements, nominatives of address and interjections). The
+   order puts relative clauses, verb + noun + infinitive, participles and
+   complements first; gerunds, adverb clauses, noun clauses, compound
+   sentences and independent elements follow.
+2. **The CoNLL-U bridge learns Phase 3's constructs**, in a tranche after
+   the drawing work (as P2-T06 and P2-T06b followed Phase 2's), mapping
+   onto the grammar types the earlier tranches settle. Anything the
+   dependency tree does not determine is refused by name or offered as
+   alternatives, as in Phase 2 (Phase 2 design, decision 7).
+3. **The stress sentence is drawn in Phase 3.** A reference analysis of
+   the stand-in decodes, validates, and draws without collisions, however
+   wide the drawing; the owner approves its preview. Phase 4's job
+   becomes compactness and typography only.
+4. **Verb + noun + infinitive defaults to reading A.** For "permit the
+   Committee … to furnish …", the noun is an indirect object and the
+   infinitive phrase is the direct object, on a pedestal: Reed and
+   Kellogg's reading for "He commanded him to lower the bridge" (HL
+   Lesson 41, footnote to sentence 14). The skill teaches A as the
+   default; the grammar also expresses B (the infinitive with its own
+   subject as one phrase object) and C (object plus infinitive objective
+   complement, the reading R&K draw for "He commanded the bridge to be
+   lowered", *Key* p. 64), and each fixture states its reading
+   (notation reference, open question 8).
+5. **The dotted connector is placed by ports** (approach 1 under
+   Approaches): a measured subtree reports where its connecting word
+   sits, relative to its own origin, and the parent that places it draws
+   the connector.
+
+Decided with the owner after the builder check (2026-12-06):
+
+6. **The bridge emits readings A and C as alternatives** for a verb with
+   an object and an infinitive `xcomp`, never one alone (option (a) of
+   three; the others were A only, and A unless the infinitive is
+   passive).
+7. **The corpus is a sample of about 60 sentences**, one or two per
+   coverage row, plus the stress sentence and a held-out set of about 15
+   for the skill run.
+8. **The supervising session's calls after the builder check are
+   approved**: dependent clauses below the whole clause that contains
+   the antecedent, with anchor ports and reserved strips; coordinated
+   relative clauses in scope, one connector each; the two adverb-clause
+   forms; the stress sentence's names analyzed with existing types; the
+   plan only after approval, its first task pinning the corpus.
+
+## Goals
+
+- **Constructs**, each in the default notation of decision 0002 and
+  checked against Reed and Kellogg's printed diagram (section numbers are
+  the notation reference's, `docs/research/2026-11-30-notation-reference.md`):
+  - subjective (attribute) complements (2.4) and objective complements
+    (2.5, 2.18; drawn after the object, behind a backslash, decision
+    0002), including a phrase or verbal as complement on a pedestal;
+  - indirect objects and nouns used adverbially (2.15; HL Lesson 35):
+    a horizontal under the verb reached by an empty slant ("no
+    preposition is expressed or understood", HL Lesson 35);
+  - participles (2.9): the broken line, slant then horizontal, the word
+    bent around the corner; objects and complements of the participle on
+    its horizontal; compound participles; a participle as complement on
+    a pedestal;
+  - gerunds (2.10): the stepped line; on a pedestal in a baseline slot,
+    without one as the object of a preposition; possessive and other
+    modifiers of the gerund;
+  - infinitives (2.12): as a modifier, "to" on a slant like a
+    preposition; as a noun, on a pedestal in a subject, object,
+    complement or appositive slot or on a phrase's horizontal; with an
+    assumed subject ("For us to know our faults is profitable"); the
+    three readings of verb + noun + infinitive (decision 4); "to"
+    omitted after verbs like "bid" and "let", drawn as an understood
+    word;
+  - pedestals (2.11): a stem with an inverted-V foot, raising a phrase or
+    clause above any baseline slot or phrase horizontal;
+  - relative (adjective) clauses (2.19; HL Lessons 59 and 60): the
+    clause on its own baseline below, the dotted connector from the
+    antecedent down to the relative word wherever it sits (subject,
+    object, object of a preposition, possessive "whose", conjunctive
+    adverb "where"/"when" whose line is in two parts); an omitted
+    relative as an understood word; an omitted antecedent;
+  - adverb clauses (2.19; HL Lessons 63 to 65), verb to verb: a
+    conjunctive adverb ("when") on a line in three parts, a mere
+    conjunction ("because") on a line wholly dotted (HL 64.6); clauses of
+    comparison with understood words ("Gold is heavier than iron");
+  - noun clauses (HL Lessons 71 and 72): a clause on a pedestal in any
+    noun slot, its introductory word ("that", "whether") on its own short
+    line above, as printed;
+  - compound sentences and compound clauses (HL Lessons 76 and 78): two or
+    more clause baselines stacked and joined by a dotted line carrying the
+    conjunction, with an understood conjunction where none is written;
+  - understood elements (2.20): any omitted word the analysis records,
+    drawn as itself in parentheses ("(you)", "(do)", "(that)"), decision
+    0002;
+  - independent elements (2.16; HL Lesson 44): nominatives of address,
+    interjections, the expletive "there", and absolute phrases, each on a
+    line unconnected to the diagram, placed as the *Key* places them.
+- **The format** grows to express every construct above (see "The
+  analysis format").
+- **The CoNLL-U bridge** maps the UD relations for these constructs (see
+  "The parser bridge").
+- **The skill, primer, gallery and examples gate** grow with each
+  construct; the skill's decline list shrinks to what Phase 3 leaves
+  out.
+- **The acceptance corpus**: exercise sentences from *Higher Lessons*,
+  Lessons 29 to 78, that use Phase 3's constructs, each with a reference
+  analysis, its scan citation (lesson, sentence, scan page, and the *Key*
+  page where the *Key* draws it), and its drawing; plus the stress
+  sentence.
+- **The stress sentence** drawn from a reference analysis (decision 3).
+- **The skill run** over the Phase 3 corpus and a held-out set, as in
+  P2-T08.
+
+## Non-goals
+
+- Compact packing, line breaking of very wide diagrams, and typographic
+  polish (smart quotes, sentence-order copying): Phase 4 (the Phase 2
+  plan's "Later").
+- Reed and Kellogg's own notation policy ("x" for understood words, the
+  complement before the object). Decision 0002 keeps it as a possible
+  second policy; Phase 3 draws the default only.
+- Lessons that teach composition, punctuation or word study without new
+  diagram constructs.
+- A new construct for analyzing proper names. The stress sentence's
+  long names are analyzed with the types that already exist (attributive
+  nouns and coordinated modifiers, as P2-T08 settled for "United
+  States"), because `vision.md` requires "one continuous, zoomable
+  diagram … not … opaque multiword labels" and lists "coordinated
+  modifiers within compound nouns" among what the sentence tests. Short
+  names elsewhere stay one label (2.21).
+- Any parser shipped in or required by the base install (Phase 2,
+  decision 3; P2-T07's recorded rejection).
+
+## Anti-goals
+
+- A drawing that is wrong but plausible: a connector ending at the wrong
+  word, a clause hung from the wrong antecedent, a pedestal standing on
+  the wrong slot, a word dropped, duplicated or invented. An understood
+  word is always marked as understood and never counted as written.
+- A connector or pedestal that crosses another stroke or label. The
+  clearance oracle checks both like any other stroke.
+- Layout that knows where a subtree will end up, or that places one part
+  of a drawing by searching the finished drawing for another.
+- A bridge mapping that guesses. Where the UD tree does not determine
+  the analysis, it refuses by name or emits alternatives.
+
+## Constraints
+
+Unchanged from Phase 2: the architecture and gates in `AGENTS.md` (pure,
+total core; failures as values; exact integer geometry; the clearance
+oracle; no allowlists); spacing in em ratios with only stroke widths
+absolute (owner design preferences); no new package without a
+dependency-intake record; the editing sandbox has no network, so scan
+checks and parser captures happen in the supervising session.
+
+## Approaches
+
+### Scope (owner chose 2)
+
+1. Every construct in `vision.md`'s list plus Phase 2's deferrals, in any
+   order.
+2. **The same, with the stress sentence's constructs first.** Chosen: the
+   stress sentence's needs are met early and nothing is dropped.
+3. Only the stress sentence's constructs; the rest to a later phase.
+   Fastest to Phase 4, but leaves gerunds, adverb and noun clauses and
+   compound sentences undrawn.
+
+### The bridge (owner chose 1)
+
+1. **Extend the bridge in a late tranche.** Chosen: it tests the
+   architecture (the owner's reason for the bridge) and maps onto settled
+   types.
+2. Keep it at Phase 2's coverage, refusing Phase 3 relations by name.
+
+### The stress sentence (owner chose 1)
+
+1. **Draw it at the end of Phase 3's stress constructs.** Chosen: gaps in
+   the grammar surface while it is still cheap to change.
+2. Leave it to Phase 4, as `vision.md` first placed it.
+
+### The connector (owner chose 1)
+
+1. **Ports.** Chosen. When a subtree is measured it also reports the
+   points where a line from outside must meet it (its ports), relative to
+   its own origin. Placing a subtree by an offset moves its ports by the
+   same offset. The parent that attaches a relative or adverb clause
+   reads the clause's port and draws the connector between its own
+   anchor and that point. Every subtree is still measured on its own; the
+   parent checks the connector's clearance as part of placing the clause.
+   Cost: every fragment kind reports ports, and a relative word inside a
+   nested phrase passes its port up through each enclosing fragment.
+2. **A pass after layout.** Lay everything out as today, then find both
+   words by identity in the finished drawing and join them. Simpler at
+   first, but it breaks the compositional rule, the connector's clearance
+   can only be checked after the fact, and the core needs word identities
+   that survive layout.
+
+### The grammar (my call, carried from Phase 2)
+
+Approach A continues: grammatical functions as named slots, categories
+as the values in them, recursion through phrases and now clauses
+(Huddleston and Pullum keep the category "clause" apart from the
+functions a clause can fill, *Cambridge Grammar*, ch. 11 to 14). No
+alternative is worth reopening: B (a dependency-shaped AST) and C
+(lex00/sentences' IR) were rejected in the Phase 2 design for reasons that
+still hold.
+
+## Provenance
+
+| Component | Source | Fidelity |
+|---|---|---|
+| Clause as a category filling function slots (subject, object, complement, modifier) | Huddleston and Pullum, *The Cambridge Grammar of the English Language* (2002), ch. 11 to 14 | Adapted: Reed–Kellogg's functions only |
+| Ports: a measured box reports attachment points relative to its origin; translation moves them | Spönemann, Fuhrmann, von Hanxleden and Mutzel, "Port Constraints in Hierarchical Layout of Data Flow Diagrams", *Graph Drawing 2009* (LNCS 5849); Schulze, Spönemann and von Hanxleden, "Drawing layered graphs with port constraints", *J. Visual Languages and Computing* 25(2), 2014 | Adapted: ports on measured subtrees in a tree layout instead of on graph nodes; one open port per connector, scoped by the grammar |
+| Placing a dependent clause or compound sentence's later clause below another | Kennedy's `fit` on the transposed axis (existing `fitBelow`, P2-T04) | Adapted: over sheared columns, drops on the 4-unit lattice |
+| Sheared coordinates, u = x − 3y/4, so every connector is vertical | Affine shear (any linear-algebra text); intersections are preserved under an invertible affine map | Faithful |
+| Pedestal height: the least rise at which the raised content clears what is below it | Kennedy's `fit` on the transposed axis, upward | Adapted: the same fit, offset upward |
+| The connector's strip reserved among the antecedent's attachments | Kennedy's `fit` and `merge` over extents (the strip is one more item with an extent) | Adapted (existing packing; a new item kind) |
+| Text along a bent path (participles, gerunds) | SVG 1.1 / SVG 2 `textPath` (W3C) for output; per-glyph advances from the configured font's metrics | Faithful for output; the rule for where the word breaks at the corner is invented (see "Bent and stepped text") |
+| Rotated glyph boxes on a (3, 4) slant, checked exactly | Rotation by the rational matrix ((3, −4), (4, 3)) / 5 | Faithful (exact rational arithmetic) |
+| UD → grammar mapping for Phase 3 relations | Top-down tree transduction (Engelfriet 1977), as in Phase 2; UD v2 relation definitions (`acl:relcl`, `xcomp`, `ccomp`, `csubj`, `advcl`, `iobj`, `cop`, `mark`, `obl:npmod`, `obl:tmod`, `vocative`, `discourse`, `expl`, `parataxis`; empty nodes) | Adapted: the rule set is ours, per relation |
+| Word preservation with understood words | Multiset equality over written words (existing `validate`), understood words excluded | Faithful (existing) |
+
+Invented: the word-break rule for bent text. Everything else is adapted
+from a published source or from Phase 2's reviewed components. The
+adapted components with new claims (ports and the connector, the
+pedestal fit, bent text clearance, the bridge's new rules) go to
+adversarial review before approval; its report is attached below.
+
+## The grammar AST
+
+A sketch for the builder, not final names. It extends Phase 2's types
+(`src/Domain/Grammar.purs` and its submodules); Phase 2's distinctions
+stay as they are.
+
+```text
+Sentence      = SimpleSentence Clause
+              | CompoundSentence (Coordinated Clause)       -- HL 76, 78
+Clause        = { subject : Nominal,                        -- may be Understood
+                  predicate : Predicate,
+                  independents : [Independent] }            -- HL 44
+
+PredicatePart = { verb : Verb,
+                  complement : Complement }
+Complement    = None
+              | Object { direct : Nominal,
+                         indirect : Maybe Nominal,          -- empty slant, HL 35
+                         objective : Maybe Attribute }      -- after the object, 0002
+              | Subjective Attribute                        -- 2.4, after a slant divider
+Attribute     = Nominal | AdjectivePhrase | Prepositional PrepPhrase
+
+Head          = … Phase 2 … | Understood Word               -- drawn "(you)"
+              | Relative Word                               -- who, which, that, what
+              | Raised RaisedPhrase                         -- on a pedestal in a slot
+RaisedPhrase  = Infinitive InfinitivePhrase
+              | Gerund GerundPhrase
+              | NounClause { introducer : Maybe Word, clause : Clause }
+              | Participle ParticiplePhrase                 -- as complement
+
+NounModifier  = … Phase 2 … | Participial ParticiplePhrase
+              | InfinitiveModifier InfinitivePhrase         -- "to" on the slant
+              | RelativeClause Clause                       -- one Relative inside
+              | RelativePossessive Word                     -- "whose"
+VerbModifier  = … Phase 2 … | AdverbialNoun Nominal         -- "three times", HL 35
+              | InfinitiveModifier InfinitivePhrase
+              | AdverbClause { connective : Connective, clause : Clause }
+              | RelativeAdverb Word                         -- "where", "when"
+
+InfinitivePhrase = { to : Maybe Word,                       -- absent after "bid"
+                     subject : Maybe Nominal,               -- "for us to know"
+                     verb : Verb, complement : Complement }
+ParticiplePhrase = { verb : Verb, complement : Complement }
+GerundPhrase     = { verb : Verb, complement : Complement,
+                     modifiers : [NounModifier] }           -- "Your writing"
+Connective       = ConjunctiveAdverb Word                   -- "when": three parts
+                 | Conjunction Word                         -- "because": dotted
+Independent      = Address Nominal | Interjection Word
+                 | Expletive Word | Absolute AbsolutePhrase
+```
+
+Invariants, each structural or checked by a smart constructor with the
+failure at its JSON path:
+
+- **A relative clause holds exactly one relative word** (a `Relative`
+  head, a `RelativePossessive` or a `RelativeAdverb`, written or
+  understood) outside any clause nested in it, and relative words appear
+  nowhere else. This is what makes a connector's port unique and scoped.
+- **An indirect object only with a direct object** ("When the indirect
+  object precedes the direct, no preposition is expressed or
+  understood", HL Lesson 35); otherwise the analyst writes a
+  prepositional phrase.
+- **An objective complement only with a direct object.**
+- **A noun clause's introducer and an adverb clause's connective are
+  words of the sentence** (or understood, and marked so).
+- Phase 2's invariants (one joiner per gap; shared parts only on a
+  coordination) hold for coordinated clauses, participles and infinitive
+  phrases as for any compound.
+
+Worked distinctions the builder needs (abridged; each becomes a test with
+its counterexample):
+
+- *He commanded him to lower the bridge* (reading A): `complement =
+  Object { indirect: him, direct: Raised (Infinitive { to, verb: lower,
+  complement: Object { direct: bridge } }) }`. Contrast *He commanded the
+  bridge to be lowered* (reading C, as the *Key* draws it): `complement =
+  Object { direct: bridge, objective: Raised (Infinitive { to, verb: be
+  lowered }) }`.
+- *a trap to catch sunbeams*: `InfinitiveModifier` under "trap", drawn
+  like a prepositional phrase. Contrast *To catch sunbeams is useless*: a
+  `Raised (Infinitive …)` subject on a pedestal.
+- *I found the place to which you referred*: the relative "which" is the
+  object of "to" inside the clause's verb modifier; the connector runs
+  from under "place" to "which" on the phrase's horizontal (HL 59.8,
+  p. 103). Contrast *I found the place you referred to*: the relative is
+  understood, `Relative (Understood "which")`, drawn "(which)".
+- *We receive good by doing good*: a gerund as a phrase's object, no
+  pedestal. Contrast *Doing good is our duty*: the gerund on a pedestal
+  in the subject slot.
+
+## The analysis format
+
+The JSON keeps mirroring the AST (field names are the code's, unknown
+fields refused, every failure at its path). The additions do not change
+what any existing v2 file means, so the format stays `"format": 2` and
+every existing analysis decodes unchanged (my call; a bump would force a
+migration with nothing to migrate). The examples gate covers every new
+construct.
+
+## Layout
+
+### Connectors in sheared coordinates
+
+Three things are joined by a dotted connector: a relative clause to its
+antecedent (2.19), an adverb clause to its principal verb (2.19), and a
+lower clause of a compound sentence or compound clause to the clause
+above it (HL 76). Each connector has an **anchor** (in the fragment that
+receives the clause), a **port** (in the clause), and, for adverb clauses
+and compound sentences, a **label** ("because", "when", "and").
+
+- **Direction.** Every connector runs along the slant direction (3, 4),
+  down and to the right, parallel to the modifier slants. On HL p. 103
+  (scan viewed 2026-12-06) the connector runs from under "place" to the
+  right end of the line holding "which", clear of "you referred".
+- **Sheared coordinates.** All connector work (rays, the shelf, placing
+  clauses) is done in sheared coordinates, u = x − 3y/4 with y downward,
+  where every connector is vertical. A clause's horizontal offset in u is
+  then fixed by its anchor and port, whatever its drop. Every drop from
+  an anchor to its port is a multiple of 4 units, the lattice Phase 2's
+  fork arms already use, so 3D/4 is whole and both ends lie exactly on
+  integer points. Sheared extents need an exact type at a finer scale
+  than tenths (the builder's choice). (Adversarial review, R2-3 and
+  R2-6.)
+
+### Ports and anchors
+
+- **The port** is the right end of the line that holds the relative word
+  (or the clause's verb, for an adverb clause or a lower clause of a
+  compound sentence), as on p. 103. Inside its own clause, that line is
+  lengthened until the port's upward ray clears every stroke and label
+  of the clause, which means a fit of the ray against the clause's own
+  extent in u. For a subject relative ("They that touch pitch", HL 59.1)
+  that moves the subject–predicate divider right. Tranche 2's scan check
+  confirms that against the printed diagram (G3). (R2-1.)
+- **The anchor** is a point on the antecedent's line under the
+  antecedent's word, the leftmost one whose downward ray clears the
+  slot's own strokes, the subject divider's drop included. If no such
+  point exists, the slot's line is lengthened. (R2-21.)
+- **A label** stands along its connector at a fixed distance below the
+  anchor. Its box is part of the anchor's reserved region, which is as
+  wide in u as the label needs. Tranche 8 (the first labeled connector)
+  extends the oracle to labeled connectors before it lands. (R2-10.)
+- **Uniqueness.** A relative clause has one relative word (the grammar
+  invariant). An adverb clause's port is at its verb, or at the merged
+  segment when its predicate is compound. An adverb clause whose clause
+  is itself compound is refused until G1 is settled. (R2-12.)
+
+### Rays, the shelf, and where pending clauses stop
+
+- **Rays, not bands.** An anchor reserves a ray downward and a port a
+  ray upward, without bound. A fragment carries its rays as their own
+  member beside its extent, and they are never folded into the
+  extent's bands. Kennedy's `fit`, `fitBelow`, and every Phase 2
+  placement that is not a band fit compare rays as well as bands. The
+  two rays of the connector being placed are exempt from each other. A
+  ray is never cut off at the depth of the level that will consume it,
+  since that depth is unknown while an inner subtree is measured (P4).
+  (R2-5.)
+- **Every placement learns rays and the shelf.** Some Phase 2 placements
+  are not band fits:
+  - the legs that put a slant's later dependents "below the lowest point
+    of the dependents before it" (`Leg.purs`, `Hanging.purs`);
+  - the bound for a coordination nested in a phrase's object
+    (`Coordination.purs`);
+  - junction steps;
+  - fits of extents moved down whole bands (`fitMoved`,
+    `CoordinationRow.purs`).
+
+  Tranche 2's task file lists every such placement, gives each an
+  explicit rule for rays and the shelf, and gives each a test. (R2-4.)
+- **The shelf.** Each pending clause contributes an interval in u, from
+  its anchor to the right edge the clause will have once hung there.
+  Since the clause's u offset is fixed, that edge is known when the slot
+  is measured. The shelf is one member of every fragment, separate from
+  the bands. Moving a fragment down whole bands leaves it in place, and
+  any vertical move of Δy shifts it by −3Δy/4 in u. Every horizontal
+  placement keeps the shelf intervals of the two sides apart by the gap,
+  so each pending clause ends before the next anchor to its right.
+  (F-A, R2-3, R2-4.)
+- **Where pending clauses stop.** A pending clause travels up with its
+  anchor's ray and is placed at the nearest enclosing clause, raised
+  fragment (pedestal), fork conjunct or independent element. An
+  antecedent on a fork's merged segment is outside every conjunct. (F-B,
+  F-C, R2-11.)
+- **Placing the clauses.** A stopping level places its pending clauses
+  in order of anchor u, left to right. Each clause's u offset is fixed.
+  Its drop is the least multiple of 4 units at which `fitBelow`, over
+  sheared columns, clears everything placed so far at that level: the
+  level's own extent and rays, earlier clauses, and earlier connectors
+  and labels. The connector then runs from the anchor to the port inside
+  the two rays.
+- **Compound sentences and compound clauses.** A lower clause is a
+  pending attachment of the clause above it, anchored under that clause's
+  verb, with the conjunction as the connector's label (an understood one
+  in parentheses). The shelf and the order then cover a relative clause
+  of the upper clause too ("The man who called left, and his wife
+  stayed"): "left" is spaced past the right edge of "who called".
+  Phase 2's fork stacking, which never moves conjuncts sideways, does not
+  apply to clauses. (R2-2.)
+- **Refused until designed (G1):**
+  - coordinated relative clauses (HL 78.3);
+  - two relative clauses on one antecedent ("the man that I met who lives
+    here"; the oracle's same-anchor mode fails every configuration);
+  - an adverb clause shared by the predicates of a compound sentence
+    (HL 78, second diagram);
+  - a compound clause under one connective.
+
+  Each is refused by name in the format and the bridge until tranche 10
+  designs it with its own oracle. (R2-9.)
+
+*Claims* for the review:
+
+- (a) every connector's ends lie exactly on its anchor and its port;
+- (b) no connector or label crosses another stroke or label, and no two
+  placed clauses overlap;
+- (c) measuring a subtree never depends on its eventual position;
+- (d) each clause sits at the least lattice drop the stated constraints
+  allow;
+- (e) a lower clause of a compound sentence obeys (a) to (d) like any
+  pending clause.
+
+No minimality beyond the stated constraints is claimed.
+
+### Pedestals
+
+- A pedestal raises a fragment above a slot on a baseline or on a
+  phrase's horizontal: a vertical stem from a stem point under the raised
+  fragment's line, with an inverted-V foot on the line below.
+- **The stem's column is reserved first.** The raised fragment reserves
+  a vertical ray downward from its stem point before its own modifiers
+  and pending clauses are placed, so they pack around the stem. The stem
+  point is under the middle of the raised fragment's line unless tranche
+  3's scan check shows otherwise. (R2-7.)
+- **The rise** is the least upward offset at which the raised fragment's
+  extent, with its stem ray, clears the slot's own content (its line and
+  the foot) by the gap, and at least a minimum stem height (an em ratio
+  set with previews). It does not depend on neighboring slots. The slot
+  is packed by the raised fragment's actual extent, so neighbors fit
+  around any overhang. (R2-13.)
+- **On a phrase's horizontal** ("He spoke of what he had seen"), the
+  phrase's slant lengthens until the raised fragment's top clears, by the
+  gap, the line the phrase hangs from. The phrase computes that itself,
+  as `Slant.purs` already lengthens a slant for its words. (R2-8.)
+- *Claim*: no raised fragment or stem overlaps any other part of the
+  drawing, and each stands at the least rise the stated constraints
+  allow.
+
+### Bent and stepped text
+
+- A participle's word is written along its broken line: the first
+  graphemes on the slant, the rest on the horizontal (2.9). A gerund's
+  word is split the same way across the step of its stepped line (2.10),
+  with the step's upper part in the place of the slant.
+- **The break rule is invented** (no source states one):
+  - text on the slant starts at the slant's usual text offset a (as
+    `Slant.purs`), and graphemes go on the slant while a plus the
+    advance of the prefix, measured as one string, stays within the
+    slant's length L, an em ratio;
+  - L grows to hold the first grapheme, so a wide first letter never
+    overruns the corner;
+  - a word of one grapheme goes wholly on the horizontal, leaving the
+    slant bare;
+  - the horizontal's text starts a corner gap c after the corner, with c
+    at least 4(g + ascent)/5 plus the clearance, where g is the text gap
+    and ascent the font's, so the last slanted glyph's upper corner
+    cannot reach the first horizontal one;
+  - no kerning is applied across the break.
+
+  The owner judges L and c (above the floor) from previews before they
+  are fixed. (F-E, R2-14.)
+- Glyph boxes on a (3, 4) slant are exact: the rotation ((3, −4), (4,
+  3)) / 5 is rational. The renderer's own glyph placement is not exact,
+  so the existing angle allowance (`TextBox.purs`) applies, as for every
+  slanted label.
+
+### Independent elements
+
+- Each sits on its own line, unconnected, placed as the *Key* places it
+  (interjections above the diagram, a nominative of address to its left;
+  notation reference, open question 5). The scan check for that tranche
+  settles the absolute phrase, which the *Key* draws two ways (open
+  question 6); the task file records the choice with its pages. An
+  independent element places its own pending clauses below its own line
+  (R2-11).
+
+## The parser bridge
+
+- **New relations mapped:**
+  - `cop`: re-heading onto the subjective complement;
+  - `iobj`, `xcomp` and `ccomp`: complements and raised phrases;
+  - `acl`: participles and infinitive modifiers;
+  - `acl:relcl`: relative clauses, the relative word found by its
+    `PronType=Rel` feature;
+  - `advcl` with `mark`: adverb clauses, a `mark` word being a mere
+    conjunction and a relative adverb a conjunctive adverb;
+  - `csubj`: raised subjects;
+  - `obl:unmarked` and `nmod:unmarked` (UD from release 2.15), and the
+    older `obl:npmod` and `obl:tmod`: adverbial nouns (R2-20);
+  - `vocative`, `discourse` and `expl`;
+  - coordinated verbs each with its own subject: compound sentences.
+- **`xcomp` under a verb with an `obj`** (decision 6, as R&K use it in HL
+  41):
+  - an infinitival `xcomp` (with "to", or bare as in "made me wait" and
+    "saw the leaves stir", where the bridge records the understood "to")
+    gives readings A and C, both, every time;
+  - a participial one ("found him sleeping", `VerbForm=Part`) gives the
+    participle as objective complement (HL 37), one reading;
+  - an adjectival or nominal one ("made the wall white") gives the
+    objective complement, one reading.
+
+  HL 41.13 ("We found the report to be true") and 41.15 ("I saw the
+  leaves stir") are drawn as objective complements, which is reading C,
+  so the pair covers the *Key*'s practice. (R2-17.)
+- **Refused by name**, because the parse does not determine the analysis
+  (R2-15, R2-16, R2-18):
+  - a free relative: an `acl:relcl` whose head is itself a wh-word ("I'll
+    eat what you cook"), which HL 60 and 71 draw two ways;
+  - an omitted relative ("the place you referred to"), since UD has no
+    token for it and the word (which, that, whom) is not determined;
+  - `parataxis`, which covers parentheticals and reported speech as well
+    as compound sentences.
+- **Understood words the parse does determine:**
+  - an imperative (`Mood=Imp`) with no subject gets the understood
+    "you";
+  - a bare infinitive under `xcomp` gets the understood "to";
+  - an empty node becomes an understood word with its `FORM`, or its
+    `CopyOf` in `MISC`. With neither it is refused. The copied form is
+    drawn as given: "(eat)" where R&K would write "(eats)", a recorded
+    limitation. (R2-19.)
+- What else UD does not determine produces alternatives under the
+  existing cap of four, or a named refusal.
+- The test inputs are hand-written CoNLL-U and parser output captured
+  outside the sandbox, with the parser and model version recorded, as in
+  P2-T06.
+
+## Testing
+
+- Each construct: a test table pairing each fact with its counterexample
+  (as in Phase 2's task files), the examples gate, the clearance oracle on
+  every corpus drawing, and the SVG baseline for every drawing.
+- Ports: the translation law, and a property test that every connector's
+  ends equal the anchor and the port after any composition.
+- The skill run (P2-T08's tooling, `npm run skill-report`): the Phase 3
+  corpus plus a held-out set drawn from the same lessons, reported in-skill
+  and held-out separately, since Phase 2 found most corpus sentences
+  verbatim in the skill.
+
+## Tranches (a sketch for the plan)
+
+1. **Complements** (HL 29 to 31): subjective and objective complements,
+   adjective, noun and phrase attributes; no pedestals yet.
+2. **Relative clauses and ports** (HL 59, 60): clause recursion, the port
+   mechanism, the connector, understood relatives, "whose",
+   "where"/"when", an omitted antecedent.
+3. **Pedestals, infinitives and indirect objects** (HL 35, 40 to 42):
+   indirect objects and adverbial nouns, infinitives as modifiers and on
+   pedestals, assumed subjects, readings A, B and C.
+4. **Participles** (HL 37 to 39): bent text, participle phrases,
+   compound participles, participles as complements.
+5. **The stress sentence**: its reference analysis, the rulings it needs
+   ("and/or" as a joiner word on the dotted line; "&" inside a name; the
+   quoted short name in parentheses as an appositive; "except" as a
+   preposition; long names analyzed with attributive nouns and
+   coordinated modifiers, see Non-goals), its drawing and the owner's
+   preview. (Placed right after
+   the constructs it needs, not at the end of the phase: my call, since
+   it depends on nothing later and an early drawing finds gaps sooner.)
+6. **Gerunds** (HL 38): the stepped line, with and without pedestals.
+7. **Understood and independent elements, sentence kinds** (HL 44, 46,
+   52 to 57): understood words everywhere, imperatives, interrogatives in
+   usual order, nominatives of address, interjections, expletives,
+   absolute phrases.
+8. **Adverb clauses** (HL 63 to 65), including clauses of comparison with
+   understood words.
+9. **Noun clauses** (HL 71, 72).
+10. **Compound sentences and compound clauses** (HL 76, 78).
+11. **The bridge** for Phase 3 (possibly split in two, as P2-T06 was).
+12. **The skill run.**
+
+Each construct tranche adds its corpus sentences with scan citations, its
+gallery entries and the skill's coverage.
+
+## Calls the supervising session made (open to the owner's correction)
+
+- **The plan follows approval.** The plan is written only after the
+  owner approves this design with its adversarial review attached; its
+  first task, before any tranche, pins the corpus (as Phase 2's "Before
+  P2-T01" did).
+- **The corpus is pinned before the first tranche**: `docs/corpus/phase-3.md`
+  with each sentence, its lesson, sentence number, scan page and *Key*
+  page, and a coverage table with a row per promised construct; named
+  supplemental fixtures where the lessons have none. The owner approves
+  the file; each tranche takes its rows from it.
+- **The format stays at version 2**, additions only.
+- **Absolute phrases are in scope** (they are in HL Lesson 44), with the
+  *Key*'s inconsistency settled by a scan-checked ruling in tranche 7.
+- **Adverbial nouns** ("three times", "four miles") come with indirect
+  objects in tranche 3: R&K draw both the same way (HL Lesson 35).
+- **The stress sentence comes after tranche 4**, not at the end.
+- **The skill's examples avoid corpus sentences** where a construct
+  allows, to reduce the contamination P2-T08 measured.
+
+## Left to the builder
+
+- Final type, field and JSON names.
+- Layout constants (minimum stem height, foot width, connector gap, the
+  bent-text corner) as em ratios, shown to the owner as previews.
+- Whether bent text is one `textPath` or one `text` element per part.
+- The order of ports in a fragment's record and how they are named.
+
+## Adversarial review
+
+Two passes on 2026-12-06: the supervising session's (findings F-A to
+F-E), then an independent reviewer's (R2-1 to R2-21, in "Second pass"
+below). The design text above already carries every fix; each fix is
+tagged with its finding. A fix counts as closed only once the test or
+oracle named for it exists.
+
+### Claims ledger
+
+| # | Claim | Backing |
+|---|---|---|
+| P1 | Ports, rays and the shelf translate with their fragment (the shelf by −3Δy/4 under a vertical move) | Law; exact-equality property test (tranche 2) |
+| P2 | Every connector's ends lie on its anchor and its port | Property test over composed fragments (tranche 2) |
+| P3 | No connector or label crosses a stroke or label, and no two placed clauses overlap | Bounded oracles (below) for unlabeled connectors with anchors at any depth; labeled connectors, rays held as fragment members, and dividers or labels next to a port are argument, not yet checked (oracle extension before tranche 2 lands, labels before tranche 8); then the clearance oracle on every corpus drawing |
+| P4 | Measuring a subtree never depends on where it ends up | Structural: ports, rays, the shelf and pending clauses are relative; rays are never cut off at a consuming level's depth (R2-5) |
+| P5 | Each clause sits at the least lattice drop the stated constraints allow | Argument, not yet checked. Kennedy's `fit` is minimal per column (existing tests). Nothing is claimed about the order of placement, and the shelf trades width for safety |
+| P6 | No raised fragment or stem overlaps anything, and each stands at the least rise allowed | Argument, not yet checked: the stem's ray is reserved first (R2-7), the rise is against the slot's own content (R2-13); property test and oracle in tranche 3 |
+| P7 | Bent text's measured boxes are exact, and the clearance oracle checks them with the existing angle allowance | Rational rotation ((3, −4), (4, 3)) / 5; the corner-gap floor 4(g + ascent)/5 (R2-14); tranche 4 tests, including a wide first letter and a one-grapheme word |
+| P8 | Compound-sentence clauses never overlap | Now a case of P3: a lower clause is a pending attachment of the clause above (R2-2). Phase 2's fork stacking claim does not apply |
+| B1 | The bridge places every token exactly once or refuses | Existing alignment check plus new fixtures (tranche 11) |
+| B2 | The bridge never emits an analysis `validate` rejects | Existing: `validate` runs on every bridge output |
+| B3 | An `obj` + infinitival `xcomp` (with or without "to") gives exactly readings A and C; a participial, adjectival or nominal one gives one objective-complement reading | Fixtures (tranche 11), HL 41.12 to 41.15 among them |
+| B4 | A free relative, an omitted relative and `parataxis` are refused by name; `Mood=Imp` without a subject gives "(you)" | Fixtures (tranche 11) |
+
+### Restrictions
+
+| Restriction | Why believed harmless | Challenge example |
+|---|---|---|
+| A connector has one fixed direction | R&K draw it parallel to the slants (HL p. 103) | A relative word far to the left of its antecedent: the clause sits far left, under earlier words, and reserves width there. Accepted: correct, if wide |
+| The shelf spaces antecedents by whole clause widths | Safety needs it (oracle); R&K's printed examples rarely have two dependent clauses in one clause | The stress sentence has one relative clause; HL 78.9 ("because it eats the frogs and worms that would injure …") nests rather than sits side by side. Wide drawings are Phase 4's to compact |
+| Extents are one interval per band (Kennedy), so a strip widens the hull | The hull is conservative, which means wider but never unsafe | Two attachments either side of a strip in one band are kept apart by the strip's width, which is intended |
+| Rays are held beside the extent, not in its bands | Folding them into bands makes fits undefined and bounding them breaks P4 (R2-5) | Every placement must compare rays; tranche 2 lists the placements that are not band fits (R2-4) |
+| Drops are multiples of 4 units | Keeps both connector ends on integer points (R2-6) | A clause sits up to 3 units lower than the least real drop |
+| Pending clauses stop at pedestals and fork conjuncts | Otherwise a strip crosses the pedestal's baseline or a lower conjunct (F-B, F-C) | A relative clause on a word inside a raised infinitive phrase hangs under that phrase, above the pedestal's foot, so the pedestal rises higher |
+| Coordinated relative clauses, two relative clauses on one antecedent, a shared adverb clause over a compound sentence, a compound clause under one connective: all refused until tranche 10 | Placement not yet designed (G1) | HL 78.3 and "the man that I met who lives here" are refused until then |
+| The bridge refuses free relatives, omitted relatives and `parataxis` | The parse does not determine the analysis (R2-15, 16, 18) | "I'll eat what you cook" from a parser is refused; the skill can still analyze it |
+
+### Soundness pass (inputs that should be refused or drawn safely)
+
+- Two relative clauses in one principal clause, the left one wide (F-A):
+  under the draft, the left clause covered the right anchor's column and
+  the right clause's connector crossed it. Fixed by the shelf; the
+  oracle's must-fail variant reproduces the crossing.
+- A relative clause on a word inside a raised phrase (F-B): under the
+  draft, the strip crossed the pedestal's baseline. Fixed by stopping
+  pending clauses at pedestals.
+- A relative clause on an upper conjunct of a compound subject, "the man
+  who knows and the woman" (F-C): under the draft, the strip crossed the
+  lower conjunct. Fixed by stopping pending clauses at fork conjuncts.
+- A relative word on a phrase's horizontal under the clause verb, HL 59.8
+  (F-D): the connector could cross the dependent clause's own lines.
+  Fixed by the port's upward strip.
+- A relative clause with two relative words, or a relative word outside
+  any relative clause: refused by the grammar invariant (tranche 2
+  fixtures).
+
+### Completeness pass (valid constructions that must be drawn)
+
+- HL 59.1 (subject relative), 59.8 (object of a preposition, p. 103), 60
+  ("whose", "where", an omitted relative, an omitted antecedent): all
+  expressible, and each placed by the rules above. Tranche 2's corpus
+  rows.
+- The stress sentence's relative clause, on a coordinated indirect object
+  that it modifies as a whole: the anchor is on the merged segment, so
+  the clause goes up to the main clause.
+- A relative clause inside a relative clause ("the man that owns the
+  dog that bit me"): the inner clause is placed below the outer one by
+  the same rule.
+- Coordinated relative clauses, HL 78.3: not drawable until G1 is
+  settled; refused by name until then.
+
+### Distinguishing examples
+
+- P3 against "fit below the principal only": two side-by-side clauses
+  with the left one wide (oracle's first failure: anchors at columns 0
+  and 1, the left clause two cells wide).
+- F-B against "pending clauses go to the clause": "To find the man who
+  did it is hard." The relative clause hangs under the raised phrase.
+- F-C against "pending clauses go to the clause": "The man who knows and
+  the woman agreed."
+- B3 against "every `xcomp` with an `obj` gives A and C": "They made the
+  wall white" gives the objective complement alone.
+
+### Oracle
+
+`connectors.py` (kept in the supervising session's state directory with
+the Phase 2 oracles) is a grid model, y growing downward, with vertical
+connectors (general by the shear argument).
+
+- **Grammar:**
+  - a principal clause of N columns by P rows, with anchor cells on row
+    0 and its other cells any subset outside the anchors' strips;
+  - k pending clauses, each any cell set in a W × H box, with a port
+    whose column is clear above it.
+- **Procedure:** the design's (ordering, shelf precondition, fixed
+  horizontal offset, column-wise fit below everything placed).
+- **Check, independent of the procedure:** no two bodies share a cell,
+  and no connector cell lies in any body.
+
+| Bounds (N, P, W, H, k ≤) | With shelf | Without shelf (must fail) |
+|---|---|---|
+| 4, 2, 2, 2, 2 | 51,072 configurations, 0 violations | 61,440, 10,368 violations |
+| 5, 2, 3, 2, 2 | 9,474,048, 0 | 13,455,360, 3,649,536 |
+| 6, 2, 2, 2, 3 | 13,639,680, 0 | 20,054,016, 6,414,336 |
+
+`depths.py` (the reviewer's extension, kept beside it) changes the
+grammar: anchors on any row, a sheared grid with slope 1, and a check
+that connectors do not overlap each other. Results reproduced by the
+supervising session:
+
+| Bounds (N, P, W, H), k = 2 | Shelf in sheared u | Shelf in real x | Both clauses on one anchor |
+|---|---|---|---|
+| 4, 2, 2, 2 | 404,352, 0 | 376,704, 20,736 | 442,368, 442,368 |
+| 4, 3, 2, 2 (reviewer's run) | 8,805,888, 0 | 8,068,608, 746,496 | not run |
+
+These results are exhaustive within each grammar and bounded, not a
+proof. Neither oracle models labels, rays held as fragment members,
+dividers or labels beside a port, or pedestal stems; those are the
+extensions named in P3 and P6.
+
+### Second pass (independent reviewer, 2026-12-06)
+
+The reviewer was told to find false statements. Each finding was checked
+against the sources or the code before it was accepted; the scan and
+text checks are named.
+
+| # | Finding | Severity | Disposition |
+|---|---|---|---|
+| R2-1 | A port "under the word" cannot have a clear upward ray: the ray crosses the word's label or the divider beside it | major | Accepted (p. 103 shows the port at the line's right end). Port moved to the line's right end, the line lengthened until the ray clears; G3 checks subject relatives |
+| R2-2 | A compound sentence's verb-to-verb connector crosses a relative clause of the upper clause; fork stacking cannot place connected clauses | major | Accepted. A lower clause is a pending attachment of the clause above; P8 folds into P3 |
+| R2-3 | The shelf in real x fails with anchors at different depths | major | Accepted; reproduced (`depths.py`: 20,736 violations at 4,2,2,2 in real x, 0 in sheared u). Shelf and placement moved to sheared u |
+| R2-4 | Band-keyed shelves misalign, and some Phase 2 placements are not band fits | major | Accepted. Shelf a separate member; tranche 2 lists every non-band placement with its rule and test |
+| R2-5 | Strips inside extents make fits undefined; bounding them breaks P4 | major | Accepted. Rays held beside the extent, connector's own pair exempt, never bounded |
+| R2-6 | Placement written in real coordinates; 3D/4 not whole | major | Accepted. Sheared columns, drops multiples of 4 |
+| R2-7 | The pedestal stem crosses the raised fragment's own slants and hung clauses | major | Accepted. Stem ray reserved before the raised fragment's dependents |
+| R2-8 | No rule lowers a phrase whose horizontal carries a pedestal | missing case | Accepted. The phrase's slant lengthens, computed inside the phrase |
+| R2-9 | Two relative clauses on one antecedent cannot be drawn | major | Accepted; reproduced (same-anchor mode, all 442,368 fail). Refused until G1 |
+| R2-10 | Labels on connectors not modeled | missing case | Accepted. Label at a fixed distance below the anchor, inside the reserved region; oracle extension before tranche 8 |
+| R2-11 | An anchor inside an independent element has no stopping point | missing case | Accepted. Independent elements are stopping points |
+| R2-12 | An adverb clause's port is not unique for compound verbs or clauses | missing case | Accepted. Merged segment for a compound predicate; compound clause refused until G1 |
+| R2-13 | The pedestal rise depends on neighbors; slot width is not its extent | minor | Accepted. Rise against the slot's own content; packed by actual extent |
+| R2-14 | The bent-text rule is undefined or unsafe at the edges | minor | Accepted. Graphemes, start offset counted, L grows for the first grapheme, one-grapheme words on the horizontal, corner-gap floor, gerunds covered, angle allowance kept |
+| R2-15 | Free relatives are mislabeled as relative clauses | major (anti-goal) | Accepted. Refused by name |
+| R2-16 | No bridge rule for omitted relatives, imperative "you" or bare "to" | missing case | Accepted. Omitted relatives refused; "(you)" from `Mood=Imp`; "(to)" for a bare `xcomp` |
+| R2-17 | B3 misses participial and bare `xcomp`; "believe him to be" may be reading B | missing case | Partly accepted. Participial and bare forms added. The B worry is not borne out: HL 41.13 ("found the report to be true") and 41.15 ("saw the leaves stir") are objective complements, reading C (HL text checked) |
+| R2-18 | `parataxis` mislabels parentheticals | minor | Accepted. Refused by name |
+| R2-19 | Empty nodes carry their form in FORM or `CopyOf`, not the enhanced graph | minor | Accepted. FORM or `CopyOf`, else refused; inflection limitation recorded |
+| R2-20 | UD English now uses `obl:unmarked` | minor | Confirmed (UD `obl:unmarked` page: it merges `obl:npmod` and `obl:tmod`, from release 2.15). All three mapped, and `nmod:unmarked` |
+| R2-21 | The subject divider's drop may cross an anchor's ray | minor | Accepted. The anchor is the leftmost point whose ray clears the slot's own strokes |
+
+Claims the reviewer tried and could not break: P1 for ports, B1, B2,
+the hull argument with a single sheared shelf, the fork-conjunct and
+appositive cases, and column-wise placement with the shelf in sheared
+coordinates at any anchor depth.
+
+### Open items
+
+- **G1:** placing coordinated relative clauses with fanned connectors
+  (tranche 10, with its own oracle).
+- **G2:** the ray member and its comparison in every placement
+  (tranche 2 designs it, with the list of non-band placements, R2-4 and
+  R2-5).
+- **Oracle extensions:** rays as fragment members and dividers or labels
+  beside a port (before tranche 2 lands); pedestal stems (tranche 3);
+  labeled connectors (before tranche 8).
+- **G3:** whether R&K's subject and possessive connectors (HL 59.1, 60)
+  end where p. 103's does (tranche 2's scan check).
+- **P5 and P6:** minimality arguments, not yet checked.
+
+### Decision
+
+Approve with fixes. F-A to F-E and R2-1 to R2-21 are made in the text
+above. The open items are each assigned to a tranche, and each is closed
+by its test or oracle there, not by this document.
+
+## Later
+
+Carried from Phase 2's "Later", unchanged. Added: Reed and Kellogg's
+notation policy ("x" for understood words, the complement before the
+object), if the owner wants a faithful mode for golden comparisons.
