@@ -328,3 +328,25 @@ disk of the command-line specs is a `Data.Map`. They add nothing to
   that reading is challenged.
 - Pinning: `stanza==1.15.1` exactly, with the model version written into
   each fixture's header comment.
+
+## Rejected: an optional parser package (P2-T07, 2026-12-05)
+
+- Question: the Phase 2 design allowed a separate npm package, loaded by
+  dynamic `import()` when present, that runs a parser the user installed
+  and returns CoNLL-U, if one is sensible: it installs with one command,
+  adds nothing to the base install and needs no model until the user
+  asks for one.
+- Finding: no parser that writes UD v2 runs in Node. Stanza is Python
+  and brings PyTorch (about 2 GB); UDPipe is a C++ binary, a library for
+  other languages, or the LINDAT web service, whose English models are
+  CC BY-NC-SA and which sends the sentence off the machine; spaCy writes
+  ClearNLP labels, which the bridge refuses by design. The npm packages
+  for CoNLL-U (`conllup`, `conllu-parser`) read parses but do not make
+  them. A Node wrapper around a user-installed Stanza would need a second,
+  Python install, so it fails the one-command test, and its tests could
+  not run where Stanza is absent.
+- Decision (owner, 2026-12-05): no package. Piping is the answer: the
+  README gives a pinned Stanza recipe that writes CoNLL-U into
+  `pinnule render - --from conllu`, checked by the supervising session
+  against the committed captures. Reopen if a UD v2 parser for Node or
+  WebAssembly appears with a license that allows redistribution.

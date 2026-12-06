@@ -121,6 +121,21 @@ node bin/pinnule.mjs render parse.conllu > parse.svg
 node bin/pinnule.mjs render - --from conllu < parse.conllu > parse.svg
 ```
 
+Pinnule does not run a parser itself. To parse a sentence with Stanza,
+install it once in a Python virtual environment (it brings PyTorch,
+about 2 GB) and pipe its output in. The first run downloads the English
+model to `~/stanza_resources`:
+
+```sh
+python3 -m venv ~/.venvs/stanza
+~/.venvs/stanza/bin/pip install stanza==1.15.1
+echo "The leaves fall very quietly." \
+  | ~/.venvs/stanza/bin/python -c 'import sys, stanza
+nlp = stanza.Pipeline("en", processors="tokenize,mwt,pos,lemma,depparse", verbose=False)
+print("{:C}".format(nlp(sys.stdin.read().strip())))' \
+  | node bin/pinnule.mjs render - --from conllu > leaves.svg
+```
+
 `--from json` or `--from conllu` overrides a file's suffix. The bridge
 reads one sentence of one clause: a verb with one subject, its
 auxiliaries, an object, adverbs and phrases, and nouns with articles,
