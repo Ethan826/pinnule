@@ -38,6 +38,12 @@ import Test.CompoundAnalyses
   , onSundays
   )
 import Test.AppositiveAnalyses (lampOfLife)
+import Test.ComplementGallery
+  ( breadLookedAndSmelled
+  , electedMaryCaptain
+  , gardenLooksLovely
+  , roadLongAndDusty
+  )
 import Test.CorpusAnalyses (highlyEnjoyable, veryQuietly)
 import Test.Analyses
   ( adjective
@@ -137,6 +143,10 @@ entries =
   , { name: "nested-possessive", analysis: hisMastersBreast }
   , { name: "appositive", analysis: johnTheDisciple }
   , { name: "compound-appositive", analysis: lampOfLife }
+  , { name: "subjective-complement", analysis: gardenLooksLovely }
+  , { name: "compound-complement", analysis: roadLongAndDusty }
+  , { name: "shared-complement", analysis: breadLookedAndSmelled }
+  , { name: "objective-complement", analysis: electedMaryCaptain }
   ]
 
 sheSings ∷ Analysis

@@ -1,0 +1,13 @@
+{
+  "format": 2,
+  "sentence": "Slang is vulgar.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Slang" } },
+      "predicate": {
+        "verb": { "words": ["is"] },
+        "subjectiveComplement": { "adjective": "vulgar" }
+      }
+    }
+  ]
+}

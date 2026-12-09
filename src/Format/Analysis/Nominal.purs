@@ -11,7 +11,9 @@
 -- | `Format.Analysis.Possessive`, `Format.Analysis.Appositive`; P2-T05b
 -- | ruling 5).
 module Format.Analysis.Nominal
-  ( nominal
+  ( conjunctAt
+  , nominal
+  , nounPhraseAt
   , verbModifier
   ) where
 
@@ -114,6 +116,19 @@ verbConjunctChoices = NonEmptyArray.cons'
   where
   adverb = modifiedWord AdverbPhrase 0
 
+-- | A noun phrase whose modifiers lie `depth` levels down: a conjunct,
+-- | never itself compound, and its appositive, if any, whose modifiers
+-- | lie one level further down (P2-T05 ruling 3).
+nounPhraseAt ∷ Int → Decoder NounPhrase
+nounPhraseAt depth = nounPhraseWith appositiveField depth
+
+-- | A conjunct of a fork, `depth` levels down: a noun phrase on which a
+-- | compound appositive is refused unread at its path as not drawn yet
+-- | (P2-T05b ruling 5), whatever else in the coordination fails (review
+-- | F5); `mkNominal` refuses it as well, for analyses built in code.
+conjunctAt ∷ Int → Decoder NounPhrase
+conjunctAt depth = nounPhraseWith conjunctAppositiveField depth
+
 -- | A nominal whose modifiers lie `depth` levels down: a noun phrase, or,
 -- | in the `conjuncts` form, a coordination of noun phrases with the
 -- | modifiers they share (P2-T04 ruling 1). Each form refuses the other's
@@ -134,19 +149,6 @@ nominalAt depth = { expected: "an object", decode }
     )
   built fields { coordinated: conjuncts, shared } = compoundDecoded fields
     (mkNominal { conjuncts: Coordinated conjuncts, shared })
-
--- | A noun phrase whose modifiers lie `depth` levels down: a conjunct,
--- | never itself compound, and its appositive, if any, whose modifiers
--- | lie one level further down (P2-T05 ruling 3).
-nounPhraseAt ∷ Int → Decoder NounPhrase
-nounPhraseAt depth = nounPhraseWith appositiveField depth
-
--- | A conjunct of a fork, `depth` levels down: a noun phrase on which a
--- | compound appositive is refused unread at its path as not drawn yet
--- | (P2-T05b ruling 5), whatever else in the coordination fails (review
--- | F5); `mkNominal` refuses it as well, for analyses built in code.
-conjunctAt ∷ Int → Decoder NounPhrase
-conjunctAt depth = nounPhraseWith conjunctAppositiveField depth
 
 -- | A noun phrase `depth` levels down, its appositive read as given.
 nounPhraseWith

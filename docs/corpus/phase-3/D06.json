@@ -1,0 +1,14 @@
+{
+  "format": 2,
+  "sentence": "They made Victoria queen.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "They" } },
+      "predicate": {
+        "verb": { "words": ["made"] },
+        "directObject": { "head": { "noun": "Victoria" } },
+        "objectiveComplement": { "head": { "noun": "queen" } }
+      }
+    }
+  ]
+}

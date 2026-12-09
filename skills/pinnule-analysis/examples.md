@@ -1292,6 +1292,144 @@ in its `shared` list.
 }
 ```
 
+## A subjective complement
+
+"Rome was the capital of an empire." The verb is *was*. What was? *Rome*.
+Was what? *The capital*: not something Rome acts on, but what Rome is.
+*Was* links the subject to a word that renames it, so *capital* is the
+subjective complement, not an object, written as a noun phrase in the
+part's `subjectiveComplement`, with its own modifiers: *the*, and the
+phrase *of an empire*, which tells which capital. Pinnule draws it after
+the verb behind a short line that leans back toward the subject. An
+adjective is written the same way, `{ "adjective": "calm" }`, in "The
+lake is calm."
+
+<!-- example: subjective-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "Rome was the capital of an empire.",
+  "alternatives": [
+    {
+      "subject": { "head": { "noun": "Rome" } },
+      "predicate": {
+        "verb": { "words": ["was"] },
+        "subjectiveComplement": {
+          "head": { "noun": "capital" },
+          "modifiers": [
+            { "article": "the" },
+            {
+              "phrase": {
+                "preposition": "of",
+                "object": {
+                  "head": { "noun": "empire" },
+                  "modifiers": [{ "article": "an" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A compound complement
+
+"The coach was patient and kind." *Was* links *coach* to two adjectives
+joined by *and*: the complement is compound, written in the `conjuncts`
+form with one joiner per gap, each conjunct an adjective. A noun phrase
+may stand among the conjuncts too, as the sentence has it. Pinnule draws
+the complement as a fork opening after the leaning line.
+
+<!-- example: compound-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The coach was patient and kind.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "coach" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["was"] },
+        "subjectiveComplement": {
+          "conjuncts": [{ "adjective": "patient" }, { "adjective": "kind" }],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+## A complement shared by a compound predicate
+
+"The old bridge looked and felt solid." Two verbs, *looked* and *felt*,
+share one subject: the predicate is compound. *Solid* describes the
+bridge after both, so it is the complement they share, written once as
+the predicate's `sharedComplement`, and not in either part. Pinnule
+closes the fork of the verbs again before the leaning line, as it does
+before a shared object.
+
+<!-- example: shared-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The old bridge looked and felt solid.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bridge" },
+        "modifiers": [{ "article": "The" }, { "adjective": "old" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["looked"] } },
+          { "verb": { "words": ["felt"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedComplement": { "adjective": "solid" }
+      }
+    }
+  ]
+}
+```
+
+## An objective complement
+
+"The voters named Ruth mayor." The verb is *named*; who named is
+*voters*. Named whom? *Ruth*, the direct object. *Mayor* is not a second
+object: it completes *named* by saying what Ruth became, so it is the
+objective complement, written in `objectiveComplement` beside the
+`directObject`. Pinnule draws it after the object, behind a short line
+that leans back toward the object. Without a direct object an objective
+complement is refused.
+
+<!-- example: objective-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The voters named Ruth mayor.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "voters" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["named"] },
+        "directObject": { "head": { "noun": "Ruth" } },
+        "objectiveComplement": { "head": { "noun": "mayor" } }
+      }
+    }
+  ]
+}
+```
+
 ## An appositive
 
 "John, the beloved disciple, lay on his Master's breast." Who lay? *John*.

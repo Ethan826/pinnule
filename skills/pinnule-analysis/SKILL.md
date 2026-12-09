@@ -38,6 +38,15 @@ Pinnule can draw a sentence only if every word in it is one of these:
 - a word of the verb, including helping verbs such as *is*, *has*, *will*
   and *can*;
 - the direct object's main word, a noun, a pronoun or a name;
+- a complement: after a verb that links the subject to a word describing
+  or renaming it (*is*, *seems*, *becomes*, *looks*, *grew*), that word, a
+  noun phrase or an adjective (*calm* in *The lake is calm*, *a doctor*
+  in *became a doctor*), the subjective complement; after a direct
+  object, a word that completes the verb and describes or renames the
+  object (*captain* in *made him captain*, *green* in *painted the door
+  green*), the objective complement; either may be several joined by
+  conjunctions (*long and dusty*), and two joined verbs may share one
+  (*looked and smelled fresh*);
 - an article (*a*, *an*, *the*), an adjective or a noun that describes the
   subject's or the object's main word, including each word of a name
   that describes it (*Hudson* and *River* in *the Hudson River
@@ -85,9 +94,11 @@ lacks:
   joined modifiers that are themselves joined;
 - clauses: a second subject and verb, joined or embedded (*when it
   rains*, *the man who called*);
-- complements: a word after a linking verb that renames or describes the
-  subject (*is happy*, *became a doctor*), and objective complements
-  (*made him captain*);
+- a prepositional phrase as a complement (*is in the garden*, *seemed
+  out of breath*), an adjective complement described by a phrase (*full
+  of courage*), and a complement introduced by *as* (*chose him as
+  leader*);
+- an objective complement on an object that two joined verbs share;
 - verbals: participles, gerunds and infinitives (*to swim*, *swimming*);
 - an appositive of an appositive, an appositive of a possessive, a
   compound appositive on one part of a compound (*Russia, Austria, and
@@ -139,8 +150,13 @@ its object, then the modifiers, working outward from the core.
    ([format.md](format.md), "An appositive").
 3. Find the direct object, if there is one: ask "whom or what" after the
    verb (*Thinking makes what? Writing.*). A word that renames or
-   describes the subject after *is*, *seems* or *becomes* is a
-   complement, not an object; decline it.
+   describes the subject after *is*, *seems*, *becomes* or *looks* is a
+   complement, not an object: the part's `subjectiveComplement`, and
+   such a verb has no object ([format.md](format.md), "A complement").
+   After an object, ask whether a further noun or adjective completes
+   the verb by saying what the object is made, named or found to be
+   (*named Ruth mayor*: Ruth became mayor); it is the part's
+   `objectiveComplement`, never a second object.
 4. Attach each remaining word to the word it modifies: articles,
    adjectives, attributive nouns and possessives to a noun or pronoun
    head; adverbs to the verb. A word that tells whose is a possessive,
@@ -168,7 +184,9 @@ its object, then the modifiers, working outward from the core.
    conjunct, and goes among that conjunct's modifiers, or the whole
    compound, and goes in its `shared` list: in *On Sundays the villagers
    rested and prayed*, *On Sundays* tells when they did both. An object
-   two verbs share is the predicate's `sharedObject`. A phrase after a
+   two verbs share is the predicate's `sharedObject`, and a subjective
+   complement they share, its `sharedComplement` (*looked and smelled
+   fresh*). A phrase after a
    shared object describes the object only when it tells which or what
    kind of thing the object is (*shoes of fine leather*); when it tells
    how, where, when, for whom or in whose company the action is done,

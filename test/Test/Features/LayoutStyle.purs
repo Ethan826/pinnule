@@ -58,13 +58,15 @@ layoutStyleSpec = describe "Features.Layout.Style" do
           `shouldEqual` hidden "subjectDividerRise"
         strokeSummary (fixtureSettings { subjectDividerDrop = zero })
           `shouldEqual` hidden "subjectDividerDrop"
+        -- The complement divider rises the object rise rounded down to
+        -- the 4-unit lattice, so it shows from 228 (correction 2, F1).
         strokeSummary (fixtureSettings { objectDividerRise = zero })
-          `shouldEqual` hidden "objectDividerRise"
+          `shouldEqual` hiddenWithComplement
         accepted
           ( fixtureSettings
               { subjectDividerRise = fromInt 225
               , subjectDividerDrop = fromInt 225
-              , objectDividerRise = fromInt 225
+              , objectDividerRise = fromInt 228
               }
           )
           `shouldEqual` true
@@ -151,8 +153,13 @@ layoutStyleSpec = describe "Features.Layout.Style" do
   allLight = fixtureSettings { lines { primary { width = fromInt 75 } } }
   textRelation role = "textGap > " <> role <> " width / 2"
   hangRelation role = "hangGap > " <> role <> " width / 2"
-  hidden field = refused (NotPositive field)
-    (map (Unmet <<< shownBeyond field) [ "primary", "secondary", "connector" ])
+  hidden field = refused (NotPositive field) (unseen field)
+  hiddenWithComplement = refused (NotPositive "objectDividerRise")
+    ( unseen "objectDividerRise"
+        <> unseen "objectDividerRise rounded down to 4"
+    )
+  unseen field =
+    map (Unmet <<< shownBeyond field) [ "primary", "secondary", "connector" ]
   shownBeyond field role =
     field <> " ≥ " <> role <> " width / 2 + " <> role <> " width"
 

@@ -1,0 +1,29 @@
+{
+  "format": 2,
+  "sentence": "The sun shines bright and hot at midday.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "sun" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["shines"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "at",
+                "object": { "head": { "noun": "midday" } }
+              }
+            }
+          ]
+        },
+        "subjectiveComplement": {
+          "conjuncts": [{ "adjective": "bright" }, { "adjective": "hot" }],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ module Features.Layout.Settings
   ( Settings
   , Line
   , StyleFailure(..)
+  , complementDividerRise
   , referenceFontSize
   , settingsAt
   , sixteenthOfEm
@@ -21,12 +22,13 @@ import Prelude
 import Data.String as String
 import Domain.Geometry
   ( Units
+  , divideRoundingDown
   , divideRoundingUp
   , fromInt
   , halfRoundedUp
   , times
   )
-import Domain.Primitive (Pattern(..))
+import Domain.Primitive (Pattern(..), directionY, threeFour)
 
 -- | The constants of layout. `textGap` is the space between the center
 -- | of a line and the baseline of the text written on it; `hangGap` is
@@ -141,6 +143,17 @@ settingsAt fontSize =
   }
   where
   ofEm fraction = fractionOf fraction fontSize
+
+-- | How high the complement divider stands: the object divider's rise
+-- | rounded down to whole steps of the slants' (3, 4), so that its top is
+-- | a whole point (P3-T01 ruling 3). Layout draws it
+-- | (`Features.Layout.Dividers`) and the style checks that it shows
+-- | (`Features.Layout.StyleChecks`).
+complementDividerRise ∷ Settings → Units
+complementDividerRise settings =
+  times fall (divideRoundingDown settings.objectDividerRise fall)
+  where
+  fall = directionY threeFour
 
 -- | A sixteenth of the settings' em, rounded up to a whole unit: the
 -- | clearance a word's body keeps above its line, and a slant's word

@@ -22,6 +22,9 @@ import Test.Domain.CurveProperties (curveProperties)
 import Test.Features.LayoutAppositivesGenerated
   ( layoutAppositivesGenerated
   )
+import Test.Features.LayoutComplementsGenerated
+  ( layoutComplementsGenerated
+  )
 import Test.Features.LayoutCoordinatedGenerated (layoutCoordinatedGenerated)
 import Test.Features.LayoutCoordinatedOracles (layoutCoordinatedOraclesSpec)
 import Test.Features.LayoutCoordinatedTimed (layoutCoordinatedTimedSpec)
@@ -85,6 +88,7 @@ groups =
   , layoutCoordinatedGenerated
   , layoutDescendersGenerated
   , layoutAppositivesGenerated
+  , layoutComplementsGenerated
   , fromDependenciesProperties
   , roundTripProperties
   , compareProperties

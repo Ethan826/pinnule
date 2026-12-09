@@ -11,6 +11,9 @@ module Format.Analysis.Coordination
   , coordinationFields
   , ownObjectsBesideShared
   , compoundDecoded
+  , failureAt
+  , holds
+  , joinedPath
   , compoundOnConjunct
   , sharedField
   ) where
@@ -122,6 +125,25 @@ sharedField item fields = fromMaybe [] <$> andThen nonEmpty
       "an empty array"
     _ → pure found
 
+-- | The failure a compound's refusal is reported as, at its path from the
+-- | object's own.
+failureAt ∷ Fields → CompoundFailure → DecodeFailure
+failureAt fields failure =
+  { path: joinedPath (pathText fields.path) (compoundFailurePath failure)
+  , expected: expectedFor failure
+  , found: foundFor failure
+  }
+
+-- | A path relative to the object's own, written from the root.
+joinedPath ∷ String → String → String
+joinedPath base relative
+  | base == "" = relative
+  | otherwise = base <> "." <> relative
+
+-- | Whether the object holds the field, written and not null.
+holds ∷ String → Object Json → Boolean
+holds name object = maybe false (not <<< isNull) (Object.lookup name object)
+
 -- | Each part's own object refused, at its path.
 ownObjectsRefused ∷ Fields → Decoded Unit
 ownObjectsRefused fields = traverseWithIndex_ (ownRefused fields)
@@ -132,18 +154,6 @@ ownRefused ∷ Fields → Int → Json → Decoded Unit
 ownRefused fields index json =
   when (caseJsonObject false (holds "directObject") json)
     (refusal (failureAt fields (SharedObjectBesideOwn index)))
-
--- | Whether the object holds the field, written and not null.
-holds ∷ String → Object Json → Boolean
-holds name object = maybe false (not <<< isNull) (Object.lookup name object)
-
--- | The failure a smart constructor's refusal is reported as.
-failureAt ∷ Fields → CompoundFailure → DecodeFailure
-failureAt fields failure =
-  { path: joinedPath (pathText fields.path) (compoundFailurePath failure)
-  , expected: expectedFor failure
-  , found: foundFor failure
-  }
 
 expectedFor ∷ CompoundFailure → String
 expectedFor failure = case failure of
@@ -158,8 +168,3 @@ foundFor failure = case failure of
   SharedObjectOnSingle → "an object"
   SharedObjectBesideOwn _ → "an object"
   CompoundAppositiveOnConjunct _ → "an object"
-
-joinedPath ∷ String → String → String
-joinedPath base relative
-  | base == "" = relative
-  | otherwise = base <> "." <> relative

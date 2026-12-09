@@ -1,0 +1,21 @@
+{
+  "format": 2,
+  "sentence": "The little garden looks very lovely.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "garden" },
+        "modifiers": [{ "article": "The" }, { "adjective": "little" }]
+      },
+      "predicate": {
+        "verb": { "words": ["looks"] },
+        "subjectiveComplement": {
+          "adjective": {
+            "word": "lovely",
+            "modifiers": [{ "adverb": "very" }]
+          }
+        }
+      }
+    }
+  ]
+}

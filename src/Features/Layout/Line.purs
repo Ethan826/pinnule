@@ -9,6 +9,7 @@
 -- | divider. The line itself is drawn by whoever holds it, from the
 -- | line's left end to its right, except across its gaps: between the
 -- | apexes of a fork that opens and closes again (`Features.Layout.Fork`).
+-- | Each divider's shape is `Features.Layout.Dividers`'.
 module Features.Layout.Line
   ( Measured
   , Gap
@@ -25,25 +26,19 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl)
 import Data.FoldableWithIndex (foldWithIndexM)
-import Domain.Diagram (Continuation, Divider(..), Part, Role)
-import Domain.Extent (extentOf)
+import Domain.Diagram (Continuation, Part)
 import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
-import Domain.Primitive (segmentBounds)
-import Domain.Primitive (Primitive(..)) as Primitive
+import Features.Layout.Dividers (Standing, dividerFragment)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.LineDescenders (clearAcross)
-import Features.Layout.StrokePolygon (uprightPolygon)
-import Features.Layout.Style (Style, settingsOf, strokeFor)
+import Features.Layout.Style (Style, settingsOf)
 
 -- | A part measured on its line: its fragment, and the stretches of the
 -- | line, from one x to a greater, that are not drawn.
 type Measured = { fragment ∷ Fragment, gaps ∷ Array Gap }
 
 type Gap = { from ∷ Units, to ∷ Units }
-
--- | A divider and the height of the line it stands on.
-type Standing = { divider ∷ Divider, height ∷ Units }
 
 -- | How a part is measured, given its place along the line from 0, its
 -- | line's left end at x = 0 on the line's height.
@@ -175,48 +170,6 @@ joinedAnchors before after =
   , attachments: before.attachments <> after.attachments
   , marked: { first: before.marked.first, last: after.marked.last }
   }
-
--- | A divider standing on the line at x = 0: the subject–predicate
--- | divider crosses the line, rising and descending; the direct-object
--- | divider rises from it and does not descend (notation reference 2.2,
--- | 2.3).
-dividerFragment ∷ Style → Standing → Fragment
-dividerFragment style standing = case standing.divider of
-  SubjectPredicate role → upright role subjectTop settings.subjectDividerDrop
-  DirectObject role → upright role (fromInt 0) objectTop
-  where
-  settings = settingsOf style
-  subjectTop = negateUnits settings.subjectDividerRise
-  objectTop = negateUnits settings.objectDividerRise
-  upright role fromY toY = uprightFragment style role standing.height
-    { from: fromY, to: toY }
-
--- | An upright stroke at x = 0 on the line at the height given, from and
--- | to the heights given from the line.
-uprightFragment
-  ∷ Style → Role → Units → { from ∷ Units, to ∷ Units } → Fragment
-uprightFragment style role height ends =
-  { bounds: segmentBounds segment
-  , anchors:
-      { left: origin
-      , right: origin
-      , attachments: []
-      , marked: { first: origin, last: origin }
-      }
-  , primitives: [ Primitive.SegmentPrimitive segment ]
-  , shapes: [ polygon ]
-  , extent: extentOf (settingsOf style).bandHeight polygon
-  , junctions: []
-  , crossings: []
-  }
-  where
-  polygon = uprightPolygon segment
-  segment =
-    { from: Point { x: fromInt 0, y: height <> ends.from }
-    , to: Point { x: fromInt 0, y: height <> ends.to }
-    , stroke: strokeFor style role
-    }
-  origin = Point { x: fromInt 0, y: height }
 
 xOf ∷ Point → Units
 xOf (Point point) = point.x

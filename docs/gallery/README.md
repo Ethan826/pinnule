@@ -329,6 +329,46 @@ Analysis: [compound-appositive.json](compound-appositive.json).
 
 ![lamp and has on the baseline, wicks after the object divider with three on a slant under it; a large opening parenthesis, then a fork of brain, blood and breath with (and) and and on its dotted line, and a large closing parenthesis](compound-appositive-panel.svg)
 
+## Subjective complement
+
+"The little garden looks very lovely." *Lovely* describes the garden
+after the linking verb *looks*: a subjective complement, written on the
+baseline after the verb behind a short line that stands on the baseline
+and leans back toward the subject, as *Higher Lessons* (p. 51) draws it.
+The line rises as the object divider does, along the slants' slope
+reversed. *Very* hangs on a slant under *lovely*, as an adverb hangs
+under a verb. Analysis: [subjective-complement.json](subjective-complement.json).
+
+![garden and looks on the baseline, The and little under garden; lovely behind a short line leaning back toward the subject, very on a slant under lovely](subjective-complement-panel.svg)
+
+## Compound complement
+
+"The road was long and dusty." The complement is compound: a fork that
+opens after the leaning line, its dotted line carrying "and", as the
+*Key* (p. 51) draws one. Analysis:
+[compound-complement.json](compound-complement.json).
+
+![road and was on the baseline, The under road; then the leaning line and a fork of long and dusty, and on its dotted line](compound-complement-panel.svg)
+
+## Shared complement
+
+"The bread looked and smelled fresh." Both verbs take *fresh*: the fork
+of the predicate closes again before the leaning line, and *fresh*
+follows it once, as a shared object follows its fork (the *Key*, p. 53).
+Analysis: [shared-complement.json](shared-complement.json).
+
+![bread on the baseline, The under it; a fork of looked and smelled that closes again, and on its dotted line; then fresh behind the leaning line](shared-complement-panel.svg)
+
+## Objective complement
+
+"The members elected Mary captain." *Captain* completes *elected* and
+names Mary: an objective complement. Reed and Kellogg write it before the
+object; Pinnule writes it after the object (decision 0002), behind the
+same leaning line, which leans back toward the object. Analysis:
+[objective-complement.json](objective-complement.json).
+
+![members, elected and Mary on the baseline, The under members, Mary behind the object divider; captain behind the leaning line](objective-complement-panel.svg)
+
 ## Alternatives
 
 "French teachers protest." Two readings: *French* as an adjective

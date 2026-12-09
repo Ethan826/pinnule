@@ -17,7 +17,9 @@
 -- | slot, a possessive a slant whose modifiers hang from it as an
 -- | adjective's adverbs do, and an appositive its slot's appositive
 -- | (P2-T05), a compound one a fork (P2-T05b,
--- | `Features.Notation.Appositives`). Every order the analysis gives is
+-- | `Features.Notation.Appositives`). A complement follows its verb, or
+-- | its object, behind a `Complement` divider (P3-T01 rulings 3 to 5,
+-- | `Features.Notation.Complements`). Every order the analysis gives is
 -- | kept.
 module Features.Notation (diagrams) where
 
@@ -39,14 +41,16 @@ import Domain.Diagram
   , Slot
   )
 import Domain.Grammar
-  ( Predicate
-  , PredicatePart
+  ( ComplementedPart
+  , Predicate
   , Sentence(..)
   , Verb
-  , predicateParts
+  , predicateComplementedParts
   , predicateShared
+  , predicateSharedComplement
   , predicateSharedObject
   )
+import Domain.Grammar.Complement (Complement(..))
 import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner)
 import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier
@@ -60,6 +64,7 @@ import Domain.Grammar.Modifier
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Features.Notation.Appositives (appositionOf, joinerLabel)
+import Features.Notation.Complements (complementContinuations)
 import Features.Notation.Slants
   ( adjectiveBranch
   , adverbBranch
@@ -79,23 +84,40 @@ diagramOf (SimpleSentence clause) = ClauseDiagram
   , rest: predicateContinuations clause.predicate
   }
 
--- | The predicate behind the subject–predicate divider: one part's verb,
--- | then its object behind the direct-object divider, or a fork of the
--- | parts, then the shared object behind that divider.
+-- | The predicate behind the subject–predicate divider: one part's verb
+-- | and what follows it, or a fork of the parts, then the shared object
+-- | behind the direct-object divider or the shared complement behind the
+-- | complement divider.
 predicateContinuations ∷ Predicate → Array Continuation
-predicateContinuations predicate = case predicateParts predicate of
-  Single part → behindDivider (plainVerb part) part.directObject
-  Coordinated parts → behindDivider (partsFork predicate parts) sharedObject
+predicateContinuations predicate =
+  case predicateComplementedParts predicate of
+    Single part → onePart part
+    Coordinated parts → behindDivider (partsFork predicate parts) shares
   where
-  sharedObject = predicateSharedObject predicate
-  plainVerb part = Plain (verbSlot part.verb)
-  behindDivider slot object = Array.cons
-    { divider: SubjectPredicate Primary, slot }
-    (objectContinuations Primary object)
+  onePart part = behindDivider (Plain (verbSlot part.verb)) (partRest part)
+  shares = objectContinuations Primary Opening (predicateSharedObject predicate)
+    <> complementContinuations (phraseSlot Primary Opening)
+      (Subjective <$> predicateSharedComplement predicate)
+  behindDivider slot rest =
+    Array.cons { divider: SubjectPredicate Primary, slot } rest
+
+-- | What follows a part's verb: its object behind the direct-object
+-- | divider, then its complement behind the complement divider. An
+-- | object before an objective complement closes again, if compound,
+-- | before the complement's divider, which every conjunct shares.
+partRest ∷ ComplementedPart → Array Continuation
+partRest part =
+  objectContinuations Primary objectSides part.directObject
+    <> complementContinuations (phraseSlot Primary Opening) part.complement
+  where
+  objectSides = maybe Opening sidesBefore part.complement
+  sidesBefore complement = case complement of
+    Subjective _ → Opening
+    Objective _ → OpeningAndClosing
 
 -- | The predicate's parts as a fork that opens after the divider, and
--- | closes again before a shared object.
-partsFork ∷ Predicate → Coordinated PredicatePart → Part
+-- | closes again before a shared object or complement.
+partsFork ∷ Predicate → Coordinated ComplementedPart → Part
 partsFork predicate parts = Forked
   { role: Primary
   , joinerRole: Connector
@@ -107,22 +129,20 @@ partsFork predicate parts = Forked
   }
   where
   shares = isJust (predicateSharedObject predicate)
+    || isJust (predicateSharedComplement predicate)
   sides = if shares then OpeningAndClosing else Opening
 
--- | A predicate part's line: its verb, then its object behind the
--- | direct-object divider.
-partConjunct ∷ PredicatePart → Conjunct
-partConjunct part =
-  { first: verbSlot part.verb
-  , rest: objectContinuations Primary part.directObject
-  }
+-- | A predicate part's line: its verb, then its object and complement.
+partConjunct ∷ ComplementedPart → Conjunct
+partConjunct part = { first: verbSlot part.verb, rest: partRest part }
 
--- | The object, if there is one, behind a direct-object divider.
-objectContinuations ∷ Role → Maybe Nominal → Array Continuation
-objectContinuations role = maybe [] objectContinuation
+-- | The object, if there is one, behind a direct-object divider, a
+-- | compound one on the sides given.
+objectContinuations ∷ Role → Sides → Maybe Nominal → Array Continuation
+objectContinuations role sides = maybe [] objectContinuation
   where
   objectContinuation object =
-    [ { divider: DirectObject role, slot: nominalPart role Opening object } ]
+    [ { divider: DirectObject role, slot: nominalPart role sides object } ]
 
 -- | A nominal in the role given: its one noun phrase's slot, or a fork of
 -- | its conjuncts on the side given with its shared modifiers.

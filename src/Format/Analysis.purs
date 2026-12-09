@@ -35,19 +35,24 @@ import Data.Variant (Variant, inj)
 import Domain.Grammar
   ( Analysis
   , Clause
+  , ComplementedPart
   , Predicate
-  , PredicatePart
   , Sentence(..)
   , Verb
-  , mkPredicate
-  , simplePredicate
+  , mkComplementedPredicate
   )
 import Domain.Grammar.Coordination (Compound(..))
 import Foreign.Object as Object
+import Format.Analysis.Complement
+  ( attribute
+  , complementOf
+  , objectivesBesideShared
+  , partComplementKeys
+  , predicateDecoded
+  )
 import Format.Analysis.Conjuncts (conjunctsKey)
 import Format.Analysis.Coordination
-  ( compoundDecoded
-  , coordinationFields
+  ( coordinationFields
   , coordinationKeys
   , ownObjectsBesideShared
   )
@@ -55,7 +60,9 @@ import Format.Analysis.Modifier (listField)
 import Format.Analysis.Nominal (nominal, verbModifier)
 import Format.Json
   ( DecodeFailure
+  , Decoded
   , Decoder
+  , Fields
   , andThen
   , decodeJson
   , field
@@ -116,39 +123,64 @@ clause = objectOf [ "subject", "predicate" ] fieldsOf
     predicate ← field "predicate" predicateDecoder fields
     in { subject, predicate }
 
--- | A verb and its object, or, in the `conjuncts` form, a coordination of
--- | such parts with the object and the modifiers they share (P2-T04
--- | ruling 1). Each form refuses the other's keys as unknown.
+-- | A verb with its object and complement, or, in the `conjuncts` form, a
+-- | coordination of such parts with the object, the complement and the
+-- | modifiers they share (P2-T04 ruling 1, P3-T01 ruling 1). Each form
+-- | refuses the other's keys as unknown.
 predicateDecoder ∷ Decoder Predicate
 predicateDecoder = { expected: "an object", decode }
   where
   decode path json = (formOf json).decode path json
   formOf json
-    | caseJsonObject false (Object.member conjunctsKey) json = coordinated
-    | otherwise = mapDecoder simplePredicate part
-  coordinated = objectOf (coordinationKeys <> [ "sharedObject" ])
-    coordinationOf
-  coordinationOf fields = andThen (built fields) ado
-    coordination ← coordinationFields part verbModifier fields
-    sharedObject ← optionalField "sharedObject" nominal fields
-    _ ← ownObjectsBesideShared fields
-    in { coordination, sharedObject }
-  built fields { coordination, sharedObject } = compoundDecoded fields
-    ( mkPredicate
-        { parts: Coordinated coordination.coordinated
-        , sharedObject
-        , shared: coordination.shared
+    | caseJsonObject false (Object.member conjunctsKey) json =
+        coordinatedPredicate
+    | otherwise = singlePredicate
+
+-- | One part, checked as a predicate is (P3-T01 ruling 2).
+singlePredicate ∷ Decoder Predicate
+singlePredicate = objectOf partKeys single
+  where
+  single fields = andThen (builtSingle fields) (partFields fields)
+  builtSingle fields found = predicateDecoded fields
+    ( mkComplementedPredicate
+        { parts: Single found
+        , sharedObject: Nothing
+        , sharedComplement: Nothing
+        , shared: []
         }
     )
 
--- | One part of a predicate: a verb and its object, if any.
-part ∷ Decoder PredicatePart
-part = objectOf [ "verb", "directObject" ] partOf
+-- | Parts coordinated, with the object, the complement and the modifiers
+-- | they share.
+coordinatedPredicate ∷ Decoder Predicate
+coordinatedPredicate = objectOf
+  (coordinationKeys <> [ "sharedObject", "sharedComplement" ])
+  coordinationOf
   where
-  partOf fields = ado
-    verb ← field "verb" verbDecoder fields
-    directObject ← optionalField "directObject" nominal fields
-    in { verb, directObject }
+  coordinationOf fields = andThen (built fields) ado
+    coordination ← coordinationFields part verbModifier fields
+    sharedObject ← optionalField "sharedObject" nominal fields
+    sharedComplement ← optionalField "sharedComplement" attribute fields
+    _ ← ownObjectsBesideShared fields
+    _ ← objectivesBesideShared fields
+    in { coordination, sharedObject, sharedComplement }
+  built fields found = predicateDecoded fields
+    ( mkComplementedPredicate
+        { parts: Coordinated found.coordination.coordinated
+        , sharedObject: found.sharedObject
+        , sharedComplement: found.sharedComplement
+        , shared: found.coordination.shared
+        }
+    )
+
+-- | The fields of a predicate part.
+partKeys ∷ Array String
+partKeys = [ "verb", "directObject" ] <> partComplementKeys
+
+-- | One part of a predicate: a verb, its object and its complement, if
+-- | any.
+part ∷ Decoder ComplementedPart
+part = objectOf partKeys partFields
 
 verbDecoder ∷ Decoder Verb
 verbDecoder = objectOf [ "words", "modifiers" ] fieldsOf
@@ -189,3 +221,11 @@ versionFailure = caseJsonObject Nothing (failureOf <<< Object.lookup "format")
   isNumber number = caseJsonNumber false (_ == number)
   retiredFormat = inj (Proxy ∷ Proxy "retiredFormat") unit
   unknownFormat = inj (Proxy ∷ Proxy "unknownFormat") <<< foundOf
+
+-- | A part's fields read: its verb, its object and its complement.
+partFields ∷ Fields → Decoded ComplementedPart
+partFields fields = ado
+  verb ← field "verb" verbDecoder fields
+  directObject ← optionalField "directObject" nominal fields
+  complement ← complementOf fields
+  in { verb, directObject, complement }

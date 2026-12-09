@@ -7,6 +7,7 @@ module Test.SkillRun.Specs (skillRunSpecs) where
 import Prelude
 
 import Test.Features.Compare (compareSpec)
+import Test.Features.CompareComplements (compareComplementsSpec)
 import Test.Features.CompareProperties (compareProperties)
 import Test.Format.Reply (replySpec)
 import Test.Format.SkillRun (skillRunDecodingSpec)
@@ -23,6 +24,7 @@ skillRunSpecs ∷ Spec Unit
 skillRunSpecs = do
   replySpec
   compareSpec
+  compareComplementsSpec
   smallGroup compareProperties
   skillRunDecodingSpec
   skillRunSpec

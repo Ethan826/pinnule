@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "sentence": "The road was long and dusty.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "road" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["was"] },
+        "subjectiveComplement": {
+          "conjuncts": [{ "adjective": "long" }, { "adjective": "dusty" }],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}

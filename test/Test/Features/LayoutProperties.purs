@@ -166,6 +166,7 @@ dividerRoles (ClauseDiagram baseline) = map (roleOf <<< _.divider)
   roleOf divider = case divider of
     SubjectPredicate role → role
     DirectObject role → role
+    Complement role → role
 
 slantRoles ∷ Diagram → Array Role
 slantRoles diagram = Array.concatMap branchRoles (plainSlotsOf diagram)

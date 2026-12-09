@@ -31,7 +31,7 @@ predicate.
 | Field | Holds |
 |---|---|
 | `subject` | A noun phrase: who or what the sentence is about; or a compound of noun phrases ("Compound parts" below). |
-| `predicate` | What the sentence says about the subject: a verb and its object, or a compound of such parts ("Compound parts" below). |
+| `predicate` | What the sentence says about the subject: a verb with its object and complement, or a compound of such parts ("Compound parts" below). |
 
 ## A predicate
 
@@ -39,6 +39,39 @@ predicate.
 |---|---|
 | `verb` | The verb, an object described below. |
 | `directObject` | A noun phrase: what receives the action, or a compound of noun phrases ("Compound parts" below). Leave it out when there is none. |
+| `subjectiveComplement` | An attribute of the subject after a verb that links the subject to it: *calm* in *The lake is calm* ("A complement" below). Leave it out when there is none. |
+| `objectiveComplement` | An attribute of the direct object that completes the verb: *mayor* in *The voters named Ruth mayor* ("A complement" below). Only beside a `directObject`. Leave it out when there is none. |
+
+## A complement
+
+A complement completes the verb. A subjective complement follows a verb
+that links the subject to a word describing or renaming it: *is*, *was*,
+*seems*, *becomes*, *looks*, *tastes*, *grew*. An objective complement
+follows a direct object and says what the verb makes, names, finds or
+leaves it: *mayor* in *named Ruth mayor*, *green* in *painted the door
+green*. A complement is an attribute, written one of these ways:
+
+- a noun phrase, `{ "head": … }`, written as a direct object is, with its
+  own modifiers and phrases;
+- an adjective, `{ "adjective": "calm" }`, or the word object with its
+  adverbs ("A word with modifiers" above): `{ "adjective": { "word":
+  "calm", "modifiers": [{ "adverb": "very" }] } }`;
+- two or more of these joined, `{ "conjuncts": [ … ], "joiners": [ … ] }`,
+  each conjunct a noun phrase or an adjective, mixed as the sentence has
+  them, with the joiners of "Compound parts" below and an optional
+  `correlative`.
+
+Pinnule draws a subjective complement after the verb and an objective
+complement after the object, each behind a short line that stands on the
+baseline and leans back toward the subject or the object. Each of these
+is refused with its path: a prepositional phrase as a complement,
+`{ "phrase": … }` ("a phrase as complement is not drawn yet"); an
+`objectiveComplement` with no `directObject` ("an objective complement
+needs a direct object"); a `subjectiveComplement` beside a
+`directObject` or an `objectiveComplement` ("a subjective complement
+takes no object"). An adjective complement takes adverbs only, so a
+phrase that describes it (*full of courage*) or an introductory *as* is
+refused as any word object's modifier other than an adverb is.
 
 ## A verb
 
@@ -208,11 +241,12 @@ in place of the noun phrase or the predicate:
 
 | Field | Holds |
 |---|---|
-| `conjuncts` | The joined items in the sentence's order, two or more. In a subject, an object or a phrase's object, each is a noun phrase, never itself a compound. In a predicate, each is a part: `{ "verb": …, "directObject": … }`, the object left out when the part has none. |
+| `conjuncts` | The joined items in the sentence's order, two or more. In a subject, an object or a phrase's object, each is a noun phrase, never itself a compound. In a predicate, each is a part: `{ "verb": …, "directObject": … }`, the object left out when the part has none, with a complement if it has one ("A complement" above). |
 | `joiners` | One joiner for each gap between conjuncts, in order: `{ "conjunction": "and" }` for a conjunction the sentence writes, `{ "understood": "and" }` for one it leaves out, where a comma stands for it. |
 | `correlative` | The first word of a correlative pair, as written: `"Both"` in *Both friend and foe*. Leave it out when there is none. |
 | `shared` | A list of the modifiers that describe the whole compound, not one conjunct: `[{ "adjective": "Anxious" }]` in *Anxious wives, sisters, and mothers*. A noun compound's take a noun's categories, a predicate's a verb's. Leave it out when there are none; written, it holds one or more. |
 | `sharedObject` | In a predicate only: an object every part shares, a noun phrase or a compound: *grammar and arithmetic* in *James and John study and recite grammar and arithmetic*. A part with an object of its own beside it is refused. Leave it out when there is none. |
+| `sharedComplement` | In a predicate only: a subjective complement every part shares, an attribute ("A complement" above): *fresh* in *The bread looked and smelled fresh*. Leave it out when there is none. |
 
 An understood joiner is not a word of the sentence, so the check does not
 look for it there; a written joiner and a correlative are, and must be.
@@ -220,7 +254,14 @@ Each failure names its path: fewer than two conjuncts at `conjuncts`, a
 count of joiners other than one per gap at `joiners`, an empty `shared`
 at `shared`, a part's own object beside a shared one at that part's
 `directObject`, and a field of the other form (`head` beside `conjuncts`)
-as unknown.
+as unknown. Beside a `sharedComplement`, a part's own complement is
+refused at its path ("no complement of its own beside the shared
+complement"), and so is a part's own object ("a subjective complement
+takes no object"); a `sharedComplement` beside a `sharedObject` is
+refused at `sharedComplement`; an `objectiveComplement` on a part of a
+predicate with a `sharedObject` is refused at its path ("an objective
+complement on a shared object is not drawn yet"). A single part has no
+`sharedComplement`: written there, it is an unknown field.
 
 ## Coordinated modifiers
 

@@ -54,16 +54,43 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
           `shouldEqual` unmet ("subjectDividerDrop" `beyond` "primary") []
   it "shows an object divider's rise beyond a Primary baseline"
     $ deferred \_ → do
+        -- Off the 4-unit lattice, each also rounds down short of 225 for
+        -- the complement divider (correction 2, F1).
         verdict (wide { objectDividerRise = fromInt 225 })
-          `shouldEqual` Right unit
+          `shouldEqual` unmet (complementRise `beyond` "primary") []
         verdict (wide { objectDividerRise = fromInt 224 })
-          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
+          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary")
+            [ complementRise `beyond` "primary" ]
   it "rounds nothing for an odd width: 2 × 227 ≥ 3 × 151 > 2 × 226"
     $ deferred \_ → do
         verdict (oddPrimary { objectDividerRise = fromInt 227 })
-          `shouldEqual` Right unit
+          `shouldEqual` unmet (complementRise `beyond` "primary") []
         verdict (oddPrimary { objectDividerRise = fromInt 226 })
-          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
+          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary")
+            [ complementRise `beyond` "primary" ]
+  it "refuses a complement divider its rounded rise leaves unseen"
+    $ deferred \_ → do
+        -- P3-T01 correction 2, F1: a rise of 2 passes the object divider's
+        -- check (2 × 2 ≥ 3 × 1) but rounds down to no rise at all.
+        verdict (hairlines { objectDividerRise = fromInt 4 })
+          `shouldEqual` Right unit
+        verdict (hairlines { objectDividerRise = fromInt 3 })
+          `shouldEqual` unmet (complementRise `beyond` "primary")
+            [ complementRise `beyond` "secondary"
+            , complementRise `beyond` "connector"
+            ]
+        verdict (hairlines { objectDividerRise = fromInt 2 })
+          `shouldEqual` unmet (complementRise `beyond` "primary")
+            [ complementRise `beyond` "secondary"
+            , complementRise `beyond` "connector"
+            ]
+  it "shows a complement divider's rounded rise beyond a Primary baseline"
+    $ deferred \_ → do
+        -- 228 rounds to itself, 2 × 228 ≥ 450; 227 rounds to 224, short.
+        verdict (wide { objectDividerRise = fromInt 228 })
+          `shouldEqual` Right unit
+        verdict (wide { objectDividerRise = fromInt 227 })
+          `shouldEqual` unmet (complementRise `beyond` "primary") []
   it "holds for a baseline of the Secondary role" $ deferred \_ → do
     -- A Secondary line of width 200 needs 300.
     verdict (allDividers 300 (withSecondary 200)) `shouldEqual` Right unit
@@ -71,6 +98,7 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
       ("subjectDividerRise" `beyond` "secondary")
       [ "subjectDividerDrop" `beyond` "secondary"
       , "objectDividerRise" `beyond` "secondary"
+      , complementRise `beyond` "secondary"
       ]
   it "holds for a baseline of the Connector role" $ deferred \_ → do
     verdict (allDividers 300 (withConnector 200)) `shouldEqual` Right unit
@@ -78,6 +106,7 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
       ("subjectDividerRise" `beyond` "connector")
       [ "subjectDividerDrop" `beyond` "connector"
       , "objectDividerRise" `beyond` "connector"
+      , complementRise `beyond` "connector"
       ]
   it "refuses a word padding of zero and accepts one" $ deferred \_ → do
     verdict (fixtureSettings { wordPadding = fromInt 1 })
@@ -99,6 +128,14 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
   oddPrimary = wide { lines { primary { width = fromInt 151 } } }
   withSecondary width = wide { lines { secondary { width = fromInt width } } }
   withConnector width = wide { lines { connector { width = fromInt width } } }
+  hairlines = wide
+    { lines
+        { primary { width = fromInt 1 }
+        , secondary { width = fromInt 1 }
+        , connector { width = fromInt 1 }
+        }
+    }
+  complementRise = "objectDividerRise rounded down to 4"
   beyond field role =
     field <> " ≥ " <> role <> " width / 2 + " <> role <> " width"
   stack = "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, "

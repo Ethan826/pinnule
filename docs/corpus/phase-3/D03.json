@@ -1,0 +1,22 @@
+{
+  "format": 2,
+  "sentence": "The sea is fascinating and treacherous.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "sea" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["is"] },
+        "subjectiveComplement": {
+          "conjuncts": [
+            { "adjective": "fascinating" },
+            { "adjective": "treacherous" }
+          ],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}

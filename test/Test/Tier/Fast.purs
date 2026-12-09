@@ -9,6 +9,7 @@ import Prelude
 import Test.Cli (cliSpec)
 import Test.Conllu.Specs (conlluSpecs)
 import Test.Corpus (corpusSpec)
+import Test.ComplementSpecs (complementSpecs)
 import Test.CorpusPlain (corpusPlainSpec)
 import Test.Domain.Arithmetic (arithmeticSpec)
 import Test.Domain.Coordination (coordinationSpec)
@@ -240,6 +241,7 @@ fastSpec = do
   smallGroup layoutAppositivesGenerated
   corpusSpec
   corpusPlainSpec
+  complementSpecs
   diagramLabelsSpec
   timingSpec
   sharedSpec

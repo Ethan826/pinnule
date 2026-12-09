@@ -187,6 +187,144 @@ In "Dogs chase cats.", dogs chase what? *Cats*.
 
 ![Dogs, chase and cats on one baseline, cats behind a short divider](gallery/direct-object-panel.svg)
 
+## Complement
+
+A complement completes the verb. Some verbs say little on their own: *is*,
+*seems*, *looks*, *becomes*. They link the subject to a word that
+describes or renames it, and that word is the subjective complement. It
+stands on the baseline after the verb, behind a short line that stands on
+the baseline and slants back toward the subject, to show that the
+complement belongs to the subject (Reed and Kellogg, *Higher Lessons in
+English*, Lesson 29). It is an adjective or a noun phrase, never a
+direct object: in "The little garden looks very lovely.", the garden does
+nothing to *lovely*; *lovely* says what the garden is. Its own adverb,
+*very*, hangs from it as an adverb hangs from a verb.
+
+<!-- example: subjective-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The little garden looks very lovely.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "garden" },
+        "modifiers": [{ "article": "The" }, { "adjective": "little" }]
+      },
+      "predicate": {
+        "verb": { "words": ["looks"] },
+        "subjectiveComplement": {
+          "adjective": {
+            "word": "lovely",
+            "modifiers": [{ "adverb": "very" }]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+![garden, looks, then lovely behind a short line slanting back toward the subject, very on a slant under lovely](gallery/subjective-complement-panel.svg)
+
+### Compound complement
+
+Two or more complements joined by a conjunction form a compound
+complement, drawn as a fork that opens after the slanting line, as a
+compound object opens after its divider. In "The road was long and
+dusty.", the road was *long* and *dusty*.
+
+<!-- example: compound-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The road was long and dusty.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "road" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["was"] },
+        "subjectiveComplement": {
+          "conjuncts": [{ "adjective": "long" }, { "adjective": "dusty" }],
+          "joiners": [{ "conjunction": "and" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+![road, was, then a fork of long and dusty opening after the slanting line, and on its dotted line](gallery/compound-complement-panel.svg)
+
+### Shared complement
+
+Two joined verbs may share one complement. The fork of the verbs closes
+again before the slanting line, and the complement follows it once, as a
+shared object follows a compound predicate. In "The bread looked and
+smelled fresh.", the bread both looked and smelled *fresh*.
+
+<!-- example: shared-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The bread looked and smelled fresh.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bread" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["looked"] } },
+          { "verb": { "words": ["smelled"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedComplement": { "adjective": "fresh" }
+      }
+    }
+  ]
+}
+```
+
+![bread, then a fork of looked and smelled that closes again, then fresh behind the slanting line](gallery/shared-complement-panel.svg)
+
+### Objective complement
+
+Some verbs take a direct object and a second word that completes them by
+saying what the object is made, named or found to be: the objective
+complement. In "The members elected Mary captain.", *Mary* is the object,
+and *captain* says what the members made her. Reed and Kellogg draw the
+objective complement before the object; Pinnule draws it after the
+object, behind the same slanting line, which here leans back toward the
+object it belongs to.
+
+<!-- example: objective-complement -->
+```json
+{
+  "format": 2,
+  "sentence": "The members elected Mary captain.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "members" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["elected"] },
+        "directObject": { "head": { "noun": "Mary" } },
+        "objectiveComplement": { "head": { "noun": "captain" } }
+      }
+    }
+  ]
+}
+```
+
+![members, elected, Mary behind the object divider, then captain behind a line slanting back toward Mary](gallery/objective-complement-panel.svg)
+
 ## Modifier
 
 A modifier is a word that describes or limits another word. Articles,
@@ -1595,7 +1733,9 @@ The current phase draws only the constructs above. These come later:
 
 - joined modifiers with a correlative (*both quickly and quietly*);
 - clauses, joined or embedded (*when it rains*, *the man who called*);
-- complements (*is happy*, *made him captain*);
+- a phrase as a complement (*is in the garden*), an adjective complement
+  described by a phrase (*full of courage*), a complement introduced by
+  *as*, and a phrase or a verbal raised on a pedestal as a complement;
 - verbals: participles, gerunds and infinitives (*to swim*);
 - an appositive of an appositive, a compound appositive on one part of
   a compound, or a correlative in a compound appositive, and a compound

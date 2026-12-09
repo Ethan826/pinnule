@@ -1,0 +1,30 @@
+{
+  "format": 2,
+  "sentence": "The verb is the life of the sentence.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "verb" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["is"] },
+        "subjectiveComplement": {
+          "head": { "noun": "life" },
+          "modifiers": [
+            { "article": "the" },
+            {
+              "phrase": {
+                "preposition": "of",
+                "object": {
+                  "head": { "noun": "sentence" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

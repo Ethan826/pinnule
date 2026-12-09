@@ -1,0 +1,20 @@
+{
+  "format": 2,
+  "sentence": "The bread looked and smelled fresh.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bread" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "conjuncts": [
+          { "verb": { "words": ["looked"] } },
+          { "verb": { "words": ["smelled"] } }
+        ],
+        "joiners": [{ "conjunction": "and" }],
+        "sharedComplement": { "adjective": "fresh" }
+      }
+    }
+  ]
+}

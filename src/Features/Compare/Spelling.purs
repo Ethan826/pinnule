@@ -13,26 +13,23 @@ import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Maybe (Maybe(..))
 import Data.Tuple (Tuple(..))
 import Domain.Grammar
-  ( Predicate
-  , PredicatePart
+  ( ComplementedPart
+  , Predicate
   , Sentence(..)
   , Verb
-  , predicateParts
+  , predicateComplementedParts
   , predicateShared
+  , predicateSharedComplement
   , predicateSharedObject
   )
-import Domain.Grammar.Coordination
-  ( Compound(..)
-  , Coordinated
-  , Joiner(..)
-  , coordinatedItems
-  )
+import Domain.Grammar.Complement (Attribute(..), Complement(..))
+import Domain.Grammar.Coordination (Compound(..), Coordinated)
 import Domain.Grammar.Head (Head(..))
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
-  , AdverbPhrase(..)
   , Appositive(..)
   , AppositivePhrase
   , CompoundAppositive
@@ -49,9 +46,14 @@ import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Domain.Grammar.Word (NameWord, nameWordText)
 import Features.Compare.Node (Spelling(..), keyed, node, optional)
-
--- | A modified word: its word and its adverbs.
-type Modified = { word ∷ String, modifiers ∷ Array AdverbPhrase }
+import Features.Compare.Words
+  ( adverbSpelling
+  , adverbs
+  , coordinationFields
+  , coordinationOf
+  , joinerSpelling
+  , wordObject
+  )
 
 -- | One alternative: a clause of a subject and a predicate.
 sentenceSpelling ∷ Sentence → Spelling
@@ -63,26 +65,55 @@ sentenceSpelling (SimpleSentence clause) = node "clause"
 -- | A single predicate as its part; a compound one as a coordination of
 -- | parts with what they share.
 predicateSpelling ∷ Predicate → Spelling
-predicateSpelling predicate = case predicateParts predicate of
+predicateSpelling predicate = case predicateComplementedParts predicate of
   Single part → partSpelling part
   Coordinated coordinated → compoundPredicate predicate coordinated
 
 -- | The predicate's parts as a coordination, with what they share.
-compoundPredicate ∷ Predicate → Coordinated PredicatePart → Spelling
+compoundPredicate ∷ Predicate → Coordinated ComplementedPart → Spelling
 compoundPredicate predicate coordinated = node "compound"
   ( coordinationFields partSpelling coordinated
       <>
         [ Tuple "shared" (verbModifiers (predicateShared predicate))
         , Tuple "sharedObject"
             (optional nominalSpelling (predicateSharedObject predicate))
+        , Tuple "sharedComplement"
+            (optional attributesSpelling (predicateSharedComplement predicate))
         ]
   )
 
-partSpelling ∷ PredicatePart → Spelling
+-- | A part's verb, object and complement, each complement under the key
+-- | the format writes it with (P3-T01 ruling 1).
+partSpelling ∷ ComplementedPart → Spelling
 partSpelling part = node "part"
   [ Tuple "verb" (verbSpelling part.verb)
   , Tuple "directObject" (optional nominalSpelling part.directObject)
+  , Tuple "subjectiveComplement" (optional attributesSpelling subjective)
+  , Tuple "objectiveComplement" (optional attributesSpelling objective)
   ]
+  where
+  subjective = part.complement >>= subjectiveOf
+  objective = part.complement >>= objectiveOf
+  subjectiveOf complement = case complement of
+    Subjective attributes → Just attributes
+    Objective _ → Nothing
+  objectiveOf complement = case complement of
+    Subjective _ → Nothing
+    Objective attributes → Just attributes
+
+-- | A single attribute as itself; a compound one as a coordination.
+attributesSpelling ∷ Compound Attribute → Spelling
+attributesSpelling attributes = case attributes of
+  Single attribute → attributeSpelling attribute
+  Coordinated coordinated →
+    node "compound" (coordinationFields attributeSpelling coordinated)
+
+-- | A noun phrase, or an adjective as a word object.
+attributeSpelling ∷ Attribute → Spelling
+attributeSpelling attribute = case attribute of
+  NounAttribute phrase → nounPhraseSpelling phrase
+  AdjectiveAttribute (AdjectivePhrase adjective) →
+    keyed "adjective" (wordObject adjective)
 
 verbSpelling ∷ Verb → Spelling
 verbSpelling verb = node "verb"
@@ -194,38 +225,3 @@ possessiveModifierSpelling modifier = case modifier of
   PossessiveNoun word → keyed "noun" (Text word)
   NestedPossessive possessive →
     keyed "possessive" (possessiveSpelling possessive)
-
-adverbs ∷ Array AdverbPhrase → Spelling
-adverbs modifiers = Items (map adverbSpelling modifiers)
-
-adverbSpelling ∷ AdverbPhrase → Spelling
-adverbSpelling (AdverbPhrase adverb) = keyed "adverb" (wordObject adverb)
-
--- | A word written as an object: the word and its adverbs.
-wordObject ∷ Modified → Spelling
-wordObject modified = node "word"
-  [ Tuple "word" (Text modified.word)
-  , Tuple "modifiers" (adverbs modified.modifiers)
-  ]
-
--- | A coordination of modifiers, as its own object.
-coordinationOf ∷ ∀ a. (a → Spelling) → Coordinated a → Spelling
-coordinationOf itemSpelling coordinated =
-  node "coordination" (coordinationFields itemSpelling coordinated)
-
--- | A coordination's conjuncts, its joiners and its correlative.
-coordinationFields
-  ∷ ∀ a. (a → Spelling) → Coordinated a → Array (Tuple String Spelling)
-coordinationFields itemSpelling coordinated =
-  [ Tuple "conjuncts" (Items (map itemSpelling items))
-  , Tuple "joiners" (Items (map (joinerSpelling <<< _.joiner) rest))
-  , Tuple "correlative" (optional Text coordinated.correlative)
-  ]
-  where
-  items = NonEmptyArray.toArray (coordinatedItems coordinated)
-  rest = NonEmptyArray.toArray coordinated.rest
-
-joinerSpelling ∷ Joiner → Spelling
-joinerSpelling joiner = case joiner of
-  Conjunction word → keyed "conjunction" (Text word)
-  Understood word → keyed "understood" (Text word)

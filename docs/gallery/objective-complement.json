@@ -1,0 +1,17 @@
+{
+  "format": 2,
+  "sentence": "The members elected Mary captain.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "members" },
+        "modifiers": [{ "article": "The" }]
+      },
+      "predicate": {
+        "verb": { "words": ["elected"] },
+        "directObject": { "head": { "noun": "Mary" } },
+        "objectiveComplement": { "head": { "noun": "captain" } }
+      }
+    }
+  ]
+}

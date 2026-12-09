@@ -11,6 +11,7 @@ module Domain.Grammar.Coordination
   , CompoundFailure(..)
   , CompoundErrors
   , compoundItems
+  , mapCompound
   , compoundWords
   , coordinatedItems
   , coordinatedWords
@@ -117,6 +118,12 @@ compoundItems compound = case compound of
   Single item → NonEmptyArray.singleton item
   Coordinated coordinated → coordinatedItems coordinated
 
+-- | The compound with each item changed, its joiners and correlative kept.
+mapCompound ∷ ∀ a b. (a → b) → Compound a → Compound b
+mapCompound change compound = case compound of
+  Single item → Single (change item)
+  Coordinated coordinated → Coordinated (changedItems change coordinated)
+
 -- | The written words of a compound, given each item's: the correlative,
 -- | then each item with the written joiner before it, in tree order. An
 -- | understood joiner is not written, so it is not counted.
@@ -162,6 +169,17 @@ coordinatedWords wordsOf coordinated =
     <> Array.concatMap gapWords (NonEmptyArray.toArray coordinated.rest)
   where
   gapWords gap = writtenJoiner gap.joiner <> wordsOf gap.item
+
+-- | The coordination with each item changed, its joiners and correlative
+-- | kept.
+changedItems ∷ ∀ a b. (a → b) → Coordinated a → Coordinated b
+changedItems change coordinated =
+  { first: change coordinated.first
+  , rest: map changeGap coordinated.rest
+  , correlative: coordinated.correlative
+  }
+  where
+  changeGap gap = { joiner: gap.joiner, item: change gap.item }
 
 -- | The path of a part's own object.
 ownObjectPath ∷ Int → String

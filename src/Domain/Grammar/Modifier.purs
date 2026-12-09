@@ -21,6 +21,7 @@ module Domain.Grammar.Modifier
   , nominalConjuncts
   , nominalShared
   , appositiveConjuncts
+  , appositiveFailureAt
   , module Exports
   ) where
 
@@ -218,6 +219,14 @@ appositiveConjuncts ∷ CompoundAppositive → NonEmptyArray AppositivePhrase
 appositiveConjuncts compound =
   NonEmptyArray.cons compound.first (map _.item compound.rest)
 
+-- | The noun phrase, a conjunct at the index given, refused if its
+-- | appositive is compound; a compound attribute's noun conjuncts are
+-- | checked by it too (`Domain.Grammar.PredicateFailures`).
+appositiveFailureAt ∷ Int → NounPhrase → Array CompoundFailure
+appositiveFailureAt index phrase = case phrase.appositive of
+  Just (CompoundAppositive _) → [ CompoundAppositiveOnConjunct index ]
+  _ → []
+
 -- | Shared modifiers on one noun phrase; a compound appositive on any
 -- | conjunct of a coordination.
 nominalFailures
@@ -231,14 +240,8 @@ nominalFailures { conjuncts, shared } = case conjuncts of
 
 -- | Each conjunct refused whose appositive is compound.
 conjunctFailures ∷ Compound NounPhrase → Array CompoundFailure
-conjunctFailures conjuncts = foldMapWithIndex compoundAt
+conjunctFailures conjuncts = foldMapWithIndex appositiveFailureAt
   (NonEmptyArray.toArray (compoundItems conjuncts))
-
--- | The conjunct refused if its appositive is compound.
-compoundAt ∷ Int → NounPhrase → Array CompoundFailure
-compoundAt index phrase = case phrase.appositive of
-  Just (CompoundAppositive _) → [ CompoundAppositiveOnConjunct index ]
-  _ → []
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

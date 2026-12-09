@@ -14,7 +14,12 @@ import Prelude
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (Units, fromInt)
-import Features.Layout.Settings (Line, Settings, StyleFailure(..))
+import Features.Layout.Settings
+  ( Line
+  , Settings
+  , StyleFailure(..)
+  , complementDividerRise
+  )
 
 -- | A line's settings with the name of its role.
 type NamedLine = { role ∷ String, line ∷ Line }
@@ -44,7 +49,10 @@ lengthFailures settings = Array.catMaybes
 -- | The relations, for every role, since a diagram may give any line any
 -- | role (T03 round 3, F2): first each word's body clear of its line,
 -- | then each slant's word clear of the line it hangs from, then each
--- | divider's visibility.
+-- | divider's visibility. The complement divider rises the object
+-- | divider's rise rounded down to the 4-unit lattice, so it is checked at
+-- | that rounded rise: a rise that passes for the object divider may round
+-- | down to none (P3-T01 correction 2, F1).
 relationFailures ∷ Settings → Array StyleFailure
 relationFailures settings =
   Array.mapMaybe (clearOfLine "textGap" settings.textGap) roles
@@ -56,6 +64,9 @@ relationFailures settings =
     [ { field: "subjectDividerRise", height: settings.subjectDividerRise }
     , { field: "subjectDividerDrop", height: settings.subjectDividerDrop }
     , { field: "objectDividerRise", height: settings.objectDividerRise }
+    , { field: "objectDividerRise rounded down to 4"
+      , height: complementDividerRise settings
+      }
     ]
 
 -- | T04b ruling 4, replacing T04 ruling 3 (a). A word stands the text gap

@@ -18,6 +18,7 @@
 // analysis is grammatically right or the format reads it where it
 // stands; the compiled check decodes it first.
 
+import * as complements from "./examples-complements.mjs"
 export const listOf = (value) => Array.isArray(value) ? value : []
 export const alternativesOf = (analysis) => listOf(analysis?.alternatives)
 const isObject = (value) => typeof value === "object" && value !== null
@@ -35,12 +36,12 @@ const modifier = (category) =>
   anyWith((clause) => categories(modifiersOf(clause)).includes(category))
 const headIs = (category) => (clause) =>
   categoryOf(clause?.subject?.head) === category
-// A bare clause: a noun subject with no appositive, which may be left out
-// or written null, a one-word verb, no modifiers and no object (review
-// round 2, F5: an appositive's modifiers are not among the subject's).
+// A bare clause: a noun subject, its appositive left out or null, a one-word
+// verb, no modifiers, object or complement (round 2, F5; correction 2, F4).
 const bare = (clause) => headIs("noun")(clause) &&
   verbWords(clause).length === 1 && modifiersOf(clause).length === 0 &&
-  !hasObject(clause) && (clause?.subject?.appositive ?? null) === null
+  !hasObject(clause) && !complements.writesComplement(clause?.predicate) &&
+  (clause?.subject?.appositive ?? null) === null
 // A word object's own adverbs: an adjective's, an adverb's, a preposition's.
 const wordModifiers = (word) => isObject(word) ? listOf(word.modifiers) : []
 const innerOf = (entry) => categoryOf(entry) === "phrase" ? []
@@ -181,8 +182,8 @@ const hasCompoundAppositive = (clause) => objectsIn(clause).some((node) =>
 // Each required example's name, what it must show, and the check.
 export const constructs = {
   "noun-subject": ["a noun head, a one-word verb, no modifiers anywhere, " +
-    "no appositive and no direct object", (analysis) => alternativesOf(analysis)
-    .length > 0 && alternativesOf(analysis).every(bare)],
+    "no appositive, object or complement", (analysis) => alternativesOf(
+      analysis).length > 0 && alternativesOf(analysis).every(bare)],
   "pronoun-subject": ["a pronoun head in the subject",
     anyWith(headIs("pronoun"))],
   "verb-phrase": ["a verb of two or more words",
@@ -245,4 +246,5 @@ export const constructs = {
   "compound-appositive": ["a noun phrase, no conjunct, appositive or " +
     "possessive, with an appositive of two or more conjuncts",
   anyWith(hasCompoundAppositive)],
+  ...complements.complementConstructs,
 }
