@@ -25,7 +25,9 @@ coordination) and P2-T06b (coordination in the bridge); P2-T07 ended
 in the recorded rejection of a parser package (piping, with a Stanza
 recipe in the README); P2-T08 (the skill run: replies compared with
 their references, `npm run skill-report`) has landed, and the third skill
-run matched all 82 records (2026-12-06), which completes Phase 2. The plan, each tranche's task file and the deferred work
+run matched all 82 records (2026-12-06), which completes Phase 2. Phase 3 (clauses and verbals) is designed and
+planned (`docs/plans/2026-12-06-phase-3-design.md`, `-plan.md`; corpus
+`docs/corpus/phase-3.md`); P3-T01 (complements) has landed. The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
