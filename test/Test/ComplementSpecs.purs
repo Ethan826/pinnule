@@ -17,6 +17,9 @@ import Test.Features.LayoutComplementsGenerated
   )
 import Test.Features.NotationComplements (notationComplementsSpec)
 import Test.Format.AnalysisComplements (analysisComplementsSpec)
+import Test.Format.AnalysisComplementsBesideShared
+  ( analysisComplementsBesideSharedSpec
+  )
 import Test.Format.AnalysisObjectiveBesideShared
   ( analysisObjectiveBesideSharedSpec
   )
@@ -28,6 +31,7 @@ complementSpecs = do
   attributeAppositivesSpec
   analysisComplementsSpec
   analysisObjectiveBesideSharedSpec
+  analysisComplementsBesideSharedSpec
   notationComplementsSpec
   layoutComplementsSpec
   layoutComplementClearanceSpec

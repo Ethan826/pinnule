@@ -1,20 +1,39 @@
--- | Layout's time on generated analyses with coordinated modifiers (owner
--- | rulings R2 and R4 of the P2-T04b continuation), timed in this process
--- | around the layout alone, with the fixed metric and in EB Garamond:
+-- | How much work layout does on generated analyses with coordinated
+-- | modifiers (owner rulings R2 and R4 of the P2-T04b continuation;
+-- | P3-T01b ruling 1 and session ruling R1), with the fixed metric and in
+-- | EB Garamond, on the fixed-seed samples of `Test.CoordinatedSamples`:
+-- | analyses of up to 25 words, and the generator's largest with the
+-- | three slow cases of P2-T04b review 3. Before the scan skipped the
+-- | steps a lower bound rules out (`Features.Layout.CoordinationDepth`),
+-- | such analyses took up to 83 s. Each test asserts two measures, neither
+-- | a time on the clock:
 -- |
--- | - every analysis of up to 25 written words in under 2 s: a sample of
--- |   `genCoordinated` (`Test.CoordinatedAnalysisGenerators`; two to five
--- |   conjuncts in each of two coordinations) kept to such analyses;
--- | - the generator's largest, two coordinations of five conjuncts
--- |   (`genManyCoordinated`; words of up to 30 code points, phrases nested
--- |   two deep), in under 5 s: a random sample, and beside it the three
--- |   slow cases review 3 found, made again from their seeds at generation
--- |   size 10.
+-- | - Words measured (`Test.Counted`): each analysis must be drawn,
+-- |   measuring at most its test's ceiling, twice the largest count at
+-- |   P3-T01b's base, rounded up to two significant figures. The counts
+-- |   are exact, the same on every run however loaded the machine, and
+-- |   guard re-measuring. They cannot see the steps the scan hangs: a
+-- |   mutant that restores the steps it skips leaves every count
+-- |   unchanged, since each step reuses the objects kept by band shift
+-- |   (`Features.Layout.ObjectCache`) and measures no word again.
+-- | - A relative time, which does see those steps (session ruling R1): in
+-- |   this process the sample and the reference workload
+-- |   (`referenceSample`, phrases and no coordination) are each laid out
+-- |   three times, interleaved, and the smallest sample time must be at
+-- |   most K times the smallest reference time. Load slows both alike, so
+-- |   the ratio depends little on it. K is three times the ratio measured
+-- |   at the base, rounded up to a whole number.
 -- |
--- | Before the scan skipped the steps that a lower bound rules out
--- | (`Features.Layout.CoordinationDepth`), such analyses took up to 83 s.
--- | A slow analysis is named in the failure, so that it can be drawn
--- | again.
+-- | | Test | Largest count at the base | Ceiling | Base ratio | K |
+-- | |---|---|---|---|---|
+-- | | up to 25 words, fixed metric | 436 | 880 | 0.515 | 2 |
+-- | | up to 25 words, EB Garamond | 436 | 880 | 0.769 | 3 |
+-- | | the largest, fixed metric | 4040 | 8100 | 20.5 | 62 |
+-- | | the largest, EB Garamond | 4040 | 8100 | 25.1 | 76 |
+-- |
+-- | A failure names each analysis over its ceiling, with its count, and
+-- | gives the ratio measured. No time on the clock is asserted (P3-T01b
+-- | ruling 3).
 module Test.Features.LayoutCoordinatedTimed
   ( layoutCoordinatedTimedSpec
   ) where
@@ -22,119 +41,150 @@ module Test.Features.LayoutCoordinatedTimed
 import Prelude
 
 import Data.Array as Array
-import Data.Either (either, isRight)
-import Data.String (Pattern(..), split)
+import Data.Bifunctor (lmap)
+import Data.Either (Either, either)
+import Data.Foldable (minimum)
+import Data.Maybe (Maybe, maybe)
 import Data.Traversable (traverse)
+import Data.Variant (Variant)
 import Domain.Grammar (Analysis)
+import Domain.TextMetrics (TextMetrics)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
-import Features.Layout.Style (Style)
-import Test.CoordinatedAnalysisGenerators
-  ( genCoordinated
-  , genManyCoordinated
-  )
+import Features.Layout.Style (Settings, Style, StyleErrors, mkStyle)
+import Test.CoordinatedSamples (largestSample, referenceSample, shortSample)
 import Test.CoordinationLayout (checkedAll)
+import Test.Counted (Counted, countedCalls, countingWith)
 import Test.Deferred (deferred)
 import Test.GaramondLayout (garamondSettings, withGaramond)
-import Test.LayoutFixtures (checkedStyle, fixtureSettings)
-import Test.QuickCheck (mkSeed)
-import Test.QuickCheck.Gen (Gen, evalGen, randomSample', suchThat)
+import Test.LayoutFixtures (fixtureSettings)
+import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
-import Test.Spec.Assertions (fail, shouldEqual)
+import Test.Spec.Assertions (shouldEqual)
 
--- | How many analyses of up to 25 words each metric lays out.
-shortSampleSize ∷ Int
-shortSampleSize = 12
+-- | An analysis laid out: its sentence, "drawn" or why not, and how many
+-- | words were measured for it.
+type CountedLayout = { sentence ∷ String, outcome ∷ String, calls ∷ Int }
 
--- | How many of the largest analyses each metric lays out at random,
--- | beside the pinned ones.
-largestSampleSize ∷ Int
-largestSampleSize = 6
+-- | Analyses laid out, and how long that took in milliseconds.
+type TimedLayouts = { layouts ∷ Array CountedLayout, milliseconds ∷ Number }
 
--- | The most written words an analysis held to the shorter time has.
-mostShortWords ∷ Int
-mostShortWords = 25
+-- | One round: the sample laid out, then the reference workload.
+type Round = { sample ∷ TimedLayouts, reference ∷ TimedLayouts }
 
--- | The most a short analysis may take, in milliseconds.
-shortBudget ∷ Number
-shortBudget = 2000.0
+-- | What a test lays out, the most words any of it may measure, and the
+-- | most its smallest time may be over the reference's smallest (K).
+type Bounded =
+  { analyses ∷ Unit → Array Analysis, ceiling ∷ Int, mostRatio ∷ Number }
 
--- | The most one of the largest may take, in milliseconds.
-largestBudget ∷ Number
-largestBudget = 5000.0
+-- | How many times the sample and the reference are each laid out.
+rounds ∷ Int
+rounds = 3
 
--- | The seeds of the slow cases review 3 found, and the generation size
--- | they were found at.
-slowSeeds ∷ Array Int
-slowSeeds = [ 903685793, 987654321, 777228871 ]
+-- | The ceilings: twice the largest count at the base, rounded up to two
+-- | significant figures; and each K, three times the base ratio rounded
+-- | up (the table in the header).
+shortFixed ∷ Bounded
+shortFixed = { analyses: shortSample, ceiling: 880, mostRatio: 2.0 }
 
-slowSize ∷ Int
-slowSize = 10
+shortGaramond ∷ Bounded
+shortGaramond = { analyses: shortSample, ceiling: 880, mostRatio: 3.0 }
 
--- | An analysis laid out: its sentence, whether it was drawn, and how
--- | long it took in milliseconds.
-type Timed = { sentence ∷ String, drawn ∷ Boolean, milliseconds ∷ Number }
+largestFixed ∷ Bounded
+largestFixed = { analyses: largestSample, ceiling: 8100, mostRatio: 62.0 }
+
+largestGaramond ∷ Bounded
+largestGaramond = { analyses: largestSample, ceiling: 8100, mostRatio: 76.0 }
 
 foreign import elapsedImpl ∷ Effect Number
 
 layoutCoordinatedTimedSpec ∷ Spec Unit
 layoutCoordinatedTimedSpec =
-  describe "Features.Layout, generated coordinated modifiers, timed" do
-    it "lays out each analysis of up to 25 words in under 2 s, fixed metric"
-      $ withFixed (shortWithin shortBudget)
-    it "lays out each analysis of up to 25 words in under 2 s, EB Garamond"
-      $ withEbGaramond (shortWithin shortBudget)
-    it "lays out each of the largest analyses in under 5 s, fixed metric"
-      $ withFixed (largestWithin largestBudget)
-    it "lays out each of the largest analyses in under 5 s, EB Garamond"
-      $ withEbGaramond (largestWithin largestBudget)
+  describe "Features.Layout, generated coordinated modifiers, work bounded"
+    do
+      it "lays out each analysis of up to 25 words within bounds, fixed metric"
+        $ withFixed shortFixed
+      it "lays out each analysis of up to 25 words within bounds, EB Garamond"
+        $ withEbGaramond shortGaramond
+      it "lays out each of the largest analyses within bounds, fixed metric"
+        $ withFixed largestFixed
+      it "lays out each of the largest analyses within bounds, EB Garamond"
+        $ withEbGaramond largestGaramond
   where
-  withFixed timed = deferred \_ →
-    either fail timed (checkedStyle fixtureSettings)
-  withEbGaramond timed = deferred \_ →
-    withGaramond (garamondSettings unit) \_ style → timed style
+  withFixed bounded = deferred \_ →
+    within referenceMetrics fixtureSettings bounded
+  withEbGaramond bounded = deferred \_ →
+    withGaramond (garamondSettings unit) \metrics _ →
+      within metrics (garamondSettings unit) bounded
 
--- | Each sampled analysis of up to 25 words drawn within the budget.
-shortWithin ∷ Number → Style → Aff Unit
-shortWithin budget style = do
-  sample ← liftEffect (randomSample' shortSampleSize genShort)
-  timedAll budget style sample
-
--- | Each pinned and sampled largest analysis drawn within the budget.
-largestWithin ∷ Number → Style → Aff Unit
-largestWithin budget style = do
-  sample ← liftEffect (randomSample' largestSampleSize genManyCoordinated)
-  timedAll budget style (map pinned slowSeeds <> sample)
-
--- | The largest analysis made from the seed at the slow cases' size.
-pinned ∷ Int → Analysis
-pinned seed =
-  evalGen genManyCoordinated { newSeed: mkSeed seed, size: slowSize }
-
--- | Analyses of two coordinations of up to 25 written words.
-genShort ∷ Gen Analysis
-genShort = genCoordinated `suchThat` shortEnough
-
-shortEnough ∷ Analysis → Boolean
-shortEnough analysis = wordCount analysis <= mostShortWords
-
--- | The words of the analysis's sentence, as written.
-wordCount ∷ Analysis → Int
-wordCount analysis = Array.length (split (Pattern " ") analysis.sentence)
-
--- | Each analysis drawn, none taking as long as the budget.
-timedAll ∷ Number → Style → Array Analysis → Aff Unit
-timedAll budget style analyses = do
-  timings ← liftEffect (traverse (timedLayout style) analyses)
-  Array.filter tooSlow timings `shouldEqual` []
+-- | Each analysis drawn, none measuring more words than the ceiling, and
+-- | the sample's smallest time at most K times the reference's.
+within ∷ TextMetrics → Settings → Bounded → Aff Unit
+within metrics settings bounded = do
+  timed ← liftEffect (traverse timedRound (Array.replicate rounds unit))
+  { over: Array.nub (Array.filter overCeiling (layoutsOf _.sample timed))
+  , referenceUndrawn: Array.filter undrawn (layoutsOf _.reference timed)
+  , withinRatio: maybe false (_ <= bounded.mostRatio) (ratioOf timed)
+  , ratio: ratioOf timed
+  }
+    `shouldEqual`
+      { over: []
+      , referenceUndrawn: []
+      , withinRatio: true
+      , ratio: ratioOf timed
+      }
   where
-  tooSlow timed = not timed.drawn || timed.milliseconds >= budget
+  analyses = bounded.analyses unit
+  references = referenceSample unit
+  timedRound _ = do
+    sample ← timedLayouts metrics settings analyses
+    reference ← timedLayouts metrics settings references
+    pure { sample, reference }
+  overCeiling counted = undrawn counted || counted.calls > bounded.ceiling
+  undrawn counted = counted.outcome /= "drawn"
 
--- | The analysis laid out with the style, timed.
-timedLayout ∷ Style → Analysis → Effect Timed
-timedLayout style analysis = do
+-- | Every round's layouts of the side given.
+layoutsOf ∷ (Round → TimedLayouts) → Array Round → Array CountedLayout
+layoutsOf side = Array.concatMap (_.layouts <<< side)
+
+-- | The smallest sample time over the smallest reference time.
+ratioOf ∷ Array Round → Maybe Number
+ratioOf timed = ado
+  sampleLeast ← minimum (map _.sample.milliseconds timed)
+  referenceLeast ← minimum (map _.reference.milliseconds timed)
+  in sampleLeast / referenceLeast
+
+-- | The analyses laid out with the metric and the settings, each one's
+-- | words measured counted, all of them timed together.
+timedLayouts
+  ∷ TextMetrics → Settings → Array Analysis → Effect TimedLayouts
+timedLayouts metrics settings analyses = do
   start ← elapsedImpl
-  let drawn = isRight (checkedAll style analysis)
+  layouts ← traverse (countedLayout metrics settings) analyses
   end ← elapsedImpl
-  pure { sentence: analysis.sentence, drawn, milliseconds: end - start }
+  pure { layouts, milliseconds: end - start }
+
+-- | The analysis laid out with the metric and the settings, the words it
+-- | measured counted.
+countedLayout ∷ TextMetrics → Settings → Analysis → Effect CountedLayout
+countedLayout metrics settings analysis = withSentence <$> countedCalls
+  drawnCounting
+  where
+  drawnCounting count = outcomeOf (countingWith count metrics) settings
+    analysis
+
+  withSentence ∷ Counted → CountedLayout
+  withSentence counted =
+    { sentence: analysis.sentence
+    , outcome: counted.outcome
+    , calls: counted.calls
+    }
+
+-- | "drawn" when every alternative is drawn, or why not.
+outcomeOf ∷ TextMetrics → Settings → Analysis → String
+outcomeOf metrics settings analysis = either identity (const "drawn") do
+  style ← lmap show (mkStyle metrics settings ∷ Either Refusal Style)
+  checkedAll style analysis
+
+type Refusal = Variant (StyleErrors ())

@@ -1,7 +1,8 @@
 -- | Two chains of prepositional phrases at the supported depth, 32, each
 -- | phrase in the object of the one before (review round 4, F2), drawn
 -- | through validation, notation and the public layout entry point
--- | (`Test.Features.LayoutPhraseTiming` times them in a child process):
+-- | (`Test.Features.LayoutPhraseTiming` counts the words each measures,
+-- | in a child process):
 -- |
 -- | - "only in pond" 32 deep, every phrase modified as a whole by
 -- |   "only", with the fixed metric at the reference settings;
@@ -9,8 +10,10 @@
 -- |   article and adjective, with the widened-slot fixture's metric and
 -- |   settings (`Test.Features.LayoutPhraseWidened`).
 -- |
--- | Each case is a function of `unit` so that the child process, not the
--- | import, does the work; it gives "drawn", or why it could not draw.
+-- | Each case is a function of the counting function its metric's
+-- | advance runs on every word measured (`Test.Counted`), so that the
+-- | child process, not the import, does the work; it gives "drawn", or
+-- | why it could not draw.
 module Test.PhraseTimingCases
   ( chainDepth
   , onlyChain
@@ -48,6 +51,7 @@ import Test.Analyses
   , validated
   , verb
   )
+import Test.Counted (countingWith)
 import Test.Features.LayoutPhraseWidened (narrowMetrics, wideGap)
 import Test.LayoutFixtures (laidOut)
 import Test.Metrics (referenceMetrics)
@@ -71,9 +75,11 @@ type Refusal = Variant (StyleErrors ())
 chainDepth ∷ Int
 chainDepth = 32
 
--- | "Birds fly only in pond …", 32 phrases deep.
-onlyChain ∷ Unit → String
-onlyChain _ = outcomeOf referenceMetrics (settingsAt (fromInt 1600))
+-- | "Birds fly only in pond …", 32 phrases deep, each word measured
+-- | counted.
+onlyChain ∷ (String → String) → String
+onlyChain count = outcomeOf (countingWith count referenceMetrics)
+  (settingsAt (fromInt 1600))
   (chainOf onlyIn)
   where
   onlyIn =
@@ -85,9 +91,12 @@ onlyChain _ = outcomeOf referenceMetrics (settingsAt (fromInt 1600))
     , depth: chainDepth
     }
 
--- | "Birds fly alongside the blue pond …", 32 phrases deep.
-widenedChain ∷ Unit → String
-widenedChain _ = outcomeOf narrowMetrics (wideGap unit) (chainOf alongside)
+-- | "Birds fly alongside the blue pond …", 32 phrases deep, each word
+-- | measured counted.
+widenedChain ∷ (String → String) → String
+widenedChain count = outcomeOf (countingWith count narrowMetrics)
+  (wideGap unit)
+  (chainOf alongside)
   where
   alongside =
     { preposition: "alongside"

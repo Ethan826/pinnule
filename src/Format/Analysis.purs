@@ -46,7 +46,7 @@ import Foreign.Object as Object
 import Format.Analysis.Complement
   ( attribute
   , complementOf
-  , objectivesBesideShared
+  , complementsBesideShared
   , partComplementKeys
   , predicateDecoded
   )
@@ -162,7 +162,7 @@ coordinatedPredicate = objectOf
     sharedObject ← optionalField "sharedObject" nominal fields
     sharedComplement ← optionalField "sharedComplement" attribute fields
     _ ← ownObjectsBesideShared fields
-    _ ← objectivesBesideShared fields
+    _ ← complementsBesideShared fields
     in { coordination, sharedObject, sharedComplement }
   built fields found = predicateDecoded fields
     ( mkComplementedPredicate

@@ -3,10 +3,11 @@
 -- | me.", the same coordination nested under "apples", to the depth given.
 -- | `applesNested` draws it three levels deep through validation, notation
 -- | and the public layout entry point, with the fixed metric at the
--- | reference settings (`Test.Features.LayoutPhraseTiming` times it in a
--- | child process). It is a function of `unit` so that the child process,
--- | not the import, does the work; it gives "drawn", or why it could not
--- | draw.
+-- | reference settings (`Test.Features.LayoutPhraseTiming` counts the
+-- | words it measures in a child process). It is a function of the
+-- | counting function its metric's advance runs on every word measured
+-- | (`Test.Counted`), so that the child process, not the import, does the
+-- | work; it gives "drawn", or why it could not draw.
 module Test.CoordinatedTimingCases
   ( nestingLevels
   , applesTo
@@ -32,6 +33,7 @@ import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import Features.Notation (diagrams)
 import Test.Analyses (analysisOf, clauseOf, phrase, validated, verb)
 import Test.Compounds (conjunction)
+import Test.Counted (countingWith)
 import Test.CoordinatedAnalyses (nounsCoordinated, verbsCoordinated)
 import Test.LayoutFixtures (laidOut)
 import Test.Metrics (referenceMetrics)
@@ -43,9 +45,11 @@ type Refusal = Variant (StyleErrors ())
 nestingLevels ∷ Int
 nestingLevels = 3
 
--- | "I sat for apples and by me.", nested three levels, drawn.
-applesNested ∷ Unit → String
-applesNested _ = applesDrawn referenceMetrics nestingLevels
+-- | "I sat for apples and by me.", nested three levels, drawn, each word
+-- | measured counted.
+applesNested ∷ (String → String) → String
+applesNested count =
+  applesDrawn (countingWith count referenceMetrics) nestingLevels
 
 -- | "I sat for apples and by me.", nested the levels given, drawn with
 -- | the metric given at the reference settings: "drawn", or why not.

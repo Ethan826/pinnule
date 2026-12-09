@@ -1,59 +1,99 @@
--- | Layout's time on phrases nested to the supported depth (review round
--- | 4, F2). Each chain of `Test.PhraseTimingCases`, 32 phrases deep, is
--- | drawn through the public layout entry point in a child process that
--- | is killed after 20 seconds; it must finish, draw, and take well under
--- | a second, timed after its modules are loaded. Measuring each phrase's
--- | object again at every junction tried made the time double with each
--- | level (1.7 s at depth 10 and 6.3 s at 12 for the first chain, 4.1 s
--- | at 8 for the second), so at depth 32 such a layout is killed.
+-- | How many words layout measures on phrases nested to the supported
+-- | depth (review round 4, F2; P3-T01b ruling 1). Each chain of
+-- | `Test.PhraseTimingCases`, 32 phrases deep, is drawn through the public
+-- | layout entry point in a child process that is killed after 20
+-- | seconds, each word whose advance is asked for counted
+-- | (`Test.Counted`); it must finish, draw, and measure at most its
+-- | ceiling. Measuring each phrase's object again at every junction tried
+-- | made the time double with each level (1.7 s at depth 10 and 6.3 s at
+-- | 12 for the first chain, 4.1 s at 8 for the second), so at depth 32
+-- | such a layout is killed, and at a smaller depth its count is many
+-- | times the ceiling.
 -- |
 -- | Coordinated phrases nested three levels deep
 -- | (`Test.CoordinatedTimingCases`, P2-T04b review round 5, F3) are drawn
--- | the same way, under a second: an inner coordination's depth scan
--- | restarted at every step its outer one tries takes a power of the
--- | band period in the nesting depth.
+-- | the same way: an inner coordination's depth scan restarted at every
+-- | step its outer one tries measures a power of the band period in the
+-- | nesting depth more.
+-- |
+-- | The fixed metrics and the layout are deterministic, so each count is
+-- | the same on every run, however loaded the machine; the 20 s kill is a
+-- | guard against a layout that never ends, and no time is asserted. Each
+-- | ceiling is twice the count measured at P3-T01b's base, rounded up to
+-- | two significant figures:
+-- |
+-- | | Case | Count at the base | Ceiling |
+-- | |---|---|---|
+-- | | `onlyChain` | 1066 | 2200 |
+-- | | `widenedChain` | 478 | 960 |
+-- | | `applesNested` | 3009 | 6100 |
 module Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec) where
 
 import Prelude
 
 import Effect (Effect)
+import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail)
 
 -- | Whether the child finished, the case's outcome or why the child
--- | stopped, and the case's time in milliseconds.
-type Timed = { finished ∷ Boolean, outcome ∷ String, milliseconds ∷ Number }
+-- | stopped, and how many words the case measured.
+type ChildCounted = { finished ∷ Boolean, outcome ∷ String, calls ∷ Int }
 
-foreign import timedCaseImpl ∷ String → String → Int → Effect Timed
+-- | A case: its module, its name, and the most words it may measure.
+type Case = { cases ∷ String, name ∷ String, ceiling ∷ Int }
+
+foreign import countedCaseImpl
+  ∷ String → String → Int → Effect ChildCounted
 
 -- | How long the child may run, in milliseconds, before it is killed.
 killedAfter ∷ Int
 killedAfter = 20000
 
--- | Well under a second, in milliseconds.
-budget ∷ Number
-budget = 1000.0
+-- | The ceilings (the table in the header).
+onlyChainCeiling ∷ Int
+onlyChainCeiling = 2200
+
+widenedChainCeiling ∷ Int
+widenedChainCeiling = 960
+
+applesNestedCeiling ∷ Int
+applesNestedCeiling = 6100
 
 layoutPhraseTimingSpec ∷ Spec Unit
 layoutPhraseTimingSpec = do
-  describe "Features.Layout, phrases nested 32 deep, timed" do
-    it "draws a chain of phrases, each with only, well under a second" do
-      timedWithin phraseCases "onlyChain"
-    it "draws a chain of widened slots well under a second" do
-      timedWithin phraseCases "widenedChain"
-  describe "Features.Layout, coordinated phrases nested, timed" do
-    it "draws \"I sat for apples and by me.\" three levels deep in a second"
+  describe "Features.Layout, phrases nested 32 deep, words measured" do
+    it "draws a chain of phrases, each with only, within its count" do
+      countedWithin
+        { cases: phraseCases, name: "onlyChain", ceiling: onlyChainCeiling }
+    it "draws a chain of widened slots within its count" do
+      countedWithin
+        { cases: phraseCases
+        , name: "widenedChain"
+        , ceiling: widenedChainCeiling
+        }
+  describe "Features.Layout, coordinated phrases nested, words measured" do
+    it "draws \"I sat for apples and by me.\" three deep within its count"
       do
-        timedWithin coordinatedCases "applesNested"
+        countedWithin
+          { cases: coordinatedCases
+          , name: "applesNested"
+          , ceiling: applesNestedCeiling
+          }
   where
   phraseCases = "Test.PhraseTimingCases"
   coordinatedCases = "Test.CoordinatedTimingCases"
-  timedWithin cases name = do
-    timed ← liftEffect (timedCaseImpl cases name killedAfter)
-    unless (drawnInTime timed) (fail (name <> ": " <> show timed))
 
--- | Whether the child finished and drew the case within the budget.
-drawnInTime ∷ Timed → Boolean
-drawnInTime timed = timed.finished && timed.outcome == "drawn"
-  && timed.milliseconds < budget
+-- | The case drawn in a child process, measuring at most its ceiling.
+countedWithin ∷ Case → Aff Unit
+countedWithin timingCase = do
+  counted ← liftEffect
+    (countedCaseImpl timingCase.cases timingCase.name killedAfter)
+  unless (drawnWithin timingCase.ceiling counted)
+    (fail (timingCase.name <> ": " <> show counted))
+
+-- | Whether the child finished and drew the case within the ceiling.
+drawnWithin ∷ Int → ChildCounted → Boolean
+drawnWithin ceiling counted = counted.finished && counted.outcome == "drawn"
+  && counted.calls <= ceiling

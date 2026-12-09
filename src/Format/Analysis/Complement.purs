@@ -13,7 +13,7 @@ module Format.Analysis.Complement
   ( partComplementKeys
   , attribute
   , complementOf
-  , objectivesBesideShared
+  , complementsBesideShared
   , predicateDecoded
   ) where
 
@@ -22,7 +22,7 @@ import Prelude
 import Data.Argonaut.Core (caseJsonObject)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either, either)
-import Data.Foldable (any)
+import Data.Foldable (any, traverse_)
 import Data.FoldableWithIndex (traverseWithIndex_)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Tuple (Tuple(..))
@@ -69,6 +69,9 @@ subjectiveKey = "subjectiveComplement"
 
 objectiveKey ∷ String
 objectiveKey = "objectiveComplement"
+
+sharedComplementKey ∷ String
+sharedComplementKey = "sharedComplement"
 
 -- | The complement fields of a predicate part.
 partComplementKeys ∷ Array String
@@ -125,22 +128,27 @@ complementOf fields = andThen chosen ado
     Nothing, Nothing → pure Nothing
   chosenAs kind attributes = pure (Just (kind attributes))
 
--- | Each part's objective complement refused beside a shared object, read
--- | from the JSON itself when some part's own object is refused there
--- | too: that refusal (`ownObjectsBesideShared`) keeps the smart
--- | constructor from running, which would otherwise report these, so
--- | every failure is still reported (P2-T04 ruling 2; correction 2, F3).
--- | A field written null holds nothing.
-objectivesBesideShared ∷ Fields → Decoded Unit
-objectivesBesideShared fields =
-  when ownObjectRefused (traverseWithIndex_ refusedAt items)
+-- | Each part's complement and the shared complement refused beside a
+-- | shared object, read from the JSON itself when some part's own object
+-- | is refused there too: that refusal (`ownObjectsBesideShared`) keeps
+-- | the smart constructor from running, which would otherwise report
+-- | these, so every failure is still reported (P2-T04 ruling 2;
+-- | correction 2, F3; P3-T01b ruling 4). A field written null holds
+-- | nothing.
+complementsBesideShared ∷ Fields → Decoded Unit
+complementsBesideShared fields = when ownObjectRefused
+  (traverseWithIndex_ partRefused items *> sharedRefused)
   where
   ownObjectRefused = holds "sharedObject" fields.object
     && any (holdsIn "directObject") items
   items = fromMaybe [] (itemsOf conjunctsKey fields)
   holdsIn name = caseJsonObject false (holds name)
-  refusedAt index json = when (holdsIn objectiveKey json)
-    (refusal (complementFailureAt fields (ObjectiveOnSharedObject index)))
+  partRefused index json =
+    traverse_ refusedAs (partBesideSharedObject index (heldBy json))
+  heldBy json name = holdsIn name json
+  sharedRefused = when (holds sharedComplementKey fields.object)
+    (refusedAs SharedComplementBesideSharedObject)
+  refusedAs failure = refusal (complementFailureAt fields failure)
 
 -- | The value a smart constructor built, or each of its refusals at the
 -- | path it names from the predicate's own.
@@ -216,3 +224,23 @@ attributeItem nounPhrase = { expected: "an object", decode }
   keyed = keyedOf (NonEmptyArray.singleton (Tuple "adjective" adjective))
     [ Tuple "phrase" (refusedAs phraseRefused) ]
   adjective = mapDecoder AdjectiveAttribute (modifiedWord AdjectivePhrase 0)
+
+-- | What the smart constructor refuses of a part's complements beside a
+-- | shared object, given which of the part's fields it holds: an
+-- | objective complement, and a subjective one, unless the part holds
+-- | both, which `complementOf` already refuses at the subjective one.
+partBesideSharedObject ∷ Int → (String → Boolean) → Array PredicateFailure
+partBesideSharedObject index holdsField = subjective <> objective
+  where
+  at = Just index
+  subjective
+    | subjectiveAlone holdsField = [ SubjectiveBesideObject at ]
+    | otherwise = []
+  objective
+    | holdsField objectiveKey = [ ObjectiveOnSharedObject index ]
+    | otherwise = []
+
+-- | Whether a part holds a subjective complement and no objective one.
+subjectiveAlone ∷ (String → Boolean) → Boolean
+subjectiveAlone holdsField =
+  holdsField subjectiveKey && not (holdsField objectiveKey)

@@ -22,15 +22,10 @@ import Data.Traversable (traverse)
 import Effect (Effect)
 import Effect.Class (liftEffect)
 import Test.CoordinatedTimingCases (applesDrawn)
+import Test.Counted (Counted, countedCalls, countingWith)
 import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
-
--- | The drawing's outcome, and how many words were measured for it.
-type Counted = { outcome ∷ String, calls ∷ Int }
-
-foreign import countedCallsImpl
-  ∷ ((String → String) → String) → Effect Counted
 
 layoutCoordinatedCountSpec ∷ Spec Unit
 layoutCoordinatedCountSpec =
@@ -50,11 +45,10 @@ layoutCoordinatedCountSpec =
 -- | "I sat for apples and by me." nested the levels given, drawn, each
 -- | word measured counted.
 countedAt ∷ Int → Effect Counted
-countedAt levels = countedCallsImpl drawnCounting
+countedAt levels = countedCalls drawnCounting
   where
-  drawnCounting count = applesDrawn (countingWith count) levels
-  countingWith count = referenceMetrics
-    { advance = referenceMetrics.advance <<< count }
+  drawnCounting count =
+    applesDrawn (countingWith count referenceMetrics) levels
 
 -- | How much each count exceeds the one before.
 stepsOf ∷ Array Int → Array Int
