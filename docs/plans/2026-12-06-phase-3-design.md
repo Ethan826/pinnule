@@ -789,6 +789,21 @@ proof. Neither oracle models labels, rays held as fragment members,
 dividers or labels beside a port, or pedestal stems; those are the
 extensions named in P3 and P6.
 
+`ports.py` (supervising session, 2026-12-09, before P3-T02a) adds two
+of those extensions:
+- slots packed left to right with rays held as members, the lower rows
+  reaching past the line's end as slants lean under later words (R2-4);
+- clauses whose port has a label above it and a divider beside it, the
+  port moved right by the port rule (R2-1).
+
+It is a random sample with a fixed seed (20261209), not exhaustive.
+Result: 200,000 cases, 0 violations. Must-fail variants: with no port
+rule, 94,724 violations; with packing that ignores rays, 31,332. A
+first version whose slots did not lean right missed the ray failure
+entirely (0 violations, 20,000 cases); its grammar was widened before
+the run above. Pedestal stems and labeled connectors remain for
+P3-T03 and P3-T08.
+
 ### Second pass (independent reviewer, 2026-12-06)
 
 The reviewer was told to find false statements. Each finding was checked

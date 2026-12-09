@@ -52,6 +52,35 @@ Scan checks done:
     complement (open item 1, ruled: refused by name in P3-T01, moved to
     "Later").
 
+- D08 to D16 (P3-T02), 2026-12-09: HL pp. 102 to 106 (scans n117 to
+  n121). Wording matches all nine. Printed diagrams (G3 settled):
+  - D08 (HL 59.1, p. 102): the dependent clause on its own lighter
+    baseline below; the dotted connector runs from under "They" to the
+    right end of the stretch of line holding "that", just before the
+    dependent clause's subject divider: the port rule of the design
+    (R2-1) holds for a subject relative.
+  - D11 (59.8, p. 103): as recorded above; D10 (59.11) is drawn "similar
+    to (8)" (p. 104).
+  - "whose" (HL 59.16, p. 104, the pattern for D12): the connector runs
+    from under the antecedent and ends at the foot of the "whose" slant
+    by a short horizontal dotted leg, not at the slant's top: a
+    connector parallel to the slant cannot end on it.
+  - D13 (60.12, p. 106): "The line representing where is made up of two
+    parts": the solid part is a slant standing above the clause's line,
+    its foot on the verb's line ("are deposited"), and the dotted
+    connector continues it in a straight line up to "place". The port is
+    the top of the solid part. D14 ("when") is the same construct.
+  - D16 (60.5, p. 105): R&K write "x" on the object slot, the connector
+    from under it to "what"; the omitted word is "thing, or some word
+    whose meaning is general or indefinite", and many grammarians prefer
+    a noun clause (footnote). The default notation (decision 0002)
+    writes the understood word: "(thing)".
+  - D15 (60.3, p. 105): no printed diagram; "The connecting pronoun that
+    is omitted" (explanation of 60.1), so the understood relative is
+    "(that)".
+  - The *Key*'s pages for Lessons 59 and 60 were not viewed; the lesson
+    diagrams above cover each construct.
+
 **Contamination.** No sentence below, corpus or held-out, appears in
 `skills/pinnule-analysis/`, the grammar primer or the gallery (searched
 2026-12-06). Skill examples added in Phase 3 must avoid them.
