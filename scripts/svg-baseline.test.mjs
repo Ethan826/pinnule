@@ -6,7 +6,7 @@
 // that was never written to the copy. Nothing here deletes a file: each
 // probe writes a fresh directory of its own under .build/, which the
 // supervising session clears between steps.
-// The baseline is pinned at 129 files (refreshed for P2-T05b), among
+// The baseline is pinned at 135 files (refreshed for P3-T01), among
 // them a gallery drawing, so an emptied or shrunken baseline fails here.
 
 import assert from "node:assert/strict"
@@ -16,7 +16,7 @@ import { dirname, join, relative, resolve } from "node:path"
 import { describe, it } from "node:test"
 import { baselineFiles, findingsIn } from "./svg-baseline.mjs"
 
-const listedCount = 129
+const listedCount = 135
 const namedMember = "docs/gallery/adjective.svg"
 
 // How many of the baseline's gallery drawings a scratch manifest lists.
@@ -68,7 +68,7 @@ const changeOneByte = (path) => {
 }
 
 describe("SVG baseline", () => {
-  it("lists 129 files, a gallery drawing among them", () => {
+  it("lists 135 files, a gallery drawing among them", () => {
     const files = baselineFiles()
     assert.equal(Object.keys(files).length, listedCount)
     assert.ok(namedMember in files)
