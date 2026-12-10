@@ -10,10 +10,10 @@
 -- | exact (T03 F3).
 -- |
 -- | Where a slant along (3, 4) ends and the line turns level to the right
--- | (a phrase's junction, owner ruling R6), the mitred join adds the
+-- | (a phrase's junction, owner ruling R6), the mitered join adds the
 -- | quadrilateral between the corner, the slant's outer end corner,
 -- | (-4 w, 3 w) in tenths, the horizontal's lower-left corner, (0, 5 w),
--- | and the mitre's tip, where the two outer edges meet: half a width
+-- | and the miter's tip, where the two outer edges meet: half a width
 -- | below the corner and a quarter of a width left of it, (-2.5 w, 5 w).
 -- | A quarter of an odd width is not a whole tenth, so the tip is taken
 -- | half a tenth further left, which only enlarges the shape.
@@ -24,7 +24,7 @@ module Features.Layout.StrokePolygon
   , acrossPolygon
   , risingPolygon
   , levelJoinPolygon
-  , mitrePolygon
+  , miterPolygon
   ) where
 
 import Prelude
@@ -70,17 +70,17 @@ risingPolygon segment = rectangleAround segment
   , y: scaledWidth slopeRun segment
   }
 
--- | The mitred join a corner adds to its two strokes, where each runs
+-- | The mitered join a corner adds to its two strokes, where each runs
 -- | level, upright or along a multiple of (3, ±4): the corner, the outer
--- | corners of the two strokes' ends there, and between them the mitre's
+-- | corners of the two strokes' ends there, and between them the miter's
 -- | tip, h (L2 a + L1 b) / (L1 L2 + a · b) from the corner for half width
 -- | h and outer normals a and b of lengths L1 and L2 (SVG 1.1,
 -- | `stroke-linejoin`), rounded away from the corner, which only enlarges
 -- | the shape. A fork's corners turn by the angle between level and
--- | (3, ±4), whose mitre reaches 1.12 half widths, inside the miter limit
+-- | (3, ±4), whose miter reaches 1.12 half widths, inside the miter limit
 -- | of 2, so no bevel arises; a corner in line adds nothing.
-mitrePolygon ∷ Corner → Array TenthPoint
-mitrePolygon corner = if turn == zero then [] else joinOf corner turn
+miterPolygon ∷ Corner → Array TenthPoint
+miterPolygon corner = if turn == zero then [] else joinOf corner turn
   where
   turn = crossOf (runInto corner) (runOutOf corner)
 
@@ -91,7 +91,7 @@ acrossPolygon segment = rectangleAround segment
   , y: scaledWidth slopeFall segment
   }
 
--- | The mitred join at the corner where a slant along (3, 4) of the
+-- | The mitered join at the corner where a slant along (3, 4) of the
 -- | stroke given ends and a level stroke leaves it to the right.
 levelJoinPolygon ∷ Point → Stroke → Array TenthPoint
 levelJoinPolygon corner stroke =

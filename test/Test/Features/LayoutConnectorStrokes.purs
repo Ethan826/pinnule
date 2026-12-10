@@ -8,7 +8,7 @@
 -- | - two pending clauses fitted side by side by layout's own fit both
 -- |   place, the next anchor's column exactly the gap clear of the first
 -- |   clause's shelf (F3);
--- | - the independent check sees a connector crossing a corner's mitre
+-- | - the independent check sees a connector crossing a corner's miter
 -- |   alone (F6);
 -- | - with the shelf as the only guard (`Test.ConnectorShelfOnly`), the
 -- |   levels of `sideBySide` and `menAndChairs` hang uncrossed: a faulty
@@ -68,8 +68,8 @@ layoutConnectorStrokesSpec =
     it "places two clauses fitted side by side, the column exactly clear"
       $ deferred \_ → fittedPair unit
           `shouldEqual` Right { pending: Right 0, clearance: true }
-    it "finds a connector crossing a corner's mitre alone"
-      $ deferred \_ → mitreCrossings unit `shouldEqual` Right [ true ]
+    it "finds a connector crossing a corner's miter alone"
+      $ deferred \_ → miterCrossings unit `shouldEqual` Right [ true ]
     it "hangs clauses side by side uncrossed, the shelf the only guard"
       $ deferred \_ → shelfOnly sideBySide
           `shouldEqual` Right { faults: [], connectors: 2 }
@@ -156,10 +156,10 @@ fittedPair _ = do
 -- | A connector from (-16, 32) to (-13, 36), on from the corner of a
 -- | phrase's slant from (-40, 0) turning level at (-16, 32) to (40, 32):
 -- | it starts on the horizontal and meets the slant's stroke edge to
--- | edge, so only the mitre lies across it (review 3, F6). Whether each
--- | crossing found is the mitre's.
-mitreCrossings ∷ Unit → Either String (Array Boolean)
-mitreCrossings _ = do
+-- | edge, so only the miter lies across it (review 3, F6). Whether each
+-- | crossing found is the miter's.
+miterCrossings ∷ Unit → Either String (Array Boolean)
+miterCrossings _ = do
   style ← force referenceStyle
   let
     corner =

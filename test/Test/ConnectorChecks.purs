@@ -4,7 +4,7 @@
 -- | not their procedure. From the primitives alone, with the polygons
 -- | of `Test.Overlap` (through `Test.DrawingShapes`), it reports:
 -- |
--- | - two bodies sharing area: a stroke, a corner's mitred join or a
+-- | - two bodies sharing area: a stroke, a corner's mitered join or a
 -- |   label of the level or of one clause whose interior meets one of
 -- |   another clause or of the level;
 -- | - a connector crossing a stroke, a join or a label: its stroke's

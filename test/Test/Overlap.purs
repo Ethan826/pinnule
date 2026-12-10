@@ -15,7 +15,7 @@ module Test.Overlap
   , TextPlacement
   , interiorsMeet
   , strokeRectangle
-  , mitreJoin
+  , miterJoin
   , textQuadrilateral
   , inTenths
   ) where
@@ -81,12 +81,12 @@ strokeRectangle segment = rectangleOf <$> sideOffset width along
 
 -- | The join a corner adds to its strokes' rectangles, in tenths: the
 -- | corner, the outer corners of the two strokes' ends there, and between
--- | them the mitre's tip (SVG 1.1, `stroke-linejoin`), h (L2 a + L1 b) /
+-- | them the miter's tip (SVG 1.1, `stroke-linejoin`), h (L2 a + L1 b) /
 -- | (L1 L2 + a · b) from the corner for half width h and outer normals
 -- | a and b of lengths L1 and L2, rounded away from the corner; the bevel
 -- | past the miter limit of 2; `Nothing` in line or off the 4 directions.
-mitreJoin ∷ Corner → Maybe Polygon
-mitreJoin corner = do
+miterJoin ∷ Corner → Maybe Polygon
+miterJoin corner = do
   firstLength ← exactLength first
   secondLength ← exactLength second
   firstSide ← sideOffset width first

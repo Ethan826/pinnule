@@ -1,5 +1,5 @@
 -- | The shapes the drawing checks read from a drawing's primitives, each
--- | named for the report: a stroke's rectangle, a corner's mitred join
+-- | named for the report: a stroke's rectangle, a corner's mitered join
 -- | (owner ruling R6), a label's text box and its body above the
 -- | baseline, all from `Test.Overlap`, and a curve's envelope, from
 -- | `Test.CurveShapes`, apart from layout's own code.
@@ -37,7 +37,7 @@ import Test.Metrics (advanceIn)
 import Test.Overlap
   ( Polygon
   , interiorsMeet
-  , mitreJoin
+  , miterJoin
   , strokeRectangle
   , textQuadrilateral
   )
@@ -95,7 +95,7 @@ placedStroke segment =
 -- | label's whole text box.
 placedJoin ∷ Corner → Shape
 placedJoin corner =
-  { name: "join at " <> show corner.corner, polygon: mitreJoin corner }
+  { name: "join at " <> show corner.corner, polygon: miterJoin corner }
 
 -- | A label's text box; none when the metric cannot measure its text.
 placedText ∷ TextMetrics → Label → Shape

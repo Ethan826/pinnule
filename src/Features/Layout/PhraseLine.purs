@@ -1,9 +1,9 @@
 -- | A prepositional phrase's line (notation reference 2.8, owner ruling
 -- | R6): the preposition's slant from its attachment and the horizontal
 -- | that leaves it at the junction. Where the slant ends at the junction
--- | the two are drawn as one line turning there, a mitred corner with no
+-- | the two are drawn as one line turning there, a mitered corner with no
 -- | stub and no notch (`Domain.Primitive`, `Corner`), and its extent is
--- | that of the slant's stroke, the horizontal's and the mitred join
+-- | that of the slant's stroke, the horizontal's and the mitered join
 -- | between them (`Features.Layout.StrokePolygon`, `levelJoinPolygon`).
 -- | Where the slant runs on past the junction, to the leg of a second
 -- | adverb of the whole phrase (R2 b), the horizontal leaves it as a

@@ -64,7 +64,7 @@ documentSpec = describe "serialize" do
           <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
           <> "</svg>\n"
       )
-  it "writes a corner as one polyline with a mitred join" $ deferred \_ → do
+  it "writes a corner as one polyline with a mitered join" $ deferred \_ → do
     documentOf (render style cornerDrawing) `shouldContain`
       ( "<polyline points=\"-3.00,-4.00 0.00,0.00 10.00,0.00\""
           <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.75\""

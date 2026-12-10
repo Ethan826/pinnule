@@ -3,7 +3,7 @@
 -- | 2.8, P2-T03 rulings 3 and 5, owner rulings R2 and R6).
 -- |
 -- | The slant ends at the junction, and slant and horizontal are one line
--- | with a mitred corner (`Features.Layout.PhraseLine`); only a second
+-- | with a mitered corner (`Features.Layout.PhraseLine`); only a second
 -- | adverb of the whole phrase, on a leg below the junction (R2 b), makes
 -- | the slant run on past that leg by the slant extension, the horizontal
 -- | a stroke of its own. The object is moved right, never left: by the

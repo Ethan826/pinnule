@@ -24,7 +24,7 @@
 -- |   5 k - 30 along, which must be 102 past the box's end, 1935 + 1920:
 -- |   5 k ≥ 3987, so k = 798, J = (2394, 3192);
 -- | - the slant ends at J and turns there into the horizontal, drawn as
--- |   one line with a mitred corner (R6), on to the object's end: for
+-- |   one line with a mitered corner (R6), on to the object's end: for
 -- |   "below", J + (400 + 4800 + 400, 0) = (10259, 6212);
 -- | - "only" hangs on a slant parallel to "in", m steps of (-4, 3) from
 -- |   J: the least m at which its word clears what is drawn near it by

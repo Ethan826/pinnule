@@ -47,7 +47,7 @@ import Test.LayoutFixtures (checkedStyle, drawnDiagram, fixtureSettings)
 import Test.LayoutLegChecks (attachmentsOf, labelNamed, ownSlant)
 import Test.CurveShapes (curveEnvelope)
 import Test.Metrics (advanceIn, referenceMetrics)
-import Test.Overlap (Polygon, mitreJoin, strokeRectangle)
+import Test.Overlap (Polygon, miterJoin, strokeRectangle)
 import Test.PhraseChecks (gapsBetween, horizontalOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -197,7 +197,7 @@ drawnExtent primitives = foldl merge noExtent
   height = (referenceSettings unit).bandHeight
 
 -- | The polygons a primitive covers: a corner's two strokes and its
--- | mitred join.
+-- | mitered join.
 polygonsOf ∷ Primitive → Array Polygon
 polygonsOf primitive = case primitive of
   SegmentPrimitive segment → [ segmentPolygon segment ]
@@ -209,7 +209,7 @@ cornerPolygons ∷ Corner → Array Polygon
 cornerPolygons corner =
   [ segmentPolygon parts.first
   , segmentPolygon parts.second
-  , fromMaybe [] (mitreJoin corner)
+  , fromMaybe [] (miterJoin corner)
   ]
   where
   parts = cornerSegments corner

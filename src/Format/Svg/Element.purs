@@ -81,7 +81,7 @@ lineElement segment = "<line"
   width = formatUnits (strokeWidth segment.stroke)
 
 -- | A corner as one open polyline through its three points, unfilled,
--- | its join mitred up to the miter limit of 2 (`Domain.Primitive`,
+-- | its join mitered up to the miter limit of 2 (`Domain.Primitive`,
 -- | `Corner`); its ends are butt-capped by default.
 polylineElement ∷ Corner → String
 polylineElement corner = "<polyline"

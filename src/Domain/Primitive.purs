@@ -64,10 +64,10 @@ instance Show Direction where
 type Segment = { from ∷ Point, to ∷ Point, stroke ∷ Stroke }
 
 -- | Two straight strokes drawn as one line, from `from` to `corner` and
--- | on to `to`, meeting in a mitred join: the outer edges of the two
+-- | on to `to`, meeting in a mitered join: the outer edges of the two
 -- | strokes run on until they meet, so the corner is filled, with no
 -- | notch, and nothing reaches past the strokes' own edges. The ends are
--- | butt-capped, as a segment's are. A join whose mitre would reach more
+-- | butt-capped, as a segment's are. A join whose miter would reach more
 -- | than a width from the corner, at an angle under 60 degrees, is drawn
 -- | bevelled instead (SVG 1.1, `stroke-miterlimit`, here 2), so the
 -- | corner never reaches further.
@@ -150,7 +150,7 @@ segmentBounds segment = grow (halfRoundedUp (strokeWidth segment.stroke))
   (boxOf segment.from segment.to)
 
 -- | The box a corner's strokes cover: those of its two segments and the
--- | box of the corner grown by the stroke's width, which holds the mitre,
+-- | box of the corner grown by the stroke's width, which holds the miter,
 -- | since the miter limit of 2 keeps its tip within a width of the
 -- | corner.
 cornerBounds ∷ Corner → Box

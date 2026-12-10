@@ -53,7 +53,7 @@ import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
 import Test.Metrics (noDescenders)
-import Test.Overlap (Polygon, mitreJoin, strokeRectangle)
+import Test.Overlap (Polygon, miterJoin, strokeRectangle)
 import Test.PhraseAnalyses (birdsAlongsideBarePond, birdsAlongsidePond)
 import Test.PhraseChecks
   ( angleAllowanceOf
@@ -223,7 +223,7 @@ marginsAt parts steps = ado
   line ← strokeRectangle horizontal
   words ← textPolygon narrowMetrics (movedLabel offset parts.object)
   slant ← strokeRectangle (parts.slant { to = horizontal.from })
-  join ← mitreJoin corner
+  join ← miterJoin corner
   in allClear parts { line, join, words, slant }
   where
   offset = stepsAlong steps

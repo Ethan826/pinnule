@@ -31,7 +31,7 @@ drawingChecksSpec = do
   zoneSpec
   cornerSpec
 
--- | A corner's mitred join (owner ruling R6) is checked as drawn: a
+-- | A corner's mitered join (owner ruling R6) is checked as drawn: a
 -- | stroke 20,000 wide turning level at the origin from a slant along
 -- | (3, 4) fills the quadrilateral from the origin to the slant's outer
 -- | end corner (-8000, 6000), the tip (-5000, 10000) and the
@@ -40,7 +40,7 @@ drawingChecksSpec = do
 -- | left of the horizontal.
 cornerSpec ∷ Spec Unit
 cornerSpec = describe "Test.DrawingChecks, a corner" do
-  it "reports a label in the corner's mitre that both strokes miss" do
+  it "reports a label in the corner's miter that both strokes miss" do
     map (clearanceFaults referenceMetrics (fromInt 175)) wideCorner
       `shouldEqual` pure
         [ "join at " <> show (at 0 0) <> " crosses label \"a\"" ]

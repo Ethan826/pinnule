@@ -6,7 +6,7 @@
 -- | (review round 4, F3), 5 k ≥ 5 (word's steps) + advance + em / 16,
 -- | and at which, as drawn with the junction there (review round 3, F1),
 -- |
--- | - the preposition's text box clears the horizontal, and the mitred
+-- | - the preposition's text box clears the horizontal, and the mitered
 -- |   corner where the slant, ending at the junction, turns into it
 -- |   (owner ruling R6), by an em / 16 plus the box's angle allowance;
 -- | - it clears the object's words by the same;

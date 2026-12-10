@@ -69,3 +69,6 @@ summarise summarize
 summarised summarized
 travelled traveled
 whilst while
+mitre miter
+mitred mitered
+mitres miters

@@ -46,7 +46,7 @@ import Test.LayoutFixtures
   )
 import Test.LayoutLegChecks (hangsByLeg, labelNamed, levelLegs, ownSlant)
 import Test.Metrics (referenceMetrics)
-import Test.Overlap (Polygon, mitreJoin, strokeRectangle)
+import Test.Overlap (Polygon, miterJoin, strokeRectangle)
 import Test.PhraseChecks
   ( connectorsOf
   , cornersOf
@@ -199,7 +199,7 @@ hungShapes drawing = do
   slant ← ownSlant (referenceGap unit) drawing preposition
   only ← slantedShapes drawing "only"
   withSegments ([ slant ] <> connectorsOf drawing)
-    (only <> Array.mapMaybe mitreJoin (cornersOf drawing))
+    (only <> Array.mapMaybe miterJoin (cornersOf drawing))
 
 branchShapes ∷ Drawing → Maybe (Array Polygon)
 branchShapes drawing = do

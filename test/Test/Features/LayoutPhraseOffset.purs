@@ -66,7 +66,7 @@ import Test.LayoutDiagrams (labelsOf, segmentsOf)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
 import Test.Metrics (oneLongWord, referenceMetrics)
-import Test.Overlap (Polygon, mitreJoin, strokeRectangle)
+import Test.Overlap (Polygon, miterJoin, strokeRectangle)
 import Test.PhraseChecks
   ( angleAllowanceOf
   , clearBy
@@ -209,7 +209,7 @@ shapesBeside
 shapesBeside metrics drawing junction slant only = ado
   strokes ← traverse strokeRectangle (Array.filter other (segmentsOf drawing))
   boxes ← traverse (textPolygon metrics) labels
-  in strokes <> boxes <> Array.mapMaybe mitreJoin (cornersOf drawing)
+  in strokes <> boxes <> Array.mapMaybe miterJoin (cornersOf drawing)
   where
   other segment = segment /= slant && not (connects segment)
   connects segment = segment.from == junction && segment.to == slant.from

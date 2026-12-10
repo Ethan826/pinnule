@@ -9,7 +9,7 @@
 -- |
 -- | The shapes are those drawn with the adverb at m and the adverbs after
 -- | it in place (`Features.Layout.PhraseAdverbs`): the preposition's
--- | slant to where it ends, the mitred corner when it turns at the
+-- | slant to where it ends, the mitered corner when it turns at the
 -- | junction, the connector, the preposition's word, and the horizontal
 -- | as far as the object, moved right by its fit to what hangs from the
 -- | slant, makes it run (`Features.Layout.Phrase`). The object's words

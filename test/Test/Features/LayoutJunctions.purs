@@ -2,7 +2,7 @@
 -- | 3, owner ruling R6), read from the drawing's primitives alone: each
 -- | phrase's object stands on a horizontal leaving its slant to the
 -- | right; the slant ends at the junction, where the horizontal starts,
--- | and the two are drawn as one line turning there, a mitred corner,
+-- | and the two are drawn as one line turning there, a mitered corner,
 -- | with no stroke running on past the junction; "of vibration" hangs
 -- | from "rapidity"'s horizontal; and each junction is the first legal
 -- | step at which every margin holds, which one step (3, 4) higher fails,

@@ -1,6 +1,6 @@
 -- | What a fork draws besides its merged segment (P2-T04 ruling 4), from
 -- | its frame (`Features.Layout.ForkFrame`): each conjunct lowered to its
--- | line, each line, each outer line turning into its arm at a mitred
+-- | line, each line, each outer line turning into its arm at a mitered
 -- | corner (`Domain.Primitive`, `Corner`), the dotted joiner, the labels
 -- | reading down the page and the correlative's dotted line. Every stroke
 -- | and label is a shape of the body's extent, so the clause's fit and the
@@ -35,7 +35,7 @@ import Features.Layout.Line (linePieces)
 import Features.Layout.Reserved (overlayClear)
 import Features.Layout.StrokePolygon
   ( levelPolygon
-  , mitrePolygon
+  , miterPolygon
   , risingPolygon
   , slantPolygon
   , uprightPolygon
@@ -164,7 +164,7 @@ linkPiece style role link = straight (level style role from to)
   from = Point { x: link.from, y: link.y }
   to = Point { x: link.to, y: link.y }
 
--- | A corner, its two strokes and its mitred join.
+-- | A corner, its two strokes and its mitered join.
 cornerPiece ∷ Corner → Piece
 cornerPiece corner =
   { bounds: cornerBounds corner
@@ -172,7 +172,7 @@ cornerPiece corner =
   , shapes:
       [ strokePolygon { from: corner.from, to: corner.corner, stroke }
       , strokePolygon { from: corner.corner, to: corner.to, stroke }
-      , mitrePolygon corner
+      , miterPolygon corner
       ]
   }
   where
