@@ -20,7 +20,7 @@ import Prelude
 
 import Domain.Diagram (Role)
 import Domain.Extent (Extent, TenthPoint, extentOf)
-import Domain.Fragment (Anchors, Fragment, extentOfShapes)
+import Domain.Fragment (Anchors, Fragment, extentOfShapes, unconnected)
 import Domain.Geometry
   ( Offset(..)
   , Point
@@ -88,7 +88,7 @@ slantShapes style role line =
 
 -- | The slant's stroke alone, from its attachment to its end.
 slantFragment ∷ Style → Role → Point → Point → Fragment
-slantFragment style role attachment end =
+slantFragment style role attachment end = unconnected
   { bounds: segmentBounds segment
   , anchors: levelAnchors attachment attachment
   , primitives: [ SegmentPrimitive segment ]
@@ -104,7 +104,7 @@ slantFragment style role attachment end =
 -- | The slant from the attachment to the junction turning into the
 -- | horizontal to the end, as one line, its own extent.
 cornerFragment ∷ Style → Role → Line → Fragment
-cornerFragment style role line =
+cornerFragment style role line = unconnected
   { bounds: cornerBounds corner
   , anchors: levelAnchors line.junction line.end
   , primitives: [ CornerPrimitive corner ]
@@ -123,7 +123,7 @@ cornerFragment style role line =
 -- | The horizontal from the junction to the end of the object's stretch,
 -- | its own stroke and its own extent.
 levelFragment ∷ Style → Role → Point → Point → Fragment
-levelFragment style role junction end =
+levelFragment style role junction end = unconnected
   { bounds: segmentBounds segment
   , anchors: levelAnchors junction end
   , primitives: [ SegmentPrimitive segment ]

@@ -19,10 +19,11 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either)
 import Data.Tuple (Tuple(..))
 import Domain.Diagram (Role)
 import Domain.Extent (extentOf)
-import Domain.Fragment (Anchors, Fragment, overlayAll)
+import Domain.Fragment (Anchors, Fragment, unconnected)
 import Domain.Geometry
   ( Offset(..)
   , Point
@@ -47,7 +48,9 @@ import Features.Layout.CoordinationSpacing
   , labelOffset
   , lineDepth
   )
+import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Hanging (Hanging)
+import Features.Layout.Reserved (overlayClear)
 import Features.Layout.Slant (lineFragment)
 import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
@@ -71,10 +74,18 @@ type Placement = { offset ∷ Units, fragment ∷ Fragment }
 type Frame = { hanging ∷ Hanging, margins ∷ Margins, joinerRole ∷ Role }
 
 -- | Each conjunct after its slant from the line, then the dotted line,
--- | then the labels.
+-- | then the labels; refused if a shape of one meets a ray of another,
+-- | since a phrase among them is lowered down its slant, where u stays
+-- | as it was (P3-T02a ruling 3, `Features.Layout.Reserved`).
 drawnCoordination
-  ∷ Style → Frame → Array Gap → NonEmptyArray Placement → Fragment
-drawnCoordination style frame gaps rows = overlayAll anchors
+  ∷ Style
+  → Frame
+  → Array Gap
+  → NonEmptyArray Placement
+  → Either LayoutFailure Fragment
+drawnCoordination style frame gaps rows = overlayClear style
+  "a conjunct lowered among the conjuncts"
+  anchors
   ( NonEmptyArray.appendArray (rows >>= withUpper)
       (Array.cons dotted labels)
   )
@@ -173,7 +184,7 @@ gapLabel style frame anchors gap (Tuple left right) =
 
 -- | A level label at its start, with its exact box.
 labelFragment ∷ Style → Anchors → Gap → Point → Fragment
-labelFragment style anchors gap start =
+labelFragment style anchors gap start = unconnected
   { bounds: levelTextBox gap.size start
   , anchors
   , primitives: [ LabelPrimitive label ]
@@ -193,7 +204,7 @@ labelFragment style anchors gap start =
 
 -- | A level stroke, with its exact rectangle.
 levelFragment ∷ Style → Anchors → Segment → Fragment
-levelFragment style anchors segment =
+levelFragment style anchors segment = unconnected
   { bounds: segmentBounds segment
   , anchors
   , primitives: [ SegmentPrimitive segment ]

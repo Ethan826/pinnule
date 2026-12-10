@@ -22,7 +22,7 @@ import Prelude
 
 import Domain.Diagram (Divider(..), Role)
 import Domain.Extent (TenthPoint, extentOf)
-import Domain.Fragment (Fragment)
+import Domain.Fragment (Fragment, unconnected)
 import Domain.Geometry
   ( Point(..)
   , Units
@@ -89,7 +89,7 @@ leaningFragment style role height rise =
 -- | the one given for its direction.
 strokeFragment
   ∷ Style → Units → (Segment → Array TenthPoint) → Segment → Fragment
-strokeFragment style height polygonOf segment =
+strokeFragment style height polygonOf segment = unconnected
   { bounds: segmentBounds segment
   , anchors:
       { left: origin

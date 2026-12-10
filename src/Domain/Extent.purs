@@ -9,6 +9,72 @@
 -- | outward to whole units. `fit` and `merge` are Kennedy's: the least
 -- | offset at which one extent clears another by a gap in every band both
 -- | occupy, and the two joined band by band.
+-- |
+-- | A fragment's rays and shelf (`Domain.Shear`, P3-T02a) are never
+-- | folded into these bands: `Domain.Reserve` compares them beside the
+-- | fit. Every placement in `Features.Layout` that puts one fragment
+-- | against another, with its rule for rays and the shelf (ruling 3;
+-- | review 1, F1 and F2; a move along (3, 4) leaves u as it was, so no
+-- | depth taken that way clears a ray). Each rule but a bare `fitClear`
+-- | has its test in `Test.Features.LayoutReserved*`; `fitClear`'s are in
+-- | `Test.Domain.Reserve`:
+-- |
+-- | - `Hanging`, `Leg`: each leg below the dependents before it, the
+-- |   first ahead of the principal's word. Down the principal: a ray
+-- |   crossed is refused (`reservedCrossed`); shelves carried up.
+-- | - `Coordination`, `Lowering`, `PhraseObject` (`stepsBeneath`): a
+-- |   phrase's object hung beneath everything to its right. Down its
+-- |   slant: refused as for legs.
+-- | - `CoordinationRow`: `placedBefore` fits rays and the shelf
+-- |   (`fitClear`). `gapAtLeast`'s `fitMoved` and `fit` place nothing:
+-- |   they bound below the gap a fragment holding the part takes, and
+-- |   `fitClear` takes at least what `fit` does, so rays only widen it.
+-- | - `Attachments`, `Descenders`: a plain slant a spacing after the one
+-- |   before, past the descenders, or by `fit` once nested. Along the
+-- |   line: rays and the shelf are fitted at every branch (`fitClear`).
+-- | - `Junction`, `JunctionSearch`, `PhraseParts`: the object moved down
+-- |   the slant to the junction's step, found by clearance alone. Drawn
+-- |   with the slant, the preposition and its adverbs, a ray crossed is
+-- |   refused (`drawn`); the object's shift right is `fitClear` of its
+-- |   branches after all that hangs from the slant (`objectShift`).
+-- | - `AdverbPlacing`, `AdverbOffset`: the first adverb of a phrase m
+-- |   steps off its slant, by clearance and its shelf apart from its
+-- |   preposition's adverbs' (`AdverbShelf`); a ray crossed is refused.
+-- | - `ForkStack`, `ForkHeights`: each conjunct below the merge of those
+-- |   above (`fitBelow` over columns), the floor and the lattice; then
+-- |   moved on down until no shape or ray of it meets a ray above, nor a
+-- |   shape above one of its, strips included (`Domain.ReserveBelow`).
+-- | - `ForkDraw` (`bodyOf`; review 2, N2): arms, lines, joiner and labels
+-- |   drawn where the frame puts them; one meeting a conjunct's ray is
+-- |   refused ("a fork's arms, joiner and labels").
+-- | - `Fork`: the body after the shared modifiers, or they after it, by
+-- |   `fitClear`.
+-- | - `Apposed`, `Parentheses`: ")" moved past the fork and the
+-- |   appositive past the noun by `fitClear`; "(", which does not move,
+-- |   refused if it meets a ray of the fork.
+-- | - `SlotAppositive`: both fits of a simple appositive, `fitClear`.
+-- | - `Line` (`Domain.Fragment.placement`): `fitClear`.
+-- | - `Slot` (`plainOf`, `groupedOf`; N2): words and labels, placed by
+-- |   descenders alone, refused across a branch's ray.
+-- | - `Connector`: the clause at the drop clearing the level's rays
+-- |   (`Domain.ReserveDrop`); its stroke refused across a ray of either,
+-- |   or a shape but the lines its ends' rays carry (`ConnectorStroke`).
+-- | - `TextBox`, `Branch`: boxes, and branches moved to their attachment
+-- |   points; nothing placed against another fragment.
+-- |
+-- | Each other `overlayAll` join (N2) meets no ray it has not cleared.
+-- | `Line`, `Apposed` (`placedAfter`): pieces at or past `fitClear`'s
+-- | offset, whose bounds are all least offsets. `ForkMerged`: a stretch
+-- | that draws and reserves nothing, with pieces `fitClear` placed.
+-- | `Slant`: a slant and word with no rays. `Slot`'s words alone,
+-- | `SlotGroup`, `SlotAppositive`: labels with no rays, or joins made
+-- | only to measure, whose pieces `Slot` draws through its refusal.
+-- | `Hanging`, `CoordinationDraw`, `PhraseParts`, `Apposed`, `ForkDraw`
+-- | and `Slot` join by `overlayClear` (`Features.Layout.Reserved`).
+-- |
+-- | `merge` places nothing: it joins the extents of pieces already
+-- | placed, and every caller keeps their rays and shelf beside the merge
+-- | (`Domain.Reserve.sideOf`).
 module Domain.Extent
   ( Interval
   , TenthPoint
@@ -28,12 +94,12 @@ module Domain.Extent
 
 import Prelude
 
-import Data.Array as Array
 import Data.Foldable (maximum, minimum)
 import Data.FoldableWithIndex (foldMapWithIndex, foldlWithIndex)
 import Data.Map (Map)
 import Data.Map as Map
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Domain.Clip (roundedDown, roundedUp, xsWithin)
 import Domain.Geometry (Units, fromBigInt, negateUnits, toBigInt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -54,12 +120,6 @@ derive newtype instance Eq Extent
 
 instance Show Extent where
   show extent = "(Extent " <> show (bandsOf extent) <> ")"
-
--- | A value of x as a fraction in tenths of a unit, the denominator
--- | positive.
-type Fraction = { numerator ∷ BigInt, denominator ∷ BigInt }
-
-type Edge = { from ∷ TenthPoint, to ∷ TenthPoint }
 
 tenthsPerUnit ∷ BigInt
 tenthsPerUnit = BigInt.fromInt 10
@@ -181,68 +241,10 @@ clipBands tall polygon lowest highest = gather
 -- | band's top and bottom. The polygon is convex, so these hold its least
 -- | and greatest x there.
 clip ∷ BigInt → Array TenthPoint → BigInt → Maybe Interval
-clip tall polygon band = intervalOf <$> minimum (map lowerUnit crossings)
-  <*> maximum (map upperUnit crossings)
+clip tall polygon band = intervalOf
+  <$> minimum (map (roundedDown tenthsPerUnit) crossings)
+  <*> maximum (map (roundedUp tenthsPerUnit) crossings)
   where
   top = band * tall
-  bottom = top + tall
-  crossings = verticesWithin top bottom polygon
-    <> edgeCrossings top bottom polygon
+  crossings = xsWithin top (top + tall) polygon
   intervalOf left right = { left: fromBigInt left, right: fromBigInt right }
-
-verticesWithin ∷ BigInt → BigInt → Array TenthPoint → Array Fraction
-verticesWithin top bottom polygon = map whole
-  (Array.filter within polygon)
-  where
-  within vertex = top <= vertex.y && vertex.y <= bottom
-  whole vertex = { numerator: vertex.x, denominator: one }
-
-edgeCrossings ∷ BigInt → BigInt → Array TenthPoint → Array Fraction
-edgeCrossings top bottom polygon = do
-  edge ← edgesOf polygon
-  level ← [ top, bottom ]
-  Array.fromFoldable (crossingAt level edge)
-
--- | Each edge, the last joining the last vertex to the first.
-edgesOf ∷ Array TenthPoint → Array Edge
-edgesOf polygon = Array.zipWith edgeOf polygon
-  (Array.drop 1 polygon <> Array.take 1 polygon)
-  where
-  edgeOf from to = { from, to }
-
--- | Where a slanted or upright edge crosses the line y = level, if it
--- | does: x = from.x + (level - from.y) (to.x - from.x) / (to.y - from.y).
-crossingAt ∷ BigInt → Edge → Maybe Fraction
-crossingAt level edge
-  | edge.from.y == edge.to.y = Nothing
-  | spans level edge = Just (crossingOf level edge)
-  | otherwise = Nothing
-
-spans ∷ BigInt → Edge → Boolean
-spans level { from, to } = min from.y to.y <= level
-  && level <= max from.y to.y
-
-crossingOf ∷ BigInt → Edge → Fraction
-crossingOf level { from, to } = positiveFraction numerator (to.y - from.y)
-  where
-  numerator = from.x * (to.y - from.y) + (level - from.y) * (to.x - from.x)
-
-positiveFraction ∷ BigInt → BigInt → Fraction
-positiveFraction numerator denominator
-  | denominator < zero = negatedFraction numerator denominator
-  | otherwise = { numerator, denominator }
-
--- | The same value with both parts negated.
-negatedFraction ∷ BigInt → BigInt → Fraction
-negatedFraction numerator denominator =
-  { numerator: negate numerator, denominator: negate denominator }
-
--- | A value in tenths, rounded down to a whole unit (`div` on `BigInt`
--- | rounds down for a positive divisor).
-lowerUnit ∷ Fraction → BigInt
-lowerUnit value = value.numerator / (value.denominator * tenthsPerUnit)
-
--- | A value in tenths, rounded up to a whole unit.
-upperUnit ∷ Fraction → BigInt
-upperUnit value = negate
-  (negate value.numerator / (value.denominator * tenthsPerUnit))

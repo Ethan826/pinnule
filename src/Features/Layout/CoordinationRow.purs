@@ -17,8 +17,11 @@ import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Foldable (foldMap)
 import Data.Maybe (Maybe(..), maybe)
-import Domain.Extent (Extent, fit, fitMoved, merge)
+import Domain.Extent (Extent, TenthPoint, fit, fitMoved, merge)
+import Domain.Reserve (fitClear)
+import Domain.Shear (Ray, ShelfInterval)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Point(..), Units, fromInt, maxCorner, negateUnits)
 import Features.Layout.CoordinationDraw (Placement)
@@ -88,13 +91,30 @@ rebased rows = map moved rows
   moved row = { offset: row.offset <> back, fragment: shift back row.fragment }
 
 -- | Where the fragment stands placed before those placed: its gap's least
--- | width before the first of them, or further left if their extents
--- | need it.
+-- | width before the first of them, or further left if their extents,
+-- | or the rays and shelf of either side, need it (`Domain.Reserve`,
+-- | P3-T02a ruling 3).
 offsetBefore ∷ Style → Placed → Units → Fragment → Units
 offsetBefore style placed width fragment = offsetWith placed width fitted
   where
-  fitted = fit (sixteenthOfEm (settingsOf style)) fragment.extent
-    placed.extent
+  fitted = fitClear (sixteenthOfEm (settingsOf style)) fragment
+    (reservedOf placed)
+
+-- | The conjuncts placed so far as one side of a fit: their merged
+-- | extent, and every shape, ray and shelf interval of theirs.
+reservedOf
+  ∷ Placed
+  → { extent ∷ Extent
+    , shapes ∷ Array (Array TenthPoint)
+    , rays ∷ Array Ray
+    , shelf ∷ Array ShelfInterval
+    }
+reservedOf placed =
+  { extent: placed.extent
+  , shapes: foldMap _.fragment.shapes placed.rows
+  , rays: foldMap _.fragment.rays placed.rows
+  , shelf: foldMap _.fragment.shelf placed.rows
+  }
 
 -- | Where a fragment stands placed before those placed, given Kennedy's
 -- | fit of its extent against theirs, if they share a band.

@@ -152,10 +152,11 @@ lowerableWith style precision rise search known = { hang: hungFrom, within }
   where
   within = objectWithin style precision rise known search
   hungFrom below objects =
-    keptDrawn <$> searchedParts style precision rise below search objects
+    searchedParts style precision rise below search objects >>= keptDrawn
 
-  keptDrawn ∷ Kept Parts → Kept Fragment
-  keptDrawn kept = { value: drawn style kept.value, objects: kept.objects }
+  keptDrawn ∷ Kept Parts → Either LayoutFailure (Kept Fragment)
+  keptDrawn kept = { value: _, objects: kept.objects }
+    <$> drawn style kept.value
 
 -- | The search for the phrase hung as settled, its objects kept and
 -- | reused by band shift.
@@ -217,4 +218,5 @@ measuredAt measures style principal fixed steps =
     , phrase: phraseName fixed.phrase
     , objectFor
     , objectStill: objectStaysPut object
+    , besideShelf: Array.concatMap _.shelf fixed.ofPreposition.fragments
     }

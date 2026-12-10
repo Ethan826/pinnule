@@ -25,13 +25,16 @@ module Features.Layout.Attachments
 import Prelude
 
 import Data.Array as Array
+import Data.Foldable (foldMap)
 import Data.FoldableWithIndex (foldlWithIndex)
 import Data.Maybe (fromMaybe, maybe)
 import Data.Tuple (Tuple(..), fst)
 import Domain.Diagram (Branch(..), Role)
-import Domain.Extent (Extent, fit, merge, noExtent)
+import Domain.Extent (Extent, TenthPoint, fit, merge, noExtent)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Point(..), Units, fromInt)
+import Domain.Reserve (fitClear)
+import Domain.Shear (Ray, ShelfInterval)
 import Features.Layout.Descenders (Clearance, clearShift)
 import Features.Layout.Hanging (hasDependents)
 import Features.Layout.Slant (attachmentSpacing)
@@ -111,7 +114,7 @@ laterSlants branch fragment = case branch of
 positionOf
   ∷ Style → Int → Placed → Boolean → Role → Fragment → Units
 positionOf style index placed nested role fragment =
-  if index == 0 then settings.wordPadding else afterPrevious
+  if index == 0 then settings.wordPadding else clearOfReserved afterPrevious
   where
   afterPrevious = if nested then fittedAfter spaced else spaced
   settings = settingsOf style
@@ -119,6 +122,25 @@ positionOf style index placed nested role fragment =
   spaced = previous <> attachmentSpacing style role
   fittedAfter least = maybe least (max least)
     (fit (sixteenthOfEm settings) placed.extent fragment.extent)
+  clearOfReserved least = maybe least (max least)
+    (fitClear (sixteenthOfEm settings) (reservedOf placed.fragments) fragment)
+
+-- | The branches placed so far as one side of a fit of their rays and
+-- | shelf alone, at every branch, whether or not extents are fitted
+-- | (P3-T02a ruling 3): their shapes, rays and shelf, and no extent.
+reservedOf
+  ∷ Array Fragment
+  → { extent ∷ Extent
+    , shapes ∷ Array (Array TenthPoint)
+    , rays ∷ Array Ray
+    , shelf ∷ Array ShelfInterval
+    }
+reservedOf fragments =
+  { extent: noExtent
+  , shapes: foldMap _.shapes fragments
+  , rays: foldMap _.rays fragments
+  , shelf: foldMap _.shelf fragments
+  }
 
 xOf ∷ Point → Units
 xOf (Point point) = point.x

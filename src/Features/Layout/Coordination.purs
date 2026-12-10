@@ -115,7 +115,7 @@ hungCoordination rule prepare style hanging coordination = do
   rows ← placedRows { rule, prepare, style } (hungBelow margins hanging)
     conjuncts
     gaps
-  pure (drawnCoordination style frame gaps rows)
+  drawnCoordination style frame gaps rows
   where
   margins = marginsOf style hanging.role coordination.joinerRole
   frame = { hanging, margins, joinerRole: coordination.joinerRole }

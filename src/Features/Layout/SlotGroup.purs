@@ -32,7 +32,13 @@ import Data.Foldable (foldl)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Domain.Diagram (Branch, Role)
 import Domain.Extent (Extent, extentOf, merge, noExtent, shiftExtent)
-import Domain.Fragment (Anchors, Fragment, overlayAll, shift)
+import Domain.Fragment
+  ( Anchors
+  , Fragment
+  , overlayAll
+  , shift
+  , unconnected
+  )
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Primitive (Primitive(..), rightward)
 import Domain.TextMetrics (DescenderBox)
@@ -107,7 +113,7 @@ wordsFragment style line anchors group =
 -- | above the line's center, with the anchors given.
 labelFragment
   ∷ Style → Units → Anchors → TextSize → String → Units → Fragment
-labelFragment style line anchors size text x =
+labelFragment style line anchors size text x = unconnected
   { bounds: levelTextBox size start
   , anchors
   , primitives: [ LabelPrimitive label ]

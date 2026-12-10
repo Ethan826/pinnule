@@ -22,7 +22,7 @@ import Data.Array as Array
 import Data.Either (Either)
 import Domain.Diagram (Branch, Role)
 import Domain.Extent (TenthPoint, extentOf)
-import Domain.Fragment (Fragment)
+import Domain.Fragment (Fragment, unconnected)
 import Domain.Geometry
   ( Offset(..)
   , Point
@@ -32,6 +32,7 @@ import Domain.Geometry
   , times
   )
 import Domain.Primitive (Primitive(..), segmentBounds)
+import Domain.Shear (ShelfInterval)
 import Features.Layout.Failure (LayoutFailure, Unplaceable)
 import Features.Layout.Hanging (HangBranch, Principal)
 import Features.Layout.Leg (Support(..))
@@ -57,8 +58,10 @@ import Features.Layout.TextBox
 -- | them, whether the slant runs on, the adverb and its word's size, the
 -- | names a failure gives, and the descender boxes, in tenths, of the
 -- | object's words on the horizontal, standing where the object is drawn
--- | with the fragments given hung (P2-T04d ruling 4), and whether the
--- | object stands still whatever hangs, so that those boxes do too.
+-- | with the fragments given hung (P2-T04d ruling 4), whether the
+-- | object stands still whatever hangs, so that those boxes do too, and
+-- | the shelf of the preposition's own adverbs, which the adverb's shelf
+-- | keeps apart from (review 4, F4).
 type Placing =
   { hang ∷ HangBranch
   , style ∷ Style
@@ -71,6 +74,7 @@ type Placing =
   , names ∷ Unplaceable
   , boxesFor ∷ Array Fragment → Either LayoutFailure (Array (Array TenthPoint))
   , objectStill ∷ Boolean
+  , besideShelf ∷ Array ShelfInterval
   }
 
 -- | The adverb hung `steps` steps off, after its connector if it has one.
@@ -135,7 +139,7 @@ marginOf placing =
 -- | The connector from the junction to the top of the adverb's slant,
 -- | along (-4, 3), drawn in the preposition's role.
 connectorFragment ∷ Style → Role → Point → Point → Fragment
-connectorFragment style role junction top =
+connectorFragment style role junction top = unconnected
   { bounds: segmentBounds segment
   , anchors:
       { left: top

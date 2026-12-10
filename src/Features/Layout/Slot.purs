@@ -50,10 +50,12 @@ import Domain.Fragment
   , movedWith
   , overlayAll
   , shift
+  , unconnected
   )
 import Domain.Geometry (Offset(..), Point(..), Units, boxOf, fromInt)
 import Features.Layout.Attachments (Placed, placedBranches)
 import Features.Layout.Failure (LayoutFailure, measured)
+import Features.Layout.Reserved (overlayClear)
 import Features.Layout.SlotAppositive (Appositive, placedAppositive)
 import Features.Layout.SlotGroup
   ( Group
@@ -72,6 +74,13 @@ import Features.Layout.TextBox (TextSize)
 -- | drawn.
 type SlotParts =
   { fragment ∷ Fragment, words ∷ Fragment, branches ∷ Array Fragment }
+
+-- | What a refusal names when the stretch, words and branches of a slot
+-- | are drawn together (`overlayClear`) and a shape of one meets a ray
+-- | of another (P3-T02a ruling 3; review 2, N2): the branches were
+-- | placed by `fitClear`, but the words by their descenders alone.
+slotWords ∷ String
+slotWords = "a slot's words and branches"
 
 -- | The slot with its line at height `line`, or the first failure, in
 -- | tree order, to lay out its words or a branch.
@@ -110,12 +119,12 @@ slotText slot = joinWith " " (NonEmptyArray.toArray slot.words)
 -- | them.
 plainSlot
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
-plainSlot branches style line slot = ado
+plainSlot branches style line slot = do
   size ← measured (sizeOf style text)
   boxes ← measured (descendersOf style text)
   hung ← traverseWithIndex (branches.measure (onLine line (fromInt 0)))
     slot.branches
-  in plainOf style line text (placed boxes hung) size
+  plainOf style line text (placed boxes hung) size
   where
   text = slotText slot
   padding = (settingsOf style).wordPadding
@@ -123,16 +132,21 @@ plainSlot branches style line slot = ado
     (clearanceOf style line padding boxes)
     (Array.zip slot.branches hung)
 
--- | The stretch, the words on it and the branches placed along it.
-plainOf ∷ Style → Units → String → Placed → TextSize → SlotParts
-plainOf style line text placed size =
-  { fragment: overlayAll anchors
-      ( NonEmptyArray.cons' (stretchOf anchors)
-          (Array.cons words placed.fragments)
-      )
-  , words
-  , branches: placed.fragments
-  }
+-- | The stretch, the words on it and the branches placed along it; refused
+-- | by name if the words meet a branch's ray (`slotWords`).
+plainOf
+  ∷ Style
+  → Units
+  → String
+  → Placed
+  → TextSize
+  → Either LayoutFailure SlotParts
+plainOf style line text placed size = ado
+  fragment ← overlayClear style slotWords anchors
+    ( NonEmptyArray.cons' (stretchOf anchors)
+        (Array.cons words placed.fragments)
+    )
+  in { fragment, words, branches: placed.fragments }
   where
   padding = (settingsOf style).wordPadding
   end = max (padding <> size.advance <> padding)
@@ -170,19 +184,22 @@ appositiveSlot appositive branches style line slot = do
   placed ← placedAppositive branches style line
     { noun, before: Array.length slot.branches }
     appositive
-  pure (groupedOf style line noun placed)
+  groupedOf style line noun placed
 
 -- | The stretch, the noun's words and the appositive's labels on it, and
--- | every branch placed along it.
-groupedOf ∷ Style → Units → Group → Appositive → SlotParts
-groupedOf style line noun appositive =
-  { fragment: overlayAll anchors
-      ( NonEmptyArray.cons' (stretchOf anchors)
-          (Array.concatMap drawnOf groups)
-      )
-  , words: overlayAll anchors (NonEmptyArray.cons' (label noun) labels)
-  , branches: Array.concatMap _.placed.fragments groups
-  }
+-- | every branch placed along it; refused by name if a label meets a
+-- | branch's ray (`slotWords`). The words alone are labels, which carry
+-- | no rays, joined plainly.
+groupedOf
+  ∷ Style → Units → Group → Appositive → Either LayoutFailure SlotParts
+groupedOf style line noun appositive = ado
+  fragment ← overlayClear style slotWords anchors
+    (NonEmptyArray.cons' (stretchOf anchors) (Array.concatMap drawnOf groups))
+  in
+    { fragment
+    , words: overlayAll anchors (NonEmptyArray.cons' (label noun) labels)
+    , branches: Array.concatMap _.placed.fragments groups
+    }
   where
   groups = [ noun, appositive.opening, appositive.closing ]
   anchors = groupAnchors style line groups
@@ -215,7 +232,7 @@ groupAnchors style line groups =
 -- | The stretch between the anchors' ends, which draws and occupies
 -- | nothing.
 stretchOf ∷ Anchors → Fragment
-stretchOf anchors =
+stretchOf anchors = unconnected
   { bounds: boxOf anchors.left anchors.right
   , anchors
   , primitives: []

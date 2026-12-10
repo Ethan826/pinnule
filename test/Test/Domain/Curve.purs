@@ -9,7 +9,7 @@ import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Domain.Curve (centerlineBounds, envelope, inkBox)
 import Domain.Extent (TenthPoint, noExtent)
-import Domain.Fragment (Fragment, shift)
+import Domain.Fragment (Fragment, shift, unconnected)
 import Domain.Geometry (Box, Point, boxOf, fromInt)
 import Domain.Primitive (Curve, Primitive(..))
 import JS.BigInt as BigInt
@@ -69,7 +69,7 @@ boundsOf width from control to =
 
 -- | A fragment that draws the curve alone.
 fragmentOf ∷ Curve → Fragment
-fragmentOf curve =
+fragmentOf curve = unconnected
   { bounds: inkBox curve
   , anchors:
       { left: curve.from

@@ -41,7 +41,7 @@ import Prelude
 
 import Domain.Diagram (Role)
 import Domain.Extent (extentOf)
-import Domain.Fragment (Fragment)
+import Domain.Fragment (Fragment, unconnected)
 import Domain.Geometry
   ( Point
   , Units
@@ -126,7 +126,7 @@ legStepsBelow style support role top bottom =
 -- | A leg from where it leaves the principal to where the dependent's
 -- | slant starts, drawn in the principal's role (P2-T02 ruling 3).
 legFragment ∷ Style → Role → Point → Point → Fragment
-legFragment style role departure end =
+legFragment style role departure end = unconnected
   { bounds: segmentBounds segment
   , anchors:
       { left: end

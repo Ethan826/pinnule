@@ -28,6 +28,7 @@ import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram (Branch(..))
 import Domain.Fragment (Fragment)
 import Domain.Primitive (Primitive)
+import Domain.Shear (ShelfInterval)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
@@ -55,13 +56,15 @@ import Features.Layout.TextBox (slopeFall, slopeRun)
 -- | from the slant below the junction, the phrase's name, and what the
 -- | object draws there, moved as those adverbs move it, whose words'
 -- | descenders the first adverb's slants must clear (P2-T04d ruling 4),
--- | and whether the object stands still whatever hangs there.
+-- | whether the object stands still whatever hangs there, and the shelf
+-- | of the preposition's own adverbs (review 4, F4).
 type Junction =
   { steps ∷ Units
   , lineFor ∷ Hung → Line
   , phrase ∷ String
   , objectFor ∷ Hung → Array Primitive
   , objectStill ∷ Boolean
+  , besideShelf ∷ Array ShelfInterval
   }
 
 -- | The adverbs of the whole phrase at the junction given: the first
@@ -116,6 +119,7 @@ firstAdverb hang style principal junction split = do
       , names: { phrase: junction.phrase, adverb: word }
       , boxesFor
       , objectStill: junction.objectStill
+      , besideShelf: junction.besideShelf
       }
   steps ← offsetSteps placing
   startedWith junction.steps <$> hungAt placing steps

@@ -32,7 +32,7 @@ import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe, fromMaybe)
 import Domain.Curve (envelope, inkBox)
 import Domain.Diagram (Role(..))
-import Domain.Fragment (Fragment, extentOfShapes)
+import Domain.Fragment (Fragment, extentOfShapes, unconnected)
 import Domain.Geometry
   ( Point(..)
   , Units
@@ -110,7 +110,7 @@ parenthesis style bracket chord =
 -- | The curve as a fragment: its primitive, its envelope as its one
 -- | shape, its ink box as its bounds, and its envelope's extent.
 parenthesisFragment ∷ Style → Curve → Fragment
-parenthesisFragment style curve =
+parenthesisFragment style curve = unconnected
   { bounds: inkBox curve
   , anchors:
       { left: curve.from

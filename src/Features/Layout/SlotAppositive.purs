@@ -25,7 +25,9 @@
 -- | so that neither group's branches hang under the other's words; the
 -- | branches of each lie an em / 16 after everything of the other in every
 -- | band both occupy, Kennedy's fit ("Drawing Trees", 1996), as a slot's
--- | branches are fitted (`Features.Layout.Attachments`), the labels of the
+-- | branches are fitted (`Features.Layout.Attachments`), each side's
+-- | shapes out of the other's rays and their shelves apart
+-- | (`Domain.Reserve`, P3-T02a ruling 3), the labels of the
 -- | two kept apart by the word space alone; and no slant of either comes
 -- | within an em / 16 of a descender of the other's words, parentheses
 -- | included. The rules that the appositive moves right, never the
@@ -48,9 +50,10 @@ import Data.Foldable (foldl)
 import Data.Maybe (maybe)
 import Domain.Diagram (SlotAppositive)
 import Domain.Diagram.Appositive (closingLabel, openingLabel)
-import Domain.Extent (fit, merge)
+import Domain.Extent (Extent)
 import Domain.Fragment (Fragment, overlayAll)
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
+import Domain.Reserve (Reserving, fitClear, sideOf)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.LineDescenders (Part, clearAcross)
 import Features.Layout.SlotGroup
@@ -133,20 +136,22 @@ closingFloor style local gap = maybe afterWords (max afterWords <<< padded)
 distanceAfter
   ∷ Style → Units → Group → Appositive → Units → Either LayoutFailure Units
 distanceAfter style line noun appositive gap =
-  clearAcross style line (partOf nounFragment)
-    (partOf (appositiveFragment style line appositive))
-    fitted
+  clearAcross style line (partOf nounFragment) (partOf whole) fitted
   where
   margin = sixteenthOfEm (settingsOf style)
   nounFragment = groupFragment style line noun
-  whole = merge (groupFragment style line appositive.opening).extent
-    (groupFragment style line appositive.closing).extent
+  whole = appositiveFragment style line appositive
   fitted = foldl max (floorOf noun appositive.opening gap)
     ( Array.catMaybes
-        [ fit margin (branchesOnly noun) whole
-        , fit margin nounFragment.extent (branchesOnly appositive.opening)
+        [ fitClear margin (branchesSide noun) whole
+        , fitClear margin nounFragment (branchesSide appositive.opening)
         ]
     )
+
+-- | The group's branches alone as one side of a fit: their extent, and
+-- | what each draws and reserves (`Domain.Reserve`, P3-T02a ruling 3).
+branchesSide ∷ Group → Record (Reserving (extent ∷ Extent))
+branchesSide group = sideOf (branchesOnly group) group.placed.fragments
 
 -- | The least distance: a word space after the noun's words, and no
 -- | earlier than the noun's last attachment.

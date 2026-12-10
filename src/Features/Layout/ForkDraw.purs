@@ -14,10 +14,11 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (Either)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram (Role)
 import Domain.Extent (TenthPoint)
-import Domain.Fragment (Fragment, extentOfShapes, lower, overlayAll)
+import Domain.Fragment (Fragment, extentOfShapes, lower, unconnected)
 import Domain.Geometry (Box, Point(..), Units, boxOf, fromInt, toBigInt)
 import Domain.Primitive
   ( Corner
@@ -27,9 +28,11 @@ import Domain.Primitive
   , downward
   , segmentBounds
   )
+import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkFrame (Frame, Line)
 import Features.Layout.ForkLabels (Link, PlacedLabel)
 import Features.Layout.Line (linePieces)
+import Features.Layout.Reserved (overlayClear)
 import Features.Layout.StrokePolygon
   ( levelPolygon
   , mitrePolygon
@@ -55,10 +58,16 @@ zeroPoint ∷ Point
 zeroPoint = Point { x: fromInt 0, y: fromInt 0 }
 
 -- | The body, its apex or apexes on the line y = 0, each conjunct given
--- | with its line at y = 0 and lowered to its own.
-bodyOf ∷ Style → Roles → Frame → Array Fragment → Fragment
+-- | with its line at y = 0 and lowered to its own; refused by name if an
+-- | arm, a line, the joiner, a label or the correlative's line meets a
+-- | ray a conjunct leaves, which the stacking does not see (P3-T02a
+-- | ruling 3; review 2, N2): they are drawn where the frame puts them,
+-- | so none can move clear (`Features.Layout.Reserved`).
+bodyOf
+  ∷ Style → Roles → Frame → Array Fragment → Either LayoutFailure Fragment
 bodyOf style roles frame conjuncts =
-  overlayAll origin.anchors (NonEmptyArray.cons' origin (lowered <> drawn))
+  overlayClear style "a fork's arms, joiner and labels" origin.anchors
+    (NonEmptyArray.cons' origin (lowered <> drawn))
   where
   height = (settingsOf style).bandHeight
   lowered = Array.zipWith (lowerTo height) frame.lines conjuncts
@@ -195,7 +204,7 @@ level ∷ Style → Role → Point → Point → Segment
 level style role from to = { from, to, stroke: strokeFor style role }
 
 fragmentOf ∷ Style → Piece → Fragment
-fragmentOf style piece =
+fragmentOf style piece = unconnected
   { bounds: piece.bounds
   , anchors:
       { left: zeroPoint

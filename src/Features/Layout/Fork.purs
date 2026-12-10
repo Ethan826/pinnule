@@ -19,9 +19,11 @@
 -- | (`Features.Layout.Attachments`); the body is then placed by Kennedy's
 -- | fit ("Drawing Trees", 1996) after their extent, or they after the
 -- | body's, an em / 16 apart, so that the segment is long enough for
--- | what hangs from it. A fork leaves the line it meets undrawn across its
--- | body: between its apexes when it has both sides, and from its opening
--- | apex to its body's far end when it only opens, which matters only
+-- | what hangs from it, the rays and shelf of each side kept clear of
+-- | the other (`Domain.Reserve`, `fitClear`; P3-T02a ruling 3). A fork
+-- | leaves the line it meets undrawn across its body: between its apexes
+-- | when it has both sides, and from its opening apex to its body's far
+-- | end when it only opens, which matters only
 -- | where something would run the line on past it, as a closing fork's
 -- | conjunct line runs on to its arm. It records its phrases' junction
 -- | steps in tree order, conjuncts' then shared modifiers', for the exact
@@ -43,8 +45,9 @@ import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Traversable (traverse)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Domain.Diagram (Branch, Conjunct, Fork, Role)
-import Domain.Extent (bandsOf, fit)
+import Domain.Extent (Extent, bandsOf)
 import Domain.Fragment (Fragment, shift)
+import Domain.Reserve (Reserving, fitClear, sideOf)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
@@ -127,10 +130,7 @@ forkParts measures style fork = do
       , written: { joiners: NonEmptyArray.toArray joiners, correlative }
       }
   settled ← settledConjuncts stacking measures.inPlace measuredAt first
-  pure
-    ( assembled stacking settled
-        (mergedOf style measures.roleOf fork.shared hung)
-    )
+  assembled stacking settled (mergedOf style measures.roleOf fork.shared hung)
   where
   origin = Point { x: fromInt 0, y: fromInt 0 }
   measuredAt heights = traverseWithIndex (measuredLine heights)
@@ -138,10 +138,18 @@ forkParts measures style fork = do
   measuredLine heights index = measures.conjunct index
     (fromMaybe (fromInt 0) (Array.index heights index))
 
--- | The body built and placed beside the merged segment.
-assembled ∷ Stacking → Settled → Merged → ForkParts
-assembled stacking settled shared =
-  case frame.opening, frame.closing of
+-- | The body built and placed beside the merged segment, or refused if
+-- | what the frame draws meets a conjunct's ray (`bodyOf`).
+assembled
+  ∷ Stacking → Settled → Merged → Either LayoutFailure ForkParts
+assembled stacking settled shared = do
+  fragment ← bodyOf style { role: fork.role, joinerRole: fork.joinerRole }
+    frame
+    (NonEmptyArray.toArray conjuncts)
+  let
+    body =
+      { fragment, outline: bodyOutline frame (NonEmptyArray.toArray conjuncts) }
+  pure case frame.opening, frame.closing of
     Just opening, closing → openingParts style shared body opening closing
     Nothing, Just closing → closingParts style shared body closing
     Nothing, Nothing → openingParts style shared body (fromInt 0) Nothing
@@ -150,12 +158,6 @@ assembled stacking settled shared =
   fork = stacking.fork
   conjuncts = map _.fragment settled.conjuncts
   frame = stackedFrame stacking settled
-  body =
-    { fragment:
-        bodyOf style { role: fork.role, joinerRole: fork.joinerRole } frame
-          (NonEmptyArray.toArray conjuncts)
-    , outline: bodyOutline frame (NonEmptyArray.toArray conjuncts)
-    }
 
 -- | The body's outline on its own axes: each line's height and end, the
 -- | conjuncts' attachments and the apexes; no shared attachment yet.
@@ -189,7 +191,7 @@ openingParts style shared body apex closing =
   moved = Offset { x: placedApex <> negateUnits apex, y: fromInt 0 }
   atZero = shift (negateUnits apex) body.fragment
   placedApex = maybe shared.length (max shared.length)
-    (fit (sixteenthOfEm (settingsOf style)) shared.extent atZero.extent)
+    (fitClear (sixteenthOfEm (settingsOf style)) (sharedSide shared) atZero)
   placed = shift placedApex atZero
   placedClosing = map (_ <> placedApex <> negateUnits apex) closing
   right = fromMaybe placedApex placedClosing
@@ -208,11 +210,17 @@ closingParts style shared body apex =
       { firstShared = (_ <> start) <$> Array.head shared.positions }
   }
   where
+  hair = sixteenthOfEm (settingsOf style)
   start = maybe apex (max apex)
-    (fit (sixteenthOfEm (settingsOf style)) body.fragment.extent shared.extent)
+    (fitClear hair body.fragment (sharedSide shared))
   moved = map (shift start) shared.fragments
   lastAttached = foldl max apex (map (_ <> start) shared.positions)
   anchors = anchorsOf apex (start <> shared.length) apex lastAttached
+
+-- | The shared modifiers as one side of a fit: their extent, and what
+-- | each draws and reserves (`Domain.Reserve`, P3-T02a ruling 3).
+sharedSide ∷ Merged → Record (Reserving (extent ∷ Extent))
+sharedSide shared = sideOf shared.extent shared.fragments
 
 -- | The junction steps the shared modifiers' phrases record, in order.
 sharedJunctions ∷ Merged → Array Units

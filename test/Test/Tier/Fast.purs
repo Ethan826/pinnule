@@ -10,6 +10,7 @@ import Test.Cli (cliSpec)
 import Test.Conllu.Specs (conlluSpecs)
 import Test.Corpus (corpusSpec)
 import Test.ComplementSpecs (complementSpecs)
+import Test.ConnectorSpecs (connectorSpecs)
 import Test.CorpusPlain (corpusPlainSpec)
 import Test.Domain.Arithmetic (arithmeticSpec)
 import Test.Domain.Coordination (coordinationSpec)
@@ -242,6 +243,7 @@ fastSpec = do
   corpusSpec
   corpusPlainSpec
   complementSpecs
+  connectorSpecs
   diagramLabelsSpec
   timingSpec
   sharedSpec

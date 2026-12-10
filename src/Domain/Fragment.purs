@@ -8,9 +8,21 @@
 -- | (`overlayAll`); `placement` finds where along the baseline the next
 -- | one goes, by Kennedy's fit of their extents. There is no `Semigroup`
 -- | instance: placement takes a gap and a floor.
+-- |
+-- | A fragment also carries what connectors need (P3-T02a ruling 2; the
+-- | design's "Ports and anchors", after Spönemann et al., "Port
+-- | Constraints in Hierarchical Layout of Data Flow Diagrams", 2009, and
+-- | Schulze et al., "Drawing layered graphs with port constraints",
+-- | 2014, adapted to measured subtrees): its ports, where a connector
+-- | from outside meets it; its rays and shelf (`Domain.Shear`); and its
+-- | pending clauses, each with its anchor. Every move moves them with it,
+-- | exactly; Phase 2's fragments have none.
 module Domain.Fragment
   ( Anchors
   , Fragment
+  , Drawn
+  , Pending(..)
+  , unconnected
   , shift
   , Crossing
   , lower
@@ -31,26 +43,22 @@ import Domain.Extent
   ( Extent
   , TenthPoint
   , extentOf
-  , fit
   , lowerBands
   , merge
   , noExtent
   , shiftExtent
   )
-import Domain.Geometry
-  ( Box
-  , Offset(..)
-  , Point
-  , Units
-  , boxOf
-  , displace
-  , maxCorner
-  , minCorner
-  , toBigInt
+import Domain.Geometry (Box, Offset(..), Point, Units, displace)
+import Domain.Reserve (fitClear)
+import Domain.Primitive (Primitive, Segment)
+import Domain.Shear (Ray, ShelfInterval, moveRay, moveShelf)
+import Domain.Translation
+  ( translatePrimitive
+  , translateSegment
+  , translateTenths
+  , translatedBox
   )
-import Domain.Primitive (Corner, Curve, Label, Primitive(..), Segment)
 import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
 
 -- | The ends of a fragment's stretch of baseline, the points where its
 -- | branches attach, and the first and last of what stands on the line
@@ -71,8 +79,24 @@ type Anchors =
 -- | drawn, each dotted line a coordination of modifiers draws with the
 -- | stretches of its own conjuncts' slants, the only strokes that line
 -- | may cross (`Features.Layout.CoordinationDraw`, P2-T04b ruling 2,
--- | review rounds 2 and 3, F3 and F4).
+-- | review rounds 2 and 3, F3 and F4); `ports`, `rays`, `shelf` and
+-- | `pending` are what connectors need, above.
 type Fragment =
+  { bounds ∷ Box
+  , anchors ∷ Anchors
+  , primitives ∷ Array Primitive
+  , shapes ∷ Array (Array TenthPoint)
+  , extent ∷ Extent
+  , junctions ∷ Array Units
+  , crossings ∷ Array Crossing
+  , ports ∷ Array Point
+  , rays ∷ Array Ray
+  , shelf ∷ Array ShelfInterval
+  , pending ∷ Array Pending
+  }
+
+-- | What a fragment draws, without anything connectors need.
+type Drawn =
   { bounds ∷ Box
   , anchors ∷ Anchors
   , primitives ∷ Array Primitive
@@ -82,12 +106,36 @@ type Fragment =
   , crossings ∷ Array Crossing
   }
 
+-- | A clause not yet placed, in its own coordinates, and the anchor, in
+-- | the fragment's, its connector will leave from.
+newtype Pending = Pending { anchor ∷ Point, clause ∷ Fragment }
+
+derive instance Eq Pending
+
+instance Show Pending where
+  show (Pending pending) = "(Pending " <> show pending.anchor <> " "
+    <> show pending.clause
+    <> ")"
+
 -- | A coordination's dotted line and the stretches of its conjuncts'
 -- | slants it crosses.
 type Crossing = { line ∷ Segment, slants ∷ Array Segment }
 
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
+-- | A fragment with no ports, rays, shelf or pending clauses.
+unconnected ∷ Drawn → Fragment
+unconnected drawn =
+  { bounds: drawn.bounds
+  , anchors: drawn.anchors
+  , primitives: drawn.primitives
+  , shapes: drawn.shapes
+  , extent: drawn.extent
+  , junctions: drawn.junctions
+  , crossings: drawn.crossings
+  , ports: []
+  , rays: []
+  , shelf: []
+  , pending: []
+  }
 
 -- | The fragment moved along the baseline by a distance, its extent with
 -- | it: a whole number of units along x leaves every band's interval
@@ -142,6 +190,10 @@ overlayAll anchors fragments =
   , extent: NonEmptyArray.foldl1 merge (map _.extent fragments)
   , junctions: foldMap _.junctions fragments
   , crossings: foldMap _.crossings fragments
+  , ports: foldMap _.ports fragments
+  , rays: foldMap _.rays fragments
+  , shelf: foldMap _.shelf fragments
+  , pending: foldMap _.pending fragments
   }
 
 -- | How far along the baseline to move `next` so that, in every band it
@@ -149,17 +201,19 @@ overlayAll anchors fragments =
 -- | (Kennedy's fit), and never less than `floor`. The floor plays the
 -- | part of Kennedy's zero: it keeps each item after the one before when
 -- | they share no band. Layout takes it from `marked`, so empty padding,
--- | which occupies no band, never decides a placement.
+-- | which occupies no band, never decides a placement. The fit keeps
+-- | each side's shapes out of the other's rays and the two sides' shelf
+-- | intervals the gap apart (`Domain.Reserve`, P3-T02a rulings 3 and 4).
 placement ∷ Units → Units → Fragment → Fragment → Units
 placement gap floor placed next = maybe floor (max floor)
-  (fit gap placed.extent next.extent)
+  (fitClear gap placed next)
 
 -- | Everything the fragment draws moved by the offset, its extent as it
 -- | was.
 translated ∷ Offset → Fragment → Fragment
-translated offset fragment =
-  { bounds: translatedBox offset fragment.bounds
-  , anchors:
+translated offset fragment = fragment
+  { bounds = translatedBox offset fragment.bounds
+  , anchors =
       { left: move fragment.anchors.left
       , right: move fragment.anchors.right
       , attachments: map move fragment.anchors.attachments
@@ -168,56 +222,21 @@ translated offset fragment =
           , last: move fragment.anchors.marked.last
           }
       }
-  , primitives: map (translatePrimitive offset) fragment.primitives
-  , shapes: map (map (translateTenths offset)) fragment.shapes
-  , extent: fragment.extent
-  , junctions: fragment.junctions
-  , crossings: map (translateCrossing offset) fragment.crossings
+  , primitives = map (translatePrimitive offset) fragment.primitives
+  , shapes = map (translateTenths offset) <$> fragment.shapes
+  , crossings = map (translateCrossing offset) fragment.crossings
+  , ports = map move fragment.ports
+  , rays = map (moveRay offset) fragment.rays
+  , shelf = map (moveShelf offset) fragment.shelf
+  , pending = map movedAnchor fragment.pending
   }
   where
   move point = displace point offset
+  movedAnchor (Pending pending) = Pending
+    pending { anchor = move pending.anchor }
 
 translateCrossing ∷ Offset → Crossing → Crossing
 translateCrossing offset crossing =
   { line: translateSegment offset crossing.line
   , slants: map (translateSegment offset) crossing.slants
   }
-
-translatedBox ∷ Offset → Box → Box
-translatedBox offset box =
-  boxOf (displace (minCorner box) offset) (displace (maxCorner box) offset)
-
--- | A point in tenths moved by the offset, which is in units.
-translateTenths ∷ Offset → TenthPoint → TenthPoint
-translateTenths (Offset offset) point =
-  { x: point.x + inTenths offset.x, y: point.y + inTenths offset.y }
-  where
-  inTenths units = toBigInt units * tenthsPerUnit
-
-translatePrimitive ∷ Offset → Primitive → Primitive
-translatePrimitive offset primitive = case primitive of
-  SegmentPrimitive segment → SegmentPrimitive (translateSegment offset segment)
-  CornerPrimitive corner → CornerPrimitive (translateCorner offset corner)
-  LabelPrimitive label → LabelPrimitive (translateLabel offset label)
-  CurvePrimitive curve → CurvePrimitive (translateCurve offset curve)
-
-translateCurve ∷ Offset → Curve → Curve
-translateCurve offset curve = curve
-  { from = displace curve.from offset
-  , control = displace curve.control offset
-  , to = displace curve.to offset
-  }
-
-translateCorner ∷ Offset → Corner → Corner
-translateCorner offset corner = corner
-  { from = displace corner.from offset
-  , corner = displace corner.corner offset
-  , to = displace corner.to offset
-  }
-
-translateSegment ∷ Offset → Segment → Segment
-translateSegment offset segment = segment
-  { from = displace segment.from offset, to = displace segment.to offset }
-
-translateLabel ∷ Offset → Label → Label
-translateLabel offset label = label { start = displace label.start offset }

@@ -8,6 +8,7 @@ module Program.Messages
   , validationLine
   , unmeasurableLine
   , unplaceableLine
+  , reservedLine
   , svgLine
   , styleLine
   , alternativeAt
@@ -27,7 +28,7 @@ import Data.String (joinWith, length, toUpper)
 import Data.String.CodeUnits as CodeUnits
 import Data.Variant (Variant, match)
 import Domain.TextMetrics (Unmeasurable)
-import Features.Layout.Failure (Unplaceable)
+import Features.Layout.Failure (ReservedCrossed, Unplaceable)
 import Features.Layout.Style (StyleFailure(..))
 import Features.Validate (ValidationFailure(..))
 import Format.Analysis (AnalysisErrors)
@@ -128,6 +129,13 @@ unplaceableLine alternative unplaced = alternativeAt alternative
   <> show unplaced.adverb
   <> " clear of the lines of the phrase "
   <> show unplaced.phrase
+
+-- | The placement that would cross a ray reserved for a connector.
+reservedLine ∷ Int → ReservedCrossed → String
+reservedLine alternative crossed = alternativeAt alternative
+  <> ": "
+  <> crossed.placement
+  <> " would cross the ray reserved for a connector"
 
 svgLine
   ∷ Int

@@ -1,6 +1,8 @@
 -- | Where a fork's conjunct lines stand (P2-T04 ruling 4), stacked by
 -- | `Features.Layout.ForkStack` with their lines reserved as strips to
--- | the fork's edges, and, for a fork that holds coordinated modifiers,
+-- | the fork's edges, each clear of the rays of the others, strips
+-- | included (P3-T02a ruling 3), and, for a fork that holds coordinated
+-- | modifiers,
 -- | each conjunct measured with its line where it is drawn (P2-T04b
 -- | review round 4, F2).
 -- |
@@ -43,7 +45,7 @@ import Data.Either (Either(..))
 import Data.Foldable (foldl, maximum, minimum)
 import Data.Maybe (Maybe, fromMaybe)
 import Domain.Diagram (Fork)
-import Domain.Extent (Extent, bandsOf, columnsOf, merge, noExtent)
+import Domain.Extent (TenthPoint, bandsOf, columnsOf, merge, noExtent)
 import Domain.Geometry (Point(..), Units, fromInt)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkFrame
@@ -56,7 +58,7 @@ import Features.Layout.ForkFrame
   , stripOf
   )
 import Features.Layout.ForkLabels (Label, Spacing)
-import Features.Layout.ForkStack (lineHeights, stackedOffsets)
+import Features.Layout.ForkStack (StackedClear, lineHeights, stackedClear)
 import Features.Layout.Line (Measured)
 import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
@@ -151,7 +153,7 @@ settledAt floors measured = Right { floors, conjuncts: measured }
 -- | Each conjunct's offset below the first, stacked no higher than its
 -- | floor.
 offsetsOf ∷ Stacking → Array Units → NonEmptyArray Measured → Array Units
-offsetsOf stacking floors conjuncts = stackedOffsets spacing.hair
+offsetsOf stacking floors conjuncts = stackedClear spacing.hair
   (Array.mapWithIndex stackable (NonEmptyArray.toArray conjuncts))
   where
   spacing = stacking.spacing
@@ -159,23 +161,32 @@ offsetsOf stacking floors conjuncts = stackedOffsets spacing.hair
   edges = edgesOf spacing stacking.fork.sides (map spanOf conjuncts)
   rooms = gapRooms spacing written.joiners written.correlative
   stackable index conjunct =
-    { columns: columnsWith stacking.style stacking.fork edges conjunct
-    , room: atIndex rooms index
-    , least: atIndex floors index
-    }
+    stackableWith stacking edges conjunct (atIndex rooms index)
+      (atIndex floors index)
   atIndex items index = fromMaybe (fromInt 0) (Array.index items index)
 
--- | A conjunct's extent in columns, its line reserved as a strip.
-columnsWith ∷ Style → Fork → Edges → Measured → Extent
-columnsWith style fork edges conjunct =
-  foldl merge noExtent (map (columnsOf height) shapes)
+-- | A conjunct to stack: its shapes, its line reserved as a strip, in
+-- | columns, the room below it, its floor, and what it reserves.
+stackableWith ∷ Stacking → Edges → Measured → Units → Units → StackedClear
+stackableWith stacking edges conjunct room least =
+  { columns: foldl merge noExtent (map (columnsOf height) shapes)
+  , room
+  , least
+  , reserved:
+      { shapes, rays: conjunct.fragment.rays, shelf: conjunct.fragment.shelf }
+  }
   where
-  height = (settingsOf style).bandHeight
+  height = (settingsOf stacking.style).bandHeight
+  shapes = shapesWith stacking.style stacking.fork edges conjunct
+
+-- | A conjunct's shapes, its line reserved as a strip.
+shapesWith ∷ Style → Fork → Edges → Measured → Array (Array TenthPoint)
+shapesWith style fork edges conjunct = Array.snoc conjunct.fragment.shapes
+  ( levelPolygon
+      { from: Point { x: reserved.from, y: fromInt 0 }
+      , to: Point { x: reserved.to, y: fromInt 0 }
+      , stroke: strokeFor style fork.role
+      }
+  )
+  where
   reserved = stripOf fork.sides edges (spanOf conjunct)
-  shapes = Array.snoc conjunct.fragment.shapes
-    ( levelPolygon
-        { from: Point { x: reserved.from, y: fromInt 0 }
-        , to: Point { x: reserved.to, y: fromInt 0 }
-        , stroke: strokeFor style fork.role
-        }
-    )

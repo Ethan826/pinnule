@@ -48,6 +48,10 @@
 -- | 3 to 5, `Features.Layout.AdverbDescenders`); m is the least step at
 -- | which both hold. The last step is moved past the least m from which
 -- | no box can forbid one, since only the connector can fail beyond.
+-- | The adverb's shelf intervals must also lie apart from those of the
+-- | preposition's own adverbs (`Features.Layout.AdverbShelf`, review 4,
+-- | F4); the search passes over each run of steps at which they meet, and
+-- | the last step is moved past the m from which they never do.
 -- | When the object stands still whatever hangs, the boxes do too, and
 -- | the search passes over each run of steps they forbid in one move
 -- | rather than a step at a time (`Features.Layout.AdverbDescenders`,
@@ -75,6 +79,7 @@ import Domain.Geometry
   , toBigInt
   )
 import Domain.Primitive (strokeWidth)
+import Features.Layout.AdverbShelf (shelfBound, shelfClear, shelfRuns)
 import Features.Layout.AdverbDescenders
   ( adverbSlants
   , descendersClearAt
@@ -128,9 +133,11 @@ offsetSteps placing = do
   let
     slants = adverbSlants placing atJunction
     bounds =
-      { last: pastBoxes placing slants boxes last
+      { last: max (pastBoxes placing slants boxes last)
+          (shelfBound placing atJunction)
       , slants
       , skipped: skippedRuns placing slants boxes
+          <> shelfRuns placing atJunction
       }
   firstFrom placing bounds (leastClear least bounds.skipped)
   where
@@ -208,10 +215,12 @@ lastStep placing least = do
 
 -- | Whether the word, its slant `steps` steps off, hung as the fragments
 -- | given, clears every shape drawn near it by an em / 16 plus its angle
--- | allowance.
+-- | allowance, and its shelf the preposition's adverbs'.
 clearAt ∷ Placing → Units → Array Fragment → Either LayoutFailure Boolean
-clearAt placing steps fragments = clearOfAll <$> placing.lineFor fragments
+clearAt placing steps fragments =
+  if shelfClear placing fragments then wordClear else Right false
   where
+  wordClear = clearOfAll <$> placing.lineFor fragments
   top = topAt placing.junction steps
   word = wordPolygonAt placing.style top placing.size
   clearOfAll line = Array.all clearOf (nearShapes placing top line)

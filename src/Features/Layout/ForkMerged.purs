@@ -21,7 +21,7 @@ import Data.Maybe (maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Diagram (Branch, Role)
 import Domain.Extent (Extent, merge, noExtent)
-import Domain.Fragment (Anchors, Fragment, overlayAll)
+import Domain.Fragment (Anchors, Fragment, overlayAll, unconnected)
 import Domain.Geometry (Point(..), Units, boxOf, fromInt, times)
 import Features.Layout.Attachments (placedBranches)
 import Features.Layout.Slot (SlotParts)
@@ -63,7 +63,7 @@ partsOf branches anchors junctions =
   { fragment: whole { junctions = junctions }, words: stretch, branches }
   where
   whole = overlayAll anchors (NonEmptyArray.cons' stretch branches)
-  stretch =
+  stretch = unconnected
     { bounds: boxOf anchors.left anchors.right
     , anchors
     , primitives: []

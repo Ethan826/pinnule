@@ -39,7 +39,7 @@ import Data.Either (Either)
 import Data.Foldable (foldM)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram (Branch(..), Role)
-import Domain.Fragment (Fragment, overlayAll)
+import Domain.Fragment (Fragment)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
@@ -59,6 +59,7 @@ import Features.Layout.Leg
   , legLength
   , legStepsBelow
   )
+import Features.Layout.Reserved (overlayClear)
 import Features.Layout.Slant (slantAt, wordBoxAt)
 import Features.Layout.Style (Style, settingsOf, sizeOf)
 import Features.Layout.TextBox (TextSize, slopeFall, slopeLength, slopeRun)
@@ -119,7 +120,7 @@ hungSlant hang style hanging slant = do
   size ← measured (sizeOf style slant.word)
   hung ← dependentsFrom hang style (principalOf style hanging size)
     slant.dependents
-  pure (withDependents style hanging slant.word size hung)
+  withDependents style hanging slant.word size hung
 
 -- | Each dependent hung in turn below the ones before it.
 dependentsFrom
@@ -145,9 +146,18 @@ dependentsAfter hang style principal hung dependents =
 pastLeg ∷ Units → Units → Units
 pastLeg extension steps = times slopeLength steps <> extension
 
--- | The principal's slant, then each leg and dependent in turn.
-withDependents ∷ Style → Hanging → String → TextSize → Hung → Fragment
-withDependents style hanging word size hung = overlayAll
+-- | The principal's slant, then each leg and dependent in turn; refused
+-- | if a shape of one meets a ray of another, which no depth down the
+-- | principal clears (P3-T02a ruling 3, `Features.Layout.Reserved`).
+withDependents
+  ∷ Style
+  → Hanging
+  → String
+  → TextSize
+  → Hung
+  → Either LayoutFailure Fragment
+withDependents style hanging word size hung = overlayClear style
+  "a leg below the dependents"
   principal.anchors
   (NonEmptyArray.cons' principal hung.fragments)
   where

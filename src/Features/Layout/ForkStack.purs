@@ -26,11 +26,19 @@
 -- |   the fork is measured where it is drawn and has been stacked before
 -- |   (`Features.Layout.ForkHeights`, P2-T04b review round 4, F2).
 -- |
+-- | - each lies deep enough that no shape of it meets a ray of one above,
+-- |   nor a shape above one of its rays, by an em / 16 (P3-T02a ruling 3;
+-- |   review 1, F1 and F2): the first depth these allow that clears,
+-- |   tried in turn in its steps (`Domain.ReserveBelow`). Phase 2's
+-- |   conjuncts have no rays, and stack as before (`stackedOffsets`).
+-- |
 -- | Each conjunct sits at the least offset these allow. No minimality is
 -- | claimed beyond them.
 module Features.Layout.ForkStack
   ( Stacked
+  , StackedClear
   , stackedOffsets
+  , stackedClear
   , onLattice
   , latticeStep
   , apexDepth
@@ -40,7 +48,9 @@ module Features.Layout.ForkStack
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
 import Data.FoldableWithIndex (foldlWithIndex)
+import Data.Semigroup.Foldable (fold1)
 import Data.Maybe (fromMaybe)
 import Domain.Extent (Extent, fitBelow, merge, noExtent, shiftExtent)
 import Domain.Geometry
@@ -51,12 +61,34 @@ import Domain.Geometry
   , negateUnits
   , times
   )
+import Domain.ReserveBelow
+  ( Piece
+  , Step
+  , droppedClear
+  , nothingReserved
+  , unitStep
+  )
+import Domain.ReserveBelow as ReserveBelow
 import Features.Layout.TextBox (slopeFall)
 
 -- | A conjunct to stack: its extent in columns, its strip included, the
 -- | least distance the next line must lie below its own, and the least
 -- | offset it may take.
 type Stacked = { columns ∷ Extent, room ∷ Units, least ∷ Units }
+
+-- | A conjunct to stack, with what it draws, its strip included, and
+-- | what it reserves, its line at y = 0.
+type StackedClear =
+  { columns ∷ Extent, room ∷ Units, least ∷ Units, reserved ∷ Piece }
+
+-- | The stack so far: the merge of the conjuncts above, the floor the
+-- | last leaves, each offset, and what each draws and reserves.
+type Stack =
+  { above ∷ Extent
+  , floor ∷ Units
+  , offsets ∷ Array Units
+  , reserved ∷ Array ReserveBelow.Stacked
+  }
 
 -- | The lattice an outer line's height above or below the apex keeps: a
 -- | step of (3, 4) drops 4 units.
@@ -68,14 +100,31 @@ latticeStep = slopeFall
 leastDepth ∷ Units
 leastDepth = fromInt (2 * latticeStep)
 
+-- | A lattice step as a step of the search: `latticeStep` units.
+latticeStepping ∷ Step
+latticeStepping = fold1 (NonEmptyArray.replicate latticeStep unitStep)
+
 -- | Each conjunct's offset below the first, the first's 0, with the gap
 -- | given between each and everything above it.
 stackedOffsets ∷ Units → Array Stacked → Array Units
-stackedOffsets gap conjuncts =
+stackedOffsets gap conjuncts = stackedClear gap (map unreserved conjuncts)
+  where
+  unreserved conjunct =
+    { columns: conjunct.columns
+    , room: conjunct.room
+    , least: conjunct.least
+    , reserved: nothingReserved
+    }
+
+-- | Each conjunct's offset below the first, the first's 0, with the gap
+-- | given between each and everything above it, and between the rays of
+-- | each and the shapes of the others.
+stackedClear ∷ Units → Array StackedClear → Array Units
+stackedClear gap conjuncts =
   (foldlWithIndex (placeNext gap lastIndex) start conjuncts).offsets
   where
   lastIndex = Array.length conjuncts - 1
-  start = { above: noExtent, floor: fromInt 0, offsets: [] }
+  start = { above: noExtent, floor: fromInt 0, offsets: [], reserved: [] }
 
 -- | How far below the first line the apex stands, given the conjuncts'
 -- | offsets below the first: halfway to the last, rounded down onto the
@@ -96,23 +145,25 @@ onLattice ∷ Units → Units
 onLattice length = times latticeStep (divideRoundingUp length latticeStep)
 
 -- | The next conjunct placed below the merge of all before it, no higher
--- | than the floor the one before leaves, the last on the lattice.
-placeNext
-  ∷ Units
-  → Int
-  → Int
-  → { above ∷ Extent, floor ∷ Units, offsets ∷ Array Units }
-  → Stacked
-  → { above ∷ Extent, floor ∷ Units, offsets ∷ Array Units }
+-- | than the floor the one before leaves, the last on the lattice, and
+-- | clear of the rays of all before it, as they of its.
+placeNext ∷ Units → Int → Int → Stack → StackedClear → Stack
 placeNext gap lastIndex index placed conjunct =
   { above: merge placed.above (shiftExtent offset conjunct.columns)
   , floor: offset <> conjunct.room
   , offsets: Array.snoc placed.offsets offset
+  , reserved: Array.snoc placed.reserved
+      { piece: conjunct.reserved, depth: offset }
   }
   where
   fitted = fitBelow gap placed.floor placed.above conjunct.columns
-  offset = max conjunct.least (stackedAt index)
+  offset = droppedClear { gap, step: stepAt index } placed.reserved
+    conjunct.reserved
+    (max conjunct.least (stackedAt index))
   stackedAt at
     | at == 0 = fromInt 0
     | at == lastIndex = max (onLattice fitted) leastDepth
     | otherwise = fitted
+  stepAt at
+    | at == lastIndex = latticeStepping
+    | otherwise = unitStep

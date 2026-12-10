@@ -32,7 +32,7 @@ import Prelude
 import Data.Array.NonEmpty as NonEmptyArray
 import Domain.Diagram (Role)
 import Domain.Extent (TenthPoint, extentOf)
-import Domain.Fragment (Anchors, Fragment, overlayAll)
+import Domain.Fragment (Anchors, Fragment, overlayAll, unconnected)
 import Domain.Geometry
   ( Box
   , Offset(..)
@@ -174,7 +174,7 @@ dropBelowLine style = max settings.hangGap
 
 -- | A slanted stroke alone, with the anchors given.
 lineFragment ∷ Style → Anchors → Segment → Fragment
-lineFragment style anchors segment =
+lineFragment style anchors segment = unconnected
   { bounds: segmentBounds segment
   , anchors
   , primitives: [ SegmentPrimitive segment ]
@@ -215,7 +215,7 @@ anchorsAt point =
 
 -- | The word along the slant, starting at `start`.
 wordFragment ∷ Style → Anchors → Point → TextSize → String → Fragment
-wordFragment style anchors start size word =
+wordFragment style anchors start size word = unconnected
   { bounds: slantedTextBox size start
   , anchors
   , primitives: [ LabelPrimitive label ]

@@ -19,6 +19,7 @@ import Test.Domain.PrimitiveProperties
   , segmentProperties
   )
 import Test.Domain.CurveProperties (curveProperties)
+import Test.Domain.ShearProperties (shearProperties)
 import Test.Features.LayoutAppositivesGenerated
   ( layoutAppositivesGenerated
   )
@@ -26,6 +27,7 @@ import Test.Features.LayoutComplementsGenerated
   ( layoutComplementsGenerated
   )
 import Test.Features.LayoutCoordinatedGenerated (layoutCoordinatedGenerated)
+import Test.Features.LayoutConnectorsGenerated (layoutConnectorsGenerated)
 import Test.Features.LayoutCoordinatedOracles (layoutCoordinatedOraclesSpec)
 import Test.Features.LayoutCoordinatedTimed (layoutCoordinatedTimedSpec)
 import Test.Features.LayoutDescendersGenerated (layoutDescendersGenerated)
@@ -92,6 +94,8 @@ groups =
   , fromDependenciesProperties
   , roundTripProperties
   , compareProperties
+  , shearProperties
+  , layoutConnectorsGenerated
   ]
 
 -- | The group under one more describe, where the fast tier runs it.

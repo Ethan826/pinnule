@@ -60,6 +60,7 @@ import Program.Messages
   , svgLine
   , unmeasurableLine
   , unplaceableLine
+  , reservedLine
   , validationLine
   )
 
@@ -157,6 +158,7 @@ documentOf drawer alternative diagram = do
   unmeasured = match
     { unmeasurable: unmeasurableLine drawer.font alternative
     , unplaceable: unplaceableLine alternative
+    , reservedCrossed: reservedLine alternative
     }
 
 allDrawn
