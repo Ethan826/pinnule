@@ -20,6 +20,17 @@ is one possibility.
 - **Visitors' own Claude keys are unlikely to appeal** to anyone, so
   that path (option 1 below) is no longer the lead.
 
+- **A candidate diagram only on request, labeled as a rough guess**
+  (owner, 2026-12-10). The parser's suggestion is iffy (about half of
+  Phase 2 usable in the spike), and the page says so plainly wherever
+  it offers one: a starting point to correct, never an answer.
+- **A visual editor synced with the analysis** (owner, 2026-12-10). The
+  diagram and a structured, what-you-see-is-what-you-mean view of the
+  analysis (the AST the JSON spells) are two views of one tree: an edit
+  in either updates the other. The analysis stays the single source of
+  truth; the diagram is always redrawn from it, never edited as
+  geometry.
+
 ## Why it can be cheap
 
 Pinnule's core is pure: decoding, validation, notation, layout and SVG
