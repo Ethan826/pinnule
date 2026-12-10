@@ -99,7 +99,30 @@ unlikely to appeal; option 3 needs a server). Option 2 is the path.
   the browser (gigabyte downloads, WebGPU, doubtful quality); Stanza
   (needs PyTorch, not practical in a browser).
 
-**Pages limits to confirm before building** (from memory): about 1 GB
+**Spike result (2026-12-10).** A Claude agent ran the spike outside
+the repository; its report and artifacts are in
+`~/Desktop/pinnule-website-spike/REPORT.md`. In short:
+- The port works with no UDPipe changes: about 0.2 MB of code
+  compressed, output identical to the native build, the model loaded in
+  0.7 to 1.3 s in Chrome and about 5 ms a sentence. An npm package,
+  `udpipe-wasm`, already does the same; our own pinned build is about 40
+  lines plus flags.
+- The models are 8.9 MB (GUM) or 16.3 MB (EWT), incompressible, and
+  licensed CC BY-NC-SA 4.0 (confirmed on ÚFAL's and LINDAT's pages).
+- Accuracy is the weak point. Through Pinnule's bridge on the Phase 2
+  corpus, 16 (EWT) or 18 (GUM) of 31 sentences come out usable, against
+  24 for Stanza, once the bridge reads UDPipe's possessive form. Short
+  literary verbs tagged as nouns are the main failure.
+- Verdict: a qualified go, as an optional suggested first guess behind
+  the editor, GUM preferred; next, a dependency-intake record, the
+  bridge's possessive form, and a phone and Safari test.
+
+**Pages limits** (confirmed in the spike: site at most 1 GB, files
+blocked above 100 MiB, soft bandwidth 100 GB a month; GitHub release
+assets fail CORS from a browser, so the model is served from Pages
+itself).
+
+**Pages limits as first noted (from memory): about 1 GB
 per site, no file over 100 MB, a soft bandwidth limit of about 100 GB a
 month. A model of tens of megabytes fits; heavy traffic could approach
 the bandwidth limit.
