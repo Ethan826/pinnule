@@ -96,15 +96,15 @@ Scan checks done:
 | D05 | HL 30.11 | The apple tastes and smells delicious. | complement shared by a compound predicate | P3-T01 |
 | D06 | HL 31.1 | They made Victoria queen. | noun as objective complement | P3-T01 |
 | D07 | HL 31.10 | Custom renders the feelings blunt and callous. | compound adjective as objective complement | P3-T01 |
-| D08 | HL 59.1 | They that touch pitch will be defiled. | relative pronoun as subject; antecedent a subject | P3-T02 |
-| D09 | HL 59.6 | The thirteen colonies were welded together by the measures which Samuel Adams framed. | relative as object; antecedent a phrase's object | P3-T02 |
-| D10 | HL 59.11 | She that I spoke to was blind. | relative as a stranded preposition's object | P3-T02 |
-| D11 | HL 59.8 | I found the place to which you referred. | relative as a phrase's object (p. 103) | P3-T02 |
-| D12 | HL 59.17 | Unhappy is the man whose mother does not make all mothers interesting. | "whose"; transposed order; objective complement inside | P3-T02 |
-| D13 | HL 60.12 | A depot is a place where stores are deposited. | relative adverb "where" | P3-T02 |
-| D14 | HL 60.14 | Youth is the time when the seeds of character are sown. | relative adverb "when" | P3-T02 |
-| D15 | HL 60.3 | Socrates was one of the greatest sages the world ever saw. | omitted relative, understood | P3-T02 |
-| D16 | HL 60.5 | He did what was right. | omitted antecedent | P3-T02 |
+| D08 | HL 59.1 | They that touch pitch will be defiled. | relative pronoun as subject; antecedent a subject | P3-T02b |
+| D09 | HL 59.6 | The thirteen colonies were welded together by the measures which Samuel Adams framed. | relative as object; antecedent a phrase's object | P3-T02b |
+| D10 | HL 59.11 | She that I spoke to was blind. | relative as a stranded preposition's object | P3-T02b |
+| D11 | HL 59.8 | I found the place to which you referred. | relative as a phrase's object (p. 103) | P3-T02b |
+| D12 | HL 59.17 | Unhappy is the man whose mother does not make all mothers interesting. | "whose"; transposed order; objective complement inside | P3-T02c |
+| D13 | HL 60.12 | A depot is a place where stores are deposited. | relative adverb "where" | P3-T02c |
+| D14 | HL 60.14 | Youth is the time when the seeds of character are sown. | relative adverb "when" | P3-T02c |
+| D15 | HL 60.3 | Socrates was one of the greatest sages the world ever saw. | omitted relative, understood | P3-T02b |
+| D16 | HL 60.5 | He did what was right. | omitted antecedent | P3-T02b |
 | D17 | HL 35.1 | They offered Caesar the crown three times. | indirect object; adverbial noun | P3-T03 |
 | D18 | HL 35.12 | Queen Esther asked King Ahasuerus a favor. | indirect object; names | P3-T03 |
 | D19 | HL 40.1 | The hot-house is a trap to catch sunbeams. | infinitive modifying a noun | P3-T03 |
@@ -166,9 +166,9 @@ says so.
 | DS05 | The man who knows and the woman agreed. | clause stopping at a fork conjunct (F-C) | invented |
 | DS06 | Men who wrote long letters sat on chairs that broke. | antecedents at different depths (R2-3) | invented |
 | DS07 | The dog that bit the man that owns the farm ran away. | relative clause inside a relative clause | invented |
-| DS08 | To find the man who did it is hard. | clause stopping at a pedestal (F-B) | invented |
-| DS09 | To speak kindly is wise. | pedestal stem clear of the raised slants (R2-7) | invented |
-| DS10 | The man who called left, and his wife stayed. | compound sentence with a relative clause in the upper clause (R2-2) | invented |
+| DS08 | To find the man who did it is hard. | clause stopping at a pedestal (F-B); P3-T03 | invented |
+| DS09 | To speak kindly is wise. | pedestal stem clear of the raised slants (R2-7); P3-T03 | invented |
+| DS10 | The man who called left, and his wife stayed. | compound sentence with a relative clause in the upper clause (R2-2); P3-T10 | invented |
 
 Refusal fixtures (no drawing; a named refusal is the expected outcome
 until P3-T10 decides otherwise): "I know the man that I met who lives
