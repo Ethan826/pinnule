@@ -1,6 +1,7 @@
 # Notes: a free, open-source diagramming website
 
-Status: notes for a later decision (owner, 2026-12-09). Nothing here is
+Status: notes for a later decision (owner, 2026-12-09; revised
+2026-12-10 after the owner's direction below). Nothing here is
 approved. It belongs to `vision.md`'s Phase 5, "Optional application
 layer", and would start with a design pass, as Phases 2 and 3 did.
 
@@ -10,6 +11,14 @@ An open-source website for sentence diagramming that does not aim to make
 money, more accessible than writing the JSON analysis by hand, costing no
 more than $2 or $3 a month. A rate-limited server running the NLP parser
 is one possibility.
+
+## Direction (owner, 2026-12-10)
+
+- **Entirely on GitHub.** The site should run on GitHub Pages alone, so
+  everything runs in the visitor's browser: Pages serves static files
+  only, and GitHub Actions cannot answer a visitor's request.
+- **Visitors' own Claude keys are unlikely to appeal** to anyone, so
+  that path (option 1 below) is no longer the lead.
 
 ## Why it can be cheap
 
@@ -34,6 +43,14 @@ an analysis might need a server.
   parse does not settle the analysis. A guessed analysis is a starting
   point to correct.
 
+- **Building with no parser at all.** The visitor types a sentence and
+  builds the diagram by clicking: the verb, then the subject, then each
+  modifier's attachment. Slower than correcting a guess, but it needs
+  nothing beyond the editor, works for every construct Pinnule draws,
+  and suits teaching, which is Reed–Kellogg's audience.
+- **Sharing without storage.** The analysis can be encoded in the URL,
+  so a diagram is shared with nothing kept anywhere.
+
 ## From sentence to analysis, cheapest first
 
 1. **Visitors bring their own Claude key.** The page calls the Anthropic
@@ -54,11 +71,43 @@ an analysis might need a server.
    enough memory for Stanza tends to cost a little over $3 a month.
    Current prices need checking before choosing.
 
-Supervising session's recommendation (2026-12-09): the static site and
-the click-to-correct editor first, option 1 as the accurate path, then a
-free parse path behind it, option 2 if the browser spike works, else
-option 3. The owner's cost stays at $0 unless option 3 gets real use,
-and the budget alert caps that.
+Options 1 and 3 fall outside the owner's 2026-12-10 direction (option 1
+unlikely to appeal; option 3 needs a server). Option 2 is the path.
+
+## A parser in the browser: UDPipe 1 in WebAssembly
+
+- **No transpilation.** C++ compiles to WebAssembly directly (clang's
+  `wasm32` target; Emscripten is the usual toolchain, with the C++
+  standard library and a virtual file system). UDPipe 1 is plain C++
+  with no dependencies beyond the standard library; UDPipe 2 is Python
+  on TensorFlow and is out.
+- **The porting work:** fetch the model's bytes over HTTP and hand them
+  to UDPipe's loader (through Emscripten's file system or a byte
+  stream); expose one function, sentence in and CoNLL-U out (`embind`
+  or a plain C function), so the existing CoNLL-U bridge does the rest;
+  let WebAssembly memory grow to hold the model; run single-threaded,
+  which avoids the cross-origin isolation headers Pages cannot set.
+- **Unknowns for a short spike:** the size of the binary plus the
+  English model; parse time in the browser; whether a WebAssembly build
+  already exists; the models' license (believed CC BY-NC-SA, acceptable
+  for a free site with attribution and share-alike honored, to be
+  confirmed); accuracy against the Phase 2 and Phase 3 corpora, since
+  UDPipe 1's models are older and weaker than Stanza's.
+- **Project cost:** a C++ build step and a second toolchain, so it needs
+  a dependency-intake record and its own design pass.
+- **Other browser options, judged weaker:** a small language model in
+  the browser (gigabyte downloads, WebGPU, doubtful quality); Stanza
+  (needs PyTorch, not practical in a browser).
+
+**Pages limits to confirm before building** (from memory): about 1 GB
+per site, no file over 100 MB, a soft bandwidth limit of about 100 GB a
+month. A model of tens of megabytes fits; heavy traffic could approach
+the bandwidth limit.
+
+Supervising session's recommendation (2026-12-10): the static site, the
+click-to-correct editor with building from scratch, and URL sharing as
+the core, all on Pages at $0; then the UDPipe spike, and if it holds up,
+its parse as the starting guess the editor corrects.
 
 ## Size and timing
 
@@ -73,7 +122,6 @@ and the budget alert caps that.
 ## Open questions for the owner
 
 - When: after Phase 3, after Phase 4, or a reduced version sooner?
-- Which parse paths, and whether visitors bringing their own key is
-  acceptable.
+- Whether to run the UDPipe spike, and when.
 - Whether the site keeps sentences or analyses at all (privacy: the
-  simplest site stores nothing).
+  simplest site, with URL sharing, stores nothing).
