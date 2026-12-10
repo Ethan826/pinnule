@@ -27,7 +27,7 @@ recipe in the README); P2-T08 (the skill run: replies compared with
 their references, `npm run skill-report`) has landed, and the third skill
 run matched all 82 records (2026-12-06), which completes Phase 2. Phase 3 (clauses and verbals) is designed and
 planned (`docs/plans/2026-12-06-phase-3-design.md`, `-plan.md`; corpus
-`docs/corpus/phase-3.md`); P3-T01 (complements) has landed. The plan, each tranche's task file and the deferred work
+`docs/corpus/phase-3.md`); P3-T01 (complements), P3-T01b (load-independent timing) and P3-T02a (connector layout) have landed; P3-T02b (relative clauses) is next. The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
