@@ -169,6 +169,7 @@ says so.
 | DS08 | To find the man who did it is hard. | clause stopping at a pedestal (F-B); P3-T03 | invented |
 | DS09 | To speak kindly is wise. | pedestal stem clear of the raised slants (R2-7); P3-T03 | invented |
 | DS10 | The man who called left, and his wife stayed. | compound sentence with a relative clause in the upper clause (R2-2); P3-T10 | invented |
+| DS11 | The man in whose house we stayed left. | "whose" on a phrase's object inside the clause; a refusal fixture in P3-T02c (whose drawn on the clause's subject only) | invented (owner, 2026-12-11) |
 
 Refusal fixtures (no drawing; a named refusal is the expected outcome
 until P3-T10 decides otherwise): "I know the man that I met who lives
