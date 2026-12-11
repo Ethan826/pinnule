@@ -19,12 +19,11 @@ module Test.Features.LayoutReservedSupports
 import Prelude
 
 import Data.Array as Array
-import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..), isLeft)
 import Data.Lazy (force)
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Part(..), PhraseBranch, Role(..), Slot)
+import Domain.Diagram (Branch(..), Part(..), PhraseBranch, Role(..))
 import Domain.Fragment (Fragment)
 import Domain.Geometry
   ( Offset(..)
@@ -54,6 +53,7 @@ import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 import Features.Layout.Within (topOf)
 import Test.ConnectorLines (linesAt, linesUnder)
 import Test.Deferred (deferred)
+import Test.Features.LayoutConnectors (word)
 import Test.Features.LayoutReservedPlacements (boxFragment, connectorWidth)
 import Test.Generators (at)
 import Test.LayoutFixtures (referenceStyle)
@@ -239,10 +239,6 @@ phrase preposition object =
   , object: Plain (word object)
   , phraseDependents: []
   }
-
-word ∷ String → Slot
-word text =
-  { words: NonEmptyArray.singleton text, branches: [], appositive: Nothing }
 
 slant ∷ String → Branch
 slant text = Slant { role: Secondary, word: text, dependents: [] }

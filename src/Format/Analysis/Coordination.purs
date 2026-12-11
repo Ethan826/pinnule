@@ -134,10 +134,12 @@ failureAt fields failure =
   , found: foundFor failure
   }
 
--- | A path relative to the object's own, written from the root.
+-- | A path relative to the object's own, written from the root; the
+-- | object's own path alone if the relative one is empty.
 joinedPath ∷ String → String → String
 joinedPath base relative
   | base == "" = relative
+  | relative == "" = base
   | otherwise = base <> "." <> relative
 
 -- | Whether the object holds the field, written and not null.

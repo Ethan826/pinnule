@@ -1,0 +1,35 @@
+{
+  "format": 2,
+  "sentence": "She that I spoke to was blind.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "pronoun": "She" },
+        "modifiers": [
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "I" } },
+              "predicate": {
+                "verb": {
+                  "words": ["spoke"],
+                  "modifiers": [
+                    {
+                      "phrase": {
+                        "preposition": "to",
+                        "object": { "head": { "relative": "that" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["was"] },
+        "subjectiveComplement": { "adjective": "blind" }
+      }
+    }
+  ]
+}

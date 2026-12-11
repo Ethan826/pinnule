@@ -48,6 +48,7 @@ import Features.Layout.Precision
   , forkPrecisions
   , precisionAt
   )
+import Features.Layout.ClauseLevel (conjunctLevel)
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, settingsOf)
 
@@ -63,13 +64,15 @@ type Recursion =
 
 -- | What a fork's parts are measured with: the caller's measuring, the
 -- | style, the height of its apex as drawn, each part's share of the
--- | steps, and whether it is measured where it is drawn.
+-- | steps, whether it is measured where it is drawn, and the role its
+-- | lines are drawn in.
 type Placing =
   { recursion ∷ Recursion
   , style ∷ Style
   , base ∷ Units
   , shares ∷ ForkPrecisions
   , inPlace ∷ Boolean
+  , role ∷ Role
   }
 
 -- | The fork at its precision, its apex at the origin, measured where it
@@ -90,6 +93,7 @@ forkAt recursion precision style base fork = forkParts measures style fork
     , base
     , shares: forkPrecisions precision fork
     , inPlace: forkHolds fork
+    , role: fork.role
     }
   measures =
     { conjunct: conjunctLine placing
@@ -121,12 +125,16 @@ forkLowered style height found = loweredLine <<< forkMeasured <$> found
 
 -- | A conjunct's line at its share of the steps: measured where it is
 -- | drawn, at the apex's height and the height given from it, if the
--- | fork is measured in place, otherwise with its line at y = 0.
+-- | fork is measured in place, otherwise with its line at y = 0; the
+-- | stopping level of the clauses pending on it (P3-T02b ruling 5).
 conjunctLine
   ∷ Placing → Int → Units → Conjunct → Either LayoutFailure Measured
-conjunctLine placing index height conjunct
-  | placing.inPlace = drawnLine placing index height conjunct
-  | otherwise = levelLine placing index conjunct
+conjunctLine placing index height conjunct =
+  measuredLine >>= conjunctLevel placing.style placing.role
+  where
+  measuredLine
+    | placing.inPlace = drawnLine placing index height conjunct
+    | otherwise = levelLine placing index conjunct
 
 -- | A shared modifier at its share of the steps, hung from the merged
 -- | segment where it is drawn if the fork is measured in place.

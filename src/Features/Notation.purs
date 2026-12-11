@@ -1,25 +1,22 @@
 -- | The Reed–Kellogg notation rules: from a valid analysis to one diagram
 -- | per alternative (notation reference, sections 2.1 to 2.3, 2.6 to 2.8,
--- | 2.13, 2.14, 2.17 and 2.21). The subject goes on the baseline before a
--- | `SubjectPredicate` divider, the verb after it, and a direct object
--- | after a `DirectObject` divider. Each modifier hangs on a slant from its
--- | word's slot, and each adverb of an adjective or an adverb hangs on a
--- | slant from its principal's slant. A prepositional phrase hangs as a
--- | `Phrase` branch whose object is a part like any other, the adverbs of
--- | its preposition as the preposition's dependents and those of the
--- | whole phrase as its phrase dependents (P2-T03 ruling 3). A
--- | coordination is a fork (P2-T04 ruling 4): a subject closes into the
--- | divider; a predicate, a direct object and a phrase's object open
--- | after theirs, and a predicate whose parts share an object closes
--- | again before it. Coordinated modifiers hang as one `Coordination`
--- | branch (P2-T04b ruling 2). An understood joiner is labeled in
--- | parentheses, "(and)" (owner decision 8). A name is one word of its
--- | slot, a possessive a slant whose modifiers hang from it as an
--- | adjective's adverbs do, and an appositive its slot's appositive
--- | (P2-T05), a compound one a fork (P2-T05b,
+-- | 2.13, 2.14, 2.17, 2.19 and 2.21). The subject goes on the baseline
+-- | before a `SubjectPredicate` divider, the verb after it, and a direct
+-- | object after a `DirectObject` divider. Each modifier hangs on a slant
+-- | from its word's slot, and each adverb of an adjective or an adverb
+-- | hangs on a slant from its principal's slant. A prepositional phrase
+-- | hangs as a `Phrase` branch whose object is a part like any other
+-- | (P2-T03 ruling 3). A coordination is a fork (P2-T04 ruling 4);
+-- | coordinated modifiers hang as one `Coordination` branch (P2-T04b
+-- | ruling 2), an understood joiner labeled in parentheses (owner decision
+-- | 8). A name is one word of its slot, a possessive a slant, and an
+-- | appositive its slot's appositive (P2-T05, P2-T05b,
 -- | `Features.Notation.Appositives`). A complement follows its verb, or
--- | its object, behind a `Complement` divider (P3-T01 rulings 3 to 5,
--- | `Features.Notation.Complements`). Every order the analysis gives is
+-- | its object, behind a `Complement` divider (P3-T01,
+-- | `Features.Notation.Complements`). A relative clause is a clause of its
+-- | noun's slot, drawn on its own `Secondary` baseline, dividers and all,
+-- | and the slot holding its relative word is its port (P3-T02b ruling 4,
+-- | `Features.Notation.Relatives`). Every order the analysis gives is
 -- | kept.
 module Features.Notation (diagrams) where
 
@@ -30,7 +27,8 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..), isJust, maybe)
 import Domain.Diagram
-  ( Branch(..)
+  ( Baseline
+  , Branch(..)
   , Conjunct
   , Continuation
   , Diagram(..)
@@ -41,7 +39,8 @@ import Domain.Diagram
   , Slot
   )
 import Domain.Grammar
-  ( ComplementedPart
+  ( Clause
+  , ComplementedPart
   , Predicate
   , Sentence(..)
   , Verb
@@ -51,8 +50,8 @@ import Domain.Grammar
   , predicateSharedObject
   )
 import Domain.Grammar.Complement (Complement(..))
-import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner)
-import Domain.Grammar.Head (headLabel)
+import Domain.Grammar.Coordination (Compound(..), Coordinated)
+import Domain.Grammar.Head (headLabel, isRelative)
 import Domain.Grammar.Modifier
   ( Nominal
   , NounModifier(..)
@@ -61,13 +60,17 @@ import Domain.Grammar.Modifier
   , nominalConjuncts
   , nominalShared
   )
+import Domain.Grammar.Relative (relativeClauseOf)
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
-import Features.Notation.Appositives (appositionOf, joinerLabel)
+import Features.Notation.Appositives (appositionOf)
 import Features.Notation.Complements (complementContinuations)
+import Features.Notation.Relatives (sortedModifiers, strayClauseLabel)
 import Features.Notation.Slants
   ( adjectiveBranch
   , adverbBranch
+  , coordinationBranch
+  , gapWith
   , possessiveBranch
   , slant
   )
@@ -79,36 +82,42 @@ diagrams valid = diagramOf <$> (analysisOf valid).alternatives
 
 diagramOf ∷ Sentence → Diagram
 diagramOf (SimpleSentence clause) = ClauseDiagram
-  { role: Primary
-  , first: nominalPart Primary Closing clause.subject
-  , rest: predicateContinuations clause.predicate
+  (clauseBaseline Primary clause)
+
+-- | A clause on a baseline of the role given: the sentence's, `Primary`,
+-- | or a relative clause's, `Secondary`, its dividers in that role too.
+clauseBaseline ∷ Role → Clause → Baseline
+clauseBaseline role clause =
+  { role
+  , first: nominalPart role Closing clause.subject
+  , rest: predicateContinuations role clause.predicate
   }
 
 -- | The predicate behind the subject–predicate divider: one part's verb
 -- | and what follows it, or a fork of the parts, then the shared object
 -- | behind the direct-object divider or the shared complement behind the
 -- | complement divider.
-predicateContinuations ∷ Predicate → Array Continuation
-predicateContinuations predicate =
+predicateContinuations ∷ Role → Predicate → Array Continuation
+predicateContinuations role predicate =
   case predicateComplementedParts predicate of
     Single part → onePart part
-    Coordinated parts → behindDivider (partsFork predicate parts) shares
+    Coordinated parts → behindDivider (partsFork role predicate parts) shares
   where
-  onePart part = behindDivider (Plain (verbSlot part.verb)) (partRest part)
-  shares = objectContinuations Primary Opening (predicateSharedObject predicate)
-    <> complementContinuations (phraseSlot Primary Opening)
+  onePart part = behindDivider (Plain (verbSlot part.verb)) (partRest role part)
+  shares = objectContinuations role Opening (predicateSharedObject predicate)
+    <> complementContinuations role (phraseSlot role Opening)
       (Subjective <$> predicateSharedComplement predicate)
   behindDivider slot rest =
-    Array.cons { divider: SubjectPredicate Primary, slot } rest
+    Array.cons { divider: SubjectPredicate role, slot } rest
 
 -- | What follows a part's verb: its object behind the direct-object
 -- | divider, then its complement behind the complement divider. An
 -- | object before an objective complement closes again, if compound,
 -- | before the complement's divider, which every conjunct shares.
-partRest ∷ ComplementedPart → Array Continuation
-partRest part =
-  objectContinuations Primary objectSides part.directObject
-    <> complementContinuations (phraseSlot Primary Opening) part.complement
+partRest ∷ Role → ComplementedPart → Array Continuation
+partRest role part =
+  objectContinuations role objectSides part.directObject
+    <> complementContinuations role (phraseSlot role Opening) part.complement
   where
   objectSides = maybe Opening sidesBefore part.complement
   sidesBefore complement = case complement of
@@ -117,9 +126,9 @@ partRest part =
 
 -- | The predicate's parts as a fork that opens after the divider, and
 -- | closes again before a shared object or complement.
-partsFork ∷ Predicate → Coordinated ComplementedPart → Part
-partsFork predicate parts = Forked
-  { role: Primary
+partsFork ∷ Role → Predicate → Coordinated ComplementedPart → Part
+partsFork role predicate parts = Forked
+  { role
   , joinerRole: Connector
   , sides
   , first: partConjunct parts.first
@@ -131,10 +140,7 @@ partsFork predicate parts = Forked
   shares = isJust (predicateSharedObject predicate)
     || isJust (predicateSharedComplement predicate)
   sides = if shares then OpeningAndClosing else Opening
-
--- | A predicate part's line: its verb, then its object and complement.
-partConjunct ∷ ComplementedPart → Conjunct
-partConjunct part = { first: verbSlot part.verb, rest: partRest part }
+  partConjunct part = { first: verbSlot part.verb, rest: partRest role part }
 
 -- | The object, if there is one, behind a direct-object divider, a
 -- | compound one on the sides given.
@@ -164,38 +170,38 @@ nominalFork role sides nominal phrases = Forked
   , shared: nounModifierBranch <$> nominalShared nominal
   }
   where
+  alone ∷ NounPhrase → Conjunct
   alone phrase = { first: phraseSlot role sides phrase, rest: [] }
-
--- | A gap's label and the conjunct after it.
-gapWith
-  ∷ ∀ a
-  . (a → Conjunct)
-  → { joiner ∷ Joiner, item ∷ a }
-  → { joiner ∷ String, conjunct ∷ Conjunct }
-gapWith conjunctOf gap =
-  { joiner: joinerLabel gap.joiner, conjunct: conjunctOf gap.item }
 
 verbSlot ∷ Verb → Slot
 verbSlot verb =
   { words: verb.words
   , branches: verbModifierBranch <$> verb.modifiers
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }
 
 -- | The head written as one label, a name's words joined by single
--- | spaces, its modifiers hanging under it, and its appositive after it
--- | with the appositive's own (P2-T05 rulings 1 and 4), in the role and
--- | on the sides of the part the slot fills (P2-T05b ruling 4).
+-- | spaces, its modifiers hanging under it, its relative clauses pending
+-- | on it, and its appositive after it with the appositive's own (P2-T05
+-- | rulings 1 and 4), in the role and on the sides of the part the slot
+-- | fills (P2-T05b ruling 4). A relative word's slot is its clause's port.
 phraseSlot ∷ Role → Sides → NounPhrase → Slot
 phraseSlot role sides phrase =
   { words: NonEmptyArray.singleton (headLabel phrase.head)
-  , branches: nounModifierBranch <$> phrase.modifiers
+  , branches: nounModifierBranch <$> sorted.others
   , appositive: apposition <$> phrase.appositive
+  , clauses: clauseBaseline Secondary <<< relativeClauseOf <$> sorted.clauses
+  , port: isRelative phrase.head
   }
   where
+  sorted = sortedModifiers phrase.modifiers
   apposition = appositionOf nounModifierBranch role sides
 
--- | A slot's modifier hangs on a `Secondary` slant (reference 2.6).
+-- | A slot's modifier hangs on a `Secondary` slant (reference 2.6). A
+-- | relative clause never reaches here past validation; see
+-- | `Features.Notation.Relatives`.
 nounModifierBranch ∷ NounModifier → Branch
 nounModifierBranch modifier = case modifier of
   Article word → slant Secondary word []
@@ -204,6 +210,7 @@ nounModifierBranch modifier = case modifier of
   Prepositional phrase → phraseBranch Secondary phrase
   Coordinate coordinated → coordinationBranch nounModifierBranch coordinated
   Possessive possessive → possessiveBranch possessive
+  RelativeClause relative → slant Secondary (strayClauseLabel relative) []
 
 verbModifierBranch ∷ VerbModifier → Branch
 verbModifierBranch modifier = case modifier of
@@ -211,19 +218,6 @@ verbModifierBranch modifier = case modifier of
   VerbModifier.Prepositional phrase → phraseBranch Secondary phrase
   VerbModifier.Coordinate coordinated →
     coordinationBranch verbModifierBranch coordinated
-
--- | Coordinated modifiers as one branch: each conjunct the branch it
--- | would be alone, on a `Secondary` slant, the line crossing them
--- | `Connector`, each gap labeled as a fork's is (P2-T04b ruling 2).
-coordinationBranch ∷ ∀ a. (a → Branch) → Coordinated a → Branch
-coordinationBranch branchOf coordinated = Coordination
-  { role: Secondary
-  , joinerRole: Connector
-  , first: branchOf coordinated.first
-  , rest: map gapOf coordinated.rest
-  }
-  where
-  gapOf gap = { joiner: joinerLabel gap.joiner, branch: branchOf gap.item }
 
 -- | The phrase in the role given: the preposition's adverbs hang from its
 -- | slant and the whole phrase's below its junction, in that role

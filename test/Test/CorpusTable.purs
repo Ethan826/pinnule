@@ -17,7 +17,7 @@ import Data.String (Pattern(..), split, trim)
 type TableRow = { id ∷ String, sentence ∷ String, tranche ∷ String }
 
 -- | The rows of the table's sentence and supplemental tables: each line
--- | of five or more cells whose first is an ID, C, S or D and two digits.
+-- | of five or more cells whose first is an ID (`isId`).
 tableRows ∷ String → Array TableRow
 tableRows text = Array.mapMaybe rowOf (split (Pattern "\n") text)
 
@@ -31,13 +31,18 @@ rowOf line = case map trim (split (Pattern "|") line) of
 sentenceRow ∷ String → String → String → Maybe TableRow
 sentenceRow id sentence tranche = Just { id, sentence, tranche }
 
--- | C, S or D followed by two digits: the Phase 2 rows and the Phase 3
--- | corpus rows (`docs/corpus/phase-3.md`).
+-- | C, S, D or DS followed by two digits: the Phase 2 rows, the Phase 3
+-- | corpus rows and its supplemental fixtures (`docs/corpus/phase-3.md`,
+-- | P3-T02b).
 isId ∷ String → Boolean
-isId text = Array.any matches [ "C", "S", "D" ]
-  && Array.length (split (Pattern "") text) == 3
-  && Array.all isDigit (Array.drop 1 (split (Pattern "") text))
+isId text = Array.any idWith [ "C", "S", "D", "DS" ]
   where
-  matches letter = Array.head (split (Pattern "") text) == Just letter
+  characters = split (Pattern "") text
+  idWith prefix =
+    Array.take (prefixLength prefix) characters
+      == split (Pattern "") prefix
+      && Array.length characters == prefixLength prefix + 2
+      && Array.all isDigit (Array.drop (prefixLength prefix) characters)
+  prefixLength prefix = Array.length (split (Pattern "") prefix)
   isDigit character = Array.elem character
     (split (Pattern "") "0123456789")

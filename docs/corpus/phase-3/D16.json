@@ -1,0 +1,26 @@
+{
+  "format": 2,
+  "sentence": "He did what was right.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "He" } },
+      "predicate": {
+        "verb": { "words": ["did"] },
+        "directObject": {
+          "head": { "understood": { "noun": "thing" } },
+          "modifiers": [
+            {
+              "relativeClause": {
+                "subject": { "head": { "relative": "what" } },
+                "predicate": {
+                  "verb": { "words": ["was"] },
+                  "subjectiveComplement": { "adjective": "right" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -20,13 +20,20 @@
 -- | crossing (`Domain.Contact.supports`; review 4, F1). All of it is a
 -- | least offset, as Kennedy's is, and the fit takes the most any of it
 -- | needs; the drop is `Domain.ReserveDrop`.
+-- |
+-- | Each check has a fast path, taken only when no side has a ray (the
+-- | P3-T02a follow-up): the fit is then Kennedy's and the shelf's alone,
+-- | and no ray is met; the general paths (`fitClearGeneral`,
+-- | `raysMetGeneral`) give exactly the same there, which the tests pin.
 module Domain.Reserve
   ( Reserving
   , USpan
   , fitClear
+  , fitClearGeneral
   , sideOf
   , spanPast
   , raysMet
+  , raysMetGeneral
   , withinReach
   ) where
 
@@ -36,10 +43,10 @@ import Data.Array as Array
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe, maybe)
 import Data.Tuple (Tuple(..))
-import Domain.Clip (Fraction, Vertex, roundedDown, roundedUp, xsWithin)
-import Domain.Contact (supports)
+import Domain.Clip (Fraction, roundedDown, roundedUp)
 import Domain.Extent (Extent, TenthPoint, fit)
 import Domain.Geometry (Units)
+import Domain.RayPast (pastStart)
 import Domain.Shear
   ( Heading(..)
   , Ray
@@ -48,7 +55,6 @@ import Domain.Shear
   , fromFortieths
   , fromUnits
   , negateSheared
-  , shearedCorner
   , toFortieths
   , unitsAtLeast
   )
@@ -69,14 +75,25 @@ type USpan = { least ∷ BigInt, greatest ∷ BigInt }
 
 -- | The least offset along x at which `next` clears `placed`: Kennedy's
 -- | fit of their extents, the rays and the shelf; `Nothing` when nothing
--- | constrains it.
+-- | constrains it. With no ray on either side, the rays are not visited.
 fitClear
   ∷ ∀ a b
   . Units
   → Record (Reserving (extent ∷ Extent | a))
   → Record (Reserving (extent ∷ Extent | b))
   → Maybe Units
-fitClear gap placed next = maximum
+fitClear gap placed next
+  | Array.null placed.rays && Array.null next.rays = unrayedFit gap placed next
+  | otherwise = fitClearGeneral gap placed next
+
+-- | `fitClear` by its general path, whatever the sides hold.
+fitClearGeneral
+  ∷ ∀ a b
+  . Units
+  → Record (Reserving (extent ∷ Extent | a))
+  → Record (Reserving (extent ∷ Extent | b))
+  → Maybe Units
+fitClearGeneral gap placed next = maximum
   ( Array.fromFoldable (fit gap placed.extent next.extent)
       <> raysFit (fromUnits gap) placed next
       <> shelfFit (fromUnits gap) placed.shelf next.shelf
@@ -103,9 +120,16 @@ sideOf extent pieces =
 -- | and the gap whose half-line shares some height with it (`raysCross`,
 -- | review 4, F2). The two rays one connector consumes are never both
 -- | here: the connector's placing takes them out first
--- | (`Features.Layout.Connector`).
+-- | (`Features.Layout.Connector`). With no ray on any piece, none is met,
+-- | and the pieces are not visited.
 raysMet ∷ ∀ r. Units → Array (Record (Reserving r)) → Boolean
-raysMet gap pieces = Array.any rayMet (Array.mapWithIndex Tuple pieces)
+raysMet gap pieces
+  | Array.all (Array.null <<< _.rays) pieces = false
+  | otherwise = raysMetGeneral gap pieces
+
+-- | `raysMet` by its general path, whatever the pieces hold.
+raysMetGeneral ∷ ∀ r. Units → Array (Record (Reserving r)) → Boolean
+raysMetGeneral gap pieces = Array.any rayMet (Array.mapWithIndex Tuple pieces)
   where
   margin = fromUnits gap
   rayMet (Tuple index piece) = Array.any (metByOthers (othersThan index pieces))
@@ -133,6 +157,18 @@ withinReach margin ray span = span.least < middle + width
   where
   middle = toFortieths ray.start.u
   width = toFortieths (besideRay margin ray)
+
+-- | Kennedy's fit and the shelf's, the rays left unvisited.
+unrayedFit
+  ∷ ∀ a b
+  . Units
+  → Record (Reserving (extent ∷ Extent | a))
+  → Record (Reserving (extent ∷ Extent | b))
+  → Maybe Units
+unrayedFit gap placed next = maximum
+  ( Array.fromFoldable (fit gap placed.extent next.extent)
+      <> shelfFit (fromUnits gap) placed.shelf next.shelf
+  )
 
 -- | Whether two rays, where they stand, lie within both reaches and the
 -- | margin of each other in u, open, as `withinReach` is, and share some
@@ -196,40 +232,3 @@ raysApart margin first second = unitsAtLeast
   ( first.start.u <> first.reach <> second.reach <> margin
       <> negateSheared second.start.u
   )
-
--- | The u of every point of the shape past the ray's start, if any lies
--- | strictly past it; none of the stroke the ray starts on.
-pastStart ∷ Ray → Array TenthPoint → Array (Array Fraction)
-pastStart ray shape
-  | supports ray shape = []
-  | otherwise = pastStartOf ray (map shearedCorner shape)
-
--- | The u of the sheared corners past the ray's start, by its heading.
-pastStartOf ∷ Ray → Array Vertex → Array (Array Fraction)
-pastStartOf ray sheared = case ray.heading of
-  Downward → belowStart start sheared
-  Upward → aboveStart start sheared
-  where
-  start = toFortieths ray.start.y
-
-belowStart ∷ BigInt → Array Vertex → Array (Array Fraction)
-belowStart start sheared =
-  maybe [] (partBelow start sheared) (maximum (map _.y sheared))
-
-aboveStart ∷ BigInt → Array Vertex → Array (Array Fraction)
-aboveStart start sheared =
-  maybe [] (partAbove start sheared) (minimum (map _.y sheared))
-
--- | The u of the shape from a height down to its deepest point, if that
--- | lies below the height.
-partBelow ∷ BigInt → Array Vertex → BigInt → Array (Array Fraction)
-partBelow height sheared deepest
-  | deepest > height = [ xsWithin height deepest sheared ]
-  | otherwise = []
-
--- | The u of the shape from its highest point down to a height, if that
--- | lies above the height.
-partAbove ∷ BigInt → Array Vertex → BigInt → Array (Array Fraction)
-partAbove height sheared highest
-  | highest < height = [ xsWithin highest height sheared ]
-  | otherwise = []

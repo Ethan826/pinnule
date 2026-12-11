@@ -16,7 +16,7 @@ import Prelude
 import Data.Maybe (maybe')
 import Domain.Grammar.Coordination (Coordinated)
 import Domain.Grammar.Modifier (NounModifier(..))
-import Domain.Grammar.VerbModifier (VerbModifier(Adverb))
+import Domain.Grammar.VerbModifier (VerbModifier, VerbModifierOf(Adverb))
 import Domain.Grammar.VerbModifier as VerbModifier
 import Features.FromDependencies.Adverbs (adjectiveWith, adverbWith)
 import Features.FromDependencies.Coordinations

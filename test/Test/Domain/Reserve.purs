@@ -2,7 +2,17 @@
 -- | each case is worked by hand in sheared coordinates, u = x - 3y/4. A
 -- | connector 8 units wide reaches 5 units across u each side of its
 -- | ray (half its width over 4/5), and every case keeps a gap of 2.
-module Test.Domain.Reserve (reserveSpec) where
+module Test.Domain.Reserve
+  ( reserveSpec
+  , Side
+  , side
+  , box
+  , down
+  , up
+  , shelf
+  , gap
+  , raysOnly
+  ) where
 
 import Prelude
 

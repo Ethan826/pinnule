@@ -5,8 +5,10 @@
 -- | its list of modifiers, which the format reads the same as the string
 -- | when the list is empty; a test that decodes the text back to the
 -- | analysis it came from checks this writer as well. Strings escape only
--- | the quotation mark and the backslash, which is all the generated words
--- | and sentences need; no control character is written.
+-- | the quotation mark and the backslash (`Test.AnalysisText`). A part's
+-- | complement, a relative clause, a relative word and an understood head
+-- | are written as P3-T01 and P3-T02b spell them; a part with no
+-- | complement is written as before.
 module Test.AnalysisEncoding (encodedAnalysis) where
 
 import Prelude
@@ -14,18 +16,25 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..), maybe)
-import Data.String (Pattern(..), Replacement(..), joinWith, replaceAll)
 import Domain.Grammar
   ( Analysis
+  , Clause
+  , ComplementedPart
   , Predicate
-  , PredicatePart
   , Sentence(..)
-  , predicateParts
+  , predicateComplementedParts
   , predicateShared
   , predicateSharedObject
   )
-import Domain.Grammar.Coordination (Compound(..), Coordinated, Joiner(..))
+import Domain.Grammar.Complement (Attribute(..), Complement(..))
+import Domain.Grammar.Coordination
+  ( Compound(..)
+  , Coordinated
+  , Joiner(Conjunction)
+  )
+import Domain.Grammar.Coordination as Coordination
 import Domain.Grammar.Head (Head(..))
+import Domain.Grammar.Relative (RelativeClause, relativeClauseOf)
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
@@ -44,6 +53,7 @@ import Domain.Grammar.Possessive as Possession
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Domain.Grammar.Word (nameWordText)
+import Test.AnalysisText (categorized, field, list, object, quoted)
 
 -- | The analysis as a format 2 document.
 encodedAnalysis ∷ Analysis → String
@@ -55,7 +65,10 @@ encodedAnalysis analysis = object
   ]
 
 sentence ∷ Sentence → String
-sentence (SimpleSentence clause) = object
+sentence (SimpleSentence clause) = clauseOf clause
+
+clauseOf ∷ Clause → String
+clauseOf clause = object
   [ field "subject" (nominal clause.subject)
   , field "predicate" (predicateOf clause.predicate)
   ]
@@ -63,7 +76,7 @@ sentence (SimpleSentence clause) = object
 -- | A predicate: one part's fields, or the `conjuncts` form (P2-T04
 -- | ruling 1).
 predicateOf ∷ Predicate → String
-predicateOf predicate = case predicateParts predicate of
+predicateOf predicate = case predicateComplementedParts predicate of
   Single part → object (partFields part)
   Coordinated parts → object (coordinatedFields parts)
   where
@@ -74,16 +87,34 @@ predicateOf predicate = case predicateParts predicate of
     (pure <<< field "sharedObject" <<< nominal)
     (predicateSharedObject predicate)
 
-partFields ∷ PredicatePart → Array String
+partFields ∷ ComplementedPart → Array String
 partFields part =
   [ field "verb" (verbObject part.verb.words part.verb.modifiers)
   , field "directObject" (maybe "null" nominal part.directObject)
   ]
+    <> maybe [] (pure <<< complementField) part.complement
   where
   verbObject words modifiers = object
     [ field "words" (list (map quoted (NonEmptyArray.toArray words)))
     , field "modifiers" (list (map verbModifier modifiers))
     ]
+
+-- | A complement under the key of its kind (P3-T01 ruling 1).
+complementField ∷ Complement → String
+complementField complement = case complement of
+  Subjective attributes → field "subjectiveComplement" (attributesOf attributes)
+  Objective attributes → field "objectiveComplement" (attributesOf attributes)
+  where
+  attributesOf found = case found of
+    Single attribute → attributeOf attribute
+    Coordinated coordinated →
+      object (coordinationFields attributeOf coordinated [])
+
+attributeOf ∷ Attribute → String
+attributeOf attribute = case attribute of
+  NounAttribute phrase → nounPhrase phrase
+  AdjectiveAttribute (AdjectivePhrase adjective) →
+    categorized "adjective" (wordObject adjective.word adjective.modifiers)
 
 -- | A nominal: its noun phrase, or the `conjuncts` form.
 nominal ∷ Nominal → String
@@ -113,7 +144,7 @@ coordinationFields itemOf coordinated shared =
 joinerOf ∷ Joiner → String
 joinerOf joiner = case joiner of
   Conjunction word → categorized "conjunction" (quoted word)
-  Understood word → categorized "understood" (quoted word)
+  Coordination.Understood word → categorized "understood" (quoted word)
 
 nounPhrase ∷ NounPhrase → String
 nounPhrase phrase = object
@@ -150,6 +181,8 @@ headOf head = case head of
   Noun word → categorized "noun" (quoted word)
   Pronoun word → categorized "pronoun" (quoted word)
   Name words → categorized "name" (wordList words)
+  Relative word → categorized "relative" (quoted word)
+  Understood understood → categorized "understood" (headOf understood)
   where
   wordList words =
     list (map (quoted <<< nameWordText) (NonEmptyArray.toArray words))
@@ -179,6 +212,11 @@ nounModifier modifier = case modifier of
   Prepositional phrase → categorized "phrase" (prepPhrase phrase)
   Coordinate coordinated → modifiersOf nounModifier coordinated
   Possessive possessive → possessiveOf possessive
+  RelativeClause relative → relativeClauseJson relative
+
+relativeClauseJson ∷ RelativeClause → String
+relativeClauseJson relative =
+  categorized "relativeClause" (clauseOf (relativeClauseOf relative))
 
 verbModifier ∷ VerbModifier → String
 verbModifier modifier = case modifier of
@@ -210,22 +248,3 @@ wordObject word modifiers = object
   [ field "word" (quoted word)
   , field "modifiers" (list (map adverbOf modifiers))
   ]
-
--- | An object whose one key is the category.
-categorized ∷ String → String → String
-categorized category value = object [ field category value ]
-
-object ∷ Array String → String
-object fields = "{" <> joinWith "," fields <> "}"
-
-list ∷ Array String → String
-list items = "[" <> joinWith "," items <> "]"
-
-field ∷ String → String → String
-field key value = quoted key <> ":" <> value
-
-quoted ∷ String → String
-quoted text = "\"" <> escaped <> "\""
-  where
-  escaped = replaceAll (Pattern "\"") (Replacement "\\\"")
-    (replaceAll (Pattern "\\") (Replacement "\\\\") text)

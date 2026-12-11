@@ -18,11 +18,10 @@
 -- | extent is that of its words and branches; its stretch is drawn by
 -- | whoever holds the line and occupies nothing here.
 -- |
--- | A slot with no appositive is measured as before appositives, with no
--- | group built and nothing fitted (P2-T05 review F7): the depth scans
--- | measure slots many times. The path is chosen before anything is
--- | measured, so a slot with an appositive measures its noun's group once
--- | (review round 2, F1).
+-- | A slot with no appositive builds no group and fits nothing (P2-T05
+-- | review F7); the path is chosen before anything is measured (review
+-- | round 2, F1). Its port and pending clauses come last
+-- | (`Features.Layout.SlotClauses`, P3-T02b).
 module Features.Layout.Slot
   ( module Exports
   , SlotParts
@@ -57,6 +56,7 @@ import Features.Layout.Attachments (Placed, placedBranches)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Reserved (overlayClear)
 import Features.Layout.SlotAppositive (Appositive, placedAppositive)
+import Features.Layout.SlotClauses (connectedSlot)
 import Features.Layout.SlotGroup
   ( Group
   , SlotBranches
@@ -86,10 +86,13 @@ slotWords = "a slot's words and branches"
 -- | tree order, to lay out its words or a branch.
 slotFragmentWith
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
-slotFragmentWith branches style line slot = case slot.appositive of
-  Just (SimpleApposition appositive) →
-    appositiveSlot appositive branches style line slot
-  _ → plainSlot branches style line slot
+slotFragmentWith branches style line slot =
+  measuredSlot >>= connectedSlot branches.clause style line slot
+  where
+  measuredSlot = case slot.appositive of
+    Just (SimpleApposition appositive) →
+      appositiveSlot appositive branches style line slot
+    _ → plainSlot branches style line slot
 
 -- | The merged extent of the slot's branches alone.
 branchesExtent ∷ SlotParts → Extent

@@ -1,0 +1,27 @@
+{
+  "format": 2,
+  "sentence": "The girl who painted the fence smiled.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "girl" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "relative": "who" } },
+              "predicate": {
+                "verb": { "words": ["painted"] },
+                "directObject": {
+                  "head": { "noun": "fence" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["smiled"] } }
+    }
+  ]
+}

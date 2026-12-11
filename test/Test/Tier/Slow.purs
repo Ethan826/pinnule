@@ -41,6 +41,7 @@ import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
 import Test.Features.LayoutNamesGenerated (layoutNamesGenerated)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
 import Test.Features.LayoutProperties (layoutProperties)
+import Test.Features.LayoutRelativesGenerated (layoutRelativesGenerated)
 import Test.Features.LayoutRiseInPlace (layoutRiseInPlaceSpec)
 import Test.Features.LayoutScanBudget (layoutScanBudgetSpec)
 import Test.Features.NotationProperties (notationProperties)
@@ -96,6 +97,7 @@ groups =
   , compareProperties
   , shearProperties
   , layoutConnectorsGenerated
+  , layoutRelativesGenerated
   ]
 
 -- | The group under one more describe, where the fast tier runs it.

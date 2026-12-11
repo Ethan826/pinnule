@@ -23,19 +23,18 @@ module Features.Layout (Crossed, layout, layoutCrossings) where
 
 import Prelude
 
-import Data.Array as Array
 import Data.Bifunctor (bimap)
 import Data.Either (Either)
 import Data.Variant (Variant, expand)
-import Domain.Diagram (Baseline, Diagram(..), Role)
-import Domain.Fragment (Crossing)
-import Domain.Geometry (Point(..), Units)
-import Domain.Primitive (Drawing, Primitive(..), Segment, segmentBounds)
+import Domain.Diagram (Baseline, Diagram(..))
+import Domain.Fragment (Crossing, Fragment)
+import Domain.Primitive (Drawing)
 import Domain.TextMetrics (MeasureErrors)
 import Features.Layout.Branch (partFragment)
+import Features.Layout.ClauseLevel (clauseLevel)
 import Features.Layout.Failure (LayoutFailure, PlacementErrors)
-import Features.Layout.Line (Measured, lineOf, linePieces)
-import Features.Layout.Style (Style, strokeFor)
+import Features.Layout.Line (lineOf)
+import Features.Layout.Style (Style)
 
 -- | A drawing and the crossings its dotted lines may make.
 type Crossed = { drawing ∷ Drawing, crossings ∷ Array Crossing }
@@ -52,7 +51,7 @@ layout
   → Diagram
   → Either (Variant (MeasureErrors (PlacementErrors r))) Drawing
 layout style (ClauseDiagram baseline) =
-  bimap expand (drawingOf style baseline.role) (clauseOf style baseline)
+  bimap expand drawingOf (clauseOf style baseline)
 
 -- | What `layout` draws, laid out once, with each dotted line a
 -- | coordination of modifiers draws and the stretches of its own
@@ -67,34 +66,19 @@ layoutCrossings
 layoutCrossings style (ClauseDiagram baseline) =
   bimap expand crossedOf (clauseOf style baseline)
   where
-  crossedOf measured =
-    { drawing: drawingOf style baseline.role measured
-    , crossings: measured.fragment.crossings
-    }
+  crossedOf level =
+    { drawing: drawingOf level, crossings: level.crossings }
 
--- | The clause's slots measured on one baseline.
-clauseOf ∷ Style → Baseline → Either LayoutFailure Measured
-clauseOf style baseline = lineOf style (const (partFragment style))
-  baseline.first
-  baseline.rest
+-- | The clause's slots measured on one baseline, drawn under them in its
+-- | role, the stopping level of every clause pending on it
+-- | (`Features.Layout.ClauseLevel`, P3-T02b).
+clauseOf ∷ Style → Baseline → Either LayoutFailure Fragment
+clauseOf style baseline =
+  lineOf style (const (partFragment style))
+    baseline.first
+    baseline.rest >>= clauseLevel style baseline.role
 
--- | The clause's fragment under its baseline of the role, in pieces.
-drawingOf ∷ Style → Role → Measured → Drawing
-drawingOf style role measured =
-  { bounds: Array.foldl append clause.bounds (map segmentBounds lines)
-  , primitives: map SegmentPrimitive lines <> clause.primitives
-  }
-  where
-  clause = measured.fragment
-  Point left = clause.anchors.left
-  Point right = clause.anchors.right
-  lines = map (lineAt style role left.y)
-    (linePieces left.x right.x measured.gaps)
-
--- | One piece of the baseline at the height given.
-lineAt ∷ Style → Role → Units → { from ∷ Units, to ∷ Units } → Segment
-lineAt style role y piece =
-  { from: Point { x: piece.from, y }
-  , to: Point { x: piece.to, y }
-  , stroke: strokeFor style role
-  }
+-- | What the clause's level draws: its baseline first, in pieces, then
+-- | its parts, then each clause hung under it with its connector.
+drawingOf ∷ Fragment → Drawing
+drawingOf level = { bounds: level.bounds, primitives: level.primitives }

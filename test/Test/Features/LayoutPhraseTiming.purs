@@ -27,6 +27,22 @@
 -- | | `onlyChain` | 1066 | 2200 |
 -- | | `widenedChain` | 478 | 960 |
 -- | | `applesNested` | 3009 | 6100 |
+-- |
+-- | The mutants tried on 2026-12-10 (P3-T02b, carrying P3-T01b's Codex
+-- | gate, F3), each made in place and reverted:
+-- |
+-- | | Case | Mutant | Guard |
+-- | |---|---|---|
+-- | | `applesNested` | cache off | ceiling (12220 words) |
+-- | | `applesNested` | scan off | none: passes |
+-- | | `onlyChain`, `widenedChain` | cache off | none: pass |
+-- |
+-- | Cache off: `ObjectCache.keptShifted` keeps nothing, so each object is
+-- | measured again at every step. Scan off: `CoordinationDepth.screened`
+-- | rules no step out, so every step is hung.
+-- |
+-- | No mutant yet found makes `onlyChain` or `widenedChain` fail: the
+-- | cache is not the work they guard. Finding theirs is left open.
 module Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec) where
 
 import Prelude
@@ -73,7 +89,7 @@ layoutPhraseTimingSpec = do
         , name: "widenedChain"
         , ceiling: widenedChainCeiling
         }
-  describe "Features.Layout, coordinated phrases nested, words measured" do
+  describe coordinatedName do
     it "draws \"I sat for apples and by me.\" three deep within its count"
       do
         countedWithin
@@ -82,6 +98,8 @@ layoutPhraseTimingSpec = do
           , ceiling: applesNestedCeiling
           }
   where
+  coordinatedName =
+    "Features.Layout, coordinated phrases nested, counted in a child process"
   phraseCases = "Test.PhraseTimingCases"
   coordinatedCases = "Test.CoordinatedTimingCases"
 

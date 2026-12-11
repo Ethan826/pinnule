@@ -77,7 +77,8 @@ commandSpec = describe "Program.Command, the command line" do
       { stdout: ""
       , stderr: "sentence: expected a string, found 5\n"
           <> "alternatives[0].subject.head: expected one key: \"noun\", "
-          <> "\"pronoun\" or \"name\", found the key \"verb\"\n"
+          <> "\"pronoun\", \"name\", \"relative\" or \"understood\", found "
+          <> "the key \"verb\"\n"
           <> "alternatives[0].predicate.directObject: expected an object or "
           <> "null, found \"x\"\n"
       , exit: 1

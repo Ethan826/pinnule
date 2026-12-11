@@ -1,0 +1,42 @@
+{
+  "format": 2,
+  "sentence": "The thirteen colonies were welded together by the measures which Samuel Adams framed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "colonies" },
+        "modifiers": [{ "article": "The" }, { "adjective": "thirteen" }]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["were", "welded"],
+          "modifiers": [
+            { "adverb": "together" },
+            {
+              "phrase": {
+                "preposition": "by",
+                "object": {
+                  "head": { "noun": "measures" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "relativeClause": {
+                        "subject": {
+                          "head": { "name": ["Samuel", "Adams"] }
+                        },
+                        "predicate": {
+                          "verb": { "words": ["framed"] },
+                          "directObject": { "head": { "relative": "which" } }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

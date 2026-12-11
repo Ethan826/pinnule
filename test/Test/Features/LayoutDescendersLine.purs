@@ -114,6 +114,8 @@ layoutDescendersLineSpec =
                 { words: NonEmptyArray.singleton "xxxxxxg"
                 , branches: [ coordinationOf "m" "n" ]
                 , appositive: Nothing
+                , clauses: []
+                , port: false
                 }
                 (slotOf "v" [])
                 []
@@ -149,6 +151,8 @@ phraseWith object modifiers adverbs = clause (slotOf "s" [])
           }
       ]
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }
   []
 
@@ -174,6 +178,8 @@ subjectWith branches = clause
   { words: NonEmptyArray.singleton "xxxxgxxxxxg"
   , branches
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }
   (slotOf "v" [])
   []

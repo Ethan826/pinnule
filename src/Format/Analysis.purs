@@ -10,7 +10,11 @@
 -- | (`Format.Analysis.CoordinatedModifiers`, P2-T04b ruling 1). A noun
 -- | phrase's head may be a name, its modifiers possessives, and it may
 -- | carry an appositive (`Format.Analysis.Head`,
--- | `Format.Analysis.Possessive`, P2-T05 rulings 1, 3 and 4). A field
+-- | `Format.Analysis.Possessive`, P2-T05 rulings 1, 3 and 4), and a
+-- | relative clause, its head a relative pronoun or an understood word
+-- | (`Format.Analysis.Clause`, `Format.Analysis.Relative`, P3-T02b
+-- | rulings 2 and 3). The sentence's clause and a relative clause are read
+-- | alike (`Format.Analysis.Clause`). A field
 -- | that holds nothing may be left out, written empty or written null; any
 -- | field the format does not know is refused, and a key the format
 -- | reserves for a later tranche is refused as not supported yet. A
@@ -32,45 +36,18 @@ import Data.Either (Either(..))
 import Data.Int (toNumber)
 import Data.Maybe (Maybe(..), maybe)
 import Data.Variant (Variant, inj)
-import Domain.Grammar
-  ( Analysis
-  , Clause
-  , ComplementedPart
-  , Predicate
-  , Sentence(..)
-  , Verb
-  , mkComplementedPredicate
-  )
-import Domain.Grammar.Coordination (Compound(..))
+import Domain.Grammar (Analysis, Sentence(..))
 import Foreign.Object as Object
-import Format.Analysis.Complement
-  ( attribute
-  , complementOf
-  , complementsBesideShared
-  , partComplementKeys
-  , predicateDecoded
-  )
-import Format.Analysis.Conjuncts (conjunctsKey)
-import Format.Analysis.Coordination
-  ( coordinationFields
-  , coordinationKeys
-  , ownObjectsBesideShared
-  )
-import Format.Analysis.Modifier (listField)
-import Format.Analysis.Nominal (nominal, verbModifier)
+import Format.Analysis.Clause (sentenceClause)
 import Format.Json
   ( DecodeFailure
-  , Decoded
   , Decoder
-  , Fields
-  , andThen
   , decodeJson
   , field
   , foundOf
   , mapDecoder
   , nonEmptyArrayOf
   , objectOf
-  , optionalField
   , parsedText
   , refined
   , string
@@ -105,7 +82,7 @@ analysis = objectOf [ "format", "sentence", "alternatives" ] fieldsOf
     alternatives ← field "alternatives" sentences fields
     in { sentence, alternatives }
   sentences = nonEmptyArrayOf "at least one alternative"
-    (mapDecoder SimpleSentence clause)
+    (mapDecoder SimpleSentence sentenceClause)
 
 -- | The number 2, and nothing else.
 version ∷ Decoder Unit
@@ -114,81 +91,6 @@ version = refined (show formatVersion) isCurrent wholeNumber
   isCurrent number
     | number == formatVersion = Just unit
     | otherwise = Nothing
-
-clause ∷ Decoder Clause
-clause = objectOf [ "subject", "predicate" ] fieldsOf
-  where
-  fieldsOf fields = ado
-    subject ← field "subject" nominal fields
-    predicate ← field "predicate" predicateDecoder fields
-    in { subject, predicate }
-
--- | A verb with its object and complement, or, in the `conjuncts` form, a
--- | coordination of such parts with the object, the complement and the
--- | modifiers they share (P2-T04 ruling 1, P3-T01 ruling 1). Each form
--- | refuses the other's keys as unknown.
-predicateDecoder ∷ Decoder Predicate
-predicateDecoder = { expected: "an object", decode }
-  where
-  decode path json = (formOf json).decode path json
-  formOf json
-    | caseJsonObject false (Object.member conjunctsKey) json =
-        coordinatedPredicate
-    | otherwise = singlePredicate
-
--- | One part, checked as a predicate is (P3-T01 ruling 2).
-singlePredicate ∷ Decoder Predicate
-singlePredicate = objectOf partKeys single
-  where
-  single fields = andThen (builtSingle fields) (partFields fields)
-  builtSingle fields found = predicateDecoded fields
-    ( mkComplementedPredicate
-        { parts: Single found
-        , sharedObject: Nothing
-        , sharedComplement: Nothing
-        , shared: []
-        }
-    )
-
--- | Parts coordinated, with the object, the complement and the modifiers
--- | they share.
-coordinatedPredicate ∷ Decoder Predicate
-coordinatedPredicate = objectOf
-  (coordinationKeys <> [ "sharedObject", "sharedComplement" ])
-  coordinationOf
-  where
-  coordinationOf fields = andThen (built fields) ado
-    coordination ← coordinationFields part verbModifier fields
-    sharedObject ← optionalField "sharedObject" nominal fields
-    sharedComplement ← optionalField "sharedComplement" attribute fields
-    _ ← ownObjectsBesideShared fields
-    _ ← complementsBesideShared fields
-    in { coordination, sharedObject, sharedComplement }
-  built fields found = predicateDecoded fields
-    ( mkComplementedPredicate
-        { parts: Coordinated found.coordination.coordinated
-        , sharedObject: found.sharedObject
-        , sharedComplement: found.sharedComplement
-        , shared: found.coordination.shared
-        }
-    )
-
--- | The fields of a predicate part.
-partKeys ∷ Array String
-partKeys = [ "verb", "directObject" ] <> partComplementKeys
-
--- | One part of a predicate: a verb, its object and its complement, if
--- | any.
-part ∷ Decoder ComplementedPart
-part = objectOf partKeys partFields
-
-verbDecoder ∷ Decoder Verb
-verbDecoder = objectOf [ "words", "modifiers" ] fieldsOf
-  where
-  fieldsOf fields = ado
-    words ← field "words" (nonEmptyArrayOf "at least one word" string) fields
-    modifiers ← listField "modifiers" verbModifier fields
-    in { words, modifiers }
 
 -- | The analysis, or every failure in the text; a document of any format
 -- | but 2 fails once, at its root, whatever else is wrong with it.
@@ -221,11 +123,3 @@ versionFailure = caseJsonObject Nothing (failureOf <<< Object.lookup "format")
   isNumber number = caseJsonNumber false (_ == number)
   retiredFormat = inj (Proxy ∷ Proxy "retiredFormat") unit
   unknownFormat = inj (Proxy ∷ Proxy "unknownFormat") <<< foundOf
-
--- | A part's fields read: its verb, its object and its complement.
-partFields ∷ Fields → Decoded ComplementedPart
-partFields fields = ado
-  verb ← field "verb" verbDecoder fields
-  directObject ← optionalField "directObject" nominal fields
-  complement ← complementOf fields
-  in { verb, directObject, complement }

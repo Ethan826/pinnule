@@ -46,6 +46,7 @@ import Format.Analysis.Coordination (failureAt, holds, joinedPath)
 import Format.Analysis.Later (refusedAs)
 import Format.Analysis.Modifier (modifiedWord)
 import Format.Analysis.Nominal (conjunctAt, nounPhraseAt)
+import Format.Analysis.Scope (Scope)
 import Format.Json
   ( DecodeFailure
   , Decoded
@@ -85,44 +86,44 @@ phraseRefused = "a phrase as complement is not drawn yet"
 takesNoObject ∷ String
 takesNoObject = "a subjective complement takes no object"
 
--- | An attribute standing alone, its noun phrase read as any is.
-singleAttribute ∷ Decoder Attribute
-singleAttribute = attributeItem (nounPhraseAt 0)
-
--- | A conjunct of a compound attribute, its noun phrase read as a
--- | compound object's conjunct is.
-conjunctAttribute ∷ Decoder Attribute
-conjunctAttribute = attributeItem (conjunctAt 0)
-
 -- | An attribute, or a compound of attributes in the `conjuncts` form,
--- | whose noun phrases are read as a compound object's conjuncts are: a
--- | compound appositive on one is refused at its path (P2-T05b ruling 5).
-attribute ∷ Decoder (Compound Attribute)
-attribute = { expected: "an object", decode }
+-- | its levels counted from the clause's (`depth`), whose noun phrases are
+-- | read as a compound object's conjuncts are: a compound appositive on
+-- | one is refused at its path (P2-T05b ruling 5).
+attribute ∷ Scope → Int → Decoder (Compound Attribute)
+attribute scope depth = { expected: "an object", decode }
   where
   decode path json = (formOf json).decode path json
   formOf json
     | caseJsonObject false (Object.member conjunctsKey) json = coordinated
-    | otherwise = mapDecoder Single singleAttribute
+    | otherwise = mapDecoder Single single
+  single = attributeItem depth (nounPhraseAt scope depth)
+  conjunct = attributeItem depth (conjunctAt scope depth)
   coordinated = objectOf [ conjunctsKey, joinersKey, "correlative" ]
     coordinationOf
   coordinationOf fields = ado
-    joined ← joinedConjuncts conjunctAttribute fields
+    joined ← joinedConjuncts conjunct fields
     correlative ← optionalField "correlative" string fields
     in Coordinated { first: joined.first, rest: joined.rest, correlative }
 
 -- | The part's complement, from its two fields: none, either one, and
--- | both refused at the subjective one.
-complementOf ∷ Fields → Decoded (Maybe Complement)
-complementOf fields = andThen chosen ado
-  subjective ← optionalField subjectiveKey attribute fields
-  objective ← optionalField objectiveKey attribute fields
-  in { subjective, objective }
+-- | both refused at the subjective one, once, after the fields' own
+-- | failures, when both are written and not null, whether or not each
+-- | decodes (P3-T01b's Codex gate, F1).
+complementOf ∷ Scope → Int → Fields → Decoded (Maybe Complement)
+complementOf scope depth fields =
+  if holdsBoth then read *> bothRefused else andThen chosen read
   where
+  read = ado
+    subjective ← optionalField subjectiveKey (attribute scope depth) fields
+    objective ← optionalField objectiveKey (attribute scope depth) fields
+    in { subjective, objective }
+  holdsBoth = holds subjectiveKey fields.object
+    && holds objectiveKey fields.object
+  bothRefused = refuseAt (atField subjectiveKey fields.path) takesNoObject
+    "an object"
   chosen { subjective, objective } = case subjective, objective of
-    Just _, Just _ → refuseAt (atField subjectiveKey fields.path)
-      takesNoObject
-      "an object"
+    Just _, Just _ → bothRefused
     Just attributes, Nothing → chosenAs Subjective attributes
     Nothing, Just attributes → chosenAs Objective attributes
     Nothing, Nothing → pure Nothing
@@ -211,10 +212,10 @@ expectedFor fields failure = case failure of
 compoundExpected ∷ Fields → CompoundFailure → String
 compoundExpected fields refused = (failureAt fields refused).expected
 
--- | One attribute: a noun phrase, by the reader given, an adjective, or a
--- | phrase, refused.
-attributeItem ∷ Decoder NounPhrase → Decoder Attribute
-attributeItem nounPhrase = { expected: "an object", decode }
+-- | One attribute `depth` levels down: a noun phrase, by the reader
+-- | given, an adjective, or a phrase, refused.
+attributeItem ∷ Int → Decoder NounPhrase → Decoder Attribute
+attributeItem depth nounPhrase = { expected: "an object", decode }
   where
   decode path json = (formOf json).decode path json
   formOf json
@@ -223,7 +224,8 @@ attributeItem nounPhrase = { expected: "an object", decode }
   nounAttribute = mapDecoder NounAttribute nounPhrase
   keyed = keyedOf (NonEmptyArray.singleton (Tuple "adjective" adjective))
     [ Tuple "phrase" (refusedAs phraseRefused) ]
-  adjective = mapDecoder AdjectiveAttribute (modifiedWord AdjectivePhrase 0)
+  adjective = mapDecoder AdjectiveAttribute
+    (modifiedWord AdjectivePhrase depth)
 
 -- | What the smart constructor refuses of a part's complements beside a
 -- | shared object, given which of the part's fields it holds: an

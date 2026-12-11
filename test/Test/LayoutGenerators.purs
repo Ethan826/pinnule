@@ -75,7 +75,8 @@ continuationOf kind role slot = { divider: kind role, slot: Plain slot }
 genSlot ∷ Gen Slot
 genSlot = slotOf <$> genWords <*> genBranches
   where
-  slotOf words branches = { words, branches, appositive: Nothing }
+  slotOf words branches =
+    { words, branches, appositive: Nothing, clauses: [], port: false }
   genWords = do
     count ← chooseInt 1 3
     NonEmptyArray.cons' <$> genLongWord <*> vectorOf (count - 1) genLongWord
@@ -112,7 +113,12 @@ genNestedSlot ∷ Gen Slot
 genNestedSlot = slotOf <$> genLongWord <*> genBranches
   where
   slotOf word branches =
-    { words: NonEmptyArray.singleton word, branches, appositive: Nothing }
+    { words: NonEmptyArray.singleton word
+    , branches
+    , appositive: Nothing
+    , clauses: []
+    , port: false
+    }
   genBranches = chooseInt 0 mostDependents
     >>= flip vectorOf (genNestedBranch deepest)
 

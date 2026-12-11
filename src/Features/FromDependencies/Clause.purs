@@ -30,7 +30,7 @@ import Domain.Grammar
   )
 import Domain.Grammar.Coordination (Compound(..))
 import Domain.Grammar.Modifier (Nominal)
-import Domain.Grammar.VerbModifier (VerbModifier(..))
+import Domain.Grammar.VerbModifier (VerbModifier, VerbModifierOf(..))
 import Features.FromDependencies.Coordinations
   ( Conjunct
   , Coordination

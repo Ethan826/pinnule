@@ -119,4 +119,9 @@ slant word dependents = Slant { role: Secondary, word, dependents }
 -- | A slot of one word and its branches.
 slot ∷ String → Array Branch → Slot
 slot word branches =
-  { words: NonEmptyArray.singleton word, branches, appositive: Nothing }
+  { words: NonEmptyArray.singleton word
+  , branches
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }

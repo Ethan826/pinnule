@@ -83,6 +83,8 @@ conjunctOf branchOf phrase =
       { words: NonEmptyArray.singleton (headLabel phrase.head)
       , branches: branchOf <$> phrase.modifiers
       , appositive: Nothing
+      , clauses: []
+      , port: false
       }
   , rest: []
   }

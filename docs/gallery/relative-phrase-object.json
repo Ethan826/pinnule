@@ -1,0 +1,33 @@
+{
+  "format": 2,
+  "sentence": "The bench on which we sat creaked.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bench" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": {
+                  "words": ["sat"],
+                  "modifiers": [
+                    {
+                      "phrase": {
+                        "preposition": "on",
+                        "object": { "head": { "relative": "which" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["creaked"] } }
+    }
+  ]
+}

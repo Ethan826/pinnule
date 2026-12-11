@@ -1,0 +1,43 @@
+{
+  "format": 2,
+  "sentence": "The dog that bit the man that owns the farm ran away.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "dog" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "relative": "that" } },
+              "predicate": {
+                "verb": { "words": ["bit"] },
+                "directObject": {
+                  "head": { "noun": "man" },
+                  "modifiers": [
+                    { "article": "the" },
+                    {
+                      "relativeClause": {
+                        "subject": { "head": { "relative": "that" } },
+                        "predicate": {
+                          "verb": { "words": ["owns"] },
+                          "directObject": {
+                            "head": { "noun": "farm" },
+                            "modifiers": [{ "article": "the" }]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["ran"], "modifiers": [{ "adverb": "away" }] }
+      }
+    }
+  ]
+}

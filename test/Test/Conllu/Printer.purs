@@ -26,7 +26,7 @@ import Domain.Grammar
   , predicateSharedObject
   )
 import Domain.Grammar.Coordination (Compound(..))
-import Domain.Grammar.Head (Head(..), headWords)
+import Domain.Grammar.Head (Head, headWords)
 import Domain.Grammar.Modifier
   ( AdjectivePhrase(..)
   , AdverbPhrase(..)
@@ -40,6 +40,7 @@ import Domain.Grammar.Modifier
   , nominalConjuncts
   , nominalShared
   )
+import Domain.Grammar.NounWords (nounModifierWord)
 import Domain.Grammar.Possessive (Possessive, possessiveLabel)
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
@@ -49,6 +50,13 @@ import Test.Conllu.Printed
   , coordinationItem
   , leaf
   , withDependents
+  )
+import Test.Conllu.PrinterTags
+  ( isPremodifier
+  , isVerbPremodifier
+  , relationOf
+  , uposOf
+  , verbRelationOf
   )
 
 printedClause ∷ Clause → Printed
@@ -138,12 +146,6 @@ headItem relation head before after = Printed
   words = headWords head
   nameWord word = leaf word "PROPN" "flat"
 
-uposOf ∷ Head → String
-uposOf head = case head of
-  Noun _ → "NOUN"
-  Pronoun _ → "PRON"
-  Name _ → "PROPN"
-
 appositivePrinted ∷ Appositive → Printed
 appositivePrinted appositive = case appositive of
   SimpleAppositive phrase → appositiveItem "appos" [] [] phrase
@@ -176,6 +178,15 @@ modifierItem relation before after modifier = case modifier of
     coordinated
     noneShared
   Possessive possessive → possessiveItem relation before after possessive
+  RelativeClause _ → relativeItem relation before after modifier
+
+-- | The round trip generates no relative clause, which the bridge refuses
+-- | (P3-T02b ruling 6); the clause's word stands for it here.
+relativeItem ∷ ItemPrinter NounModifier
+relativeItem relation before after modifier = withDependents
+  (leaf (nounModifierWord modifier) "VERB" relation)
+  before
+  after
 
 adjectiveItem ∷ ItemPrinter AdjectivePhrase
 adjectiveItem relation before after (AdjectivePhrase adjective) =
@@ -190,21 +201,6 @@ possessiveItem relation before after possessive = withDependents
   (leaf (possessiveLabel possessive) "PRON" relation)
   before
   after
-
-relationOf ∷ NounModifier → String
-relationOf modifier = case modifier of
-  Article _ → "det"
-  Adjective _ → "amod"
-  AttributiveNoun _ → "compound"
-  Prepositional _ → "nmod"
-  Coordinate coordinated → relationOf coordinated.first
-  Possessive _ → "nmod:poss"
-
-isPremodifier ∷ NounModifier → Boolean
-isPremodifier modifier = case modifier of
-  Prepositional _ → false
-  Coordinate coordinated → isPremodifier coordinated.first
-  _ → true
 
 -- | A phrase: its adverbs and preposition before its object's first word.
 phraseItem ∷ ItemPrinter PrepPhrase
@@ -236,15 +232,3 @@ verbModifierItem relation before after modifier = case modifier of
     after
     coordinated
     noneShared
-
-verbRelationOf ∷ VerbModifier → String
-verbRelationOf modifier = case modifier of
-  VerbModifier.Adverb _ → "advmod"
-  VerbModifier.Prepositional _ → "obl"
-  VerbModifier.Coordinate coordinated → verbRelationOf coordinated.first
-
-isVerbPremodifier ∷ VerbModifier → Boolean
-isVerbPremodifier modifier = case modifier of
-  VerbModifier.Adverb _ → true
-  VerbModifier.Prepositional _ → false
-  VerbModifier.Coordinate coordinated → isVerbPremodifier coordinated.first

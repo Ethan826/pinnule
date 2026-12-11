@@ -39,6 +39,27 @@ analysisComplementsBesideSharedSpec =
             (parts "" [ partWith (object <> subjective <> objective), bare ])
             `shouldEqual` refused (subjectiveTakesNone 0)
               [ ownObject 0, objectiveOnShared 0 ]
+    it "refuses the subjective complement once beside a malformed objective"
+      $ deferred \_ →
+          decodedAnalysis
+            (parts "" [ partWith (object <> subjective <> malformed), bare ])
+            `shouldEqual` refused (malformedObjective 0)
+              [ subjectiveTakesNone 0, ownObject 0, objectiveOnShared 0 ]
+    it "reports nothing new beside a valid objective neighbor"
+      $ deferred \_ →
+          decodedAnalysis
+            ( parts ""
+                [ partWith (object <> subjective <> malformed)
+                , partWith (subjective <> objective)
+                ]
+            )
+            `shouldEqual` refused (malformedObjective 0)
+              [ subjectiveTakesNone 0
+              , subjectiveTakesNone 1
+              , ownObject 0
+              , objectiveOnShared 0
+              , objectiveOnShared 1
+              ]
     it "refuses a subjective complement alone, once" $ deferred \_ →
       decodedAnalysis (parts "" [ partWith subjective, bare ])
         `shouldEqual` refused (subjectiveTakesNone 0) []
@@ -58,6 +79,11 @@ analysisComplementsBesideSharedSpec =
     { path: conjunct index "subjectiveComplement"
     , expected: "a subjective complement takes no object"
     , found: "an object"
+    }
+  malformedObjective index =
+    { path: conjunct index "objectiveComplement"
+    , expected: "an object or null"
+    , found: "false"
     }
   objectiveOnShared index =
     { path: conjunct index "objectiveComplement"
@@ -83,4 +109,5 @@ analysisComplementsBesideSharedSpec =
   object = ", \"directObject\": " <> nounJson "P"
   subjective = ", \"subjectiveComplement\": " <> nounJson "king"
   objective = ", \"objectiveComplement\": " <> nounJson "queen"
+  malformed = ", \"objectiveComplement\": false"
   sharedComplement = ", \"sharedComplement\": " <> nounJson "rich"

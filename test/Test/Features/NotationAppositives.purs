@@ -98,7 +98,12 @@ drawn analysis = bimap show diagramsOf (validated analysis)
 alone ∷ String → Conjunct
 alone word =
   { first:
-      { words: NonEmptyArray.singleton word, branches: [], appositive: Nothing }
+      { words: NonEmptyArray.singleton word
+      , branches: []
+      , appositive: Nothing
+      , clauses: []
+      , port: false
+      }
   , rest: []
   }
 

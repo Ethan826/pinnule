@@ -1,0 +1,29 @@
+{
+  "format": 2,
+  "sentence": "The song we heard pleased everyone.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "song" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": { "words": ["heard"] },
+                "directObject": {
+                  "head": { "understood": { "relative": "that" } }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["pleased"] },
+        "directObject": { "head": { "pronoun": "everyone" } }
+      }
+    }
+  ]
+}

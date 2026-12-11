@@ -11,8 +11,8 @@ module Program.Messages
   , reservedLine
   , svgLine
   , styleLine
-  , alternativeAt
   , oneLine
+  , module Exports
   ) where
 
 import Prelude
@@ -34,6 +34,8 @@ import Features.Validate (ValidationFailure(..))
 import Format.Analysis (AnalysisErrors)
 import Format.Json (DecodeFailure)
 import Format.Svg (EmptyViewport, InvalidCharacter, UncoveredCharacter)
+import Program.Wording (alternativeAt, misplacedLine)
+import Program.Wording (alternativeAt) as Exports
 
 -- | The fewest hexadecimal digits a code point is written with, as in
 -- | U+00E9 (The Unicode Standard, appendix A).
@@ -108,6 +110,7 @@ validationLine failure = case failure of
   EmptySentence → "sentence: has no words"
   MalformedWord malformed → malformedLine malformed
   WordsMismatch mismatch → mismatchLine mismatch
+  MisplacedRelative misplaced → misplacedLine misplaced
 
 -- | The character, its code point and its word, with the font's id.
 unmeasurableLine ∷ String → Int → Unmeasurable → String
@@ -157,9 +160,6 @@ svgLine alternative failure = alternativeAt alternative <> ": " <> described
 -- | A failure of the configured font's style, with the font's id.
 styleLine ∷ String → StyleFailure → String
 styleLine font failure = "font " <> font <> ": " <> styleProblem failure
-
-alternativeAt ∷ Int → String
-alternativeAt alternative = "alternatives[" <> show alternative <> "]"
 
 styleProblem ∷ StyleFailure → String
 styleProblem failure = case failure of

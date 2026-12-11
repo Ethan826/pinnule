@@ -10,15 +10,14 @@
 // adverbs of the whole phrase (P2-T03 ruling 1); and modifiers may be
 // `{ "coordinated": { "conjuncts", "joiners" } }`, whose conjuncts are
 // walked as modifiers (P2-T04b ruling 1). A name, a possessive and an
-// appositive (P2-T05 ruling 7) are looked for in every object of a
-// clause, so one standing where the format refuses it still counts here;
-// a compound appositive (P2-T05b ruling 7) is too, except where the
-// format refuses it or refuses, unread, a field that holds it.
-// Blind spot: it judges the shape of the JSON only, never whether the
-// analysis is grammatically right or the format reads it where it
-// stands; the compiled check decodes it first.
+// appositive (P2-T05 ruling 7) are sought in every object of a clause,
+// so one where the format refuses it still counts; a compound appositive
+// (P2-T05b ruling 7) too, unless the format refuses it or its field.
+// Blind spot: it judges the JSON's shape only, never whether the analysis
+// is right or read where it stands; the compiled check decodes it first.
 
 import * as complements from "./examples-complements.mjs"
+import * as relatives from "./examples-relatives.mjs"
 export const listOf = (value) => Array.isArray(value) ? value : []
 export const alternativesOf = (analysis) => listOf(analysis?.alternatives)
 const isObject = (value) => typeof value === "object" && value !== null
@@ -247,4 +246,5 @@ export const constructs = {
     "possessive, with an appositive of two or more conjuncts",
   anyWith(hasCompoundAppositive)],
   ...complements.complementConstructs,
+  ...relatives.relativeConstructs,
 }

@@ -123,7 +123,8 @@ taggedSlot style _ role (Point point) part = case part of
   where
   measuredMarked slot =
     markedAt <$> slotFragmentWith branches style point.y slot
-  branches = { measure: measureBranch, roleOf }
+  branches =
+    { measure: measureBranch, roleOf, clause: const (Left unexpected) }
   measureBranch _ _ branch = branchFragment style branch
   roleOf _ = role
   unexpected = unplaceable

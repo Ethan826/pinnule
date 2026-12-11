@@ -135,7 +135,12 @@ phrase role preposition object phraseDependents = Phrase
 
 wordSlot ∷ String → Array Branch → Slot
 wordSlot word branches =
-  { words: NonEmptyArray.singleton word, branches, appositive: Nothing }
+  { words: NonEmptyArray.singleton word
+  , branches
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }
 
 -- | "entertainment | was" with the branches under the subject.
 subjectWith ∷ Array Branch → Diagram

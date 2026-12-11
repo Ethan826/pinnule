@@ -171,6 +171,8 @@ unanchored _ = do
             { words: NonEmptyArray.singleton "a"
             , branches: [ slant, slant ]
             , appositive: Nothing
+            , clauses: []
+            , port: false
             }
         , clause: Just
             { under: "a"
@@ -192,6 +194,8 @@ wordFragment style text = lmap show
     { words: NonEmptyArray.singleton value
     , branches: []
     , appositive: Nothing
+    , clauses: []
+    , port: false
     }
 
 -- | The segment drawn alone.

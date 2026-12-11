@@ -80,6 +80,8 @@ slotOf word modifiers =
   { words: NonEmptyArray.singleton word
   , branches: map slant modifiers
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }
   where
   slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }

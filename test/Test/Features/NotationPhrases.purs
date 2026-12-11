@@ -89,7 +89,12 @@ slant word dependents = Slant { role: Secondary, word, dependents }
 -- | A slot of a first word and the rest, and its branches.
 slot ∷ String → Array String → Array Branch → Slot
 slot first rest branches =
-  { words: NonEmptyArray.cons' first rest, branches, appositive: Nothing }
+  { words: NonEmptyArray.cons' first rest
+  , branches
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }
 
 clause ∷ Slot → Slot → Diagram
 clause subject predicate = ClauseDiagram

@@ -231,6 +231,32 @@ a compound; and a `correlative` in a compound appositive.
 [examples.md](examples.md), "An appositive" and "A compound appositive",
 works one of each through.
 
+## A relative clause
+
+A relative clause is one of a noun phrase's `modifiers`:
+`{ "relativeClause": { "subject": …, "predicate": … } }`, its clause
+written as an alternative is. Its relative pronoun is a head,
+`{ "relative": "who" }`, in the slot it fills inside the clause: the
+subject, a direct object, a complement or a phrase's object. A word the
+sentence leaves out wraps the head it stands for, `{ "understood": {
+"relative": "that" } }`; it is drawn in parentheses and is not a word of
+the sentence. Only a relative pronoun may be understood, or the noun a
+relative clause describes, `{ "understood": { "noun": "thing" } }` on
+the noun phrase that holds the clause.
+
+Each relative clause holds exactly one relative pronoun of its own,
+outside the clauses nested in it, and a relative pronoun stands nowhere
+else. Each of these is refused with its path: a relative clause with no
+relative pronoun or with two; a relative pronoun outside a relative
+clause, or inside an appositive or a possessive; a relative pronoun
+inside a `coordinated` modifier, or anywhere inside one of a compound's
+`conjuncts` (heading it, or in a phrase on it); two relative clauses on one noun; a relative clause among
+joined modifiers, on an appositive, or among a compound's `shared`
+modifiers; and any other understood word. An understood word must be a
+word as a written one is: not empty, with no space.
+[examples.md](examples.md), "A relative clause" and the three sections
+after it, works them through.
+
 ## Compound parts
 
 Where two or more words or groups fill one place, joined by a conjunction,

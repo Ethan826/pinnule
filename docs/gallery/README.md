@@ -369,6 +369,44 @@ same leaning line, which leans back toward the object. Analysis:
 
 ![members, elected and Mary on the baseline, The under members, Mary behind the object divider; captain behind the leaning line](objective-complement-panel.svg)
 
+## Relative clause
+
+"The girl who painted the fence smiled." *Who painted the fence* is a
+clause that describes *girl*. It gets a baseline of its own below the
+sentence's, drawn lighter, and a dotted line runs down and to the right
+from under *girl* to the line holding *who*, the clause's subject, as
+*Higher Lessons* (p. 102) draws it. Analysis:
+[relative-clause.json](relative-clause.json).
+
+![girl and smiled on the baseline, The under girl; below, a lighter baseline with who, painted and fence, the under fence, and a dotted line from under girl down to the end of who's stretch](relative-clause-panel.svg)
+
+## Relative pronoun as object
+
+"The kite that Tom flew soared." Here *that* is the object of *flew*, so
+the dotted line ends at the right end of the object's stretch, just
+before the clause's line ends. Analysis:
+[relative-object.json](relative-object.json).
+
+![kite and soared on the baseline, The under kite; below, a lighter baseline with Tom, flew and that, and a dotted line from under kite down to the end of that's stretch](relative-object-panel.svg)
+
+## Relative pronoun as a phrase's object
+
+"The bench on which we sat creaked." *Which* is the object of *on*, a
+phrase on *sat*; the dotted line ends at the right end of the phrase's
+line, which holds *which* (*Higher Lessons*, p. 103). Analysis:
+[relative-phrase-object.json](relative-phrase-object.json).
+
+![bench and creaked on the baseline, The under bench; below, a lighter baseline with we and sat, on on a slant under sat and which on its line, and a dotted line from under bench down to the end of which's line](relative-phrase-object-panel.svg)
+
+## Understood relative pronoun
+
+"The song we heard pleased everyone." The relative pronoun is left out
+of the sentence; the diagram writes it in parentheses, "(that)", as the
+object of *heard*, and the dotted line runs to it as to a written one.
+Analysis: [understood-relative.json](understood-relative.json).
+
+![song, pleased and everyone on the baseline, The under song; below, a lighter baseline with we, heard and (that), and a dotted line from under song down to the end of (that)'s stretch](understood-relative-panel.svg)
+
 ## Alternatives
 
 "French teachers protest." Two readings: *French* as an adjective

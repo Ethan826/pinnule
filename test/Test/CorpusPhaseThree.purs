@@ -1,12 +1,13 @@
 -- | The Phase 3 acceptance corpus (`docs/corpus/phase-3.md`), drawn so far
--- | for P3-T01's rows. Each reference analysis is
--- | `docs/corpus/phase-3/<ID>.json`, in format 2. Every file must be
--- | listed in the table, and every row of the tranches drawn so far must
--- | have its file. Each decodes to the analysis built by hand
--- | (`Test.ComplementAnalyses`) for the sentence the table gives,
--- | validates, and is drawn in EB Garamond with no bounds or clearance
--- | fault; its drawing is written to `.build/corpus/` for the owner, as
--- | `pinnule render` writes it.
+-- | for P3-T01's and P3-T02b's rows and DS03 to DS07. Each reference
+-- | analysis is `docs/corpus/phase-3/<ID>.json`, in format 2. Every file
+-- | must be listed in the table, and every row drawn so far must have its
+-- | file. Each decodes to the analysis built by hand
+-- | (`Test.ComplementAnalyses`, `Test.RelativeAnalyses`) for the sentence
+-- | the table gives, validates, and is drawn in EB Garamond with no
+-- | bounds, clearance or connector fault and its expected connectors; its
+-- | drawing is written to `.build/corpus/` for the owner, as `pinnule
+-- | render` writes it.
 module Test.CorpusPhaseThree (corpusPhaseThreeSpec) where
 
 import Prelude
@@ -36,6 +37,20 @@ import Test.ComplementAnalyses
   , victoriaQueen
   )
 import Test.CorpusTable (TableRow, tableRows)
+import Test.RelativeAnalyses
+  ( dogThatBitTheMan
+  , heDidWhatWasRight
+  , heWhoHesitates
+  , manWhoKnowsAndWoman
+  , manWhomISaw
+  , measuresAdamsFramed
+  , menWhoWroteLetters
+  , placeToWhichYouReferred
+  , sagesTheWorldSaw
+  , sheThatISpokeTo
+  , theyThatTouchPitch
+  )
+import Test.RelativeConnectors (connectorFaultsOf, connectorsOf)
 import Test.Deferred (deferred)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.FontDisk (garamondDrawerFiles)
@@ -57,7 +72,12 @@ drawingDirectory = ".build/corpus"
 
 -- | The tranches whose rows must have a reference file.
 trancheDrawn ∷ Array String
-trancheDrawn = [ "P3-T01" ]
+trancheDrawn = [ "P3-T01", "P3-T02b" ]
+
+-- | The supplemental fixtures that must have a reference file, which
+-- | name no tranche: DS03 to DS07 (P3-T02b); DS08 to DS10 wait for theirs.
+supplementalDrawn ∷ Array String
+supplementalDrawn = [ "DS03", "DS04", "DS05", "DS06", "DS07" ]
 
 -- | Each reference analysis drawn so far, in the table's order.
 references ∷ Array Reference
@@ -69,6 +89,17 @@ references =
   , { id: "D05", analysis: tastesAndSmells }
   , { id: "D06", analysis: victoriaQueen }
   , { id: "D07", analysis: bluntAndCallous }
+  , { id: "D08", analysis: theyThatTouchPitch }
+  , { id: "D09", analysis: measuresAdamsFramed }
+  , { id: "D10", analysis: sheThatISpokeTo }
+  , { id: "D11", analysis: placeToWhichYouReferred }
+  , { id: "D15", analysis: sagesTheWorldSaw }
+  , { id: "D16", analysis: heDidWhatWasRight }
+  , { id: "DS03", analysis: manWhomISaw }
+  , { id: "DS04", analysis: heWhoHesitates }
+  , { id: "DS05", analysis: manWhoKnowsAndWoman }
+  , { id: "DS06", analysis: menWhoWroteLetters }
+  , { id: "DS07", analysis: dogThatBitTheMan }
   ]
 
 corpusPhaseThreeSpec ∷ Spec Unit
@@ -115,14 +146,28 @@ tableOf _ = tableRows <$> readText corpusTable
 fileOf ∷ String → String
 fileOf id = corpusDirectory <> "/" <> id <> ".json"
 
--- | Every drawing of the reference has no bounds or clearance fault.
+-- | Every drawing of the reference has no bounds or clearance fault, and
+-- | no connector crossing anything (`Test.RelativeConnectors`); it draws
+-- | one connector for each relative clause (P3-T02b).
 faultless ∷ TextMetrics → Reference → Array Drawing → Aff Unit
 faultless metrics reference drawings =
-  { id: reference.id, faults: Array.concatMap faultsOf drawings }
-    `shouldEqual` { id: reference.id, faults: [] }
+  { id: reference.id
+  , faults: Array.concatMap faultsOf drawings
+  , connectors: Array.length (Array.concatMap connectorsOf drawings)
+  }
+    `shouldEqual`
+      { id: reference.id, faults: [], connectors: connectorCount reference.id }
   where
   faultsOf drawing = boundsFaults metrics drawing
     <> clearanceFaults metrics (garamondSettings unit).textGap drawing
+    <> connectorFaultsOf metrics drawing
+
+-- | How many relative clauses the row's analysis holds.
+connectorCount ∷ String → Int
+connectorCount id
+  | Array.elem id [ "DS06", "DS07" ] = 2
+  | Array.elem id [ "D01", "D02", "D03", "D04", "D05", "D06", "D07" ] = 0
+  | otherwise = 1
 
 failedFor ∷ Reference → String → Aff Unit
 failedFor reference reason = fail (reference.id <> ": " <> reason)
@@ -132,6 +177,7 @@ readText path = liftEffect (readTextFile UTF8 path)
 
 drawnSoFar ∷ TableRow → Boolean
 drawnSoFar row = Array.elem row.tranche trancheDrawn
+  || Array.elem row.id supplementalDrawn
 
 hasId ∷ String → TableRow → Boolean
 hasId id row = row.id == id

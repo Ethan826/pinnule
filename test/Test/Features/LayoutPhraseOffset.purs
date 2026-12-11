@@ -172,7 +172,12 @@ withPhrase preposition object adverbs = ClauseDiagram
 
 wordSlot ∷ String → Array Branch → Diagram.Slot
 wordSlot word branches =
-  { words: NonEmptyArray.singleton word, branches, appositive: Nothing }
+  { words: NonEmptyArray.singleton word
+  , branches
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }
 
 -- | m, read from the drawing, the margins with "only" each number of
 -- | steps nearer, and the oracle's faults.

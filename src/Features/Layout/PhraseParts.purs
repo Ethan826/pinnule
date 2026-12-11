@@ -46,6 +46,7 @@ import Domain.Geometry
   , negateUnits
   )
 import Domain.Reserve (Reserving, fitClear, sideOf)
+import Features.Layout.ConnectorLines (pendingSupportedBy)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Hanging (Hanging, Hung)
 import Features.Layout.Junction (Drawn)
@@ -100,11 +101,11 @@ drawn style parts = do
   junctions = Array.cons parts.steps object.junctions
   word = slantWord style parts.hanging.attachment parts.phrase.preposition
     parts.size
-  object = objectDrawn style parts
-  line = lineOf style parts object.anchors.right
-  beforeAdverbs = parts.ofPreposition.fragments
-    <> lineFragments style parts.hanging.role line
-    <> [ object ]
+  placed = objectDrawn style parts
+  line = lineOf style parts placed.anchors.right
+  lines = lineFragments style parts.hanging.role line
+  object = pendingSupportedBy lines placed
+  beforeAdverbs = parts.ofPreposition.fragments <> lines <> [ object ]
 
 -- | What the junction is checked against: the junction, the slant's and
 -- | the horizontal's ends and where the object's words start.

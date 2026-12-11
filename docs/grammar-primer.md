@@ -1685,6 +1685,176 @@ verb's divider.
 
 ![wicks on the baseline after has, three on a slant under it; then a large opening parenthesis, a fork of brain, blood and breath with (and) and and on its dotted line, and a large closing parenthesis](gallery/compound-appositive-panel.svg)
 
+## Relative clause
+
+A relative clause is a clause, with its own subject and verb, that
+describes a noun: *who painted the fence* in "The girl who painted the
+fence smiled." The noun it describes is its antecedent, *girl*. Its
+relative pronoun (*who*, *whom*, *which*, *that*, *what*) stands for the
+antecedent inside the clause and does a job there: subject, object, or
+object of a preposition. The diagram draws the clause on its own
+baseline below, in the lighter line of a modifier, and joins it to its
+antecedent by a dotted line that runs down the slant to the end of the
+line holding the relative pronoun.
+
+In the analysis, the clause is a modifier of the antecedent,
+`{ "relativeClause": { "subject": …, "predicate": … } }`, written as a
+sentence's clause is, and the relative pronoun is a head,
+`{ "relative": "who" }`, in whatever slot it fills in the clause. A
+relative clause holds exactly one relative pronoun of its own.
+
+<!-- example: relative-clause -->
+```json
+{
+  "format": 2,
+  "sentence": "The girl who painted the fence smiled.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "girl" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "relative": "who" } },
+              "predicate": {
+                "verb": { "words": ["painted"] },
+                "directObject": {
+                  "head": { "noun": "fence" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["smiled"] } }
+    }
+  ]
+}
+```
+
+![girl on the baseline before smiled, The on a slant under it; below, who | painted | fence on a lighter baseline, a dotted line running down from under girl to the end of who's stretch](gallery/relative-clause-panel.svg)
+
+The relative pronoun may be the clause's object: in "The kite that Tom
+flew soared.", *that* is what Tom flew.
+
+<!-- example: relative-object -->
+```json
+{
+  "format": 2,
+  "sentence": "The kite that Tom flew soared.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "kite" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "name": ["Tom"] } },
+              "predicate": {
+                "verb": { "words": ["flew"] },
+                "directObject": { "head": { "relative": "that" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["soared"] } }
+    }
+  ]
+}
+```
+
+![kite before soared; below, Tom | flew | that, the dotted line running from under kite to the end of that's stretch](gallery/relative-object-panel.svg)
+
+Or the object of a preposition inside the clause: in "The bench on which
+we sat creaked.", *which* is the object of *on*, and the dotted line
+meets the end of the phrase's line.
+
+<!-- example: relative-phrase-object -->
+```json
+{
+  "format": 2,
+  "sentence": "The bench on which we sat creaked.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "bench" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": {
+                  "words": ["sat"],
+                  "modifiers": [
+                    {
+                      "phrase": {
+                        "preposition": "on",
+                        "object": { "head": { "relative": "which" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["creaked"] } }
+    }
+  ]
+}
+```
+
+![bench before creaked; below, we | sat, on on a slant under sat and which on its line, the dotted line running from under bench to the end of which's line](gallery/relative-phrase-object-panel.svg)
+
+A relative pronoun the sentence leaves out is understood: in "The song
+we heard pleased everyone.", the clause *we heard* means *we heard
+(that)*. Write the pronoun the clause understands, wrapped as
+`{ "understood": { "relative": "that" } }`; it is drawn in parentheses
+and is not a word of the sentence. An antecedent the sentence leaves out
+is written the same way, `{ "understood": { "noun": "thing" } }`, on a
+noun phrase that holds the relative clause.
+
+<!-- example: understood-relative -->
+```json
+{
+  "format": 2,
+  "sentence": "The song we heard pleased everyone.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "song" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": { "words": ["heard"] },
+                "directObject": {
+                  "head": { "understood": { "relative": "that" } }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["pleased"] },
+        "directObject": { "head": { "pronoun": "everyone" } }
+      }
+    }
+  ]
+}
+```
+
+![song before pleased | everyone; below, we | heard | (that), the dotted line running from under song to the end of (that)'s stretch](gallery/understood-relative-panel.svg)
+
 ## Alternative analysis
 
 Some sentences can be read in more than one way, and nothing in the
@@ -1732,7 +1902,13 @@ the same way.
 The current phase draws only the constructs above. These come later:
 
 - joined modifiers with a correlative (*both quickly and quietly*);
-- clauses, joined or embedded (*when it rains*, *the man who called*);
+- clauses other than relative clauses, joined or embedded (*when it
+  rains*, *it rains, and the river rises*); a relative clause
+  introduced by *whose*, *where* or *when*; two relative clauses on one
+  noun, joined relative clauses, and a relative clause on an appositive
+  or shared by joined nouns; a relative pronoun inside joined modifiers
+  (*to whom and with whom*) or anywhere inside one of the joined words
+  of a compound part (*Ann and whom*, *friends of whom and Ann*);
 - a phrase as a complement (*is in the garden*), an adjective complement
   described by a phrase (*full of courage*), a complement introduced by
   *as*, and a phrase or a verbal raised on a pedestal as a complement;
@@ -1740,7 +1916,8 @@ The current phase draws only the constructs above. These come later:
 - an appositive of an appositive, a compound appositive on one part of
   a compound, or a correlative in a compound appositive, and a compound
   possessor (*John and Mary's house*);
-- understood elements, such as the *you* of a command;
+- understood elements other than a relative pronoun or its antecedent,
+  such as the *you* of a command;
 - indirect objects (*gave her a book*).
 
 As each phase adds constructs, this primer adds a section for each term

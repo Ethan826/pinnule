@@ -140,7 +140,12 @@ fork sides first second = Forked
 
 slot ∷ String → Array Branch → Slot
 slot word branches =
-  { words: NonEmptyArray.singleton word, branches, appositive: Nothing }
+  { words: NonEmptyArray.singleton word
+  , branches
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }
 
 slant ∷ String → Array Branch → Branch
 slant word dependents = Slant { role: Secondary, word, dependents }

@@ -1,6 +1,6 @@
 -- | Reed–Kellogg notation as structure, with no coordinates (notation
--- | reference, sections 2.1 to 2.3, 2.6 to 2.8, 2.13 and 2.14). Layout
--- | turns it into primitives; nothing here knows grammar.
+-- | reference, sections 2.1 to 2.8, 2.13, 2.14 and 2.19). Layout turns
+-- | it into primitives; nothing here knows grammar.
 module Domain.Diagram
   ( Diagram(..)
   , Baseline
@@ -29,8 +29,7 @@ import Domain.Diagram.Role (Role(..)) as Exports
 import Domain.Diagram.Sides (Sides)
 import Domain.Diagram.Sides (Sides(..), opens, closes) as Exports
 
--- | A whole diagram. In this slice it is one clause on its baseline;
--- | later constructs add constructors.
+-- | A whole diagram: one clause on its baseline.
 data Diagram
   -- | The diagram of one simple clause, on its baseline: "Love conquers."
   -- | (notation reference, section 2.1).
@@ -42,10 +41,12 @@ instance Show Diagram where
   show (ClauseDiagram baseline) = "(ClauseDiagram " <> show baseline <> ")"
 
 -- | A horizontal line: a first slot, then each further slot behind its
--- | divider, so dividers and slots alternate by construction.
+-- | divider, so dividers and slots alternate by construction; the
+-- | clause's, or a relative clause's below it (P3-T02b ruling 4).
 type Baseline =
-  { -- | How heavy the baseline is drawn: `Primary` under "Love conquers."
-    -- | (notation reference, section 2, "Line weight").
+  { -- | How heavy the baseline and its dividers are drawn: `Primary`
+    -- | under "Love conquers." (notation reference, section 2, "Line
+    -- | weight"); `Secondary` under a relative clause (P3-T02b ruling 4).
     role ∷ Role
   , -- | The first stretch of the baseline, the subject's: "Love" in "Love
     -- | conquers." (section 2.1).
@@ -123,10 +124,8 @@ type Conjunct =
   }
 
 -- | The words written on one stretch of baseline and the branches hanging
--- | from it, each in the order the analysis's author gave. That order may
--- | differ from the sentence's: validation compares words as multisets
--- | and does not check order, and the notation rules keep the author's
--- | (T02 rulings 6 and 8). Layout draws them in this order.
+-- | from it, each in the order the analysis's author gave, which layout
+-- | keeps (T02 rulings 6 and 8; validation compares words as multisets).
 type Slot =
   { -- | The words written on the stretch: "is falling" in "The cold
     -- | November rain is falling." (notation reference, section 2.1).
@@ -136,6 +135,13 @@ type Slot =
     branches ∷ Array Branch
   , -- | The appositive after the words, if any: "disciple" after "John".
     appositive ∷ Maybe Apposition
+  , -- | The clauses hung below, each on its own baseline, joined to a
+    -- | point under the words by a dotted connector: "that touch pitch"
+    -- | under "They" (section 2.19, P3-T02b ruling 4).
+    clauses ∷ Array Baseline
+  , -- | Whether the stretch holds the word its clause's connector meets,
+    -- | at the stretch's right end: "that" in "that touch pitch" (2.19).
+    port ∷ Boolean
   }
 
 -- | An appositive's words, written in parentheses as one label, and the
@@ -152,10 +158,8 @@ instance Show Apposition where
     SimpleApposition simple → shownWith "SimpleApposition" (show simple)
     CompoundApposition fork → shownWith "CompoundApposition" (show fork)
 
--- | What hangs below a line: a modifier's word on a slanted line, and the
--- | slants of the words that modify it (reference 2.6 and 2.7); a
--- | prepositional phrase (reference 2.8); or modifiers joined by
--- | conjunctions (2.13).
+-- | What hangs below a line: a word on a slant with its own (2.6, 2.7),
+-- | a phrase (2.8), or modifiers joined by conjunctions (2.13).
 data Branch
   -- | A diagonal modifier line with its word: "cold" under "rain" in "The
   -- | cold November rain is falling." (notation reference, section 2.6).
@@ -199,10 +203,9 @@ type SlantBranch =
 -- | slant, and the slants of the words that modify the preposition and
 -- | the whole phrase (notation reference, sections 2.7 and 2.8).
 type PhraseBranch =
-  { -- | How heavy every line of the phrase is drawn, the slant, the
-    -- | horizontal and the legs: `Secondary` (light) for "upon" in
-    -- | "depends upon the rapidity of vibration" (section 2, "Line
-    -- | weight").
+  { -- | How heavy the phrase's slant, horizontal and legs are drawn:
+    -- | `Secondary` for "upon" in "depends upon the rapidity of
+    -- | vibration" (section 2, "Line weight").
     role ∷ Role
   , -- | The preposition, written along the slant: "upon" in the same
     -- | sentence (section 2.8).
@@ -218,13 +221,10 @@ type PhraseBranch =
     -- | a compound object opens as a fork from it (2.13).
     object ∷ Part
   , -- | The slants of the words that modify the whole phrase: "only" in
-    -- | "only in the atmosphere of freedom". Each hangs below the junction
-    -- | of the slant and the horizontal, parallel to the slant: the first
-    -- | from the junction, nearly in line with the slant, set off only as
-    -- | far as its word needs and joined to the junction by a short stroke
-    -- | at right angles where it is set off at all; each later one from a
-    -- | short level leg that leaves the slant below it (section 2.8, HL
-    -- | p. 33).
+    -- | "only in the atmosphere of freedom". Each hangs below the junction,
+    -- | parallel to the slant, the first from the junction itself, set off
+    -- | as far as its word needs, each later one from a short level leg
+    -- | (section 2.8, HL p. 33).
     phraseDependents ∷ Array Branch
   }
 

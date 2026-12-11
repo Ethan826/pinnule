@@ -47,6 +47,16 @@ describe("imports gate", () => {
     assert.equal(modules, 5)
     assert.deepEqual(findings, [])
   })
+
+  it("lets only Domain.Grammar's family import Domain.Grammar.Tree", () => {
+    const { modules, findings } = imports.scan(`${fixtures}/private`, stubs)
+    assert.equal(modules, 5)
+    assert.deepEqual(findings, [
+      "Domain.GrammarLike imports Domain.Grammar.Tree, private to "
+        + "Domain.Grammar",
+      "Format.Reader imports Domain.Grammar.Tree, private to Domain.Grammar",
+    ])
+  })
 })
 
 describe("layout gate", () => {

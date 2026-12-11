@@ -1430,6 +1430,170 @@ complement is refused.
 }
 ```
 
+## A relative clause
+
+"The boy who found the key laughed." The verb is *laughed*; who
+laughed is *boy*. *Who found the key* has a subject and a verb of its
+own, and it describes *boy*: it is a relative clause, written as a
+modifier of *boy*, `{ "relativeClause": … }`, with a subject and a
+predicate as a sentence's clause has. Inside it, *who* stands for *boy*
+and is the clause's subject, a `relative` head. Pinnule draws the clause
+on its own lighter baseline below and joins *boy* to the end of *who*'s
+stretch with a dotted line. A relative clause holds exactly one relative
+pronoun of its own.
+
+<!-- example: relative-clause -->
+```json
+{
+  "format": 2,
+  "sentence": "The boy who found the key laughed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "boy" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "relative": "who" } },
+              "predicate": {
+                "verb": { "words": ["found"] },
+                "directObject": {
+                  "head": { "noun": "key" },
+                  "modifiers": [{ "article": "the" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["laughed"] } }
+    }
+  ]
+}
+```
+
+## A relative pronoun as object
+
+"The letter that Anne wrote arrived." In *that Anne wrote*, the subject
+is *Anne*; wrote what? *That*, which stands for *letter*. The relative
+pronoun is the clause's direct object, so it is written there, as a
+`relative` head.
+
+<!-- example: relative-object -->
+```json
+{
+  "format": 2,
+  "sentence": "The letter that Anne wrote arrived.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "letter" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "name": ["Anne"] } },
+              "predicate": {
+                "verb": { "words": ["wrote"] },
+                "directObject": { "head": { "relative": "that" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["arrived"] } }
+    }
+  ]
+}
+```
+
+## A relative pronoun after a preposition
+
+"The house in which they lived burned." In *in which they lived*, the
+subject is *they* and the verb *lived*; *in which* is a phrase on
+*lived*, and *which*, standing for *house*, is the phrase's object.
+Write the phrase among the clause's verb's modifiers, its object a
+`relative` head.
+
+<!-- example: relative-phrase-object -->
+```json
+{
+  "format": 2,
+  "sentence": "The house in which they lived burned.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "house" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "they" } },
+              "predicate": {
+                "verb": {
+                  "words": ["lived"],
+                  "modifiers": [
+                    {
+                      "phrase": {
+                        "preposition": "in",
+                        "object": { "head": { "relative": "which" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["burned"] } }
+    }
+  ]
+}
+```
+
+## An understood relative pronoun
+
+"The cake she baked vanished." *She baked* describes *cake*, but no
+relative pronoun is written: *she baked (that)*. Write the pronoun the
+clause understands where it belongs, wrapped as `{ "understood": {
+"relative": "that" } }`. Pinnule draws it in parentheses, and it is not
+a word of the sentence. An antecedent the sentence leaves out ("She took
+what was offered": she took *(thing)* what was offered) is written the same
+way, `{ "understood": { "noun": "thing" } }`, on the noun phrase that
+holds the relative clause; nothing else may be understood yet.
+
+<!-- example: understood-relative -->
+```json
+{
+  "format": 2,
+  "sentence": "The cake she baked vanished.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "cake" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "she" } },
+              "predicate": {
+                "verb": { "words": ["baked"] },
+                "directObject": {
+                  "head": { "understood": { "relative": "that" } }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["vanished"] } }
+    }
+  ]
+}
+```
+
 ## An appositive
 
 "John, the beloved disciple, lay on his Master's breast." Who lay? *John*.

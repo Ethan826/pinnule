@@ -23,7 +23,7 @@ import Format.Analysis.Conjuncts
   , joinersKey
   )
 import Format.Analysis.Coordination (sharedField)
-import Format.Analysis.Head (headDecoder)
+import Format.Analysis.Head (apartHead)
 import Format.Analysis.Modifier (listField)
 import Format.Json
   ( Decoded
@@ -111,6 +111,6 @@ phraseAt refusal modifierAt depth = objectWith judged fieldsOf
 phraseOf
   ∷ (Int → Decoder NounModifier) → Int → Fields → Decoded AppositivePhrase
 phraseOf modifierAt depth fields = ado
-  head ← field "head" headDecoder fields
+  head ← field "head" apartHead fields
   modifiers ← listField "modifiers" (modifierAt depth) fields
   in { head, modifiers }

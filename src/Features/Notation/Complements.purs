@@ -34,29 +34,30 @@ import Domain.Grammar.Modifier (AdjectivePhrase(..), NounPhrase)
 import Features.Notation.Appositives (joinerLabel)
 import Features.Notation.Slants (adverbBranch)
 
--- | The complement, if there is one, behind a `Complement` divider, its
--- | noun phrases drawn as the slot function given draws them.
+-- | The complement, if there is one, behind a `Complement` divider in the
+-- | role of its baseline, its noun phrases drawn as the slot function
+-- | given draws them.
 complementContinuations
-  ∷ (NounPhrase → Slot) → Maybe Complement → Array Continuation
-complementContinuations nounSlot = maybe [] continuation
+  ∷ Role → (NounPhrase → Slot) → Maybe Complement → Array Continuation
+complementContinuations role nounSlot = maybe [] continuation
   where
   continuation complement =
-    [ { divider: Complement Primary
-      , slot: attributePart nounSlot (complementAttribute complement)
+    [ { divider: Complement role
+      , slot: attributePart role nounSlot (complementAttribute complement)
       }
     ]
 
 -- | An attribute's slot, or a fork of attributes that opens after the
 -- | divider, sharing nothing.
-attributePart ∷ (NounPhrase → Slot) → Compound Attribute → Part
-attributePart nounSlot attributes = case attributes of
+attributePart ∷ Role → (NounPhrase → Slot) → Compound Attribute → Part
+attributePart role nounSlot attributes = case attributes of
   Single attribute → Plain (attributeSlot nounSlot attribute)
-  Coordinated coordinated → Forked (attributesFork nounSlot coordinated)
+  Coordinated coordinated → Forked (attributesFork role nounSlot coordinated)
 
 -- | Attributes as a fork that opens after the divider, sharing nothing.
-attributesFork ∷ (NounPhrase → Slot) → Coordinated Attribute → Fork
-attributesFork nounSlot coordinated =
-  { role: Primary
+attributesFork ∷ Role → (NounPhrase → Slot) → Coordinated Attribute → Fork
+attributesFork role nounSlot coordinated =
+  { role
   , joinerRole: Connector
   , sides: Opening
   , first: alone coordinated.first
@@ -81,4 +82,6 @@ adjectiveSlot (AdjectivePhrase adjective) =
   { words: NonEmptyArray.singleton adjective.word
   , branches: adverbBranch Secondary <$> adjective.modifiers
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }

@@ -54,10 +54,13 @@ conjunctLabels ∷ Conjunct → Array String
 conjunctLabels conjunct = slotLabels conjunct.first
   <> Array.concatMap (partLabels <<< _.slot) conjunct.rest
 
+-- | The slot's words, its branches', its appositive's, then each of its
+-- | relative clauses' (P3-T02b).
 slotLabels ∷ Slot → Array String
 slotLabels slot = NonEmptyArray.toArray slot.words
   <> Array.concatMap branchLabels slot.branches
   <> maybe [] appositionLabels slot.appositive
+  <> Array.concatMap baselineLabels slot.clauses
 
 -- | A simple appositive's labels with its parentheses; a compound one's
 -- | as a fork's, its parentheses drawn, not written (P2-T05b).

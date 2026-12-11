@@ -9,6 +9,9 @@ module Domain.Grammar.Word
   ( NameWord
   , whitespace
   , isWord
+  , isMalformedWord
+  , punctuation
+  , period
   , mkNameWord
   , nameWordText
   ) where
@@ -16,9 +19,9 @@ module Domain.Grammar.Word
 import Prelude
 
 import Data.Array as Array
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.String as String
-import Data.String.CodeUnits (toCharArray)
+import Data.String.CodeUnits (singleton, toCharArray)
 
 -- | A word of a name: not empty, with no Unicode whitespace. Only
 -- | `mkNameWord` builds one.
@@ -70,9 +73,33 @@ unicodeWhitespace =
   , '\x3000'
   ]
 
+-- | Stripped from both ends of each piece of the sentence. Apostrophes and
+-- | the hyphen are not here, so "girls'" and "well-known" stay whole.
+punctuation ∷ Array Char
+punctuation =
+  [ '.', ',', ';', ':', '!', '?', '"', '“', '”', '(', ')', '[', ']', '…' ]
+
+-- | The period an abbreviation ends in.
+period ∷ Char
+period = '.'
+
 -- | Whether the text is one word: not empty, with no whitespace.
 isWord ∷ String → Boolean
 isWord = wordWithout whitespace
+
+-- | Whether a tree word is malformed: not a word, or ending in listed
+-- | punctuation other than one period, "Bird," or "St.." but not "St."
+-- | (P2-T05 ruling 2, review F3). A lone "." ends in one period and is
+-- | compared as a word, as before. An understood head's word is held to
+-- | it as a written one is (P3-T02b correction 5, F3).
+isMalformedWord ∷ String → Boolean
+isMalformedWord word =
+  not (isWord word) || maybe false isPunctuation lastKept
+  where
+  lastKept = Array.last (toCharArray (withoutPeriod word))
+  isPunctuation character = Array.elem character punctuation
+  withoutPeriod text = fromMaybe text
+    (String.stripSuffix (String.Pattern (singleton period)) text)
 
 -- | The text as a word of a name, if it is one: not empty, with no
 -- | Unicode whitespace at all.

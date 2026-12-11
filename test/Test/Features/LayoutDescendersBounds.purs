@@ -185,5 +185,7 @@ deep = clause (slotOf "s" [])
           }
       ]
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }
   []

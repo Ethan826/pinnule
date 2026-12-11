@@ -13,14 +13,16 @@ module Format.Analysis.Modifier
   , adverbModifier
   , oneWord
   , listField
+  , indexedListField
   , tooDeepAt
   ) where
 
 import Prelude
 
-import Data.Argonaut.Core (Json, isObject)
+import Data.Argonaut.Core (Json, caseJsonArray, isObject)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (fromMaybe)
+import Data.TraversableWithIndex (traverseWithIndex)
 import Data.Tuple (Tuple(..))
 import Domain.Grammar.Modifier (AdverbPhrase(..))
 import Format.Analysis.Later (laterAt)
@@ -30,9 +32,11 @@ import Format.Json
   , Fields
   , Path
   , arrayOf
+  , atIndex
   , expecting
   , field
   , keyedOf
+  , mismatch
   , objectOf
   , optionalField
   , refuseAt
@@ -46,6 +50,10 @@ type Modified = { word ∷ String, modifiers ∷ Array AdverbPhrase }
 -- | What a word that may carry modifiers is written as.
 wordExpected ∷ String
 wordExpected = "a string or an object"
+
+-- | What a list is written as.
+arrayExpected ∷ String
+arrayExpected = "an array"
 
 -- | The fields of a word written as an object.
 wordFields ∷ Array String
@@ -95,6 +103,19 @@ adverbModifier depth = { expected: adverbExpected, decode }
 listField ∷ ∀ a. String → Decoder a → Fields → Decoded (Array a)
 listField name item fields =
   fromMaybe [] <$> optionalField name (arrayOf item) fields
+
+-- | A list as `listField` reads one, each item by the decoder its index
+-- | chooses.
+indexedListField
+  ∷ ∀ a. String → (Int → Decoder a) → Fields → Decoded (Array a)
+indexedListField name itemAt fields =
+  fromMaybe [] <$> optionalField name list fields
+  where
+  list = { expected: arrayExpected, decode }
+  decode path json = caseJsonArray (mismatch arrayExpected path json)
+    (traverseWithIndex (decodedAt path))
+    json
+  decodedAt path index item = (itemAt index).decode (atIndex index path) item
 
 -- | The value decoded at `depth` levels down, or, deeper than
 -- | `deepestNesting`, refused unread at its path.

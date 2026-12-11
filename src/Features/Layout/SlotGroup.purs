@@ -30,7 +30,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Branch, Role)
+import Domain.Diagram (Baseline, Branch, Role)
 import Domain.Extent (Extent, extentOf, merge, noExtent, shiftExtent)
 import Domain.Fragment
   ( Anchors
@@ -59,8 +59,13 @@ import Features.Layout.TextBox (TextSize, levelTextBox, levelTextPolygon)
 type MeasureBranch = Point → Int → Branch → Either LayoutFailure Fragment
 
 -- | How the slot's branches are measured, and the role each is drawn in,
--- | which sets how far apart plain slants attach.
-type SlotBranches = { measure ∷ MeasureBranch, roleOf ∷ Branch → Role }
+-- | which sets how far apart plain slants attach; and how a clause it
+-- | holds is measured, as a relative clause's level (P3-T02b).
+type SlotBranches =
+  { measure ∷ MeasureBranch
+  , roleOf ∷ Branch → Role
+  , clause ∷ Baseline → Either LayoutFailure Fragment
+  }
 
 -- | What a group is made of: its text, where the text starts, its
 -- | branches, and how many of the slot's branches come before them.

@@ -48,6 +48,7 @@ import Format.Json.Decoded
   ( DecodeFailure
   , Decoded
   , Decoder
+  , Note
   , Path
   , andThen
   , atField
@@ -56,10 +57,12 @@ import Format.Json.Decoded
   , expecting
   , foundOf
   , mismatch
+  , noted
   , pathText
   , refusal
   , refuseAt
   , rootPath
+  , settled
   )
 import Format.Json.Object
   ( Fields

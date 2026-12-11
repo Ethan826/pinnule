@@ -17,16 +17,15 @@
 module Domain.Grammar
   ( Analysis
   , Sentence(..)
-  , Clause
   , module Exports
   ) where
 
 import Prelude
 
 import Data.Array.NonEmpty (NonEmptyArray)
-import Domain.Grammar.Modifier (Nominal)
 import Domain.Grammar.Modifier (Nominal, NounPhrase) as Exports
-import Domain.Grammar.Predicate (Predicate)
+import Domain.Grammar.Tree (Clause)
+import Domain.Grammar.Tree (Clause) as Exports
 import Domain.Grammar.Predicate
   ( ComplementedPart
   , Predicate
@@ -71,17 +70,3 @@ derive instance Eq Sentence
 
 instance Show Sentence where
   show (SimpleSentence clause) = "(SimpleSentence " <> show clause <> ")"
-
--- | A clause: a subject and what is said about it.
--- |
--- | - `subject`: who or what the clause is about: "Love" in "Love
--- |   conquers." It stands left of the subject–predicate divider
--- |   (notation reference, section 2.2); a compound subject, "James and
--- |   John", closes as a fork into the divider (section 2.13).
--- | - `predicate`: what the clause says about the subject: "conquers" in
--- |   "Love conquers." It stands right of the subject–predicate divider
--- |   (notation reference, section 2.2).
-type Clause =
-  { subject ∷ Nominal
-  , predicate ∷ Predicate
-  }

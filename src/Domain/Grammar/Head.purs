@@ -4,6 +4,7 @@ module Domain.Grammar.Head
   ( Head(..)
   , headLabel
   , headWords
+  , isRelative
   ) where
 
 import Prelude
@@ -29,6 +30,18 @@ data Head
   -- | ruling 1).
   -- | Each word holds no whitespace of any kind (`mkNameWord`).
   | Name (NonEmptyArray NameWord)
+  -- | A relative pronoun, the word that joins a relative clause to its
+  -- | antecedent, any word the analyst writes: "that" in "They that
+  -- | touch pitch will be defiled." It is written where its function in
+  -- | its own clause puts it, and the connector meets the right end of
+  -- | its line (notation reference 2.19, P3-T02b ruling 1).
+  | Relative String
+  -- | A word the sentence leaves out, which the analysis names: the
+  -- | relative "(that)" in "the greatest sages the world ever saw", the
+  -- | antecedent "(thing)" in "He did what was right." It is drawn in
+  -- | parentheses, as an understood joiner is, and is not a written word
+  -- | (P3-T02b ruling 1).
+  | Understood Head
 
 derive instance Eq Head
 
@@ -37,18 +50,34 @@ instance Show Head where
     Noun word → shownWith "Noun" (show word)
     Pronoun word → shownWith "Pronoun" (show word)
     Name words → shownWith "Name" (show words)
+    Relative word → shownWith "Relative" (show word)
+    Understood understood → shownWith "Understood" (show understood)
 
 -- | The head as it is drawn: its word, or a name's words joined by single
--- | spaces (P2-T05 ruling 1).
+-- | spaces (P2-T05 ruling 1); an understood one in parentheses.
 headLabel ∷ Head → String
-headLabel head = joinWith " " (headWords head)
+headLabel head = case head of
+  Understood understood → parenthesized (headLabel understood)
+  _ → joinWith " " (headWords head)
+  where
+  parenthesized text = "(" <> text <> ")"
 
--- | The head's written words, each compared with the sentence on its own.
+-- | The head's written words, each compared with the sentence on its own;
+-- | an understood head has none.
 headWords ∷ Head → Array String
 headWords head = case head of
   Noun word → [ word ]
   Pronoun word → [ word ]
   Name words → nameTexts words
+  Relative word → [ word ]
+  Understood _ → []
+
+-- | Whether the head is a relative word, written or understood once.
+isRelative ∷ Head → Boolean
+isRelative head = case head of
+  Relative _ → true
+  Understood (Relative _) → true
+  _ → false
 
 -- | A name's words as written.
 nameTexts ∷ NonEmptyArray NameWord → Array String

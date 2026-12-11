@@ -29,6 +29,7 @@ module Domain.ReserveBelow
   , stepUnits
   , nothingReserved
   , droppedClear
+  , droppedClearGeneral
   ) where
 
 import Prelude
@@ -99,11 +100,18 @@ stepUnits (Step units) = units
 
 -- | The least depth from the one given, in the steps given, at which the
 -- | piece, moved down by it, meets no ray of those stacked before, nor
--- | they one of its, by the gap; the depth given when none has a ray.
+-- | they one of its, by the gap; the depth given when none has a ray, the
+-- | fast path, without a search.
 droppedClear ∷ Spacing → Array Stacked → Piece → Units → Units
 droppedClear spacing stacked piece from
   | reservesNothing stacked piece = from
-  | otherwise = searched spacing stacked piece from
+  | otherwise = droppedClearGeneral spacing stacked piece from
+
+-- | `droppedClear` by its general path, the search, whatever the pieces
+-- | hold: with no ray anywhere it gives the depth given, as the fast path
+-- | does (the tests pin it).
+droppedClearGeneral ∷ Spacing → Array Stacked → Piece → Units → Units
+droppedClearGeneral = searched
 
 -- | Whether neither the piece nor any stacked before it has a ray.
 reservesNothing ∷ Array Stacked → Piece → Boolean

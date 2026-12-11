@@ -9,10 +9,14 @@
 -- | the ray's column, its reach and the margin each side. Moving the
 -- | port right moves the column right; the least position that clears
 -- | is the port as it is, or one at which the column's left edge has
--- | just passed some shape, so only those are tried, least first. This
--- | is the design's rule, with no published source of its own.
+-- | just passed some shape, so only those are tried, least first. The
+-- | anchor rule is the same search downward (R2-21; P3-T02b ruling 4):
+-- | the leftmost point on the antecedent's line, from under its word,
+-- | whose downward ray clears the slot's own strokes. These are the
+-- | design's rules, with no published source of their own.
 module Features.Layout.ConnectorPort
   ( lengthenToClearRay
+  , anchorToClearRay
   ) where
 
 import Prelude
@@ -51,10 +55,30 @@ lengthenToClearRay
   → { port ∷ Point, lines ∷ Array Stroke }
   → Array (Array TenthPoint)
   → Point
-lengthenToClearRay { margin, width } { port, lines } shapes =
+lengthenToClearRay = clearAlong Upward
+
+-- | The point moved right along its line, from the first point under the
+-- | antecedent's word, no further than it must be for its downward ray to
+-- | clear every shape given by the margin.
+anchorToClearRay
+  ∷ { margin ∷ Units, width ∷ Units }
+  → { port ∷ Point, lines ∷ Array Stroke }
+  → Array (Array TenthPoint)
+  → Point
+anchorToClearRay = clearAlong Downward
+
+-- | The point moved right along its line no further than its ray, running
+-- | the way given, must be to clear every shape by the margin.
+clearAlong
+  ∷ Heading
+  → { margin ∷ Units, width ∷ Units }
+  → { port ∷ Point, lines ∷ Array Stroke }
+  → Array (Array TenthPoint)
+  → Point
+clearAlong heading { margin, width } { port, lines } shapes =
   fromMaybe (fromMaybe port (Array.last tried)) (Array.find clears tried)
   where
-  ray = rayOn Upward width port lines
+  ray = rayOn heading width port lines
   column = toFortieths (ray.reach <> fromUnits margin)
   spans = Array.mapMaybe (spanPast ray) shapes
   tried = map (portAtU port)

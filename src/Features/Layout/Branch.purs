@@ -3,10 +3,9 @@
 -- | dependents (`Features.Layout.Hanging`), a phrase hangs its adverbs and
 -- | measures its object as a part (`Features.Layout.Phrase`), and a fork
 -- | measures its conjuncts as lines and hangs its shared modifiers
--- | (`Features.Layout.ForkPlaced`); each of those modules takes the
--- | measuring it needs as a function, and this one ties them together, so
--- | that a phrase inside a phrase's object or a fork inside a conjunct, to
--- | any depth, is measured by the same rules as one under a baseline. A
+-- | (`Features.Layout.ForkPlaced`); this module ties the measurings each
+-- | takes as a function, so a phrase in a phrase's object, a fork in a
+-- | conjunct or a relative clause, to any depth, is measured alike. A
 -- | branch at the top of a baseline's slot hangs in its own role; one
 -- | hanging from another, or from a phrase's horizontal, in the role of
 -- | what it hangs from (P2-T03 ruling 3), each with a `Within`.
@@ -25,7 +24,8 @@ import Prelude
 import Data.Either (Either)
 import Data.Maybe (Maybe(..))
 import Domain.Diagram
-  ( Branch(..)
+  ( Baseline
+  , Branch(..)
   , CoordinationBranch
   , Fork
   , Part(..)
@@ -43,15 +43,16 @@ import Features.Layout.ForkPlaced as ForkPlaced
 import Features.Layout.Parts as Parts
 import Features.Layout.Hanging (Hanging, branchRole, hungSlant)
 import Features.Layout.Leg (Support(..))
-import Features.Layout.Line (Measured)
+import Features.Layout.ClauseLevel (dependentClause)
+import Features.Layout.Line (Measured, lineOf)
 import Features.Layout.Lowering
   ( HangConjunct
-  , Lowerable
   , Lowering
   , PrepareConjunct
   , unlowered
   )
 import Features.Layout.Phrase (Measures, hungPhrase, preparedPhrase)
+import Features.Layout.PortFloor (portBelow)
 import Features.Layout.Precision
   ( Precision
   , branchPrecisions
@@ -78,10 +79,8 @@ origin = Point { x: fromInt 0, y: fromInt 0 }
 branchFragment ∷ Style → Branch → Either LayoutFailure Fragment
 branchFragment style = branchAt (topOf style) branchRole origin
 
--- | A slot on the clause's baseline, its line's left end at the origin,
--- | each branch in its own role, drawn exactly: measured as the part it
--- | is on the baseline, a compound appositive's fork and parentheses
--- | included (`partFragment`).
+-- | A slot on the clause's baseline, measured as the part it is there, a
+-- | compound appositive's fork and parentheses included (`partFragment`).
 slotFragment ∷ Style → Slot → Either LayoutFailure Fragment
 slotFragment style slot = _.fragment <$> partFragment style (Plain slot)
 
@@ -107,7 +106,7 @@ nestedCoordination
   → CoordinationBranch
   → Either LayoutFailure Fragment
 nestedCoordination precision style hanging coordination =
-  hangBelow Nothing { rule: BelowAll, precision, style } hanging
+  hangBelow Nothing ((atTop precision style) { rule = BelowAll }) hanging
     (Coordination coordination)
 
 -- | Each conjunct of a coordination at the top of a clause made ready.
@@ -136,16 +135,11 @@ measuresOf within below =
 preparedIn ∷ Within → Array Precision → PrepareConjunct
 preparedIn within shares index hanging branch = case branch of
   Phrase phrase → preparedPhrase measures within.style hanging phrase
-  _ → unloweredAt conjunct hanging branch
+  _ → hungOnce branch
   where
   conjunct = atPrecision within (conjunctPrecision within shares index)
   measures = measuresOf conjunct Nothing
-
--- | A branch hung once, however it is asked to hang.
-unloweredAt
-  ∷ Within → Hanging → Branch → Either LayoutFailure Lowerable
-unloweredAt within hanging branch =
-  unlowered <$> hangBelow Nothing within hanging branch
+  hungOnce other = unlowered <$> hangBelow Nothing conjunct hanging other
 
 -- | A part on a line at y = 0 from the origin (`Features.Layout.Parts`).
 partMeasured
@@ -203,12 +197,23 @@ slotAt within roleOf (Point point) slot =
   measure attachment index =
     branchAt (atPrecision within (precisionAt precisions index)) roleOf
       attachment
-  branches = { measure, roleOf }
+  branches = { measure, roleOf, clause: relativeClauseAt within.style }
   moved parts =
     { fragment: shift point.x parts.fragment
     , words: shift point.x parts.words
     , branches: map (shift point.x) parts.branches
     }
+
+-- | A relative clause measured as the sentence's clause is, the phrase
+-- | holding its port beneath the floor it is given, if any, then made
+-- | its own level (`Features.Layout.ClauseLevel`, P3-T02b).
+relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
+relativeClauseAt style baseline = dependentClause style baseline.role beneath
+  where
+  beneath floor = lineOf style (const (partMeasured (within floor) branchRole))
+    baseline.first
+    baseline.rest
+  within floor = (topOf style) { portFloor = floor }
 
 -- | A branch at the top of a slot, under the slot's words, in the role
 -- | the function gives it.
@@ -220,17 +225,20 @@ branchAt within roleOf attachment branch =
   hanging = { attachment, role: roleOf branch, support: UnderWords }
 
 -- | Any branch, hung as told, a phrase's object lowered as a coordination
--- | asks, if it does (P2-T04b ruling 4, R1).
+-- | asks, if it does (P2-T04b ruling 4, R1), or beneath its clause's port
+-- | floor (`Features.Layout.PortFloor`).
 hangBelow
   ∷ Maybe Lowering → Within → Hanging → Branch → Either LayoutFailure Fragment
 hangBelow below within hanging branch = case branch of
   Slant slant → hungSlant (hangBelow Nothing unhinted) within.style hanging
     slant
-  Phrase phrase → hungPhrase (measuresOf within below) within.style hanging
+  Phrase phrase → hungPhrase (phraseMeasures phrase) within.style hanging
     phrase
   Coordination coordination → coordinationHung within hanging coordination
   where
   unhinted = atPrecision within (withoutSteps within.precision)
+  phraseMeasures phrase =
+    measuresOf within (portBelow within.portFloor phrase below)
 
 -- | A coordination hung as told, each conjunct made ready with its share
 -- | of the steps.

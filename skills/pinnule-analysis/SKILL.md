@@ -22,8 +22,10 @@ India*), with written or understood conjunctions, a correlative (*both …
 and*) and modifiers the whole compound shares; and modifiers joined side
 by side (*the mental, moral, and muscular powers*, *deliberately and
 presumptuously*, *from a strange land and of a strange parentage*); names
-of several words (*St. Paul*), possessives (*his Master's breast*) and
-appositives (*John, the beloved disciple,*).
+of several words (*St. Paul*), possessives (*his Master's breast*),
+appositives (*John, the beloved disciple,*), and relative clauses whose
+relative pronoun is written or understood (*the boy who found the key*,
+*the cake she baked*).
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -84,7 +86,15 @@ Pinnule can draw a sentence only if every word in it is one of these:
   (*and* in *the mental, moral, and muscular powers*, *deliberately and
   presumptuously*, *from a strange land and of a strange parentage*). An
   article is never one of the joined words, and joined modifiers have no
-  correlative (*both … and*) and are not joined again inside.
+  correlative (*both … and*) and are not joined again inside;
+- a relative clause: a clause with its own subject and verb that
+  describes a noun of the sentence, or a noun inside another relative
+  clause (*who found the key* after *boy*), written as a modifier of
+  that noun, with exactly one relative pronoun of its own (*who*,
+  *whom*, *which*, *that*, *what*) as its subject, its object or a
+  phrase's object; the pronoun may be left out and understood (*the cake
+  she baked*), and so may the noun it describes (*what was offered*:
+  *(thing)* what was offered).
 
 If the sentence needs anything else, say so and write no analysis. Name
 each construct the sentence needs that Pinnule lacks, and stop. Pinnule
@@ -92,8 +102,18 @@ lacks:
 
 - joined modifiers with a correlative (*both quickly and quietly*), or
   joined modifiers that are themselves joined;
-- clauses: a second subject and verb, joined or embedded (*when it
-  rains*, *the man who called*);
+- clauses other than relative clauses: a second subject and verb, joined
+  or embedded (*when it rains*, *it rains, and the river rises*);
+- a relative clause introduced by *whose*, *where* or *when* (*the man
+  whose dog barked*, *the town where she lived*); two relative clauses on
+  one noun; relative clauses joined by a conjunction; a relative clause
+  on an appositive, or on joined nouns as a whole (*the cats and dogs
+  that bark*); a relative pronoun inside an appositive or a possessive;
+  a relative pronoun inside joined modifiers (*the friend to whom and
+  with whom I wrote*); a relative pronoun anywhere inside one of the
+  joined words of a compound part, as that word or in a phrase on it
+  (*the guests Ann and whom we invited*, *the guests friends of whom and
+  Ann invited*);
 - a prepositional phrase as a complement (*is in the garden*, *seemed
   out of breath*), an adjective complement described by a phrase (*full
   of courage*), and a complement introduced by *as* (*chose him as
@@ -107,7 +127,8 @@ lacks:
 - a possessive described by a phrase or by joined words, a compound
   possessor (*John and Mary's house*), or a possessive among joined
   modifiers (*his and her books*);
-- understood elements, such as the *you* of a command (*Close the door.*);
+- understood elements other than a relative pronoun or the noun it
+  describes, such as the *you* of a command (*Close the door.*);
 - indirect objects (*gave her a book*).
 
 Interjections and words of direct address are not drawable either, since
@@ -141,7 +162,15 @@ its object, then the modifiers, working outward from the core.
    subject, joined by a conjunction (*rested and prayed*), the predicate
    is compound: write each verb, with its own object if it has one, as a
    part ([examples.md](examples.md), "A compound predicate"). If each verb
-   has a subject of its own, the sentence has two clauses; decline it.
+   has a subject of its own, the sentence has two clauses. When one of
+   them describes a noun of the other and is introduced by a relative
+   pronoun (*who*, *whom*, *which*, *that*, *what*), or by one left out
+   (*the cake she baked*), it is a relative clause: analyze the main
+   clause by these steps, then write the relative clause among the
+   modifiers of the noun it describes, its relative pronoun in the place
+   it fills inside that clause ([format.md](format.md), "A relative
+   clause"). Decline any other second clause, and a relative clause
+   listed above as lacking.
 2. Find the subject: ask "who or what" before the verb (*Who is
    falling? The rain.*). Its main word, the head, is a noun or a pronoun,
    or a name of several words, written as one `name` head. The other

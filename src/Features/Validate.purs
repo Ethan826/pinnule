@@ -1,7 +1,7 @@
 -- | Well-formedness of an analysis: every word in each alternative's tree
--- | is a word, and the tree uses the sentence's words, each as many times
--- | as the sentence has it. This says nothing about whether the analysis
--- | is grammatically right; only that it is complete and drawable.
+-- | is a word, the tree uses the sentence's words, each as many times as
+-- | the sentence has it, and its relative words and clauses stand where
+-- | they are drawn. It is complete and drawable, not grammatically right.
 -- |
 -- | A tree word may end in one period when it is an abbreviation, "St."
 -- | (P2-T05 ruling 2). It is compared without that period with a word the
@@ -18,7 +18,7 @@ module Features.Validate
   , analysisOf
   , writtenWords
   , dashes
-  , punctuation
+  , module Exports
   ) where
 
 import Prelude
@@ -36,7 +36,15 @@ import Data.String.CodeUnits as CodeUnits
 import Data.Variant (Variant, inj)
 import Domain.Grammar (Analysis, Sentence(..), predicateWords)
 import Domain.Grammar.NounWords (nominalWords)
-import Domain.Grammar.Word (isWord, whitespace)
+import Domain.Grammar.RelativeWords (Found, clausePlaces)
+import Domain.Grammar.UnderstoodWords (understoodWords)
+import Domain.Grammar.Word
+  ( isMalformedWord
+  , period
+  , punctuation
+  , whitespace
+  )
+import Domain.Grammar.Word (punctuation) as Exports
 import Type.Proxy (Proxy(..))
 
 -- | An analysis that `validate` accepted. Only `validate` builds one.
@@ -50,11 +58,14 @@ instance Show ValidAnalysis where
 -- | One thing wrong with an analysis. `alternative` counts from 0.
 -- | `missing` lists the sentence's words the tree lacks and `surplus` the
 -- | tree's words beyond the sentence's, once per occurrence.
+-- | `MisplacedRelative`: a relative word or clause misplaced in an
+-- | analysis built in code, by its path (P3-T02b rulings 1 and 3).
 data ValidationFailure
   = EmptySentence
   | MalformedWord { alternative ∷ Int, word ∷ String }
   | WordsMismatch
       { alternative ∷ Int, missing ∷ Array String, surplus ∷ Array String }
+  | MisplacedRelative { alternative ∷ Int, path ∷ String, found ∷ Found }
 
 derive instance Eq ValidationFailure
 
@@ -63,6 +74,8 @@ instance Show ValidationFailure where
     EmptySentence → "EmptySentence"
     MalformedWord malformed → shownWith "MalformedWord" (show malformed)
     WordsMismatch mismatch → shownWith "WordsMismatch" (show mismatch)
+    MisplacedRelative misplaced →
+      shownWith "MisplacedRelative" (show misplaced)
 
 type ValidationErrors r =
   (invalidAnalysis ∷ NonEmptyArray ValidationFailure | r)
@@ -71,28 +84,17 @@ type ValidationErrors r =
 -- | period follows it there, as in "St. Paul".
 type Written = { token ∷ String, dotted ∷ Boolean }
 
--- | The sentence's words not yet claimed, and the tree's abbreviations
--- | that claimed one.
+-- | The sentence's words not yet claimed, and the abbreviations claiming.
 type Claimed = { written ∷ Array Written, matched ∷ Array String }
 
--- | The period an abbreviation ends in.
-period ∷ Char
-period = '.'
-
--- | The em dash and the en dash separate words even with no space around
--- | them ("Mount Blanc—a daring feat.").
+-- | Dashes separate words with no space around them ("Mount Blanc—a").
 dashes ∷ Array Char
 dashes = [ '\x2014', '\x2013' ]
 
--- | Stripped from both ends of each piece of the sentence. Apostrophes and
--- | the hyphen are not here, so "girls'" and "well-known" stay whole.
-punctuation ∷ Array Char
-punctuation =
-  [ '.', ',', ';', ':', '!', '?', '"', '“', '”', '(', ')', '[', ']', '…' ]
-
 -- | The analysis, or every failure found in it, in order: the empty
 -- | sentence first, then each alternative's malformed words in tree order
--- | and its mismatch.
+-- | and its mismatch, its malformed understood words, and its misplaced
+-- | relative words and clauses.
 validate ∷ ∀ r. Analysis → Either (Variant (ValidationErrors r)) ValidAnalysis
 validate analysis = maybe (Right (ValidAnalysis analysis)) invalid
   (NonEmptyArray.fromArray (failuresOf analysis))
@@ -127,6 +129,17 @@ failuresOf analysis = emptiness <> Array.concat
   emptiness = if Array.null written then [ EmptySentence ] else []
   alternativeFailures alternative tree =
     treeFailures written alternative (treeWords tree)
+      <> malformedUnderstood alternative tree
+      <> misplacedRelatives alternative tree
+
+-- | An alternative's understood heads' words that are malformed, in tree
+-- | order: each is held to the rules a written word meets, and none is
+-- | compared with the sentence (P3-T02b correction 5, F3).
+malformedUnderstood ∷ Int → Sentence → Array ValidationFailure
+malformedUnderstood alternative (SimpleSentence clause) =
+  map malformedAt (Array.filter isMalformedWord (understoodWords clause))
+  where
+  malformedAt word = MalformedWord { alternative, word }
 
 -- | An alternative's malformed words, then any mismatch among the rest.
 -- | With no written words there is nothing to compare against.
@@ -134,23 +147,11 @@ treeFailures ∷ Array Written → Int → Array String → Array ValidationFail
 treeFailures written alternative tree = (malformedAt <$> sorted.yes)
   <> if Array.null written then [] else mismatch sorted.no
   where
-  sorted = Array.partition isMalformed tree
+  sorted = Array.partition isMalformedWord tree
   malformedAt word = MalformedWord { alternative, word }
   mismatch wellFormed = mismatchAmong alternative
     (abbreviationsMatched written wellFormed)
     wellFormed
-
--- | Whether a tree word is malformed: not a word, or ending in listed
--- | punctuation other than one period, "Bird," or "St.." but not "St."
--- | (P2-T05 ruling 2, review F3). A lone "." ends in one period and is
--- | compared as a word, as before.
-isMalformed ∷ String → Boolean
-isMalformed word = not (isWord word) || maybe false isPunctuation lastKept
-  where
-  lastKept = Array.last (toCharArray (withoutPeriod word))
-  isPunctuation character = Array.elem character punctuation
-  withoutPeriod text = fromMaybe text
-    (String.stripSuffix (String.Pattern (singleton period)) text)
 
 -- | The mismatch of the words the abbreviations left: the sentence's
 -- | unclaimed words against the tree's other words.
@@ -225,10 +226,20 @@ stripPunctuation piece = fromCharArray
   dropPunctuation = Array.dropWhile (flip Array.elem punctuation)
 
 -- | Every written word of a tree, in tree order: an understood joiner's
--- | word is not written, and a correlative is (P2-T04 ruling 2).
+-- | or head's word is not written, and a correlative is (P2-T04 ruling 2,
+-- | P3-T02b ruling 1).
 treeWords ∷ Sentence → Array String
 treeWords (SimpleSentence clause) = nominalWords clause.subject
   <> predicateWords clause.predicate
+
+-- | Each relative word and clause misplaced outside the relative clauses
+-- | in the sentence's own clause (`Domain.Grammar.RelativeWords`).
+misplacedRelatives ∷ Int → Sentence → Array ValidationFailure
+misplacedRelatives alternative (SimpleSentence clause) =
+  map misplacedAt (clausePlaces clause)
+  where
+  misplacedAt place =
+    MisplacedRelative { alternative, path: place.path, found: place.found }
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

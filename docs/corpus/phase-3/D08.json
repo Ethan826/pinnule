@@ -1,0 +1,23 @@
+{
+  "format": 2,
+  "sentence": "They that touch pitch will be defiled.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "pronoun": "They" },
+        "modifiers": [
+          {
+            "relativeClause": {
+              "subject": { "head": { "relative": "that" } },
+              "predicate": {
+                "verb": { "words": ["touch"] },
+                "directObject": { "head": { "noun": "pitch" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["will", "be", "defiled"] } }
+    }
+  ]
+}

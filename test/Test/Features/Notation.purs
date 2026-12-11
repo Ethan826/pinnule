@@ -109,6 +109,8 @@ notationSpec = describe "Features.Notation" do
                       { words: NonEmptyArray.singleton "fall"
                       , branches: [ slantWith "quietly" [ plain "very" ] ]
                       , appositive: Nothing
+                      , clauses: []
+                      , port: false
                       }
                   ]
               )
@@ -121,6 +123,8 @@ notationSpec = describe "Features.Notation" do
               , branches:
                   [ plain "A", slantWith "enjoyable" [ plain "highly" ] ]
               , appositive: Nothing
+              , clauses: []
+              , port: false
               }
               [ predicateSlot (slot "was" [ "provided" ] []) ]
           )
@@ -141,6 +145,8 @@ hangsThreeLevels _ =
                         [ slantWith "more" [ plain "still" ], plain "too" ]
                     ]
                 , appositive: Nothing
+                , clauses: []
+                , port: false
                 }
             ]
         )
@@ -180,6 +186,8 @@ slot word moreWords slanted =
   { words: NonEmptyArray.cons' word moreWords
   , branches: map (flip slantWith []) slanted
   , appositive: Nothing
+  , clauses: []
+  , port: false
   }
 
 -- | A slant from its word and the slants that hang from it by legs.

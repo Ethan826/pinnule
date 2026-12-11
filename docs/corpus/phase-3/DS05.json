@@ -1,0 +1,30 @@
+{
+  "format": 2,
+  "sentence": "The man who knows and the woman agreed.",
+  "alternatives": [
+    {
+      "subject": {
+        "conjuncts": [
+          {
+            "head": { "noun": "man" },
+            "modifiers": [
+              { "article": "The" },
+              {
+                "relativeClause": {
+                  "subject": { "head": { "relative": "who" } },
+                  "predicate": { "verb": { "words": ["knows"] } }
+                }
+              }
+            ]
+          },
+          {
+            "head": { "noun": "woman" },
+            "modifiers": [{ "article": "the" }]
+          }
+        ],
+        "joiners": [{ "conjunction": "and" }]
+      },
+      "predicate": { "verb": { "words": ["agreed"] } }
+    }
+  ]
+}

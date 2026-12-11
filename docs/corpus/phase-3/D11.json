@@ -1,0 +1,36 @@
+{
+  "format": 2,
+  "sentence": "I found the place to which you referred.",
+  "alternatives": [
+    {
+      "subject": { "head": { "pronoun": "I" } },
+      "predicate": {
+        "verb": { "words": ["found"] },
+        "directObject": {
+          "head": { "noun": "place" },
+          "modifiers": [
+            { "article": "the" },
+            {
+              "relativeClause": {
+                "subject": { "head": { "pronoun": "you" } },
+                "predicate": {
+                  "verb": {
+                    "words": ["referred"],
+                    "modifiers": [
+                      {
+                        "phrase": {
+                          "preposition": "to",
+                          "object": { "head": { "relative": "which" } }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

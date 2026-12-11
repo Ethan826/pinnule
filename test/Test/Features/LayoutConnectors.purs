@@ -6,6 +6,7 @@ module Test.Features.LayoutConnectors
   ( layoutConnectorsSpec
   , sideBySide
   , menAndChairs
+  , word
   ) where
 
 import Prelude
@@ -109,7 +110,12 @@ planned slot under shape = { slot, clause: Just { under, shape } }
 
 word ∷ String → Slot
 word text =
-  { words: NonEmptyArray.singleton text, branches: [], appositive: Nothing }
+  { words: NonEmptyArray.singleton text
+  , branches: []
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }
 
 -- | The verb with "on chairs" hanging from it.
 onChairs ∷ String → Slot

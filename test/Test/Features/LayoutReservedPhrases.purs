@@ -77,7 +77,10 @@ wordsAcross _ = do
     box = boxFragment style 0 200 100 300
     up = rayFrom Upward (connectorWidth style) (at 300 200)
     measuredAs fragment =
-      { measure: \_ _ _ → Right fragment, roleOf: const Secondary }
+      { measure: \_ _ _ → Right fragment
+      , roleOf: const Secondary
+      , clause: const (Right fragment)
+      }
     slotWith fragment = unit <$ slotFragmentWith (measuredAs fragment) style
       (fromInt 0)
       ((word "Men") { branches = [ slant "old" ] })
@@ -106,7 +109,12 @@ phrase preposition object =
 
 word ∷ String → Slot
 word text =
-  { words: NonEmptyArray.singleton text, branches: [], appositive: Nothing }
+  { words: NonEmptyArray.singleton text
+  , branches: []
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }
 
 slant ∷ String → Branch
 slant text = Slant { role: Secondary, word: text, dependents: [] }

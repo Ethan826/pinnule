@@ -2,9 +2,11 @@
 -- | the font cannot measure (T04 ruling 2), a prepositional phrase whose
 -- | first adverb of the whole phrase no offset can hang clear of the
 -- | stroke that joins it to the junction (P2-T03, review round 4, F1),
--- | or a placement that would put a shape across a ray reserved for a
--- | connector, which no move it makes can clear (P3-T02a ruling 3). Each
--- | names what it is about, as the user wrote it or as layout places it.
+-- | a placement that would put a shape across a ray reserved for a
+-- | connector, which no move it makes can clear (P3-T02a ruling 3), or a
+-- | relative clause whose connector cannot be hung
+-- | (`Features.Layout.ConnectorFailure`, P3-T02b ruling 4). Each names
+-- | what it is about, as the user wrote it or as layout places it.
 module Features.Layout.Failure
   ( Unplaceable
   , ReservedCrossed
@@ -13,12 +15,14 @@ module Features.Layout.Failure
   , measured
   , unplaceable
   , reservedCrossed
+  , connected
   ) where
 
 import Data.Bifunctor (lmap)
 import Data.Either (Either)
-import Data.Variant (Variant, inj)
+import Data.Variant (Variant, expand, inj)
 import Domain.TextMetrics (MeasureErrors, Unmeasurable)
+import Features.Layout.ConnectorFailure (ConnectorErrors)
 import Type.Proxy (Proxy(..))
 
 -- | The phrase, its preposition and the object's words, and the adverb
@@ -30,7 +34,10 @@ type Unplaceable = { phrase ∷ String, adverb ∷ String }
 type ReservedCrossed = { placement ∷ String }
 
 type PlacementErrors r =
-  (unplaceable ∷ Unplaceable, reservedCrossed ∷ ReservedCrossed | r)
+  ( unplaceable ∷ Unplaceable
+  , reservedCrossed ∷ ReservedCrossed
+  | ConnectorErrors r
+  )
 
 -- | Every way layout can fail.
 type LayoutFailure = Variant (MeasureErrors (PlacementErrors ()))
@@ -44,3 +51,8 @@ unplaceable = inj (Proxy ∷ Proxy "unplaceable")
 
 reservedCrossed ∷ ReservedCrossed → LayoutFailure
 reservedCrossed = inj (Proxy ∷ Proxy "reservedCrossed")
+
+-- | A connector's placing's failure as layout's.
+connected
+  ∷ ∀ a. Either (Variant (ConnectorErrors ())) a → Either LayoutFailure a
+connected = lmap expand

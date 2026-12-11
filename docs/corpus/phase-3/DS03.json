@@ -1,0 +1,24 @@
+{
+  "format": 2,
+  "sentence": "The man whom I saw left.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "man" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "I" } },
+              "predicate": {
+                "verb": { "words": ["saw"] },
+                "directObject": { "head": { "relative": "whom" } }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["left"] } }
+    }
+  ]
+}

@@ -192,4 +192,6 @@ wordFragment style text = lmap show
     { words: NonEmptyArray.singleton value
     , branches: []
     , appositive: Nothing
+    , clauses: []
+    , port: false
     }

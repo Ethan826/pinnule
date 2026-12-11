@@ -16,7 +16,8 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..))
 import Data.Tuple (Tuple(..))
 import Domain.Grammar
-  ( ComplementedPart
+  ( Clause
+  , ComplementedPart
   , Predicate
   , Sentence(..)
   , Verb
@@ -42,6 +43,7 @@ import Domain.Grammar.Modifier
   )
 import Domain.Grammar.Possessive (Possessive, PossessiveModifier(..))
 import Domain.Grammar.Possessive as Possessive
+import Domain.Grammar.Relative (RelativeClause, relativeClauseOf)
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Domain.Grammar.Word (NameWord, nameWordText)
@@ -57,7 +59,12 @@ import Features.Compare.Words
 
 -- | One alternative: a clause of a subject and a predicate.
 sentenceSpelling ∷ Sentence → Spelling
-sentenceSpelling (SimpleSentence clause) = node "clause"
+sentenceSpelling (SimpleSentence clause) = clauseSpelling clause
+
+-- | A clause, the sentence's or a relative clause's: its subject and its
+-- | predicate.
+clauseSpelling ∷ Clause → Spelling
+clauseSpelling clause = node "clause"
   [ Tuple "subject" (nominalSpelling clause.subject)
   , Tuple "predicate" (predicateSpelling clause.predicate)
   ]
@@ -171,6 +178,8 @@ headSpelling head = case head of
   Noun word → keyed "noun" (Text word)
   Pronoun word → keyed "pronoun" (Text word)
   Name words → keyed "name" (nameSpelling words)
+  Relative word → keyed "relative" (Text word)
+  Understood understood → keyed "understood" (headSpelling understood)
 
 -- | A name's words, in order.
 nameSpelling ∷ NonEmptyArray NameWord → Spelling
@@ -191,6 +200,11 @@ nounModifierSpelling modifier = case modifier of
   Coordinate coordinated →
     keyed "coordinated" (coordinationOf nounModifierSpelling coordinated)
   Possessive possessive → keyed "possessive" (possessiveSpelling possessive)
+  RelativeClause relative → keyed "relativeClause" (relativeSpelling relative)
+
+-- | A relative clause spelled as its clause.
+relativeSpelling ∷ RelativeClause → Spelling
+relativeSpelling relative = clauseSpelling (relativeClauseOf relative)
 
 verbModifiers ∷ Array VerbModifier → Spelling
 verbModifiers modifiers = Items (map verbModifierSpelling modifiers)

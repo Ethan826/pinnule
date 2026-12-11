@@ -3,9 +3,16 @@
 -- | (McBride and Paterson, "Applicative programming with effects", JFP
 -- | 18(1), 2008, section 4): combining two results keeps the failures of
 -- | both, the first's first. It has no `Bind`, which could not keep them.
+-- | A result also carries the notes its decoders made on the way, kept
+-- | whether or not it failed, in the order they were made: a relative
+-- | clause counts the relative words its decoders read so, inside their
+-- | own walk and depth limit (P3-T02b correction 3, F2).
 module Format.Json.Decoded
   ( DecodeFailure
   , Decoded
+  , Note
+  , noted
+  , settled
   , Decoder
   , Path
   , refusal
@@ -39,27 +46,38 @@ import Data.String.CodeUnits as CodeUnits
 -- | "nothing" for a missing field.
 type DecodeFailure = { path ∷ String, expected ∷ String, found ∷ String }
 
--- | A decoded value, or every failure met on the way to it.
-newtype Decoded a = Decoded (Either (NonEmptyArray DecodeFailure) a)
+-- | A value a decoder noted: its path, and what was found there.
+type Note = { path ∷ String, found ∷ String }
+
+-- | A decoded value, or every failure met on the way to it; and the
+-- | notes made on the way.
+newtype Decoded a = Decoded
+  { notes ∷ Array Note
+  , result ∷ Either (NonEmptyArray DecodeFailure) a
+  }
 
 derive instance Eq a ⇒ Eq (Decoded a)
 
 instance Show a ⇒ Show (Decoded a) where
-  show (Decoded result) = "(Decoded " <> show result <> ")"
+  show (Decoded decoded) = "(Decoded " <> show decoded.result <> ")"
 
 instance Functor Decoded where
-  map change (Decoded result) = Decoded (map change result)
+  map change (Decoded decoded) =
+    Decoded decoded { result = map change decoded.result }
 
--- | Two failures keep both; otherwise as `Either`.
+-- | Two failures keep both; otherwise as `Either`. The notes of both are
+-- | kept, the first's first.
 instance Apply Decoded where
-  apply (Decoded functions) (Decoded values) =
-    Decoded (lmap keepBoth functions >>= appliedTo)
+  apply (Decoded functions) (Decoded values) = Decoded
+    { notes: functions.notes <> values.notes
+    , result: lmap keepBoth functions.result >>= appliedTo
+    }
     where
-    keepBoth early = bothFailures early values
-    appliedTo function = map function values
+    keepBoth early = bothFailures early values.result
+    appliedTo function = map function values.result
 
 instance Applicative Decoded where
-  pure value = Decoded (Right value)
+  pure value = resulting (Right value)
 
 -- | What a decoder expects, and how it decodes a value found at a path.
 type Decoder a = { expected ∷ String, decode ∷ Path → Json → Decoded a }
@@ -73,22 +91,44 @@ rootPath ∷ Path
 rootPath = Path []
 
 refusal ∷ ∀ a. DecodeFailure → Decoded a
-refusal failure = Decoded (Left (NonEmptyArray.singleton failure))
+refusal failure = resulting (Left (NonEmptyArray.singleton failure))
+
+-- | The result with a note made before its own: the value found at the
+-- | path.
+noted ∷ ∀ a. Path → Json → Decoded a → Decoded a
+noted path json (Decoded decoded) = Decoded decoded
+  { notes = Array.cons note decoded.notes }
+  where
+  note = { path: pathText path, found: foundOf json }
+
+-- | The result with its notes judged, then dropped: the judgment's
+-- | failures come after the result's own, kept whether or not it failed.
+settled ∷ ∀ a. (Array Note → Decoded Unit) → Decoded a → Decoded a
+settled judge (Decoded decoded) = Decoded
+  { notes: [], result: decodedEither (unnoted <* judge decoded.notes) }
+  where
+  unnoted = resulting decoded.result
 
 -- | The failure at a path: what was expected and what was found.
 refuseAt ∷ ∀ a. Path → String → String → Decoded a
 refuseAt path expected found =
   refusal { path: pathText path, expected, found }
 
+-- | The value or the failures; the notes are dropped.
 decodedEither ∷ ∀ a. Decoded a → Either (NonEmptyArray DecodeFailure) a
-decodedEither (Decoded result) = result
+decodedEither (Decoded decoded) = decoded.result
 
 -- | The value checked further, once it has decoded: a failure before the
 -- | check is kept as it is, and the check is not run. This is the
 -- | `bindValidation` of Haskell's `validation` package; it is a named
--- | function, not `Bind`, so `<*>` keeps every failure.
+-- | function, not `Bind`, so `<*>` keeps every failure. The notes made
+-- | before the check come before its own.
 andThen ∷ ∀ a b. (a → Decoded b) → Decoded a → Decoded b
-andThen check (Decoded result) = either (Decoded <<< Left) check result
+andThen check (Decoded decoded) = withNotes
+  (either (resulting <<< Left) check decoded.result)
+  where
+  withNotes (Decoded after) = Decoded after
+    { notes = decoded.notes <> after.notes }
 
 -- | The value at a path refused as not `expected`, naming what it is.
 mismatch ∷ ∀ a. String → Path → Json → Decoded a
@@ -97,8 +137,8 @@ mismatch expected path json = refuseAt path expected (foundOf json)
 -- | The result with each failure at the path itself said to expect
 -- | `expected` instead; failures further in keep their own.
 expecting ∷ ∀ a. String → Path → Decoded a → Decoded a
-expecting expected path (Decoded result) =
-  Decoded (lmap (map relabel) result)
+expecting expected path (Decoded decoded) =
+  Decoded decoded { result = lmap (map relabel) decoded.result }
   where
   here = pathText path
   relabel failure
@@ -179,3 +219,7 @@ bothFailures
   → NonEmptyArray DecodeFailure
 bothFailures early later =
   NonEmptyArray.appendArray early (failuresOf later)
+
+-- | A result with no notes.
+resulting ∷ ∀ a. Either (NonEmptyArray DecodeFailure) a → Decoded a
+resulting result = Decoded { notes: [], result }

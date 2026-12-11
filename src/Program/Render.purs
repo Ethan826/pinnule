@@ -63,6 +63,7 @@ import Program.Messages
   , reservedLine
   , validationLine
   )
+import Program.Wording (connectorLine)
 
 -- | A font's id and family, its checked style, the settings that style
 -- | holds, the instance the font was measured at, and the font to embed
@@ -159,6 +160,7 @@ documentOf drawer alternative diagram = do
     { unmeasurable: unmeasurableLine drawer.font alternative
     , unplaceable: unplaceableLine alternative
     , reservedCrossed: reservedLine alternative
+    , connector: connectorLine alternative
     }
 
 allDrawn

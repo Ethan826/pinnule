@@ -188,4 +188,9 @@ forkOf below = Forked
 
 word ∷ String → Array Branch → Slot
 word text branches =
-  { words: NonEmptyArray.singleton text, branches, appositive: Nothing }
+  { words: NonEmptyArray.singleton text
+  , branches
+  , appositive: Nothing
+  , clauses: []
+  , port: false
+  }

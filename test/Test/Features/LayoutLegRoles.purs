@@ -191,6 +191,8 @@ subjectWith branches = ClauseDiagram
       { words: NonEmptyArray.singleton "entertainment"
       , branches
       , appositive: Nothing
+      , clauses: []
+      , port: false
       }
   , rest:
       [ { divider: SubjectPredicate Primary
@@ -198,6 +200,8 @@ subjectWith branches = ClauseDiagram
             { words: NonEmptyArray.singleton "was"
             , branches: []
             , appositive: Nothing
+            , clauses: []
+            , port: false
             }
         }
       ]

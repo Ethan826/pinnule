@@ -1,0 +1,48 @@
+{
+  "format": 2,
+  "sentence": "Men who wrote long letters sat on chairs that broke.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "Men" },
+        "modifiers": [
+          {
+            "relativeClause": {
+              "subject": { "head": { "relative": "who" } },
+              "predicate": {
+                "verb": { "words": ["wrote"] },
+                "directObject": {
+                  "head": { "noun": "letters" },
+                  "modifiers": [{ "adjective": "long" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": {
+          "words": ["sat"],
+          "modifiers": [
+            {
+              "phrase": {
+                "preposition": "on",
+                "object": {
+                  "head": { "noun": "chairs" },
+                  "modifiers": [
+                    {
+                      "relativeClause": {
+                        "subject": { "head": { "relative": "that" } },
+                        "predicate": { "verb": { "words": ["broke"] } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

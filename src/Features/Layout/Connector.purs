@@ -86,7 +86,7 @@ import Features.Layout.ConnectorPending
   , twoOn
   , uOfPending
   )
-import Features.Layout.ConnectorPort (lengthenToClearRay)
+import Features.Layout.ConnectorPort (anchorToClearRay, lengthenToClearRay)
 import Features.Layout.ConnectorStroke
   ( connectorFrom
   , connectorWidth

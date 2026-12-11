@@ -21,7 +21,7 @@ import Domain.Grammar.Modifier (AdjectivePhrase(..))
 import Domain.Grammar.Possessive (Possessive(..), PossessiveModifier(..))
 import Foreign.Object as Object
 import Format.Analysis.Conjuncts (conjunctsKey)
-import Format.Analysis.Head (headDecoder)
+import Format.Analysis.Head (apartHead)
 import Format.Analysis.Later (refusedAs)
 import Format.Analysis.Modifier
   ( listField
@@ -80,7 +80,7 @@ possessiveAt depth = { expected: "an object", decode }
     | otherwise = single.decode path json
   single = objectWith judged fieldsOf
   fieldsOf fields = ado
-    head ← field "head" headDecoder fields
+    head ← field "head" apartHead fields
     modifiers ← listField "modifiers" (possessiveModifierAt (depth + 1))
       fields
     in Possessive { head, modifiers }

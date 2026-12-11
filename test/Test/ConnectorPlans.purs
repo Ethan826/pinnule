@@ -66,6 +66,8 @@ genDeeper = do
       { words: NonEmptyArray.singleton text
       , branches: [ phrase ]
       , appositive: Nothing
+      , clauses: []
+      , port: false
       }
     under = NonEmptyArray.last (wordsOf slot)
   pure { slot, clause: Just { under, shape } }
@@ -95,7 +97,12 @@ genSlot ∷ Gen Slot
 genSlot = slotOf <$> genWord <*> genBranches
   where
   slotOf text branches =
-    { words: NonEmptyArray.singleton text, branches, appositive: Nothing }
+    { words: NonEmptyArray.singleton text
+    , branches
+    , appositive: Nothing
+    , clauses: []
+    , port: false
+    }
 
 genBranches ∷ Gen (Array Branch)
 genBranches = do
@@ -122,6 +129,8 @@ genPhrase = phraseOf <$> genWord <*> genWord
         { words: NonEmptyArray.singleton object
         , branches: []
         , appositive: Nothing
+        , clauses: []
+        , port: false
         }
     , phraseDependents: []
     }
