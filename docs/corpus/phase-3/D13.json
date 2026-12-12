@@ -1,0 +1,32 @@
+{
+  "format": 2,
+  "sentence": "A depot is a place where stores are deposited.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "depot" },
+        "modifiers": [{ "article": "A" }]
+      },
+      "predicate": {
+        "verb": { "words": ["is"] },
+        "subjectiveComplement": {
+          "head": { "noun": "place" },
+          "modifiers": [
+            { "article": "a" },
+            {
+              "relativeClause": {
+                "subject": { "head": { "noun": "stores" } },
+                "predicate": {
+                  "verb": {
+                    "words": ["are", "deposited"],
+                    "modifiers": [{ "relative": "where" }]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

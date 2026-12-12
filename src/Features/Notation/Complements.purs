@@ -15,7 +15,8 @@ import Prelude
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram
-  ( Conjunct
+  ( Port(..)
+  , Conjunct
   , Continuation
   , Divider(..)
   , Fork
@@ -83,5 +84,5 @@ adjectiveSlot (AdjectivePhrase adjective) =
   , branches: adverbBranch Secondary <$> adjective.modifiers
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }

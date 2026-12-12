@@ -51,7 +51,7 @@ import Domain.Grammar
   )
 import Domain.Grammar.Complement (Complement(..))
 import Domain.Grammar.Coordination (Compound(..), Coordinated)
-import Domain.Grammar.Head (headLabel, isRelative)
+import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier
   ( Nominal
   , NounModifier(..)
@@ -65,7 +65,14 @@ import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Features.Notation.Appositives (appositionOf)
 import Features.Notation.Complements (complementContinuations)
-import Features.Notation.Relatives (sortedModifiers, strayClauseLabel)
+import Features.Notation.Relatives
+  ( hungFromVerb
+  , nounPort
+  , sortedModifiers
+  , strayClauseLabel
+  , verbPort
+  , whoseFirst
+  )
 import Features.Notation.Slants
   ( adjectiveBranch
   , adverbBranch
@@ -176,10 +183,10 @@ nominalFork role sides nominal phrases = Forked
 verbSlot ∷ Verb → Slot
 verbSlot verb =
   { words: verb.words
-  , branches: verbModifierBranch <$> verb.modifiers
+  , branches: verbModifierBranch <$> hungFromVerb verb.modifiers
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: verbPort verb.modifiers
   }
 
 -- | The head written as one label, a name's words joined by single
@@ -190,10 +197,10 @@ verbSlot verb =
 phraseSlot ∷ Role → Sides → NounPhrase → Slot
 phraseSlot role sides phrase =
   { words: NonEmptyArray.singleton (headLabel phrase.head)
-  , branches: nounModifierBranch <$> sorted.others
+  , branches: nounModifierBranch <$> whoseFirst sorted.others
   , appositive: apposition <$> phrase.appositive
   , clauses: clauseBaseline Secondary <<< relativeClauseOf <$> sorted.clauses
-  , port: isRelative phrase.head
+  , port: nounPort phrase.head phrase.modifiers
   }
   where
   sorted = sortedModifiers phrase.modifiers
@@ -211,6 +218,7 @@ nounModifierBranch modifier = case modifier of
   Coordinate coordinated → coordinationBranch nounModifierBranch coordinated
   Possessive possessive → possessiveBranch possessive
   RelativeClause relative → slant Secondary (strayClauseLabel relative) []
+  RelativePossessive word → slant Secondary word []
 
 verbModifierBranch ∷ VerbModifier → Branch
 verbModifierBranch modifier = case modifier of
@@ -218,6 +226,7 @@ verbModifierBranch modifier = case modifier of
   VerbModifier.Prepositional phrase → phraseBranch Secondary phrase
   VerbModifier.Coordinate coordinated →
     coordinationBranch verbModifierBranch coordinated
+  VerbModifier.RelativeAdverb word → slant Secondary word []
 
 -- | The phrase in the role given: the preposition's adverbs hang from its
 -- | slant and the whole phrase's below its junction, in that role

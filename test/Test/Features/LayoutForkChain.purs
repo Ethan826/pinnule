@@ -20,7 +20,8 @@ import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Fork
@@ -192,5 +193,5 @@ word text branches =
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }

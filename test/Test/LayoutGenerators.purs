@@ -23,7 +23,8 @@ import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.String.CodeUnits (fromCharArray)
 import Data.Tuple (Tuple(..))
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Continuation
   , Diagram(..)
   , Divider(..)
@@ -76,7 +77,7 @@ genSlot ∷ Gen Slot
 genSlot = slotOf <$> genWords <*> genBranches
   where
   slotOf words branches =
-    { words, branches, appositive: Nothing, clauses: [], port: false }
+    { words, branches, appositive: Nothing, clauses: [], port: NoPort }
   genWords = do
     count ← chooseInt 1 3
     NonEmptyArray.cons' <$> genLongWord <*> vectorOf (count - 1) genLongWord
@@ -117,7 +118,7 @@ genNestedSlot = slotOf <$> genLongWord <*> genBranches
     , branches
     , appositive: Nothing
     , clauses: []
-    , port: false
+    , port: NoPort
     }
   genBranches = chooseInt 0 mostDependents
     >>= flip vectorOf (genNestedBranch deepest)

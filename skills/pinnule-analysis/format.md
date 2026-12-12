@@ -242,20 +242,29 @@ sentence leaves out wraps the head it stands for, `{ "understood": {
 "relative": "that" } }`; it is drawn in parentheses and is not a word of
 the sentence. Only a relative pronoun may be understood, or the noun a
 relative clause describes, `{ "understood": { "noun": "thing" } }` on
-the noun phrase that holds the clause.
+the noun phrase that holds the clause. In place of a relative pronoun,
+the clause's relative word may be the relative possessive *whose*,
+`{ "relative": "whose" }` among the `modifiers` of the clause's own
+subject, or the relative adverb *where* or *when*, `{ "relative":
+"where" }` among the `modifiers` of the clause's own verb; the key is the
+same, and where it stands says which it is.
 
-Each relative clause holds exactly one relative pronoun of its own,
-outside the clauses nested in it, and a relative pronoun stands nowhere
-else. Each of these is refused with its path: a relative clause with no
-relative pronoun or with two; a relative pronoun outside a relative
-clause, or inside an appositive or a possessive; a relative pronoun
-inside a `coordinated` modifier, or anywhere inside one of a compound's
-`conjuncts` (heading it, or in a phrase on it); two relative clauses on one noun; a relative clause among
-joined modifiers, on an appositive, or among a compound's `shared`
+Each relative clause holds exactly one relative word of its own (a
+relative pronoun, *whose*, *where* or *when*), outside the clauses nested
+in it, and a relative word stands nowhere else. Each of these is refused
+with its path: a relative clause with no relative word or with two; a
+relative word outside a relative clause, or inside an appositive or a
+possessive (*whose* written as a possessive's head is told to be written
+among the noun's modifiers instead); a relative word inside a
+`coordinated` modifier, or anywhere inside one of a compound's
+`conjuncts` (heading it, or in a phrase on it); *whose* anywhere but
+among the clause's own subject's modifiers; *where* or *when* on a
+compound predicate; two relative clauses on one noun; a relative clause
+among joined modifiers, on an appositive, or among a compound's `shared`
 modifiers; and any other understood word. An understood word must be a
 word as a written one is: not empty, with no space.
-[examples.md](examples.md), "A relative clause" and the three sections
-after it, works them through.
+[examples.md](examples.md), "A relative clause" and the sections after
+it, works them through.
 
 ## Compound parts
 

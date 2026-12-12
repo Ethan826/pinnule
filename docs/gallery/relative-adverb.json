@@ -1,0 +1,26 @@
+{
+  "format": 2,
+  "sentence": "The field where we played flooded.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "field" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": {
+                  "words": ["played"],
+                  "modifiers": [{ "relative": "where" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["flooded"] } }
+    }
+  ]
+}

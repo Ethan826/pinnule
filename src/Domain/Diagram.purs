@@ -24,6 +24,8 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe)
 import Domain.Diagram.Divider (Divider)
 import Domain.Diagram.Divider (Divider(..)) as Exports
+import Domain.Diagram.Port (Port)
+import Domain.Diagram.Port (Port(..)) as Exports
 import Domain.Diagram.Role (Role)
 import Domain.Diagram.Role (Role(..)) as Exports
 import Domain.Diagram.Sides (Sides)
@@ -136,12 +138,10 @@ type Slot =
   , -- | The appositive after the words, if any: "disciple" after "John".
     appositive ∷ Maybe Apposition
   , -- | The clauses hung below, each on its own baseline, joined to a
-    -- | point under the words by a dotted connector: "that touch pitch"
-    -- | under "They" (section 2.19, P3-T02b ruling 4).
+    -- | point under the words by a dotted connector (2.19, P3-T02b).
     clauses ∷ Array Baseline
-  , -- | Whether the stretch holds the word its clause's connector meets,
-    -- | at the stretch's right end: "that" in "that touch pitch" (2.19).
-    port ∷ Boolean
+  , -- | Where its clause's connector meets it, if it does (2.19).
+    port ∷ Port
   }
 
 -- | An appositive's words, written in parentheses as one label, and the

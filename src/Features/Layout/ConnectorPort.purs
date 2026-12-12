@@ -12,22 +12,37 @@
 -- | just passed some shape, so only those are tried, least first. The
 -- | anchor rule is the same search downward (R2-21; P3-T02b ruling 4):
 -- | the leftmost point on the antecedent's line, from under its word,
--- | whose downward ray clears the slot's own strokes. These are the
--- | design's rules, with no published source of their own.
+-- | whose downward ray clears the slot's own strokes. A relative
+-- | possessive's port (P3-T02c ruling 4, R4) adapts the port rule to
+-- | search leftward along the level of its slant's middle: the port
+-- | stands where its upward ray just clears the leftmost u of every shape
+-- | above that level, and no nearer the slant than the least leg. These
+-- | are the design's rules, with no published source of their own.
 module Features.Layout.ConnectorPort
   ( lengthenToClearRay
   , anchorToClearRay
+  , leftOfAllAbove
+  , floorDivide
+  , pointAtU
   ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Maybe (fromMaybe)
+import Data.Foldable (minimum)
+import Data.Maybe (fromMaybe, maybe)
 import Domain.Extent (TenthPoint)
-import Domain.Geometry (Point(..), Units, fromBigInt, toBigInt)
+import Domain.Geometry
+  ( Point(..)
+  , Units
+  , fromBigInt
+  , negateUnits
+  , toBigInt
+  )
 import Domain.Reserve (spanPast)
 import Domain.Shear
   ( Heading(..)
+  , Sheared
   , Stroke
   , fromUnits
   , rayOn
@@ -66,6 +81,48 @@ anchorToClearRay
   → Array (Array TenthPoint)
   → Point
 anchorToClearRay = clearAlong Downward
+
+-- | The point on the level of the one given, a possessive slant's
+-- | middle, left of it, whose upward ray, for a connector of the width
+-- | given, clears by the margin the leftmost u of every shape given above
+-- | that level, rounded left to a whole point, and at least the least leg
+-- | left of the point given.
+leftOfAllAbove
+  ∷ { margin ∷ Units, width ∷ Units }
+  → Units
+  → Point
+  → Array (Array TenthPoint)
+  → Point
+leftOfAllAbove { margin, width } leastLeg (Point reached) shapes =
+  Point { x: min cleared (reached.x <> negateUnits leastLeg), y: reached.y }
+  where
+  ray = rayOn Upward width (Point reached) []
+  column = toFortieths (ray.reach <> fromUnits margin)
+  leastU = minimum (map _.least (Array.mapMaybe (spanPast ray) shapes))
+  cleared = maybe reached.x (xAtU (Point reached) <<< (_ - column)) leastU
+
+-- | The quotient rounded toward negative infinity.
+floorDivide ∷ BigInt → BigInt → BigInt
+floorDivide numerator denominator
+  | numerator >= zero = numerator / denominator
+  | otherwise = negatedCeiling numerator denominator
+
+-- | The point on the given point's level whose u is the least at or past
+-- | the one given.
+pointAtU ∷ Point → Sheared → Point
+pointAtU point u = portAtU point (toFortieths u)
+
+-- | The x on the point's level whose u is at or left of the one given:
+-- | x = (u + 30 y) / 40, rounded down.
+xAtU ∷ Point → BigInt → Units
+xAtU (Point point) u = fromBigInt
+  (floorDivide (u + shearPerUnit * toBigInt point.y) fortiethsPerUnit)
+
+-- | Minus the quotient of the negated numerator, rounded up: the floor of
+-- | a negative numerator's quotient.
+negatedCeiling ∷ BigInt → BigInt → BigInt
+negatedCeiling numerator denominator =
+  negate ((negate numerator + denominator - one) / denominator)
 
 -- | The point moved right along its line no further than its ray, running
 -- | the way given, must be to clear every shape by the margin.

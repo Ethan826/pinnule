@@ -4,9 +4,10 @@
 -- | connector (`Features.Layout.Connector`), and a clause draws its own
 -- | line first, in pieces, then its parts and the clauses placed at its
 -- | level (`Features.Layout.ClauseLevel`). So a clause is found by a word
--- | on its own line, its verb: its run starts at the first piece of the
--- | line that word stands on, and ends at its connector, the one whose
--- | port lies on a line of the run and whose anchor does not. Its level
+-- | on its own line, its verb, as drawn, all its words one label: its run
+-- | starts at the first piece of the line that word stands on, and ends
+-- | at its connector, the one whose port lies on a line of the run, or
+-- | tops a raised slant standing on one, and whose anchor does not. Its level
 -- | is what was drawn before it at the level it was placed at: from the
 -- | start of the innermost clause whose run holds its run, or of the
 -- | drawing.
@@ -94,7 +95,7 @@ openRun drawing clause = do
   named text label = label.text == text
   ownedFrom start (Tuple end connector) = end > start
     && not (onLineIn (Array.slice start end primitives) connector.from)
-    && onLineIn (Array.slice start end primitives) connector.to
+    && portIn (Array.slice start end primitives) connector.to
 
 -- | The index of the level stroke the label stands on, the nearest below
 -- | its start that runs under it, and that stroke: a segment, or a
@@ -154,6 +155,18 @@ indexedConnectors drawing = Array.mapMaybe connectorAt
     SegmentPrimitive segment
       | Array.elem segment connectors → Just (Tuple index segment)
     _ → Nothing
+
+-- | Whether the point is a port of the primitives: on a level stroke of
+-- | them, a line's end or a leg to a relative possessive's slant, or at
+-- | the top of a stroke of them whose foot stands lower on one, a
+-- | relative adverb's raised slant (P3-T02c ruling 5).
+portIn ∷ Array Primitive → Point → Boolean
+portIn primitives point = onLineIn primitives point
+  || Array.any raisedFrom (Array.concatMap segmentsOf primitives)
+  where
+  raisedFrom segment = segment.from == point
+    && y segment.to > y point
+    && onLineIn primitives segment.to
 
 -- | Whether a level stroke of the primitives passes through the point.
 onLineIn ∷ Array Primitive → Point → Boolean

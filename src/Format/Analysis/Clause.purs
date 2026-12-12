@@ -31,7 +31,8 @@ import Domain.Grammar.Relative
   , relativeFailurePath
   )
 import Domain.Grammar.RelativeWording
-  ( belongsInClause
+  ( adverbOnCompound
+  , belongsInClause
   , clauseHere
   , hasOneRelative
   , needsOneRelative
@@ -39,6 +40,8 @@ import Domain.Grammar.RelativeWording
   , relativeWordCompound
   , relativeWordJoined
   , understoodHere
+  , whoseHere
+  , writeWhose
   )
 import Foreign.Object as Object
 import Format.Analysis.Complement
@@ -59,7 +62,13 @@ import Format.Analysis.Modifier (listField)
 import Format.Analysis.Nominal (nominalAt)
 import Format.Analysis.NounModifier (verbModifierAt)
 import Format.Analysis.Relative (counted)
-import Format.Analysis.Scope (Scope)
+import Format.Analysis.Scope
+  ( Refusals
+  , Scope
+  , alike
+  , onCompoundPredicate
+  , whoseElsewhere
+  )
 import Format.Json
   ( DecodeFailure
   , Decoded
@@ -85,23 +94,33 @@ partKeys = [ "verb", "directObject" ] <> partComplementKeys
 -- | The sentence's own clause, at the top of the count, where no
 -- | relative word is admitted.
 sentenceClause ∷ Decoder Clause
-sentenceClause = clauseAt (scopeOf (Just belongsInClause)) 0
+sentenceClause = clauseAt (scopeOf (alike (Just belongsInClause))) 0
 
 -- | How a noun's decoders read where a relative word is refused with the
--- | message given, or admitted, as inside a relative clause.
-scopeOf ∷ Maybe String → Scope
-scopeOf relative =
-  { relative, clause: relativeClauseAt, nominal: nominalWith }
+-- | messages given, or admitted, as inside a relative clause.
+scopeOf ∷ Refusals → Scope
+scopeOf refusals = whoseElsewhere
+  { relative: refusals.relative
+  , around: refusals.around
+  , whose: refusals.around
+  , adverb: refusals.around
+  , clause: relativeClauseAt
+  , nominal: nominalWith
+  }
   where
   nominalWith refused depth = nominalAt (scopeOf refused) depth
 
--- | A clause whose parts' levels count from `depth`.
+-- | A clause whose parts' levels count from `depth`: its own subject's
+-- | modifiers admit a relative possessive, and its own verb's a relative
+-- | adverb, where the scope admits a relative word (P3-T02c ruling 3).
 clauseAt ∷ Scope → Int → Decoder Clause
 clauseAt scope depth = objectOf [ "subject", "predicate" ] fieldsOf
   where
+  ownSubject = scope { whose = scope.around }
+  ownVerb = scope { adverb = scope.around }
   fieldsOf fields = ado
-    subject ← field "subject" (nominalAt scope depth) fields
-    predicate ← field "predicate" (predicateAt scope depth) fields
+    subject ← field "subject" (nominalAt ownSubject depth) fields
+    predicate ← field "predicate" (predicateAt ownVerb depth) fields
     in { subject, predicate }
 
 -- | A relative clause held by a modifier `depth` levels down: its clause,
@@ -113,7 +132,7 @@ relativeClauseAt depth = { expected: "an object", decode }
   where
   decode path json = andThen (checked path)
     ( settled (counted path json)
-        ((clauseAt (scopeOf Nothing) (depth + 1)).decode path json)
+        ((clauseAt (scopeOf (alike Nothing)) (depth + 1)).decode path json)
     )
   checked path clause = either (refusedAt path) pure (mkRelativeClause clause)
 
@@ -140,6 +159,9 @@ failureAt path failure =
     RelativeWordCompound _ → relativeWordCompound
     RelativeClauseHere _ → clauseHere
     UnderstoodHere _ → understoodHere
+    WhoseHere _ → whoseHere
+    AdverbOnCompound _ → adverbOnCompound
+    WhoseAsPossessive _ → writeWhose
 
 -- | A verb with its object and complement, or, in the `conjuncts` form, a
 -- | coordination of such parts with the object, the complement and the
@@ -151,7 +173,7 @@ predicateAt scope depth = { expected: "an object", decode }
   decode path json = (formOf json).decode path json
   formOf json
     | caseJsonObject false (Object.member conjunctsKey) json =
-        coordinatedPredicate scope depth
+        coordinatedPredicate (onCompoundPredicate scope) depth
     | otherwise = singlePredicate scope depth
 
 -- | One part, checked as a predicate is (P3-T01 ruling 2).

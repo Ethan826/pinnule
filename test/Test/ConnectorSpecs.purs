@@ -9,6 +9,7 @@ module Test.ConnectorSpecs (connectorSpecs) where
 
 import Prelude
 
+import Test.PossessiveAdverbSpecs (possessiveAdverbSpecs)
 import Test.RelativeSpecs (relativeSpecs)
 import Test.Domain.Reserve (reserveSpec)
 import Test.Domain.ReserveFastPath (reserveFastPathSpec)
@@ -43,4 +44,5 @@ connectorSpecs = do
   layoutReservedForksSpec
   layoutReservedSupportsSpec
   relativeSpecs
+  possessiveAdverbSpecs
   smallGroup layoutRelativesGenerated

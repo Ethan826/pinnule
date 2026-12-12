@@ -25,7 +25,7 @@ import Data.Bifunctor (lmap)
 import Data.Either (Either(..), isLeft)
 import Data.Lazy (force)
 import Data.Maybe (Maybe(..), isNothing)
-import Domain.Diagram (Branch(..), Part(..), Role(..))
+import Domain.Diagram (Branch(..), Part(..), Port(..), Role(..))
 import Domain.Fragment
   ( Fragment
   , Pending(..)
@@ -172,7 +172,7 @@ unanchored _ = do
             , branches: [ slant, slant ]
             , appositive: Nothing
             , clauses: []
-            , port: false
+            , port: NoPort
             }
         , clause: Just
             { under: "a"
@@ -195,7 +195,7 @@ wordFragment style text = lmap show
     , branches: []
     , appositive: Nothing
     , clauses: []
-    , port: false
+    , port: NoPort
     }
 
 -- | The segment drawn alone.

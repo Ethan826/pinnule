@@ -1,11 +1,14 @@
 -- | The Phase 3 acceptance corpus (`docs/corpus/phase-3.md`), drawn so far
--- | for P3-T01's and P3-T02b's rows and DS03 to DS07. Each reference
+-- | for P3-T01's, P3-T02b's and P3-T02c's rows and DS03 to DS07, P3-T02c's
+-- | also with the fixed metric; DS11 must have its file, which
+-- | `Test.Format.AnalysisPossessiveAdverbs` refuses at its path. Each reference
 -- | analysis is `docs/corpus/phase-3/<ID>.json`, in format 2. Every file
 -- | must be listed in the table, and every row drawn so far must have its
 -- | file. Each decodes to the analysis built by hand
 -- | (`Test.ComplementAnalyses`, `Test.RelativeAnalyses`) for the sentence
 -- | the table gives, validates, and is drawn in EB Garamond with no
--- | bounds, clearance or connector fault and its expected connectors; its
+-- | bounds, clearance or connector fault and its expected connectors,
+-- | every row and metric the sweep completes pinned (`Test.CorpusSweep`); its
 -- | drawing is written to `.build/corpus/` for the owner, as `pinnule
 -- | render` writes it.
 module Test.CorpusPhaseThree (corpusPhaseThreeSpec) where
@@ -16,11 +19,9 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Foldable (for_)
+import Data.Traversable (for)
 import Data.Maybe (Maybe(..), maybe)
 import Data.String (Pattern(..), joinWith, stripSuffix)
-import Domain.Grammar (Analysis)
-import Domain.Primitive (Drawing)
-import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Node.Encoding (Encoding(..))
@@ -37,6 +38,11 @@ import Test.ComplementAnalyses
   , victoriaQueen
   )
 import Test.CorpusTable (TableRow, tableRows)
+import Test.PossessiveAdverbAnalyses
+  ( depotIsAPlace
+  , unhappyIsTheMan
+  , youthIsTheTime
+  )
 import Test.RelativeAnalyses
   ( dogThatBitTheMan
   , heDidWhatWasRight
@@ -50,16 +56,15 @@ import Test.RelativeAnalyses
   , sheThatISpokeTo
   , theyThatTouchPitch
   )
-import Test.RelativeConnectors (connectorFaultsOf, connectorsOf)
+import Test.CorpusSweep (Reference, fixedRows, swept, sweptPairs)
 import Test.Deferred (deferred)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.FontDisk (garamondDrawerFiles)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.LayoutFixtures (drawn, fixtureSettings)
+import Test.Metrics (referenceMetrics)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
-
-type Reference = { id ∷ String, analysis ∷ Analysis }
 
 corpusTable ∷ String
 corpusTable = "docs/corpus/phase-3.md"
@@ -72,7 +77,12 @@ drawingDirectory = ".build/corpus"
 
 -- | The tranches whose rows must have a reference file.
 trancheDrawn ∷ Array String
-trancheDrawn = [ "P3-T01", "P3-T02b" ]
+trancheDrawn = [ "P3-T01", "P3-T02b", "P3-T02c" ]
+
+-- | The supplemental fixtures that must have a reference file which is
+-- | refused, not drawn: DS11 (P3-T02c, "whose" on a phrase's object).
+refusedFixtures ∷ Array String
+refusedFixtures = [ "DS11" ]
 
 -- | The supplemental fixtures that must have a reference file, which
 -- | name no tranche: DS03 to DS07 (P3-T02b); DS08 to DS10 wait for theirs.
@@ -93,6 +103,9 @@ references =
   , { id: "D09", analysis: measuresAdamsFramed }
   , { id: "D10", analysis: sheThatISpokeTo }
   , { id: "D11", analysis: placeToWhichYouReferred }
+  , { id: "D12", analysis: unhappyIsTheMan }
+  , { id: "D13", analysis: depotIsAPlace }
+  , { id: "D14", analysis: youthIsTheTime }
   , { id: "D15", analysis: sagesTheWorldSaw }
   , { id: "D16", analysis: heDidWhatWasRight }
   , { id: "DS03", analysis: manWhomISaw }
@@ -127,18 +140,25 @@ corpusPhaseThreeSpec = describe "the Phase 3 corpus" do
               { id: reference.id, decoded: Right reference.analysis }
           map _.sentence (Array.find (hasId reference.id) rows)
             `shouldEqual` Just reference.analysis.sentence
-  it "draws each in EB Garamond with no bounds or clearance fault"
+  it "draws each row in each of its metrics with no fault, every pair swept"
     $ deferred \_ →
-        withGaramond (garamondSettings unit) \metrics style →
-          for_ references \reference →
-            either (failedFor reference) (faultless metrics reference)
-              (drawnAll style reference.analysis)
+        withGaramond (garamondSettings unit) \metrics style → do
+          garamond ← for references
+            ( swept "EB Garamond" metrics (garamondSettings unit).textGap
+                (drawnAll style)
+            )
+          fixed ← for (Array.filter fixedToo references)
+            ( swept "fixed" referenceMetrics fixtureSettings.textGap
+                (drawn fixtureSettings)
+            )
+          (garamond <> fixed) `shouldEqual` sweptPairs
   it "writes each drawing to .build/corpus as pinnule render draws it"
     $ deferred \_ → do
         liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
         for_ references writeDrawing
   where
   perms = mkPerms all all all
+  fixedToo reference = Array.elem reference.id fixedRows
 
 tableOf ∷ Unit → Aff (Array TableRow)
 tableOf _ = tableRows <$> readText corpusTable
@@ -146,38 +166,17 @@ tableOf _ = tableRows <$> readText corpusTable
 fileOf ∷ String → String
 fileOf id = corpusDirectory <> "/" <> id <> ".json"
 
--- | Every drawing of the reference has no bounds or clearance fault, and
--- | no connector crossing anything (`Test.RelativeConnectors`); it draws
--- | one connector for each relative clause (P3-T02b).
-faultless ∷ TextMetrics → Reference → Array Drawing → Aff Unit
-faultless metrics reference drawings =
-  { id: reference.id
-  , faults: Array.concatMap faultsOf drawings
-  , connectors: Array.length (Array.concatMap connectorsOf drawings)
-  }
-    `shouldEqual`
-      { id: reference.id, faults: [], connectors: connectorCount reference.id }
-  where
-  faultsOf drawing = boundsFaults metrics drawing
-    <> clearanceFaults metrics (garamondSettings unit).textGap drawing
-    <> connectorFaultsOf metrics drawing
-
--- | How many relative clauses the row's analysis holds.
-connectorCount ∷ String → Int
-connectorCount id
-  | Array.elem id [ "DS06", "DS07" ] = 2
-  | Array.elem id [ "D01", "D02", "D03", "D04", "D05", "D06", "D07" ] = 0
-  | otherwise = 1
-
-failedFor ∷ Reference → String → Aff Unit
-failedFor reference reason = fail (reference.id <> ": " <> reason)
-
 readText ∷ String → Aff String
 readText path = liftEffect (readTextFile UTF8 path)
 
 drawnSoFar ∷ TableRow → Boolean
 drawnSoFar row = Array.elem row.tranche trancheDrawn
   || Array.elem row.id supplementalDrawn
+
+-- | Whether the row must have a reference file: drawn so far, or a
+-- | refusal fixture.
+needsFile ∷ TableRow → Boolean
+needsFile row = drawnSoFar row || Array.elem row.id refusedFixtures
 
 hasId ∷ String → TableRow → Boolean
 hasId id row = row.id == id
@@ -190,7 +189,7 @@ inventoryOf
   → { unlisted ∷ Array String, missing ∷ Array String }
 inventoryOf rows files =
   { unlisted: Array.filter unlisted files
-  , missing: map _.id (Array.filter missing (Array.filter drawnSoFar rows))
+  , missing: map _.id (Array.filter missing (Array.filter needsFile rows))
   }
   where
   unlisted file = maybe true (not <<< listed)

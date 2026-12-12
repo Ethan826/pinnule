@@ -179,8 +179,10 @@ analysisFailuresSpec = describe "refusals" do
     map _.expected (failuresOf (decodedAnalysis "{"))
       `shouldEqual` [ "JSON" ]
   nounCategories = "one key: \"article\", \"adjective\", \"noun\", "
-    <> "\"phrase\", \"coordinated\", \"possessive\" or \"relativeClause\""
-  verbCategories = "one key: \"adverb\", \"phrase\" or \"coordinated\""
+    <> "\"phrase\", \"coordinated\", \"possessive\", \"relativeClause\" or "
+    <> "\"relative\""
+  verbCategories =
+    "one key: \"adverb\", \"phrase\", \"coordinated\" or \"relative\""
   noAlternatives =
     """{ "format": 2, "sentence": "Love conquers.", "alternatives": [] }"""
   formatOne =

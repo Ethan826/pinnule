@@ -10,6 +10,11 @@
 -- | clause on a one-word subject must stay within bounds and cross
 -- | nothing. Besides the random sets, sets drawn from three fixed seeds
 -- | are checked in both metrics, so a seed found failing is seen again.
+-- | P3-T02c's forms join each set (`Test.PossessiveAdverbGenerators`),
+-- | and every input, each one drawn included, round-trips through JSON
+-- | and the command's check.
+-- | Each of their forms must show the geometry it is there for in at
+-- | least one completed input from the fixed seeds, in each metric.
 module Test.Features.LayoutRelativesGenerated
   ( Drawer
   , layoutRelativesGenerated
@@ -33,7 +38,15 @@ import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutFixtures (drawn, fixtureSettings)
 import Test.Metrics (referenceMetrics)
 import Test.QuickCheck (Result, mkSeed, quickCheckGen', (===))
-import Test.QuickCheck.Gen (evalGen, randomSample', vectorOf)
+import Test.QuickCheck.Gen (Gen, evalGen, randomSample', vectorOf)
+import Program.Render (checkedAnalysis)
+import Test.AnalysisEncoding (encodedAnalysis)
+import Test.Format.AnalysisOutcome (decodedAnalysis)
+import Test.PossessiveAdverbExercised (exercises)
+import Test.PossessiveAdverbGenerators
+  ( genPossessiveAdverbSet
+  , possessiveAdverbForms
+  )
 import Test.RelativeAnalysisGenerators
   ( Tagged
   , everyForm
@@ -64,7 +77,7 @@ layoutRelativesGenerated =
       [ sampled setSizes "checks every form, each drawn and faultless"
           census
       , property setSizes "draws every input with the fixed metric, faultless"
-          (setHolds fixed <$> genRelativeSet)
+          (setHolds fixed <$> genAllSet)
       , sampled setSizes "draws every input in EB Garamond, faultless"
           garamondSet
       , property setSizes "keeps a long clause on a one-word subject clear"
@@ -73,16 +86,25 @@ layoutRelativesGenerated =
           garamondLong
       , sampled setSizes "draws the sets of three fixed seeds, both metrics"
           seededSets
+      , property setSizes "round-trips every input through JSON and check"
+          (roundTrips <$> genAllSet)
+      , sampled setSizes "shows each P3-T02c form's geometry, both metrics"
+          exercisedForms
       ]
   }
   where
+  exercisedForms size = do
+    unexercised fixed (seededInputs size) `shouldEqual` []
+    withGaramond (garamondSettings unit) \metrics style →
+      unexercised (garamond metrics style) (seededInputs size)
+        `shouldEqual` []
   seededSets size = do
     Array.concatMap (seededFaults fixed size) fixedSeeds `shouldEqual` []
     withGaramond (garamondSettings unit) \metrics style →
       Array.concatMap (seededFaults (garamond metrics style) size) fixedSeeds
         `shouldEqual` []
   census size = do
-    sets ← liftEffect (randomSample' size genRelativeSet)
+    sets ← liftEffect (randomSample' size genAllSet)
     Array.sort
       ( Array.nub
           ( map _.form
@@ -91,17 +113,40 @@ layoutRelativesGenerated =
               )
           )
       )
-      `shouldEqual` Array.sort everyForm
+      `shouldEqual` Array.sort (everyForm <> possessiveAdverbForms)
   garamondSet runs = withGaramond (garamondSettings unit) \metrics style →
     liftEffect
       ( quickCheckGen' runs
-          (setHolds (garamond metrics style) <$> genRelativeSet)
+          (setHolds (garamond metrics style) <$> genAllSet)
       )
   garamondLong runs = withGaramond (garamondSettings unit) \metrics style →
     liftEffect
       ( quickCheckGen' runs
           (longHolds (garamond metrics style) <$> genLongClause)
       )
+
+-- | One analysis of each form of P3-T02b's and of P3-T02c's.
+genAllSet ∷ Gen (Array Tagged)
+genAllSet = append <$> genRelativeSet <*> genPossessiveAdverbSet
+
+-- | Every input of the set written as JSON v2, decoded back to itself,
+-- | and checked by the command's own check, with none refused.
+roundTrips ∷ Array Tagged → Result
+roundTrips set = Array.concatMap faultsOf set === []
+  where
+  faultsOf input = map (named input) (roundTripFaults input.analysis)
+  named input fault = input.form <> " (" <> input.analysis.sentence <> "): "
+    <> fault
+
+-- | Why the analysis does not round-trip, if it does not.
+roundTripFaults ∷ Analysis → Array String
+roundTripFaults analysis = decodedFault <> either identity (const []) checked
+  where
+  text = encodedAnalysis analysis
+  checked = checkedAnalysis text
+  decodedFault
+    | decodedAnalysis text == pure analysis = []
+    | otherwise = [ "decodes to another analysis" ]
 
 fixed ∷ Drawer
 fixed =
@@ -129,13 +174,30 @@ seededFaults drawer count seed = map named
   )
   where
   sets = evalGen
-    ( { sets: _, long: _ } <$> vectorOf count genRelativeSet
+    ( { sets: _, long: _ } <$> vectorOf count genAllSet
         <*> vectorOf count genLongClause
     )
     { newSeed: mkSeed seed, size: 10 }
   long analysis = faultsOfTagged drawer
     { form: "long", analysis, connectors: 1 }
   named fault = "seed " <> show seed <> ": " <> fault
+
+-- | The inputs of as many sets as given from each fixed seed.
+seededInputs ∷ Int → Array Tagged
+seededInputs count = Array.concatMap fromSeed fixedSeeds
+  where
+  fromSeed seed = Array.concat
+    (evalGen (vectorOf count genAllSet) { newSeed: mkSeed seed, size: 10 })
+
+-- | Each of P3-T02c's forms no completed input of which shows its
+-- | geometry (`Test.PossessiveAdverbExercised`) when drawn as given.
+unexercised ∷ Drawer → Array Tagged → Array String
+unexercised drawer inputs = Array.filter (not <<< shown) possessiveAdverbForms
+  where
+  shown form = Array.any (showsOf form) inputs
+  showsOf form input = input.form == form && completes drawer input
+    && either (const false) (Array.any (exercises form))
+      (drawer.draw input.analysis)
 
 -- | Every input of the set drawn, faultless, with its form's connectors.
 setHolds ∷ Drawer → Array Tagged → Result
@@ -150,12 +212,20 @@ longHolds drawer analysis =
 completes ∷ Drawer → Tagged → Boolean
 completes drawer input = Array.null (faultsOfTagged drawer input)
 
--- | Why the input does not draw, or each fault of its drawings, named by
--- | its form and its sentence.
+-- | Why the input does not round-trip through JSON and the command's
+-- | check, why it does not draw, that it draws nothing, or each fault of
+-- | its drawings, named by its form and its sentence: every input drawn,
+-- | from the fixed seeds and the random sets alike, is the input
+-- | round-tripped (correction 5, F4).
 faultsOfTagged ∷ Drawer → Tagged → Array String
 faultsOfTagged drawer input = map named
-  (either pure (Array.concatMap faultsOf) (drawer.draw input.analysis))
+  ( roundTripFaults input.analysis
+      <> either pure faultsOfAll (drawer.draw input.analysis)
+  )
   where
+  faultsOfAll drawings
+    | Array.null drawings = [ "no drawing" ]
+    | otherwise = Array.concatMap faultsOf drawings
   named fault = input.form <> " (" <> input.analysis.sentence <> "): "
     <> fault
   faultsOf drawing = boundsFaults drawer.metrics drawing

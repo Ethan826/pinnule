@@ -21,7 +21,10 @@ import Domain.Grammar.Modifier (AdjectivePhrase(..))
 import Domain.Grammar.Possessive (Possessive(..), PossessiveModifier(..))
 import Foreign.Object as Object
 import Format.Analysis.Conjuncts (conjunctsKey)
-import Format.Analysis.Head (apartHead)
+import Data.Maybe (Maybe)
+import Domain.Grammar.RelativeWording (relativeWordHere)
+import Format.Analysis.Head (possessiveHead)
+import Format.Analysis.Relative (relativeKey)
 import Format.Analysis.Later (refusedAs)
 import Format.Analysis.Modifier
   ( listField
@@ -69,10 +72,12 @@ possessiveFields = [ "head", "modifiers" ]
 possessiveRefused ∷ ∀ a. Decoder a
 possessiveRefused = refusedAs coordinatedExpected
 
--- | A possessive `depth` levels down: its head and its modifiers, each
--- | one level further down; a compound possessor refused whole.
-possessiveAt ∷ Int → Decoder Possessive
-possessiveAt depth = { expected: "an object", decode }
+-- | A possessive `depth` levels down: its head, where "whose" is refused
+-- | with the message given, if any, or told how to be written (P3-T02c
+-- | ruling 3), and its modifiers, each one level further down; a compound
+-- | possessor refused whole.
+possessiveAt ∷ Maybe String → Int → Decoder Possessive
+possessiveAt refusal depth = { expected: "an object", decode }
   where
   decode path json
     | caseJsonObject false (Object.member conjunctsKey) json =
@@ -80,8 +85,9 @@ possessiveAt depth = { expected: "an object", decode }
     | otherwise = single.decode path json
   single = objectWith judged fieldsOf
   fieldsOf fields = ado
-    head ← field "head" apartHead fields
-    modifiers ← listField "modifiers" (possessiveModifierAt (depth + 1))
+    head ← field "head" (possessiveHead refusal) fields
+    modifiers ← listField "modifiers"
+      (possessiveModifierAt refusal (depth + 1))
       fields
     in Possessive { head, modifiers }
 
@@ -97,11 +103,12 @@ appositiveRefused ∷ Path → Json → Decoded Unit
 appositiveRefused path value = refuseAt path appositiveExpected (foundOf value)
 
 -- | A possessive's modifier `depth` levels down, by its category, or,
--- | deeper than the limit, refused unread. It and `possessiveAt` call
--- | each other; both take their arguments, so the recursion is between
+-- | deeper than the limit, refused unread; a relative word among them is
+-- | not drawn yet (P3-T02c ruling 3). It and `possessiveAt` call each
+-- | other; both take their arguments, so the recursion is between
 -- | functions, which purs allows.
-possessiveModifierAt ∷ Int → Decoder PossessiveModifier
-possessiveModifierAt depth = keyed { decode = decode }
+possessiveModifierAt ∷ Maybe String → Int → Decoder PossessiveModifier
+possessiveModifierAt refusal depth = keyed { decode = decode }
   where
   decode path json = tooDeepAt depth keyed path json
   keyed = keyedOf
@@ -109,11 +116,13 @@ possessiveModifierAt depth = keyed { decode = decode }
         (Tuple "article" (mapDecoder PossessiveArticle oneWord))
         [ Tuple "adjective" adjective
         , Tuple "noun" (mapDecoder PossessiveNoun oneWord)
-        , Tuple "possessive" (mapDecoder NestedPossessive (possessiveAt depth))
+        , Tuple "possessive" (mapDecoder NestedPossessive nested)
         ]
     )
     [ Tuple "phrase" (refusedAs phraseExpected)
     , Tuple "coordinated" (refusedAs coordinationExpected)
+    , Tuple relativeKey (refusedAs relativeWordHere)
     ]
+  nested = possessiveAt refusal depth
   adjective = mapDecoder PossessiveAdjective
     (modifiedWord AdjectivePhrase depth)

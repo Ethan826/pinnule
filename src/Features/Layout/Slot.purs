@@ -19,9 +19,8 @@
 -- | whoever holds the line and occupies nothing here.
 -- |
 -- | A slot with no appositive builds no group and fits nothing (P2-T05
--- | review F7); the path is chosen before anything is measured (review
--- | round 2, F1). Its port and pending clauses come last
--- | (`Features.Layout.SlotClauses`, P3-T02b).
+-- | review F7). A relative adverb's slant comes before its words
+-- | (`Features.Layout.SlotRaised`); its port and pending clauses last.
 module Features.Layout.Slot
   ( module Exports
   , SlotParts
@@ -57,6 +56,7 @@ import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Reserved (overlayClear)
 import Features.Layout.SlotAppositive (Appositive, placedAppositive)
 import Features.Layout.SlotClauses (connectedSlot)
+import Features.Layout.SlotRaised (raisedFor)
 import Features.Layout.SlotGroup
   ( Group
   , SlotBranches
@@ -86,8 +86,9 @@ slotWords = "a slot's words and branches"
 -- | tree order, to lay out its words or a branch.
 slotFragmentWith
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
-slotFragmentWith branches style line slot =
-  measuredSlot >>= connectedSlot branches.clause style line slot
+slotFragmentWith branches style line slot = measuredSlot
+  >>= raisedFor style line slot.port
+  >>= connectedSlot branches.clause style line slot
   where
   measuredSlot = case slot.appositive of
     Just (SimpleApposition appositive) →

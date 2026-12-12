@@ -22,7 +22,8 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (either)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Conjunct
   , Diagram(..)
   , Divider(..)
@@ -196,7 +197,7 @@ word text branches =
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 slantOf ∷ String → Branch

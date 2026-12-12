@@ -15,18 +15,25 @@
 module Format.Analysis.Head
   ( HeadPlace
   , apartHead
+  , possessiveHead
   , headDecoder
   ) where
 
 import Prelude
 
+import Data.Argonaut.Core (caseJsonString)
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Maybe (Maybe(..), maybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Grammar.Head (Head)
 import Domain.Grammar.Head as Head
-import Domain.Grammar.RelativeWording (relativeWordHere, understoodHere)
+import Domain.Grammar.RelativePrecedence (isWhose)
+import Domain.Grammar.RelativeWording
+  ( relativeWordHere
+  , understoodHere
+  , writeWhose
+  )
 import Domain.Grammar.Word (NameWord, isMalformedWord, mkNameWord)
 import Format.Analysis.Relative
   ( refusing
@@ -36,10 +43,12 @@ import Format.Analysis.Relative
   )
 import Format.Json
   ( Decoder
+  , foundOf
   , keyedOf
   , mapDecoder
   , nonEmptyArrayOf
   , refined
+  , refuseAt
   , string
   )
 
@@ -84,6 +93,22 @@ apartHead ∷ Decoder Head
 apartHead = headDecoder
   { relative: Just relativeWordHere, understoodNoun: false }
 
+-- | The head of a possessive, where "whose" is refused with the message
+-- | given, if any, and otherwise told how to be written (P3-T02c ruling
+-- | 3); any other relative word as at an appositive's head.
+possessiveHead ∷ Maybe String → Decoder Head
+possessiveHead refusal = keyedOf
+  ( NonEmptyArray.cons' (Tuple "noun" (mapDecoder Head.Noun string))
+      [ Tuple "pronoun" (mapDecoder Head.Pronoun string)
+      , Tuple "name" (mapDecoder Head.Name nameWords)
+      , Tuple relativeKey (relativeHeadRefused refusal)
+      , Tuple understoodKey (mapDecoder Head.Understood (understoodIn place))
+      ]
+  )
+  []
+  where
+  place = { relative: Just relativeWordHere, understoodNoun: false }
+
 headDecoder ∷ HeadPlace → Decoder Head
 headDecoder place = keyedOf
   ( NonEmptyArray.cons' (Tuple "noun" (mapDecoder Head.Noun string))
@@ -94,6 +119,17 @@ headDecoder place = keyedOf
       ]
   )
   []
+
+-- | A relative word at a possessive's head, refused: "whose" with the
+-- | message given, or as written in the wrong place; any other word as
+-- | not drawn there.
+relativeHeadRefused ∷ Maybe String → Decoder Head
+relativeHeadRefused refusal = { expected: relativeWordHere, decode }
+  where
+  decode path json = refuseAt path (messageFor json) (foundOf json)
+  messageFor json
+    | caseJsonString false isWhose json = fromMaybe writeWhose refusal
+    | otherwise = relativeWordHere
 
 -- | A relative pronoun, its word read by the decoder given, noted for the
 -- | clause around it to count, or its refusal where the place refuses

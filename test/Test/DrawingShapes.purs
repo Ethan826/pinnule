@@ -16,6 +16,7 @@ module Test.DrawingShapes
   , bodyOf
   , unplacedFault
   , meetFault
+  , pairs
   ) where
 
 import Prelude
@@ -128,6 +129,17 @@ unplacedFault ∷ Shape → Maybe String
 unplacedFault shape = maybe (Just (shape.name <> " has no exact polygon"))
   (const Nothing)
   shape.polygon
+
+-- | Every pair of distinct items, each pair once.
+pairs ∷ ∀ a. Array a → Array { first ∷ a, second ∷ a }
+pairs items = do
+  first ← indexedItems
+  second ← indexedItems
+  Array.filter (const (first.index < second.index))
+    [ { first: first.item, second: second.item } ]
+  where
+  indexedItems = Array.mapWithIndex indexed items
+  indexed index item = { index, item }
 
 -- | The fault, when both polygons exist and their interiors meet.
 meetFault ∷ String → Shape → Shape → Array String

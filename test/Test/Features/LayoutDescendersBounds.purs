@@ -35,7 +35,8 @@ import Data.Traversable (traverse)
 import Data.Tuple (Tuple)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
@@ -186,6 +187,6 @@ deep = clause (slotOf "s" [])
       ]
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
   []

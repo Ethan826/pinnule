@@ -19,7 +19,8 @@ import Prelude
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..))
 import Domain.Diagram
-  ( Apposition(..)
+  ( Port(..)
+  , Apposition(..)
   , Branch
   , Conjunct
   , Fork
@@ -84,7 +85,7 @@ conjunctOf branchOf phrase =
       , branches: branchOf <$> phrase.modifiers
       , appositive: Nothing
       , clauses: []
-      , port: false
+      , port: NoPort
       }
   , rest: []
   }

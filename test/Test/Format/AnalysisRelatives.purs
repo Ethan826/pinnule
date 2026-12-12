@@ -81,7 +81,11 @@ analysisRelativesSpec = describe "Format.Analysis, relative clauses" do
           (wordHere ".appositive.head.relative" "\"who\"")
           [ needsOne ]
         decodedAnalysis wordInPossessive `shouldEqual` refused
-          (wordHere ".modifiers[0].possessive.head.relative" "\"whose\"")
+          ( (wordHere ".modifiers[0].possessive.head.relative" "\"whose\"")
+              { expected = "write \"whose\" as { \"relative\": \"whose\" } "
+                  <> "among the noun's modifiers"
+              }
+          )
           [ needsOne ]
   it "refuses a relative clause among a compound's shared modifiers"
     $ deferred \_ →
@@ -164,4 +168,4 @@ understoodAt path found =
 
 modifierKeys ∷ String
 modifierKeys = "one key: \"article\", \"adjective\", \"noun\", \"phrase\", "
-  <> "\"coordinated\", \"possessive\" or \"relativeClause\""
+  <> "\"coordinated\", \"possessive\", \"relativeClause\" or \"relative\""

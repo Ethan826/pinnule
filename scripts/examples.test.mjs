@@ -71,8 +71,8 @@ describe("examples gate", () => {
     const findings = examples.coverageFindings("s", copies)
     // 17 names to P2-T03, P2-T04 ruling 8's eight, P2-T04b ruling 6's
     // three, P2-T05 ruling 7's four, P2-T05b ruling 7's one, P3-T01
-    // ruling 7's four and P3-T02b ruling 7's four.
-    assert.deepEqual([copies.length, findings.length], [41, 40])
+    // ruling 7's four, P3-T02b ruling 7's four and P3-T02c ruling 8's two.
+    assert.deepEqual([copies.length, findings.length], [43, 42])
     assert.ok(findings.every((finding) => !finding.includes('"noun-subject"')))
     for (const name of ["noun-subject", "adverb-of-adjective",
       "adverb-of-adverb", "phrase-on-noun", "phrase-on-verb", "nested-phrase",
@@ -83,7 +83,8 @@ describe("examples gate", () => {
       "coordinated-phrases", "name", "possessive", "nested-possessive",
       "appositive", "subjective-complement", "compound-complement",
       "shared-complement", "objective-complement", "relative-clause",
-      "relative-object", "relative-phrase-object", "understood-relative"]) {
+      "relative-object", "relative-phrase-object", "understood-relative",
+      "relative-possessive", "relative-adverb"]) {
       assert.ok(examples.coverageFindings("s", copies
         .filter((copy) => copy.name !== name))
         .includes(`s: no example named "${name}"`), name)

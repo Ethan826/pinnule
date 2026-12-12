@@ -15,6 +15,7 @@ module Features.Layout.TextBox
   , angleAllowance
   , levelTextPolygon
   , slantedTextPolygon
+  , slantedDescenderPolygon
   , uprightTextBox
   , uprightBoundsBox
   , uprightTextPolygon
@@ -43,6 +44,7 @@ import Domain.Geometry
   , toBigInt
   )
 import Domain.Primitive (directionX, directionY, threeFour)
+import Domain.TextMetrics (DescenderBox)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 
@@ -155,6 +157,19 @@ boxPolygon box =
 slantedTextPolygon ∷ TextSize → Point → Array TenthPoint
 slantedTextPolygon size start = map fifthsInTenths
   (NonEmptyArray.toArray (slantedCorners size start))
+
+-- | A descender box of a slanted label, its glyph's ink from `left` to
+-- | `right` along the baseline and `depth` below it, as a polygon in
+-- | tenths, around it in order (P3-T02c, R7).
+slantedDescenderPolygon ∷ Point → DescenderBox → Array TenthPoint
+slantedDescenderPolygon start box = map (fifthsInTenths <<< cornerAt)
+  [ { along: box.left, across: fromInt 0 }
+  , { along: box.right, across: fromInt 0 }
+  , { along: box.right, across: box.depth }
+  , { along: box.left, across: box.depth }
+  ]
+  where
+  cornerAt = cornerInFifths start
 
 -- | A point in tenths of a unit.
 inTenths ∷ Point → TenthPoint

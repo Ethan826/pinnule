@@ -201,6 +201,7 @@ nounModifierSpelling modifier = case modifier of
     keyed "coordinated" (coordinationOf nounModifierSpelling coordinated)
   Possessive possessive → keyed "possessive" (possessiveSpelling possessive)
   RelativeClause relative → keyed "relativeClause" (relativeSpelling relative)
+  RelativePossessive word → keyed "relative" (Text word)
 
 -- | A relative clause spelled as its clause.
 relativeSpelling ∷ RelativeClause → Spelling
@@ -216,6 +217,7 @@ verbModifierSpelling modifier = case modifier of
     keyed "phrase" (prepPhraseSpelling phrase)
   VerbModifier.Coordinate coordinated →
     keyed "coordinated" (coordinationOf verbModifierSpelling coordinated)
+  VerbModifier.RelativeAdverb word → keyed "relative" (Text word)
 
 prepPhraseSpelling ∷ PrepPhrase → Spelling
 prepPhraseSpelling (PrepPhrase phrase) = node "phrase"

@@ -18,7 +18,9 @@ import Prelude
 
 import Data.Either (Either)
 import Data.Foldable (foldM)
-import Domain.Diagram (Baseline, Slot)
+import Data.Array as Array
+import Domain.Diagram (Baseline, Port(..), Slot)
+import Features.Layout.PortFoot (slantMiddleOf)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Offset(..), Point(..), Units, displace)
 import Domain.Primitive (strokeWidth)
@@ -54,9 +56,19 @@ connectedSlot
 connectedSlot clauseOf style line slot parts =
   foldM (pendingOn clauseOf style line) ported slot.clauses
   where
-  ported
-    | slot.port = portedAtEnd style parts
-    | otherwise = parts
+  ported = case slot.port of
+    LineEnd → portedAtEnd style parts
+    SlantMiddle → portedAtMiddle style parts
+    _ → parts
+
+-- | The parts with the port at the middle of the first branch's slant,
+-- | the relative possessive's, which the clause moves left once measured
+-- | (`Features.Layout.PortFoot`, P3-T02c ruling 4, R4 and R7).
+portedAtMiddle ∷ Style → Parts → Parts
+portedAtMiddle style parts = parts
+  { fragment = parts.fragment
+      { ports = Array.fromFoldable (slantMiddleOf style parts.branches) }
+  }
 
 -- | The parts with the port at the stretch's end, run on as far as its
 -- | ray needs; what follows on the line, a divider, stands after the

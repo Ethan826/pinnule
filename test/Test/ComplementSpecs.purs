@@ -6,6 +6,7 @@ module Test.ComplementSpecs (complementSpecs) where
 
 import Prelude
 
+import Test.CorpusHashes (corpusHashesSpec)
 import Test.CorpusPhaseThree (corpusPhaseThreeSpec)
 import Test.Domain.AttributeAppositives (attributeAppositivesSpec)
 import Test.Features.LayoutComplementClearance
@@ -37,3 +38,4 @@ complementSpecs = do
   layoutComplementClearanceSpec
   smallGroup layoutComplementsGenerated
   corpusPhaseThreeSpec
+  corpusHashesSpec

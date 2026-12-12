@@ -1440,7 +1440,7 @@ predicate as a sentence's clause has. Inside it, *who* stands for *boy*
 and is the clause's subject, a `relative` head. Pinnule draws the clause
 on its own lighter baseline below and joins *boy* to the end of *who*'s
 stretch with a dotted line. A relative clause holds exactly one relative
-pronoun of its own.
+word of its own: a relative pronoun, *whose*, *where* or *when*.
 
 <!-- example: relative-clause -->
 ```json
@@ -1589,6 +1589,80 @@ holds the relative clause; nothing else may be understood yet.
         ]
       },
       "predicate": { "verb": { "words": ["vanished"] } }
+    }
+  ]
+}
+```
+
+"The woman whose dog barked smiled." *Whose* joins the clause *whose dog
+barked* to *woman*, and inside the clause it modifies *dog*, the clause's
+subject. Write it as `{ "relative": "whose" }` among the clause's
+subject's `modifiers`. Pinnule hangs it on a slant under *dog*, and the
+connector from under *woman* ends left of the clause, where a dotted leg
+runs on to the slant's middle. "Whose" is drawn only among the modifiers of its clause's own
+subject for now.
+
+<!-- example: relative-possessive -->
+```json
+{
+  "format": 2,
+  "sentence": "The woman whose dog barked smiled.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "woman" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": {
+                "head": { "noun": "dog" },
+                "modifiers": [{ "relative": "whose" }]
+              },
+              "predicate": { "verb": { "words": ["barked"] } }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["smiled"] } }
+    }
+  ]
+}
+```
+
+"The house where we lived burned." *Where* joins *where we lived* to
+*house*, and inside the clause it modifies the verb *lived*. Write it as
+`{ "relative": "where" }` among the clause's verb's `modifiers`; *when*
+("the year when it rained") is written the same way. Pinnule stands it on
+a slant above the clause's line before the verb, and the connector
+continues that slant up to *house*. It is drawn only on its clause's own
+verb, and not on a compound predicate.
+
+<!-- example: relative-adverb -->
+```json
+{
+  "format": 2,
+  "sentence": "The house where we lived burned.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "house" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": {
+                  "words": ["lived"],
+                  "modifiers": [{ "relative": "where" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["burned"] } }
     }
   ]
 }

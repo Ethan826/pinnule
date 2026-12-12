@@ -105,6 +105,11 @@ data NounModifier
   | Coordinate (Coordinated NounModifier)
   | Possessive Possessive
   | RelativeClause RelativeClause
+  -- | The relative possessive, any word the analyst writes: "whose" in
+  -- | "the man whose mother does not make all mothers interesting". It
+  -- | hangs on a slant under its noun, and its clause's connector ends at
+  -- | the slant's foot by a short level leg (2.19, P3-T02c ruling 4).
+  | RelativePossessive String
 
 -- | A preposition, with the adverbs that modify it alone, on the phrase's
 -- | slant; its object, on the phrase's horizontal; and the adverbs that
@@ -195,6 +200,7 @@ instance Show NounModifier where
     Coordinate coordinated → shownWith "Coordinate" (show coordinated)
     Possessive possessive → shownWith "Possessive" (show possessive)
     RelativeClause clause → shownWith "RelativeClause" (show clause)
+    RelativePossessive word → shownWith "RelativePossessive" (show word)
 
 instance Show PrepPhrase where
   show (PrepPhrase phrase) = shownWith "PrepPhrase" (show phrase)

@@ -1,0 +1,24 @@
+{
+  "format": 2,
+  "sentence": "The boy whose kite soared laughed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "boy" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": {
+                "head": { "noun": "kite" },
+                "modifiers": [{ "relative": "whose" }]
+              },
+              "predicate": { "verb": { "words": ["soared"] } }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["laughed"] } }
+    }
+  ]
+}

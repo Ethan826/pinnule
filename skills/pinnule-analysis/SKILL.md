@@ -25,7 +25,8 @@ presumptuously*, *from a strange land and of a strange parentage*); names
 of several words (*St. Paul*), possessives (*his Master's breast*),
 appositives (*John, the beloved disciple,*), and relative clauses whose
 relative pronoun is written or understood (*the boy who found the key*,
-*the cake she baked*).
+*the cake she baked*), or that *whose*, *where* or *when* introduces
+(*the woman whose dog barked*, *the house where we lived*).
 
 - [format.md](format.md) gives the JSON format field by field and each
   category in plain words.
@@ -94,7 +95,10 @@ Pinnule can draw a sentence only if every word in it is one of these:
   *whom*, *which*, *that*, *what*) as its subject, its object or a
   phrase's object; the pronoun may be left out and understood (*the cake
   she baked*), and so may the noun it describes (*what was offered*:
-  *(thing)* what was offered).
+  *(thing)* what was offered). Instead of a relative pronoun, the clause
+  may hold *whose* describing its own subject (*the woman whose dog
+  barked*), or *where* or *when* describing its own verb (*the house where
+  we lived*, *the year when it rained*).
 
 If the sentence needs anything else, say so and write no analysis. Name
 each construct the sentence needs that Pinnule lacks, and stop. Pinnule
@@ -102,12 +106,18 @@ lacks:
 
 - joined modifiers with a correlative (*both quickly and quietly*), or
   joined modifiers that are themselves joined;
-- clauses other than relative clauses: a second subject and verb, joined
-  or embedded (*when it rains*, *it rains, and the river rises*);
-- a relative clause introduced by *whose*, *where* or *when* (*the man
-  whose dog barked*, *the town where she lived*); two relative clauses on
-  one noun; relative clauses joined by a conjunction; a relative clause
-  on an appositive, or on joined nouns as a whole (*the cats and dogs
+- clauses other than relative clauses: a second subject and verb joined
+  to the first (*it rains, and the river rises*); a clause brought in by
+  *when* as a conjunction (*when it rains, we stay in*) or by *where* as
+  one (*we camp where the river bends*); a clause that is itself a noun's
+  place, as a free relative (*where we sat was cold*) or as an indirect
+  question (*I know where he lives*);
+- *whose* anywhere but on its clause's own subject (*the man whose car
+  I borrowed*); *whose*, *where* or *when* on a compound predicate (*the
+  town where we met and married*); a relative adverb left out and
+  understood (*the day we met*); two relative clauses on one noun;
+  relative clauses joined by a conjunction; a relative clause on an
+  appositive, or on joined nouns as a whole (*the cats and dogs
   that bark*); a relative pronoun inside an appositive or a possessive;
   a relative pronoun inside joined modifiers (*the friend to whom and
   with whom I wrote*); a relative pronoun anywhere inside one of the
@@ -147,6 +157,11 @@ She spoke both quickly and quietly.
     needs joined modifiers with a correlative (both ... and)
 It rains, and the river rises.
     needs two clauses (it rains; the river rises)
+We camp where the river bends.
+    needs a clause brought in by where as a conjunction (where the river
+    bends)
+Where we sat was cold.
+    needs a free relative as the subject (where we sat)
 Give me the book.
     needs an understood subject (you) and an indirect object (me)
 ```
@@ -165,12 +180,13 @@ its object, then the modifiers, working outward from the core.
    has a subject of its own, the sentence has two clauses. When one of
    them describes a noun of the other and is introduced by a relative
    pronoun (*who*, *whom*, *which*, *that*, *what*), or by one left out
-   (*the cake she baked*), it is a relative clause: analyze the main
-   clause by these steps, then write the relative clause among the
-   modifiers of the noun it describes, its relative pronoun in the place
-   it fills inside that clause ([format.md](format.md), "A relative
-   clause"). Decline any other second clause, and a relative clause
-   listed above as lacking.
+   (*the cake she baked*), or by *whose* describing its subject or
+   *where* or *when* describing its verb (*the house where we lived*), it
+   is a relative clause: analyze the main clause by these steps, then
+   write the relative clause among the modifiers of the noun it
+   describes, its relative word in the place it fills inside that
+   clause ([format.md](format.md), "A relative clause"). Decline any
+   other second clause, and a relative clause listed above as lacking.
 2. Find the subject: ask "who or what" before the verb (*Who is
    falling? The rain.*). Its main word, the head, is a noun or a pronoun,
    or a name of several words, written as one `name` head. The other

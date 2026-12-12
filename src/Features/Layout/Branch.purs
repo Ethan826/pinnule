@@ -52,7 +52,7 @@ import Features.Layout.Lowering
   , unlowered
   )
 import Features.Layout.Phrase (Measures, hungPhrase, preparedPhrase)
-import Features.Layout.PortFloor (portBelow)
+import Features.Layout.PortFloor (clausePort, portBelow)
 import Features.Layout.Precision
   ( Precision
   , branchPrecisions
@@ -204,11 +204,11 @@ slotAt within roleOf (Point point) slot =
     , branches: map (shift point.x) parts.branches
     }
 
--- | A relative clause measured as the sentence's clause is, the phrase
--- | holding its port beneath the floor it is given, if any, then made
--- | its own level (`Features.Layout.ClauseLevel`, P3-T02b).
+-- | A relative clause measured as the sentence's clause is, then made its
+-- | own level by its port's kind (`Features.Layout.ClauseLevel`).
 relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
-relativeClauseAt style baseline = dependentClause style baseline.role beneath
+relativeClauseAt style baseline =
+  dependentClause style baseline.role (clausePort baseline) beneath
   where
   beneath floor = lineOf style (const (partMeasured (within floor) branchRole))
     baseline.first

@@ -125,6 +125,7 @@ verbModifierWords modifier = case modifier of
   VerbModifier.Prepositional phrase → prepWords phrase
   VerbModifier.Coordinate items → itemWords verbModifierWords items
   VerbModifier.Adverb _ → []
+  VerbModifier.RelativeAdverb _ → []
 
 -- | A compound's items in source order.
 itemsOf ∷ ∀ a. Compound a → Array a

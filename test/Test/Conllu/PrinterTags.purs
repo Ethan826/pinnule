@@ -33,6 +33,7 @@ relationOf modifier = case modifier of
   Coordinate coordinated → relationOf coordinated.first
   Possessive _ → "nmod:poss"
   RelativeClause _ → "acl:relcl"
+  RelativePossessive _ → "nmod:poss"
 
 isPremodifier ∷ NounModifier → Boolean
 isPremodifier modifier = case modifier of
@@ -45,9 +46,11 @@ verbRelationOf modifier = case modifier of
   VerbModifier.Adverb _ → "advmod"
   VerbModifier.Prepositional _ → "obl"
   VerbModifier.Coordinate coordinated → verbRelationOf coordinated.first
+  VerbModifier.RelativeAdverb _ → "advmod"
 
 isVerbPremodifier ∷ VerbModifier → Boolean
 isVerbPremodifier modifier = case modifier of
   VerbModifier.Adverb _ → true
   VerbModifier.Prepositional _ → false
   VerbModifier.Coordinate coordinated → isVerbPremodifier coordinated.first
+  VerbModifier.RelativeAdverb _ → true

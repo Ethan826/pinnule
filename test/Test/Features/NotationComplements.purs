@@ -15,7 +15,8 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Conjunct
   , Continuation
   , Diagram(..)
@@ -144,7 +145,7 @@ slot word branches =
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 slant ∷ String → Array Branch → Branch

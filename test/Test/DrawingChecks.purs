@@ -16,6 +16,11 @@
 -- |   the label's font size / 16 rounded up, from each glyph's descender
 -- |   box, measured as `Test.OverlapMargin.apartBy` measures, and
 -- |   equality is clear (`Test.DescenderChecks`);
+-- | - a relative possessive's level dotted leg, from the end of a clause
+-- |   connector onto a slanted label's own line, may cross that label's
+-- |   descender zone too (P3-T02c, owner ruling R7; `Test.OwnLeg`), with
+-- |   the same margin from each glyph's descender box turned with the
+-- |   label; it clears the body, and every other label's whole box;
 -- | - no two labels' text boxes overlap;
 -- | - its bounds hold each curve's ink box, and no curve's envelope meets
 -- |   a label's text box, decided by the separating axis test along the
@@ -55,7 +60,7 @@ import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.CurveShapes (curveInk)
-import Test.DescenderChecks (nearDescenders)
+import Test.DescenderChecks (legsNearDescenders, nearDescenders)
 import Test.DrawingShapes
   ( Shape
   , bodyOf
@@ -63,6 +68,7 @@ import Test.DrawingShapes
   , curveOf
   , labelOf
   , meetFault
+  , pairs
   , placedCurve
   , placedJoin
   , placedStroke
@@ -71,6 +77,7 @@ import Test.DrawingShapes
   , unplacedFault
   )
 import Test.Metrics (advanceIn)
+import Test.OwnLeg (ownLegs)
 import Test.OwnLine (Crossers, zoneCrossers)
 import Test.Overlap (Polygon)
 
@@ -138,11 +145,14 @@ crossingsOf metrics textGap segments label =
   crossers = maybe noneCross crossersOf (advanceIn metrics label.text)
   noneCross = { carrier: Nothing, hanging: [], continuing: [] } ∷ Crossers
   crossersOf advance = zoneCrossers { label, advance, textGap } segments
-  exempt = Array.fromFoldable crossers.carrier <> crossers.hanging
+  legs = ownLegs label crossers segments
+  exempt = Array.fromFoldable crossers.carrier <> crossers.hanging <> legs
   boxAt position = if Array.elem position exempt then body else text
-  hangingSlants = Array.mapMaybe (Array.index segments)
-    (crossers.hanging <> crossers.continuing)
-  descenderFaults = nearDescenders metrics label hangingSlants
+  strokesAt = Array.mapMaybe (Array.index segments)
+  descenderFaults =
+    nearDescenders metrics label
+      (strokesAt (crossers.hanging <> crossers.continuing))
+      <> legsNearDescenders metrics label (strokesAt legs)
 
 ten ∷ BigInt
 ten = BigInt.fromInt 10
@@ -233,14 +243,3 @@ contains outer inner = outer.least.x <= inner.least.x
   && outer.least.y <= inner.least.y
   && inner.greatest.x <= outer.greatest.x
   && inner.greatest.y <= outer.greatest.y
-
--- | Every pair of distinct items, each pair once.
-pairs ∷ ∀ a. Array a → Array { first ∷ a, second ∷ a }
-pairs items = do
-  first ← indexedItems
-  second ← indexedItems
-  Array.filter (const (first.index < second.index))
-    [ { first: first.item, second: second.item } ]
-  where
-  indexedItems = Array.mapWithIndex indexed items
-  indexed index item = { index, item }

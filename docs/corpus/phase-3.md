@@ -62,9 +62,12 @@ Scan checks done:
   - D11 (59.8, p. 103): as recorded above; D10 (59.11) is drawn "similar
     to (8)" (p. 104).
   - "whose" (HL 59.16, p. 104, the pattern for D12): the connector runs
-    from under the antecedent and ends at the foot of the "whose" slant
-    by a short horizontal dotted leg, not at the slant's top: a
-    connector parallel to the slant cannot end on it.
+    from under the antecedent and ends left of the clause, and a
+    horizontal dotted leg runs on from there to the middle of the
+    "whose" slant, not to its top or its foot: a connector parallel to
+    the slant cannot end on it. (The record of 2026-12-09 said the foot;
+    the owner corrected it from the scan on 2026-12-11, P3-T02c rulings
+    R4 and R8.)
   - D13 (60.12, p. 106): "The line representing where is made up of two
     parts": the solid part is a slant standing above the clause's line,
     its foot on the verb's line ("are deposited"), and the dotted

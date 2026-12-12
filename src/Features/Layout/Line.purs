@@ -25,6 +25,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl)
+import Data.Maybe (maybe)
 import Data.FoldableWithIndex (foldWithIndexM)
 import Domain.Diagram (Continuation, Part)
 import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
@@ -32,6 +33,7 @@ import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Features.Layout.Dividers (Standing, dividerFragment)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.LineDescenders (clearAcross)
+import Features.Layout.RaisedFloor (raisedFloor)
 import Features.Layout.Style (Style, settingsOf)
 
 -- | A part measured on its line: its fragment, and the stretches of the
@@ -125,7 +127,9 @@ placedAfter style soFar divider next = joinedAt <$> clearAcross style
   gap = (settingsOf style).slotGap
   placed = dividerAfter style before divider
   slotFloor = placed.at <> negateUnits (xOf measured.anchors.marked.first)
-  fitted = placement gap slotFloor placed.fragment measured
+  fitted = maybe identity max
+    (raisedFloor style placed.fragment measured)
+    (placement gap slotFloor placed.fragment measured)
   joinedAt distance = joinedParts soFar placed.fragment
     { distance, part: shift distance measured, gaps: next.gaps }
 

@@ -16,7 +16,8 @@ import Data.Either (Either(..))
 import Data.Foldable (foldl, minimum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
@@ -96,7 +97,7 @@ wordSlot word =
   , branches: []
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 -- | "entertainment | was" with the branches under the subject.
@@ -108,7 +109,7 @@ subjectWith branches = ClauseDiagram
       , branches
       , appositive: Nothing
       , clauses: []
-      , port: false
+      , port: NoPort
       }
   , rest:
       [ { divider: SubjectPredicate Primary, slot: Plain (wordSlot "was") } ]

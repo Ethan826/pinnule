@@ -5,10 +5,8 @@
 -- | its list of modifiers, which the format reads the same as the string
 -- | when the list is empty; a test that decodes the text back to the
 -- | analysis it came from checks this writer as well. Strings escape only
--- | the quotation mark and the backslash (`Test.AnalysisText`). A part's
--- | complement, a relative clause, a relative word and an understood head
--- | are written as P3-T01 and P3-T02b spell them; a part with no
--- | complement is written as before.
+-- | the quotation mark and the backslash (`Test.AnalysisText`). What
+-- | P3-T01, P3-T02b and P3-T02c add is written as they spell it.
 module Test.AnalysisEncoding (encodedAnalysis) where
 
 import Prelude
@@ -213,6 +211,7 @@ nounModifier modifier = case modifier of
   Coordinate coordinated → modifiersOf nounModifier coordinated
   Possessive possessive → possessiveOf possessive
   RelativeClause relative → relativeClauseJson relative
+  RelativePossessive word → categorized "relative" (quoted word)
 
 relativeClauseJson ∷ RelativeClause → String
 relativeClauseJson relative =
@@ -223,6 +222,7 @@ verbModifier modifier = case modifier of
   VerbModifier.Adverb adverb → adverbOf adverb
   VerbModifier.Prepositional phrase → categorized "phrase" (prepPhrase phrase)
   VerbModifier.Coordinate coordinated → modifiersOf verbModifier coordinated
+  VerbModifier.RelativeAdverb word → categorized "relative" (quoted word)
 
 -- | Coordinated modifiers: their conjuncts and joiners (P2-T04b ruling
 -- | 1).

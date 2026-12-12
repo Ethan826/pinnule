@@ -16,6 +16,9 @@ module Domain.Grammar.RelativeWording
   , belongsInClause
   , understoodHere
   , clauseHere
+  , whoseHere
+  , adverbOnCompound
+  , writeWhose
   , misplacedWording
   ) where
 
@@ -67,9 +70,26 @@ understoodHere = "an understood word here is not drawn yet"
 clauseHere ∷ String
 clauseHere = "a relative clause here is not drawn yet"
 
+-- | A relative possessive anywhere but among the modifiers of its
+-- | clause's own subject (P3-T02c ruling 3, owner 2026-12-11).
+whoseHere ∷ String
+whoseHere = "a \"whose\" here is not drawn yet"
+
+-- | A relative adverb on a compound predicate, a part's verb's or among
+-- | the shared modifiers (owner, 2026-12-11).
+adverbOnCompound ∷ String
+adverbOnCompound = "a relative adverb on a compound predicate is not drawn yet"
+
+-- | "whose" written as a possessive's head inside a relative clause.
+writeWhose ∷ String
+writeWhose =
+  "write \"whose\" as { \"relative\": \"whose\" } among the noun's modifiers"
+
 -- | Why validation refuses what it found in the sentence's own clause,
--- | where a relative word in joined phrases or in a compound part belongs
--- | in a relative clause first, as the decoder says.
+-- | where a relative word in joined phrases or in a compound part, and a
+-- | relative possessive or adverb, an appositive's included, belong in a
+-- | relative clause first, as the decoder says; a relative pronoun inside
+-- | an appositive keeps P3-T02b's wording.
 misplacedWording ∷ Found → String
 misplacedWording found = case found of
   AdmittedWord → belongsInClause
@@ -78,3 +98,9 @@ misplacedWording found = case found of
   StrayWord → relativeWordHere
   StrayClause → clauseHere
   StrayUnderstood → understoodHere
+  StrayWhose → belongsInClause
+  CompoundAdverb → belongsInClause
+  PossessiveWhose → belongsInClause
+  JoinedModifier → belongsInClause
+  ApartModifier → belongsInClause
+  CompoundModifier → belongsInClause

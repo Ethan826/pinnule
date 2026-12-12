@@ -15,7 +15,10 @@
 -- | the run would cross nothing (`Features.Layout.PortFloor`).
 -- | A fork conjunct's line is drawn by the fork, so
 -- | its level holds the line's polygon alone while its clauses are
--- | placed; a conjunct with none is left as it was. These are the
+-- | placed, run on past every column they reach both ways where the
+-- | clauses would otherwise come near the line as the fork draws it
+-- | (`Features.Layout.HeldLine`); a conjunct with none is left
+-- | as it was. These are the
 -- | design's rules, with no published source of their own.
 module Features.Layout.ClauseLevel
   ( clauseLevel
@@ -30,8 +33,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl)
 import Data.Maybe (Maybe(..), maybe)
-import Domain.Diagram (Role)
-import Domain.Extent (extentOf, merge)
+import Domain.Diagram (Port(..), Role)
 import Domain.Fragment (Fragment, Pending(..), overlayAll)
 import Domain.Geometry (Point(..), Units)
 import Domain.Primitive (Segment)
@@ -40,11 +42,13 @@ import Features.Layout.Connector (lengthenToClearRay, placePending)
 import Features.Layout.ConnectorLines (linesThrough, supportedRays)
 import Features.Layout.ConnectorStroke (connectorWidth)
 import Features.Layout.Failure (LayoutFailure, connected)
+import Features.Layout.HeldLine (heldPlacement)
 import Features.Layout.Line (Measured, linePieces)
 import Features.Layout.PortFloor (deeperFloor, lowestMet)
+import Features.Layout.PortFoot (middlePorted)
+import Features.Layout.SlotRaised (raisedPorted)
 import Features.Layout.PortRun (runMeets, runOnTo, segmentFragment)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
-import Features.Layout.StrokePolygon (levelPolygon)
 
 -- | Where a relative clause stands in its measurings: the floor it was
 -- | measured beneath, how many more measurings it may take, and its
@@ -73,12 +77,16 @@ clauseLevel style role measured =
 dependentClause
   ∷ Style
   → Role
+  → Port
   → (Maybe Units → Either LayoutFailure Measured)
   → Either LayoutFailure Fragment
-dependentClause style role beneath = do
-  first ← clauseLevel style role =<< beneath Nothing
-  portedBelow style role beneath
-    { floor: Nothing, left: Array.length first.shapes, level: first }
+dependentClause style role port beneath = case port of
+  SlantMiddle → finishedWith middlePorted
+  RaisedSlant _ → finishedWith raisedPorted
+  _ → lineEndPorted style role beneath
+  where
+  finishedWith finish =
+    finish style <$> (clauseLevel style role =<< beneath Nothing)
 
 -- | A fork conjunct's line with its pending clauses placed, its line's
 -- | polygon, in the role given, held while they are; one with none as it
@@ -88,33 +96,26 @@ conjunctLevel style role measured
   | Array.null measured.fragment.pending = pure measured
   | otherwise = placedConjunct style role measured
 
+-- | A relative clause whose port is at the end of a line, measured again
+-- | beneath its port's floor where its run asks for one.
+lineEndPorted
+  ∷ Style
+  → Role
+  → (Maybe Units → Either LayoutFailure Measured)
+  → Either LayoutFailure Fragment
+lineEndPorted style role beneath = do
+  first ← clauseLevel style role =<< beneath Nothing
+  portedBelow style role beneath
+    { floor: Nothing, left: Array.length first.shapes, level: first }
+
 -- | A conjunct's pending clauses placed, its line held while they are.
 placedConjunct ∷ Style → Role → Measured → Either LayoutFailure Measured
-placedConjunct style role measured = placedOn <$> connected
-  (placePending style anchors (withLine style role measured.fragment))
+placedConjunct style role measured = placedOn <$> heldPlacement style role
+  (connected <<< placePending style anchors)
+  measured.fragment
   where
   anchors = map anchorOf measured.fragment.pending
   placedOn fragment = measured { fragment = fragment }
-
--- | The fragment holding its line's polygon, each pending clause's ray
--- | starting on it carrying it.
-withLine ∷ Style → Role → Fragment → Fragment
-withLine style role fragment = fragment
-  { shapes = Array.snoc fragment.shapes line
-  , extent = merge fragment.extent
-      (extentOf (settingsOf style).bandHeight line)
-  , rays = map onLine fragment.rays
-  }
-  where
-  line = levelPolygon
-    { from: fragment.anchors.left
-    , to: fragment.anchors.right
-    , stroke: strokeFor style role
-    }
-  onLine ray
-    | ray.heading == Downward && Array.null ray.support = carrying ray
-    | otherwise = ray
-  carrying ray = ray { support = [ line ] }
 
 -- | The clause with its port where its upward ray clears the clause, the
 -- | port's line run on to it if it moved.

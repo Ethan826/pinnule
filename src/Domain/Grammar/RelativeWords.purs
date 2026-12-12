@@ -1,20 +1,13 @@
 -- | Where a clause holds relative words and relative clauses, outside the
--- | relative clauses nested in it, each by its path from the clause's own
--- | place in the format (P3-T02b rulings 1 and 3). A relative word is
--- | admitted at the head of a noun phrase that is a subject, an object, a
--- | complement or a phrase's object; inside an appositive or a possessive
--- | it is not drawn yet, nor inside an item of coordinated modifiers, a
--- | verb's or a noun's (owner ruling R9), where it is found joined, nor
--- | anywhere inside a conjunct of a compound nominal or of compound
--- | attributes, outside the relative clauses nested in it (owner ruling
--- | R11), where it is found in a compound part. A relative clause is
--- | drawn on a noun phrase's own modifiers, one per noun phrase; one that
--- | is an item of coordinated modifiers, a modifier of an appositive or
--- | a modifier a compound nominal shares is not drawn yet, nor a second
--- | on one noun phrase. An understood head is admitted only where
--- | `Domain.Grammar.RelativePlace` says. `Domain.Grammar.Relative` and
--- | `Features.Validate` refuse by what this finds; the decoder refuses the
--- | same as it reads (`Format.Analysis.Relative`).
+-- | clauses nested in it, each by its path from the clause's own place in
+-- | the format (P3-T02b rulings 1 and 3, P3-T02c ruling 3): a relative
+-- | pronoun admitted at a noun phrase's head, a relative possessive among
+-- | the clause's own subject's modifiers, a relative adverb among its own
+-- | single verb's; refused elsewhere, joined (R9), apart, in a compound
+-- | part (R11) or as their own, in that precedence
+-- | (`Domain.Grammar.RelativePrecedence`). A relative clause is drawn on a
+-- | noun phrase's own modifiers, one per noun phrase. `Domain.Grammar
+-- | .Relative` and `Features.Validate` refuse by what this finds.
 module Domain.Grammar.RelativeWords
   ( module Exports
   , clausePlaces
@@ -32,9 +25,9 @@ import Domain.Grammar.Coordination
   , compoundItems
   )
 import Domain.Grammar.Possessive (Possessive, PossessiveModifier(..))
+import Domain.Grammar.Possessive as Possession
 import Domain.Grammar.RelativePlace
   ( Found(..)
-  , HeadPlace
   , Place
   , headPlaces
   , here
@@ -44,7 +37,12 @@ import Domain.Grammar.RelativePlace
   , under
   )
 import Domain.Grammar.RelativePlace (Found(..), Place) as Exports
-import Domain.Grammar.Possessive as Possession
+import Domain.Grammar.RelativePrecedence
+  ( apartWord
+  , compoundWord
+  , joinedWord
+  , possessiveHeadPlaces
+  )
 import Domain.Grammar.Tree
   ( Appositive(..)
   , AppositivePhrase
@@ -62,39 +60,33 @@ import Domain.Grammar.Tree
   )
 import Domain.Grammar.VerbModifierOf as VerbModifier
 
--- | The head of an appositive or a possessive, where neither a relative
--- | word nor an understood noun is drawn yet.
-apartHead ∷ HeadPlace
-apartHead = { word: StrayWord, antecedent: false }
-
 -- | Every relative word and every relative clause not drawn yet in the
--- | clause, outside the relative clauses nested in it, in tree order.
+-- | clause, outside the relative clauses nested in it, in tree order: its
+-- | own subject's modifiers admit a relative possessive.
 clausePlaces ∷ Clause → Array Place
-clausePlaces clause = under "subject" (nominalPlaces clause.subject)
+clausePlaces clause = under "subject" (nominalWith AdmittedWord clause.subject)
   <> under "predicate" (predicatePlaces clause.predicate)
 
+-- | A nominal anywhere but as its clause's own subject.
 nominalPlaces ∷ Nominal → Array Place
-nominalPlaces (Nominal nominal) =
-  compoundPlaces phrasePlaces nominal.conjuncts
-    <> indexed "shared" (strayModifier StrayClause) nominal.shared
+nominalPlaces nominal = nominalWith StrayWhose nominal
 
--- | A compound nominal's or compound attributes' places: a single item's
--- | as its own; each coordinated item's under `conjuncts` and its index,
--- | each relative word admitted anywhere in it found in a compound part
--- | (owner ruling R11).
-compoundPlaces ∷ ∀ a. (a → Array Place) → Compound a → Array Place
-compoundPlaces placesOf compound = case compound of
-  Single item → placesOf item
-  Coordinated _ → map compoundWord (coordinatedPlaces placesOf compound)
+-- | A nominal, a relative possessive among its one noun phrase's own
+-- | modifiers found as given; any other found where none is drawn yet.
+nominalWith ∷ Found → Nominal → Array Place
+nominalWith whose (Nominal nominal) = conjunctPlaces whose nominal.conjuncts
+  <> indexed "shared" (strayModifier StrayClause) nominal.shared
 
--- | A relative word a conjunct holds, at any depth outside the relative
--- | clauses nested in it, found in a compound part (owner ruling R11);
--- | one found joined or apart stays so, as those refusals win (R9, the
--- | appositive's); anything else as found.
-compoundWord ∷ Place → Place
-compoundWord place
-  | place.found == AdmittedWord = place { found = CompoundWord }
-  | otherwise = place
+-- | One noun phrase's places, a relative possessive among its modifiers
+-- | found as given; each coordinated one's in a compound part (R11).
+conjunctPlaces ∷ Found → Compound NounPhrase → Array Place
+conjunctPlaces whose conjuncts = case conjuncts of
+  Single phrase → phrasePlaces whose phrase
+  Coordinated _ → compoundPhrases conjuncts
+
+compoundPhrases ∷ Compound NounPhrase → Array Place
+compoundPhrases conjuncts =
+  map compoundWord (coordinatedPlaces (phrasePlaces StrayWhose) conjuncts)
 
 -- | A compound's places, each item's as its own: a single item's, or each
 -- | coordinated item's under `conjuncts` and its index.
@@ -107,11 +99,12 @@ coordinatedPlaces ∷ ∀ a. (a → Array Place) → Compound a → Array Place
 coordinatedPlaces placesOf compound = indexed "conjuncts" placesOf
   (NonEmptyArray.toArray (compoundItems compound))
 
--- | The head's word, admitted, the modifiers', a second relative clause
--- | refused, and everything in the appositive refused. An understood
--- | noun heads it only as the antecedent of its relative clause.
-phrasePlaces ∷ NounPhrase → Array Place
-phrasePlaces phrase = headPlaces headPlace phrase.head
+-- | The head's word, admitted, the modifiers', a relative possessive
+-- | among them found as given, a second relative clause refused, and
+-- | everything in the appositive refused. An understood noun heads it
+-- | only as the antecedent of its relative clause.
+phrasePlaces ∷ Found → NounPhrase → Array Place
+phrasePlaces whose phrase = headPlaces headPlace phrase.head
   <> Array.concat (Array.mapWithIndex modifierAt phrase.modifiers)
   <> maybe [] (under "appositive" <<< appositivePlaces) phrase.appositive
   where
@@ -121,12 +114,14 @@ phrasePlaces phrase = headPlaces headPlace phrase.head
     under (indexPath "modifiers" index) (placesAt index modifier)
   placesAt index modifier
     | isClause modifier && firstClause /= Just index = [ here StrayClause ]
-    | otherwise = modifierPlaces modifier
+    | otherwise = modifierPlaces whose modifier
 
--- | A noun's modifier: a phrase's object, coordinated items, each relative
--- | clause among them refused, and everything in a possessive refused.
-modifierPlaces ∷ NounModifier → Array Place
-modifierPlaces modifier = case modifier of
+-- | A noun's modifier: a relative possessive, found as given; a phrase's
+-- | object, coordinated items, each relative clause among them refused,
+-- | and everything in a possessive refused.
+modifierPlaces ∷ Found → NounModifier → Array Place
+modifierPlaces whose modifier = case modifier of
+  RelativePossessive _ → relativeAt whose
   Prepositional phrase → under "phrase" (prepPlaces phrase)
   Coordinate coordinated →
     under "coordinated" (coordinatedModifierPlaces coordinated)
@@ -137,22 +132,12 @@ coordinatedModifierPlaces ∷ Coordinated NounModifier → Array Place
 coordinatedModifierPlaces coordinated = map joinedWord
   (indexed "conjuncts" (strayModifier StrayClause) (itemsOf coordinated))
 
--- | A relative word an item of coordinated modifiers holds, at any depth
--- | outside the relative clauses nested in it, found joined (owner ruling
--- | R9), one heading a compound part there included; anything else as
--- | found.
-joinedWord ∷ Place → Place
-joinedWord place
-  | place.found == AdmittedWord || place.found == CompoundWord =
-      place { found = JoinedWord }
-  | otherwise = place
-
--- | A modifier where a relative clause is refused as given; anything else
--- | as anywhere.
+-- | A modifier where a relative clause is refused as given, and a
+-- | relative possessive is not drawn; anything else as anywhere.
 strayModifier ∷ Found → NounModifier → Array Place
 strayModifier found modifier
   | isClause modifier = [ here found ]
-  | otherwise = modifierPlaces modifier
+  | otherwise = modifierPlaces StrayWhose modifier
 
 prepPlaces ∷ PrepPhrase → Array Place
 prepPlaces (PrepPhrase phrase) = under "object" (nominalPlaces phrase.object)
@@ -160,7 +145,7 @@ prepPlaces (PrepPhrase phrase) = under "object" (nominalPlaces phrase.object)
 -- | Every relative word in a possessive, refused.
 possessivePlaces ∷ Possessive → Array Place
 possessivePlaces (Possession.Possessive possessive) =
-  headPlaces apartHead possessive.head
+  possessiveHeadPlaces possessive.head
     <> indexed "modifiers" nested possessive.modifiers
   where
   nested modifier = case modifier of
@@ -169,17 +154,12 @@ possessivePlaces (Possession.Possessive possessive) =
 
 -- | Every relative word and relative clause in an appositive, refused,
 -- | a compound one's shared modifiers' included, as the decoder refuses
--- | them; a relative word in joined phrases inside it is refused as in
--- | an appositive, as the decoder's scope says (`Format.Analysis.Scope`).
+-- | them; a pronoun in joined phrases inside it as in an appositive, a
+-- | relative possessive there as joined (R9; `Format.Analysis.Scope`).
 appositivePlaces ∷ Appositive → Array Place
-appositivePlaces appositive = map strayWord case appositive of
+appositivePlaces appositive = map apartWord case appositive of
   SimpleAppositive phrase → appositivePhrasePlaces phrase
   CompoundAppositive compound → compoundAppositivePlaces compound
-  where
-  strayWord place
-    | Array.elem place.found [ AdmittedWord, JoinedWord, CompoundWord ] =
-        place { found = StrayWord }
-    | otherwise = place
 
 compoundAppositivePlaces ∷ CompoundAppositive → Array Place
 compoundAppositivePlaces compound =
@@ -189,20 +169,24 @@ compoundAppositivePlaces compound =
 -- | The head's relative word and every one in its modifiers, as every
 -- | relative clause among them is refused.
 appositivePhrasePlaces ∷ AppositivePhrase → Array Place
-appositivePhrasePlaces phrase = headPlaces apartHead phrase.head
-  <> indexed "modifiers" (strayModifier StrayClause) phrase.modifiers
+appositivePhrasePlaces phrase =
+  headPlaces { word: StrayWord, antecedent: false } phrase.head
+    <> indexed "modifiers" (strayModifier StrayClause) phrase.modifiers
 
+-- | A predicate's places: one part's verb admits a relative adverb; the
+-- | parts of a compound one, and the modifiers they share, find one on a
+-- | compound predicate.
 predicatePlaces ∷ Predicate → Array Place
-predicatePlaces (Predicate predicate) =
-  itemPlaces partPlaces predicate.parts <> shares
+predicatePlaces (Predicate predicate) = partsPlaces predicate.parts <> shares
   where
   shares = optional "sharedObject" nominalPlaces predicate.sharedObject
     <> optional "sharedComplement" attributesPlaces predicate.sharedComplement
-    <> indexed "shared" verbModifierPlaces predicate.shared
+    <> indexed "shared" (verbModifierPlaces CompoundAdverb) predicate.shared
 
-partPlaces ∷ ComplementedPart → Array Place
-partPlaces part =
-  under "verb" (indexed "modifiers" verbModifierPlaces part.verb.modifiers)
+partPlaces ∷ Found → ComplementedPart → Array Place
+partPlaces adverb part =
+  under "verb"
+    (indexed "modifiers" (verbModifierPlaces adverb) part.verb.modifiers)
     <> optional "directObject" nominalPlaces part.directObject
     <> maybe [] complementPlaces part.complement
 
@@ -213,16 +197,34 @@ complementPlaces complement = case complement of
   Objective attributes →
     under "objectiveComplement" (attributesPlaces attributes)
 
+-- | Compound attributes' places: a single one's as its own; each
+-- | coordinated one's in a compound part (owner ruling R11).
 attributesPlaces ∷ Compound Attribute → Array Place
-attributesPlaces = compoundPlaces attributePlaces
+attributesPlaces attributes = case attributes of
+  Single _ → itemPlaces attributePlaces attributes
+  Coordinated _ →
+    map compoundWord (coordinatedPlaces attributePlaces attributes)
 
 attributePlaces ∷ Attribute → Array Place
 attributePlaces attribute = case attribute of
-  NounAttribute phrase → phrasePlaces phrase
+  NounAttribute phrase → phrasePlaces StrayWhose phrase
   AdjectiveAttribute _ → []
 
-verbModifierPlaces ∷ VerbModifier → Array Place
-verbModifierPlaces modifier = case modifier of
+-- | One part's places, admitting a relative adverb on its verb; each
+-- | coordinated part's, finding one on a compound predicate.
+partsPlaces ∷ Compound ComplementedPart → Array Place
+partsPlaces parts = case parts of
+  Single part → partPlaces AdmittedWord part
+  Coordinated _ → coordinatedPlaces (partPlaces CompoundAdverb) parts
+
+-- | A relative word standing as a modifier, found as given.
+relativeAt ∷ Found → Array Place
+relativeAt found = [ { path: "relative", found } ]
+
+-- | A verb's modifier, a relative adverb found as given.
+verbModifierPlaces ∷ Found → VerbModifier → Array Place
+verbModifierPlaces adverb modifier = case modifier of
+  VerbModifier.RelativeAdverb _ → relativeAt adverb
   VerbModifier.Prepositional phrase → under "phrase" (prepPlaces phrase)
   VerbModifier.Coordinate coordinated →
     under "coordinated" (coordinatedVerbPlaces coordinated)
@@ -230,7 +232,9 @@ verbModifierPlaces modifier = case modifier of
 
 coordinatedVerbPlaces ∷ Coordinated VerbModifier → Array Place
 coordinatedVerbPlaces coordinated = map joinedWord
-  (indexed "conjuncts" verbModifierPlaces (itemsOf coordinated))
+  ( indexed "conjuncts" (verbModifierPlaces AdmittedWord)
+      (itemsOf coordinated)
+  )
 
 -- | A coordination's items in source order.
 itemsOf

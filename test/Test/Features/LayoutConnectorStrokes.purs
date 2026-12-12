@@ -26,7 +26,7 @@ import Data.Either (Either(..))
 import Data.Lazy (force)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String (Pattern(..), contains)
-import Domain.Diagram (Part(..), Role(..))
+import Domain.Diagram (Part(..), Port(..), Role(..))
 import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Primitive(..))
@@ -193,5 +193,5 @@ wordFragment style text = lmap show
     , branches: []
     , appositive: Nothing
     , clauses: []
-    , port: false
+    , port: NoPort
     }

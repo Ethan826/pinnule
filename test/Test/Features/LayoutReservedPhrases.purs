@@ -27,7 +27,14 @@ import Data.Bifunctor (lmap)
 import Data.Either (Either(..), note)
 import Data.Lazy (force)
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Part(..), PhraseBranch, Role(..), Slot)
+import Domain.Diagram
+  ( Branch(..)
+  , Part(..)
+  , PhraseBranch
+  , Port(..)
+  , Role(..)
+  , Slot
+  )
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), divideRoundingDown, fromInt)
 import Domain.Primitive (Primitive(..))
@@ -113,7 +120,7 @@ word text =
   , branches: []
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 slant ∷ String → Branch

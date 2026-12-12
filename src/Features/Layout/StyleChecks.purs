@@ -42,6 +42,7 @@ lengthFailures settings = Array.catMaybes
   , positive "objectDividerRise" settings.objectDividerRise
   , notNegative "attachmentGap" settings.attachmentGap
   , notNegative "slantExtension" settings.slantExtension
+  , notNegative "possessiveLeg" settings.possessiveLeg
   , positive "bandHeight" settings.bandHeight
   , notNegative "margin" settings.margin
   ]

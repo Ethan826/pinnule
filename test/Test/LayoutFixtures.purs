@@ -94,6 +94,7 @@ fixtureSettings =
   , objectDividerRise: fromInt 1400
   , attachmentGap: fromInt 800
   , slantExtension: fromInt 400
+  , possessiveLeg: fromInt 2400
   , bandHeight: fromInt 400
   , margin: fromInt 1000
   , lines:

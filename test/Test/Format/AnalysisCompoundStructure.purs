@@ -71,8 +71,8 @@ analysisCompoundStructureSpec =
       `shouldEqual` refused
         { path: phraseObject <> ".conjuncts[0].modifiers[0]"
         , expected: "one key: \"article\", \"adjective\", \"noun\", "
-            <> "\"phrase\", \"coordinated\", \"possessive\" or "
-            <> "\"relativeClause\""
+            <> "\"phrase\", \"coordinated\", \"possessive\", "
+            <> "\"relativeClause\" or \"relative\""
         , found: "the key \"adverb\""
         }
         [ { path: phraseObject <> ".conjuncts"

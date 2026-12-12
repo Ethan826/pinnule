@@ -28,8 +28,9 @@ import Domain.Grammar.Head (Head(..))
 -- | What stands at a place: a relative word where one is drawn, one in
 -- | joined phrases (owner ruling R9), one inside a conjunct of a compound
 -- | nominal or of compound attributes (owner ruling R11), one where none
--- | is drawn yet, a relative clause where none is drawn yet, or an
--- | understood head where none is drawn yet.
+-- | is drawn yet, a relative clause where none is drawn yet, an
+-- | understood head where none is drawn yet, or a relative possessive or
+-- | adverb where none is drawn yet (P3-T02c).
 data Found
   = AdmittedWord
   | JoinedWord
@@ -37,6 +38,21 @@ data Found
   | StrayWord
   | StrayClause
   | StrayUnderstood
+  -- | A relative possessive anywhere but among the modifiers of its
+  -- | clause's own subject (P3-T02c ruling 3).
+  | StrayWhose
+  -- | A relative adverb on a compound predicate, a part's or shared.
+  | CompoundAdverb
+  -- | "whose" written as a possessive's head.
+  | PossessiveWhose
+  -- | A relative possessive or adverb in joined phrases, inside an
+  -- | appositive, or inside a conjunct of a compound part: refused as a
+  -- | relative word is there, and kept apart from one, since outside any
+  -- | relative clause it belongs in one first, and R9's refusal wins over
+  -- | an appositive's for it (P3-T02c ruling 3, correction 4, F2).
+  | JoinedModifier
+  | ApartModifier
+  | CompoundModifier
 
 derive instance Eq Found
 
@@ -48,6 +64,12 @@ instance Show Found where
     StrayWord → "StrayWord"
     StrayClause → "StrayClause"
     StrayUnderstood → "StrayUnderstood"
+    StrayWhose → "StrayWhose"
+    CompoundAdverb → "CompoundAdverb"
+    PossessiveWhose → "PossessiveWhose"
+    JoinedModifier → "JoinedModifier"
+    ApartModifier → "ApartModifier"
+    CompoundModifier → "CompoundModifier"
 
 -- | What stands where, its path from the clause's own.
 type Place = { path ∷ String, found ∷ Found }

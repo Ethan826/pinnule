@@ -19,6 +19,7 @@ module Features.Layout.Slant
   , slantAt
   , slantWord
   , lineFragment
+  , wordFragment
   , wordBoxAt
   , wordPolygonAt
   , wordSteps
@@ -186,6 +187,23 @@ lineFragment style anchors segment = unconnected
   where
   polygon = slantPolygon segment
 
+-- | The word along the slant, starting at `start`.
+wordFragment ∷ Style → Anchors → Point → TextSize → String → Fragment
+wordFragment style anchors start size word = unconnected
+  { bounds: slantedTextBox size start
+  , anchors
+  , primitives: [ LabelPrimitive label ]
+  , shapes: [ polygon ]
+  , extent: extentOf settings.bandHeight polygon
+  , junctions: []
+  , crossings: []
+  }
+  where
+  polygon = slantedTextPolygon size start
+  settings = settingsOf style
+  label =
+    { text: word, start, fontSize: settings.fontSize, direction: threeFour }
+
 -- | A slant from its attachment to the end given, and its word.
 slantTo
   ∷ ∀ r
@@ -212,23 +230,6 @@ anchorsAt point =
   , attachments: [ point ]
   , marked: { first: point, last: point }
   }
-
--- | The word along the slant, starting at `start`.
-wordFragment ∷ Style → Anchors → Point → TextSize → String → Fragment
-wordFragment style anchors start size word = unconnected
-  { bounds: slantedTextBox size start
-  , anchors
-  , primitives: [ LabelPrimitive label ]
-  , shapes: [ polygon ]
-  , extent: extentOf settings.bandHeight polygon
-  , junctions: []
-  , crossings: []
-  }
-  where
-  polygon = slantedTextPolygon size start
-  settings = settingsOf style
-  label =
-    { text: word, start, fontSize: settings.fontSize, direction: threeFour }
 
 -- | Where the word of a slant attached at the point starts: its steps
 -- | along the slant, and the text gap, in whole fifths, off it toward the

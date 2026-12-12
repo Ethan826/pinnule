@@ -16,7 +16,8 @@ import Data.Bifunctor (bimap)
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Domain.Diagram
-  ( Apposition(..)
+  ( Port(..)
+  , Apposition(..)
   , Branch(..)
   , Conjunct
   , Diagram(..)
@@ -102,7 +103,7 @@ alone word =
       , branches: []
       , appositive: Nothing
       , clauses: []
-      , port: false
+      , port: NoPort
       }
   , rest: []
   }

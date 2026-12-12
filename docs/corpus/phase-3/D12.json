@@ -1,0 +1,37 @@
+{
+  "format": 2,
+  "sentence": "Unhappy is the man whose mother does not make all mothers interesting.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "man" },
+        "modifiers": [
+          { "article": "the" },
+          {
+            "relativeClause": {
+              "subject": {
+                "head": { "noun": "mother" },
+                "modifiers": [{ "relative": "whose" }]
+              },
+              "predicate": {
+                "verb": {
+                  "words": ["does", "make"],
+                  "modifiers": [{ "adverb": "not" }]
+                },
+                "directObject": {
+                  "head": { "noun": "mothers" },
+                  "modifiers": [{ "adjective": "all" }]
+                },
+                "objectiveComplement": { "adjective": "interesting" }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": {
+        "verb": { "words": ["is"] },
+        "subjectiveComplement": { "adjective": "Unhappy" }
+      }
+    }
+  ]
+}

@@ -14,7 +14,8 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
 import Domain.Diagram
-  ( Apposition(..)
+  ( Port(..)
+  , Apposition(..)
   , Branch(..)
   , Diagram(..)
   , Part(..)
@@ -123,5 +124,5 @@ slot word branches =
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }

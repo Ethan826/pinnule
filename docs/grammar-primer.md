@@ -1701,7 +1701,8 @@ In the analysis, the clause is a modifier of the antecedent,
 `{ "relativeClause": { "subject": …, "predicate": … } }`, written as a
 sentence's clause is, and the relative pronoun is a head,
 `{ "relative": "who" }`, in whatever slot it fills in the clause. A
-relative clause holds exactly one relative pronoun of its own.
+relative clause holds exactly one relative word of its own: a relative
+pronoun, or *whose*, *where* or *when* (below).
 
 <!-- example: relative-clause -->
 ```json
@@ -1855,6 +1856,92 @@ noun phrase that holds the relative clause.
 
 ![song before pleased | everyone; below, we | heard | (that), the dotted line running from under song to the end of (that)'s stretch](gallery/understood-relative-panel.svg)
 
+### Relative possessive
+
+*Whose* is the relative possessive: it joins its clause to the
+antecedent and, inside the clause, tells whose. In "The boy whose kite
+soared laughed.", *whose kite soared* describes *boy*, and *whose*
+describes *kite*, the clause's subject. In the analysis it is
+`{ "relative": "whose" }` among the clause's subject's `modifiers`. The
+diagram hangs it on a slant under *kite*; the dotted line from under
+*boy* ends left of the clause, and a dotted leg runs on from there to
+the middle of *whose*'s slant. Pinnule draws *whose* only on its
+clause's own subject so far.
+
+<!-- example: relative-possessive -->
+```json
+{
+  "format": 2,
+  "sentence": "The boy whose kite soared laughed.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "boy" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": {
+                "head": { "noun": "kite" },
+                "modifiers": [{ "relative": "whose" }]
+              },
+              "predicate": { "verb": { "words": ["soared"] } }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["laughed"] } }
+    }
+  ]
+}
+```
+
+![boy before laughed; below, kite | soared, whose on a slant under kite, the dotted line from under boy ending left of the clause and a dotted leg running on to the middle of whose's slant](gallery/relative-possessive-panel.svg)
+
+### Relative adverb
+
+*Where* and *when* can be relative adverbs: they join their clause to
+the antecedent and, inside the clause, tell where or when of its verb.
+In "The field where we played flooded.", *where we played* describes
+*field*, and *where* describes *played*. In the analysis it is
+`{ "relative": "where" }` among the clause's verb's `modifiers`; *when*
+is written the same way. The diagram stands *where* on a slant above the
+clause's line, before *played*, and the dotted line continues that slant
+straight up to *field*. Pinnule draws it only on its clause's own verb,
+not on a compound predicate.
+
+<!-- example: relative-adverb -->
+```json
+{
+  "format": 2,
+  "sentence": "The field where we played flooded.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "field" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": {
+                  "words": ["played"],
+                  "modifiers": [{ "relative": "where" }]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["flooded"] } }
+    }
+  ]
+}
+```
+
+![field before flooded; below, we | played, where on a slant standing above the line before played, the dotted line from under field continuing that slant](gallery/relative-adverb-panel.svg)
+
 ## Alternative analysis
 
 Some sentences can be read in more than one way, and nothing in the
@@ -1902,9 +1989,16 @@ the same way.
 The current phase draws only the constructs above. These come later:
 
 - joined modifiers with a correlative (*both quickly and quietly*);
-- clauses other than relative clauses, joined or embedded (*when it
-  rains*, *it rains, and the river rises*); a relative clause
-  introduced by *whose*, *where* or *when*; two relative clauses on one
+- clauses other than relative clauses: a second subject and verb joined
+  to the first (*it rains, and the river rises*), a clause brought in by
+  *when* as a conjunction (*when it rains, we stay in*) or by *where* as
+  one (*we camp where the river bends*), and a clause in a noun's place,
+  a free relative (*where we sat was cold*) or an indirect question (*I
+  know where he lives*); *whose*
+  anywhere but on its clause's own subject (*the man whose car I
+  borrowed*); *whose*, *where* or *when* on a compound predicate (*the
+  town where we met and married*); a relative adverb left out and
+  understood (*the day we met*); two relative clauses on one
   noun, joined relative clauses, and a relative clause on an appositive
   or shared by joined nouns; a relative pronoun inside joined modifiers
   (*to whom and with whom*) or anywhere inside one of the joined words

@@ -179,6 +179,8 @@ modifierItem relation before after modifier = case modifier of
     noneShared
   Possessive possessive → possessiveItem relation before after possessive
   RelativeClause _ → relativeItem relation before after modifier
+  RelativePossessive word → withDependents (leaf word "PRON" relation) before
+    after
 
 -- | The round trip generates no relative clause, which the bridge refuses
 -- | (P3-T02b ruling 6); the clause's word stands for it here.
@@ -224,6 +226,10 @@ verbModifierPrinted modifier =
 verbModifierItem ∷ ItemPrinter VerbModifier
 verbModifierItem relation before after modifier = case modifier of
   VerbModifier.Adverb adverb → adverbItem relation before after adverb
+  VerbModifier.RelativeAdverb word → withDependents
+    (leaf word "ADV" relation)
+    before
+    after
   VerbModifier.Prepositional phrase → phraseItem relation before after
     phrase
   VerbModifier.Coordinate coordinated → coordinationItem verbModifierItem

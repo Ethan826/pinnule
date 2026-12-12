@@ -69,6 +69,7 @@ nounModifierWord modifier = case modifier of
   Coordinate coordinated → nounModifierWord coordinated.first
   Possessive possessive → possessiveLabel possessive
   RelativeClause (CheckedRelativeClause clause) → subjectLabel clause
+  RelativePossessive word → word
 
 -- | The written words of the conjuncts and their joiners, then of the
 -- | shared modifiers, in tree order.
@@ -96,6 +97,7 @@ nounModifierWords modifier = case modifier of
   Coordinate coordinated → coordinatedWords nounModifierWords coordinated
   Possessive possessive → possessiveWords possessive
   RelativeClause (CheckedRelativeClause clause) → clauseWords clause
+  RelativePossessive word → [ word ]
 
 -- | The preposition and its adverbs, the object's words, then the
 -- | adverbs of the whole phrase, in tree order.
@@ -112,6 +114,7 @@ verbModifierWord modifier = case modifier of
   VerbModifier.Adverb (AdverbPhrase adverb) → adverb.word
   VerbModifier.Prepositional (PrepPhrase phrase) → phrase.preposition.word
   VerbModifier.Coordinate coordinated → verbModifierWord coordinated.first
+  VerbModifier.RelativeAdverb word → word
 
 -- | The modifier's own word, then every word that modifies it, in tree
 -- | order; a coordination's items with their written joiners, an
@@ -122,6 +125,7 @@ verbModifierWords modifier = case modifier of
   VerbModifier.Prepositional phrase → prepPhraseWords phrase
   VerbModifier.Coordinate coordinated →
     coordinatedWords verbModifierWords coordinated
+  VerbModifier.RelativeAdverb word → [ word ]
 
 -- | The written words of an attribute or a coordination of them, in tree
 -- | order; an understood joiner is not counted.

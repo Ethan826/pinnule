@@ -16,7 +16,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..))
 import Data.String.CodeUnits (fromCharArray)
 import Data.Tuple (Tuple(..))
-import Domain.Diagram (Branch(..), Part(..), Role(..), Slot)
+import Domain.Diagram (Branch(..), Part(..), Port(..), Role(..), Slot)
 import Test.ConnectorClauses (ClauseShape)
 import Test.ConnectorLevels (Planned, SlotPlan)
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, frequency, vectorOf)
@@ -67,7 +67,7 @@ genDeeper = do
       , branches: [ phrase ]
       , appositive: Nothing
       , clauses: []
-      , port: false
+      , port: NoPort
       }
     under = NonEmptyArray.last (wordsOf slot)
   pure { slot, clause: Just { under, shape } }
@@ -101,7 +101,7 @@ genSlot = slotOf <$> genWord <*> genBranches
     , branches
     , appositive: Nothing
     , clauses: []
-    , port: false
+    , port: NoPort
     }
 
 genBranches ∷ Gen (Array Branch)
@@ -130,7 +130,7 @@ genPhrase = phraseOf <$> genWord <*> genWord
         , branches: []
         , appositive: Nothing
         , clauses: []
-        , port: false
+        , port: NoPort
         }
     , phraseDependents: []
     }

@@ -95,6 +95,7 @@ partFeatures part = maybe [] (nominalFeatures "object") part.directObject
 verbModifierFeatures ∷ VerbModifier.VerbModifier → Array String
 verbModifierFeatures modifier = case modifier of
   VerbModifier.Adverb _ → []
+  VerbModifier.RelativeAdverb _ → []
   VerbModifier.Prepositional phrase → phraseFeatures phrase
   VerbModifier.Coordinate coordinated →
     coordinatedVerbModifierFeatures coordinated

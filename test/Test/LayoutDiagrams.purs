@@ -24,7 +24,8 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..))
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
@@ -81,7 +82,7 @@ slotOf word modifiers =
   , branches: map slant modifiers
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
   where
   slant modifier = Slant { role: Secondary, word: modifier, dependents: [] }

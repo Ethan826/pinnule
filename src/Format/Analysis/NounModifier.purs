@@ -45,7 +45,12 @@ import Format.Analysis.Modifier
   , tooDeepAt
   )
 import Format.Analysis.Possessive (possessiveAt, possessiveRefused)
-import Format.Analysis.Relative (refusing, relativeClauseKey)
+import Format.Analysis.Relative
+  ( refusing
+  , relativeClauseKey
+  , relativeKey
+  , relativeModifier
+  )
 import Format.Analysis.Scope (ClauseRule(..), Scope, joined, nominalIn)
 import Format.Json (Decoder, field, keyedOf, mapDecoder, objectOf)
 
@@ -71,11 +76,14 @@ nounModifierAt scope rule depth = keyed { decode = decode }
           (Tuple coordinatedKey (mapDecoder Modifier.Coordinate coordinated))
           [ Tuple possessiveKey possessive
           , Tuple relativeClauseKey (clauseUnder scope rule depth)
+          , Tuple relativeKey whose
           ]
     )
     []
   article = mapDecoder Modifier.Article oneWord
-  possessive = mapDecoder Modifier.Possessive (possessiveAt depth)
+  possessive = mapDecoder Modifier.Possessive
+    (possessiveAt scope.around depth)
+  whose = relativeModifier Modifier.RelativePossessive scope.whose
   conjunctChoices = nounConjunctChoices scope depth
   coordinated = coordinatedModifiers
     ( keyedOf (nounConjunctChoices (joined scope) depth)
@@ -83,6 +91,8 @@ nounModifierAt scope rule depth = keyed { decode = decode }
         , Tuple coordinatedKey nestedRefused
         , Tuple possessiveKey possessiveRefused
         , Tuple relativeClauseKey (refusing joinedClauses)
+        , Tuple relativeKey
+            (relativeModifier Modifier.RelativePossessive (joined scope).whose)
         ]
     )
 
@@ -98,17 +108,24 @@ verbModifierAt scope depth = keyed { decode = decode }
   where
   decode path json = tooDeepAt depth keyed path json
   keyed = keyedOf
-    ( NonEmptyArray.snoc choices
-        (Tuple coordinatedKey (mapDecoder VerbModifier.Coordinate coordinated))
+    ( choices
+        <> NonEmptyArray.cons'
+          ( Tuple coordinatedKey
+              (mapDecoder VerbModifier.Coordinate coordinated)
+          )
+          [ Tuple relativeKey adverb ]
     )
     []
   choices = verbConjunctChoices scope depth
+  adverb = relativeModifier VerbModifier.RelativeAdverb scope.adverb
   coordinated = coordinatedModifiers
     ( keyedOf (verbConjunctChoices (joined scope) depth)
         [ Tuple "article" articleRefused
         , Tuple coordinatedKey nestedRefused
         , Tuple possessiveKey possessiveRefused
         , Tuple relativeClauseKey (refusing joinedClauses)
+        , Tuple relativeKey
+            (relativeModifier VerbModifier.RelativeAdverb (joined scope).adverb)
         ]
     )
 

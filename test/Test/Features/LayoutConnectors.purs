@@ -17,7 +17,7 @@ import Data.Bifunctor (lmap)
 import Data.Either (Either(..), note)
 import Data.Lazy (force)
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Part(..), Role(..), Slot)
+import Domain.Diagram (Branch(..), Part(..), Port(..), Role(..), Slot)
 import Domain.Fragment (Fragment, overlayAll)
 import Domain.Geometry (Point(..), fromInt)
 import Domain.Shear (Heading(..), rayFrom, shearPoint)
@@ -114,7 +114,7 @@ word text =
   , branches: []
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 -- | The verb with "on chairs" hanging from it.

@@ -130,6 +130,73 @@ describe("examples gate, relative clauses", () => {
       runFindings(runner, name, soundSentence, sound)]),
     brokenAndSound.map(() => [true, 0]))
   })
+  // P3-T02c ruling 8: "whose" on its clause's own subject, "where" on its
+  // clause's own single verb; each wrong role a near miss, and each only
+  // in a nested clause a valid probe the gate reports as the wrong shape.
+  const whose = { relative: "whose" }
+  const where = { relative: "where" }
+  const whoseClause = clauseOf(noun("m", [whose]), verb("w"))
+  const whereClause = clauseOf(noun("i"), verb("w", [where]))
+  const whoseOnObject = clauseOf(noun("i"),
+    { ...verb("w"), directObject: noun("o", [whose]) })
+  const whereOnPart = clauseOf(noun("i"), { conjuncts: [verb("w", [where]),
+    verb("x")], joiners: [{ conjunction: "and" }] })
+  const p3t02cProbes = {
+    "relative-possessive": ["s who w o m whose w v.",
+      holding(nestedInObject(whoseClause))],
+    "relative-adverb": ["s who w o i w where v.",
+      holding(nestedInObject(whereClause))],
+  }
+  for (const [name, seen, missed] of [
+    ["relative-possessive", [holding(whoseClause)],
+      [holding(whoseOnObject), p3t02cProbes["relative-possessive"][1],
+        holding(whereClause)]],
+    ["relative-adverb", [holding(whereClause)],
+      [holding(whereOnPart), p3t02cProbes["relative-adverb"][1],
+        holding(whoseClause)]],
+  ]) {
+    it(`sees ${name} where it is, and not in its near misses`, () =>
+      assert.deepEqual([...seen, ...missed].map(clauseShown(name)),
+        [...seen.map(() => true), ...missed.map(() => false)]))
+  }
+  it("runs P3-T02c's nested probes clean, reporting the wrong shape", () => {
+    const runner = examples.programRunner(examples.garamondTables())
+    const description = (name) => relativeConstructs[name][0]
+    assert.deepEqual(Object.entries(p3t02cProbes).map(([name,
+      [sentence, found]]) => {
+      const example = { path: "d.md", line: 1, name, json: JSON.stringify({
+        format: 2, sentence, alternatives: [found] }) }
+      return [examples.runFindings(example, runner).length,
+        examples.coverageFindings("s", [example], [name])]
+    }), Object.keys(p3t02cProbes).map((name) => [0,
+      [`s: example "${name}" at d.md:1 does not show ${description(name)}`]]))
+  })
+  it("fails a broken \"whose\" and \"where\" example, and runs sound ones",
+    () => {
+      const runner = examples.programRunner(examples.garamondTables())
+      assert.deepEqual([
+        runFindings(runner, "relative-possessive", "s i w whose o v.",
+          holding(whoseOnObject)) > 0,
+        runFindings(runner, "relative-possessive", "s m whose w v.",
+          holding(whoseClause)),
+        runFindings(runner, "relative-adverb", "s i w where and x v.",
+          holding(whereOnPart)) > 0,
+        runFindings(runner, "relative-adverb", "s i w where v.",
+          holding(whereClause)),
+      ], [true, 0, true, 0])
+    })
+  it("requires P3-T02c's two names, and reports a set missing one", () => {
+    const names = ["relative-possessive", "relative-adverb"]
+    assert.deepEqual(names.filter((name) =>
+      !examples.requiredNames.includes(name)), [])
+    for (const set of examples.documentSets().slice(0, 2)) {
+      const found = markdown.scanSet(set.files).examples
+      const without = (name) => examples.coverageFindings(set.name,
+        found.filter((example) => example.name !== name))
+      assert.deepEqual(names.map(without), names.map((name) =>
+        [`${set.name}: no example named "${name}"`]))
+    }
+  })
   // P3-T02b ruling 7's four names, pinned here apart from the gate's list.
   const relativeNames = ["relative-clause", "relative-object",
     "relative-phrase-object", "understood-relative"]

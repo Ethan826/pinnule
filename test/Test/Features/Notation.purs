@@ -14,7 +14,8 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
@@ -110,7 +111,7 @@ notationSpec = describe "Features.Notation" do
                       , branches: [ slantWith "quietly" [ plain "very" ] ]
                       , appositive: Nothing
                       , clauses: []
-                      , port: false
+                      , port: NoPort
                       }
                   ]
               )
@@ -124,7 +125,7 @@ notationSpec = describe "Features.Notation" do
                   [ plain "A", slantWith "enjoyable" [ plain "highly" ] ]
               , appositive: Nothing
               , clauses: []
-              , port: false
+              , port: NoPort
               }
               [ predicateSlot (slot "was" [ "provided" ] []) ]
           )
@@ -146,7 +147,7 @@ hangsThreeLevels _ =
                     ]
                 , appositive: Nothing
                 , clauses: []
-                , port: false
+                , port: NoPort
                 }
             ]
         )
@@ -187,7 +188,7 @@ slot word moreWords slanted =
   , branches: map (flip slantWith []) slanted
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 -- | A slant from its word and the slants that hang from it by legs.

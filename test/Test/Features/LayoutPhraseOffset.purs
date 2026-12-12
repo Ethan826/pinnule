@@ -45,7 +45,14 @@ import Data.Either (Either, either)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Part(..), Role(..))
+import Domain.Diagram
+  ( Branch(..)
+  , Diagram(..)
+  , Divider(..)
+  , Part(..)
+  , Port(..)
+  , Role(..)
+  )
 import Domain.Diagram as Diagram
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Drawing, Label, Primitive(..), Segment)
@@ -176,7 +183,7 @@ wordSlot word branches =
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 -- | m, read from the drawing, the margins with "only" each number of

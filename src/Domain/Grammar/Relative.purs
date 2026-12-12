@@ -54,19 +54,20 @@ data RelativeFailure
   -- | An understood head where none is drawn yet, at its path
   -- | (`Domain.Grammar.RelativePlace`).
   | UnderstoodHere String
+  -- | A relative possessive anywhere but among the modifiers of the
+  -- | clause's own subject, at its path (P3-T02c ruling 3).
+  | WhoseHere String
+  -- | A relative adverb on a compound predicate, at its path.
+  | AdverbOnCompound String
+  -- | "whose" written as a possessive's head, at its path.
+  | WhoseAsPossessive String
 
 derive instance Eq RelativeFailure
 
 instance Show RelativeFailure where
   show failure = case failure of
     NoRelativeWord → "NoRelativeWord"
-    SecondRelativeWord path → shownWith "SecondRelativeWord" (show path)
-    RelativeWordHere path → shownWith "RelativeWordHere" (show path)
-    RelativeWordJoined path → shownWith "RelativeWordJoined" (show path)
-    RelativeWordCompound path →
-      shownWith "RelativeWordCompound" (show path)
-    RelativeClauseHere path → shownWith "RelativeClauseHere" (show path)
-    UnderstoodHere path → shownWith "UnderstoodHere" (show path)
+    _ → shownAt failure
 
 -- | Every failure found in one relative clause.
 type RelativeErrors r =
@@ -98,6 +99,9 @@ relativeFailurePath failure = case failure of
   RelativeWordCompound path → path
   RelativeClauseHere path → path
   UnderstoodHere path → path
+  WhoseHere path → path
+  AdverbOnCompound path → path
+  WhoseAsPossessive path → path
 
 -- | The failures of the places found in one relative clause.
 relativeFailures ∷ Array Place → Array RelativeFailure
@@ -120,6 +124,38 @@ strayFailure place = case place.found of
   StrayWord → Just (RelativeWordHere place.path)
   StrayClause → Just (RelativeClauseHere place.path)
   StrayUnderstood → Just (UnderstoodHere place.path)
+  _ → modifierFailure place
+
+-- | A relative possessive or adverb where none is drawn yet, or "whose"
+-- | at a possessive's head (P3-T02c ruling 3).
+modifierFailure ∷ Place → Maybe RelativeFailure
+modifierFailure place = case place.found of
+  StrayWhose → Just (WhoseHere place.path)
+  CompoundAdverb → Just (AdverbOnCompound place.path)
+  PossessiveWhose → Just (WhoseAsPossessive place.path)
+  JoinedModifier → Just (RelativeWordJoined place.path)
+  ApartModifier → Just (RelativeWordHere place.path)
+  CompoundModifier → Just (RelativeWordCompound place.path)
+  _ → Nothing
+
+-- | The failure shown as its constructor applied to its path.
+shownAt ∷ RelativeFailure → String
+shownAt failure =
+  shownWith (constructorName failure) (show (relativeFailurePath failure))
+
+-- | The failure's constructor, by name.
+constructorName ∷ RelativeFailure → String
+constructorName failure = case failure of
+  NoRelativeWord → "NoRelativeWord"
+  SecondRelativeWord _ → "SecondRelativeWord"
+  RelativeWordHere _ → "RelativeWordHere"
+  RelativeWordJoined _ → "RelativeWordJoined"
+  RelativeWordCompound _ → "RelativeWordCompound"
+  RelativeClauseHere _ → "RelativeClauseHere"
+  UnderstoodHere _ → "UnderstoodHere"
+  WhoseHere _ → "WhoseHere"
+  AdverbOnCompound _ → "AdverbOnCompound"
+  WhoseAsPossessive _ → "WhoseAsPossessive"
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

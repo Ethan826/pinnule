@@ -16,6 +16,7 @@ module Features.Layout.PortFloor
   ( portBelow
   , lowestMet
   , deeperFloor
+  , clausePort
   ) where
 
 import Prelude
@@ -23,9 +24,16 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (maximum)
-import Data.Maybe (Maybe(..), maybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Clip (roundedUp)
-import Domain.Diagram (Conjunct, Fork, Part(..), PhraseBranch)
+import Domain.Diagram
+  ( Baseline
+  , Conjunct
+  , Fork
+  , Part(..)
+  , PhraseBranch
+  , Port(..)
+  )
 import Domain.Extent (TenthPoint)
 import Domain.Geometry (Units, fromBigInt)
 import Features.Layout.Lowering (Lowering(..))
@@ -63,6 +71,17 @@ deeperFloor floor met = met >>= deeperThanSet
     | maybe true (_ < depth) floor = Just depth
     | otherwise = Nothing
 
+-- | Where a relative clause's port is drawn: by a leg from its subject's
+-- | relative possessive's slant, or at the top of its verb's relative
+-- | adverb's slant (P3-T02c rulings 4 and 5), each on its own stretch of
+-- | the clause's line; at a line's end otherwise.
+clausePort ∷ Baseline → Port
+clausePort baseline =
+  fromMaybe LineEnd (Array.find drawnApart (Array.mapMaybe plainPort parts))
+  where
+  parts = Array.cons baseline.first (map _.slot (Array.take 1 baseline.rest))
+  drawnApart port = port == SlantMiddle || isRaised port
+
 -- | A lowering asked for, joined with the floor: beneath the lower of
 -- | the two depths; a step a coordination chose is kept.
 beneath ∷ Maybe Lowering → Units → Maybe Lowering
@@ -74,10 +93,20 @@ joinedWith depth lowering = case lowering of
   Beneath other → Beneath (max other depth)
   FromStep steps → FromStep steps
 
+plainPort ∷ Part → Maybe Port
+plainPort part = case part of
+  Plain slot → Just slot.port
+  Forked _ → Nothing
+
+isRaised ∷ Port → Boolean
+isRaised port = case port of
+  RaisedSlant _ → true
+  _ → false
+
 -- | Whether the part's own stretch, or a conjunct's, holds the port.
 holdsPort ∷ Part → Boolean
 holdsPort part = case part of
-  Plain slot → slot.port
+  Plain slot → slot.port == LineEnd
   Forked fork → Array.any conjunctHolds (conjunctsOf fork)
 
 -- | A fork's conjuncts in order.
@@ -87,4 +116,5 @@ conjunctsOf fork =
 
 conjunctHolds ∷ Conjunct → Boolean
 conjunctHolds conjunct =
-  conjunct.first.port || Array.any (holdsPort <<< _.slot) conjunct.rest
+  conjunct.first.port == LineEnd
+    || Array.any (holdsPort <<< _.slot) conjunct.rest

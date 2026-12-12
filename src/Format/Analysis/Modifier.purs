@@ -25,7 +25,9 @@ import Data.Maybe (fromMaybe)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Data.Tuple (Tuple(..))
 import Domain.Grammar.Modifier (AdverbPhrase(..))
-import Format.Analysis.Later (laterAt)
+import Domain.Grammar.RelativeWording (relativeWordHere)
+import Format.Analysis.Later (laterAt, refusedAs)
+import Format.Analysis.Relative (relativeKey)
 import Format.Json
   ( Decoded
   , Decoder
@@ -142,11 +144,13 @@ modifiedWord build depth = { expected: wordExpected, decode }
     in build { word, modifiers }
 
 -- | A modifier of a word or a phrase `depth` levels down, at a path: an
--- | adverb, and nothing else, or, too deep, refused unread. It and
--- | `modifiedWord` call each other; both take their arguments, so the
--- | recursion is between functions, which purs allows.
+-- | adverb, and nothing else, or, too deep, refused unread; a relative
+-- | word there is not drawn yet (P3-T02c ruling 3). It and `modifiedWord`
+-- | call each other; both take their arguments, so the recursion is
+-- | between functions, which purs allows.
 adverbModifierAt ∷ Int → Path → Json → Decoded AdverbPhrase
 adverbModifierAt depth path json = tooDeepAt depth keyed path json
   where
-  keyed = keyedOf (NonEmptyArray.singleton adverb) []
+  keyed = keyedOf (NonEmptyArray.singleton adverb)
+    [ Tuple relativeKey (refusedAs relativeWordHere) ]
   adverb = Tuple adverbKey (modifiedWord AdverbPhrase depth)

@@ -1,0 +1,36 @@
+{
+  "format": 2,
+  "sentence": "The man in whose house we stayed left.",
+  "alternatives": [
+    {
+      "subject": {
+        "head": { "noun": "man" },
+        "modifiers": [
+          { "article": "The" },
+          {
+            "relativeClause": {
+              "subject": { "head": { "pronoun": "we" } },
+              "predicate": {
+                "verb": {
+                  "words": ["stayed"],
+                  "modifiers": [
+                    {
+                      "phrase": {
+                        "preposition": "in",
+                        "object": {
+                          "head": { "noun": "house" },
+                          "modifiers": [{ "relative": "whose" }]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "predicate": { "verb": { "words": ["left"] } }
+    }
+  ]
+}

@@ -37,6 +37,9 @@ import Domain.Primitive (Pattern(..), directionY, threeFour)
 -- | `wordPadding` lies at each end of a slot's words; `attachmentGap` is
 -- | the least distance between two slants' attachment points;
 -- | `slantExtension` is how far a slant runs past the end of its word;
+-- | `possessiveLeg` is the least length of the level leg from a relative
+-- | possessive's port to its slant's middle, an em and a half, so the
+-- | connector stands well clear of the slant (P3-T02c, R4);
 -- | `bandHeight` is the height of the bands in which a slot's extent is
 -- | measured (R3). `margin` is for the SVG writer.
 type Settings =
@@ -51,6 +54,7 @@ type Settings =
   , objectDividerRise ∷ Units
   , attachmentGap ∷ Units
   , slantExtension ∷ Units
+  , possessiveLeg ∷ Units
   , bandHeight ∷ Units
   , margin ∷ Units
   , lines ∷ { primary ∷ Line, secondary ∷ Line, connector ∷ Line }
@@ -103,6 +107,9 @@ fiveEighths = { numerator: 5, denominator: 8 }
 sevenEighths ∷ Fraction
 sevenEighths = { numerator: 7, denominator: 8 }
 
+threeHalves ∷ Fraction
+threeHalves = { numerator: 3, denominator: 2 }
+
 -- | The Primary stroke width (T03 ruling 2).
 primaryWidth ∷ Units
 primaryWidth = fromInt 150
@@ -133,6 +140,7 @@ settingsAt fontSize =
   , objectDividerRise: ofEm sevenEighths
   , attachmentGap: ofEm half
   , slantExtension: ofEm quarter
+  , possessiveLeg: ofEm threeHalves
   , bandHeight: ofEm quarter
   , margin: ofEm fiveEighths
   , lines:

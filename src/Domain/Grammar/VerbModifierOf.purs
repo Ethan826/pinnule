@@ -33,6 +33,12 @@ data VerbModifierOf phrase
   -- | gap's conjunction above it (section 2.13, P2-T04b). The format
   -- | admits adverbs and phrases as its items, and no correlative.
   | Coordinate (Coordinated (VerbModifierOf phrase))
+  -- | A relative adverb, any word the analyst writes: "where" in "A depot
+  -- | is a place where stores are deposited." It stands on a slant above
+  -- | its clause's line, its foot on the verb's line, and its clause's
+  -- | connector continues the slant to the antecedent (2.19, P3-T02c
+  -- | ruling 5).
+  | RelativeAdverb String
 
 derive instance Eq phrase ⇒ Eq (VerbModifierOf phrase)
 
@@ -41,6 +47,7 @@ instance Show phrase ⇒ Show (VerbModifierOf phrase) where
     Adverb adverb → shownWith "Adverb" (show adverb)
     Prepositional phrase → shownWith "Prepositional" (show phrase)
     Coordinate coordinated → shownWith "Coordinate" (show coordinated)
+    RelativeAdverb word → shownWith "RelativeAdverb" (show word)
 
 -- | How `show` writes a constructor applied to one shown argument.
 shownWith ∷ String → String → String

@@ -1,4 +1,7 @@
-// The examples gate's relative-clause constructs (P3-T02b ruling 7),
+// The examples gate's relative-clause constructs (P3-T02b ruling 7,
+// P3-T02c ruling 8: "whose" on its clause's own subject, "where" or
+// "when" on its clause's own single verb, each `{ "relative": … }` among
+// the modifiers, judged by its position, not its word),
 // which scripts/examples-constructs.mjs adds to the constructs it
 // requires by name: each with what it must show and the check that it
 // does, read from an example's JSON v2. A relative clause is `{
@@ -39,6 +42,10 @@ const isUnderstoodRelative = (head) => categoryOf(head) === "understood" &&
 const partsOf = (predicate) => !isObject(predicate) ? []
   : Array.isArray(predicate.conjuncts) ? predicate.conjuncts.filter(isObject)
   : [predicate]
+// A modifier that is a relative possessive or a relative adverb, `{
+// "relative": "whose" }` (P3-T02c ruling 2): its role is where it
+// stands, not its word.
+const isRelativeModifier = (modifier) => isRelative(modifier)
 // The phrases a relative clause holds at its own level.
 const phrasesOf = (clause) => ownObjects(clause)
   .filter((node) => categoryOf(node) === "phrase" && isObject(node.phrase))
@@ -57,4 +64,11 @@ export const relativeConstructs = {
   "understood-relative": ["a relative clause whose own relative is " +
     "understood", anyRelative((clause) => ownObjects(clause)
     .some((node) => isUnderstoodRelative(node.head)))],
+  "relative-possessive": ["a relative clause whose own subject has a " +
+    "relative possessive among its modifiers", anyRelative((clause) =>
+    listOf(clause?.subject?.modifiers).some(isRelativeModifier))],
+  "relative-adverb": ["a relative clause whose own verb, not compound, has " +
+    "a relative adverb among its modifiers", anyRelative((clause) =>
+    !Array.isArray(clause?.predicate?.conjuncts) &&
+    listOf(clause?.predicate?.verb?.modifiers).some(isRelativeModifier))],
 }

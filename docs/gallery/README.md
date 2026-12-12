@@ -407,6 +407,27 @@ Analysis: [understood-relative.json](understood-relative.json).
 
 ![song, pleased and everyone on the baseline, The under song; below, a lighter baseline with we, heard and (that), and a dotted line from under song down to the end of (that)'s stretch](understood-relative-panel.svg)
 
+## Relative possessive
+
+"The boy whose kite soared laughed." *Whose* tells whose kite, and
+hangs on a slant under *kite*, the clause's subject. The dotted line
+from under *boy* cannot end on that slant, which it runs beside, so it
+ends left of the clause, and a dotted leg runs right from there to the
+slant's middle (*Higher Lessons*, p. 104). Analysis:
+[relative-possessive.json](relative-possessive.json).
+
+![boy and laughed on the baseline, The under boy; below, a lighter baseline with kite and soared, whose on a slant under kite, a dotted line from under boy down to the left of the clause, and a dotted leg from there to the middle of whose's slant](relative-possessive-panel.svg)
+
+## Relative adverb
+
+"The field where we played flooded." *Where* tells where of *played*.
+It stands on a slant above the clause's line, its foot before *played*,
+and the dotted line from under *field* continues that slant in a straight
+line (*Higher Lessons*, p. 106). Analysis:
+[relative-adverb.json](relative-adverb.json).
+
+![field and flooded on the baseline, The under field; below, a lighter baseline with we and played, where on a slant standing above the line before played, and a dotted line from under field continuing that slant](relative-adverb-panel.svg)
+
 ## Alternatives
 
 "French teachers protest." Two readings: *French* as an adjective

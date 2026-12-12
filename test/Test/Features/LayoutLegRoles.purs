@@ -21,7 +21,8 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Variant (Variant)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
@@ -192,7 +193,7 @@ subjectWith branches = ClauseDiagram
       , branches
       , appositive: Nothing
       , clauses: []
-      , port: false
+      , port: NoPort
       }
   , rest:
       [ { divider: SubjectPredicate Primary
@@ -201,7 +202,7 @@ subjectWith branches = ClauseDiagram
             , branches: []
             , appositive: Nothing
             , clauses: []
-            , port: false
+            , port: NoPort
             }
         }
       ]

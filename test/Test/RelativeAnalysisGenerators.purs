@@ -6,16 +6,18 @@
 -- | conjunct), and a phrase's object with one or two phrases after its
 -- | phrase (correction 3, F1). The antecedent stands as the sentence's
 -- | subject, its object or a phrase's object on its verb, with up to two
--- | adjectives;
--- | the clause's verb carries a phrase some of the time. And a long
--- | clause on a one-word subject: two to four phrases and an object with
--- | adjectives. Words are 1 to 30 code points (`genLongWord`), written out
--- | as the sentence so that every analysis validates.
+-- | adjectives; the clause's verb carries a phrase some of the time. And
+-- | a long clause on a one-word subject. Words are 1 to 30 code points
+-- | (`genLongWord`), written out so that every analysis validates.
 module Test.RelativeAnalysisGenerators
   ( Tagged
   , everyForm
   , genRelativeSet
   , genLongClause
+  , placedClause
+  , conjunctClauseOf
+  , genNoun
+  , genPhrase
   ) where
 
 import Prelude
@@ -120,6 +122,10 @@ genLongClause = longOf <$> genLongWord <*> genLongWord <*> genLongWord
   longClause verb phrases object = clauseOf (single (Relative "who") [])
     (partOf [ verb ] phrases (Just object) Nothing)
 
+-- | The clause generated on an antecedent at a generated place.
+placedClause ∷ Gen Clause → Gen Analysis
+placedClause genClause = onAntecedent <$> genPlace <*> genParts genClause
+
 genPlace ∷ Gen Place
 genPlace = elements (NonEmptyArray.cons' AsSubject [ AsObject, AsPhraseObject ])
 
@@ -198,10 +204,13 @@ genNestedClause = nested <$> genLongWord <*> genAntecedent <*> genLongWord
 
 -- | "N who V and N V.": the clause on the first conjunct.
 genConjunctClause ∷ Gen Analysis
-genConjunctClause = conjunctOf <$> genParts (clauseWith who) <*> genLongWord
+genConjunctClause = conjunctClauseOf (clauseWith (single (Relative "who") []))
+
+-- | "N … V and N V.": the clause generated on the first conjunct.
+conjunctClauseOf ∷ Gen Clause → Gen Analysis
+conjunctClauseOf genClause = conjunctOf <$> genParts genClause <*> genLongWord
   <*> genLongWord
   where
-  who = single (Relative "who") []
   conjunctOf parts joiner second = sentenceOf
     (compoundOf (parts.antecedent parts.clause) joiner second)
     (bareVerb parts.verb)

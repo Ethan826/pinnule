@@ -12,7 +12,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Diagram, Part(..), Role(..))
+import Domain.Diagram (Branch(..), Diagram, Part(..), Port(..), Role(..))
 import Test.Deferred (deferred)
 import Test.DescendersLayout
   ( deepInk
@@ -115,7 +115,7 @@ layoutDescendersLineSpec =
                 , branches: [ coordinationOf "m" "n" ]
                 , appositive: Nothing
                 , clauses: []
-                , port: false
+                , port: NoPort
                 }
                 (slotOf "v" [])
                 []
@@ -152,7 +152,7 @@ phraseWith object modifiers adverbs = clause (slotOf "s" [])
       ]
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
   []
 
@@ -179,7 +179,7 @@ subjectWith branches = clause
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
   (slotOf "v" [])
   []

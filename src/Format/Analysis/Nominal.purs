@@ -49,7 +49,13 @@ import Format.Analysis.Head (HeadPlace, headDecoder)
 import Format.Analysis.Modifier (indexedListField, tooDeepAt)
 import Format.Analysis.NounModifier (nounModifierAt)
 import Format.Analysis.Relative (firstClauseIndex)
-import Format.Analysis.Scope (ClauseRule(..), Scope, apart, compound)
+import Format.Analysis.Scope
+  ( ClauseRule(..)
+  , Scope
+  , apart
+  , compound
+  , whoseElsewhere
+  )
 import Format.Json
   ( Decoded
   , Decoder
@@ -84,7 +90,9 @@ nominalAt scope depth = { expected: "an object", decode }
   coordinated = objectOf coordinationKeys coordinationOf
   coordinationOf fields = andThen (built fields)
     (coordinationFields (conjunctAt scope depth) shared fields)
-  shared = nounModifierAt scope (ClauseRule (Just clauseOnCompound)) depth
+  shared = nounModifierAt (whoseElsewhere scope)
+    (ClauseRule (Just clauseOnCompound))
+    depth
   built fields { coordinated: conjuncts, shared: modifiers } =
     compoundDecoded fields
       (mkNominal { conjuncts: Coordinated conjuncts, shared: modifiers })

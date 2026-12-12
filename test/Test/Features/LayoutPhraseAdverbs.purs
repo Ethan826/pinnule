@@ -22,7 +22,8 @@ import Data.Foldable (foldl, minimum)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Domain.Diagram
-  ( Branch(..)
+  ( Port(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
@@ -139,7 +140,7 @@ wordSlot word branches =
   , branches
   , appositive: Nothing
   , clauses: []
-  , port: false
+  , port: NoPort
   }
 
 -- | "entertainment | was" with the branches under the subject.

@@ -19,6 +19,7 @@ module Format.Analysis.Relative
   , understoodKey
   , refusing
   , relativeWord
+  , relativeModifier
   , counted
   , holdsClause
   , firstClauseIndex
@@ -28,7 +29,7 @@ import Prelude
 
 import Data.Argonaut.Core (Json, caseJsonArray, caseJsonObject)
 import Data.Array as Array
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), maybe)
 import Domain.Grammar.RelativeWording (hasOneRelative, needsOneRelative)
 import Foreign.Object (Object)
 import Foreign.Object as Object
@@ -38,9 +39,11 @@ import Format.Json
   , Note
   , Path
   , foundOf
+  , mapDecoder
   , noted
   , refusal
   , refuseAt
+  , string
   )
 
 relativeClauseKey ∷ String
@@ -65,6 +68,14 @@ relativeWord ∷ ∀ a. Decoder a → Decoder a
 relativeWord inner = inner { decode = decode }
   where
   decode path json = noted path json (inner.decode path json)
+
+-- | A relative possessive or a relative adverb among modifiers, `{
+-- | "relative": "whose" }` (P3-T02c ruling 2): its word, built as given,
+-- | noted for the clause around it to count where the message is
+-- | nothing; refused with the message otherwise.
+relativeModifier ∷ ∀ a. (String → a) → Maybe String → Decoder a
+relativeModifier build = maybe (relativeWord (mapDecoder build string))
+  refusing
 
 -- | Nothing, or the refusal of a relative clause at the path given, by
 -- | the relative words noted in it: with none, at the clause; with two or
