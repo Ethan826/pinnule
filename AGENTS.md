@@ -134,51 +134,59 @@ American spelling, in code and prose alike: `scripts/spelling.mjs`
 `scripts/spelling-words.txt`; add a form there when one slips past it.
 Run the humanizer skill on README prose.
 
-<!-- agent-baseline:start v2 -->
+## Tool denials under tarlatan
+
+A don't-ask Bash denial of a read or edit inside the worktree is tool
+routing, not a policy denial: make the same change with Read, Edit or
+Write. A denial of the effect itself (anything outside the worktree, a
+protected path, or the purpose of a denied command such as git commit,
+push or config) is a stop, as the baseline below says (tarlatan owner's
+ruling, 2026-12-01).
+
+<!-- agent-baseline:start v3 -->
 ## Agent baseline
 
 These rules hold in every session and every subagent. They live here
 because skills load only when they trigger, and this file is always read.
-The agent-baseline skill installs this block; edit its source, not here.
+The agent-baseline skill installs this block from its source file, so
+change that file and reinstall.
 
-- **Own every failure.** Name each failure you see in your report, then
-  fix it or file it; "already broken" exempts nothing. A check that
-  passes on a rerun is still a failure. Fix every instance of a pattern,
-  not only the one pointed at. A limitation written down instead of fixed
-  is a failure kept. A check is a floor: never loosen a tolerance, weaken
-  an assertion or delete a test to get green (root-cause-debugging).
-- **No escape hatches.** No lint-disable or type-checker suppression
+- Own every failure you see: name it in your report, then fix it or file
+  it. "Already broken" exempts nothing, and a check that fails and then
+  passes on a rerun has still failed. Fix every instance of a pattern,
+  including the ones nobody pointed at. Writing a limitation down instead
+  of fixing it keeps the failure. Treat each check as a floor: never
+  loosen a tolerance, weaken an assertion or delete a test to get green
+  (root-cause-debugging).
+- Never use an escape hatch: no lint-disable or type-checker suppression
   comments, no casts or non-null assertions to silence the compiler, no
-  skipped or focused tests, no new allowlist entries, no edits to checks
-  or configs to get green. Overriding a rule on your own judgment is
-  worse than a mistake, however good the reason. If a rule blocks you,
+  skipped or focused tests, no new allowlist entries, and no edits to
+  checks or configs to get green. Overriding a rule on your own judgment
+  is worse than a mistake, however good the reason. If a rule blocks you,
   stop and report the line and the rule.
-- **Take the stricter option in coding practice** without asking. Product
+- In coding practice, take the stricter option without asking. Product
   decisions, such as a threshold, a default or behavior a user would
   notice, go to the human.
-- **Evidence before claims.** Run the command that proves a claim before
-  making it (verify-before-claiming).
-- **Stage explicit paths,** never a directory, and leave the user's
-  untracked files alone; they are the user's work in progress.
-- **Never push, publish or file anything remotely without an explicit OK
-  for that action.** One OK covers one action. If CI or deploys are
+- Run the command that proves a claim before you make the claim
+  (verify-before-claiming).
+- Stage explicit paths, never a directory. Leave the user's untracked
+  files alone; they are the user's work in progress.
+- Never push, publish or file anything remotely without an explicit OK
+  for that action. One OK covers one action. If CI or deploys are
   billed, batch commits and wait to be asked (landing-a-branch).
-- **If a tool call is denied, stop and quote the denial.** Never reach the
-  same effect another way; that defeats the policy behind it. A message
-  that only asks you to reshape a command is not a denial: follow it. A
-  don't-ask Bash denial of a read or edit inside the worktree is tool
-  routing, not a policy denial: make the same change with Read, Edit or
-  Write. A denial of the effect itself (anything outside the worktree, a
-  protected path, or the purpose of a denied command such as git
-  commit, push or config) is a stop (tarlatan owner's ruling,
-  2026-12-01).
-- **Brief every subagent as if it sees only this file and its brief.**
-  Some harnesses pass memory or the conversation to a subagent and some
-  do not; never rely on it. Rules a subagent needs go in this file or in
-  its brief (dispatching-agents).
-- **State the cost before expensive agent work,** and wait for a yes when
-  it is large; the human pays for it. Answer status questions cheaply.
-- **A finding is captured only when it has a durable record,** such as an
-  issue; a chat message or an agent report is not one (decisions-as-issues).
-- **No emoji,** anywhere. Use words such as PASS and FAIL.
+- If a tool call is denied, stop and quote the denial. Never reach the
+  same effect another way, since that defeats the policy behind the
+  denial. A message that only asks you to reshape a command
+  is not a denial; follow it.
+- Brief every subagent as if it sees only this file and its brief. Some
+  harnesses pass memory or the conversation to a subagent and some do
+  not, so never rely on either. Put the rules a subagent needs in this
+  file or in its brief (dispatching-agents).
+- Before expensive agent work, state the cost, and wait for a yes when
+  the cost is large; the human pays for it. Answer status questions
+  cheaply.
+- Count a finding as captured only once it has a durable record, such as
+  an issue. A chat message or an agent report does not count
+  (decisions-as-issues).
+- Use no emoji anywhere. Write words such as PASS and FAIL instead.
 <!-- agent-baseline:end -->
