@@ -109,6 +109,25 @@ height:
 | `AdverbShelf` | built for the arrangement A7 replaces |
 | `Descenders` | no counterpart: a consequence of setting words close to the line |
 
+## Evidence added for G0's targets (2026-12-16)
+
+- Word's center against its stretch's center: 5th to 95th percentile -0.39
+  to 0.35, n = 2309. Preposition slant past its object's line: 0.45 to
+  0.88, n = 860.
+- Object relative, tick to where the connector lands, all nine: 0.84, 0.87,
+  0.90, 0.93, 1.03, 1.04, 1.04, 1.07, 1.14 (10th to 90th percentile 0.86 to
+  1.08). Clear of the tick's top: 0.24, 0.39, 0.39, 0.43, 0.45, 0.49, 0.52,
+  0.53, 0.65 (10th percentile 0.36).
+- Joined modifiers, dashed line below the main line's lower edge, in tall
+  letters: p. 44 s. 3 1.52 and 1.55, s. 4 1.48; p. 45 s. 10 1.55 and 1.58,
+  s. 13 1.55; p. 46 s. 6 1.65 and 1.65.
+- The *Key* prints HL 59.6 ("The thirteen colonies", D09) on p. 75, s. 6:
+  its connector leaves "measures" and lands between the tick after "framed"
+  and "which".
+- A preposition stands wherever its slant has room ("of" under "hero", p. 44
+  s. 4, starts far down), so the figures for where a modifier's word starts
+  and ends do not apply to prepositions.
+
 ## Not yet done
 
 Pedestals, stepped lines, introductory words and the spacing between

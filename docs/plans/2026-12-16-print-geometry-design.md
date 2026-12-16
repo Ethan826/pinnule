@@ -115,12 +115,18 @@ be one of the listed ones, and is passed to whatever needs it.
 
 | Task | Result | Drawings |
 |---|---|---|
-| G0 | A fidelity check: numbers from the scans for a set of printed sentences, compared with Pinnule's drawings of the same sentences. It must fail on today's drawings | none change |
+| G0 | A fidelity check: numbers pooled from the scans of the whole *Key*, compared with Pinnule's drawings of sentences the *Key* prints. It must fail on today's drawings | none change |
 | G1 | The direction type, the finer unit, no repeated constants, still drawing (3, 4) | none change: the proof that the refactoring is safe |
 | G2 | 59.49° slants, ticks, dashes, tails, centered words, words placed on their slants (A10) | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
+
+G1 to G5 will meet gates that pin today's drawings: the Phase 2 byte
+comparisons (`test/Test/Corpus.purs`, `CorpusPlain.purs`), D09's hash and
+its line-end landing (`CorpusHashes.purs`, `RelativeRows.purs`), the gallery
+comparison and the SVG baseline. Each task file says which it changes. G5
+adds a sentence with a blocked connector to the fidelity check (A9).
 
 Each task that changes drawings ends with a sheet of originals beside
 Pinnule's output for the owner. P3-T02d's session is closed without

@@ -1,0 +1,362 @@
+{
+ "about": "Glyph measurements for scripts/fidelity.mjs, in font units (1000 to the em), y upward from the baseline: the advance width, and the ink box [left, bottom, right, top] from the glyph's origin. Read from the embedded subset with fontTools by the supervising session; the implementer changes no number here.",
+ "font": "eb-garamond",
+ "from": "assets/fonts/eb-garamond/embed.woff",
+ "sha256": "2e9eec8c9c7a8d408682f11e9e38a94ef1c1b8288efe47f87145e7f66de599c6",
+ "unitsPerEm": 1000,
+ "tallLetter": {
+  "character": "d",
+  "height": 704
+ },
+ "xHeight": {
+  "character": "x",
+  "height": 405
+ },
+ "glyphs": {
+  " ": {
+   "advance": 200
+  },
+  "'": {
+   "advance": 200,
+   "ink": [
+    62,
+    444,
+    138,
+    676
+   ]
+  },
+  "(": {
+   "advance": 315,
+   "ink": [
+    40,
+    -214,
+    265,
+    705
+   ]
+  },
+  ")": {
+   "advance": 315,
+   "ink": [
+    50,
+    -214,
+    275,
+    705
+   ]
+  },
+  "A": {
+   "advance": 692,
+   "ink": [
+    -2,
+    -5,
+    697,
+    686
+   ]
+  },
+  "B": {
+   "advance": 587,
+   "ink": [
+    19,
+    -5,
+    547,
+    657
+   ]
+  },
+  "E": {
+   "advance": 564,
+   "ink": [
+    37,
+    -5,
+    539,
+    653
+   ]
+  },
+  "F": {
+   "advance": 512,
+   "ink": [
+    30,
+    -5,
+    485,
+    660
+   ]
+  },
+  "G": {
+   "advance": 729,
+   "ink": [
+    45,
+    -14,
+    693,
+    663
+   ]
+  },
+  "J": {
+   "advance": 340,
+   "ink": [
+    -69,
+    -200,
+    300,
+    653
+   ]
+  },
+  "M": {
+   "advance": 901,
+   "ink": [
+    19,
+    -11,
+    865,
+    656
+   ]
+  },
+  "N": {
+   "advance": 792,
+   "ink": [
+    12,
+    -17,
+    782,
+    658
+   ]
+  },
+  "S": {
+   "advance": 465,
+   "ink": [
+    40,
+    -16,
+    422,
+    664
+   ]
+  },
+  "T": {
+   "advance": 670,
+   "ink": [
+    27,
+    -5,
+    668,
+    694
+   ]
+  },
+  "a": {
+   "advance": 399,
+   "ink": [
+    37,
+    -14,
+    398,
+    414
+   ]
+  },
+  "b": {
+   "advance": 515,
+   "ink": [
+    16,
+    -14,
+    480,
+    705
+   ]
+  },
+  "c": {
+   "advance": 407,
+   "ink": [
+    35,
+    -15,
+    372,
+    414
+   ]
+  },
+  "d": {
+   "advance": 506,
+   "ink": [
+    35,
+    -19,
+    504,
+    704
+   ]
+  },
+  "e": {
+   "advance": 390,
+   "ink": [
+    30,
+    -15,
+    365,
+    414
+   ]
+  },
+  "f": {
+   "advance": 318,
+   "ink": [
+    24,
+    -3,
+    420,
+    706
+   ]
+  },
+  "g": {
+   "advance": 435,
+   "ink": [
+    11,
+    -290,
+    441,
+    416
+   ]
+  },
+  "h": {
+   "advance": 515,
+   "ink": [
+    19,
+    -3,
+    492,
+    705
+   ]
+  },
+  "i": {
+   "advance": 245,
+   "ink": [
+    24,
+    -3,
+    226,
+    617
+   ]
+  },
+  "j": {
+   "advance": 226,
+   "ink": [
+    -20,
+    -287,
+    167,
+    617
+   ]
+  },
+  "k": {
+   "advance": 469,
+   "ink": [
+    19,
+    -3,
+    479,
+    705
+   ]
+  },
+  "l": {
+   "advance": 240,
+   "ink": [
+    19,
+    -3,
+    221,
+    705
+   ]
+  },
+  "m": {
+   "advance": 778,
+   "ink": [
+    24,
+    -3,
+    755,
+    430
+   ]
+  },
+  "n": {
+   "advance": 528,
+   "ink": [
+    24,
+    -3,
+    505,
+    430
+   ]
+  },
+  "o": {
+   "advance": 495,
+   "ink": [
+    35,
+    -14,
+    460,
+    414
+   ]
+  },
+  "p": {
+   "advance": 519,
+   "ink": [
+    19,
+    -285,
+    484,
+    426
+   ]
+  },
+  "r": {
+   "advance": 334,
+   "ink": [
+    29,
+    -3,
+    329,
+    430
+   ]
+  },
+  "s": {
+   "advance": 323,
+   "ink": [
+    29,
+    -14,
+    291,
+    414
+   ]
+  },
+  "t": {
+   "advance": 314,
+   "ink": [
+    35,
+    -14,
+    306,
+    475
+   ]
+  },
+  "u": {
+   "advance": 527,
+   "ink": [
+    29,
+    -19,
+    517,
+    415
+   ]
+  },
+  "v": {
+   "advance": 438,
+   "ink": [
+    5,
+    -21,
+    443,
+    405
+   ]
+  },
+  "w": {
+   "advance": 685,
+   "ink": [
+    5,
+    -23,
+    690,
+    405
+   ]
+  },
+  "x": {
+   "advance": 430,
+   "ink": [
+    10,
+    -4,
+    425,
+    405
+   ]
+  },
+  "y": {
+   "advance": 438,
+   "ink": [
+    5,
+    -285,
+    443,
+    405
+   ]
+  },
+  "z": {
+   "advance": 377,
+   "ink": [
+    25,
+    -5,
+    374,
+    416
+   ]
+  }
+ }
+}

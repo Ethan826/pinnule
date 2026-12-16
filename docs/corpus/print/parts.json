@@ -1,0 +1,1096 @@
+{
+ "about": "The parts each drawing must show, by sentence, taken from the analyses and not from the layout, with the page of the Key that prints the same sentence. Written by the supervising session; the implementer changes nothing here. An understood conjunction is drawn \"x\" (owner, 2026-12-16).",
+ "sentences": [
+  {
+   "id": "C02",
+   "analysis": "docs/corpus/phase-2/C02.json",
+   "sentence": "A highly enjoyable entertainment was provided.",
+   "print": {
+    "book": "Key",
+    "page": "p. 42, s. 8"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "entertainment",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "A",
+     "on": "entertainment"
+    },
+    {
+     "role": "modifier",
+     "word": "enjoyable",
+     "on": "entertainment"
+    },
+    {
+     "role": "modifier of a modifier",
+     "word": "highly",
+     "on": "enjoyable"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "was provided",
+     "of": "verb"
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "analysis": "docs/corpus/phase-2/C06.json",
+   "sentence": "The breezy morning died into silent noon.",
+   "print": {
+    "book": "Key",
+    "page": "p. 43, s. 5"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "morning",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "morning"
+    },
+    {
+     "role": "modifier",
+     "word": "breezy",
+     "on": "morning"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "died",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "into",
+     "on": "died"
+    },
+    {
+     "role": "level word",
+     "word": "noon",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "silent",
+     "on": "noon"
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "analysis": "docs/corpus/phase-2/C07.json",
+   "sentence": "Genius can breathe freely only in the atmosphere of freedom.",
+   "print": {
+    "book": "Key",
+    "page": "p. 43, s. 8"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "Genius",
+     "of": "subject"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "can breathe",
+     "of": "verb"
+    },
+    {
+     "role": "modifier",
+     "word": "freely",
+     "on": "can breathe"
+    },
+    {
+     "role": "preposition",
+     "word": "in",
+     "on": "can breathe"
+    },
+    {
+     "role": "adverb of a whole phrase",
+     "word": "only",
+     "on": "in"
+    },
+    {
+     "role": "level word",
+     "word": "atmosphere",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "atmosphere"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "atmosphere"
+    },
+    {
+     "role": "level word",
+     "word": "freedom",
+     "of": "object of a preposition"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "analysis": "docs/corpus/phase-2/C08.json",
+   "sentence": "The Suspension Bridge is stretched across the Niagara river just below the Falls.",
+   "print": {
+    "book": "Key",
+    "page": "p. 43, s. 9"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "Bridge",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "Bridge"
+    },
+    {
+     "role": "modifier",
+     "word": "Suspension",
+     "on": "Bridge"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "is stretched",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "across",
+     "on": "is stretched"
+    },
+    {
+     "role": "level word",
+     "word": "river",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "river"
+    },
+    {
+     "role": "modifier",
+     "word": "Niagara",
+     "on": "river"
+    },
+    {
+     "role": "preposition",
+     "word": "below",
+     "on": "is stretched"
+    },
+    {
+     "role": "modifier of a modifier",
+     "word": "just",
+     "on": "below"
+    },
+    {
+     "role": "level word",
+     "word": "Falls",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "Falls"
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "analysis": "docs/corpus/phase-2/C09.json",
+   "sentence": "The first astronomical observatory in Europe was erected at Seville by the Saracens.",
+   "print": {
+    "book": "Key",
+    "page": "p. 44, s. 12"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "observatory",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "observatory"
+    },
+    {
+     "role": "modifier",
+     "word": "first",
+     "on": "observatory"
+    },
+    {
+     "role": "modifier",
+     "word": "astronomical",
+     "on": "observatory"
+    },
+    {
+     "role": "preposition",
+     "word": "in",
+     "on": "observatory"
+    },
+    {
+     "role": "level word",
+     "word": "Europe",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "was erected",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "at",
+     "on": "was erected"
+    },
+    {
+     "role": "level word",
+     "word": "Seville",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "preposition",
+     "word": "by",
+     "on": "was erected"
+    },
+    {
+     "role": "level word",
+     "word": "Saracens",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "Saracens"
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "analysis": "docs/corpus/phase-2/C12.json",
+   "sentence": "The mental, moral, and muscular powers are improved by use.",
+   "print": {
+    "book": "Key",
+    "page": "p. 44, s. 3"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "powers",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "powers"
+    },
+    {
+     "role": "modifier",
+     "word": "mental",
+     "on": "powers",
+     "joined": "before the last"
+    },
+    {
+     "role": "modifier",
+     "word": "moral",
+     "on": "powers",
+     "joined": "before the last"
+    },
+    {
+     "role": "modifier",
+     "word": "muscular",
+     "on": "powers",
+     "joined": "last"
+    },
+    {
+     "role": "joined modifiers conjunction",
+     "word": "and",
+     "on": "powers",
+     "understood": true
+    },
+    {
+     "role": "joined modifiers conjunction",
+     "word": "and",
+     "on": "powers",
+     "understood": false
+    },
+    {
+     "role": "joined modifiers dashed line",
+     "on": "powers",
+     "gaps": 2
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "are improved",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "by",
+     "on": "are improved"
+    },
+    {
+     "role": "level word",
+     "word": "use",
+     "of": "object of a preposition"
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "analysis": "docs/corpus/phase-2/C13.json",
+   "sentence": "Some men sin deliberately and presumptuously.",
+   "print": {
+    "book": "Key",
+    "page": "p. 45, s. 13"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "men",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "Some",
+     "on": "men"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "sin",
+     "of": "verb"
+    },
+    {
+     "role": "modifier",
+     "word": "deliberately",
+     "on": "sin",
+     "joined": "before the last"
+    },
+    {
+     "role": "modifier",
+     "word": "presumptuously",
+     "on": "sin",
+     "joined": "last"
+    },
+    {
+     "role": "joined modifiers conjunction",
+     "word": "and",
+     "on": "sin",
+     "understood": false
+    },
+    {
+     "role": "joined modifiers dashed line",
+     "on": "sin",
+     "gaps": 1
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "analysis": "docs/corpus/phase-2/C14.json",
+   "sentence": "The hero of the Book of Job came from a strange land and of a strange parentage.",
+   "print": {
+    "book": "Key",
+    "page": "p. 44, s. 4"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "hero",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "hero"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "hero"
+    },
+    {
+     "role": "level word",
+     "word": "Book",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "Book"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "Book"
+    },
+    {
+     "role": "level word",
+     "word": "Job",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "came",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "from",
+     "on": "came",
+     "joined": "before the last"
+    },
+    {
+     "role": "level word",
+     "word": "land",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "a",
+     "on": "land"
+    },
+    {
+     "role": "modifier",
+     "word": "strange",
+     "on": "land"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "came",
+     "joined": "last"
+    },
+    {
+     "role": "level word",
+     "word": "parentage",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "a",
+     "on": "parentage"
+    },
+    {
+     "role": "modifier",
+     "word": "strange",
+     "on": "parentage"
+    },
+    {
+     "role": "joined modifiers conjunction",
+     "word": "and",
+     "on": "came",
+     "understood": false
+    },
+    {
+     "role": "joined modifiers dashed line",
+     "on": "came",
+     "gaps": 1
+    }
+   ]
+  },
+  {
+   "id": "C16",
+   "analysis": "docs/corpus/phase-2/C16.json",
+   "sentence": "All forms of the lever and all the principal kinds of hinges are found in the body.",
+   "print": {
+    "book": "Key",
+    "page": "p. 45, s. 7"
+   },
+   "parts": [
+    {
+     "role": "fork",
+     "of": "subject",
+     "direction": "closes",
+     "lines": 2
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "subject",
+     "direction": "closes",
+     "understood": false
+    },
+    {
+     "role": "level word",
+     "word": "forms",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "All",
+     "on": "forms"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "forms"
+    },
+    {
+     "role": "level word",
+     "word": "lever",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "lever"
+    },
+    {
+     "role": "level word",
+     "word": "kinds",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "all",
+     "on": "kinds"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "kinds"
+    },
+    {
+     "role": "modifier",
+     "word": "principal",
+     "on": "kinds"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "kinds"
+    },
+    {
+     "role": "level word",
+     "word": "hinges",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "are found",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "in",
+     "on": "are found"
+    },
+    {
+     "role": "level word",
+     "word": "body",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "body"
+    }
+   ]
+  },
+  {
+   "id": "C19",
+   "analysis": "docs/corpus/phase-2/C19.json",
+   "sentence": "Every stalk, bud, flower, and seed displays a figure, a proportion, a harmony, beyond the reach of art.",
+   "print": {
+    "book": "Key",
+    "page": "p. 50, s. 12"
+   },
+   "parts": [
+    {
+     "role": "fork",
+     "of": "subject",
+     "direction": "closes",
+     "lines": 4
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "subject",
+     "direction": "closes",
+     "understood": true
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "subject",
+     "direction": "closes",
+     "understood": true
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "subject",
+     "direction": "closes",
+     "understood": false
+    },
+    {
+     "role": "level word",
+     "word": "stalk",
+     "of": "subject"
+    },
+    {
+     "role": "level word",
+     "word": "bud",
+     "of": "subject"
+    },
+    {
+     "role": "level word",
+     "word": "flower",
+     "of": "subject"
+    },
+    {
+     "role": "level word",
+     "word": "seed",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "Every",
+     "on": "subject fork"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "displays",
+     "of": "verb"
+    },
+    {
+     "role": "object tick",
+     "after": "displays"
+    },
+    {
+     "role": "fork",
+     "of": "object",
+     "direction": "opens",
+     "lines": 3
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "object",
+     "direction": "opens",
+     "understood": true
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "object",
+     "direction": "opens",
+     "understood": true
+    },
+    {
+     "role": "level word",
+     "word": "figure",
+     "of": "object"
+    },
+    {
+     "role": "modifier",
+     "word": "a",
+     "on": "figure"
+    },
+    {
+     "role": "level word",
+     "word": "proportion",
+     "of": "object"
+    },
+    {
+     "role": "modifier",
+     "word": "a",
+     "on": "proportion"
+    },
+    {
+     "role": "level word",
+     "word": "harmony",
+     "of": "object"
+    },
+    {
+     "role": "modifier",
+     "word": "a",
+     "on": "harmony"
+    },
+    {
+     "role": "preposition",
+     "word": "beyond",
+     "on": "object fork"
+    },
+    {
+     "role": "level word",
+     "word": "reach",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "reach"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "reach"
+    },
+    {
+     "role": "level word",
+     "word": "art",
+     "of": "object of a preposition"
+    }
+   ]
+  },
+  {
+   "id": "C22",
+   "analysis": "docs/corpus/phase-2/C22.json",
+   "sentence": "John, the beloved disciple, lay on his Master's breast.",
+   "print": {
+    "book": "Key",
+    "page": "p. 57, s. 14"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "John",
+     "of": "subject"
+    },
+    {
+     "role": "level word",
+     "word": "disciple",
+     "of": "appositive"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "disciple"
+    },
+    {
+     "role": "modifier",
+     "word": "beloved",
+     "on": "disciple"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "lay",
+     "of": "verb"
+    },
+    {
+     "role": "preposition",
+     "word": "on",
+     "on": "lay"
+    },
+    {
+     "role": "level word",
+     "word": "breast",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "Master's",
+     "on": "breast"
+    },
+    {
+     "role": "modifier of a modifier",
+     "word": "his",
+     "on": "Master's"
+    }
+   ]
+  },
+  {
+   "id": "C23",
+   "analysis": "docs/corpus/phase-2/C23.json",
+   "sentence": "The lamp of a man's life has three wicks—brain, blood, and breath.",
+   "print": {
+    "book": "Key",
+    "page": "p. 56, s. 10"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "lamp",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "lamp"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "lamp"
+    },
+    {
+     "role": "level word",
+     "word": "life",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "man's",
+     "on": "life"
+    },
+    {
+     "role": "modifier of a modifier",
+     "word": "a",
+     "on": "man's"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "has",
+     "of": "verb"
+    },
+    {
+     "role": "object tick",
+     "after": "has"
+    },
+    {
+     "role": "level word",
+     "word": "wicks",
+     "of": "object"
+    },
+    {
+     "role": "modifier",
+     "word": "three",
+     "on": "wicks"
+    },
+    {
+     "role": "fork",
+     "of": "appositive",
+     "direction": "opens",
+     "lines": 3
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "appositive",
+     "direction": "opens",
+     "understood": true
+    },
+    {
+     "role": "fork conjunction",
+     "word": "and",
+     "of": "appositive",
+     "direction": "opens",
+     "understood": false
+    },
+    {
+     "role": "level word",
+     "word": "brain",
+     "of": "appositive"
+    },
+    {
+     "role": "level word",
+     "word": "blood",
+     "of": "appositive"
+    },
+    {
+     "role": "level word",
+     "word": "breath",
+     "of": "appositive"
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "analysis": "docs/corpus/phase-3/D02.json",
+   "sentence": "The verb is the life of the sentence.",
+   "print": {
+    "book": "Key",
+    "page": "p. 51, s. 7"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "verb",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "verb"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "is",
+     "of": "verb"
+    },
+    {
+     "role": "complement tick",
+     "after": "is"
+    },
+    {
+     "role": "level word",
+     "word": "life",
+     "of": "complement"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "life"
+    },
+    {
+     "role": "preposition",
+     "word": "of",
+     "on": "life"
+    },
+    {
+     "role": "level word",
+     "word": "sentence",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "sentence"
+    }
+   ]
+  },
+  {
+   "id": "D09",
+   "analysis": "docs/corpus/phase-3/D09.json",
+   "sentence": "The thirteen colonies were welded together by the measures which Samuel Adams framed.",
+   "print": {
+    "book": "Key",
+    "page": "p. 75, s. 6"
+   },
+   "parts": [
+    {
+     "role": "level word",
+     "word": "colonies",
+     "of": "subject"
+    },
+    {
+     "role": "modifier",
+     "word": "The",
+     "on": "colonies"
+    },
+    {
+     "role": "modifier",
+     "word": "thirteen",
+     "on": "colonies"
+    },
+    {
+     "role": "subject divider",
+     "clause": "main"
+    },
+    {
+     "role": "level word",
+     "word": "were welded",
+     "of": "verb"
+    },
+    {
+     "role": "modifier",
+     "word": "together",
+     "on": "were welded"
+    },
+    {
+     "role": "preposition",
+     "word": "by",
+     "on": "were welded"
+    },
+    {
+     "role": "level word",
+     "word": "measures",
+     "of": "object of a preposition"
+    },
+    {
+     "role": "modifier",
+     "word": "the",
+     "on": "measures"
+    },
+    {
+     "role": "level word",
+     "word": "Samuel Adams",
+     "of": "subject"
+    },
+    {
+     "role": "subject divider",
+     "clause": "dependent"
+    },
+    {
+     "role": "level word",
+     "word": "framed",
+     "of": "verb"
+    },
+    {
+     "role": "object tick",
+     "after": "framed"
+    },
+    {
+     "role": "level word",
+     "word": "which",
+     "of": "object"
+    },
+    {
+     "role": "connector",
+     "from": "measures",
+     "to": "object relative"
+    }
+   ]
+  }
+ ]
+}
