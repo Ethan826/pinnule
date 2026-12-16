@@ -59,7 +59,7 @@ Medians, with the 10th to 90th percentile in parentheses.
 | A7 | An adverb of a whole phrase hangs from a small triangle under the corner | its slant runs on from the preposition's | *Key* 43 s. 8, 49 s. 12; HL 33 |
 | A8 | Joined modifiers: the dashed line is close under the main line; each word but the last starts just below it, and the last, to the right of the line's end, starts close under the main line | lower, with every word starting lower still | *Key* 44 s. 3, 45 s. 10 and 13, 46 s. 6 |
 | A9 | Something in a connector's way: the connector bends | the antecedent's line is lengthened | *Key* 94 s. 6, 97 |
-| A10 | A slanted word starts about one tall letter down its slant, and lower only where a divider or a dashed line is in the way | starts about twice as far down | throughout; measured 2026-12-16 after the owner's eye caught it |
+| A10 | A slanted word starts about one tall letter down its slant, and lower only where a divider or a dashed line is in the way; a divider's lower end then points into the body of the word's first letter, not above it | starts about twice as far down | throughout; measured 2026-12-16 after the owner's eye caught it |
 
 A2 and A4 were in the fork rules the owner approved on 2026-12-02 "as
 printed": the rules put the joiner "just inside" the corner and every
