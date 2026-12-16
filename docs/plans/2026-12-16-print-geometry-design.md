@@ -1,0 +1,137 @@
+# Geometry from the print: design
+
+Draft for the owner, 2026-12-16. No code has changed.
+
+## Intent
+
+Pinnule's drawings should look like Reed and Kellogg's. The owner chose
+the 1889 *Key* as the model and asked for all nine differences (A1 to A9)
+in `docs/research/2026-12-16-print-proportions.md` to be fixed.
+
+Goals: the printed angles, heights, dashes, joining points and
+arrangements, with exact arithmetic kept. Non-goals: the printed typeface,
+the print's generous spacing, and pedestals and stepped lines, which are
+measured when their tasks come.
+
+Choices the owner made earlier stand: words close to the line, the
+configured font, the newer objective complement. One of them, "(and)", is
+raised again below because it no longer fits.
+
+## What it will look like
+
+Sheets with the original beside each proposal are on the owner's machine in
+`~/Desktop/pinnule-state/geometry-design/`: `proposal-1.png`,
+`proposal-2.png`, `proposal-3.png` and `choices.png`. Their proportions are
+the measured ones and their positions are read off the scans. They are
+drawn by hand-written code to show the look; Pinnule did not lay them out.
+
+| Part | Rule | Print |
+|---|---|---|
+| Modifier slants and connectors | 59.49° | 60.0°, n = 2887 |
+| Fork arms, fork up to 7 tall letters high | 46.4° | 41° to 53°, median 47°, on all 64 such forks |
+| Fork arms, taller forks | 59.49° | 59° to 64° on all 14 |
+| Object tick | 0.77 tall letters | the same |
+| Subject divider | 0.65 up, 0.65 down | the same |
+| Complement tick | 48.9°, 0.84 high | 50°, 0.84 |
+| Dashes | 0.58 on, 0.27 off | the same |
+| Preposition's slant past its object's line | 0.65 | the same |
+| Connector to an object relative | lands 1.03 after the tick, before the word | the same |
+| Connector past the tick's top | at least 0.36 clear | 0.45, tenth percentile 0.36 |
+| Words | centered on their stretch of line | centered |
+| Fork's dashed line | corner to corner, conjunction in the triangle, reading upward where the fork opens and downward where it closes | the same |
+| Joined modifiers | dashed line 1.7 below the main line, words starting under it | *Key* p. 44 s. 3 |
+| Adverb of a whole phrase | a triangle under the corner, then its slant | *Key* p. 43 s. 8 |
+| A blocked connector | down, across, down | *Key* p. 94 s. 6, p. 97 |
+
+Lengths are in tall letters (the height of "d"; 0.704 em in EB Garamond).
+The height at which a fork's angle changes is the fork's height from
+its first line to its last: the tallest gentle fork found is 7.0, the
+shortest steep one 7.1.
+
+**One extension.** No original shows a relative clause under an item that
+is not the last of a fork that opens ("They rang bells that we saw and
+drums"). `proposal-3.png` combines two things the print does: a clause
+between spread lines (p. 101) and a bent connector (p. 94).
+
+## Keeping the arithmetic exact
+
+Pinnule needs slants whose length is a whole number, because text boxes
+and stroke edges are measured along and across them. Whole-number right
+triangles give such directions at any angle wanted; the present (3, 4) is
+the smallest. The ones nearest the print:
+
+| Direction | Length | Angle | Use |
+|---|---|---|---|
+| (33, 56) | 65 | 59.49° | slants, connectors, tall forks |
+| (20, 21) | 29 | 46.40° | ordinary forks |
+| (48, 55) | 73 | 48.89° | complement tick |
+
+Half a degree from 60 is inside the print's own spread (half its slants lie
+between 59.1° and 60.8°). Nearer directions exist, such as (120, 209) with
+length 241, at 60.14°, but their larger numbers make every step coarser for
+a difference nobody can see.
+
+**A finer unit.** Slant ends must fall on whole units, so a slant's drop
+moves in steps of 56. At today's unit (1600 to the em) that is 3.5 percent
+of an em, enough to push things visibly apart. With the unit made ten
+times finer (16000 to the em) the step is 0.35 percent, close to today's
+0.25. Coordinates are then written with three decimals.
+
+**Alternatives.** Keep the unit and accept coarse steps: simplest, looser
+drawings. Use a slope such as (4, 7) whose length is irrational: smaller
+steps, but every text box and stroke edge would need rounding and the
+layout laws would hold only approximately. Compute in an exact field with
+the square root of 3: the true 60 degrees, at the cost of replacing the
+integer core. The first two of these give up something the finer unit does
+not, and the third costs far more.
+
+## Provenance
+
+| Component | Source | Fidelity |
+|---|---|---|
+| Every visible rule above | The measurements and pages cited | Faithful, to the half degree |
+| Directions of whole-number length | Pythagorean triples (textbook); Canny, Donald and Ressler, "A rational rotation method for robust geometric algorithms", SoCG 1992, for the idea of choosing small rational rotations near a wanted angle | Adapted: a fixed short list, no search. The paper's record was checked, its text not yet read; read it before G1 |
+| Clause in an opening fork | *Key* p. 101 s. 14 with p. 94 s. 6 | Extension, for the owner to approve |
+| When a connector bends, and where | The print shows the shape in two places and no rule | Adapted: straight when it fits, otherwise the bend with the shortest level part. Adversarial review before G5 |
+| Finding the room a conjunction needs in the triangle | None: the print fits it by eye | Adapted: exact clearance tests as elsewhere. Adversarial review before G3 |
+
+## What changes in the code
+
+A survey on 2026-12-16 found the slope defined once
+(`src/Domain/Primitive.purs`, `threeFour`) and its length, its "tenths" and
+"fortieths" and two sets of axes repeated in about 20 places. Fork arms,
+connectors, the complement tick and modifier slants all share it. Two
+places would draw a wrong shape without any error if given another
+direction (`StrokePolygon.threeFourLength`, `ForkDraw.polygonFor`). Two
+test oracles hold (3, 4) as well. 136 of 165 tracked drawings contain the
+old angle.
+
+So a direction becomes a type that holds its run, fall and length, can only
+be one of the listed ones, and is passed to whatever needs it.
+
+## Tasks
+
+| Task | Result | Drawings |
+|---|---|---|
+| G0 | A fidelity check: numbers from the scans for a set of printed sentences, compared with Pinnule's drawings of the same sentences. It must fail on today's drawings | none change |
+| G1 | The direction type, the finer unit, no repeated constants, still drawing (3, 4) | none change: the proof that the refactoring is safe |
+| G2 | 59.49° slants, ticks, dashes, tails, centered words | all change |
+| G3 | Forks | forks change |
+| G4 | Joined modifiers and the adverb of a whole phrase | those change |
+| G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
+
+Each task that changes drawings ends with a sheet of originals beside
+Pinnule's output for the owner. P3-T02d's session is closed without
+landing; its spread lines and their tests go into G5, its lengthened line
+does not. P3-T02e (dashed connectors) is absorbed by G2.
+
+Published drawings stay as they are until G5, or are replaced task by task;
+the owner decides at G2.
+
+## Decisions for the owner
+
+1. The look, as on the three proposal sheets.
+2. The one extension, or refusing that input.
+3. Line weights: A, as now, or B, the *Key*'s heavier lines.
+4. An understood conjunction: "x" as printed, or "(and)" with a taller
+   fork. Only conjunctions; other understood words keep their parentheses.
