@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Draft for the owner, 2026-12-16. No code has changed.
+Approved by the owner, 2026-12-16. No code has changed.
 
 ## Intent
 
@@ -146,5 +146,6 @@ Owner, 2026-12-16:
   there, the tails on the pages compared stop at the line or just short
   of it, and main lines are heavier.
 
-Nothing is open. The look of the three proposal sheets, redrawn with these
-choices, awaits the owner's approval of the design as a whole.
+Nothing is open. The owner approved the design as a whole on 2026-12-16, and
+P3-T02d was closed without landing; its work is kept on the local branch
+`p3-t02d-not-landed`.

@@ -40,7 +40,8 @@ Medians, with the 10th to 90th percentile in parentheses.
 | Gap from line to letters | 0.26 | 0.24 | 0.09 |
 | Fork arm, thickness | light (0.10), n = 217 | not measured | heavy (0.13) |
 | Fork arm, angle | 35 to 50° in 166 of 217, 55 to 65° in 46 | not measured | 53.1° |
-| Preposition slant, run past its object's line | 0.65, on 860 of 971 | not measured | none |
+| Word's center against its stretch's center | 0.03 (-0.21 to 0.26), n = 2309 | not measured | at the left |
+| Preposition slant, run past its object's line | 0.65 (0.49 to 0.82), on 860 of 971 | not measured | none |
 | Modifier's word: start along its slant | 1.0 (0.81 to 1.45), n = 1440 | not measured | 1.9 at least, computed from the settings |
 | Slant left after its word | 0.46 (at most 0.81), n = 1489 | not measured | 0.36 |
 | Object relative: tick to where the connector lands | 1.03, n = 9 | not measured | joins elsewhere |
@@ -69,7 +70,7 @@ comes from the Phase 1 notation reference, which misread HL p. 33.
 Differences the owner has already chosen are not counted: words close to
 the line and Pinnule's lighter line weights (confirmed 2026-12-16, beside
 the originals), the configured font, an understood word in parentheses instead
-of "x", and the newer objective complement (decision 0002).
+of "x" (but an understood conjunction is now "x"), and the newer objective complement (decision 0002).
 
 The books differ from each other on three points: the angle, the weight of
 a dependent clause's line (heavy in the *Key*, light in HL p. 102, which
