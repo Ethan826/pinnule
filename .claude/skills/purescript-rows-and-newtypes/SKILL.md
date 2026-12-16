@@ -25,6 +25,12 @@ project built on another effect structure (a monad transformer stack,
 tagless final, plain `Effect` with exceptions) keeps its own; propose a
 move instead of making one inside an unrelated change.
 
+[exact-and-total](../exact-and-total/SKILL.md) states, for any language, the principles behind the
+smart constructors and totality here: a type that admits only legal
+values, a hidden constructor whose public one returns failure as a
+value, and no partial functions in the core. This skill keeps the
+PureScript detail.
+
 `+` below is `Type.Row`'s `type (+)`, which joins two row aliases:
 `(UnitErrors + DateErrors + r)` means `(UnitErrors (DateErrors r))`.
 

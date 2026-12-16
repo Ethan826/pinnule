@@ -8,7 +8,7 @@ license: MIT
 
 A gate is a check that can stop work: a lint rule, a test suite, a
 coverage threshold, a drift check, a script in the check command. It
-claims that a rule holds. The claim is worth something only if the gate
+claims that a rule is followed. The claim is worth something only if the gate
 fails when the rule breaks. A green gate that cannot fail is worse than
 a red one, because it tells everyone to stop looking.
 
@@ -20,7 +20,11 @@ Related skills: test-first proves individual tests with mutants and
 catches vacuous ones; verify-before-claiming governs what a green run
 lets you say; adversarial-procedure-review covers oracle grammars and
 classifier injection; agent-baseline forbids agents to widen a gate;
-landing-a-branch covers hooks that guard billed pushes.
+landing-a-branch covers deferring pushes when CI or deploys are billed.
+[exact-and-total](../exact-and-total/SKILL.md) applies the same refusal to code: as a gate fails closed
+on what it cannot resolve, code refuses input it cannot read exactly.
+Its enforcement table lists lint and compiler settings with their blind
+spots.
 
 Reference files, read when the section that links them applies:
 
@@ -48,6 +52,14 @@ gate measures a proxy, and the gap needs a test or a written limit.
 - Write each gate's blind spot beside it, in the checker or its
   configuration: what it cannot see (aliases, re-exports, generated
   code, unscanned directories). Section 10 lists the common ones.
+- Read a gate's verdict from its exit status, never from a line of its
+  output. A gate that prints one summary per file ends with the last
+  file's summary, so `gate | tail -1` shows one file's count and hides
+  a failure in every other file. A script or an agent that runs a gate
+  chains on its exit code (`gate && next`, `if gate; then`), with
+  `set -o pipefail` wherever a pipe could mask it. A gate that people
+  read should print one aggregate line last: files scanned, findings,
+  and the verdict.
 - A rule that no gate checks yet may stand as a **review convention**,
   if it is listed, labeled as a convention and given a reason why no
   gate exists. Each convention is a candidate for a gate. A budget with a
@@ -119,7 +131,7 @@ When code cannot meet the rule, change the code, or have the owner
 change the rule openly. **Reviewed and pinned** exemptions are permitted only when the
 owner explicitly chooses that policy for a gate. Under that policy:
 
-- each entry names a file and the exact line or construct, with a
+- each entry gives a file and the exact line or construct, with a
   reason;
 - an entry that matches nothing fails the gate, so the list only
   shrinks;
@@ -226,10 +238,9 @@ drops sharply, treat that as a failure to investigate; it is not progress.
   exists. Without CI, it is the documented local check command, and
   "this belongs in CI" does not excuse a gate from it.
 - Hooks are never the only place a gate runs. A hook is a
-  convenience and can be skipped. Hooks that guard billed pushes serve a
-  different purpose; see landing-a-branch and agent-baseline.
+  convenience and can be skipped.
 - The routine check always runs in full. Price a check before making
-  it routine. An expensive check may be separate only if it names its
+  it routine. An expensive check may be separate only if it states its
   triggers and the evidence it must produce when triggered: for example,
   "changes to matching, stored state or saved formats run the replay
   corpus and report the diff count".
@@ -244,8 +255,8 @@ drops sharply, treat that as a failure to investigate; it is not progress.
   sleeps.
 - Timing checks stay noisy. A serial phase and a bound set as a
   multiple of the median of several warm runs, or a ratio gate, reduce
-  the noise. They do not make the measurement dependable, so a timing
-  failure is investigated, never rerun until green.
+  the noise but leave some of it, so a timing failure is investigated,
+  never rerun until green.
 - Warnings that never fail are report-only. A rule the project
   requires runs at error level, or the run fails on any warning.
 - Cheap gates close tool gaps: a final newline, width in characters,
@@ -269,7 +280,7 @@ State these where gates are documented, so nobody over-trusts them:
 - Directories a gate does not scan are outside it, including any test
   code that lives there.
 - Timing on shared hosts is noisy. Ratios and serial phases reduce
-  the noise; they do not make a timing measurement dependable.
+  the noise but do not remove it.
 - A drift or contract check is only as good as its inventory. Pin
   the expected sections or names, or an empty inventory passes.
 
@@ -324,3 +335,5 @@ must-fail cases. skill-update covers registering that check.
     documented?
 12. Does a new rule that forecloses a recurring mistake also sit, with
     its check, in the shared skill that owns its subject?
+13. Does every script, hook or agent that runs a gate decide by its exit
+    status? Reading one line of its output is not enough.

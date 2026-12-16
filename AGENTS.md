@@ -27,7 +27,10 @@ recipe in the README); P2-T08 (the skill run: replies compared with
 their references, `npm run skill-report`) has landed, and the third skill
 run matched all 82 records (2026-12-06), which completes Phase 2. Phase 3 (clauses and verbals) is designed and
 planned (`docs/plans/2026-12-06-phase-3-design.md`, `-plan.md`; corpus
-`docs/corpus/phase-3.md`); P3-T01 (complements), P3-T01b (load-independent timing), P3-T02a (connector layout), P3-T02b (relative clauses) and P3-T02c ("whose", "where", "when") have landed; P3-T02d (fork tines spread for a pending clause) is next. The plan, each tranche's task file and the deferred work
+`docs/corpus/phase-3.md`); P3-T01 (complements), P3-T01b (load-independent timing), P3-T02a (connector layout), P3-T02b (relative clauses) and P3-T02c ("whose", "where", "when") have landed; P3-T02d
+(fork tines spread for a pending clause) is paused, and drawing tasks wait
+for the geometry to be corrected to the print
+(`docs/plans/2026-12-16-originals-first.md`). The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.
@@ -98,8 +101,23 @@ the skill: the primitives Format serializes are Domain types.
 - No sentence-specific coordinates or special cases, ever. A layout that
   needs one is a missing combinator.
 - Compose published algorithms (skill `compose-published-primitives`):
-  tidy-tree layout, contour-based packing and the like. Flag any invented
-  layout rule and name its source or say it has none.
+  tidy-tree layout, contour-based packing and the like.
+- The print decides what a drawing looks like. Reed and Kellogg's *Key*
+  (1889) is the model, and *Higher Lessons* (1896) beside it; the *Key*
+  governs where they differ (owner, 2026-12-16). Every slope, height,
+  weight, gap, joining point and arrangement cites a page and sentence,
+  or a measurement in `docs/research/2026-12-16-print-proportions.md`.
+  Spacing may be a little tighter than the print; arrangement may not
+  differ, apart from the owner's recorded choices.
+- No original means stop and ask. Saying that a rule has no source does
+  not permit it. Show the owner the nearest originals; the owner refuses
+  the input or approves a named extension. Before saying that no example
+  exists, look at the pages and list them: a text search of the scans
+  misses diagrams.
+- Originals beside proposals. A task that changes a drawing opens with
+  crops of the originals beside the proposed drawing, and so does every
+  preview sent to the owner. Exact arithmetic serves the look: where the
+  two conflict, find another exact representation.
 
 ## Style
 

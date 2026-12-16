@@ -19,9 +19,9 @@ Every claim below was checked against these versions:
 | Tool or package | Version |
 |---|---|
 | purs | 0.15.17 (the package set allows 0.15.17 up to 0.16.0) |
-| spago | 1.0.5 |
+| spago | 1.0.6 |
 | purs-tidy | 0.11.1 |
-| registry package set | 82.1.1 |
+| registry package set | 85.5.0 |
 | prelude | 6.0.3 |
 | quickcheck | 8.0.2 |
 | quickcheck-laws | 7.0.0 |

@@ -4,6 +4,20 @@ Approved by the owner, 2026-12-16 ("Yes."), starting with steps 1 and 2,
 which measure and compare and change no code. Each later step that changes
 drawings, rules or gates comes back to the owner first.
 
+## Progress
+
+- 2026-12-16: steps 1 and 2 done
+  (`docs/research/2026-12-16-print-proportions.md`).
+- 2026-12-16: step 3 decided by the owner: the *Key* is the model where
+  the books differ, and all nine arrangement differences (A1 to A9) are
+  to be fixed. The owner's earlier choices stand.
+- 2026-12-16: step 6 done early, at the owner's request: the rules are in
+  `AGENTS.md`, and `compose-published-primitives` v2.3.0 treats
+  established forms as prior art. The vendored skills were refreshed
+  together to that release, since the manifest pins one commit.
+- Next: a design for the corrected geometry, with the originals beside
+  each proposed drawing, for the owner's approval.
+
 ## What went wrong
 
 Reed and Kellogg's printed diagrams are the prior art for how a diagram
