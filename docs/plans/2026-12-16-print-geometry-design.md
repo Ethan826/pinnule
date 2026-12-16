@@ -130,10 +130,21 @@ does not. P3-T02e (dashed connectors) is absorbed by G2.
 Published drawings stay as they are until G5, or are replaced task by task;
 the owner decides at G2.
 
-## Decisions for the owner
+## Decisions
 
-1. The look, as on the three proposal sheets.
-2. The one extension, or refusing that input.
-3. Line weights: A, as now, or B, the *Key*'s heavier lines.
-4. An understood conjunction: "x" as printed, or "(and)" with a taller
-   fork. Only conjunctions; other understood words keep their parentheses.
+Owner, 2026-12-16:
+
+- The extension for a clause in an opening fork is allowed.
+- An understood conjunction is drawn "x", as printed. Other understood
+  words keep their parentheses.
+- Words keep sitting on the line like writing on notebook paper, with
+  descenders crossing it. The print's floating words are not adopted.
+
+Open:
+
+- The gap between letters and line, and the weight of heavy lines. The
+  owner accepted the *Key*'s weight (2.9 at 16 units to the em), but with
+  it the descenders no longer show: they reach 4.6 below the baseline, so
+  with today's gap only 0.7 is left under the line, and with 3/32 em only
+  0.2. Proposed instead: a gap of 3/32 em and *Higher Lessons*' weight,
+  1.9, which leaves 1.2. Sheet: `gaps.png`.
