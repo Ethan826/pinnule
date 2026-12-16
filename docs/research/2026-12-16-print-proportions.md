@@ -67,7 +67,8 @@ conjunction downward, and the print was not set beside the drawing. A7
 comes from the Phase 1 notation reference, which misread HL p. 33.
 
 Differences the owner has already chosen are not counted: words close to
-the line, the configured font, an understood word in parentheses instead
+the line and Pinnule's lighter line weights (confirmed 2026-12-16, beside
+the originals), the configured font, an understood word in parentheses instead
 of "x", and the newer objective complement (decision 0002).
 
 The books differ from each other on three points: the angle, the weight of
