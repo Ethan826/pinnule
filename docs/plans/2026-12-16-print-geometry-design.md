@@ -39,7 +39,8 @@ drawn by hand-written code to show the look; Pinnule did not lay them out.
 | Connector past the tick's top | at least 0.36 clear | 0.45, tenth percentile 0.36 |
 | Words | centered on their stretch of line | centered |
 | Fork's dashed line | corner to corner, conjunction in the triangle, reading upward where the fork opens and downward where it closes | the same |
-| Joined modifiers | dashed line 1.7 below the main line; each word starts under it, except the last, which stands right of the line's end and starts close under the main line like any modifier | *Key* p. 44 s. 3, p. 45 s. 10 and 13, p. 46 s. 6 |
+| A modifier's word on its slant | starts 1.0 along the slant; the slant ends 0.46 past the word, so the word sets its length | start 1.0 (0.81 to 1.45), tail 0.46 (up to 0.81), n about 1440 |
+| Joined modifiers | dashed line 1.5 below the main line; each word starts about 1.0 past it (2.5 to 3.0 along the slant), except the last, which stands right of the line's end and starts as an ordinary modifier does, or lower where a divider is in the way (0.7, 1.25, 1.3 and 1.85) | *Key* p. 44 s. 3, p. 45 s. 10 and 13, p. 46 s. 6 |
 | Adverb of a whole phrase | a triangle under the corner, then its slant | *Key* p. 43 s. 8 |
 | A blocked connector | down, across, down | *Key* p. 94 s. 6, p. 97 |
 
@@ -115,7 +116,7 @@ be one of the listed ones, and is passed to whatever needs it.
 |---|---|---|
 | G0 | A fidelity check: numbers from the scans for a set of printed sentences, compared with Pinnule's drawings of the same sentences. It must fail on today's drawings | none change |
 | G1 | The direction type, the finer unit, no repeated constants, still drawing (3, 4) | none change: the proof that the refactoring is safe |
-| G2 | 59.49° slants, ticks, dashes, tails, centered words | all change |
+| G2 | 59.49° slants, ticks, dashes, tails, centered words, words placed on their slants (A10) | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |

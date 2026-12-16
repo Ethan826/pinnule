@@ -41,6 +41,8 @@ Medians, with the 10th to 90th percentile in parentheses.
 | Fork arm, thickness | light (0.10), n = 217 | not measured | heavy (0.13) |
 | Fork arm, angle | 35 to 50° in 166 of 217, 55 to 65° in 46 | not measured | 53.1° |
 | Preposition slant, run past its object's line | 0.65, on 860 of 971 | not measured | none |
+| Modifier's word: start along its slant | 1.0 (0.81 to 1.45), n = 1440 | not measured | 1.9 at least, computed from the settings |
+| Slant left after its word | 0.46 (at most 0.81), n = 1489 | not measured | 0.36 |
 | Object relative: tick to where the connector lands | 1.03, n = 9 | not measured | joins elsewhere |
 | Object relative: connector clear of the tick's top | 0.45 (0.36 to 0.55), n = 9 | not measured | joins elsewhere |
 
@@ -57,6 +59,7 @@ Medians, with the 10th to 90th percentile in parentheses.
 | A7 | An adverb of a whole phrase hangs from a small triangle under the corner | its slant runs on from the preposition's | *Key* 43 s. 8, 49 s. 12; HL 33 |
 | A8 | Joined modifiers: the dashed line is close under the main line; each word but the last starts just below it, and the last, to the right of the line's end, starts close under the main line | lower, with every word starting lower still | *Key* 44 s. 3, 45 s. 10 and 13, 46 s. 6 |
 | A9 | Something in a connector's way: the connector bends | the antecedent's line is lengthened | *Key* 94 s. 6, 97 |
+| A10 | A slanted word starts about one tall letter down its slant, and lower only where a divider or a dashed line is in the way | starts about twice as far down | throughout; measured 2026-12-16 after the owner's eye caught it |
 
 A2 and A4 were in the fork rules the owner approved on 2026-12-02 "as
 printed": the rules put the joiner "just inside" the corner and every
