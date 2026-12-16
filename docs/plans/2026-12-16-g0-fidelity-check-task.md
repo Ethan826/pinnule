@@ -22,10 +22,11 @@ in the check.
   and sample count in `docs/research/2026-12-16-print-proportions.md`, or
   "owner" with the date). The supervising session writes this file from the
   measurements; the implementer does not change a number in it.
-- **Drawings**: the sentences below, drawn in EB Garamond. Twelve are in the
-  corpus (C02, C06, C07, C08, C09, C12, C13, C14, C16, C19, C22, C23). Add
-  one analysis, HL 59.6: "The thirteen colonies were welded together by the
-  measures which Samuel Adams framed."
+- **Drawings**: thirteen sentences, drawn in EB Garamond, all already in the
+  corpus: C02, C06, C07, C08, C09, C12, C13, C14, C16, C19, C22 and C23
+  (`docs/corpus/phase-2/`) and D09 (`docs/corpus/phase-3/`, HL 59.6: "The
+  thirteen colonies were welded together by the measures which Samuel Adams
+  framed."). No analysis is added.
 
 Input domain: SVG as Pinnule writes it, of those sentences. Anything the
 check cannot sort into a known part is an error that names it. It never

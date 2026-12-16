@@ -1,0 +1,459 @@
+{
+  "about": "What the print looks like, as numbers, for scripts/fidelity.mjs. Written by the supervising session from the measurements; the implementer changes no number here. min or max null means no bound on that side; both are inclusive.",
+  "units": {
+    "tall letters": "the height of \"d\" in the drawing font's own outline",
+    "x-heights": "the height of \"x\" in the same outline"
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "fact": "Angle of every modifier slant and connector",
+      "measures": [
+        {
+          "measure": "angle from the horizontal",
+          "value": 60,
+          "min": 58.5,
+          "max": 61.6,
+          "unit": "degrees",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 2887,
+            "range": "10th to 90th percentile",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "fact": "Object tick's rise",
+      "measures": [
+        {
+          "measure": "rise above the line",
+          "value": 0.77,
+          "min": 0.51,
+          "max": 0.97,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 615,
+            "range": "10th to 90th percentile",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "fact": "Subject divider's rise and drop",
+      "measures": [
+        {
+          "measure": "rise above the line",
+          "value": 0.65,
+          "min": 0.52,
+          "max": 0.77,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 1194,
+            "range": "task's range for both; the rise alone is 0.55 to 0.77",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        },
+        {
+          "measure": "drop below the line",
+          "value": 0.65,
+          "min": 0.52,
+          "max": 0.77,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": null,
+            "range": "10th to 90th percentile",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "fact": "Each level word is centered on its stretch between dividers or ends",
+      "measures": [
+        {
+          "measure": "word's center minus the stretch's center",
+          "value": 0,
+          "min": -0.4,
+          "max": 0.4,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 2309,
+            "range": "5th to 95th percentile, -0.39 to 0.35, median 0.03, widened to 0.4 both ways",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "fact": "A modifier's word starts along its slant",
+      "measures": [
+        {
+          "measure": "distance along the slant from the line to the word",
+          "value": 1,
+          "min": 0.8,
+          "max": 1.45,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 1440,
+            "range": "10th to 90th percentile, 0.81 to 1.45",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          },
+          "mayExceedMaxWhen": "a divider or a dashed line crosses the space before the word"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "fact": "Slant left after its word",
+      "measures": [
+        {
+          "measure": "slant left past the word's end",
+          "value": 0.46,
+          "min": null,
+          "max": 0.81,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 1489,
+            "range": "recorded as \"at most 0.81\"",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "fact": "A preposition's slant runs past its object's line",
+      "measures": [
+        {
+          "measure": "depth past the line",
+          "value": 0.65,
+          "min": 0.45,
+          "max": 0.88,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 860,
+            "range": "5th to 95th percentile",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F8",
+      "fact": "A fork's dashed line ends on the corners of its outer lines",
+      "measures": [
+        {
+          "measure": "distance from each end to its corner",
+          "value": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "44 to 57, 77",
+            "samples": null,
+            "range": "arrangement, difference A2",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "fact": "Fork arms",
+      "measures": [
+        {
+          "measure": "angle of an arm, fork up to 7.0 tall letters high",
+          "value": 47,
+          "min": 41,
+          "max": 53,
+          "unit": "degrees",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 64,
+            "range": "all of them",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          },
+          "forkHeight": {
+            "above": null,
+            "upTo": 7
+          }
+        },
+        {
+          "measure": "angle of an arm, fork above 7.0 tall letters high",
+          "value": null,
+          "min": 59,
+          "max": 64,
+          "unit": "degrees",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": 14,
+            "range": "all of them",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          },
+          "forkHeight": {
+            "above": 7,
+            "upTo": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "fact": "A fork's conjunction",
+      "measures": [
+        {
+          "measure": "lies wholly between the arms and the dashed line",
+          "expected": true,
+          "unit": "yes or no",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "44 to 57, 77",
+            "samples": null,
+            "range": "arrangement, difference A2",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        },
+        {
+          "measure": "reads upward where the fork opens, downward where it closes",
+          "expected": true,
+          "unit": "yes or no",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "opens: 50, 56, 77; closes: 45",
+            "samples": null,
+            "range": "arrangement, difference A4",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "fact": "Connectors are dashed",
+      "measures": [
+        {
+          "measure": "dash",
+          "value": 0.58,
+          "min": 0.464,
+          "max": 0.696,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": null,
+            "range": "median, within a fifth",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        },
+        {
+          "measure": "space",
+          "value": 0.27,
+          "min": 0.216,
+          "max": 0.324,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "3 to 114",
+            "samples": null,
+            "range": "median, within a fifth",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "fact": "A connector to an object relative lands between the tick and the word",
+      "measures": [
+        {
+          "measure": "landing point after the tick",
+          "value": 1.03,
+          "min": 0.86,
+          "max": 1.08,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "38, 75, 77, 79, 105",
+            "samples": 9,
+            "range": "10th to 90th percentile",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "fact": "That connector, level with the tick's top, stands clear of it",
+      "measures": [
+        {
+          "measure": "clearance level with the tick's top",
+          "value": 0.45,
+          "min": 0.36,
+          "max": null,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "38, 75, 77, 79, 105",
+            "samples": 9,
+            "range": "10th percentile",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "fact": "Where the last modifier stands beside the subject divider, the divider's lower end points into the body of the word's first letter",
+      "measures": [
+        {
+          "measure": "height up the letter, from its base (0) to its x-height (1)",
+          "value": null,
+          "min": 0,
+          "max": 1,
+          "unit": "x-heights",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "44 s. 3, 45 s. 10, 46 s. 6",
+            "samples": 3,
+            "range": "0.84, 0.07 and 0.70 seen",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "fact": "Joined modifiers: the dashed line's depth",
+      "measures": [
+        {
+          "measure": "depth below the main line",
+          "value": 1.5,
+          "min": 1.4,
+          "max": 1.7,
+          "unit": "tall letters",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "44 s. 3, 45 s. 10 and 13, 46 s. 6",
+            "samples": 6,
+            "range": "all six slants, in three diagrams",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "fact": "An adverb of a whole phrase hangs from a triangle under the corner",
+      "measures": [
+        {
+          "measure": "hangs from a triangle under the corner",
+          "expected": true,
+          "unit": "yes or no",
+          "source": {
+            "kind": "print",
+            "book": "Key",
+            "pages": "43 s. 8, 49 s. 12",
+            "samples": null,
+            "range": "arrangement, difference A7",
+            "record": "docs/research/2026-12-16-print-proportions.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "fact": "Letters stand above the line's edge",
+      "measures": [
+        {
+          "measure": "gap from the line's edge to the letters' base",
+          "value": 0.09375,
+          "min": 0.09375,
+          "max": 0.09375,
+          "unit": "em",
+          "source": {
+            "kind": "owner",
+            "date": "2026-12-16",
+            "decision": "gap raised from 1/16 to 3/32 em; a recorded departure from the print",
+            "record": "docs/plans/2026-12-16-print-geometry-design.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "fact": "Line weights",
+      "measures": [
+        {
+          "measure": "heavy line",
+          "value": 1.5,
+          "min": 1.5,
+          "max": 1.5,
+          "unit": "sixteenths of an em",
+          "source": {
+            "kind": "owner",
+            "date": "2026-12-16",
+            "decision": "present weights kept; a recorded departure from the print",
+            "record": "docs/plans/2026-12-16-print-geometry-design.md"
+          }
+        },
+        {
+          "measure": "light line",
+          "value": 0.75,
+          "min": 0.75,
+          "max": 0.75,
+          "unit": "sixteenths of an em",
+          "source": {
+            "kind": "owner",
+            "date": "2026-12-16",
+            "decision": "present weights kept; a recorded departure from the print",
+            "record": "docs/plans/2026-12-16-print-geometry-design.md"
+          }
+        }
+      ]
+    }
+  ]
+}
