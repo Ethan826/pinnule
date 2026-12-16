@@ -55,7 +55,7 @@ Medians, with the 10th to 90th percentile in parentheses.
 | A5 | A word stands in the middle of its stretch of line | at the stretch's left | throughout |
 | A6 | A preposition's slant runs on a little past its object's line | stops at it | throughout; HL 32 |
 | A7 | An adverb of a whole phrase hangs from a small triangle under the corner | its slant runs on from the preposition's | *Key* 43 s. 8, 49 s. 12; HL 33 |
-| A8 | Joined modifiers: the dashed line is close under the main line, and each word starts just below it | lower, with words starting lower still | *Key* 44 s. 3, 45 s. 13 |
+| A8 | Joined modifiers: the dashed line is close under the main line; each word but the last starts just below it, and the last, to the right of the line's end, starts close under the main line | lower, with every word starting lower still | *Key* 44 s. 3, 45 s. 10 and 13, 46 s. 6 |
 | A9 | Something in a connector's way: the connector bends | the antecedent's line is lengthened | *Key* 94 s. 6, 97 |
 
 A2 and A4 were in the fork rules the owner approved on 2026-12-02 "as

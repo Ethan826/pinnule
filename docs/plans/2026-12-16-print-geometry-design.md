@@ -39,7 +39,7 @@ drawn by hand-written code to show the look; Pinnule did not lay them out.
 | Connector past the tick's top | at least 0.36 clear | 0.45, tenth percentile 0.36 |
 | Words | centered on their stretch of line | centered |
 | Fork's dashed line | corner to corner, conjunction in the triangle, reading upward where the fork opens and downward where it closes | the same |
-| Joined modifiers | dashed line 1.7 below the main line, words starting under it | *Key* p. 44 s. 3 |
+| Joined modifiers | dashed line 1.7 below the main line; each word starts under it, except the last, which stands right of the line's end and starts close under the main line like any modifier | *Key* p. 44 s. 3, p. 45 s. 10 and 13, p. 46 s. 6 |
 | Adverb of a whole phrase | a triangle under the corner, then its slant | *Key* p. 43 s. 8 |
 | A blocked connector | down, across, down | *Key* p. 94 s. 6, p. 97 |
 
