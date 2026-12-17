@@ -117,7 +117,9 @@ be one of the listed ones, and is passed to whatever needs it.
 |---|---|---|
 | G0 | A fidelity check: numbers pooled from the scans of the whole *Key*, compared with Pinnule's drawings of sentences the *Key* prints. It must fail on today's drawings | none change |
 | G1 | The slope's type and table, no repeated constants, still drawing (3, 4) | none change, byte for byte: the proof that the refactoring is safe |
-| G2 | The finer unit first, measured by itself (owner, 2026-12-16: it adds a decimal to every coordinate and changes how word widths round, so it cannot go in G1); then 59.49° slants, ticks, dashes, tails, centered words, words placed on their slants (A10) | all change |
+| G2a | The finer unit, measured by itself: a tenth of today's, three decimals written | all, by a hair |
+| G2b | The marks: 59.49° slants, dividers, ticks, dashes, tails, the 3/32 em gap, and where a word starts and ends on its slant (A6, A10) | all change |
+| G2c | Placement: words centered on their stretch (A5), modifiers centered under it (A11), and the last one beside the subject divider (F14); the fidelity check gains A11 | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
@@ -151,6 +153,16 @@ Owner, 2026-12-16:
   (`gaps.png`, `float-2.png`). It is a recorded departure from the print:
   there, the tails on the pages compared stop at the line or just short
   of it, and main lines are heavier.
+
+Owner, 2026-12-17, on a sheet of originals, today's drawings and proposals
+(`g2-sheet.png`: *Key* p. 42 s. 8, p. 43 s. 5, p. 51 s. 7, p. 57 s. 14):
+
+- The proposed look for G2 is approved.
+- A11 is added to G2: a stretch's modifiers hang centered under it as a
+  group, the first at least 0.7 and the last at least 0.64 tall letters from
+  its ends, and the fidelity check tests it.
+- Published drawings change with each task, not all at once after G5.
+- Codex implements and corrects G2, and Claude reviews, the gate included.
 
 Nothing is open. The owner approved the design as a whole on 2026-12-16, and
 P3-T02d was closed without landing; its work is kept on the local branch
