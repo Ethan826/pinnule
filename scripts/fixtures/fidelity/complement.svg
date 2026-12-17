@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 200 60">
+<line x1="0.00" y1="0.00" x2="160.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="12.35" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">Bob</text>
+<line x1="50.00" y1="-8.07" x2="50.00" y2="8.07" stroke="black" stroke-width="1.50"/>
+<text x="65.52" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">is</text>
+<line x1="90.00" y1="0.00" x2="81.43" y2="-10.21" stroke="black" stroke-width="1.50"/>
+<text x="115.33" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">tall</text>
+</svg>

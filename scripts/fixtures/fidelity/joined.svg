@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 240 100">
+<line x1="0.00" y1="0.00" x2="200.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="45.90" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">dogs</text>
+<line x1="30.00" y1="0.00" x2="40.19" y2="17.65" stroke="black" stroke-width="0.75"/>
+<line x1="40.19" y1="17.65" x2="57.99" y2="48.48" stroke="black" stroke-width="0.75"/>
+<text x="47.42" y="26.42" transform="rotate(60.00 47.42 26.42)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">big</text>
+<line x1="65.00" y1="0.00" x2="75.19" y2="17.65" stroke="black" stroke-width="0.75"/>
+<line x1="75.19" y1="17.65" x2="91.50" y2="45.91" stroke="black" stroke-width="0.75"/>
+<text x="82.35" y="26.31" transform="rotate(60.00 82.35 26.31)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">fat</text>
+<line x1="109.43" y1="0.00" x2="119.62" y2="17.65" stroke="black" stroke-width="0.75"/>
+<line x1="119.62" y1="17.65" x2="131.01" y2="37.38" stroke="black" stroke-width="0.75"/>
+<text x="120.65" y="15.68" transform="rotate(60.00 120.65 15.68)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">tall</text>
+<line x1="40.19" y1="17.65" x2="119.62" y2="17.65" stroke="black" stroke-width="0.75" stroke-dasharray="4.00 2.00"/>
+<text x="55.00" y="15.78" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">x</text>
+<text x="90.00" y="15.78" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">and</text>
+<line x1="120.00" y1="-8.07" x2="120.00" y2="8.07" stroke="black" stroke-width="1.50"/>
+<text x="149.86" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">ran</text>
+<line x1="150.00" y1="0.00" x2="160.20" y2="17.66" stroke="black" stroke-width="0.75"/>
+<line x1="160.20" y1="17.66" x2="179.09" y2="50.38" stroke="black" stroke-width="0.75"/>
+<text x="167.35" y="26.31" transform="rotate(60.00 167.35 26.31)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">fast</text>
+<line x1="175.00" y1="0.00" x2="185.20" y2="17.66" stroke="black" stroke-width="0.75"/>
+<line x1="185.20" y1="17.66" x2="191.83" y2="29.15" stroke="black" stroke-width="0.75"/>
+<text x="182.50" y="9.23" transform="rotate(60.00 182.50 9.23)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">far</text>
+<line x1="160.20" y1="17.66" x2="185.20" y2="17.66" stroke="black" stroke-width="0.75" stroke-dasharray="4.00 2.00"/>
+<text x="165.00" y="15.79" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">and</text>
+</svg>

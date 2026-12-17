@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 260 130">
+<line x1="0.00" y1="0.00" x2="220.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="12.35" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">Bob</text>
+<line x1="50.00" y1="-8.07" x2="50.00" y2="8.07" stroke="black" stroke-width="1.50"/>
+<text x="124.86" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">ran</text>
+<line x1="60.00" y1="0.00" x2="81.55" y2="37.32" stroke="black" stroke-width="0.75"/>
+<text x="66.43" y="7.39" transform="rotate(60.00 66.43 7.39)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">in</text>
+<line x1="77.32" y1="30.00" x2="137.32" y2="30.00" stroke="black" stroke-width="0.75"/>
+<text x="91.07" y="28.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">parks</text>
+<line x1="72.12" y1="20.99" x2="73.94" y2="53.09" stroke="black" stroke-width="0.75"/>
+<line x1="95.34" y1="30.00" x2="73.94" y2="53.09" stroke="black" stroke-width="0.75"/>
+<line x1="73.94" y1="53.09" x2="95.53" y2="90.49" stroke="black" stroke-width="0.75"/>
+<text x="80.92" y="61.42" transform="rotate(60.00 80.92 61.42)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">only</text>
+<line x1="150.00" y1="0.00" x2="171.55" y2="37.32" stroke="black" stroke-width="0.75"/>
+<text x="156.33" y="7.21" transform="rotate(60.00 156.33 7.21)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">at</text>
+<line x1="167.32" y1="30.00" x2="217.32" y2="30.00" stroke="black" stroke-width="0.75"/>
+<text x="175.90" y="28.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">night</text>
+</svg>

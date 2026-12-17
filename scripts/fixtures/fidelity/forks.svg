@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -60 330 120">
+<line x1="0.00" y1="-25.00" x2="60.00" y2="-25.00" stroke="black" stroke-width="1.50"/>
+<line x1="0.00" y1="25.00" x2="60.00" y2="25.00" stroke="black" stroke-width="1.50"/>
+<line x1="60.00" y1="-25.00" x2="83.31" y2="0.00" stroke="black" stroke-width="0.75"/>
+<line x1="60.00" y1="25.00" x2="83.31" y2="0.00" stroke="black" stroke-width="0.75"/>
+<line x1="60.00" y1="-25.00" x2="60.00" y2="25.00" stroke="black" stroke-width="0.75" stroke-dasharray="4.00 2.00"/>
+<text x="17.35" y="-27.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">Bob</text>
+<text x="19.83" y="22.75" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">Jim</text>
+<text x="60.80" y="-11.74" transform="rotate(90.00 60.80 -11.74)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">and</text>
+<line x1="83.31" y1="0.00" x2="200.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<line x1="130.00" y1="-8.07" x2="130.00" y2="8.07" stroke="black" stroke-width="1.50"/>
+<text x="143.47" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">saw</text>
+<line x1="180.00" y1="0.00" x2="180.00" y2="-9.42" stroke="black" stroke-width="1.50"/>
+<line x1="200.00" y1="0.00" x2="225.98" y2="-45.00" stroke="black" stroke-width="0.75"/>
+<line x1="200.00" y1="0.00" x2="225.98" y2="45.00" stroke="black" stroke-width="0.75"/>
+<line x1="225.98" y1="-45.00" x2="290.00" y2="-45.00" stroke="black" stroke-width="1.50"/>
+<line x1="225.98" y1="0.00" x2="290.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<line x1="225.98" y1="45.00" x2="290.00" y2="45.00" stroke="black" stroke-width="1.50"/>
+<line x1="225.98" y1="-45.00" x2="225.98" y2="45.00" stroke="black" stroke-width="0.75" stroke-dasharray="4.00 2.00"/>
+<text x="246.42" y="-47.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">cats</text>
+<text x="243.89" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">dogs</text>
+<text x="245.92" y="42.75" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">pigs</text>
+<text x="224.00" y="-10.00" transform="rotate(-90.00 224.00 -10.00)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">x</text>
+<text x="225.18" y="24.40" transform="rotate(-90.00 225.18 24.40)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">and</text>
+</svg>

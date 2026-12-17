@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 270 110">
+<line x1="0.00" y1="0.00" x2="200.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="12.35" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">Bob</text>
+<line x1="50.00" y1="-8.07" x2="50.00" y2="8.07" stroke="black" stroke-width="1.50"/>
+<text x="68.47" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">saw</text>
+<line x1="110.00" y1="0.00" x2="110.00" y2="-9.42" stroke="black" stroke-width="1.50"/>
+<text x="140.90" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">dogs</text>
+<line x1="114.00" y1="0.00" x2="132.14" y2="31.41" stroke="black" stroke-width="0.75"/>
+<text x="121.56" y="9.35" transform="rotate(60.00 121.56 9.35)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">big</text>
+<line x1="146.84" y1="0.00" x2="181.48" y2="60.00" stroke="black" stroke-width="0.75" stroke-dasharray="6.53 3.04"/>
+<line x1="60.00" y1="60.00" x2="230.00" y2="60.00" stroke="black" stroke-width="0.75"/>
+<text x="74.83" y="58.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">Jim</text>
+<line x1="110.00" y1="52.31" x2="110.00" y2="67.69" stroke="black" stroke-width="0.75"/>
+<text x="130.11" y="58.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">fed</text>
+<line x1="170.00" y1="60.00" x2="170.00" y2="50.95" stroke="black" stroke-width="0.75"/>
+<text x="187.45" y="58.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">that</text>
+</svg>

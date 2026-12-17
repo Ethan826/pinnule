@@ -1,0 +1,171 @@
+// The fidelity check's facts on forks (F8 to F10, F20), on hand-written
+// drawings with known answers (scripts/fixtures/fidelity/forks.svg and the
+// fork drawn by `forkDrawing` below), and twins each wrong in one respect;
+// with how far the check still finds a fork drawn wrong (R20), and F10
+// judged letter by letter, clear of the strokes' ink (G0-R40).
+
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+import { measureDrawing } from "./fidelity.mjs"
+import { departuresOf, drawingNamed, expectMeasure, fixtureParts, glyphs,
+  measureFork, measureTwin, measurementsOf, targets, twin }
+  from "./fidelity-fixtures.mjs"
+
+const dashed = '<line x1="60.00" y1="-25.00" x2="60.00" y2="25.00"'
+const subjectAnd = 'x="60.80" y="-11.74" ' +
+  'transform="rotate(90.00 60.80 -11.74)"'
+const fork = "0: fork"
+const conjunction = "1: fork conjunction and"
+const inside = "lies wholly between the arms and the dashed line"
+const reads = "reads upward where the fork opens, downward where it closes"
+const dash = ' stroke-dasharray="4.00 2.00"'
+const gentle = "angle of an arm, fork up to 7.0 tall letters high"
+const steep = "angle of an arm, fork above 7.0 tall letters high"
+const arm = (measure, at) => ({ fact: "F9", measure, part: fork, at })
+const end = (at) => ({ fact: "F8", part: fork, at })
+
+describe("fidelity: the forks drawn as printed", () => {
+  it("depart nowhere", () => {
+    assert.deepEqual(departuresOf(measureTwin("forks")), [])
+  })
+})
+
+describe("fidelity F8: a fork's dashed line ends on its corners", () => {
+  it("passes on the corners exactly", () => {
+    expectMeasure(measureTwin("forks"), end("top end"), "pass", 0)
+  })
+  it("departs with either end three units of the last decimal off", () => {
+    const top = measureTwin("forks", [[dashed, dashed.replace('y1="-25.00"',
+      'y1="-24.97"')]])
+    expectMeasure(top, end("top end"), "departure")
+    expectMeasure(top, end("bottom end"), "pass")
+    const bottom = measureTwin("forks", [[dashed, dashed.replace(
+      'y2="25.00"', 'y2="25.03"')]])
+    expectMeasure(bottom, end("bottom end"), "departure")
+    expectMeasure(bottom, end("top end"), "pass")
+  })
+  it("allows two units of the last decimal printed, at three (R16)", () => {
+    const fine = drawingNamed("forks").replace(/(\d\.\d\d)(?=[" ,)\s])/g,
+      "$10")
+    const line = '<line x1="60.000" y1="-25.000" x2="60.000" y2="25.000"'
+    const moved = (y) => measureDrawing(twin(fine, [[line,
+      line.replace('y1="-25.000"', `y1="${y}"`)]]), fixtureParts.forks,
+    glyphs, targets)
+    expectMeasure(moved("-25.001"), end("top end"), "pass")
+    expectMeasure(moved("-24.997"), end("top end"), "departure")
+  })
+  it("finds a dashed line an end of which is 0.75 off (R09)", () => {
+    expectMeasure(measureTwin("forks", [[dashed, dashed.replace(
+      'y1="-25.00"', 'y1="-24.25"')]]), end("top end"), "departure", 0.0666)
+  })
+  it("departs on a dashed line drawn solid, still found (R06)", () => {
+    const solid = drawingNamed("forks").replaceAll(dash, "")
+    const measurements = measureDrawing(solid, fixtureParts.forks, glyphs,
+      targets)
+    for (const [part, at] of [[fork, "top end"], [fork, "bottom end"],
+      ["7: fork", "top end"]]) {
+      const found = expectMeasure(measurements, { fact: "F8", part, at },
+        "departure", 0)
+      assert.equal(found.note, "drawn solid, not dashed")
+    }
+  })
+})
+
+describe("fidelity F9: fork arms by the fork's height", () => {
+  it("departs at 47 degrees on a fork 7.2 high", () => {
+    expectMeasure(measureFork({ up: 40.55, down: 40.55, top: 47,
+      bottom: 47 }), arm(steep, "arm 1"), "departure")
+  })
+  it("departs at 60 degrees on a fork 6.8 high", () => {
+    expectMeasure(measureFork({ up: 38.3, down: 38.3, top: 60,
+      bottom: 60 }), arm(gentle, "arm 1"), "departure")
+  })
+  it("passes at 47 degrees on a fork exactly 7.0 high, 78.85", () => {
+    const measurements = measureFork({ up: 39.42, down: 39.43, top: 47,
+      bottom: 47 })
+    expectMeasure(measurements, arm(gentle, "arm 1"), "pass")
+    expectMeasure(measurements, arm(gentle, "arm 2"), "pass")
+  })
+  it("departs at 47 degrees on a fork 78.86 high, just above (R19)", () => {
+    const measurements = measureFork({ up: 39.43, down: 39.43, top: 47,
+      bottom: 47 })
+    expectMeasure(measurements, arm(steep, "arm 1"), "departure")
+    expectMeasure(measurements, arm(steep, "arm 2"), "departure")
+  })
+  it("departs on one bad arm of two", () => {
+    const measurements = measureFork({ up: 25, down: 25, top: 47,
+      bottom: 40 })
+    expectMeasure(measurements, arm(gentle, "arm 1"), "pass")
+    expectMeasure(measurements, arm(gentle, "arm 2"), "departure")
+  })
+})
+
+describe("fidelity F10: a fork's conjunction", () => {
+  const query = (measure, part = conjunction) =>
+    ({ fact: "F10", measure, part })
+  it("passes inside each kind of fork, reading its way", () => {
+    const measurements = measureTwin("forks")
+    for (const part of [conjunction, "8: fork conjunction and",
+      "9: fork conjunction and"]) {
+      expectMeasure(measurements, query(inside, part), "pass", true)
+      expectMeasure(measurements, query(reads, part), "pass", true)
+    }
+  })
+  it("departs reversed though inside", () => {
+    const measurements = measureTwin("forks", [[subjectAnd,
+      'x="71.80" y="11.74" transform="rotate(-90.00 71.80 11.74)"']])
+    expectMeasure(measurements, query(reads), "departure", false)
+    expectMeasure(measurements, query(inside), "pass", true)
+  })
+  it("departs partly outside the arms with its origin inside", () => {
+    const measurements = measureTwin("forks", [[subjectAnd,
+      'x="62.00" y="-11.74" transform="rotate(90.00 62.00 -11.74)"']])
+    expectMeasure(measurements, query(inside), "departure", false)
+    expectMeasure(measurements, query(reads), "pass", true)
+  })
+  it("passes with each letter inside, its whole box across an arm (G0-R40)",
+    () => {
+      const measurements = measureTwin("forks", [[subjectAnd,
+        'x="61.10" y="-16.50" transform="rotate(90.00 61.10 -16.50)"']])
+      expectMeasure(measurements, query(inside), "pass", true)
+      expectMeasure(measurements, query(reads), "pass", true)
+    })
+  it("departs with a letter's ink on the dashed line's (G0-R40)", () => {
+    const measurements = measureTwin("forks", [[subjectAnd,
+      'x="60.60" y="-11.74" transform="rotate(90.00 60.60 -11.74)"']])
+    expectMeasure(measurements, query(inside), "departure", false)
+  })
+  it("still finds a conjunction turned to 80 degrees (R09)", () => {
+    const measurements = measureTwin("forks", [[subjectAnd,
+      subjectAnd.replace("rotate(90.00", "rotate(80.00")]])
+    expectMeasure(measurements, query(reads), "departure", false)
+    assert.equal(measurementsOf(measurements, "F10", conjunction).length, 2)
+  })
+  it("departs just outside its fork, still found (R23)", () => {
+    const measurements = measureTwin("forks", [[subjectAnd,
+      'x="59.80" y="-11.74" transform="rotate(90.00 59.80 -11.74)"']])
+    expectMeasure(measurements, query(inside), "departure", false)
+    expectMeasure(measurements, query(reads), "pass", true)
+  })
+  it("errs more than a tall letter outside every fork (R23)", () => {
+    assert.throws(() => measureTwin("forks", [[subjectAnd,
+      'x="45.00" y="-11.74" transform="rotate(90.00 45.00 -11.74)"']]),
+    /text "and" at \(45, -11\.74\) in no fork/)
+  })
+})
+
+describe("fidelity F20: an understood conjunction is drawn x", () => {
+  const drawn = (part) => ({ fact: "F20", part })
+  it("departs on an understood one drawn (and)", () => {
+    expectMeasure(measureTwin("forks", [[">x</text>", ">(and)</text>"]]),
+      drawn("8: fork conjunction and"), "departure", false)
+    expectMeasure(measureTwin("joined", [[">x</text>", ">(and)</text>"]]),
+      drawn("4: joined modifiers conjunction and"), "departure", false)
+  })
+  it("departs on a spoken one drawn x", () => {
+    const spoken = 'ligatures: none">and</text>\n</svg>'
+    expectMeasure(measureTwin("forks", [[spoken,
+      spoken.replace(">and<", ">x<")]]), drawn("9: fork conjunction and"),
+    "departure", false)
+  })
+})

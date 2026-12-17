@@ -1,4 +1,5 @@
 {
+ "format": 2,
  "about": "Glyph measurements for scripts/fidelity.mjs, in font units (1000 to the em), y upward from the baseline: the advance width, and the ink box [left, bottom, right, top] from the glyph's origin. Read from the embedded subset with fontTools by the supervising session; the implementer changes no number here.",
  "font": "eb-garamond",
  "from": "assets/fonts/eb-garamond/embed.woff",

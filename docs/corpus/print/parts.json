@@ -1,4 +1,5 @@
 {
+ "format": 2,
  "about": "The parts each drawing must show, by sentence, taken from the analyses and not from the layout, with the page of the Key that prints the same sentence. Written by the supervising session; the implementer changes nothing here. An understood conjunction is drawn \"x\" (owner, 2026-12-16).",
  "sentences": [
   {

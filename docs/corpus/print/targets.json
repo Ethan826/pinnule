@@ -1,4 +1,5 @@
 {
+  "format": 2,
   "about": "What the print looks like, as numbers, for scripts/fidelity.mjs. Written by the supervising session from the measurements; the implementer changes no number here. min or max null means no bound on that side; both are inclusive.",
   "units": {
     "tall letters": "the height of \"d\" in the drawing font's own outline",
