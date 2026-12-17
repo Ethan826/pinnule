@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`) and G1 (`3a727fd`); G2 is next.
+Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`) and G2a (`52328b1`); G2b is next.
 
 ## Intent
 
