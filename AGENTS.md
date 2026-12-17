@@ -28,9 +28,11 @@ their references, `npm run skill-report`) has landed, and the third skill
 run matched all 82 records (2026-12-06), which completes Phase 2. Phase 3 (clauses and verbals) is designed and
 planned (`docs/plans/2026-12-06-phase-3-design.md`, `-plan.md`; corpus
 `docs/corpus/phase-3.md`); P3-T01 (complements), P3-T01b (load-independent timing), P3-T02a (connector layout), P3-T02b (relative clauses) and P3-T02c ("whose", "where", "when") have landed; P3-T02d
-(fork tines spread for a pending clause) is paused, and drawing tasks wait
+(fork tines spread for a pending clause) was closed without landing, and drawing tasks wait
 for the geometry to be corrected to the print
-(`docs/plans/2026-12-16-originals-first.md`). The plan, each tranche's task file and the deferred work
+(`docs/plans/2026-12-16-originals-first.md`, then
+`docs/plans/2026-12-16-print-geometry-design.md`, tasks G0 to G5; G0, the
+fidelity check against the print, has landed). The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
 Before any commit, `npm run verify` and `npm run denylist` must pass.

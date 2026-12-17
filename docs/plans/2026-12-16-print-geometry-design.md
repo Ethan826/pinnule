@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Approved by the owner, 2026-12-16. No code has changed.
+Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`); G1 is next.
 
 ## Intent
 
@@ -42,7 +42,7 @@ drawn by hand-written code to show the look; Pinnule did not lay them out.
 | A modifier's word on its slant | starts 1.0 along the slant; the slant ends 0.46 past the word, so the word sets its length | start 1.0 (0.81 to 1.45), tail 0.46 (up to 0.81), n about 1440 |
 | A modifier's word beside the subject divider | the slant stands close enough (0.95 before the divider in EB Garamond) that the divider's lower end points into the body of the first letter, between its base and its x-height, and the word starts just past that end | *Key* p. 44 s. 3 (84 percent of the way up the body), p. 45 s. 10 (7), p. 46 s. 6 (70); the word starts 0.2 to 0.75 past the end |
 | Joined modifiers | dashed line 1.5 below the main line; each word starts about 1.0 past it (2.5 to 3.0 along the slant), except the last, which stands right of the line's end and starts as an ordinary modifier does, or lower where a divider is in the way (0.7, 1.25, 1.3 and 1.85) | *Key* p. 44 s. 3, p. 45 s. 10 and 13, p. 46 s. 6 |
-| Adverb of a whole phrase | a triangle under the corner, then its slant | *Key* p. 43 s. 8 |
+| Adverb of a whole phrase | two lines that meet under the corner, one from the preposition's slant above it and one from the object's line, then the adverb's slant from where they meet (owner, 2026-12-16) | *Key* p. 43 s. 8 |
 | A blocked connector | down, across, down | *Key* p. 94 s. 6, p. 97 |
 
 Lengths are in tall letters (the height of "d"; 0.704 em in EB Garamond).
