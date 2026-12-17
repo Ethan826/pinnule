@@ -89,25 +89,25 @@ layoutDescendersLineSpec =
           -- within 70 of it.
           faultsOf [ ink "a" (-300) 1100 ] adverbAtJunction
             `shouldEqual` Right []
-    it "spaces a coordination's slants 4425 apart, with no descenders"
+    it "spaces a coordination's slants 4143 apart, with no descenders"
       $ deferred \_ →
           map hangingXs (drawnWith [] (subjectWith coordinated))
-            `shouldEqual` Right [ whole 400, whole 4825, whole 9351 ]
+            `shouldEqual` Right [ whole 400, whole 4543, whole 8711 ]
     it "moves a coordination whole when only its second slant meets a g"
       $ deferred \_ → do
           -- The fifth x is a g, its box from 4240 to 5200, under the
-          -- second slant at 4825 alone. The coordination moves whole until
-          -- that slant stands at 5200 + 130 = 5330, the first at 905. The
+          -- second slant at 4543 alone. The coordination moves whole until
+          -- that slant stands at 5200 + 133 = 5333, the first at 1190. The
           -- last g, from 10000 to 10960, lies where the fit puts "o",
           -- which must clear it too.
           map (Array.take 2 <<< hangingXs)
             (drawnWith gInk (subjectWith coordinated))
-            `shouldEqual` Right [ whole 905, whole 5330 ]
+            `shouldEqual` Right [ whole 1190, whole 5333 ]
           faultsOf gInk (subjectWith coordinated) `shouldEqual` Right []
-    it "clears a deep g with a coordination's slants below its dotted line"
+    it "clears a deep g with a coordination's slants below its dashed line"
       $ deferred \_ →
           -- g's box runs from 6160 to 7120 and 5000 down. The upper
-          -- slants clear it; the second's continuation below the dotted
+          -- slants clear it; the second's continuation below the dashed
           -- line would cross it where the coordination is not moved.
           faultsOf [ deepInk "g" 0 960 5000 ]
             ( clause

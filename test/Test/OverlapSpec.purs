@@ -4,7 +4,7 @@ import Prelude
 
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (fromInt)
-import Domain.Primitive (Pattern(..), mkStroke, rightward, slantDirection)
+import Domain.Primitive (Pattern(..), mkDirection, mkStroke, rightward)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Generators (at)
@@ -20,7 +20,7 @@ import Test.Spec.Assertions (shouldEqual)
 
 overlapSpec ∷ Spec Unit
 overlapSpec = describe "Test.Overlap, the clearance checker" do
-  it "places a slanted text box at its exact corners, in tenths" do
+  it "places a slanted text box at its exact scaled corners" do
     -- 10 × start + p (6, 8) + q (-8, 6) for p in {0, 4800} and q in
     -- {-1280, 320}, from the origin.
     slantedBox `shouldEqual` Just
@@ -53,11 +53,14 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
     -- A light slant along (3, 4) turning level at the origin (owner
     -- ruling R6): its outer end corner lies 375 × (-4, 3) / 5 = (-300,
     -- 225) tenths off, the horizontal's lower edge 375 below, and the
-    -- tip where they meet a quarter width, -187.5 tenths, left, taken
-    -- at -188. A box from (-16, 32) to (-14, 34) units lies in the
-    -- miter, past the slant's end and left of the horizontal's.
+    -- miter tip at (-18.75, 37.5). A box from (-16, 32) to (-14, 34)
+    -- lies in the miter, past the slant's end and left of the horizontal.
     lightCorner `shouldEqual` Just
-      [ vertex 0 0, vertex (-300) 225, vertex (-188) 375, vertex 0 375 ]
+      [ vertex 0 0
+      , vertex (-300) 225
+      , { x: BigInt.fromInt (-177938), y: BigInt.fromInt 355875 }
+      , vertex 0 375
+      ]
     (interiorsMeet <$> notchBox <*> lightCorner) `shouldEqual` Just true
     (interiorsMeet <$> notchBox <*> lightStroke (-300) (-400) 0 0)
       `shouldEqual` Just false
@@ -98,13 +101,15 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
   meets segment = interiorsMeet <$> slantedBox <*> segment
 
 slantedBox ∷ Maybe Polygon
-slantedBox = textQuadrilateral
-  { start: at 0 0
-  , direction: slantDirection
-  , advance: BigInt.fromInt 4800
-  , above: BigInt.fromInt 1280
-  , below: BigInt.fromInt 320
-  }
+slantedBox = do
+  direction ← mkDirection 3 4
+  textQuadrilateral
+    { start: at 0 0
+    , direction
+    , advance: BigInt.fromInt 4800
+    , above: BigInt.fromInt 1280
+    , below: BigInt.fromInt 320
+    }
 
 -- | A horizontal text box from x = 0 to 1000, y = -80 to 20.
 levelBox ∷ Maybe Polygon
@@ -152,9 +157,9 @@ moved ∷ Int → Polygon → Polygon
 moved steps polygon = map shift polygon
   where
   shift point =
-    { x: point.x + BigInt.fromInt (8 * steps)
-    , y: point.y - BigInt.fromInt (6 * steps)
+    { x: point.x + BigInt.fromInt (949 * 8 * steps)
+    , y: point.y - BigInt.fromInt (949 * 6 * steps)
     }
 
 vertex ∷ Int → Int → { x ∷ BigInt, y ∷ BigInt }
-vertex x y = { x: BigInt.fromInt x, y: BigInt.fromInt y }
+vertex x y = { x: BigInt.fromInt (949 * x), y: BigInt.fromInt (949 * y) }

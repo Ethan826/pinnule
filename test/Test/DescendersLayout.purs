@@ -61,7 +61,7 @@ drawnWith inks diagram = styleWith inks >>= drawn
 
 faultsOf ∷ Array (Tuple String Ink) → Diagram → Either String (Array String)
 faultsOf inks diagram =
-  clearanceFaults (descendingMetrics inks) (fromInt 175) <$> drawnWith inks
+  clearanceFaults (descendingMetrics inks) (fromInt 225) <$> drawnWith inks
     diagram
 
 -- | Where each slant hanging from the baseline attaches, left to right.

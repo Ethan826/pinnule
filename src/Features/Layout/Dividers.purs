@@ -7,12 +7,9 @@
 -- |
 -- | The complement divider stands on the line and leans back, up and to
 -- | the left, toward what the complement belongs to (reference 2.4, HL p.
--- | 51: it "slants toward the subject"). No source gives its slope or its
--- | length. It follows the complement tick slope up and left and rises the
--- | object divider's rise rounded down to the tick's lattice,
--- | so that its top is a whole point (P3-T01 ruling 3, the owner's, with
--- | no published source; `complementDividerRise`). The style refuses
--- | settings whose rounded rise would not show (correction 2, F1).
+-- | 51: it "slants toward the subject"). G2b rulings 1 and 2 set the
+-- | slope and the heights. Heights start at the adjoining edge, and the
+-- | complement tick rounds to the nearest whole step.
 module Features.Layout.Dividers
   ( Standing
   , dividerFragment
@@ -29,6 +26,7 @@ import Domain.Geometry
   ( Point(..)
   , Units
   , divideRoundingDown
+  , divideRoundingUp
   , fromInt
   , negateUnits
   , times
@@ -36,23 +34,34 @@ import Domain.Geometry
 import Domain.Primitive (Segment, segmentBounds)
 import Domain.Primitive (Primitive(..)) as Primitive
 import Features.Layout.StrokePolygon (slantPolygonWith, uprightPolygon)
-import Features.Layout.Settings (complementDividerRise)
-import Features.Layout.Style (Style, settingsOf, strokeFor)
+import Features.Layout.Settings (hundredths, markLength, tickRise)
+import Features.Layout.Style
+  ( Style
+  , halfStroke
+  , settingsOf
+  , strokeFor
+  , tallLetterOf
+  )
 
 -- | A divider and the height of the line it stands on.
-type Standing = { divider ∷ Divider, height ∷ Units }
+type Standing = { divider ∷ Divider, height ∷ Units, lineRole ∷ Role }
 
 -- | The divider standing on its line at x = 0.
 dividerFragment ∷ Style → Standing → Fragment
 dividerFragment style standing = case standing.divider of
-  SubjectPredicate role → upright role subjectTop settings.subjectDividerDrop
+  SubjectPredicate role → upright role subjectTop subjectBottom
   DirectObject role → upright role (fromInt 0) objectTop
   Complement role → leaningFragment style role standing.height
-    (complementDividerRise settings)
+    (tickRise tallLetter edge settings.complementDividerRise)
   where
   settings = settingsOf style
-  subjectTop = negateUnits settings.subjectDividerRise
-  objectTop = negateUnits settings.objectDividerRise
+  tallLetter = tallLetterOf style
+  edge = halfStroke style standing.lineRole
+  fromEdge length = edge <> divideRoundingUp (markLength tallLetter length)
+    hundredths
+  subjectTop = negateUnits (fromEdge settings.subjectDividerRise)
+  subjectBottom = fromEdge settings.subjectDividerDrop
+  objectTop = negateUnits (fromEdge settings.objectDividerRise)
   upright role fromY toY = uprightFragment style role standing.height
     { from: fromY, to: toY }
 

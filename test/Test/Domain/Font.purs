@@ -163,6 +163,7 @@ tableWith
 tableWith perEm advanceTable descenderTable = ado
   unitsPerEm ← mkPositive perEm
   ascender ← mkPositive 1007
+  tallLetter ← mkPositive 704
   descender ← mkLength (fromInt 298)
   advances ← traverse advanceOf
     (NonEmptyArray.snoc advanceTable (Tuple 120068 1000))
@@ -172,6 +173,7 @@ tableWith perEm advanceTable descenderTable = ado
       { family: "Sample"
       , unitsPerEm
       , ascender
+      , tallLetter
       , descender
       , advances
       , descenders

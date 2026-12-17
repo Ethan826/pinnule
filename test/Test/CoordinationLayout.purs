@@ -1,5 +1,5 @@
 -- | Drawings of an analysis paired with the crossings layout records as it
--- | draws them, each dotted line with its own conjuncts' slants, the only
+-- | draws them, each dashed line with its own conjuncts' slants, the only
 -- | strokes that line may cross (`Features.Layout.layoutCrossings`,
 -- | `Test.CoordinationChecks`, P2-T04b review rounds 2 and 3, F3 and F4),
 -- | each diagram laid out once (review round 3, F1).

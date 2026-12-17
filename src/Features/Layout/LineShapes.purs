@@ -5,7 +5,7 @@
 -- | it and runs down along a positive multiple of the modifier slope. A
 -- | stroke that starts where a hanging segment ends and runs down along
 -- | the slant continues the same slant, as a coordination of modifiers
--- | carries each conjunct's slant on below its dotted line.
+-- | carries each conjunct's slant on below its dashed line.
 module Features.Layout.LineShapes
   ( boxPolygon
   , hangingSlants

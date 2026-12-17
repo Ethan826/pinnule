@@ -1,9 +1,8 @@
 -- | What makes settings drawable (T03 ruling 7 with R1, T04 ruling 3 and
 -- | T04b ruling 4): each length in range, and each relation layout relies
 -- | on. A failure names its field or its relation. Every relation is
--- | decided on whole units, doubled where a half would be rounded. Since
--- | T04b no relation reads the metrics: a word's descenders may cross its
--- | line, so the descent bounds nothing here.
+-- | decided on whole units. The tall-letter metric sets the default
+-- | divider heights (G2b ruling 2).
 module Features.Layout.StyleChecks
   ( lengthFailures
   , relationFailures
@@ -13,13 +12,21 @@ import Prelude
 
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
-import Domain.Geometry (Units, fromInt)
-import Domain.Slope (tickDimensions)
+import Domain.Geometry
+  ( Units
+  , divideRoundingUp
+  , fromInt
+  , halfRoundedUp
+  , negateUnits
+  )
 import Features.Layout.Settings
   ( Line
   , Settings
   , StyleFailure(..)
-  , complementDividerRise
+  , gapForWidth
+  , hundredths
+  , markLength
+  , tickRise
   )
 
 -- | A line's settings with the name of its role.
@@ -31,70 +38,67 @@ type NamedLine = { role ∷ String, line ∷ Line }
 -- | a length of at least two, so a baseline has positive length whatever
 -- | its words measure (T04 ruling 3, c). A divider of no height is not
 -- | drawn, and the band height divides.
-lengthFailures ∷ Settings → Array StyleFailure
-lengthFailures settings = Array.catMaybes
+lengthFailures ∷ Units → Settings → Array StyleFailure
+lengthFailures tallLetter settings = Array.catMaybes
   [ positive "fontSize" settings.fontSize
   , notNegative "textGap" settings.textGap
   , notNegative "hangGap" settings.hangGap
   , notNegative "slotGap" settings.slotGap
   , positive "wordPadding" settings.wordPadding
-  , positive "subjectDividerRise" settings.subjectDividerRise
-  , positive "subjectDividerDrop" settings.subjectDividerDrop
-  , positive "objectDividerRise" settings.objectDividerRise
+  , positive "subjectDividerRise" (resolve settings.subjectDividerRise)
+  , positive "subjectDividerDrop" (resolve settings.subjectDividerDrop)
+  , positive "objectDividerRise" (resolve settings.objectDividerRise)
+  , positive "complementDividerRise" (resolve settings.complementDividerRise)
   , notNegative "attachmentGap" settings.attachmentGap
-  , notNegative "slantExtension" settings.slantExtension
+  , notNegative "slantExtension" (resolve settings.slantExtension)
   , notNegative "possessiveLeg" settings.possessiveLeg
   , positive "bandHeight" settings.bandHeight
   , notNegative "margin" settings.margin
   ]
+  where
+  resolve = markLength tallLetter
 
 -- | The relations, for every role, since a diagram may give any line any
 -- | role (T03 round 3, F2): first each word's body clear of its line,
 -- | then each slant's word clear of the line it hangs from, then each
--- | divider's visibility. The complement divider rises the object
--- | divider's rise rounded down to the tick's lattice, so it is checked at
--- | that rounded rise: a rise that passes for the object divider may round
--- | down to none (P3-T01 correction 2, F1).
-relationFailures ∷ Settings → Array StyleFailure
-relationFailures settings =
-  Array.mapMaybe (clearOfLine "textGap" settings.textGap) roles
+-- | divider's visibility, using its rise rounded to the lattice for the
+-- | complement divider (G2b ruling 2).
+relationFailures ∷ Units → Settings → Array StyleFailure
+relationFailures tallLetter settings =
+  Array.mapMaybe textClear roles
     <> Array.mapMaybe (clearOfLine "hangGap" settings.hangGap) roles
-    <> Array.concatMap (visibility settings) dividers
+    <> Array.concatMap visible roles
   where
   roles = linesOf settings
-  dividers =
-    [ { field: "subjectDividerRise", height: settings.subjectDividerRise }
-    , { field: "subjectDividerDrop", height: settings.subjectDividerDrop }
-    , { field: "objectDividerRise", height: settings.objectDividerRise }
-    , { field: "objectDividerRise rounded down to " <> show tickDimensions.fall
-      , height: complementDividerRise settings
-      }
-    ]
+  textClear named = clearOfLine "textGap"
+    (gapForWidth settings named.line.width)
+    named
+  visible named = visibility tallLetter settings named
 
--- | T04b ruling 4, replacing T04 ruling 3 (a). A word stands the text gap
--- | above the center of its line, and a slant's word the text gap off its
--- | slant, so its body clears the line's stroke when the gap is more than
--- | half the line's width: twice the gap more than the width. Its
--- | descenders may cross the line. A slant's word lies at least the hang
--- | gap below the center of the line it hangs from, so the same holds for
--- | the hang gap. The upper cap extends less than half the stroke width
--- | vertically, so the text gap keeps it below the bodies of the words
--- | there.
+-- | A center gap clears a line when twice the gap exceeds the width.
+-- | Text gaps are adjusted to the width of each carrier (G2b ruling 4).
 clearOfLine ∷ String → Units → NamedLine → Maybe StyleFailure
 clearOfLine field gap { role, line }
   | twice gap > line.width = Nothing
   | otherwise = Just (touchesLine field role)
 
 -- | T04 ruling 3 (b). A divider stands on the center of the baseline it
--- | crosses or rises from, so half the baseline's width hides it; at least
--- | one full stroke width must show beyond the baseline's edge: twice the
--- | height at least three times the width. The baseline may have any role.
-visibility
-  ∷ Settings → { field ∷ String, height ∷ Units } → Array StyleFailure
-visibility settings divider = Array.mapMaybe shows (linesOf settings)
+-- | crosses or rises from. At least one stroke width must show beyond
+-- | the edge. The complement's rise is checked after rounding.
+visibility ∷ Units → Settings → NamedLine → Array StyleFailure
+visibility tallLetter settings { role, line } = Array.mapMaybe shows
+  [ { field: "subjectDividerRise", height: resolve settings.subjectDividerRise }
+  , { field: "subjectDividerDrop", height: resolve settings.subjectDividerDrop }
+  , { field: "objectDividerRise", height: resolve settings.objectDividerRise }
+  , { field: "complementDividerRise", height: tick }
+  ]
   where
-  shows { role, line }
-    | twice divider.height < line.width <> twice line.width =
+  edge = halfRoundedUp line.width
+  resolve length = divideRoundingUp (markLength tallLetter length) hundredths
+  tick = tickRise tallLetter edge settings.complementDividerRise
+    <> negateUnits edge
+  shows divider
+    | divider.height < line.width =
         Just (hiddenBeyond divider.field role)
     | otherwise = Nothing
 
@@ -112,7 +116,7 @@ touchesLine field role = Unmet (field <> " > " <> role <> " width / 2")
 -- | Relation (b) unmet, for a divider and a role.
 hiddenBeyond ∷ String → String → StyleFailure
 hiddenBeyond field role =
-  Unmet (field <> " ≥ " <> role <> " width / 2 + " <> role <> " width")
+  Unmet (field <> " ≥ " <> role <> " width")
 
 twice ∷ Units → Units
 twice length = length <> length

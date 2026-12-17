@@ -38,8 +38,8 @@ layoutCoordinatedCountSpec =
       }
         `shouldEqual`
           { outcomes: [ "drawn", "drawn", "drawn" ]
-          , calls: [ 209, 1609, 3009 ]
-          , steps: [ 1400, 1400 ]
+          , calls: [ 41, 265, 489 ]
+          , steps: [ 224, 224 ]
           }
 
 -- | "I sat for apples and by me." nested the levels given, drawn, each

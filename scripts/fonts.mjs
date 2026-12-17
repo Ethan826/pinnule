@@ -7,7 +7,8 @@
 //
 // Facts it checks: source.json has every field and pins each URL to a
 // 40-hex commit; the id matches the directory; metrics.json exists, is
-// well formed, and records that it was built from exactly the pinned font
+// well formed, has a positive whole tall-letter height (G2b ruling 8),
+// and records that it was built from exactly the pinned font
 // and license hashes and instance; LICENSE.txt exists and hashes to the
 // pinned value; embed.json exists, names embed.woff, records that it was
 // built from the pinned font hash and instance, and records exactly the
@@ -15,7 +16,7 @@
 // 4); embed.woff exists and hashes to embed.json's sha256; descenders.json
 // is well formed and matches metrics.json and source.json (P2-T04d ruling
 // 9, scripts/fonts-descenders.mjs). Blind spot: it cannot check that
-// metrics.json matches the font's real advances, that embed.woff covers
+// metrics.json agrees with the outlines and advances, that embed.woff covers
 // the code points embed.json records, or that descenders.json holds every
 // glyph with ink below the baseline: a real descender left out, or a box
 // drawn too small, passes. Only rebuilding with tools/fonts/build.py, with
@@ -53,7 +54,7 @@ const idFindings = (name, source, metrics) => [
 ]
 
 const shapeFindings = (name, metrics) => [
-  ...["unitsPerEm", "ascender"]
+  ...["unitsPerEm", "ascender", "tallLetter"]
     .filter((field) => !isPositiveInteger(metrics[field]))
     .map((field) =>
       `${name}: metrics.json ${field} is not a positive integer`),

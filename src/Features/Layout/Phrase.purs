@@ -77,7 +77,7 @@ import Features.Layout.PhraseParts
   )
 import Features.Layout.PhraseSearch (searchedParts)
 import Features.Layout.Precision (Precision)
-import Features.Layout.Slant (slantWord)
+import Features.Layout.Slant (SlantWord(..), slantWord)
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, sizeOf)
 import Features.Layout.TextBox (TextSize)
@@ -121,7 +121,7 @@ preparedPhrase
 preparedPhrase measures style hanging phrase = do
   size ← measured (sizeOf style phrase.preposition)
   objectSize ← objectWordsSize style phrase.object
-  let principal = principalOf style hanging size
+  let principal = principalOf style PrepositionWord hanging size
   ofPreposition ← dependentsFrom measures.hang style principal
     phrase.dependents
   object ← objectMeasure style measurePart measures.precision
@@ -142,7 +142,7 @@ knownOf ∷ Style → Hanging → PhraseBranch → TextSize → Known
 knownOf style hanging phrase size =
   { plain: Array.null phrase.phraseDependents, word: word.extent }
   where
-  word = slantWord style hanging.attachment phrase.preposition size
+  word = slantWord style hanging phrase.preposition size
 
 -- | The phrase hung from its search, lowered as asked, with the objects
 -- | measured so far; and what it surely draws hung from a step, if that

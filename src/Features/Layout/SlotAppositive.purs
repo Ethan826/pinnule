@@ -113,10 +113,18 @@ closedAfter
   ∷ Style → Units → Group → Units → Either LayoutFailure Appositive
 closedAfter style line local gap = do
   size ← measured (sizeOf style closingLabel)
-  start ← clearAcross style line (partOf (groupFragment style line local))
-    (partOf (groupFragment style line (labelGroup closingLabel size zero)))
+  start ← clearAcross style local.lineRole line
+    (partOf (groupFragment style line local))
+    ( partOf
+        ( groupFragment style line
+            (labelGroup local.lineRole closingLabel size zero)
+        )
+    )
     (closingFloor style local gap)
-  pure { opening: local, closing: labelGroup closingLabel size start }
+  pure
+    { opening: local
+    , closing: labelGroup local.lineRole closingLabel size start
+    }
   where
   zero = fromInt 0
 
@@ -136,7 +144,8 @@ closingFloor style local gap = maybe afterWords (max afterWords <<< padded)
 distanceAfter
   ∷ Style → Units → Group → Appositive → Units → Either LayoutFailure Units
 distanceAfter style line noun appositive gap =
-  clearAcross style line (partOf nounFragment) (partOf whole) fitted
+  clearAcross style noun.lineRole line (partOf nounFragment) (partOf whole)
+    fitted
   where
   margin = sixteenthOfEm (settingsOf style)
   nounFragment = groupFragment style line noun

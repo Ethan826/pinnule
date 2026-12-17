@@ -33,7 +33,7 @@ import Type.Proxy (Proxy(..))
 -- | What joins two neighboring items of a coordination.
 data Joiner
   -- | A conjunction written in the sentence: "and" in "Both friend and foe
-  -- | applauded." It is written in its gap beside the fork's dotted joiner
+  -- | applauded." It is written in its gap beside the fork's dashed joiner
   -- | (notation reference, section 2.13).
   = Conjunction String
   -- | A conjunction the sentence leaves out, which the analysis names:
@@ -58,7 +58,7 @@ instance Show Joiner where
 -- |   and "foe" in the same sentence. One joiner per gap, by construction.
 -- | - `correlative`: the first word of a correlative pair, if there is
 -- |   one: "Both" in the same sentence. It is written beside the first
--- |   gap's conjunction, joined to it by a short dotted line (section
+-- |   gap's conjunction, joined to it by a short dashed line (section
 -- |   2.14).
 type Coordinated a =
   { first ∷ a

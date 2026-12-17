@@ -22,7 +22,13 @@ import Data.Either (Either)
 import Data.Foldable (foldl)
 import Domain.Diagram (Role(..))
 import Domain.Fragment (Drawn, Fragment, extentOfShapes, unconnected)
-import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
+import Domain.Geometry
+  ( Point(..)
+  , Units
+  , divideRoundingUp
+  , fromInt
+  , negateUnits
+  )
 import Domain.Primitive
   ( Primitive(..)
   , Segment
@@ -34,7 +40,11 @@ import Domain.Shear (Heading(..), Stroke, rayOn)
 import Features.Layout.Connector (lengthenToClearRay)
 import Features.Layout.Style
   ( Style
+  , halfStroke
+  , hundredths
+  , markLength
   , settingsOf
+  , tallLetterOf
   , sixteenthOfEm
   , sizeOf
   , strokeFor
@@ -64,13 +74,15 @@ portLine style shape size =
   { line: { from: at left zero, to: at end zero, stroke: primary }
   , start: at wordX (negateUnits settings.textGap)
   , divider:
-      { from: at dividerX (negateUnits settings.subjectDividerRise)
-      , to: at dividerX settings.subjectDividerDrop
+      { from: at dividerX (negateUnits (fromEdge settings.subjectDividerRise))
+      , to: at dividerX (fromEdge settings.subjectDividerDrop)
       , stroke: primary
       }
   }
   where
   settings = settingsOf style
+  fromEdge length = halfStroke style Primary <>
+    divideRoundingUp (markLength (tallLetterOf style) length) hundredths
   primary = strokeFor style Primary
   zero = fromInt 0
   left = negateUnits (fromInt shape.width)

@@ -2,6 +2,7 @@
 module Domain.Slope
   ( Slope
   , Dimensions
+  , NormalCoefficients
   , SlopeTable
   , Axis
   , threeFour
@@ -10,6 +11,7 @@ module Domain.Slope
   , fortyEightFiftyFive
   , allSlopes
   , dimensions
+  , bezoutNormal
   , slopes
   , modifierSlant
   , connector
@@ -33,7 +35,11 @@ import JS.BigInt as BigInt
 
 type Dimensions = { run ∷ Int, fall ∷ Int, length ∷ Int }
 
-newtype Slope = Slope Dimensions
+newtype Slope = Slope { triangle ∷ Dimensions, normal ∷ NormalCoefficients }
+
+type NormalCoefficients = { x ∷ Int, y ∷ Int }
+
+type EuclideanStep = { remainder ∷ Int, x ∷ Int, y ∷ Int }
 
 -- | A connector is upright in the same shear as a modifier slant.
 type SlopeTable = { shared ∷ Slope, forkArm ∷ Slope, complementTick ∷ Slope }
@@ -42,27 +48,28 @@ type SlopeTable = { shared ∷ Slope, forkArm ∷ Slope, complementTick ∷ Slop
 type Axis = { x ∷ Int, y ∷ Int, length ∷ Int }
 
 threeFour ∷ Slope
-threeFour = Slope { run: 3, fall: 4, length: 5 }
+threeFour = primitiveSlope { run: 3, fall: 4, length: 5 }
 
 thirtyThreeFiftySix ∷ Slope
-thirtyThreeFiftySix = Slope { run: 33, fall: 56, length: 65 }
+thirtyThreeFiftySix = primitiveSlope { run: 33, fall: 56, length: 65 }
 
 twentyTwentyOne ∷ Slope
-twentyTwentyOne = Slope { run: 20, fall: 21, length: 29 }
+twentyTwentyOne = primitiveSlope { run: 20, fall: 21, length: 29 }
 
 fortyEightFiftyFive ∷ Slope
-fortyEightFiftyFive = Slope { run: 48, fall: 55, length: 73 }
+fortyEightFiftyFive = primitiveSlope { run: 48, fall: 55, length: 73 }
 
 allSlopes ∷ Array Slope
 allSlopes =
   [ threeFour, thirtyThreeFiftySix, twentyTwentyOne, fortyEightFiftyFive ]
 
--- | The directions used by layout, one setting per independent role.
+-- | G2b ruling 1: modifier slants and connectors share their direction.
+-- | Fork arms keep their direction until G3.
 slopes ∷ SlopeTable
 slopes =
-  { shared: threeFour
+  { shared: thirtyThreeFiftySix
   , forkArm: threeFour
-  , complementTick: threeFour
+  , complementTick: fortyEightFiftyFive
   }
 
 modifierSlant ∷ Slope
@@ -96,7 +103,11 @@ cornerPartsPerUnit ∷ BigInt
 cornerPartsPerUnit = BigInt.fromInt cornerScale
 
 dimensions ∷ Slope → Dimensions
-dimensions (Slope triangle) = triangle
+dimensions (Slope slope) = slope.triangle
+
+-- | A whole offset with fall · x − run · y = 1 (G2b ruling 9 and R16).
+bezoutNormal ∷ Slope → NormalCoefficients
+bezoutNormal (Slope slope) = slope.normal
 
 -- | Twice the LCM of the lengths holds half a width in every stroke's
 -- | unit normal exactly, including half units for level and upright lines.
@@ -118,3 +129,26 @@ slopeAxes slope =
   }
   where
   { run, fall, length } = dimensions slope
+
+-- | The approved triples are primitive, so their legs are coprime.
+-- | Start the extended Euclidean algorithm (Knuth, TAOCP vol. 1,
+-- | §1.2.1) with coefficients for fall and run in the signed identity.
+primitiveSlope ∷ Dimensions → Slope
+primitiveSlope triangle = Slope { triangle, normal: extendedEuclid fall run }
+  where
+  fall = { remainder: triangle.fall, x: 1, y: 0 }
+  run = { remainder: triangle.run, x: 0, y: -1 }
+
+-- | Each remainder equals fall · x − run · y. The last nonzero
+-- | remainder is the gcd, so its coefficients give the unit numerator.
+extendedEuclid ∷ EuclideanStep → EuclideanStep → NormalCoefficients
+extendedEuclid previous current
+  | current.remainder == 0 = { x: previous.x, y: previous.y }
+  | otherwise = extendedEuclid current next
+      where
+      quotient = previous.remainder / current.remainder
+      next =
+        { remainder: previous.remainder `mod` current.remainder
+        , x: previous.x - quotient * current.x
+        , y: previous.y - quotient * current.y
+        }

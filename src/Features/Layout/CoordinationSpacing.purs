@@ -8,13 +8,13 @@
 -- |   the line), and an em / 16 below the edge of the line's stroke,
 -- |   taken as the heaviest the style draws, since the label is text
 -- |   (P2-T04b review round 5, F4; continuation ruling 6);
--- | - the dotted line stands at the least depth whose stroke lies an
+-- | - the dashed line stands at the least depth whose stroke lies an
 -- |   em / 16, the hair text keeps from a stroke (T04b ruling 1), below
--- |   every label's box: the box's bottom, the hair, and half the dotted
+-- |   every label's box: the box's bottom, the hair, and half the dashed
 -- |   stroke's width, rounded up;
 -- | - each conjunct hangs from the point where its slant crosses the
 -- |   least depth on the modifier lattice at or below the
--- |   dotted line, so that it hangs as it would from a line there;
+-- |   dashed line, so that it hangs as it would from a line there;
 -- | - a gap is at least as wide as lets its label's box lie the hair
 -- |   beyond both slants' strokes, measured at right angles to them, as
 -- |   the clearance oracle measures (`Features.Layout.Clearance`): for a
@@ -57,7 +57,7 @@ import Features.Layout.Style
   )
 
 -- | What the spacing is worked from: the hair, the width of a conjunct's
--- | slant, half the dotted stroke's width rounded up, the depth of a
+-- | slant, half the dashed stroke's width rounded up, the depth of a
 -- | label's box's top below the line, and the font's ascent and descent.
 type Margins =
   { hair ∷ Units
@@ -75,7 +75,7 @@ marginsOf style role joinerRole =
   { hair
   , slantWidth: strokeWidth (strokeFor style role)
   , halfConnector: halfRoundedUp (strokeWidth (strokeFor style joinerRole))
-  , labelTop: max (dropBelowLine style) belowStroke
+  , labelTop: max (dropBelowLine style role) belowStroke
   , ascent: font.ascent
   , descent: font.descent
   }
@@ -88,7 +88,7 @@ marginsOf style role joinerRole =
 labelBaseline ∷ Margins → Units
 labelBaseline margins = margins.labelTop <> margins.ascent
 
--- | How far below the line the dotted line's center stands.
+-- | How far below the line the dashed line's center stands.
 lineDepth ∷ Margins → Units
 lineDepth margins =
   labelBottom margins <> margins.hair <> margins.halfConnector

@@ -65,8 +65,8 @@ faultsOf metrics placed =
   }
 
 -- | Each connector that does not start on its anchor and end on its
--- | clause's port, the top line's right end, a whole multiple of 4 units
--- | below and 3/4 of that to the right.
+-- | clause's port, the top line's right end, a whole multiple of 56 units
+-- | below and 33/56 of that to the right.
 latticeFaults ∷ Checked → { faults ∷ Array String, connectors ∷ Int }
 latticeFaults { placed, anchors } =
   { faults: Array.catMaybes
@@ -84,16 +84,16 @@ latticeFaults { placed, anchors } =
     | otherwise = Nothing
   fault what connector = Just (what <> show connector)
 
--- | Whether the connector drops a whole multiple of 4 units, and runs 3
--- | right for every 4 down, exactly.
+-- | Whether the connector drops a whole multiple of 56 units, and runs 33
+-- | right for every 56 down, exactly.
 onLattice ∷ Segment → Boolean
 onLattice { from: Point from, to: Point to } =
   drop > zero && drop `mod` four == zero && four * run == three * drop
   where
   drop = toBigInt to.y - toBigInt from.y
   run = toBigInt to.x - toBigInt from.x
-  four = BigInt.fromInt 4
-  three = BigInt.fromInt 3
+  four = BigInt.fromInt 56
+  three = BigInt.fromInt 33
 
 -- | A synthetic clause's port, as placed: its top line's right end.
 portOf ∷ Array Primitive → Maybe Point

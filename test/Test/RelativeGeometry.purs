@@ -2,7 +2,7 @@
 -- | task's table), each fact read from the drawing's primitives alone
 -- | (`Test.RelativeDrawn`, `Test.RelativeRuns`), on every row and every
 -- | clause of it (`Test.RelativeRows`): each clause's own line in the
--- | modifier-line stroke, pieces and all, and each connector dotted in
+-- | modifier-line stroke, pieces and all, and each connector dashed in
 -- | the connector stroke from a line to the line holding the relative,
 -- | in that stroke too; each port where its row's place puts it on the
 -- | line its relative stands on (`Test.RelativePorts`), its upward ray
@@ -98,7 +98,7 @@ faultsIn ids rule = withGaramond (garamondSettings unit) \metrics style →
   named row = map ((row.id <> ": ") <> _)
 
 -- | Each clause's own line, every piece of it, solid in the
--- | modifier-line stroke; each connector dotted in the connector stroke,
+-- | modifier-line stroke; each connector dashed in the connector stroke,
 -- | from a level line to one in the modifier-line stroke. Where on its
 -- | line the port stands is `portFactsIn`'s to check.
 strokeFaults ∷ Rule

@@ -72,6 +72,7 @@ fontOf metrics descenders = fontTable
   { family: metrics.family
   , unitsPerEm: metrics.unitsPerEm
   , ascender: metrics.ascender
+  , tallLetter: metrics.tallLetter
   , descender: metrics.descender
   , advances: metrics.advances
   , descenders: descenders.descenders

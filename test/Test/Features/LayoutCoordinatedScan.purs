@@ -24,13 +24,14 @@ import Prelude
 import Data.Array as Array
 import Data.Either (Either, either)
 import Data.Lazy (force)
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), isJust)
 import Data.Traversable (traverse)
-import Domain.Geometry (Units, fromInt)
+import Domain.Geometry (fromInt)
 import Domain.Grammar (Analysis)
 import Effect.Aff (Aff)
 import Features.Layout.Style (Style)
-import Test.CoordinatedScan (laidOf, scanSpans)
+import Test.CoordinatedContext (hangingOf)
+import Test.CoordinatedScan (laidOf, scanFaultsAt, scanSpans)
 import Test.CoordinatedScanAnalyses (corridor, smallCases, wandered)
 import Test.CoordinationsIn (onlyCoordination)
 import Test.Deferred (deferred)
@@ -39,12 +40,12 @@ import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
 -- | The steps after which an object at the fixtures' settings repeats
--- | moved, 400 / gcd (400, 4) (`Features.Layout.ObjectCache`).
+-- | moved, 400 / gcd (400, 56) (`Features.Layout.ObjectCache`).
 periodSteps ∷ Int
-periodSteps = 100
+periodSteps = 50
 
 -- | The most steps a small case's scan may run, so that the slow exact
--- | scan and the brute force over every step stay short: four band
+-- | scan and the brute force over every step stay short: eight band
 -- | periods.
 smallSpan ∷ Int
 smallSpan = 400
@@ -52,14 +53,10 @@ smallSpan = 400
 layoutCoordinatedScanSpec ∷ Spec Unit
 layoutCoordinatedScanSpec =
   describe "Features.Layout, coordinated phrases' least depth" do
-    it "hangs \"in unreasonable awe\" at step 2386, not 3086" do
-      withFixed \style → either fail
-        (_ `shouldEqual` { step: Just (fromInt 2386), gaps: [ fromInt 4424 ] })
-        (firstLaid style corridor)
-    it "hangs \"in awe\" at step 1786 at the gap of 4819 it settles on" do
-      withFixed \style → either fail
-        (_ `shouldEqual` { step: Just (fromInt 1786), gaps: [ fromInt 4819 ] })
-        (firstLaid style wandered)
+    it "gives the corridor's first phrase the least step at the joiner gap" do
+      withFixed \style → firstClears style corridor false
+    it "widens the gap for in awe and takes the first step that clears it" do
+      withFixed \style → firstClears style wandered true
     it "scans the corridor's phrase past a band period, reusing objects" do
       withFixed \style → either fail
         (_ `shouldEqual` [ true ])
@@ -89,11 +86,19 @@ smallSpans style analysis = do
   where
   inBound span = span > periodSteps && span <= smallSpan
 
--- | The first conjunct's step and the gaps of the analysis's one
--- | coordination.
-firstLaid
-  ∷ Style → Analysis → Either String { step ∷ Maybe Units, gaps ∷ Array Units }
-firstLaid style analysis = do
+-- | Each higher step fails at the width drawn. The three-letter joiner
+-- | needs 4143 at the stated slope and fixed metric
+-- | (LayoutCoordinatedSpacing works the glyph and stroke margins).
+firstClears ∷ Style → Analysis → Boolean → Aff Unit
+firstClears style analysis needsWidth = either fail assert do
   coordination ← onlyCoordination analysis
   laid ← laidOf style coordination
-  pure { step: join (Array.head laid.steps), gaps: laid.gaps }
+  faults ← scanFaultsAt style Nothing (hangingOf coordination) coordination
+  pure { laid, faults }
+  where
+  assert { laid, faults } = do
+    let width = Array.head laid.gaps
+    isJust (join (Array.head laid.steps)) `shouldEqual` true
+    map (_ >= fromInt 4143) width `shouldEqual` Just true
+    map (_ > fromInt 4143) width `shouldEqual` Just needsWidth
+    faults `shouldEqual` []

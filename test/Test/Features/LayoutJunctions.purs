@@ -1,15 +1,6 @@
--- | C05's phrases in EB Garamond (notation reference 2.8, P2-T03 ruling
--- | 3, owner ruling R6), read from the drawing's primitives alone: each
--- | phrase's object stands on a horizontal leaving its slant to the
--- | right; the slant ends at the junction, where the horizontal starts,
--- | and the two are drawn as one line turning there, a mitered corner,
--- | with no stroke running on past the junction; "of vibration" hangs
--- | from "rapidity"'s horizontal; and each junction is the first legal
--- | step at which every margin holds, which one step (3, 4) higher fails,
--- | each margin measured directly along the four axes layout draws on.
--- | "of the note" attaches on "pitch"'s slot's own stretch of line, not
--- | necessarily under the word, since its descender may move it past
--- | (owner ruling R1, P2-T04d).
+-- | C05's junctions, read from the drawing in EB Garamond. Each is
+-- | the lowest-numbered step that carries the preposition and clears
+-- | the shapes. "Of" hangs within "pitch"'s slot stretch (P2-T04d R1).
 module Test.Features.LayoutJunctions (layoutJunctionsSpec) where
 
 import Prelude
@@ -19,7 +10,13 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Domain.Geometry (displace)
-import Domain.Primitive (Drawing, Label, Primitive(..), Segment, slantDirection)
+import Domain.Primitive
+  ( Drawing
+  , Label
+  , Primitive(..)
+  , Segment
+  , slantDirection
+  )
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import JS.BigInt (BigInt)
@@ -33,6 +30,7 @@ import Test.Overlap (Polygon, strokeRectangle)
 import Test.PhraseAnalyses (pitchOfTheNote)
 import Test.PhraseChecks
   ( angleAllowanceOf
+  , carriesPreposition
   , clearBy
   , horizontalOf
   , labelsNamed
@@ -136,7 +134,7 @@ turnsAtJunctions drawing = Array.mapMaybe turns (slantedLabels drawing)
     , stroke: slant.stroke
     }
 
--- | Every stroke along (3, 4) that starts at a phrase's junction: a slant
+-- | Every stroke along (33, 56) that starts at a phrase's junction: a slant
 -- | running on past it.
 stubsPastJunctions ∷ Drawing → Array Segment
 stubsPastJunctions drawing = Array.filter fromJunction (segmentsOf drawing)
@@ -148,7 +146,7 @@ stubsPastJunctions drawing = Array.filter fromJunction (segmentsOf drawing)
     && downTheSlant segment
   downTheSlant segment = slopes (xOf segment.to - xOf segment.from)
     (yOf segment.to - yOf segment.from)
-  slopes x y = x > zero && BigInt.fromInt 4 * x == BigInt.fromInt 3 * y
+  slopes x y = x > zero && BigInt.fromInt 56 * x == BigInt.fromInt 33 * y
 
 -- | How far below the baseline the label's slant starts.
 startHeight ∷ Drawing → String → Maybe BigInt
@@ -209,8 +207,8 @@ phrasesOf drawing = Array.mapMaybe drawnFrom (slantedLabels drawing)
     slant ← ownSlant gap drawing label
     pure { object: standing.text, slant, horizontal }
 
--- | Whether every margin of ruling 3 holds at the junction drawn, and
--- | whether it holds one legal step, (3, 4), higher.
+-- | Whether every margin holds at the junction drawn, and
+-- | whether they hold one legal step, (33, 56), higher.
 junctionMargins ∷ TextMetrics → Drawing → Label → Maybe (Array Boolean)
 junctionMargins metrics drawing preposition = do
   slant ← ownSlant gap drawing preposition
@@ -230,7 +228,10 @@ marginsAt parts steps = ado
   line ← strokeRectangle (movedSegment offset parts.horizontal)
   words ← textPolygon parts.metrics (movedLabel offset parts.object)
   slant ← strokeRectangle drawnSlant
-  in allClear parts { line, words, slant }
+  advance ← advanceIn parts.metrics parts.preposition.text
+  in
+    allClear parts { line, words, slant }
+      && carriesPreposition parts.metrics parts.preposition advance drawnSlant
   where
   offset = stepsAlong steps
   drawnSlant = parts.slant { to = displace parts.slant.to offset }

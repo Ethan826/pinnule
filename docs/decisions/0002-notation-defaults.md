@@ -23,6 +23,9 @@ diagrams differ from later practice, and left the default to the owner.
 The default notation uses the newer form for both:
 
 - The objective complement follows the direct object, behind a backslash.
+  G2b sets its rise at 0.84 tall letters from the line’s upper edge. The
+  tick follows the exact slope (48, 55, 73) and ends at the nearest whole
+  step. See [print proportions](../research/2026-12-16-print-proportions.md).
 - An understood word is written as itself in parentheses, such as `(you)`
   or `(do)`, for every understood element, not only the imperative
   subject.

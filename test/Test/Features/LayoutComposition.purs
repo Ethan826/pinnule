@@ -1,16 +1,13 @@
--- | Horizontal composition by Kennedy's extents (R3), on diagrams built
--- | by hand. Shared arithmetic is in `Test.Features.Layout`'s header: band
--- | j holds 400 j < y ≤ 400 (j + 1); words occupy bands -5 to -1 from
--- | their start to their end; a divider at x occupies x - 75 to x + 75; a
--- | light slant attached at a has its top corners at (a - 30, 22.5) and
--- | (a + 30, -22.5); its label's top corner is at a + (2400, 400) and its
--- | top edge runs on along (3, 4).
+-- | Horizontal composition by Kennedy's extents (R3) with the G2b marks.
+-- | The fixture's exact slanted word starts and attachment spacing are
+-- | worked in `Test.Features.Layout`.
 module Test.Features.LayoutComposition (layoutCompositionSpec) where
 
 import Prelude
 
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (fromInt)
+import Features.Layout.Settings (MarkLength(..))
 import JS.BigInt as BigInt
 import Test.LayoutDiagrams
   ( clause
@@ -33,35 +30,27 @@ import Test.Spec.Assertions (shouldEqual)
 layoutCompositionSpec ∷ Spec Unit
 layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
   it "runs a subject's slant under the predicate's line" $ deferred \_ → do
-    -- "dog" (2880) with "extraordinarily" (14400) attached at 400, its
-    -- label at (1776, 1168). The divider: bands -4 to -1 need
-    -- 3280 + 875 = 4155; band 3 (1200 < y ≤ 1600) holds the label's top
-    -- edge to 400 + 2400 + 0.75 × 1200 = 3700, needing 4575, the most.
-    -- "barks" (4800): bands -4 to -1 need 4650 + 800 - 400 = 5050, so
-    -- its words start at 5450. It draws nothing below the line, so the
-    -- label runs on beneath it, to x = 1776 + 1024 + 0.6 × 14400 =
-    -- 11440 (114400 tenths), past the start of "barks".
+    -- "dog" advances 2880. The first slanted label reaches only 3250
+    -- at the end of the divider's last band (y = 1600), so "dog"'s end
+    -- at 3280 sets the divider at 4155 and "barks" starts at 5030.
+    -- The slant's label reaches x = 126588/13, or 92409240 parts,
+    -- beneath the predicate's line.
     (lastDividerAndWords <$> drawnDiagram fixtureSettings underPredicate)
       `shouldEqual` withStrokes underPredicateParts
     (farthestSlantedReach <$> drawnDiagram fixtureSettings underPredicate)
-      `shouldEqual` pure (Just (BigInt.fromInt 114400))
+      `shouldEqual` pure (Just (BigInt.fromInt 92409240))
   it "lets a predicate's slant push the next slot only in deep bands"
     $ deferred \_ → do
-        -- "dogs" (3840); divider at 4240 + 875 = 5115, occupying 5040 to
-        -- 5190 down to band 3. "eat" (2880) with "often" at 400 and
-        -- "noisily" (6720) at 400 + 2147: in band 0 its first slant
-        -- starts at the corner 400 - 30 = 370, needing
-        -- 5190 + 800 - 370 = 5620, more than bands -4 to -1 need (5590);
-        -- so "eat" is at 6020 and "noisily" attaches at 8167. Its stretch
-        -- is 3680, ending at 9300. Object divider: bands -4 to -1 need
-        -- 6020 + 2880 + 875 = 9775. "bones" (4800) with "big" at 400:
-        -- bands -4 to -1 need 9850 + 400 = 10250. In each band k from 1
-        -- to 10, "noisily"'s label reaches 8167 + 2400 + 300 k and
-        -- "big"'s slant starts at
-        -- floor(400 - 30 + 0.75 (400 k - 22.5)) = 353 + 300 k, needing
-        -- 10567 + 800 - 353 = 11014 (band 0 needs 10567 + 800 - 370 =
-        -- 10997). So "bones" starts at 11014, its words at 11414, where
-        -- one rectangle above the line would have put them at 10650.
+        -- "dogs" ends at 4240, so its divider is at 5115. The first
+        -- predicate slant reaches left to floor(400 - 56 × 75 / 130)
+        -- = 367. The predicate starts at 5190 + 800 - 367 = 5623.
+        -- "eat" starts at 6023 and ends at 8903, setting the object
+        -- divider to 9778. "noisily" attaches at 7974, then its label's
+        -- top edge reaches x = 7974 + 924 + (56 × 1280)/65 at y =
+        -- 853 - (33 × 1280)/65. The object's slant starts at 367 in
+        -- band 0. Both edges run at 33/56, and their opposite rounding
+        -- in bands 2 and 6 sets the largest fit at 10562. The object's
+        -- words start at 10962.
         (lastDividerAndWords <$> drawnDiagram fixtureSettings deepPush)
           `shouldEqual` withStrokes deepPushParts
   it "places by occupied bands, not by empty padding" $ deferred \_ → do
@@ -87,26 +76,20 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- from -3280 to 1475.
     drawnDiagram raised loveConquers `shouldEqual` withStrokes raisedLove
   it "starts a slot's words no earlier than its divider" $ deferred \_ → do
-    -- Text gap 2000, hang gap 400 and a divider dropping 8000. The
-    -- slant's word hangs max(400, 320 - 2000 + 100) = 400 below the
-    -- line's center, so it starts
-    -- a = ceil((5 × 400 + 3 (2000 + 1280)) / 20) = 592 steps along and
-    -- b = 2000 / 5 = 400 off: 592 (3, 4) + 400 (4, -3) = (3376, 1168),
-    -- so at (3776, 1168). Its top edge starts at 1280 (4, -3) / 5 from
-    -- there, (4800, 400), the hang gap below the line, and runs
-    -- x = 4800 + 0.75 (y - 400), reaching 10500 at y = 8000, the bottom
-    -- of the divider's last band. So the divider
-    -- stands at 10500 + 800 + 75 = 11375. "barks"'s words (bands -9 to
-    -- -5) share no band with it (bands -4 to 19); fitted to "dog"'s
-    -- words alone they would start at 400 + 2880 + 800 = 4080. The floor
-    -- puts them at the divider, 11375.
+    -- The large gap puts the light word 1963 from its slant. To clear
+    -- the stroke, its start moves to (2734, 773) after its attachment.
+    -- The divider drops 8000 beyond the heavy edge, to 8075. Its last
+    -- band ends at 8400, where the slanted label's top edge rounds up
+    -- to x = 9115. The divider stands at 9990. With the raised words
+    -- above its bands, "barks" would fit to the left; the floor puts
+    -- its first word at the divider instead.
     (lastDividerAndWords <$> drawnDiagram deepDivider underPredicate)
       `shouldEqual` withStrokes deepDividerParts
   where
   deepDividerParts { heavy } =
-    [ line heavy 11375 (-1400) 11375 8000, level "barks" 11375 (-2000) ]
+    [ line heavy 9990 (-1400) 9990 8075, level "barks" 9990 (-2000) ]
   raised = fixtureSettings { textGap = fromInt 2000 }
-  deepDivider = raised { subjectDividerDrop = fromInt 8000 }
+  deepDivider = raised { subjectDividerDrop = FixedLength (fromInt 8000) }
   raisedLove { heavy } =
     { bounds: box (-75) (-3280) 13195 1475
     , primitives:
@@ -131,9 +114,9 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     (slotOf "barks" [])
     []
   underPredicateParts { heavy } =
-    [ line heavy 4575 (-1400) 4575 1400, level "barks" 5450 (-400) ]
+    [ line heavy 4155 (-1400) 4155 1400, level "barks" 5030 (-400) ]
   deepPush = clause (slotOf "dogs" [])
     (slotOf "eat" [ "often", "noisily" ])
     [ slotOf "bones" [ "big" ] ]
   deepPushParts { heavy } =
-    [ line heavy 9775 0 9775 (-1400), level "bones" 11414 (-400) ]
+    [ line heavy 9778 0 9778 (-1400), level "bones" 10962 (-400) ]

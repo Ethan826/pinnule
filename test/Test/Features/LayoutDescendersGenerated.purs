@@ -94,4 +94,4 @@ drawingsOf analysis = do
 
 faultsOf ∷ Drawing → Array String
 faultsOf drawing = boundsFaults metrics drawing
-  <> clearanceFaults metrics (fromInt 175) drawing
+  <> clearanceFaults metrics (fromInt 225) drawing

@@ -54,8 +54,8 @@ sampleSize ∷ Int
 sampleSize = 2
 
 -- | How many steps above the one chosen the brute force tries for each
--- | phrase where the scan runs long (review round 3, F1; round 4): two
--- | band periods at the fixtures' band height of 400, whose period is 100
+-- | phrase where the scan runs long (review round 3, F1; round 4): four
+-- | band periods at the fixtures' band height of 400, whose period is 50
 -- | steps.
 nearest ∷ Int
 nearest = 200

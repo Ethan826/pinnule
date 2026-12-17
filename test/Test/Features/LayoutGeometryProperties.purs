@@ -33,7 +33,7 @@ slantProperties =
   { path: [ "Features.Layout geometry", "slantDisplacement" ]
   , checks:
       [ property defaultSizes
-          "is always (3k, 4k) with 5k the least multiple of 5 covering the span"
+          "uses the first whole step of (33, 56) covering the span"
           (coversSpan <$> chooseInt 0 1000000)
       ]
   }
@@ -51,7 +51,7 @@ textBoxProperties =
       ]
   }
 
--- | The displacement is (3k, 4k) with 5(k − 1) < span ≤ 5k.
+-- | The displacement is (33k, 56k) with 65(k − 1) < span ≤ 65k.
 coversSpan ∷ Int → Result
 coversSpan span = (onSlope && covering && leastCovering)
   <?> show { span, displacement }
@@ -60,13 +60,13 @@ coversSpan span = (onSlope && covering && leastCovering)
   Offset components = displacement
   dx = toBigInt components.x
   dy = toBigInt components.y
-  onSlope = dx * four == dy * three
-  covering = five * dx >= three * required
-  leastCovering = five * dx < three * (required + five)
+  onSlope = dx * fall == dy * runPart
+  covering = hypotenuse * dx >= runPart * required
+  leastCovering = hypotenuse * dx < runPart * (required + hypotenuse)
   required = BigInt.fromInt span
-  three = BigInt.fromInt 3
-  four = BigInt.fromInt 4
-  five = BigInt.fromInt 5
+  runPart = BigInt.fromInt 33
+  fall = BigInt.fromInt 56
+  hypotenuse = BigInt.fromInt 65
 
 type GeneratedLabel = { extent ∷ TextSize, start ∷ Point }
 
@@ -86,7 +86,7 @@ genLabel = labelOf <$> chooseInt 0 1000000 <*> chooseInt 0 10000000
     }
 
 holdsCorners ∷ GeneratedLabel → Result
-holdsCorners label = Array.all (inFifths box) corners
+holdsCorners label = Array.all (inSixtyFifths box) corners
   <?> show { label: show label.start, box, corners: map show corners }
   where
   box = slantedTextBox label.extent label.start
@@ -122,9 +122,9 @@ printedCorners { extent: size, start: Point start } = do
   cosine = cos radians
   sine = sin radians
 
--- | The angle `Format.Svg` prints for (3, 4), and degrees in half a turn.
+-- | The angle `Format.Svg` prints for (33, 56), and degrees in half a turn.
 printedDegrees ∷ Number
-printedDegrees = 53.13
+printedDegrees = 59.49
 
 halfTurnDegrees ∷ Number
 halfTurnDegrees = 180.0
@@ -132,29 +132,29 @@ halfTurnDegrees = 180.0
 asNumber ∷ Units → Number
 asNumber = BigInt.toNumber <<< toBigInt
 
--- | The corners of a label along (3, 4), in fifths of a unit:
--- | 5 × start + p (3, 4) + q (-4, 3).
+-- | The corners of a label along (33, 56), in 65ths of a unit:
+-- | 65 × start + p (33, 56) + q (-56, 33).
 exactCorners ∷ GeneratedLabel → Array { x ∷ BigInt, y ∷ BigInt }
 exactCorners { extent: size, start: Point start } = do
   along ← [ zero, toBigInt size.advance ]
   across ← [ negate (toBigInt size.ascent), toBigInt size.descent ]
   pure
-    { x: five * toBigInt start.x + three * along - four * across
-    , y: five * toBigInt start.y + four * along + three * across
+    { x: hypotenuse * toBigInt start.x + runPart * along - fall * across
+    , y: hypotenuse * toBigInt start.y + fall * along + runPart * across
     }
   where
-  three = BigInt.fromInt 3
-  four = BigInt.fromInt 4
-  five = BigInt.fromInt 5
+  runPart = BigInt.fromInt 33
+  fall = BigInt.fromInt 56
+  hypotenuse = BigInt.fromInt 65
 
-inFifths ∷ Box → { x ∷ BigInt, y ∷ BigInt } → Boolean
-inFifths box corner = least.x <= corner.x && corner.x <= greatest.x
+inSixtyFifths ∷ Box → { x ∷ BigInt, y ∷ BigInt } → Boolean
+inSixtyFifths box corner = least.x <= corner.x && corner.x <= greatest.x
   && least.y <= corner.y
   && corner.y <= greatest.y
   where
-  least = fifths (minCorner box)
-  greatest = fifths (maxCorner box)
-  fifths (Point point) =
-    { x: BigInt.fromInt 5 * toBigInt point.x
-    , y: BigInt.fromInt 5 * toBigInt point.y
+  least = sixtyFifths (minCorner box)
+  greatest = sixtyFifths (maxCorner box)
+  sixtyFifths (Point point) =
+    { x: BigInt.fromInt 65 * toBigInt point.x
+    , y: BigInt.fromInt 65 * toBigInt point.y
     }

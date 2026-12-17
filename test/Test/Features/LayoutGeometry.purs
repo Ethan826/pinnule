@@ -27,17 +27,17 @@ layoutGeometrySpec = describe "Features.Layout geometry" do
 
 slantSpec ∷ Spec Unit
 slantSpec = describe "slantDisplacement" do
-  it "gives a span that is a multiple of 5 exactly" $ deferred \_ → do
-    -- 6480 / 5 = 1296 steps: (3 × 1296, 4 × 1296), length 5 × 1296 = 6480
-    slantDisplacement (fromInt 6480) `shouldEqual` offset 3888 5184
-    slantDisplacement (fromInt 5) `shouldEqual` offset 3 4
+  it "gives a span that is a multiple of 65 exactly" $ deferred \_ → do
+    -- 6500 is 100 steps of (33, 56), with length 65 each.
+    slantDisplacement (fromInt 6500) `shouldEqual` offset 3300 5600
+    slantDisplacement (fromInt 65) `shouldEqual` offset 33 56
     slantDisplacement (fromInt 0) `shouldEqual` offset 0 0
-  it "rounds a span one unit more up to the next multiple of 5"
+  it "rounds a span one unit more up to the next multiple of 65"
     $ deferred \_ → do
-        -- ceil(6481 / 5) = 1297 steps: (3891, 5188), length 6485
-        slantDisplacement (fromInt 6481) `shouldEqual` offset 3891 5188
-        slantDisplacement (fromInt 1) `shouldEqual` offset 3 4
-        slantDisplacement (fromInt 6) `shouldEqual` offset 6 8
+        -- ceil(6501 / 65) = 101 steps.
+        slantDisplacement (fromInt 6501) `shouldEqual` offset 3333 5656
+        slantDisplacement (fromInt 1) `shouldEqual` offset 33 56
+        slantDisplacement (fromInt 66) `shouldEqual` offset 66 112
   smallChecks slantProperties
 
 textBoxSpec ∷ Spec Unit
@@ -48,23 +48,16 @@ textBoxSpec = describe "text boxes" do
       `shouldEqual` boxOf (at 400 (-1580)) (at 4240 20)
   it "boxes a slanted label from its exact corners, then the allowance"
     $ deferred \_ → do
-        -- Corners in fifths are 5 × start + p (3, 4) + q (-4, 3), for p in
-        -- {0, 4800} and q in {-1280, 320}; 5 × start = (7040, 4220):
-        --   (7040 + 5120, 4220 - 3840) = (12160, 380)
-        --   (7040 - 1280, 4220 + 960) = (5760, 5180)
-        --   (7040 + 14400 + 5120, 4220 + 19200 - 3840) = (26560, 19580)
-        --   (7040 + 14400 - 1280, 4220 + 19200 + 960) = (20160, 24380)
-        -- Least (5760, 380) / 5 = (1152, 76); greatest (26560, 24380) / 5 =
-        -- (5312, 4876). Allowance ceil(4800 × 873 / 10^7) + 1 = 2.
+        -- Corners are 65 × start + p (33, 56) + q (-56, 33). The
+        -- least x and y numerators are 73600 and 12620; the greatest
+        -- are 321600 and 334220. Divide by 65, round out and grow by 2.
         slantedTextBox (extent 4800) (at 1408 844)
-          `shouldEqual` boxOf (at 1150 74) (at 5314 4878)
+          `shouldEqual` boxOf (at 1130 192) (at 4950 5144)
   it "rounds a slanted label's corners outward" $ deferred \_ → do
-    -- p in {0, 961}: corners (5120, -3840), (-1280, 960), (8003, 4),
-    -- (1603, 4804). Least: floor(-1280 / 5) = -256, floor(-3840 / 5) =
-    -- -768; greatest: ceil(8003 / 5) = 1601, ceil(4804 / 5) = 961.
-    -- Allowance ceil(961 × 873 / 10^7) + 1 = 2.
+    -- Numerators reach from (-17920, -42240) to (103393, 64376).
+    -- Divide by 65, round out and grow by 2 for the printed angle.
     slantedTextBox (extent 961) (at 0 0)
-      `shouldEqual` boxOf (at (-258) (-770)) (at 1603 963)
+      `shouldEqual` boxOf (at (-278) (-652)) (at 1593 993)
   it "allows for the printed angle by the farthest corner's distance"
     $ deferred \_ → do
         -- d = advance + max(ascent, descent). 11454 × 873 = 9 999 342 < 10^7;
@@ -82,18 +75,12 @@ textBoxSpec = describe "text boxes" do
           `shouldEqual` map fromInt [ 1, 2, 2, 3, 3, 3 ]
   it "grows a box with a tall ascent enough for its upper corners"
     $ deferred \_ → do
-        -- The review's case (round 3, F3): advance 960, ascent 5 000 000,
-        -- descent 320, start (0, 0). Corners in fifths (p (3, 4) + q (-4, 3),
-        -- p in {0, 960}, q in {-5 000 000, 320}): (20 000 000, -15 000 000),
-        -- (-1280, 960), (20 002 880, -14 996 160), (1600, 4800). Least
-        -- (-1280, -15 000 000) / 5 = (-256, -3 000 000); greatest
-        -- (20 002 880, 4800) / 5 = (4 000 576, 960). Allowance:
-        -- d = 960 + 5 000 000 = 5 000 960; 5 000 960 × 873 / 10^7 = 436.58…,
-        -- ceil 437, plus 1 = 438. At the printed 53.13°, the upper start
-        -- corner lies at y = -5 000 000 × cos 53.13° ≈ -3 000 007.15, inside
-        -- -3 000 438 (the advance alone allowed 2, giving -3 000 002).
+        -- The bounds' corner numerators run from (-17920, -165000000)
+        -- to (280031680, 64320). Outward rounding over 65 gives
+        -- (-276, -2538462) to (4308180, 990). The allowance uses the
+        -- full 5 000 960 units of reach, giving 438.
         slantedTextBox (sized 960 5000000 320) (at 0 0)
-          `shouldEqual` boxOf (at (-694) (-3000438)) (at 4001014 1398)
+          `shouldEqual` boxOf (at (-714) (-2538900)) (at 4308618 1428)
   smallChecks textBoxProperties
 
 extent ∷ Int → TextSize

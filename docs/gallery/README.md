@@ -162,10 +162,10 @@ the body." (*Key to Higher Lessons*, 20.7; corpus C16.) The subject has
 two parts, *forms* and *kinds*, joined by *and*. Each stands on its own
 line with its own modifiers and phrase hanging below it; the lines are
 stacked one above the other and join the baseline in a fork that closes
-into the divider. The conjunction is written down the dotted line between
+into the divider. The conjunction is written down the dashed line between
 them. Analysis: [compound-subject.json](compound-subject.json).
 
-![forms above kinds, each on its own line with All and of the lever under forms, all, the, principal and of hinges under kinds; the two lines close into the baseline before the divider, and written down a dotted line between them; are found and in the body after the divider](compound-subject-panel.svg)
+![forms above kinds, each on its own line with All and of the lever under forms, all, the, principal and of hinges under kinds; the two lines close into the baseline before the divider, and written down a dashed line between them; are found and in the body after the divider](compound-subject-panel.svg)
 
 ## Compound predicate
 
@@ -175,7 +175,7 @@ object: *studies grammar* and *recites poems*. The fork opens after the
 divider, and each part's line holds its verb, its object divider and its
 object. Analysis: [compound-predicate.json](compound-predicate.json).
 
-![James on the baseline, then a fork opening after the divider into two lines, studies and grammar on the upper, recites and poems on the lower, each object behind its own short divider, and between the lines on a dotted line](compound-predicate-panel.svg)
+![James on the baseline, then a fork opening after the divider into two lines, studies and grammar on the upper, recites and poems on the lower, each object behind its own short divider, and between the lines on a dashed line](compound-predicate-panel.svg)
 
 ## Shared object
 
@@ -186,7 +186,7 @@ compound object stands after the closing point, behind the object
 divider, on a fork of its own. Analysis:
 [shared-object.json](shared-object.json).
 
-![James above John closing into the baseline before the divider; study above recite opening after it and closing again before the object divider; grammar above arithmetic opening after that; and written down a dotted line in each fork](shared-object-panel.svg)
+![James above John closing into the baseline before the divider; study above recite opening after it and closing again before the object divider; grammar above arithmetic opening after that; and written down a dashed line in each fork](shared-object-panel.svg)
 
 ## Compound object
 
@@ -194,13 +194,13 @@ divider, on a fork of its own. Analysis:
 harmony, beyond the reach of art." (*Higher Lessons*, 28.12, with the
 *Key*'s reading; corpus C19.) The direct object has three parts, joined
 by conjunctions the sentence leaves out, each written *(and)*. Only the
-first and last lines have arms; the middle line ends at the dotted line.
+first and last lines have arms; the middle line ends at the dashed line.
 The phrase *beyond the reach of art*, which all three share, hangs from
 the stretch between the object divider and the point where the fork
 opens, as *Every* hangs between the subject's fork and the divider.
 Analysis: [compound-object.json](compound-object.json).
 
-![stalk, bud, flower and seed stacked and closing into the baseline, Every under the stretch before the divider; displays; then figure, proportion and harmony stacked after the object divider, each with a, the phrase beyond the reach of art under the stretch before that fork opens; (and) and and written down the dotted lines](compound-object-panel.svg)
+![stalk, bud, flower and seed stacked and closing into the baseline, Every under the stretch before the divider; displays; then figure, proportion and harmony stacked after the object divider, each with a, the phrase beyond the reach of art under the stretch before that fork opens; (and) and and written down the dashed lines](compound-object-panel.svg)
 
 ## Compound object of a preposition
 
@@ -212,7 +212,7 @@ the corner where the slant turns, and stands wholly below the line the
 phrase hangs from. Analysis:
 [compound-phrase-object.json](compound-phrase-object.json).
 
-![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and United States, the under United States; (and) and and written down the dotted line](compound-phrase-object-panel.svg)
+![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and United States, the under United States; (and) and and written down the dashed line](compound-phrase-object-panel.svg)
 
 ## Shared modifier
 
@@ -233,48 +233,48 @@ the one understood, and it is drawn in parentheses, *(and)*. *Anxious*
 describes all three, so it hangs between the subject's fork and the
 divider. Analysis: [understood-joiner.json](understood-joiner.json).
 
-![wives, sisters and mothers stacked and closing into the baseline, (and) and and written down the dotted line, Anxious under the stretch before the divider; wait, with for the news under it](understood-joiner-panel.svg)
+![wives, sisters and mothers stacked and closing into the baseline, (and) and and written down the dashed line, Anxious under the stretch before the divider; wait, with for the news under it](understood-joiner-panel.svg)
 
 ## Correlative
 
 "Both friend and foe applauded." (*Higher Lessons*, 20.16; corpus C11.)
 *Both* pairs with *and*: it is written down the page beside *and*, on
 the side toward the point where the fork closes, and joined to it by a
-short dotted line. Analysis: [correlative.json](correlative.json).
+short dashed line. Analysis: [correlative.json](correlative.json).
 
-![friend above foe closing into the baseline before the divider, then applauded; and written down the dotted line between them, Both beside it joined by a short dotted line](correlative-panel.svg)
+![friend above foe closing into the baseline before the divider, then applauded; and written down the dashed line between them, Both beside it joined by a short dashed line](correlative-panel.svg)
 
 ## Coordinated adjectives
 
 "The mental, moral, and muscular powers are improved by use." (*Higher
 Lessons*, 20.3; corpus C12.) Three adjectives describe *powers* together.
-Each hangs on its own slant, side by side; one dotted line crosses from
+Each hangs on its own slant, side by side; one dashed line crosses from
 the first slant to the last a little below the line, and each gap's
 conjunction is written above it, *(and)* where the sentence leaves it out.
 *The* is not part of the coordination, so it hangs outside it. Analysis:
 [coordinated-adjectives.json](coordinated-adjectives.json).
 
-![powers and are improved on the baseline; The on a slant under powers, then mental, moral and muscular on three slants side by side, a dotted line crossing them, (and) and and written above it between the slants; by use under the verb](coordinated-adjectives-panel.svg)
+![powers and are improved on the baseline; The on a slant under powers, then mental, moral and muscular on three slants side by side, a dashed line crossing them, (and) and and written above it between the slants; by use under the verb](coordinated-adjectives-panel.svg)
 
 ## Coordinated adverbs
 
 "Some men sin deliberately and presumptuously." (*Higher Lessons*,
 20.13; corpus C13.) Two adverbs joined by *and* modify the verb; they
-hang side by side under *sin*, joined by the dotted line. Analysis:
+hang side by side under *sin*, joined by the dashed line. Analysis:
 [coordinated-adverbs.json](coordinated-adverbs.json).
 
-![men and sin on the baseline, Some under men; deliberately and presumptuously on two slants side by side under sin, a dotted line crossing them with and written above it](coordinated-adverbs-panel.svg)
+![men and sin on the baseline, Some under men; deliberately and presumptuously on two slants side by side under sin, a dashed line crossing them with and written above it](coordinated-adverbs-panel.svg)
 
 ## Coordinated phrases
 
 "The hero of the Book of Job came from a strange land and of a strange
 parentage." (*Higher Lessons*, 20.4; corpus C14.) Two phrases joined by
 *and* modify *came*. Their slants stand side by side, joined by the
-dotted line; the first phrase's object, *land*, hangs lower than the
+dashed line; the first phrase's object, *land*, hangs lower than the
 second's, below the foot of *of*'s slant, as Reed and Kellogg draw it.
 Analysis: [coordinated-phrases.json](coordinated-phrases.json).
 
-![hero and came on the baseline; The and of the Book of Job under hero; from and of on slants side by side under came, a dotted line crossing them with and above it; parentage on of's horizontal, and land on from's horizontal below it](coordinated-phrases-panel.svg)
+![hero and came on the baseline; The and of the Book of Job under hero; from and of on slants side by side under came, a dashed line crossing them with and above it; parentage on of's horizontal, and land on from's horizontal below it](coordinated-phrases-panel.svg)
 
 ## Name
 
@@ -321,13 +321,13 @@ appositive's modifiers reach past them. *The* and *beloved* hang under
 the wicks again: a compound appositive, drawn as a fork after *wicks*
 inside large parentheses, as the *Key* (p. 56) draws it. The object's
 line runs from *wicks* through "(" to the fork's point and ends there;
-the conjunct lines open to the right, the dotted line between them
+the conjunct lines open to the right, the dashed line between them
 carries "(and)", for the conjunction the sentence leaves out, and "and";
 ")" stands past the lines' right ends. The parentheses are curves the
 height of the fork, drawn in the light stroke of a modifier's slant.
 Analysis: [compound-appositive.json](compound-appositive.json).
 
-![lamp and has on the baseline, wicks after the object divider with three on a slant under it; a large opening parenthesis, then a fork of brain, blood and breath with (and) and and on its dotted line, and a large closing parenthesis](compound-appositive-panel.svg)
+![lamp and has on the baseline, wicks after the object divider with three on a slant under it; a large opening parenthesis, then a fork of brain, blood and breath with (and) and and on its dashed line, and a large closing parenthesis](compound-appositive-panel.svg)
 
 ## Subjective complement
 
@@ -344,11 +344,11 @@ under a verb. Analysis: [subjective-complement.json](subjective-complement.json)
 ## Compound complement
 
 "The road was long and dusty." The complement is compound: a fork that
-opens after the leaning line, its dotted line carrying "and", as the
+opens after the leaning line, its dashed line carrying "and", as the
 *Key* (p. 51) draws one. Analysis:
 [compound-complement.json](compound-complement.json).
 
-![road and was on the baseline, The under road; then the leaning line and a fork of long and dusty, and on its dotted line](compound-complement-panel.svg)
+![road and was on the baseline, The under road; then the leaning line and a fork of long and dusty, and on its dashed line](compound-complement-panel.svg)
 
 ## Shared complement
 
@@ -357,7 +357,7 @@ of the predicate closes again before the leaning line, and *fresh*
 follows it once, as a shared object follows its fork (the *Key*, p. 53).
 Analysis: [shared-complement.json](shared-complement.json).
 
-![bread on the baseline, The under it; a fork of looked and smelled that closes again, and on its dotted line; then fresh behind the leaning line](shared-complement-panel.svg)
+![bread on the baseline, The under it; a fork of looked and smelled that closes again, and on its dashed line; then fresh behind the leaning line](shared-complement-panel.svg)
 
 ## Objective complement
 
@@ -373,60 +373,60 @@ same leaning line, which leans back toward the object. Analysis:
 
 "The girl who painted the fence smiled." *Who painted the fence* is a
 clause that describes *girl*. It gets a baseline of its own below the
-sentence's, drawn lighter, and a dotted line runs down and to the right
+sentence's, drawn lighter, and a dashed line runs down and to the right
 from under *girl* to the line holding *who*, the clause's subject, as
 *Higher Lessons* (p. 102) draws it. Analysis:
 [relative-clause.json](relative-clause.json).
 
-![girl and smiled on the baseline, The under girl; below, a lighter baseline with who, painted and fence, the under fence, and a dotted line from under girl down to the end of who's stretch](relative-clause-panel.svg)
+![girl and smiled on the baseline, The under girl; below, a lighter baseline with who, painted and fence, the under fence, and a dashed line from under girl down to the end of who's stretch](relative-clause-panel.svg)
 
 ## Relative pronoun as object
 
 "The kite that Tom flew soared." Here *that* is the object of *flew*, so
-the dotted line ends at the right end of the object's stretch, just
+the dashed line ends at the right end of the object's stretch, just
 before the clause's line ends. Analysis:
 [relative-object.json](relative-object.json).
 
-![kite and soared on the baseline, The under kite; below, a lighter baseline with Tom, flew and that, and a dotted line from under kite down to the end of that's stretch](relative-object-panel.svg)
+![kite and soared on the baseline, The under kite; below, a lighter baseline with Tom, flew and that, and a dashed line from under kite down to the end of that's stretch](relative-object-panel.svg)
 
 ## Relative pronoun as a phrase's object
 
 "The bench on which we sat creaked." *Which* is the object of *on*, a
-phrase on *sat*; the dotted line ends at the right end of the phrase's
+phrase on *sat*; the dashed line ends at the right end of the phrase's
 line, which holds *which* (*Higher Lessons*, p. 103). Analysis:
 [relative-phrase-object.json](relative-phrase-object.json).
 
-![bench and creaked on the baseline, The under bench; below, a lighter baseline with we and sat, on on a slant under sat and which on its line, and a dotted line from under bench down to the end of which's line](relative-phrase-object-panel.svg)
+![bench and creaked on the baseline, The under bench; below, a lighter baseline with we and sat, on on a slant under sat and which on its line, and a dashed line from under bench down to the end of which's line](relative-phrase-object-panel.svg)
 
 ## Understood relative pronoun
 
 "The song we heard pleased everyone." The relative pronoun is left out
 of the sentence; the diagram writes it in parentheses, "(that)", as the
-object of *heard*, and the dotted line runs to it as to a written one.
+object of *heard*, and the dashed line runs to it as to a written one.
 Analysis: [understood-relative.json](understood-relative.json).
 
-![song, pleased and everyone on the baseline, The under song; below, a lighter baseline with we, heard and (that), and a dotted line from under song down to the end of (that)'s stretch](understood-relative-panel.svg)
+![song, pleased and everyone on the baseline, The under song; below, a lighter baseline with we, heard and (that), and a dashed line from under song down to the end of (that)'s stretch](understood-relative-panel.svg)
 
 ## Relative possessive
 
 "The boy whose kite soared laughed." *Whose* tells whose kite, and
-hangs on a slant under *kite*, the clause's subject. The dotted line
+hangs on a slant under *kite*, the clause's subject. The dashed line
 from under *boy* cannot end on that slant, which it runs beside, so it
-ends left of the clause, and a dotted leg runs right from there to the
+ends left of the clause, and a dashed leg runs right from there to the
 slant's middle (*Higher Lessons*, p. 104). Analysis:
 [relative-possessive.json](relative-possessive.json).
 
-![boy and laughed on the baseline, The under boy; below, a lighter baseline with kite and soared, whose on a slant under kite, a dotted line from under boy down to the left of the clause, and a dotted leg from there to the middle of whose's slant](relative-possessive-panel.svg)
+![boy and laughed on the baseline, The under boy; below, a lighter baseline with kite and soared, whose on a slant under kite, a dashed line from under boy down to the left of the clause, and a dashed leg from there to the middle of whose's slant](relative-possessive-panel.svg)
 
 ## Relative adverb
 
 "The field where we played flooded." *Where* tells where of *played*.
 It stands on a slant above the clause's line, its foot before *played*,
-and the dotted line from under *field* continues that slant in a straight
+and the dashed line from under *field* continues that slant in a straight
 line (*Higher Lessons*, p. 106). Analysis:
 [relative-adverb.json](relative-adverb.json).
 
-![field and flooded on the baseline, The under field; below, a lighter baseline with we and played, where on a slant standing above the line before played, and a dotted line from under field continuing that slant](relative-adverb-panel.svg)
+![field and flooded on the baseline, The under field; below, a lighter baseline with we and played, where on a slant standing above the line before played, and a dashed line from under field continuing that slant](relative-adverb-panel.svg)
 
 ## Alternatives
 

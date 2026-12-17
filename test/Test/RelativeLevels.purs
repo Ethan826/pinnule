@@ -24,12 +24,21 @@ import Data.Array as Array
 import Data.Either (either)
 import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Geometry (Point, toBigInt)
+import Domain.Diagram (Role(..))
+import Domain.Geometry (Point, divideRoundingUp, toBigInt)
 import Domain.Primitive (Drawing, Primitive(..), Segment, strokeWidth)
 import Domain.Shear (connectorReach, toShearedParts)
 import Domain.TextMetrics (TextMetrics)
 import Features.Layout.ConnectorStroke (connectorWidth)
-import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
+import Features.Layout.Style
+  ( Style
+  , halfStroke
+  , hundredths
+  , markLength
+  , settingsOf
+  , sixteenthOfEm
+  , tallLetterOf
+  )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingShapes (segmentsOf)
@@ -46,16 +55,16 @@ dividerClearance _ style drawing = withOne clearOf drawing
   clearOf connector = maybe [ "no divider after the anchor" ]
     (clearance connector.from)
     (dividerAfter connector.from)
-  forty = BigInt.fromInt 40
+  shearedUnit = BigInt.fromInt 531440
   reach = toShearedParts (connectorReach (connectorWidth style))
-  gap = forty * toBigInt (settingsOf style).slotGap
+  gap = shearedUnit * toBigInt (settingsOf style).slotGap
   clearance anchor divider
     | footU divider < uOf anchor + reach + gap = [ "the divider meets the ray" ]
-    | footU divider - forty >= uOf anchor + reach + gap =
+    | footU divider - shearedUnit >= uOf anchor + reach + gap =
         [ "the divider stands a unit or more further than it needs" ]
     | otherwise = []
   footU divider = uOf (lower divider)
-    - BigInt.fromInt 20 * toBigInt (strokeWidth divider.stroke)
+    - BigInt.fromInt 265720 * toBigInt (strokeWidth divider.stroke)
   dividerAfter anchor = Array.head
     (Array.sortWith (x <<< _.from) (Array.filter (rightOf anchor) segments))
   segments = Array.concatMap segmentsOf drawing.primitives
@@ -80,7 +89,10 @@ hungAtConjunct _ style drawing = withOne faultsOf drawing
     Just woman
       | y woman.start > y connector.to + dividerDrop → []
     _ → [ "the lower conjunct does not stand below the clause" ]
-  dividerDrop = toBigInt (settingsOf style).subjectDividerDrop
+  dividerDrop = toBigInt (halfStroke style Secondary <> height)
+  height = divideRoundingUp
+    (markLength (tallLetterOf style) (settingsOf style).subjectDividerDrop)
+    hundredths
 
 -- | The inner connector drawn inside the outer clause's run.
 innerDrawnFirst ∷ TextMetrics → Style → Drawing → Array String
@@ -124,9 +136,9 @@ shelfClearance metrics style relatives drawing = either pure
     (clearOf right.connector.from)
     (greatestU left)
   notTwo runs = [ show (Array.length runs) <> " clauses, not 2" ]
-  forty = BigInt.fromInt 40
+  shearedUnit = BigInt.fromInt 531440
   needed = toShearedParts (connectorReach (connectorWidth style))
-    + forty * toBigInt (sixteenthOfEm (settingsOf style))
+    + shearedUnit * toBigInt (sixteenthOfEm (settingsOf style))
   greatestU run = maximum
     (map uOfVertex (Array.concat (polygonsOf metrics (primitivesOf run))))
   primitivesOf run = Array.slice run.start run.end drawing.primitives
@@ -137,7 +149,7 @@ shelfClearance metrics style relatives drawing = either pure
 
 -- | A point's u, in fortieths of a unit.
 uOf ∷ Point → BigInt
-uOf point = BigInt.fromInt 40 * x point - BigInt.fromInt 30 * y point
+uOf point = BigInt.fromInt 531440 * x point - BigInt.fromInt 313170 * y point
 
 -- | The rule on the drawing's one connector, or how many it has.
 withOne ∷ (Segment → Array String) → Drawing → Array String

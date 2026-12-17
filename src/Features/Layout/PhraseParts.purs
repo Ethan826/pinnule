@@ -99,7 +99,7 @@ drawn style parts = do
   pure (whole { junctions = junctions })
   where
   junctions = Array.cons parts.steps object.junctions
-  word = slantWord style parts.hanging.attachment parts.phrase.preposition
+  word = slantWord style parts.hanging parts.phrase.preposition
     parts.size
   placed = objectDrawn style parts
   line = lineOf style parts placed.anchors.right
@@ -197,7 +197,7 @@ prepositionBesideFork style parts = case parts.phrase.object of
     | otherwise → []
   Forked _ → [ word ]
   where
-  word = slantWord style parts.hanging.attachment parts.phrase.preposition
+  word = slantWord style parts.hanging parts.phrase.preposition
     parts.size
 
 -- | How many steps the slant runs: to the junction, and past the leg of

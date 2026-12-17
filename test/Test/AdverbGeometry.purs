@@ -24,7 +24,13 @@ import Domain.Primitive (Drawing, strokeWidth)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import Features.Layout.ConnectorStroke (connectorWidth)
-import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
+import Features.Layout.Style
+  ( Style
+  , extensionOf
+  , settingsOf
+  , sixteenthOfEm
+  , strokeFor
+  )
 import Test.AdverbDrawn (Rule, adverbFaults)
 import Test.Deferred (deferred)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
@@ -148,7 +154,7 @@ ruleOf metrics style drawnCase =
       , margin: sixteenthOfEm settings
       }
   , stroke: modifier
-  , leastSlant: settings.slantExtension
+  , leastSlant: extensionOf style
   , textGap: settings.textGap
   , adverb: drawnCase.adverb
   , verb: drawnCase.verb

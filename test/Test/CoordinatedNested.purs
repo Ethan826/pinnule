@@ -13,8 +13,8 @@
 -- | The rule is checked on the drawing directly (continuation round 2,
 -- | F5), not by laying the nested coordination out again. Its conjuncts
 -- | hang from one height: the point where its first slant leaves "hero"'s
--- | line in the drawing, the attachment its dotted line is recorded with,
--- | moved down the slant to the dotted line's lattice point. The first
+-- | line in the drawing, the attachment its dashed line is recorded with,
+-- | moved down the slant to the dashed line's lattice point. The first
 -- | phrase's line lies there plus 4 units for each step the drawing
 -- | records for its junction; the last conjunct, which nothing lowers, is
 -- | hung alone from that height at the step the drawing records for it,
@@ -52,14 +52,16 @@ import Domain.Geometry
 import Domain.Grammar (Analysis, NounPhrase)
 import Domain.Grammar.Modifier (PrepPhrase(..))
 import Features.Layout.Branch (conjunctHang)
-import Features.Layout.CoordinationSpacing (hangingSteps, marginsOf)
+import Features.Layout.CoordinationSpacing (hangingSteps, lineDepth, marginsOf)
 import Features.Layout.Hanging (Hanging)
+import Features.Layout.Leg (Support(..))
 import Features.Layout.Precision (Precision(..), coordinationConjuncts)
 import Features.Layout.Style
   ( Style
   , fontOf
   , settingsOf
   , sixteenthOfEm
+  , textGapFor
   )
 import Domain.Slope (modifierDimensions)
 import Features.Notation (diagrams)
@@ -95,7 +97,7 @@ nestedLaid style analysis = do
     (innerOf outer)
   context ← contextOf style (hangingOf outer) outer
   spans ← scanSpans style outer
-  attachment ← note "no dotted line of the nested coordination"
+  attachment ← note "no dashed line of the nested coordination"
     (innerAttachment context.drawn)
   let
     conjuncts = coordinationConjuncts inner
@@ -116,13 +118,16 @@ nestedLaid style analysis = do
     }
 
 -- | Where the coordination's conjuncts hang from: its attachment moved
--- | down the slant to its dotted line's lattice point.
+-- | down the slant to its dashed line's lattice point.
 conjunctsHanging ∷ Style → CoordinationBranch → Hanging → Hanging
 conjunctsHanging style coordination hanging =
-  hanging { attachment = displace hanging.attachment down }
+  hanging
+    { attachment = displace hanging.attachment down, support = UnderDash edge }
   where
-  steps = hangingSteps
-    (marginsOf style hanging.role coordination.joinerRole)
+  margins = marginsOf style hanging.role coordination.joinerRole
+  steps = hangingSteps margins
+  edge = lineDepth margins <> margins.halfConnector
+    <> negateUnits (times modifierDimensions.fall steps)
   down = Offset
     { x: times modifierDimensions.run steps
     , y: times modifierDimensions.fall steps
@@ -133,7 +138,7 @@ conjunctsHanging style coordination hanging =
 wordsTop ∷ Style → Hanging → Units → Units
 wordsTop style hanging steps = yOf hanging.attachment
   <> times modifierDimensions.fall steps
-  <> negateUnits ((settingsOf style).textGap <> (fontOf style).ascent)
+  <> negateUnits (textGapFor style hanging.role <> (fontOf style).ascent)
 
 bottomOf ∷ Fragment → Units
 bottomOf fragment = yOf (maxCorner fragment.bounds)
@@ -172,7 +177,7 @@ coordinationOf branch = case branch of
 
 -- | Where the nested coordination's first slant starts in the outer
 -- | coordination's drawing, hung from the origin: the start of the first
--- | slant recorded with a dotted line that is not the outer's own.
+-- | slant recorded with a dashed line that is not the outer's own.
 innerAttachment ∷ Fragment → Maybe Point
 innerAttachment drawn = Array.findMap nestedStart drawn.crossings
   where

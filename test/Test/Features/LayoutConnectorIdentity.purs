@@ -188,7 +188,7 @@ unanchored _ = do
 
 wordFragment ∷ Style → String → Either String Fragment
 wordFragment style text = lmap show
-  (_.fragment <$> partFragment style (Plain (word text)))
+  (_.fragment <$> partFragment style Primary (Plain (word text)))
   where
   word value =
     { words: NonEmptyArray.singleton value

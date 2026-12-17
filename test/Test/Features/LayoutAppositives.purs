@@ -41,7 +41,7 @@ import Test.DescendersLayout (drawnWith, faultsOf, hangingXs, whole)
 import Test.DrawingShapes (labelOf, placedStroke, placedText, segmentsOf)
 import Test.LayoutDiagrams (clause, isLevel, isUpright, labelsOf, slotOf)
 import Test.Metrics (referenceMetrics)
-import Test.Overlap (Polygon)
+import Test.Overlap (Polygon, partsPerUnit)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -80,9 +80,9 @@ layoutAppositivesSpec = describe "Features.Layout, appositives" do
   beside = withAppositive (slotOf "ab" [ "m" ]) "cd" [ "x", "y" ]
   pushed = withAppositive (slotOf "ab" []) { branches = [ ofLongObject ] }
     "cd"
-    [ "x" ]
+    [ "lengthy" ]
   -- A phrase under "ab" whose object's horizontal runs far to the right,
-  -- below where the appositive's slant would hang.
+  -- below where the longer modifier slant would hang.
   ofLongObject = Phrase
     { role: Secondary
     , preposition: "of"
@@ -122,7 +122,7 @@ groupsOf start drawing =
   }
   where
   shapes = Array.concatMap shapesOf drawing.primitives
-  fromLabel polygon = maybe false (_ >= start * ten)
+  fromLabel polygon = maybe false (_ >= start * partsPerUnit)
     (minimum (map _.x polygon))
   shapesOf primitive = strokeShapes primitive <> labelShapes primitive
   strokeShapes primitive = Array.mapMaybe (_.polygon <<< placedStroke)
@@ -135,7 +135,6 @@ groupsOf start drawing =
     | label.text == "v" = Nothing
     | otherwise = polygonOf label
   polygonOf label = (placedText referenceMetrics label).polygon
-  ten = whole 10
 
 extentOfAll ∷ Array Polygon → Extent
 extentOfAll polygons = foldl merge noExtent

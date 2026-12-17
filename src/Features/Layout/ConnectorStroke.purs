@@ -1,4 +1,4 @@
--- | The dotted stroke a pending clause hangs by (P3-T02a ruling 5), and
+-- | The dashed stroke a pending clause hangs by (P3-T02a ruling 5), and
 -- | the checks it passes once drawn: the drop has cleared the clause of
 -- | the level, but not the stroke itself. Its butt caps lean with it, so
 -- | the cap at the anchor rises above the anchor's line, right of the
@@ -54,7 +54,7 @@ type Hung =
   , lines ∷ { anchor ∷ Array Stroke, port ∷ Array Stroke }
   }
 
--- | The dotted stroke from the anchor to the port, along the slant.
+-- | The dashed stroke from the anchor to the port, along the slant.
 connectorFrom ∷ Style → Fragment → Ends → Fragment
 connectorFrom style level ends = unconnected
   { bounds: segmentBounds segment

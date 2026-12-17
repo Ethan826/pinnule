@@ -13,6 +13,10 @@ module Features.Layout.Style
   , sizeOf
   , descendersOf
   , fontOf
+  , tallLetterOf
+  , halfStroke
+  , textGapFor
+  , extensionOf
   , strokeFor
   , heaviestStroke
   ) where
@@ -27,8 +31,8 @@ import Data.Either (Either(..), either, note)
 import Data.Maybe (Maybe(..))
 import Data.Variant (Variant, inj)
 import Domain.Diagram (Role(..))
-import Domain.Geometry (Units)
-import Domain.Primitive (Stroke, mkStroke, strokeWidth)
+import Domain.Geometry (Units, divideRoundingUp, halfRoundedUp)
+import Domain.Primitive (Pattern(..), Stroke, mkStroke, strokeWidth)
 import Domain.TextMetrics
   ( DescenderBox
   , TextMetrics
@@ -39,7 +43,11 @@ import Features.Layout.Settings
   ( Line
   , Settings
   , StyleFailure(..)
+  , MarkLength(..)
   , fontFamilyFor
+  , gapForWidth
+  , hundredths
+  , markLength
   , referenceFontSize
   , serifStack
   , settingsAt
@@ -58,6 +66,12 @@ newtype Style = Style
 
 type StyleErrors r = (invalidStyle ∷ NonEmptyArray StyleFailure | r)
 
+dashOn ∷ MarkLength
+dashOn = HundredthsOfTallLetter 58
+
+dashOff ∷ MarkLength
+dashOff = HundredthsOfTallLetter 27
+
 -- | The style, or every failure: lengths in field order, then the lines,
 -- | and the relations. The metrics need no check of their own: each
 -- | measure is a `Length`, never negative (T03 round 4, F5).
@@ -66,13 +80,14 @@ mkStyle metrics settings = case NonEmptyArray.fromArray failures of
   Just every → Left (invalidStyle every)
   Nothing → lmap refuse checked
   where
-  failures = lengthFailures settings
+  failures = lengthFailures tallLetter settings
     <> Array.mapMaybe failureOf [ primary, secondary, connector ]
-    <> relationFailures settings
+    <> relationFailures tallLetter settings
   failureOf = either Just (const Nothing)
-  primary = lineStroke "primary" settings.lines.primary
-  secondary = lineStroke "secondary" settings.lines.secondary
-  connector = lineStroke "connector" settings.lines.connector
+  primary = lineStroke tallLetter "primary" settings.lines.primary
+  secondary = lineStroke tallLetter "secondary" settings.lines.secondary
+  connector = lineStroke tallLetter "connector" settings.lines.connector
+  tallLetter = lengthUnits metrics.tallLetter
   checked = styleOf settings metrics <$> primary <*> secondary <*> connector
   refuse failure = invalidStyle (NonEmptyArray.singleton failure)
 
@@ -103,6 +118,22 @@ fontOf style =
   , descent: lengthUnits (metricsOf style).descent
   }
 
+-- | The height of the font's "d" outline (G2b ruling 8).
+tallLetterOf ∷ Style → Units
+tallLetterOf style = lengthUnits (metricsOf style).tallLetter
+
+halfStroke ∷ Style → Role → Units
+halfStroke style role = halfRoundedUp (strokeWidth (strokeFor style role))
+
+textGapFor ∷ Style → Role → Units
+textGapFor style role =
+  gapForWidth (settingsOf style) (strokeWidth (strokeFor style role))
+
+extensionOf ∷ Style → Units
+extensionOf style = divideRoundingUp
+  (markLength (tallLetterOf style) (settingsOf style).slantExtension)
+  hundredths
+
 strokeFor ∷ Style → Role → Stroke
 strokeFor (Style style) role = case role of
   Primary → style.strokes.primary
@@ -125,9 +156,15 @@ heavier first second
 invalidStyle ∷ ∀ r. NonEmptyArray StyleFailure → Variant (StyleErrors r)
 invalidStyle = inj (Proxy ∷ Proxy "invalidStyle")
 
-lineStroke ∷ String → Line → Either StyleFailure Stroke
-lineStroke role line = note (NotPositive role)
-  (mkStroke line.width line.pattern)
+lineStroke ∷ Units → String → Line → Either StyleFailure Stroke
+lineStroke tallLetter role line = note (NotPositive role)
+  (mkStroke line.width (if line.dashed then dashes tallLetter else Solid))
+
+-- | The lengths of the painted dash and its gap (G2b ruling 3).
+dashes ∷ Units → Pattern
+dashes tallLetter = Dashed { on: lengthOf dashOn, off: lengthOf dashOff }
+  where
+  lengthOf length = divideRoundingUp (markLength tallLetter length) hundredths
 
 metricsOf ∷ Style → TextMetrics
 metricsOf (Style style) = style.metrics

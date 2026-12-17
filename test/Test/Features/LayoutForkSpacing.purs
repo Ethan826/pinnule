@@ -9,7 +9,7 @@
 -- | - a gap's depth (`roomFor`): its label's box a hair inside each
 -- |   line's stroke, and not at one unit less;
 -- | - the joiner a hair beyond the common edge, a label a hair beyond the
--- |   joiner, and the correlative's dotted line half an em long, a hair
+-- |   joiner, and the correlative's dashed line half an em long, a hair
 -- |   from each box (owner ruling R2 (b)), each exactly;
 -- | - the apex: every label's box a hair beyond each arm's stroke,
 -- |   measured at right angles to the arm, and each arm meeting its line
@@ -45,7 +45,7 @@ import Test.Tier.FastSampled (smallGroup)
 import Test.Spec.Assertions (shouldEqual)
 
 -- | The reference spacing at 1600: a hair of 100, lines 150 wide, a
--- | dotted joiner 75 wide, a dotted line of half an em.
+-- | dashed joiner 75 wide, a dashed line of half an em.
 spacing ∷ Spacing
 spacing =
   { hair: fromInt 100
@@ -64,7 +64,7 @@ layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
   it "sets the joiner a hair beyond the common edge on either side"
     $ deferred \_ →
         joinerMargins unit `shouldEqual` { closing: hair, opening: hair }
-  it "sets a label, the dotted line and Both each a hair apart"
+  it "sets a label, the dashed line and Both each a hair apart"
     $ deferred \_ →
         besideMargins unit `shouldEqual`
           { label: hair, fromAnd: hair, toBoth: hair, link: BigInt.fromInt 800 }
@@ -97,7 +97,7 @@ joinerMargins _ = { closing: pastHigh, opening: beforeLow }
   opening = edgesOf spacing Opening spans
 
 -- | How far "and"'s box lies past the joiner's stroke on a closing fork,
--- | the dotted line from "and"'s box and to "Both"'s, and its length.
+-- | the dashed line from "and"'s box and to "Both"'s, and its length.
 besideMargins
   ∷ Unit → { label ∷ BigInt, fromAnd ∷ BigInt, toBoth ∷ BigInt, link ∷ BigInt }
 besideMargins _ =

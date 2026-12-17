@@ -108,8 +108,8 @@ type ForkParts = { parts ∷ SlotParts, gaps ∷ Array Gap, outline ∷ Outline 
 -- | The body drawn, and its outline on its own axes.
 type Body = { fragment ∷ Fragment, outline ∷ Outline }
 
--- | A correlative's dotted line in sixteenths of an em: half an em, a
--- | line of several dots (owner ruling R2 (b); HL p. 39).
+-- | A correlative's dashed line in sixteenths of an em: half an em
+-- | (owner ruling R2 (b)). The print shows several dots (HL p. 39).
 linkSixteenths ∷ Int
 linkSixteenths = 8
 

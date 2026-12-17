@@ -194,7 +194,8 @@ shaped side lines curve = xOf curve.from == xOf curve.to
   && yOf curve.control == floorHalf (top + bottom)
   && xOf curve.control == xOf curve.from + side * fifth (bottom - top)
   where
-  top = lines.top - BigInt.fromInt (400 + 1280 + 400)
+  -- Light center gap: the fixed 400 from primary, less 75, plus 38.
+  top = lines.top - BigInt.fromInt (363 + 1280 + 400)
   bottom = lines.bottom + BigInt.fromInt 400
   floorHalf value = value / BigInt.fromInt 2
   fifth length = (BigInt.fromInt 2 * length + BigInt.fromInt 5)

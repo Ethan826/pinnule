@@ -2,13 +2,17 @@ module Test.Features.LayoutSlopeBoundaries (layoutSlopeBoundariesSpec) where
 
 import Prelude
 
+import Data.Either (Either, either)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..))
-import Domain.Geometry (fromInt)
+import Data.Variant (Variant)
+import Domain.Diagram (Role(..))
+import Domain.Geometry (Offset(..), fromInt, negateUnits, times)
 import Domain.ReserveDrop (dropRangeWith)
 import Domain.Shear (fromShearedParts, toShearedParts)
 import Domain.Slope
   ( Slope
+  , allSlopes
   , cornerScaleFor
   , dimensions
   , shearedScaleFor
@@ -18,14 +22,37 @@ import Domain.Slope
   )
 import Features.Layout.Connector (latticeDropWith)
 import Features.Layout.Leg (legLeavesAhead)
+import Features.Layout.SlantSpacing
+  ( SlantWord(..)
+  , Support(..)
+  , wordOffsetWith
+  )
+import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
+import Effect.Aff (Aff)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
+import Test.Metrics (fixedMetrics)
 import Test.Spec (Spec, describe, it)
-import Test.Spec.Assertions (shouldEqual)
+import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutSlopeBoundariesSpec ∷ Spec Unit
 layoutSlopeBoundariesSpec = describe "slope-dependent boundaries" do
   for_ [ threeFour, thirtyThreeFiftySix, twentyTwentyOne ] boundarySpec
+  it "places a modifier at the exact stroke-edge gap on every slope"
+    $ deferred \_ → either (fail <<< show) checkAll (built 16000)
+  where
+  built ∷ Int → Either (Variant (StyleErrors ())) Style
+  built scale = mkStyle (fixedMetrics scale) (settingsAt (fromInt scale))
+  checkAll style = for_ allSlopes (checkWordGap style)
+
+checkWordGap ∷ Style → Slope → Aff Unit
+checkWordGap style slope = normalDistance `shouldEqual` fromInt (1875 * length)
+  where
+  -- 1500 units of air plus 375 units for half of the light stroke.
+  { run, fall, length } = dimensions slope
+  Offset { x, y } =
+    wordOffsetWith slope style Secondary (UnderWords Primary) ModifierWord
+  normalDistance = times fall x <> negateUnits (times run y)
 
 boundarySpec ∷ Slope → Spec Unit
 boundarySpec slope = describe (show run <> "/" <> show fall) do
@@ -64,7 +91,7 @@ boundarySpec slope = describe (show run <> "/" <> show fall) do
     ]
   vertex x y = { x: BigInt.fromInt x, y: BigInt.fromInt y }
   leg width = legLeavesAhead slope
-    { wordSteps: fromInt 2
+    { wordProjection: fromInt (2 * length * length)
     , legSteps: fromInt 1
     , width: fromInt width
     , clearance: fromInt (length - fall)

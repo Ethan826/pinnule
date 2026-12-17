@@ -19,7 +19,8 @@ import Domain.Geometry (Offset(..), Units, fromInt, offsetBetween)
 import Domain.Primitive (Primitive(..))
 import Domain.TextMetrics (noLength)
 import Features.Layout.Style
-  ( Settings
+  ( MarkLength(..)
+  , Settings
   , Style
   , StyleErrors
   , StyleFailure(..)
@@ -40,73 +41,57 @@ styleRelationsSpec ∷ Spec Unit
 styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
   it "shows a subject divider's rise beyond a Primary baseline"
     $ deferred \_ → do
-        -- 2 × 225 = 450 = 150 + 2 × 150: half the width hides in the line,
-        -- one full width shows.
-        verdict (wide { subjectDividerRise = fromInt 225 })
-          `shouldEqual` Right unit
-        verdict (wide { subjectDividerRise = fromInt 224 })
+        verdict (wide { subjectDividerRise = height 150 }) `shouldEqual` Right
+          unit
+        verdict (wide { subjectDividerRise = height 149 })
           `shouldEqual` unmet ("subjectDividerRise" `beyond` "primary") []
   it "shows a subject divider's drop beyond a Primary baseline"
     $ deferred \_ → do
-        verdict (wide { subjectDividerDrop = fromInt 225 })
-          `shouldEqual` Right unit
-        verdict (wide { subjectDividerDrop = fromInt 224 })
+        verdict (wide { subjectDividerDrop = height 150 }) `shouldEqual` Right
+          unit
+        verdict (wide { subjectDividerDrop = height 149 })
           `shouldEqual` unmet ("subjectDividerDrop" `beyond` "primary") []
   it "shows an object divider's rise beyond a Primary baseline"
     $ deferred \_ → do
-        -- Off the 4-unit lattice, each also rounds down short of 225 for
-        -- the complement divider (correction 2, F1).
-        verdict (wide { objectDividerRise = fromInt 225 })
-          `shouldEqual` unmet (complementRise `beyond` "primary") []
-        verdict (wide { objectDividerRise = fromInt 224 })
-          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary")
-            [ complementRise `beyond` "primary" ]
-  it "rounds nothing for an odd width: 2 × 227 ≥ 3 × 151 > 2 × 226"
-    $ deferred \_ → do
-        verdict (oddPrimary { objectDividerRise = fromInt 227 })
-          `shouldEqual` unmet (complementRise `beyond` "primary") []
-        verdict (oddPrimary { objectDividerRise = fromInt 226 })
-          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary")
-            [ complementRise `beyond` "primary" ]
-  it "refuses a complement divider its rounded rise leaves unseen"
-    $ deferred \_ → do
-        -- P3-T01 correction 2, F1: a rise of 2 passes the object divider's
-        -- check (2 × 2 ≥ 3 × 1) but rounds down to no rise at all.
-        verdict (hairlines { objectDividerRise = fromInt 4 })
-          `shouldEqual` Right unit
-        verdict (hairlines { objectDividerRise = fromInt 3 })
-          `shouldEqual` unmet (complementRise `beyond` "primary")
-            [ complementRise `beyond` "secondary"
-            , complementRise `beyond` "connector"
-            ]
-        verdict (hairlines { objectDividerRise = fromInt 2 })
-          `shouldEqual` unmet (complementRise `beyond` "primary")
-            [ complementRise `beyond` "secondary"
-            , complementRise `beyond` "connector"
-            ]
-  it "shows a complement divider's rounded rise beyond a Primary baseline"
-    $ deferred \_ → do
-        -- 228 rounds to itself, 2 × 228 ≥ 450; 227 rounds to 224, short.
-        verdict (wide { objectDividerRise = fromInt 228 })
-          `shouldEqual` Right unit
-        verdict (wide { objectDividerRise = fromInt 227 })
-          `shouldEqual` unmet (complementRise `beyond` "primary") []
+        verdict (wide { objectDividerRise = height 150 }) `shouldEqual` Right
+          unit
+        verdict (wide { objectDividerRise = height 149 })
+          `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
+  it "measures the visible rise from an odd-width edge" $ deferred \_ → do
+    verdict (oddPrimary { objectDividerRise = height 151 }) `shouldEqual` Right
+      unit
+    verdict (oddPrimary { objectDividerRise = height 150 })
+      `shouldEqual` unmet ("objectDividerRise" `beyond` "primary") []
+  it "refuses a tick that rounds to no rise on a hairline" $ deferred \_ → do
+    -- The rounded edge is 1. At 26 + 1 the nearest step is zero;
+    -- at 27 + 1 it is 55.
+    verdict (hairlines { complementDividerRise = height 27 }) `shouldEqual`
+      Right unit
+    verdict (hairlines { complementDividerRise = height 26 })
+      `shouldEqual` unmet (complementRise `beyond` "primary")
+        [ complementRise `beyond` "secondary"
+        , complementRise `beyond` "connector"
+        ]
+  it "checks the complement tick after rounding" $ deferred \_ → do
+    -- At the half-width of 75, 173 gives 248, which rounds to 275 and
+    -- shows 200. At 172 + 75 = 247, the tick rounds to 220 and shows 145.
+    verdict (wide { complementDividerRise = height 173 }) `shouldEqual` Right
+      unit
+    verdict (wide { complementDividerRise = height 172 })
+      `shouldEqual` unmet (complementRise `beyond` "primary") []
   it "holds for a baseline of the Secondary role" $ deferred \_ → do
-    -- A Secondary line of width 200 needs 300.
-    verdict (allDividers 300 (withSecondary 200)) `shouldEqual` Right unit
-    verdict (allDividers 299 (withSecondary 200)) `shouldEqual` unmet
+    verdict (allDividers 200 (withSecondary 200)) `shouldEqual` Right unit
+    verdict (allDividers 199 (withSecondary 200)) `shouldEqual` unmet
       ("subjectDividerRise" `beyond` "secondary")
       [ "subjectDividerDrop" `beyond` "secondary"
       , "objectDividerRise" `beyond` "secondary"
-      , complementRise `beyond` "secondary"
       ]
   it "holds for a baseline of the Connector role" $ deferred \_ → do
-    verdict (allDividers 300 (withConnector 200)) `shouldEqual` Right unit
-    verdict (allDividers 299 (withConnector 200)) `shouldEqual` unmet
+    verdict (allDividers 200 (withConnector 200)) `shouldEqual` Right unit
+    verdict (allDividers 199 (withConnector 200)) `shouldEqual` unmet
       ("subjectDividerRise" `beyond` "connector")
       [ "subjectDividerDrop" `beyond` "connector"
       , "objectDividerRise" `beyond` "connector"
-      , complementRise `beyond` "connector"
       ]
   it "refuses a word padding of zero and accepts one" $ deferred \_ → do
     verdict (fixtureSettings { wordPadding = fromInt 1 })
@@ -135,17 +120,18 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
         , connector { width = fromInt 1 }
         }
     }
-  complementRise = "objectDividerRise rounded down to 4"
+  height = FixedLength <<< fromInt
+  complementRise = "complementDividerRise"
   beyond field role =
-    field <> " ≥ " <> role <> " width / 2 + " <> role <> " width"
+    field <> " ≥ " <> role <> " width"
   stack = "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, "
     <> "\"Book Antiqua\", Georgia, serif"
 
 allDividers ∷ Int → Settings → Settings
 allDividers height settings = settings
-  { subjectDividerRise = fromInt height
-  , subjectDividerDrop = fromInt height
-  , objectDividerRise = fromInt height
+  { subjectDividerRise = FixedLength (fromInt height)
+  , subjectDividerDrop = FixedLength (fromInt height)
+  , objectDividerRise = FixedLength (fromInt height)
   }
 
 verdict ∷ Settings → Verdict

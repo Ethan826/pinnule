@@ -1,4 +1,4 @@
--- | A correlative's dotted line keeps clear of the fork's arms whatever
+-- | A correlative's dashed line keeps clear of the fork's arms whatever
 -- | its stroke (P2-T04 review round 2, F2). In EB Garamond, a style that
 -- | draws the Connector role 10000 units wide, and so the line joining
 -- | "Both" to "and" in "Both friend and foe live", is accepted; the
@@ -16,12 +16,12 @@ import Data.Foldable (all)
 import Data.Maybe (maybe)
 import Domain.Geometry (fromInt, halfRoundedUp, toBigInt)
 import Domain.Primitive (Corner, Drawing, Segment, strokeWidth)
-import Features.Layout.Style (Settings, sixteenthOfEm)
+import Features.Layout.Style (MarkLength(..), Settings, sixteenthOfEm)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.CompoundAnalyses (bothFriendAndFoe)
 import Test.Deferred (deferred)
-import Test.ForkReading (closingCorners, dottedLevels, xOf, yOf)
+import Test.ForkReading (closingCorners, dashedLevels, xOf, yOf)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -46,9 +46,10 @@ heavyConnector ∷ Unit → Settings
 heavyConnector _ = (garamondSettings unit)
   { textGap = beyondHalf
   , hangGap = beyondHalf
-  , subjectDividerRise = shown
-  , subjectDividerDrop = shown
-  , objectDividerRise = shown
+  , subjectDividerRise = FixedLength shown
+  , subjectDividerDrop = FixedLength shown
+  , objectDividerRise = FixedLength shown
+  , complementDividerRise = FixedLength shown
   , lines { connector { width = fromInt connectorWidth } }
   }
   where
@@ -58,7 +59,7 @@ heavyConnector _ = (garamondSettings unit)
 connectorWidth ∷ Int
 connectorWidth = 10000
 
--- | How many arms and dotted level lines the drawing has, and whether
+-- | How many arms and dashed level lines the drawing has, and whether
 -- | every link clears every arm.
 linkFacts ∷ Drawing → { arms ∷ Int, links ∷ Int, clear ∷ Boolean }
 linkFacts drawing =
@@ -68,7 +69,7 @@ linkFacts drawing =
   }
   where
   arms = closingCorners drawing
-  links = dottedLevels drawing
+  links = dashedLevels drawing
   clearOfEvery link = all (clearOf link) arms
 
 -- | Whether each corner of the link's stroke, its ends cut square, lies

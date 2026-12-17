@@ -17,6 +17,7 @@ import Domain.Primitive
   )
 import Features.Layout.Style (Settings)
 import JS.BigInt (BigInt)
+import JS.BigInt as BigInt
 import Test.Analyses (clearThinking, loveConquers)
 import Test.Deferred (deferred)
 import Test.LayoutDiagrams
@@ -42,7 +43,7 @@ import Test.LayoutFixtures
   , withStrokes
   )
 import Test.Overlap
-  ( inTenths
+  ( inParts
   , interiorsMeet
   , strokeRectangle
   , textQuadrilateral
@@ -74,13 +75,14 @@ layoutRulesSpec = describe "Features.Layout, rules" do
         -- stands at 4240 + 800 + 50 = 5090; "conquers" starts at
         -- 5140 + 800 - 400 = 5540, its words at 5940, its stretch ending
         -- at 5540 + 8480 = 14020. Bounds: x from -50 to 14070, y from
-        -- -1680 to 1450.
+        -- -1680 to 1425. The divider rises and drops 1325 + 50 = 1375.
         drawn narrowPrimary loveConquers `shouldEqual` narrowLove
-  it "a different Primary leaves every slant and its label as they were"
-    $ deferred \_ →
-        (map slantShapes <$> drawn narrowPrimary clearThinking)
-          `shouldEqual`
-            (map slantShapes <$> drawn fixtureSettings clearThinking)
+  it "preserves the edge gap when Primary changes" $ deferred \_ → do
+    -- The fixture gap measures 400 from the heavy center. At width 100
+    -- that is 350 from its edge, or 388 from a light center. The two
+    -- labels solve 56x - 33y = 65 × 388 at the same projected start.
+    (map slantNormalGaps <$> drawn narrowPrimary clearThinking)
+      `shouldEqual` pure [ [ BigInt.fromInt 388, BigInt.fromInt 388 ] ]
   it "keeps a long modifier's text clear of the next slot" $ deferred \_ →
     (longModifierReach <$> drawnDiagram fixtureSettings longModifier)
       `shouldEqual` pure
@@ -99,28 +101,28 @@ narrowLove = maybe (Left "a 100 stroke was refused") Right narrow
   where
   narrow = drawingWith <$> mkStroke (fromInt 100) Solid
   drawingWith thin =
-    [ { bounds: box (-50) (-1680) 14070 1450
+    [ { bounds: box (-50) (-1680) 14070 1425
       , primitives:
           [ line thin 0 0 14020 0
           , level "Love" 400 (-400)
-          , line thin 5090 (-1400) 5090 1400
+          , line thin 5090 (-1375) 5090 1375
           , level "conquers" 5940 (-400)
           ]
       }
     ]
 
--- | Each slant as its displacement and width, and its label's start less
--- | its attachment.
-slantShapes ∷ Drawing → Array String
-slantShapes drawing = Array.zipWith shape slants slantedLabels
+-- | The exact normal distance from each slant center to its label.
+slantNormalGaps ∷ Drawing → Array BigInt
+slantNormalGaps drawing = Array.zipWith gap slants slantedLabels
   where
   slants = Array.filter isSlanted (segmentsOf drawing)
   slantedLabels = Array.filter isSlantedLabel (labelsOf drawing)
-  shape slant label = show (difference slant.from slant.to)
-    <> show (strokeWidth slant.stroke)
-    <> show (difference slant.from label.start)
-  difference (Point a) (Point b) =
-    { x: toBigInt b.x - toBigInt a.x, y: toBigInt b.y - toBigInt a.y }
+  gap slant label = distance slant.from label.start
+  distance (Point a) (Point b) =
+    ( BigInt.fromInt 56 * difference b.x a.x
+        - BigInt.fromInt 33 * difference b.y a.y
+    ) / BigInt.fromInt 65
+  difference end start = toBigInt end - toBigInt start
 
 widths
   ∷ Drawing
@@ -158,7 +160,7 @@ longModifierReach drawing =
   where
   dividers = Array.filter isUpright (segmentsOf drawing)
   dividerStrokes = Array.mapMaybe strokeRectangle dividers
-  dividerX = maxOr zero (map (_.x <<< inTenths <<< _.from) dividers)
+  dividerX = maxOr zero (map (_.x <<< inParts <<< _.from) dividers)
   boxOf label = placementOf label >>= textQuadrilateral
   slantedBoxes = Array.mapMaybe boxOf
     (Array.filter isSlantedLabel (labelsOf drawing))

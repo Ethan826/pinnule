@@ -194,7 +194,7 @@ leftOf fragment = xOf fragment.anchors.left
   where
   xOf (Point point) = point.x
 
--- | A conjunct from (-1000, 0) to (0, 500), with a ray down from (-500,
+-- | A conjunct from (-1000, 0) to (0, 500), with a ray down from (0,
 -- | 500), placed before one from (0, 2000) to (1000, 3000): whether the
 -- | least gap for the part it draws, with no ray, is no more than the
 -- | gap it takes, and whether its ray widens that gap.
@@ -204,7 +204,7 @@ rowBound _ = do
   let
     plain = boxFragment style (-1000) 0 0 500
     rayed = plain
-      { rays = [ rayFrom Downward (connectorWidth style) (at (-500) 500) ] }
+      { rays = [ rayFrom Downward (connectorWidth style) (at 0 500) ] }
     placed = startedWith (boxFragment style 0 2000 1000 3000)
     width = fromInt 100
     part =

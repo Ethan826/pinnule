@@ -1,4 +1,4 @@
--- | Bounds, clearance and the dotted lines' crossings over generated
+-- | Bounds, clearance and the dashed lines' crossings over generated
 -- | analyses with coordinated modifiers (P2-T04b), each written as JSON v2
 -- | and decoded back, validated, turned into diagrams by notation and laid
 -- | out, with the fixed metric and the fixtures' settings and with EB
@@ -27,7 +27,7 @@ import Test.CoordinatedAnalysisGenerators
   ( genCoordinated
   , genManyCoordinated
   )
-import Test.CoordinationChecks (dottedFaults, dottedLines)
+import Test.CoordinationChecks (dashedFaults, dashedLines)
 import Test.CoordinationLayout (Checked, checkedAll, checkedFixed)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
@@ -50,7 +50,7 @@ pairSizes = { small: 3, full: 30 }
 reachSizes ∷ Sizes
 reachSizes = { small: 2, full: 10 }
 
--- | How many dotted lines a drawing of two coordinations has.
+-- | How many dashed lines a drawing of two coordinations has.
 linesDrawn ∷ Int
 linesDrawn = 2
 
@@ -59,7 +59,7 @@ layoutCoordinatedGenerated ∷ SampledGroup
 layoutCoordinatedGenerated =
   { path: [ "Features.Layout, generated coordinated modifiers" ]
   , checks:
-      [ sampled reachSizes "draws two dotted lines in every generated analysis"
+      [ sampled reachSizes "draws two dashed lines in every generated analysis"
           linesInEvery
       , property pairSizes
           "bounds, clearance and crossings hold with the fixed metric"
@@ -80,10 +80,10 @@ layoutCoordinatedGenerated =
 genPair ∷ Gen (Tuple Analysis Analysis)
 genPair = Tuple <$> genManyCoordinated <*> genCoordinated
 
--- | How many dotted lines each drawing of the analysis has.
+-- | How many dashed lines each drawing of the analysis has.
 lineCount ∷ Analysis → Either String (Array Int)
 lineCount analysis =
-  map (Array.length <<< dottedLines) <$> drawn fixtureSettings analysis
+  map (Array.length <<< dashedLines) <$> drawn fixtureSettings analysis
 
 fixedHolds ∷ Tuple Analysis Analysis → Result
 fixedHolds (Tuple many random) = faultsOrReasons
@@ -124,9 +124,9 @@ faultsOrReasons outcome faults = either failed found outcome
   failed reason = [ reason ] === []
   found drawings = Array.concatMap faults (Array.concat drawings) === []
 
--- | Bounds, clearance and dotted-line faults, under the metrics and the
+-- | Bounds, clearance and dashed-line faults, under the metrics and the
 -- | text gap.
 faultsOf ∷ TextMetrics → Units → Checked → Array String
 faultsOf metrics textGap checked = boundsFaults metrics checked.drawing
   <> clearanceFaults metrics textGap checked.drawing
-  <> dottedFaults metrics checked.crossings checked.drawing
+  <> dashedFaults metrics checked.crossings checked.drawing

@@ -2,7 +2,7 @@
 -- | gap's conjunction, or "(and)" for an understood one, written reading
 -- | down the page, (0, 1), in its gap between the joiner and the apex;
 -- | the correlative written the same way on the apex side of the first
--- | gap's conjunction, joined to it by a short dotted line at right
+-- | gap's conjunction, joined to it by a short dashed line at right
 -- | angles to the joiner (HL p. 39, *Key* p. 92). Every distance is a
 -- | margin layout already keeps (P2-T04 ruling 5):
 -- |
@@ -10,7 +10,7 @@
 -- |   (T04b ruling 1), beyond the joiner's stroke, and beyond each line's
 -- |   stroke above and below it, centered in its gap; so a gap is at least
 -- |   the label's advance, two hairs and a line's width deep (`roomFor`);
--- | - the correlative's box lies the dotted line, half an em long (owner
+-- | - the correlative's box lies the dashed line, half an em long (owner
 -- |   ruling R2 (b)), and a hair at each end of it, beyond the
 -- |   conjunction's box;
 -- | - the apex stands as near the joiner as lets every label's box, and
@@ -69,7 +69,7 @@ type Label = { text ∷ String, size ∷ TextSize }
 -- | A label and where its baseline starts.
 type PlacedLabel = { text ∷ String, size ∷ TextSize, start ∷ Point }
 
--- | A correlative's dotted line, level, from one x to another.
+-- | A correlative's dashed line, level, from one x to another.
 type Link = { y ∷ Units, from ∷ Units, to ∷ Units }
 
 -- | A box by its least and greatest corners.
@@ -108,7 +108,7 @@ correlativeLabel spacing opening beside above below label =
   leftStart = leftBox <> label.size.descent
   rightStart = xOf box.greatest <> apart <> label.size.descent
 
--- | The dotted line from the correlative's box to the conjunction's, a
+-- | The dashed line from the correlative's box to the conjunction's, a
 -- | hair from each, halfway down where both boxes stand.
 linkOf ∷ Spacing → PlacedLabel → PlacedLabel → Link
 linkOf spacing correlative conjunction =
@@ -131,7 +131,7 @@ labelBox label = { least: minCorner box, greatest: maxCorner box }
   where
   box = uprightTextBox label.size label.start
 
--- | The box a correlative's dotted line's stroke fills, its ends cut
+-- | The box a correlative's dashed line's stroke fills, its ends cut
 -- | square: half the joiner's width above and below it (P2-T04 review
 -- | round 2, F2).
 linkBox ∷ Spacing → Link → Box

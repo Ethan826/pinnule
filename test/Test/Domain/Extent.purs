@@ -85,7 +85,7 @@ extentSpec = describe "Domain.Extent, Kennedy's fit and merge" do
   disjoint = bands [ { band: 5, left: 0, right: 10 } ]
   triangle = [ point 0 0, point 300 400, point 0 400 ]
   thin = [ point (-5) 0, point 28 400, point (-5) 400 ]
-  point x y = { x: BigInt.fromInt x, y: BigInt.fromInt y }
+  point x y = { x: BigInt.fromInt (949 * x), y: BigInt.fromInt (949 * y) }
 
 -- | The bands of `left` above, listed.
 leftBands ∷ Array BandEntry

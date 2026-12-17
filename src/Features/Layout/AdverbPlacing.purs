@@ -39,7 +39,7 @@ import Features.Layout.Failure (LayoutFailure, Unplaceable)
 import Features.Layout.Hanging (HangBranch, Principal)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.PhraseLine (Line)
-import Features.Layout.Slant (wordPolygonAt)
+import Features.Layout.Slant (SlantWord(..), wordPolygonAt)
 import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
   ( acrossPolygon
@@ -116,7 +116,7 @@ nearShapes placing top line =
 standingShapes ∷ Placing → Line → Array (Array CornerPoint)
 standingShapes placing line =
   [ levelPolygon { from: at, to: line.end, stroke }
-  , wordPolygonAt placing.style hanging.attachment placing.principal.size
+  , wordPolygonAt placing.style PrepositionWord hanging placing.principal.size
   ] <> corner
   where
   hanging = placing.principal.hanging

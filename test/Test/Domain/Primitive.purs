@@ -39,18 +39,22 @@ strokeSpec = describe "mkStroke" do
     isJust (mkStroke (fromInt 0) Solid) `shouldEqual` false
     isJust (mkStroke (fromInt (-1)) Solid) `shouldEqual` false
   it "accepts a width of one unit and keeps what it was given" do
-    (strokeWidth <$> mkStroke (fromInt 1) Dotted) `shouldEqual`
+    ( strokeWidth <$> mkStroke (fromInt 1)
+        (Dashed { on: fromInt 650, off: fromInt 303 })
+    ) `shouldEqual`
       Just (fromInt 1)
-    (strokePattern <$> mkStroke (fromInt 1) Dotted) `shouldEqual`
-      Just Dotted
+    ( strokePattern <$> mkStroke (fromInt 1)
+        (Dashed { on: fromInt 650, off: fromInt 303 })
+    ) `shouldEqual`
+      Just (Dashed { on: fromInt 650, off: fromInt 303 })
 
 directionSpec ∷ Spec Unit
 directionSpec = describe "mkDirection" do
-  it "has rightward (1, 0) and the slope (3, 4) as constants" do
+  it "has rightward (1, 0) and the slope (33, 56) as constants" do
     [ directionX rightward, directionY rightward ] `shouldEqual` [ 1, 0 ]
     [ directionX slantDirection
     , directionY slantDirection
-    ] `shouldEqual` [ 3, 4 ]
+    ] `shouldEqual` [ 33, 56 ]
   it "refuses the zero vector" do
     isJust (mkDirection 0 0) `shouldEqual` false
   smallChecks directionProperties

@@ -8,6 +8,8 @@ module Test.Features.LayoutSlotFragment
 
 import Prelude
 
+import Domain.Diagram as LayoutRole
+
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
@@ -51,7 +53,7 @@ partDrawn ∷ Unit → Either String Fragment
 partDrawn _ = do
   style ← force referenceStyle
   slot ← subjectSlot unit
-  lmap show (_.fragment <$> partFragment style (Plain slot))
+  lmap show (_.fragment <$> partFragment style LayoutRole.Primary (Plain slot))
 
 -- | "Tree, oak and elm, grew.": the subject's slot of its diagram.
 subjectSlot ∷ Unit → Either String Slot

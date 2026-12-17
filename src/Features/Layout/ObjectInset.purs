@@ -15,12 +15,13 @@ import Features.Layout.Style
   , settingsOf
   , sixteenthOfEm
   , strokeFor
+  , textGapFor
   )
 
 -- | The word padding, or more where it would leave the words' descenders
 -- | within an em / 16 of the slant (review round 1, F1). Their lower-left
 -- | corner, d right of the junction and h, the descent less the text
--- | gap, below it, lies (3 h - 4 d) / 5 across the slant, an em / 16
+-- | gap, below it, is measured across the slant, an em / 16
 -- | beyond half the stroke width, using the slant's normal.
 -- | A lower junction moves the words and the slant's end together, so
 -- | the margin holds at every step.
@@ -32,5 +33,5 @@ objectInset style role = max settings.wordPadding leastInset
     <> times modifierDimensions.length width
     <> times (2 * modifierDimensions.length) (sixteenthOfEm settings)
   settings = settingsOf style
-  descenders = (fontOf style).descent <> negateUnits settings.textGap
+  descenders = (fontOf style).descent <> negateUnits (textGapFor style role)
   width = strokeWidth (strokeFor style role)

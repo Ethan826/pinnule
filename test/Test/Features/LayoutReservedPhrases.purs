@@ -86,6 +86,7 @@ wordsAcross _ = do
     measuredAs fragment =
       { measure: \_ _ _ → Right fragment
       , roleOf: const Secondary
+      , lineRole: Secondary
       , clause: const (Right fragment)
       }
     slotWith fragment = unit <$ slotFragmentWith (measuredAs fragment) style
@@ -135,7 +136,8 @@ rayedPhrase rayed branch = do
   style ← force referenceStyle
   let
     plainMeasures = measuresOf (topOf style) Nothing
-    hanging = { attachment: at 0 0, role: Secondary, support: UnderWords }
+    hanging =
+      { attachment: at 0 0, role: Secondary, support: UnderWords Primary }
   plain ← lmap show (hungPhrase plainMeasures style hanging branch)
   start ← note "no horizontal" (aboveHorizontal plain)
   let ray = rayFrom Downward (connectorWidth style) start

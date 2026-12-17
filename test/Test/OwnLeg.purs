@@ -1,10 +1,10 @@
 -- | Which strokes are a relative possessive's leg onto a slanted label's
 -- | own line (P3-T02c, owner ruling R7), found from the drawing's
--- | geometry alone, apart from layout's code: a level dotted stroke
+-- | geometry alone, apart from layout's code: a level dashed stroke
 -- | running rightward whose left end is the end of a clause connector, a
--- | dotted stroke along (3, 4), and whose right end lies on the center
+-- | dashed stroke along (33, 56), and whose right end lies on the center
 -- | line of the label's own line (`Test.OwnLine`), within its ends. A
--- | dotted level stroke joined to no connector is no leg (correction 4,
+-- | dashed level stroke joined to no connector is no leg (correction 4,
 -- | F3). Such a leg may
 -- | enter the label's descender zone, the part of its box below the
 -- | baseline, and must clear the body above it; in the zone it keeps an
@@ -62,26 +62,26 @@ leavesConnector segments segment = Array.any endsThere segments
   where
   endsThere candidate = isConnector candidate && candidate.to == segment.from
 
--- | Whether the segment is a dotted stroke along (3, 4), down to the
+-- | Whether the segment is a dashed stroke along (33, 56), down to the
 -- | right or up to the left, as a clause connector is drawn.
 isConnector ∷ Segment → Boolean
-isConnector segment = strokePattern segment.stroke == Dotted
-  && run.x * four == run.y * three
+isConnector segment = strokePattern segment.stroke /= Solid
+  && run.x * fall == run.y * runPart
   && run.x * run.y > zero
   where
   run = offsetFrom segment.from segment.to
-  three = BigInt.fromInt 3
-  four = BigInt.fromInt 4
+  runPart = BigInt.fromInt 33
+  fall = BigInt.fromInt 56
 
--- | Whether the segment is a level dotted stroke running rightward to a
+-- | Whether the segment is a level dashed stroke running rightward to a
 -- | point on the own line's center line, between its ends.
 isLegOnto ∷ Segment → Segment → Boolean
-isLegOnto own segment = dotted && level && onLine && within
+isLegOnto own segment = dashed && level && onLine && within
   where
   run = offsetFrom segment.from segment.to
   ownRun = offsetFrom own.from own.to
   end = offsetFrom own.from segment.to
-  dotted = strokePattern segment.stroke == Dotted
+  dashed = strokePattern segment.stroke /= Solid
   level = run.y == zero && run.x > zero
   onLine = end.x * ownRun.y - end.y * ownRun.x == zero
   within = dot end ownRun >= zero && dot end ownRun <= dot ownRun ownRun

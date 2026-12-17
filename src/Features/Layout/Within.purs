@@ -16,7 +16,7 @@ module Features.Layout.Within
   ) where
 
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (CoordinationBranch)
+import Domain.Diagram (CoordinationBranch, Role(..))
 import Domain.Geometry (Units)
 import Features.Layout.Coordination (DepthRule(..))
 import Features.Layout.Precision
@@ -37,6 +37,7 @@ type Within =
   , precision ∷ Precision
   , style ∷ Style
   , portFloor ∷ Maybe Units
+  , lineRole ∷ Role
   }
 
 -- | Measured exactly where coordinations scan.
@@ -46,7 +47,7 @@ topOf = atTop (Exact [])
 -- | Measured at the precision where coordinations scan.
 atTop ∷ Precision → Style → Within
 atTop precision style =
-  { rule: LeastClear, precision, style, portFloor: Nothing }
+  { rule: LeastClear, precision, style, portFloor: Nothing, lineRole: Primary }
 
 -- | Measured at the precision inside a phrase's object, where every
 -- | coordination hangs its phrases below all to their right.

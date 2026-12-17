@@ -28,6 +28,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
+import Data.Maybe (Maybe(..))
 import Data.Foldable (foldl)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Domain.Diagram (Baseline, Branch, Role)
@@ -51,6 +52,7 @@ import Features.Layout.Style
   , settingsOf
   , sixteenthOfEm
   , sizeOf
+  , textGapFor
   )
 import Features.Layout.TextBox (TextSize, levelTextBox, levelTextPolygon)
 
@@ -64,6 +66,7 @@ type MeasureBranch = Point → Int → Branch → Either LayoutFailure Fragment
 type SlotBranches =
   { measure ∷ MeasureBranch
   , roleOf ∷ Branch → Role
+  , lineRole ∷ Role
   , clause ∷ Baseline → Either LayoutFailure Fragment
   }
 
@@ -75,7 +78,12 @@ type GroupWords =
 -- | A group measured: its text and its size, where the text starts, and
 -- | its branches placed along the line.
 type Group =
-  { text ∷ String, size ∷ TextSize, start ∷ Units, placed ∷ Placed }
+  { text ∷ String
+  , size ∷ TextSize
+  , start ∷ Units
+  , placed ∷ Placed
+  , lineRole ∷ Role
+  }
 
 -- | The group with its line at height `line`, or the first failure, in
 -- | tree order, to measure its words or a branch.
@@ -93,8 +101,9 @@ groupOf branches style line words = ado
     { text: words.text
     , size
     , start: words.start
+    , lineRole: branches.lineRole
     , placed: placedBranches style branches.roleOf
-        (clearanceOf style line words.start boxes)
+        (clearanceOf style branches.lineRole line words.start boxes)
         (Array.zip words.branches hung)
     }
   where
@@ -103,22 +112,29 @@ groupOf branches style line words = ado
 
 -- | A label alone, measured, starting at `start`, with no branches: an
 -- | appositive's closing parenthesis.
-labelGroup ∷ String → TextSize → Units → Group
-labelGroup text size start = { text, size, start, placed: nothingPlaced }
+labelGroup ∷ Role → String → TextSize → Units → Group
+labelGroup lineRole text size start =
+  { text, size, start, lineRole, placed: nothingPlaced }
   where
   nothingPlaced =
-    { positions: [], fragments: [], extent: noExtent, nested: false }
+    { positions: []
+    , fragments: []
+    , extent: noExtent
+    , nested: false
+    , lastRole: Nothing
+    }
 
 -- | The group's words on the line, with the anchors given.
 wordsFragment ∷ Style → Units → Anchors → Group → Fragment
 wordsFragment style line anchors group =
-  labelFragment style line anchors group.size group.text group.start
+  labelFragment style group.lineRole line anchors group.size group.text
+    group.start
 
 -- | The text on the line, starting at `x`, its baseline the text gap
 -- | above the line's center, with the anchors given.
 labelFragment
-  ∷ Style → Units → Anchors → TextSize → String → Units → Fragment
-labelFragment style line anchors size text x = unconnected
+  ∷ Style → Role → Units → Anchors → TextSize → String → Units → Fragment
+labelFragment style role line anchors size text x = unconnected
   { bounds: levelTextBox size start
   , anchors
   , primitives: [ LabelPrimitive label ]
@@ -130,7 +146,7 @@ labelFragment style line anchors size text x = unconnected
   where
   polygon = levelTextPolygon size start
   settings = settingsOf style
-  start = Point { x, y: line <> negateUnits settings.textGap }
+  start = Point { x, y: line <> negateUnits (textGapFor style role) }
   label =
     { text, start, fontSize: settings.fontSize, direction: rightward }
 
@@ -158,6 +174,7 @@ movedGroup distance group = group
       , fragments: map (shift distance) group.placed.fragments
       , extent: shiftExtent distance group.placed.extent
       , nested: group.placed.nested
+      , lastRole: group.placed.lastRole
       }
   }
 
@@ -168,15 +185,15 @@ groupEnd group = group.start <> group.size.advance
 -- | What the slants hanging from the line at height `line` must clear:
 -- | the descender boxes of words that start at `start`, their baseline
 -- | the text gap above the line's center.
-clearanceOf ∷ Style → Units → Units → Array DescenderBox → Clearance
-clearanceOf style line start boxes =
+clearanceOf ∷ Style → Role → Units → Units → Array DescenderBox → Clearance
+clearanceOf style role line start boxes =
   { height: line
   , margin: sixteenthOfEm settings
   , boxes: map (boxPolygon origin) boxes
   }
   where
   settings = settingsOf style
-  origin = Point { x: start, y: line <> negateUnits settings.textGap }
+  origin = Point { x: start, y: line <> negateUnits (textGapFor style role) }
 
 onLine ∷ Units → Units → Point
 onLine line x = Point { x, y: line }

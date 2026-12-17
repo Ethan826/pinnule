@@ -6,6 +6,7 @@ module Test.Format.Svg.Fixtures
   , wideBounds
   , render
   , documentOf
+  , sampleDash
   , unshaped
   , labelDocumentWith
   , emptyDrawing
@@ -80,6 +81,10 @@ labelDocumentWith fontFamily text = header
   <> text
   <> "</text>\n</svg>\n"
 
+-- | 0.58 and 0.27 of 1120, rounded up to whole units.
+sampleDash ∷ Pattern
+sampleDash = Dashed { on: fromInt 650, off: fromInt 303 }
+
 emptyDrawing ∷ Box → Drawing
 emptyDrawing bounds = { bounds, primitives: [] }
 
@@ -97,12 +102,12 @@ labelDrawing text dx dy = drawingOf <$> mkDirection dx dy
   drawingOf direction =
     { bounds: wideBounds, primitives: [ labelOf text direction ] }
 
--- | A solid segment, a horizontal label, a dotted segment drawn from the
+-- | A solid segment, a horizontal label, a dashed segment drawn from the
 -- | bottom right, and a label reading downward.
 mixedDrawing ∷ Maybe Drawing
 mixedDrawing = ado
   solid ← mkStroke (fromInt 150) Solid
-  dotted ← mkStroke (fromInt 150) Dotted
+  dashed ← mkStroke (fromInt 150) sampleDash
   across ← mkDirection 1 0
   down ← mkDirection 0 1
   in
@@ -110,7 +115,7 @@ mixedDrawing = ado
     , primitives:
         [ segmentOf (at 0 250) (at 1000 250) solid
         , labelOf "first" across
-        , segmentOf (at 1000 500) (at 0 0) dotted
+        , segmentOf (at 1000 500) (at 0 0) dashed
         , labelOf "second" down
         ]
     }

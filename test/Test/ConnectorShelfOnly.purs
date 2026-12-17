@@ -3,7 +3,7 @@
 -- | `placePending`. The level is laid by layout's own code
 -- | (`Test.ConnectorLevels`, `Features.Layout.Line`), whose horizontal
 -- | fit holds the shelf rule; then each clause, in order of its anchor's
--- | u, is hung at its fixed u offset at the least drop on the 4-unit
+-- | u, is hung at its fixed u offset at the least drop on the 56-unit
 -- | lattice at which it clears the bodies hung so far
 -- | (`Domain.ReserveDrop`, given no rays), with its connector from its
 -- | anchor to its port. No ray is consulted, so the shelf is all that
@@ -42,9 +42,9 @@ import Test.ConnectorLevels (Level)
 -- | The bodies hung so far, and the drawing so far.
 type Hanging = { shapes ∷ Array (Array CornerPoint), placed ∷ Placed }
 
--- | A step of (3, 4) drops 4 units.
+-- | A step of (33, 56) drops 56 units.
 fallStep ∷ Int
-fallStep = 4
+fallStep = 56
 
 -- | Every clause of the level hung, with the shelf as its only guard.
 hungByShelf ∷ Style → Level → Either String Placed
@@ -93,10 +93,10 @@ onLattice ∷ Sheared → Units
 onLattice least = times fallStep
   (divideRoundingUp (max (fromInt fallStep) (unitsAtLeast least)) fallStep)
 
--- | A drop down the slant: 3/4 of it right, all of it down.
+-- | A drop down the slant: 33/56 of it right, all of it down.
 down ∷ Units → Offset
 down fall = Offset
-  { x: times 3 (divideRoundingDown fall fallStep), y: fall }
+  { x: times 33 (divideRoundingDown fall fallStep), y: fall }
 
 movedBy ∷ Style → Offset → Fragment → Fragment
 movedBy style (Offset offset) clause =

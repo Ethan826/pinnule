@@ -1,6 +1,6 @@
 -- | The connectors of a whole drawing with relative clauses, found from
--- | its primitives alone (P3-T02b): each dotted segment running along
--- | (3, 4), down and to the right, and checked by the independent check
+-- | its primitives alone (P3-T02b): each dashed segment running along
+-- | (33, 56), down and to the right, and checked by the independent check
 -- | (`Test.ConnectorChecks.crossingFaults`) against every other primitive
 -- | of the drawing, the other connectors included, at every level at once.
 module Test.RelativeConnectors
@@ -47,15 +47,15 @@ connectorFaultsOf metrics drawing = do
     SegmentPrimitive segment → segment /= connector
     _ → true
 
--- | A dotted segment along (3, 4), down to the right or up to the left.
+-- | A dashed segment along (33, 56), down to the right or up to the left.
 isConnector ∷ Segment → Boolean
-isConnector segment = strokePattern segment.stroke == Dotted
-  && dx * four == dy * three
+isConnector segment = strokePattern segment.stroke /= Solid
+  && dx * fall == dy * runPart
   && dx * dy > zero
   where
   Point from = segment.from
   Point to = segment.to
   dx = toBigInt to.x - toBigInt from.x
   dy = toBigInt to.y - toBigInt from.y
-  three = BigInt.fromInt 3
-  four = BigInt.fromInt 4
+  runPart = BigInt.fromInt 33
+  fall = BigInt.fromInt 56

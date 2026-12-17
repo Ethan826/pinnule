@@ -2,7 +2,8 @@
 -- | capability it gives at a font size. A string's advance is
 -- | ceil(Σ advance(codePoint) × size / unitsPerEm): the advances are summed
 -- | exactly and rounded once. The ascent and descent are the table's
--- | ascender and descender scaled the same way, each rounded up. There is
+-- | ascender and descender scaled the same way, as is the height of the
+-- | tall letter (G2b ruling 8). There is
 -- | no kerning. A code point the table lacks makes the string
 -- | unmeasurable; nothing stands in for it. The table keeps the instance
 -- | of the font it was measured at, for a drawing to ask for.
@@ -78,6 +79,7 @@ type FontFields =
   { family ∷ String
   , unitsPerEm ∷ Positive
   , ascender ∷ Positive
+  , tallLetter ∷ Positive
   , descender ∷ Length
   , advances ∷ NonEmptyArray (Tuple Int Length)
   , descenders ∷ Array (Tuple Int Descender)
@@ -98,6 +100,7 @@ type Table =
   { family ∷ String
   , unitsPerEm ∷ Positive
   , ascender ∷ Positive
+  , tallLetter ∷ Positive
   , descender ∷ Length
   , advances ∷ Map Int Length
   , descenders ∷ Map Int Descender
@@ -127,6 +130,7 @@ fontTable fields = FontTable
   { family: fields.family
   , unitsPerEm: fields.unitsPerEm
   , ascender: fields.ascender
+  , tallLetter: fields.tallLetter
   , descender: fields.descender
   , advances: Map.fromFoldable fields.advances
   , descenders: Map.fromFoldable fields.descenders
@@ -158,6 +162,8 @@ fontMetrics (FontTable table) size =
   , ascent: scaledLength (positiveLength table.ascender) size
       table.unitsPerEm
   , descent: scaledLength table.descender size table.unitsPerEm
+  , tallLetter: scaledLength (positiveLength table.tallLetter) size
+      table.unitsPerEm
   , descenders: descendersOf table size
   }
 

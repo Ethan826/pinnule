@@ -1,13 +1,13 @@
 -- | Coordinated modifiers measured as one fragment hanging where it is
 -- | told (notation reference 2.13; P2-T04b rulings 2 to 4; HL p. 39, *Key*
 -- | p. 45). Each conjunct hangs on its own slant, side by side in order;
--- | one dotted line crosses from the first slant to the last a little
+-- | one dashed line crosses from the first slant to the last a little
 -- | below the line, each gap's label written upright above it between
 -- | that gap's two slants (`Features.Layout.CoordinationSpacing` derives
 -- | every depth and the least width of each gap).
 -- |
 -- | Each conjunct is hung, by the function the caller passes, from the
--- | point where its slant meets the lattice at the dotted line's depth,
+-- | point where its slant meets the lattice at the dashed line's depth,
 -- | exactly as it would hang from a line there, and its slant above that
 -- | point is drawn as a stroke of its own. The conjuncts are placed from
 -- | the last to the first. Each stands as far right as lets the gap after
@@ -56,7 +56,7 @@ import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Domain.Diagram (Branch(..), CoordinationBranch)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Offset(..), Units, displace, times)
+import Domain.Geometry (Offset(..), Units, displace, negateUnits, times)
 import Features.Layout.CoordinationDepth (clearestPhrase)
 import Features.Layout.CoordinationDraw
   ( Gap
@@ -76,9 +76,11 @@ import Features.Layout.CoordinationSpacing
   ( Margins
   , gapWidth
   , hangingSteps
+  , lineDepth
   , marginsOf
   )
 import Features.Layout.Failure (LayoutFailure, measured)
+import Features.Layout.SlantSpacing (Support(..))
 import Features.Layout.Hanging (Hanging)
 import Features.Layout.Lowering
   ( Lowerable
@@ -125,12 +127,16 @@ hungCoordination rule prepare style hanging coordination = do
     (map _.branch coordination.rest)
 
 -- | Where each conjunct hangs from before it is placed: the coordination's
--- | attachment moved down the slant to the dotted line's lattice point.
+-- | attachment moved down the slant to the dashed line's lattice point.
 hungBelow ∷ Margins → Hanging → Hanging
 hungBelow margins hanging =
-  hanging { attachment = displace hanging.attachment (stepsDown steps) }
+  hanging
+    { attachment = displace hanging.attachment offset
+    , support = UnderDash edge
+    }
   where
-  steps = hangingSteps margins
+  offset@(Offset point) = stepsDown (hangingSteps margins)
+  edge = lineDepth margins <> margins.halfConnector <> negateUnits point.y
 
 -- | A gap's label measured, and the least width it needs.
 gapOf ∷ Style → Margins → String → Either LayoutFailure Gap

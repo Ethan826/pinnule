@@ -73,7 +73,7 @@ lineElement segment = "<line"
   <> attribute "y2" (formatUnits to.y)
   <> attribute "stroke" strokeColor
   <> attribute "stroke-width" width
-  <> dashOf (strokePattern segment.stroke) width
+  <> dashOf (strokePattern segment.stroke)
   <> "/>\n"
   where
   Point from = segment.from
@@ -91,7 +91,7 @@ polylineElement corner = "<polyline"
   <> attribute "stroke-width" width
   <> attribute "stroke-linejoin" "miter"
   <> attribute "stroke-miterlimit" "2"
-  <> dashOf (strokePattern corner.stroke) width
+  <> dashOf (strokePattern corner.stroke)
   <> "/>\n"
   where
   width = formatUnits (strokeWidth corner.stroke)
@@ -110,7 +110,7 @@ pathElement curve = "<path"
   <> attribute "fill" "none"
   <> attribute "stroke" strokeColor
   <> attribute "stroke-width" width
-  <> dashOf (strokePattern curve.stroke) width
+  <> dashOf (strokePattern curve.stroke)
   <> "/>\n"
   where
   width = formatUnits (strokeWidth curve.stroke)
@@ -122,14 +122,14 @@ pointsOf points = intercalate " " (map pointText points)
   where
   pointText (Point point) = formatUnits point.x <> "," <> formatUnits point.y
 
--- | A dotted stroke's dash and gap are each its width.
-dashOf ∷ Pattern → String → String
-dashOf pattern width = case pattern of
+-- | The dash and gap, in that order, as carried by the stroke.
+dashOf ∷ Pattern → String
+dashOf pattern = case pattern of
   Solid → ""
-  Dotted → attribute "stroke-dasharray" (dashAndGap width)
-
-dashAndGap ∷ String → String
-dashAndGap width = width <> " " <> width
+  Dashed lengths → dashArray lengths
+  where
+  dashArray lengths = attribute "stroke-dasharray"
+    (formatUnits lengths.on <> " " <> formatUnits lengths.off)
 
 textElement ∷ Typeface → Label → String
 textElement typeface label = "<text"

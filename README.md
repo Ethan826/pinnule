@@ -36,7 +36,7 @@ phrases, and a compound appositive in large parentheses.
     <source media="(prefers-color-scheme: dark)"
       srcset="docs/previews/mixed-phase-2-panel.svg">
     <img src="docs/previews/mixed-phase-2.svg" width="760"
-      alt="A Reed–Kellogg diagram: sailors and soldiers on two lines joined by a dotted line marked and, closing into the baseline before the divider; The king's and brave hang below; marched on the right with swiftly and the phrase through the narrow streets below it; of Dover hangs from streets, and after Dover a large curved opening parenthesis, the, ancient and of the realm hanging from the line, a fork of port and fortress joined by and, and a large closing parenthesis">
+      alt="A Reed–Kellogg diagram: sailors and soldiers on two lines joined by a dashed line marked and, closing into the baseline before the divider; The king's and brave hang below; marched on the right with swiftly and the phrase through the narrow streets below it; of Dover hangs from streets, and after Dover a large curved opening parenthesis, the, ancient and of the realm hanging from the line, a fork of port and fortress joined by and, and a large closing parenthesis">
   </picture>
 </p>
 

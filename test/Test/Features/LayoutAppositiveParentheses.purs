@@ -101,14 +101,16 @@ johnMyOldEx = analysisOf "John, my old ex, runs." []
 -- | Where "lowercase" attaches after the start of "( g", in EB Garamond
 -- | at 1600: "( g" runs 1520, its g from 824, and the g's descender ink
 -- | ends 1493 into it, so a slant an em / 16 clear of it cannot start
--- | under the g. The fit moves the label and its slant as one, so the
+-- | under the g. The cap reaches left by (75 / 2) × 56 / 65. This
+-- | puts the attachment at ceil(1493 + 100 + (75 / 2) × 56 / 65).
+-- | The fit moves the label and its slant as one, so the
 -- | offset is the same whether or not a noun's branch pushes the
 -- | appositive right. Then whether it hangs before ")", and the faults.
 type GAttachment =
   { offset ∷ BigInt, inside ∷ Boolean, faults ∷ Array String }
 
 gAttachment ∷ GAttachment
-gAttachment = { offset: whole 1623, inside: true, faults: [] }
+gAttachment = { offset: whole 1626, inside: true, faults: [] }
 
 -- | The attachment of the last slant after "( g" starts, relative to that
 -- | start, and whether it lies before ")".

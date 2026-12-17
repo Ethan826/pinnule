@@ -1,9 +1,9 @@
 -- | What a coordination of modifiers draws once its conjuncts are placed
 -- | (`Features.Layout.Coordination`; P2-T04b ruling 2): each conjunct's
 -- | slant from the line down to where the conjunct hangs, the conjunct,
--- | one dotted line at the dotted line's depth from the first slant to
+-- | one dashed line at the dashed line's depth from the first slant to
 -- | the last, and each gap's label upright above it, centered in the room
--- | its gap leaves (`Features.Layout.CoordinationSpacing`). The dotted
+-- | its gap leaves (`Features.Layout.CoordinationSpacing`). The dashed
 -- | line ends where it meets the first and the last slant's center line,
 -- | to the nearer whole unit outward. It is recorded with its own
 -- | conjuncts' slants, the only strokes it may cross.
@@ -70,10 +70,10 @@ type Gap = { text ∷ String, size ∷ TextSize, width ∷ Units }
 type Placement = { offset ∷ Units, fragment ∷ Fragment }
 
 -- | Where the coordination hangs, its margins, and the role of its
--- | dotted line.
+-- | dashed line.
 type Frame = { hanging ∷ Hanging, margins ∷ Margins, joinerRole ∷ Role }
 
--- | Each conjunct after its slant from the line, then the dotted line,
+-- | Each conjunct after its slant from the line, then the dashed line,
 -- | then the labels; refused if a shape of one meets a ray of another,
 -- | since a phrase among them is lowered down its slant, where u stays
 -- | as it was (P3-T02a ruling 3, `Features.Layout.Reserved`).
@@ -87,7 +87,7 @@ drawnCoordination style frame gaps rows = overlayClear style
   "a conjunct lowered among the conjuncts"
   anchors
   ( NonEmptyArray.appendArray (rows >>= withUpper)
-      (Array.cons dotted labels)
+      (Array.cons dashed labels)
   )
   where
   anchors = anchorsOf frame.hanging rows
@@ -95,7 +95,7 @@ drawnCoordination style frame gaps rows = overlayClear style
     (lineFragment style anchors (upperSlant style frame row))
     [ row.fragment ]
   crossed = NonEmptyArray.toArray rows >>= conjunctSlants style frame
-  dotted = crossingFragment style anchors (dottedLine style frame rows)
+  dashed = crossingFragment style anchors (dashedLine style frame rows)
     crossed
   labels = Array.zipWith (gapLabel style frame anchors) gaps
     (Array.zip (NonEmptyArray.init rows) (NonEmptyArray.tail rows))
@@ -122,7 +122,7 @@ upperSlant style frame row =
   steps = hangingSteps frame.margins
   stroke = strokeFor style frame.hanging.role
 
--- | The stretches of a conjunct's slant the dotted line may cross: its
+-- | The stretches of a conjunct's slant the dashed line may cross: its
 -- | slant from the line, and the stroke the conjunct draws on from where
 -- | it hangs.
 conjunctSlants ∷ Style → Frame → Placement → Array Segment
@@ -131,7 +131,7 @@ conjunctSlants style frame row =
   where
   upper = upperSlant style frame row
 
--- | The dotted line drawn, recorded with the slants it may cross, its
+-- | The dashed line drawn, recorded with the slants it may cross, its
 -- | own conjuncts' alone (`Domain.Fragment`, `crossings`; review round
 -- | 3, F4).
 crossingFragment ∷ Style → Anchors → Segment → Array Segment → Fragment
@@ -156,9 +156,9 @@ straightOf primitive = case primitive of
   where
   bothOf parts = [ parts.first, parts.second ]
 
--- | The dotted line from the first slant to the last at its depth.
-dottedLine ∷ Style → Frame → NonEmptyArray Placement → Segment
-dottedLine style frame rows =
+-- | The dashed line from the first slant to the last at its depth.
+dashedLine ∷ Style → Frame → NonEmptyArray Placement → Segment
+dashedLine style frame rows =
   { from: atDepth (NonEmptyArray.head rows).offset across
   , to: atDepth (NonEmptyArray.last rows).offset acrossUp
   , stroke: strokeFor style frame.joinerRole

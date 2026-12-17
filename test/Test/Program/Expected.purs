@@ -22,12 +22,11 @@ import Data.Variant (Variant)
 import Domain.Font (FontTable, fontMetrics)
 import Domain.FontInstance (FontWeight, mkFontWeight)
 import Domain.Geometry (fromInt)
-import Domain.Primitive (Pattern(..))
 import Domain.TextMetrics (MeasureErrors, mkLength)
 import Effect.Aff (Aff)
 import Features.Layout (layout)
 import Features.Layout.Failure (PlacementErrors)
-import Features.Layout.Style (Settings, StyleErrors, mkStyle)
+import Features.Layout.Style (MarkLength(..), Settings, StyleErrors, mkStyle)
 import Features.Notation (diagrams)
 import Features.Validate (ValidationErrors, validate)
 import Format.Analysis (AnalysisErrors, decodeAnalysis)
@@ -48,31 +47,31 @@ usageLine =
     <> "       pinnule check <analysis.json> [--from json|conllu]\n"
     <> "A .conllu file is read as CoNLL-U; - reads standard input.\n"
 
--- | EB Garamond's settings at 16000 units, written out by hand from T04b
--- | rulings 1 and 2: textGap 1500 / 2 + 16000 / 16 = 1750, hangGap 1500 / 2
--- | + 3 × 16000 / 8 = 6750, each other spacing its fraction of 16000, and
--- | the family named first.
+-- | EB Garamond's settings at 16000 units. The primary center gap is
+-- | 750 + 3 × 16000 / 32 = 2250. The hang gap is 750 + 6000 = 6750.
+-- | G2b expresses the heights and the slant extension in tall letters.
 settings ∷ Settings
 settings =
   { fontSize: fromInt 16000
   , fontFamily: "\"EB Garamond\", \"Iowan Old Style\", "
       <> "\"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif"
-  , textGap: fromInt 1750
+  , textGap: fromInt 2250
   , hangGap: fromInt 6750
   , slotGap: fromInt 8000
   , wordPadding: fromInt 4000
-  , subjectDividerRise: fromInt 14000
-  , subjectDividerDrop: fromInt 14000
-  , objectDividerRise: fromInt 14000
+  , subjectDividerRise: HundredthsOfTallLetter 65
+  , subjectDividerDrop: HundredthsOfTallLetter 65
+  , objectDividerRise: HundredthsOfTallLetter 77
+  , complementDividerRise: HundredthsOfTallLetter 84
   , attachmentGap: fromInt 8000
-  , slantExtension: fromInt 4000
+  , slantExtension: HundredthsOfTallLetter 46
   , possessiveLeg: fromInt 24000
   , bandHeight: fromInt 4000
   , margin: fromInt 10000
   , lines:
-      { primary: { width: fromInt 1500, pattern: Solid }
-      , secondary: { width: fromInt 750, pattern: Solid }
-      , connector: { width: fromInt 750, pattern: Dotted }
+      { primary: { width: fromInt 1500, dashed: false }
+      , secondary: { width: fromInt 750, dashed: false }
+      , connector: { width: fromInt 750, dashed: true }
       }
   }
 

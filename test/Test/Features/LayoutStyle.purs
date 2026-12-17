@@ -12,7 +12,8 @@ import Domain.Geometry (Offset(..), fromInt, offsetBetween)
 import Domain.Primitive (Drawing, strokePattern, strokeWidth)
 import Domain.TextMetrics (TextMetrics, mkLength)
 import Features.Layout.Style
-  ( Settings
+  ( MarkLength(..)
+  , Settings
   , Style
   , StyleErrors
   , StyleFailure(..)
@@ -36,10 +37,13 @@ layoutStyleSpec = describe "Features.Layout.Style" do
   it "accepts the reference settings and keeps them" $ deferred \_ → do
     (settingsOf <$> checked fixtureSettings)
       `shouldEqual` Right fixtureSettings
-  it "maps the reference roles to heavy, light and dotted light strokes"
+  it "maps the reference roles to heavy, light and dashed light strokes"
     $ deferred \_ → do
         strokeSummary fixtureSettings `shouldEqual` Right
-          [ "(Units 150) Solid", "(Units 75) Solid", "(Units 75) Dotted" ]
+          [ "(Units 150) Solid"
+          , "(Units 75) Solid"
+          , "(Units 75) Dashed { off: (Units 303), on: (Units 650) }"
+          ]
   it "refuses a font size or band height of zero or less" $ deferred \_ → do
     strokeSummary (fixtureSettings { fontSize = fromInt 0 })
       `shouldEqual` refused (NotPositive "fontSize") []
@@ -54,19 +58,19 @@ layoutStyleSpec = describe "Features.Layout.Style" do
         -- A zero rise or drop draws no crossing; a zero object rise, no
         -- divider at all. Neither shows beyond a line of any role (T04
         -- ruling 3, b), which 225 does at the widest, 150.
-        strokeSummary (fixtureSettings { subjectDividerRise = zero })
+        strokeSummary
+          (fixtureSettings { subjectDividerRise = FixedLength zero })
           `shouldEqual` hidden "subjectDividerRise"
-        strokeSummary (fixtureSettings { subjectDividerDrop = zero })
+        strokeSummary
+          (fixtureSettings { subjectDividerDrop = FixedLength zero })
           `shouldEqual` hidden "subjectDividerDrop"
-        -- The complement divider rises the object rise rounded down to
-        -- the 4-unit lattice, so it shows from 228 (correction 2, F1).
-        strokeSummary (fixtureSettings { objectDividerRise = zero })
-          `shouldEqual` hiddenWithComplement
+        strokeSummary (fixtureSettings { objectDividerRise = FixedLength zero })
+          `shouldEqual` hidden "objectDividerRise"
         accepted
           ( fixtureSettings
-              { subjectDividerRise = fromInt 225
-              , subjectDividerDrop = fromInt 225
-              , objectDividerRise = fromInt 228
+              { subjectDividerRise = FixedLength (fromInt 150)
+              , subjectDividerDrop = FixedLength (fromInt 150)
+              , objectDividerRise = FixedLength (fromInt 150)
               }
           )
           `shouldEqual` true
@@ -81,10 +85,11 @@ layoutStyleSpec = describe "Features.Layout.Style" do
       `shouldEqual` refused (Negative "slotGap") []
     accepted (fixtureSettings { slotGap = zero }) `shouldEqual` true
   it "hangs a word of no advance down and to the right" $ deferred \_ → do
-    -- Round 4, F5, the zero case: span 1760 + 0 + 400 = 2160, so
-    -- k = 432 and the slant is (3 × 432, 4 × 432) = (1296, 1728).
+    -- From the lower edge of the heavy line the target is 1120 more.
+    -- The nearest point with a normal gap of 363 projects to 1204.
+    -- ceil((1204 + 400) / 65) = 25 steps of (33, 56).
     map slantOffsets (zeroAdvanceDrawing "dog" [ "The" ] "barks")
-      `shouldEqual` Right [ Offset { x: fromInt 1296, y: fromInt 1728 } ]
+      `shouldEqual` Right [ Offset { x: fromInt 825, y: fromInt 1400 } ]
   it "keeps a letter's body off its line: 2 × textGap > Primary width"
     $ deferred \_ → do
         -- T04b ruling 4. At width 150, a gap of 75 puts the baseline on
@@ -115,12 +120,10 @@ layoutStyleSpec = describe "Features.Layout.Style" do
     $ deferred \_ → do
         -- A diagram may draw any line in any role (T03 round 3, F2).
         strokeSummary (withSecondary 800)
-          `shouldEqual` refused (Unmet (textRelation "secondary"))
-            [ Unmet (hangRelation "secondary") ]
+          `shouldEqual` refused (Unmet (hangRelation "secondary")) []
         accepted (withSecondary 799) `shouldEqual` true
         strokeSummary (withConnector 800)
-          `shouldEqual` refused (Unmet (textRelation "connector"))
-            [ Unmet (hangRelation "connector") ]
+          `shouldEqual` refused (Unmet (hangRelation "connector")) []
         accepted (withConnector 799) `shouldEqual` true
   it "reports every failure, in order" $ deferred \_ → do
     strokeSummary
@@ -154,14 +157,10 @@ layoutStyleSpec = describe "Features.Layout.Style" do
   textRelation role = "textGap > " <> role <> " width / 2"
   hangRelation role = "hangGap > " <> role <> " width / 2"
   hidden field = refused (NotPositive field) (unseen field)
-  hiddenWithComplement = refused (NotPositive "objectDividerRise")
-    ( unseen "objectDividerRise"
-        <> unseen "objectDividerRise rounded down to 4"
-    )
   unseen field =
     map (Unmet <<< shownBeyond field) [ "primary", "secondary", "connector" ]
   shownBeyond field role =
-    field <> " ≥ " <> role <> " width / 2 + " <> role <> " width"
+    field <> " ≥ " <> role <> " width"
 
 checked ∷ Settings → Either (Variant (StyleErrors ())) Style
 checked settings = mkStyle referenceMetrics settings

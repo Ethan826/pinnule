@@ -27,7 +27,7 @@ import Prelude
 import Data.Array as Array
 import Data.Foldable (foldMap)
 import Data.FoldableWithIndex (foldlWithIndex)
-import Data.Maybe (fromMaybe, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Tuple (Tuple(..), fst)
 import Domain.Diagram (Branch(..), Role)
 import Domain.Extent (Extent, CornerPoint, fit, merge, noExtent)
@@ -37,7 +37,7 @@ import Domain.Reserve (fitClear)
 import Domain.Shear (Ray, ShelfInterval)
 import Features.Layout.Descenders (Clearance, clearShift)
 import Features.Layout.Hanging (hasDependents)
-import Features.Layout.Slant (attachmentSpacing)
+import Features.Layout.Slant (spacingBetween)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 
 -- | The branches placed so far: where each attaches, each moved there,
@@ -47,6 +47,7 @@ type Placed =
   , fragments ∷ Array Fragment
   , extent ∷ Extent
   , nested ∷ Boolean
+  , lastRole ∷ Maybe Role
   }
 
 -- | What placing each branch reads: the style, each branch's role, the
@@ -72,7 +73,12 @@ placedBranches style roleOf clearance branches =
   placing = { style, roleOf, clearance, slotNested }
   slotNested = Array.any (hasDependents <<< fst) branches
   nothingPlaced =
-    { positions: [], fragments: [], extent: noExtent, nested: false }
+    { positions: []
+    , fragments: []
+    , extent: noExtent
+    , nested: false
+    , lastRole: Nothing
+    }
 
 -- | The next branch placed at the least position at or above its floor
 -- | at which its slants clear the descenders (P2-T04d ruling 5), a
@@ -86,12 +92,14 @@ placeNext placing index placed (Tuple branch fragment) =
   , fragments: Array.snoc placed.fragments moved
   , extent: mergedExtent
   , nested
+  , lastRole: Just role
   }
   where
   style = placing.style
   slotNested = placing.slotNested
   nested = placed.nested || hasDependents branch
-  floor = positionOf style index placed nested (placing.roleOf branch)
+  role = placing.roleOf branch
+  floor = positionOf style index placed nested role
     fragment
   position = clearShift placing.clearance fragment.primitives floor
   moved = shift position fragment
@@ -119,7 +127,8 @@ positionOf style index placed nested role fragment =
   afterPrevious = if nested then fittedAfter spaced else spaced
   settings = settingsOf style
   previous = fromMaybe (fromInt 0) (Array.last placed.positions)
-  spaced = previous <> attachmentSpacing style role
+  precedingRole = fromMaybe role placed.lastRole
+  spaced = previous <> spacingBetween style precedingRole role
   fittedAfter least = maybe least (max least)
     (fit (sixteenthOfEm settings) placed.extent fragment.extent)
   clearOfReserved least = maybe least (max least)

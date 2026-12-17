@@ -1,14 +1,10 @@
 -- | A modifier's slant (T03 rulings 1, 4 and 6). The slant runs from its
 -- | attachment point on the line above along the slant; its word reads along
--- | it on its upper-right side, the text gap off it, so its descenders
--- | cross the slant as a level word's cross its line (T04b ruling 1). The
--- | word starts far enough along that its text box lies the hang gap
--- | below the center of the line it hangs from, and an em / 16 below the
--- | descenders of the words on that line (ruling 2); the slant runs on
--- | past the word by the slant extension, and at least as far as the
--- | caller asks (past its legs, `Features.Layout.Branch`).
+-- | it on its upper-right side. G2b rulings 4–10 set the gap, the word's
+-- | start, the boxes it must clear, and the slant after the word. The
+-- | slant also reaches as far as its legs require.
 module Features.Layout.Slant
-  ( SlantPlacement
+  ( SlantAnchor
   , slantDisplacement
   , slantAt
   , slantWord
@@ -43,10 +39,16 @@ import Domain.Primitive
   , slantDirection
   )
 import Features.Layout.SlantSpacing
-  ( attachmentSpacing
+  ( SlantWord(..)
+  , Support
+  , attachmentSpacing
   , dropBelowLine
-  , offSlant
-  , wordSteps
+  , modifierEnd
+  , normalOffset
+  , prepositionEnd
+  , projection
+  , spacingBetween
+  , wordOffset
   )
 import Features.Layout.StrokePolygon (slantPolygon)
 import Features.Layout.Style
@@ -60,9 +62,8 @@ import Features.Layout.TextBox
   , slantedTextPolygon
   )
 
--- | Where a slant hangs and what it makes room for: the point it attaches
--- | at, and the least length it runs, from the attachment.
-type SlantPlacement = { attachment ∷ Point, reach ∷ Units }
+-- | Where a slant hangs, the support it clears, and its own stroke role.
+type SlantAnchor = { attachment ∷ Point, role ∷ Role, support ∷ Support }
 
 -- | Enough whole steps along the modifier slant to cover a span.
 slantDisplacement ∷ Units → Offset
@@ -75,38 +76,39 @@ slantDisplacement span = Offset
 
 -- | A slant and its word, measured at the size given, placed as given.
 slantAt
-  ∷ ∀ r
-  . Style
-  → SlantPlacement
-  → { role ∷ Role, word ∷ String | r }
+  ∷ Style
+  → SlantAnchor
+  → Units
+  → String
   → TextSize
   → Fragment
-slantAt style placement slant size =
-  slantTo style placement.attachment end slant size
+slantAt style anchor reach word size =
+  slantTo style anchor end start word size
   where
-  extension = (settingsOf style).slantExtension
-  wordEnd = times modifierDimensions.length (wordSteps style) <> size.advance
-  span = max (wordEnd <> extension) placement.reach
-  end = displace placement.attachment (slantDisplacement span)
+  offset = wordOffset style anchor.role anchor.support ModifierWord
+  span = max (modifierEnd style offset size.advance) reach
+  start = displace anchor.attachment offset
+  end = displace anchor.attachment (slantDisplacement span)
 
 -- | The word of a slant attached at the point, without the slant: a
 -- | phrase's preposition, whose slant is drawn as one line with its
 -- | horizontal (`Features.Layout.Phrase`).
-slantWord ∷ Style → Point → String → TextSize → Fragment
-slantWord style attachment word size =
-  wordFragment style (anchorsAt attachment) (wordStart style attachment) size
-    word
+slantWord ∷ Style → SlantAnchor → String → TextSize → Fragment
+slantWord style anchor word size = wordFragment style anchors start size word
+  where
+  anchors = anchorsAt anchor.attachment
+  start = wordStart style PrepositionWord anchor
 
 -- | The box `slantAt` gives the word of a slant attached at the point.
-wordBoxAt ∷ Style → Point → TextSize → Box
-wordBoxAt style attachment size =
-  slantedTextBox size (wordStart style attachment)
+wordBoxAt ∷ Style → SlantWord → SlantAnchor → TextSize → Box
+wordBoxAt style kind anchor size = slantedTextBox size
+  (wordStart style kind anchor)
 
 -- | The exact rectangle, in corner parts, of the word of a slant attached at
 -- | the point, before rounding and the angle allowance.
-wordPolygonAt ∷ Style → Point → TextSize → Array CornerPoint
-wordPolygonAt style attachment size =
-  slantedTextPolygon size (wordStart style attachment)
+wordPolygonAt ∷ Style → SlantWord → SlantAnchor → TextSize → Array CornerPoint
+wordPolygonAt style kind anchor size = slantedTextPolygon size
+  (wordStart style kind anchor)
 
 -- | A slanted stroke alone, with the anchors given.
 lineFragment ∷ Style → Anchors → Segment → Fragment
@@ -144,22 +146,15 @@ wordFragment style anchors start size word = unconnected
     }
 
 -- | A slant from its attachment to the end given, and its word.
-slantTo
-  ∷ ∀ r
-  . Style
-  → Point
-  → Point
-  → { role ∷ Role, word ∷ String | r }
-  → TextSize
-  → Fragment
-slantTo style attachment end slant size = overlayAll anchors
+slantTo ∷ Style → SlantAnchor → Point → Point → String → TextSize → Fragment
+slantTo style anchor end start word size = overlayAll anchors
   ( NonEmptyArray.cons' (lineFragment style anchors segment)
-      [ wordFragment style anchors start size slant.word ]
+      [ wordFragment style anchors start size word ]
   )
   where
-  anchors = anchorsAt attachment
-  start = wordStart style attachment
-  segment = { from: attachment, to: end, stroke: strokeFor style slant.role }
+  anchors = anchorsAt anchor.attachment
+  segment =
+    { from: anchor.attachment, to: end, stroke: strokeFor style anchor.role }
 
 -- | Every anchor of a slant at the point it attaches.
 anchorsAt ∷ Point → Anchors
@@ -170,19 +165,7 @@ anchorsAt point =
   , marked: { first: point, last: point }
   }
 
--- | Where the word of a slant attached at the point starts: its steps
--- | along the slant, and the text gap, in whole normal steps, off it toward the
--- | upper right, b (4, -3).
-wordStart ∷ Style → Point → Point
-wordStart style attachment = displace attachment
-  ( Offset
-      { x: times modifierDimensions.run along <> times modifierDimensions.fall
-          off
-      , y: times modifierDimensions.fall along <> times
-          (negate modifierDimensions.run)
-          off
-      }
-  )
-  where
-  along = wordSteps style
-  off = divideRoundingUp (offSlant style) modifierDimensions.length
+-- | The word's baseline origin, at its measured offset from the attachment.
+wordStart ∷ Style → SlantWord → SlantAnchor → Point
+wordStart style kind anchor = displace anchor.attachment
+  (wordOffset style anchor.role anchor.support kind)

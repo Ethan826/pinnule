@@ -36,7 +36,7 @@ import Features.Layout.Failure (LayoutFailure, PlacementErrors)
 import Features.Layout.Line (lineOf)
 import Features.Layout.Style (Style)
 
--- | A drawing and the crossings its dotted lines may make.
+-- | A drawing and the crossings its dashed lines may make.
 type Crossed = { drawing ∷ Drawing, crossings ∷ Array Crossing }
 
 -- | The clause's slots side by side, the dividers in the gaps between
@@ -53,7 +53,7 @@ layout
 layout style (ClauseDiagram baseline) =
   bimap expand drawingOf (clauseOf style baseline)
 
--- | What `layout` draws, laid out once, with each dotted line a
+-- | What `layout` draws, laid out once, with each dashed line a
 -- | coordination of modifiers draws and the stretches of its own
 -- | conjuncts' slants, the only strokes a check of that line lets it
 -- | cross (P2-T04b ruling 2, review rounds 2 and 3, F3 and F4); or the
@@ -74,7 +74,7 @@ layoutCrossings style (ClauseDiagram baseline) =
 -- | (`Features.Layout.ClauseLevel`, P3-T02b).
 clauseOf ∷ Style → Baseline → Either LayoutFailure Fragment
 clauseOf style baseline =
-  lineOf style (const (partFragment style))
+  lineOf style baseline.role (const (partFragment style baseline.role))
     baseline.first
     baseline.rest >>= clauseLevel style baseline.role
 

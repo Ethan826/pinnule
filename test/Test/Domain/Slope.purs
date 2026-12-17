@@ -7,6 +7,7 @@ import Domain.Slope
   ( Slope
   , SlopeTable
   , allSlopes
+  , bezoutNormal
   , cornerScaleFor
   , dimensions
   , fortyEightFiftyFive
@@ -35,17 +36,25 @@ slopeSpec = describe "Domain.Slope" do
   it "runs more than half its fall on every slope" $ deferred \_ → do
     for_ (map dimensions allSlopes) checkRun
   it "uses the coarsest corner scale for both role tables" $ deferred \_ → do
-    cornerScaleFor slopes `shouldEqual` 10
+    cornerScaleFor slopes `shouldEqual` 9490
     cornerScaleFor swap `shouldEqual` 275210
   it "holds half an odd stroke width across each slope exactly" $ deferred \_ →
     do
       for_ [ slopes, swap ] checkCorners
   it "holds sheared corners exactly at both prescribed scales" $ deferred \_ →
     do
-      shearedScaleFor slopes `shouldEqual` 40
+      shearedScaleFor slopes `shouldEqual` 531440
       shearedScaleFor swap `shouldEqual` 15411760
   it "gives the directed, perpendicular axes of each slope" $ deferred \_ → do
     for_ allSlopes checkAxes
+  it "gives a unit normal numerator on every slope's lattice" $ deferred \_ →
+    for_ allSlopes checkNormal
+
+checkNormal ∷ Slope → Aff Unit
+checkNormal slope = (fall * x - run * y) `shouldEqual` 1
+  where
+  { run, fall } = dimensions slope
+  { x, y } = bezoutNormal slope
 
 checkRun ∷ { run ∷ Int, fall ∷ Int, length ∷ Int } → Aff Unit
 checkRun { run, fall } = (2 * run > fall) `shouldEqual` true

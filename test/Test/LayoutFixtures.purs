@@ -40,7 +40,8 @@ import Domain.Primitive
 import Features.Layout (layout)
 import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style
-  ( Settings
+  ( MarkLength(..)
+  , Settings
   , Style
   , StyleErrors
   , mkStyle
@@ -89,18 +90,19 @@ fixtureSettings =
   , hangGap: fromInt 400
   , slotGap: fromInt 800
   , wordPadding: fromInt 400
-  , subjectDividerRise: fromInt 1400
-  , subjectDividerDrop: fromInt 1400
-  , objectDividerRise: fromInt 1400
+  , subjectDividerRise: FixedLength (fromInt 1325)
+  , subjectDividerDrop: FixedLength (fromInt 1325)
+  , objectDividerRise: FixedLength (fromInt 1325)
+  , complementDividerRise: FixedLength (fromInt 1325)
   , attachmentGap: fromInt 800
-  , slantExtension: fromInt 400
+  , slantExtension: FixedLength (fromInt 400)
   , possessiveLeg: fromInt 2400
   , bandHeight: fromInt 400
   , margin: fromInt 1000
   , lines:
-      { primary: { width: fromInt 150, pattern: Solid }
-      , secondary: { width: fromInt 75, pattern: Solid }
-      , connector: { width: fromInt 75, pattern: Dotted }
+      { primary: { width: fromInt 150, dashed: false }
+      , secondary: { width: fromInt 75, dashed: false }
+      , connector: { width: fromInt 75, dashed: true }
       }
   }
 

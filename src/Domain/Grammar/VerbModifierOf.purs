@@ -29,7 +29,7 @@ data VerbModifierOf phrase
   | Prepositional phrase
   -- | Modifiers joined by conjunctions: "deliberately and presumptuously"
   -- | in "Some men sin deliberately and presumptuously." Each hangs on its
-  -- | own slant, side by side, a dotted line crossing them with each
+  -- | own slant, side by side, a dashed line crossing them with each
   -- | gap's conjunction above it (section 2.13, P2-T04b). The format
   -- | admits adverbs and phrases as its items, and no correlative.
   | Coordinate (Coordinated (VerbModifierOf phrase))

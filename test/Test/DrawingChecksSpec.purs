@@ -74,7 +74,7 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
   it "reports a slant hanging from the own line that reaches the body" do
     -- A thin own line (width 2) with a text gap of 20; the heavy slant's
     -- upper corner (560, -45) lies 25 into the body.
-    faults 20 [ thinLine, hanging 150 ] (level "ab" 0 (-20))
+    faults 94 [ thinLine, hanging 150 ] (level "ab" 0 (-20))
       `shouldEqual` pure [ crossing (hanging 150) ]
   it "reports a divider through the descender zone" do
     -- From y = -100, below the body, down through the zone.
@@ -102,28 +102,19 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
     faults 400 [ nearer, ownLine ] (level "ab" 0 (-400))
       `shouldEqual` pure [ crossing nearer ]
   it "lets a slanted label's own slant cross its zone, not its body" do
-    -- The slant runs from the origin along (3, 4) for 5000. A start of
-    -- 100 × (3, 4) + b × (4, -3) lies 5b off it: b = 35 puts the
-    -- baseline 175 off the center, clear of the stroke's 37.5; b = 5
-    -- puts it 25 off, inside the stroke.
-    faults 175 [ ownSlant ] (slanted "ab" 440 295) `shouldEqual` pure []
-    faults 25 [ ownSlant ] (slanted "ab" 320 385)
+    -- The light stroke's center gap is 167 - 75 + 38 = 130.
+    -- 10 (33, 56) + 2 (56, -33) gives a start at (442, 494).
+    faults 167 [ ownSlant ] (slanted "ab" 442 494) `shouldEqual` pure []
+    faults 37 [ ownSlant ] (slanted "ab" 330 560)
       `shouldEqual` pure [ crossing ownSlant ]
-  it "rounds a slanted label's gap up to whole fifths" do
-    -- A text gap of 171 stands a slanted word 5 × ceil(171 / 5) = 175
-    -- off its slant, so the slant is its own line; a gap of 175 rounds
-    -- to itself, and 176 to 180, which no stroke here lies at.
-    faults 171 [ ownSlant ] (slanted "ab" 440 295) `shouldEqual` pure []
-    faults 176 [ ownSlant ] (slanted "ab" 440 295)
+  it "rejects a slant a unit off the exact center gap" do
+    faults 167 [ ownSlant ] (slanted "ab" 442 494) `shouldEqual` pure []
+    faults 168 [ ownSlant ] (slanted "ab" 442 494)
       `shouldEqual` pure [ crossing ownSlant ]
   it "reports a stroke running along the own slant through the zone" do
-    -- The label of the case above, its baseline 175 off the slant. The
-    -- heavy stroke starts at 120 × (3, 4), on the slant's center line,
-    -- and runs along it to 500 × (3, 4): it reaches 75 to either side,
-    -- inside the zone, which runs from 175 off to 175 - 320 = -145. It
-    -- runs along the own line rather than hanging from it, so it must
-    -- clear the whole box.
-    faults 175 [ ownSlant, alongSlant ] (slanted "ab" 440 295)
+    -- The other stroke has a wider half-width, and begins later along
+    -- the slant. It crosses the descender zone as an unrelated stroke.
+    faults 167 [ ownSlant, alongSlant ] (slanted "ab" 442 494)
       `shouldEqual` pure [ crossing alongSlant ]
   it "reports a second copy of the own line" do
     -- Two identical strokes at the text gap: neither is taken for the
@@ -146,11 +137,11 @@ zoneSpec = describe "Test.DrawingChecks, the descender zone" do
   thinLine = stroke (-1000) 0 5000 0 2
   lower = stroke (-1000) 120 5000 120 75
   nearer = stroke (-1000) (-200) 5000 (-200) 75
-  hanging width = stroke 500 0 800 400 width
+  hanging width = stroke 500 0 830 560 width
   divider = stroke 1000 (-100) 1000 1400 150
   loose = stroke 1000 (-100) 1300 300 75
-  ownSlant = stroke 0 0 3000 4000 75
-  alongSlant = stroke 360 480 1500 2000 150
+  ownSlant = stroke 0 0 3300 5600 75
+  alongSlant = stroke 396 672 1650 2800 150
   heavier = stroke (-900) 0 4900 0 200
 
 stroke ∷ Int → Int → Int → Int → Int → Stroke

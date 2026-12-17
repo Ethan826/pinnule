@@ -1,7 +1,7 @@
 -- | A relative adverb's slant (P3-T02c ruling 5; HL 60.12, p. 106, owner
 -- | ruling 2026-12-09): "The line representing where is made up of two
 -- | parts", a solid slant standing above its clause's line, its foot on
--- | the verb's line, and the dotted connector continuing it straight on
+-- | the verb's line, and the dashed connector continuing it straight on
 -- | to the antecedent. The slant leans up and left from its foot, in
 -- | the modifier stroke, its word on its upper-right side the text gap
 -- | off it, starting at the slant's top; it is as long as the least the
@@ -48,8 +48,15 @@ import Domain.Shear (Heading(..), rayOn)
 import Features.Layout.ConnectorStroke (connectorWidth)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.RaisedFloor (ceilingOf)
-import Features.Layout.Slant (lineFragment, offSlant, wordFragment)
-import Features.Layout.Style (Style, settingsOf, sizeOf, strokeFor)
+import Features.Layout.Slant (lineFragment, normalOffset, wordFragment)
+import Features.Layout.Style
+  ( Style
+  , extensionOf
+  , settingsOf
+  , sizeOf
+  , strokeFor
+  , textGapFor
+  )
 import Features.Layout.StrokePolygon (slantPolygon)
 import Features.Layout.TextBox
   ( TextSize
@@ -137,7 +144,7 @@ slantSteps style size = max least
   (fromBigInt (ceilingOf needed (fall * cornerPartsPerUnit)))
   where
   settings = settingsOf style
-  least = divideRoundingUp settings.slantExtension modifierDimensions.length
+  least = divideRoundingUp (extensionOf style) modifierDimensions.length
   origin = Point { x: fromInt 0, y: fromInt 0 }
   lowest = fromMaybe zero
     (maximum (map _.y (slantedTextPolygon size (wordStartAt style origin))))
@@ -145,16 +152,9 @@ slantSteps style size = max least
   fall = BigInt.fromInt modifierDimensions.fall
 
 -- | Where the word of the slant whose top is given starts: at the top,
--- | the text gap, in whole normal steps, off it toward the upper right.
+-- | the exact text gap off it toward the upper right.
 wordStartAt ∷ Style → Point → Point
-wordStartAt style top = displace top
-  ( Offset
-      { x: times modifierDimensions.fall off
-      , y: times (negate modifierDimensions.run) off
-      }
-  )
-  where
-  off = divideRoundingUp (offSlant style) modifierDimensions.length
+wordStartAt style top = displace top (normalOffset (textGapFor style Secondary))
 
 -- | The level with the port's ray, sitting on the slant, and every shape
 -- | it draws counted in its extent, the slant and its word among them.

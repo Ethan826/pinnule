@@ -9,6 +9,7 @@ module Test.PhraseChecks
   ( horizontalOf
   , objectOn
   , connectorsOf
+  , carriesPreposition
   , cornersOf
   , gapsBetween
   , labelsNamed
@@ -43,6 +44,7 @@ import Domain.Primitive
   , Primitive(..)
   , Segment
   , rightward
+  , strokeWidth
   )
 import Domain.TextMetrics (TextMetrics, lengthUnits)
 import JS.BigInt (BigInt)
@@ -50,7 +52,8 @@ import JS.BigInt as BigInt
 import Test.LayoutDiagrams (isLevel, labelsOf, segmentsOf)
 import Test.LayoutLegChecks (ownSlant)
 import Test.Metrics (advanceIn)
-import Test.Overlap (Polygon, textQuadrilateral)
+import Test.Overlap (Polygon, partsPerUnit, textQuadrilateral)
+import Test.OwnLine (centerGap)
 
 type Axis = { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt }
 
@@ -73,11 +76,29 @@ objectOn ∷ Units → Drawing → Segment → Maybe Label
 objectOn textGap drawing horizontal = Array.find stands (labelsOf drawing)
   where
   stands label = label.direction == rightward
-    && yOf label.start == yOf horizontal.from - toBigInt textGap
+    && yOf label.start == yOf horizontal.from - centerGap (toBigInt textGap)
+      label
+      horizontal
     && xOf horizontal.from < xOf label.start
     && xOf label.start < xOf horizontal.to
 
--- | Every stroke running down and left along (-4, 3), at right angles to
+-- | Project the word's end and the object's upper edge onto the slant.
+-- | Keep the scale of 65 × 56 × 10 to compare the exact 1.3 T gap.
+carriesPreposition ∷ TextMetrics → Label → BigInt → Segment → Boolean
+carriesPreposition metrics label advance slant = projected - edge >= need
+  where
+  dx = xOf slant.to - xOf label.start
+  dy = yOf slant.to - yOf label.start
+  projected = BigInt.fromInt 560 *
+    ( BigInt.fromInt 33 * dx + BigInt.fromInt 56 * dy
+        - BigInt.fromInt 65 * advance
+    )
+  half = (toBigInt (strokeWidth slant.stroke) + one) / BigInt.fromInt 2
+  edge = BigInt.fromInt 42250 * half
+  tall = toBigInt (lengthUnits metrics.tallLetter)
+  need = BigInt.fromInt (65 * 56 * 13) * tall
+
+-- | Every stroke running down and left along (-56, 33), at right angles to
 -- | the slants: the connectors that join an adverb of a whole phrase to
 -- | its junction (owner ruling R1).
 connectorsOf ∷ Drawing → Array Segment
@@ -85,7 +106,7 @@ connectorsOf drawing = Array.filter across (segmentsOf drawing)
   where
   across segment = run segment.from segment.to
   run start end = xOf end < xOf start
-    && three * (xOf start - xOf end) == four * (yOf end - yOf start)
+    && runPart * (xOf start - xOf end) == fall * (yOf end - yOf start)
 
 -- | Every corner drawn: a slant turning into its phrase's horizontal.
 cornersOf ∷ Drawing → Array Corner
@@ -114,7 +135,7 @@ labelsNamed text drawing = Array.filter named (labelsOf drawing)
   where
   named label = label.text == text
 
--- | A label's exact text box in tenths, from its advance, the ascent and
+-- | A label's exact text box in oracle parts, from its advance, the ascent and
 -- | the descent.
 textPolygon ∷ TextMetrics → Label → Maybe Polygon
 textPolygon metrics label = advanceIn metrics label.text >>= quadrilateral
@@ -139,14 +160,14 @@ angleAllowanceOf metrics label = one + ceilingDivide
   ascent = toBigInt (lengthUnits metrics.ascent)
   descent = toBigInt (lengthUnits metrics.descent)
 
--- | Whether two convex polygons, in tenths, lie at least `margin` units
+-- | Whether two convex polygons, in oracle parts, lie at least `margin` units
 -- | apart along x, y, (3, 4) or (-4, 3). Projections onto an axis of
 -- | length n are n times the distance, so the gap is compared with
 -- | 10 × margin × n.
 clearBy ∷ BigInt → Polygon → Polygon → Boolean
 clearBy margin a b = Array.any apart axes
   where
-  apart axis = gapAlong axis >= margin * BigInt.fromInt 10 * axis.length
+  apart axis = gapAlong axis >= margin * partsPerUnit * axis.length
   gapAlong axis = max (least axis b - greatest axis a)
     (least axis a - greatest axis b)
   projections axis polygon = map (dot axis) polygon
@@ -158,15 +179,15 @@ axes ∷ Array Axis
 axes =
   [ { x: one, y: zero, length: one }
   , { x: zero, y: one, length: one }
-  , { x: BigInt.fromInt 3, y: BigInt.fromInt 4, length: BigInt.fromInt 5 }
-  , { x: BigInt.fromInt (-4), y: BigInt.fromInt 3, length: BigInt.fromInt 5 }
+  , { x: runPart, y: fall, length: BigInt.fromInt 65 }
+  , { x: negate fall, y: runPart, length: BigInt.fromInt 65 }
   ]
 
--- | `steps` steps of (3, 4), negative for up the slant.
+-- | `steps` steps of (33, 56), negative for up the slant.
 stepsAlong ∷ Int → Offset
 stepsAlong steps = Offset
-  { x: fromBigInt (BigInt.fromInt (3 * steps))
-  , y: fromBigInt (BigInt.fromInt (4 * steps))
+  { x: fromBigInt (BigInt.fromInt (33 * steps))
+  , y: fromBigInt (BigInt.fromInt (56 * steps))
   }
 
 movedSegment ∷ Offset → Segment → Segment
@@ -179,7 +200,7 @@ movedLabel offset label = label { start = displace label.start offset }
 -- | Whether the point lies on the slant's center line, after its start
 -- | and no further than its end.
 onPastStart ∷ Segment → Point → Boolean
-onPastStart slant point = four * run.x == three * run.y && run.x > zero
+onPastStart slant point = fall * run.x == runPart * run.y && run.x > zero
   && yOf point <= yOf slant.to
   where
   run = { x: xOf point - xOf slant.from, y: yOf point - yOf slant.from }
@@ -193,8 +214,8 @@ yOf (Point point) = toBigInt point.y
 ceilingDivide ∷ BigInt → BigInt → BigInt
 ceilingDivide value divisor = negate (negate value / divisor)
 
-three ∷ BigInt
-three = BigInt.fromInt 3
+runPart ∷ BigInt
+runPart = BigInt.fromInt 33
 
-four ∷ BigInt
-four = BigInt.fromInt 4
+fall ∷ BigInt
+fall = BigInt.fromInt 56

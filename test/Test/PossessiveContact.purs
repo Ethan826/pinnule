@@ -111,7 +111,7 @@ faultless metrics textGap found =
 -- | the slant's ends: one box under "w", from 3000 before the word, past
 -- | the slant's top, to the furthest whole place along the word that the
 -- | oracle lets a leg from the foot pass. A leg one step above the foot
--- | lies 5 nearer the box, so the oracle fails it, and every leg above.
+-- | lies 65 nearer the box, so the oracle fails it, and every leg above.
 blockedToFoot ∷ Unit → Either String { metrics ∷ TextMetrics, found ∷ Found }
 blockedToFoot _ = do
   plain ← styleWith [] >>= foundWith
@@ -128,15 +128,15 @@ blockedToFoot _ = do
 -- | How many steps either side of the middle the tied case's nearest
 -- | clear points lie.
 tieSteps ∷ Int
-tieSteps = 60
+tieSteps = 25
 
--- | How far those points lie from the middle along the slant: 60 steps
--- | of 5 units.
+-- | How far those points lie from the middle along the slant: 25 steps
+-- | of 65 units.
 tieReach ∷ Int
-tieReach = 300
+tieReach = tieSteps * stepLength
 
 -- | D12 with the fixed metric and one box of ink under the slant's
--- | middle, as wide as the oracle lets it be with a leg passing 60 steps
+-- | middle, as wide as the oracle lets it be with a leg passing 25 steps
 -- | above the lattice's middle and one at its mirror below: the two
 -- | nearest clear points are as near, and R8 takes the upper. The plain
 -- | drawing comes too, for its middle.
@@ -164,14 +164,14 @@ tiedAround _ = do
 
 -- | The step as far below the slant's true middle as the step given is
 -- | above it. With an odd number of steps the true middle lies half a
--- | step below the lattice's, so the mirror of the step 60 above the
--- | lattice's middle is the step 61 below it.
+-- | step below the lattice's, so the mirror of the step 25 above the
+-- | lattice's middle is the step 26 below it.
 mirrorOf ∷ Found → Int → Int
 mirrorOf found step = stepsFrom found.slant.from found.slant.to - step
 
 -- | A step's length along the slant, in units.
 stepLength ∷ Int
-stepLength = 5
+stepLength = 65
 
 -- | That the contact lies the tie's steps above the middle, that its
 -- | mirror below clears too, and that the drawing has no fault.
@@ -209,14 +209,13 @@ nearestFirst ∷ Int → Array Int
 nearestFirst place = map (place + _) (Array.range 0 600)
 
 -- | How far along the word's baseline the point lies, rounded down: its
--- | offset from the word's start along (3, 4), a fifth of its product
--- | with (3, 4).
+-- | dot product from the word's start with (33, 56), divided by 65.
 alongWord ∷ Found → Point → Int
 alongWord found point =
-  fromMaybe 0 (BigInt.toInt (product / BigInt.fromInt 5))
+  fromMaybe 0 (BigInt.toInt (product / BigInt.fromInt 65))
   where
-  product = BigInt.fromInt 3 * (x point - x found.word.start)
-    + BigInt.fromInt 4 * (y point - y found.word.start)
+  product = BigInt.fromInt 33 * (x point - x found.word.start)
+    + BigInt.fromInt 56 * (y point - y found.word.start)
 
 -- | The text gap of the reference settings at 1600.
 fixedGap ∷ Unit → Units

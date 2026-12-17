@@ -6,7 +6,7 @@
 -- | gap 675, extension 400, ascent 1280, descent 320, 960 a code point,
 -- | a light stroke of 75, and an em / 16 of 100.
 -- |
--- | - A slant's word starts 387 steps along it, at (1301, 1443) from its
+-- | - A slant's word starts 387 steps along it, at (791, 972) from its
 -- |   attachment: 20 × 387 ≥ 5 × 675 + 3 × (175 + 1280) = 7740.
 -- | - The leg is 2125 long (R1): the slants lie 4 L / 5 apart, at least
 -- |   175 + 1280 + max(75 / 2, 320 - 175) + 100 = 1700, so
@@ -86,16 +86,14 @@ layoutLegsSpec = describe "Features.Layout, modifiers of modifiers" do
               `shouldEqual` [ true, true, true, true ]
             Array.length (levelLegs drawing) `shouldEqual` 1
           outcome, _ → unexpected outcome
-  it "makes the leg 2125, the least that meets R1's margin" $ deferred \_ → do
+  it "makes the leg 1974, the least that meets R1's margin" $ deferred \_ → do
     map (flip legLength Secondary) (checkedStyle (referenceSettings unit))
-      `shouldEqual` Right (fromInt 2125)
-    -- very's box lies 4 L / 5 - (175 + 1280) = 1700 - 1455 = 245 from
-    -- quietly's center line; the farther of the stroke's edge, 37.5, and
-    -- quietly's descenders, 320 - 175 = 145, lies 145 from it: 100
-    -- clear, an em / 16. One unit less moves very 4/5 nearer: 99.2,
-    -- short of 100. In tenths, 1000 and 992 against 1000.
+      `shouldEqual` Right (fromInt 1974)
+    -- The light center gap is 188 and its descenders reach 132 past
+    -- the slant. For a leg of L, the clearance in 130ths is
+    -- 112 L - 130 × (188 + 1280 + 132): 13088 at 1974, 12976 at 1973.
     map (map veryClearances) (drawn (referenceSettings unit) veryQuietly)
-      `shouldEqual` Right [ Just (map BigInt.fromInt [ 1000, 992 ]) ]
+      `shouldEqual` Right [ Just (map BigInt.fromInt [ 13088, 12976 ]) ]
   it "hangs still from more and more from rapidly, each by its own leg"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style →
@@ -133,42 +131,37 @@ present ∷ Drawing → Primitive → Boolean
 present drawing primitive = Array.elem primitive drawing.primitives
 
 -- | The worked primitives, placed from where "quietly"'s word starts:
--- | its slant attaches (1301, 1443) before that.
+-- | its slant attaches (791, 972) before that.
 veryQuietlyWorked ∷ Strokes → Drawing → Array Primitive
 veryQuietlyWorked { light } drawing = maybe [] worked
   (_.start <$> labelNamed "quietly" drawing)
   where
   worked quietly =
-    [ segment (from quietly 0 0) (from quietly 5433 7244)
-    , segment (from quietly 537 716) (from quietly (-1588) 716)
-    , segment (from quietly (-1588) 716) (from quietly 2117 5656)
+    [ segment (from quietly 0 0) (from quietly 4323 7336)
+    , segment (from quietly 429 728) (from quietly (-1545) 728)
+    , segment (from quietly (-1545) 728) (from quietly 1260 5488)
     , LabelPrimitive
         { text: "very"
-        , start: from quietly (-287) 2159
+        , start: from quietly (-820) 1588
         , fontSize: fromInt 1600
         , direction: slantDirection
         }
     ]
   segment start end = SegmentPrimitive { from: start, to: end, stroke: light }
   from quietly x y = displace quietly
-    (Offset { x: fromInt (x - 1301), y: fromInt (y - 1443) })
+    (Offset { x: fromInt (x - 791), y: fromInt (y - 972) })
 
--- | In tenths, how far "very"'s text box lies, at right angles to both
--- | slants, beyond the farther of the edge of "quietly"'s stroke and the
--- | reach of "quietly"'s descenders past its slant (R1), with the leg as
--- | drawn and with it one unit shorter, which moves "very" 4/5 of a unit
--- | nearer. The box's near side lies the ascent, 1280, off its baseline,
--- | whose distance from the principal's center line is the start's
--- | offset along (-4, 3) / 5: 10 × that is 2 (-4 dx + 3 dy). The
--- | descenders reach the descent, 320, less the text gap, 175, past it.
+-- | How far the ascent box lies beyond the larger of the stroke and
+-- | descenders, in 130ths. One unit of leg length projects to 112 parts
+-- | across (33, 56), keeping an odd stroke's half-width exact.
 veryClearances ∷ Drawing → Maybe (Array BigInt)
 veryClearances drawing = do
   quietly ← labelNamed "quietly" drawing
   very ← labelNamed "very" drawing
   slant ← ownSlant (referenceSettings unit).textGap drawing quietly
-  pure [ clearanceOf slant very.start, clearanceOf slant very.start - eight ]
+  pure [ clearanceOf slant very.start, clearanceOf slant very.start - oneUnit ]
   where
-  eight = BigInt.fromInt 8
+  oneUnit = BigInt.fromInt 112
 
 clearanceOf ∷ Segment → Point → BigInt
 clearanceOf slant (Point start) = baseline - ascent - max halfWidth reach
@@ -176,11 +169,11 @@ clearanceOf slant (Point start) = baseline - ascent - max halfWidth reach
   Point from = slant.from
   dx = toBigInt start.x - toBigInt from.x
   dy = toBigInt start.y - toBigInt from.y
-  baseline = BigInt.fromInt 2 * (BigInt.fromInt (-4) * dx + three * dy)
-  ascent = BigInt.fromInt 12800
-  halfWidth = BigInt.fromInt 5 * toBigInt (strokeWidth slant.stroke)
-  reach = BigInt.fromInt 1450
-  three = BigInt.fromInt 3
+  baseline = BigInt.fromInt 2 *
+    (BigInt.fromInt (-56) * dx + BigInt.fromInt 33 * dy)
+  ascent = BigInt.fromInt (1280 * 130)
+  halfWidth = BigInt.fromInt 65 * toBigInt (strokeWidth slant.stroke)
+  reach = BigInt.fromInt (132 * 130)
 
 -- | The clearance faults; whether the second slant attaches exactly
 -- | where ruling 5 puts it, the larger of `attachmentSpacing` after the

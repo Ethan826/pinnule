@@ -62,13 +62,20 @@ import Features.Layout.Leg
   , legStepsBelow
   )
 import Features.Layout.Reserved (overlayClear)
-import Features.Layout.Slant (slantAt, wordBoxAt)
-import Features.Layout.Style (Style, settingsOf, sizeOf)
+import Features.Layout.Slant
+  ( SlantAnchor
+  , SlantWord(..)
+  , projection
+  , slantAt
+  , wordBoxAt
+  , wordOffset
+  )
+import Features.Layout.Style (Style, extensionOf, sizeOf)
 import Features.Layout.TextBox (TextSize)
 
 -- | Where a branch attaches, the role it and everything hanging from it
 -- | are drawn in, and what the line it hangs from carries.
-type Hanging = { attachment ∷ Point, role ∷ Role, support ∷ Support }
+type Hanging = SlantAnchor
 
 -- | How any branch is hung, given where: passed in by the caller, which
 -- | knows every kind of branch (`Features.Layout.Branch`).
@@ -77,7 +84,12 @@ type HangBranch = Hanging → Branch → Either LayoutFailure Fragment
 -- | A principal as its dependents see it: where it hangs, its word's size,
 -- | and the lowest point of its word's box, which every leg clears that
 -- | does not pass ahead of the word.
-type Principal = { hanging ∷ Hanging, size ∷ TextSize, wordBottom ∷ Units }
+type Principal =
+  { hanging ∷ Hanging
+  , size ∷ TextSize
+  , wordBottom ∷ Units
+  , wordProjection ∷ Units
+  }
 
 -- | The dependents hung so far: their legs and fragments in order, how
 -- | many steps down the principal the last leg leaves, and the lowest
@@ -104,11 +116,13 @@ hasDependents branch = case branch of
   Phrase _ → true
   Coordination _ → true
 
-principalOf ∷ Style → Hanging → TextSize → Principal
-principalOf style hanging size =
+principalOf ∷ Style → SlantWord → Hanging → TextSize → Principal
+principalOf style kind hanging size =
   { hanging
   , size
-  , wordBottom: yOf (maxCorner (wordBoxAt style hanging.attachment size))
+  , wordBottom: yOf (maxCorner (wordBoxAt style kind hanging size))
+  , wordProjection: projection
+      (wordOffset style hanging.role hanging.support kind)
   }
 
 -- | The slant, in the role it hangs in, and its dependents in that role.
@@ -120,7 +134,7 @@ hungSlant
   → Either LayoutFailure Fragment
 hungSlant hang style hanging slant = do
   size ← measured (sizeOf style slant.word)
-  hung ← dependentsFrom hang style (principalOf style hanging size)
+  hung ← dependentsFrom hang style (principalOf style ModifierWord hanging size)
     slant.dependents
   withDependents style hanging slant.word size hung
 
@@ -163,11 +177,9 @@ withDependents style hanging word size hung = overlayClear style
   principal.anchors
   (NonEmptyArray.cons' principal hung.fragments)
   where
-  extension = (settingsOf style).slantExtension
+  extension = extensionOf style
   reach = maybe (fromInt 0) (pastLeg extension) hung.lastSteps
-  principal = slantAt style { attachment: hanging.attachment, reach }
-    { role: hanging.role, word }
-    size
+  principal = slantAt style hanging reach word size
 
 -- | The next dependent, on its own leg, both in the principal's role.
 hangNext
@@ -209,9 +221,10 @@ nextLegSteps style principal bottom =
   belowWordAnd below = legStepsBelow style support role top
     (max principal.wordBottom below)
   ahead = firstLegSteps style support role
-  firstLeg =
-    if leavesAheadOfWord style role principal.size ahead then ahead
-    else belowWordAnd principal.wordBottom
+  clearsWord = leavesAheadOfWord style role principal.size
+    principal.wordProjection
+    ahead
+  firstLeg = if clearsWord then ahead else belowWordAnd principal.wordBottom
 
 -- | The lower of the bottom so far and the fragment's.
 lowest ∷ Maybe Units → Fragment → Units

@@ -51,13 +51,7 @@ import Domain.Geometry
   , negateUnits
   , times
   )
-import Domain.Primitive
-  ( Label
-  , Primitive(..)
-  , Segment
-  , rightward
-  , segmentBounds
-  )
+import Domain.Primitive (Primitive(..), Segment, rightward, segmentBounds)
 import Domain.Shear (Heading(..), shearPoint)
 import Domain.TextMetrics (TextMetrics)
 import Features.Layout.Branch (partFragment)
@@ -69,7 +63,7 @@ import Features.Layout.StrokePolygon (levelPolygon)
 import JS.BigInt as BigInt
 import Test.ConnectorChecks (crossingFaults)
 import Test.ConnectorClauses (ClauseShape, clauseFragment)
-import Test.ConnectorLines (linesAt)
+import Test.ConnectorLines (labelLine, linesAt)
 import Test.DrawingShapes (labelOf)
 import Test.Metrics (advanceIn)
 
@@ -88,7 +82,7 @@ anchorStep ∷ Int
 anchorStep = 8
 
 -- | How far past the slot's lowest point an anchor's probe reaches, in
--- | steps of (3, 4).
+-- | steps of (33, 56).
 probeBeyond ∷ Int
 probeBeyond = 2
 
@@ -112,7 +106,9 @@ anchoredLevel style metrics plans = case Array.uncons plans of
     traverse (laid head tail) (sequence found)
   where
   laid head tail parts = withBaseline style <<< _.fragment <$> lmap show
-    (lineOf style (measureFrom style parts) (Plain head.slot) (after tail))
+    ( lineOf style Primary (measureFrom style parts) (Plain head.slot)
+        (after tail)
+    )
 
 -- | Each later slot after its divider.
 after ∷ Array SlotPlan → Array Continuation
@@ -127,14 +123,14 @@ after plans = Array.mapWithIndex continuation plans
 measureFrom
   ∷ Style → Array Measured → Int → Part → Either LayoutFailure Measured
 measureFrom style parts index part =
-  maybe (partFragment style part) Right (Array.index parts index)
+  maybe (partFragment style Primary part) Right (Array.index parts index)
 
 -- | The slot measured, with its clause pending at its anchor if it has
 -- | one; `Nothing` if it has one and no anchor under the word is found.
 measuredPart
   ∷ Style → TextMetrics → SlotPlan → Either String (Maybe Measured)
 measuredPart style metrics plan = do
-  measured ← lmap show (partFragment style (Plain plan.slot))
+  measured ← lmap show (partFragment style Primary (Plain plan.slot))
   maybe (pure (Just measured)) (pendingOn style metrics measured) plan.clause
 
 pendingOn
@@ -162,8 +158,9 @@ anchorUnder style metrics word fragment = do
   label ← Array.find isWord (Array.mapMaybe labelOf fragment.primitives)
   advance ← advanceIn metrics word
   steps ← BigInt.toInt (BigInt.fromInt 1 + advance / BigInt.fromInt anchorStep)
-  Array.find clear (pointsUnder style label steps)
+  Array.find clear (pointsUnder (lineStart label advance) steps)
   where
+  lineStart label advance = labelLine style fragment label advance
   isWord label = label.text == word && label.direction == rightward
   clear point = Array.null
     (crossingFaults metrics (probeFrom style fragment point) drawn)
@@ -171,12 +168,10 @@ anchorUnder style metrics word fragment = do
 
 -- | Every point tried under the label, on the line its baseline stands
 -- | the text gap above.
-pointsUnder ∷ Style → Label → Int → Array Point
-pointsUnder style label steps = Array.mapWithIndex pointAt
+pointsUnder ∷ Point → Int → Array Point
+pointsUnder lineStart steps = Array.mapWithIndex pointAt
   (Array.replicate steps unit)
   where
-  below = Offset { x: fromInt 0, y: (settingsOf style).textGap }
-  lineStart = displace label.start below
   pointAt index _ = displace lineStart
     (Offset { x: times index (fromInt anchorStep), y: fromInt 0 })
 
@@ -185,14 +180,14 @@ pointsUnder style label steps = Array.mapWithIndex pointAt
 probeFrom ∷ Style → Fragment → Point → Segment
 probeFrom style fragment point =
   { from: point
-  , to: displace point (Offset { x: times 3 steps, y: times 4 steps })
+  , to: displace point (Offset { x: times 33 steps, y: times 56 steps })
   , stroke: strokeFor style Connector
   }
   where
   steps =
     divideRoundingUp
       (yOf (maxCorner fragment.bounds) <> negateUnits (yOf point))
-      4
+      56
       <> fromInt probeBeyond
 
 yOf ∷ Point → Units

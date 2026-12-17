@@ -76,7 +76,7 @@ type Anchors =
 -- | how many steps down its slant each prepositional phrase drawn turns
 -- | into its horizontal, which a later measuring of the same tree may
 -- | start from (`Features.Layout.PhraseObject`); `crossings` holds, as
--- | drawn, each dotted line a coordination of modifiers draws with the
+-- | drawn, each dashed line a coordination of modifiers draws with the
 -- | stretches of its own conjuncts' slants, the only strokes that line
 -- | may cross (`Features.Layout.CoordinationDraw`, P2-T04b ruling 2,
 -- | review rounds 2 and 3, F3 and F4); `ports`, `rays`, `shelf` and
@@ -117,7 +117,7 @@ instance Show Pending where
     <> show pending.clause
     <> ")"
 
--- | A coordination's dotted line and the stretches of its conjuncts'
+-- | A coordination's dashed line and the stretches of its conjuncts'
 -- | slants it crosses.
 type Crossing = { line ∷ Segment, slants ∷ Array Segment }
 

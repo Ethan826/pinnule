@@ -12,7 +12,7 @@
 -- |   and the divider, and C19's phrase between the object divider and the
 -- |   object's apex.
 -- | - C11: "Both" reads down the page on the apex side of "and", joined to
--- |   it by a dotted level line.
+-- |   it by a dashed level line.
 -- | - S02: a compound object of a preposition stands wholly below the line
 -- |   the phrase hangs from.
 module Test.Features.LayoutForks (layoutForksSpec) where
@@ -44,7 +44,7 @@ import Test.ForkReading
   , closingCorners
   , cornersOf
   , crossingUprights
-  , dottedLevels
+  , dashedLevels
   , joinersOf
   , labelNamed
   , levelSolid
@@ -76,9 +76,9 @@ layoutForksSpec = describe "Features.Layout, forks worked" do
     withDrawing anxiousWives (shows (sharedBetween "Anxious") true)
   it "C19: hangs the shared phrase between object divider and apex" do
     withDrawing everyStalk (shows phraseOnObjectSegment true)
-  it "C11: writes Both down the page, apex side of and, dotted to it" do
+  it "C11: writes Both down the page, apex side of and, linked by a dash" do
     withDrawing bothFriendAndFoe (shows correlativeFacts correlated)
-  it "C11: dots Both to and over half an em, a hair from each box" do
+  it "C11: links Both to and over half an em, a hair from each box" do
     withDrawing bothFriendAndFoe (shows linkWorked (Just c11Link))
   it "S02: keeps the compound object below the line the phrase hangs from" do
     withDrawing cottonGrows (shows objectsBelow [ true, true, true ])
@@ -199,11 +199,11 @@ correlativeFacts drawing =
   both = labelNamed "Both" drawing
   conjunction = labelNamed "and" drawing
   startX label = xOf label.start
-  linkedBetween pair = Array.any (betweenLabels pair) (dottedLevels drawing)
+  linkedBetween pair = Array.any (betweenLabels pair) (dashedLevels drawing)
   betweenLabels pair segment = xOf pair.left.start < xOf segment.from
     && xOf segment.to < xOf pair.right.start
 
--- | The correlative's dotted line worked from its derivation (owner
+-- | The correlative's dashed line worked from its derivation (owner
 -- | ruling R2 (b)): its length, half an em, 8 × 100 at 1600; and how far
 -- | it starts past the right of "and"'s box, the start plus the ascent of
 -- | a label reading down the page, and ends before the left of "Both"'s,
@@ -214,7 +214,7 @@ linkWorked
 linkWorked drawing = do
   both ← labelNamed "Both" drawing
   conjunction ← labelNamed "and" drawing
-  link ← Array.head (dottedLevels drawing)
+  link ← Array.head (dashedLevels drawing)
   pure
     { length: xOf link.to - xOf link.from
     , fromAnd: xOf link.from - (xOf conjunction.start + ascent)

@@ -122,7 +122,7 @@ holdsFoot slant line = y line.from == y line.to
 -- | verb's words start.
 wordFaults ∷ Rule → Drawing → Segment → Label → Array String
 wordFaults rule drawing slant _ =
-  check (lowest <= lineTenths - gapTenths) "the word is not above the line"
+  check (lowest <= lineParts - gapParts) "the word is not above the line"
     <> check (steps * five >= toBigInt rule.leastSlant || needed)
       "the slant is shorter than its least"
     <> check (not shorterWould) "the slant is longer than its rule says"
@@ -137,23 +137,23 @@ wordFaults rule drawing slant _ =
   lowest = maybe zero identity (maximum (map _.y (Array.concat word)))
   rightmost = maybe zero identity
     (maximum (map _.x (Array.concat (word <> slantPolygon))))
-  lineTenths = ten * y slant.to
-  gapTenths = ten * toBigInt rule.textGap
+  lineParts = ten * y slant.to
+  gapParts = ten * toBigInt rule.textGap
   steps = (y slant.to - y slant.from) / four
-  needed = lowest + ten * four > lineTenths - gapTenths
+  needed = lowest + ten * four > lineParts - gapParts
   shorterWould = (steps - one) * five >= toBigInt rule.leastSlant
-    && lowest + ten * four <= lineTenths - gapTenths
+    && lowest + ten * four <= lineParts - gapParts
   startFaults verb = check
-    (x verb.start == ceilingTenths rightmost + toBigInt rule.textGap)
+    (x verb.start == ceilingParts rightmost + toBigInt rule.textGap)
     "the verb's words do not start the text gap after the slant's word"
 
 -- | Tenths, rounded up to whole units.
-ceilingTenths ∷ BigInt → BigInt
-ceilingTenths tenths = negate (floorTenths (negate tenths))
+ceilingParts ∷ BigInt → BigInt
+ceilingParts tenths = negate (floorParts (negate tenths))
 
 -- | Tenths, rounded down to whole units.
-floorTenths ∷ BigInt → BigInt
-floorTenths tenths
+floorParts ∷ BigInt → BigInt
+floorParts tenths
   | tenths >= zero = tenths / ten
   | otherwise = negatedCeiling tenths
 
@@ -167,13 +167,13 @@ check holds fault
   | otherwise = [ fault ]
 
 three ∷ BigInt
-three = BigInt.fromInt 3
+three = BigInt.fromInt 33
 
 four ∷ BigInt
-four = BigInt.fromInt 4
+four = BigInt.fromInt 56
 
 five ∷ BigInt
-five = BigInt.fromInt 5
+five = BigInt.fromInt 65
 
 ten ∷ BigInt
-ten = BigInt.fromInt 10
+ten = BigInt.fromInt 9490

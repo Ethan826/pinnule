@@ -4,20 +4,16 @@
 -- |
 -- | - the label's own line: a stroke parallel to the label, running its
 -- |   whole advance, whose center line lies exactly the text gap below
--- |   the baseline, on its descender side. Off a slant the gap is
--- |   rounded up to whole fifths, 5 × ceil(gap / 5), so that the label's
--- |   start is a whole point (T04b ruling 2). Nearness alone does not
--- |   make a line the own line, and when more than one stroke fits (a
--- |   copy of the line, or a stroke of another width on its center
--- |   line), none is taken for it;
+-- |   the baseline, on its descender side. The gap includes the half
+-- |   width of the carrier. An ambiguous match exempts no stroke.
 -- | - each slant hanging from it: a stroke along a positive multiple of
--- |   (3, 4), not collinear with the own line, that starts on the own
+-- |   (33, 56), not collinear with the own line, that starts on the own
 -- |   line's center line, within its ends.
 -- |
 -- | Apart from both it names the strokes that carry a hanging slant on
--- | along (3, 4) from where it stops: each stroke starting at the lower
+-- | along (33, 56) from where it stops: each stroke starting at the lower
 -- | end of a hanging slant, or of such a stroke, and running down along
--- | (3, 4). They are no exemption: they are checked against the whole
+-- | (33, 56). They are no exemption: they are checked against the whole
 -- | box, and as parts of the slant against the descenders too (P2-T04d
 -- | ruling 3, every segment of a slant).
 -- |
@@ -30,7 +26,7 @@
 -- | when several are, a stroke running along the own line, a slant
 -- | starting elsewhere) is checked against the whole box. All arithmetic
 -- | is exact, on `BigInt`.
-module Test.OwnLine (Crossers, zoneCrossers) where
+module Test.OwnLine (Crossers, zoneCrossers, centerGap) where
 
 import Prelude
 
@@ -40,10 +36,12 @@ import Data.Maybe (Maybe(..), maybe)
 import Domain.Geometry (Point(..), toBigInt)
 import Domain.Primitive
   ( Label
+  , Pattern(..)
   , Segment
   , directionX
   , directionY
-  , rightward
+  , strokePattern
+  , strokeWidth
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -57,7 +55,7 @@ type Placed = { label ∷ Label, advance ∷ BigInt, textGap ∷ BigInt }
 -- | The position of the label's own line, if one stroke carries it, the
 -- | positions of the slants hanging from it, and the positions of the
 -- | strokes that carry those slants on below where they stop, as a
--- | coordination of modifiers draws each below its dotted line.
+-- | coordination of modifiers draws each below its dashed line.
 type Crossers =
   { carrier ∷ Maybe Int, hanging ∷ Array Int, continuing ∷ Array Int }
 
@@ -88,7 +86,7 @@ zoneCrossers placed segments = maybe noCrossers withHanging soleCarrier
 noCrossers ∷ Crossers
 noCrossers = { carrier: Nothing, hanging: [], continuing: [] }
 
--- | The positions of the strokes that run on along (3, 4) from the lower
+-- | The positions of the strokes that run on along (33, 56) from the lower
 -- | end of a stroke in the frontier, then on from those, given the
 -- | hanging slants, those found so far and the frontier last found. Each
 -- | round goes deeper, so the search ends; a loop in tail position.
@@ -104,12 +102,12 @@ continuingFrom segments hanging found frontier =
   runsOn position segment =
     guard (not (seen position) && runsOnFrom ends segment) $> position
 
--- | Whether the stroke runs down along (3, 4) from one of the points.
+-- | Whether the stroke runs down along (33, 56) from one of the points.
 runsOnFrom ∷ Array Point → Segment → Boolean
 runsOnFrom ends segment = Array.elem segment.from ends && slantDown
   where
   run = offsetFrom segment.from segment.to
-  slantDown = run.x * four == run.y * three && run.x > zero
+  slantDown = run.x * fall == run.y * runPart && run.x > zero
 
 -- | The positions of the segments hanging from the own line.
 positionsHangingFrom ∷ Array Segment → Segment → Array Int
@@ -117,7 +115,44 @@ positionsHangingFrom segments own =
   Array.catMaybes (Array.mapWithIndex positionIfHanging segments)
   where
   positionIfHanging position segment =
-    guard (hangsFrom own segment) $> position
+    guard (hangsFrom own segment || isWholePhraseSlant segments own segment)
+      $> position
+
+-- | Whole-phrase adverbs can start at a corner's across-slant connector.
+-- | For a coordination, the parallel upper strokes join that first
+-- | slant on the same dashed line. They clear the same descenders.
+isWholePhraseSlant ∷ Array Segment → Segment → Segment → Boolean
+isWholePhraseSlant segments own candidate =
+  ownRun.y == zero && run.x > zero && run.x * fall == run.y * runPart
+    && Array.any fromBridge segments
+  where
+  ownRun = offsetFrom own.from own.to
+  run = offsetFrom candidate.from candidate.to
+  fromBridge bridge = acrossBridge bridge && linksTo bridge.to
+  acrossBridge bridge = bridge.from == own.from && bridgeRun.x < zero
+    && negate bridgeRun.x * runPart == bridgeRun.y * fall
+    where
+    bridgeRun = offsetFrom bridge.from bridge.to
+  linksTo foot = candidate.from == foot || Array.any (groupWith foot) segments
+  groupWith foot first = first.from == foot
+    && offsetFrom first.from first.to == run
+    && Array.any (joinsBoth first) segments
+  joinsBoth first dash = strokePattern dash.stroke /= Solid
+    && (offsetFrom dash.from dash.to).y == zero
+    && crossesAt dash first
+    && crossesAt dash candidate
+
+crossesAt ∷ Segment → Segment → Boolean
+crossesAt dash slant = down >= zero && down <= length
+  && intersection >= zero
+  && intersection <= length * run.x
+  where
+  run = offsetFrom dash.from dash.to
+  start = offsetFrom dash.from slant.from
+  slanted = offsetFrom slant.from slant.to
+  length = slanted.y
+  down = negate start.y
+  intersection = start.x * length + down * slanted.x
 
 -- | Whether the stroke is parallel to the label, its center line exactly
 -- | the gap below the baseline, and it runs from before the label's
@@ -135,26 +170,24 @@ carries placed segment = parallel && atGap && spans
   run = offsetFrom segment.from segment.to
   parallel = cross run direction == zero && run /= origin
   depth = dot from (across placed.label)
-  gap = gapFor placed
+  gap = centerGap placed.textGap placed.label segment
   atGap = depth > zero && depth * depth == gap * gap * lengthSquared
   first = min (dot from direction) (dot to direction)
   last = max (dot from direction) (dot to direction)
   spans = first <= zero && last >= zero
     && last * last >= placed.advance * placed.advance * lengthSquared
 
--- | The gap a label stands off its own line: the text gap on a level
--- | line, rounded up to whole fifths off a slant: 5 × ceil(gap / 5),
--- | that is 5 × floor((gap + 4) / 5) for the positive gap `mkStyle`
--- | ensures.
-gapFor ∷ Placed → BigInt
-gapFor placed
-  | placed.label.direction == rightward = placed.textGap
-  | otherwise = toWholeFifths placed.textGap
+-- | The center gap for a stroke of the observed width. The configured
+-- | primary center gap includes ceil(3 × em / 64) (G2a and G2b).
+centerGap ∷ BigInt → Label → Segment → BigInt
+centerGap primaryGap label segment = primaryGap - primaryHalf + carrierHalf
+  where
+  primaryHalf = (BigInt.fromInt 3 * toBigInt label.fontSize + BigInt.fromInt 63)
+    / BigInt.fromInt 64
+  carrierHalf = (toBigInt (strokeWidth segment.stroke) + one)
+    / BigInt.fromInt 2
 
-toWholeFifths ∷ BigInt → BigInt
-toWholeFifths length = five * ((length + four) / five)
-
--- | Whether the stroke runs down along (3, 4), across the own line rather
+-- | Whether the stroke runs down along (33, 56), across the own line rather
 -- | than along it, from a point on the own line's center line, between
 -- | its ends.
 hangsFrom ∷ Segment → Segment → Boolean
@@ -163,7 +196,7 @@ hangsFrom own segment = slantDown && branches && onLine && within
   run = offsetFrom segment.from segment.to
   ownRun = offsetFrom own.from own.to
   start = offsetFrom own.from segment.from
-  slantDown = run.x * four == run.y * three && run.x > zero
+  slantDown = run.x * fall == run.y * runPart && run.x > zero
   branches = cross run ownRun /= zero
   onLine = cross start ownRun == zero
   within = dot start ownRun >= zero && dot start ownRun <= dot ownRun ownRun
@@ -193,11 +226,8 @@ cross a b = a.x * b.y - a.y * b.x
 origin ∷ Vector
 origin = { x: zero, y: zero }
 
-three ∷ BigInt
-three = BigInt.fromInt 3
+runPart ∷ BigInt
+runPart = BigInt.fromInt 33
 
-four ∷ BigInt
-four = BigInt.fromInt 4
-
-five ∷ BigInt
-five = BigInt.fromInt 5
+fall ∷ BigInt
+fall = BigInt.fromInt 56

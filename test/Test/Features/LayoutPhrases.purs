@@ -1,72 +1,52 @@
--- | Prepositional phrases (notation reference 2.7 and 2.8, P2-T03 ruling
--- | 3, owner rulings R1 and R6). Worked with the fixed metric and the
--- | reference settings at 1600: text gap 175, hang gap 675, word padding
--- | 400, slant extension 400, 960 a code point, ascent 1280, descent 320,
--- | a light stroke of 75, an em / 16 of 100. From the slant's attachment
--- | A:
+-- | Worked prepositional phrases with the fixed metric at 1600.
+-- | The heavy center gap is 225 and the light one 188; the fixed tall
+-- | letter is 1120. Write q = (33x + 56y) / 65 for distance along a slant.
 -- |
--- | - the preposition starts 387 steps along, at (1301, 1443), its box
--- |   reaching 5 × 387 + advance along the slant and growing by an angle
--- |   allowance of 2, so text keeps 102 from it;
--- | - the object's words start at the junction J plus (400, -175), the
--- |   padding being more than the inset the slant needs, 281
--- |   (`Test.Features.LayoutPhraseInset`); their box's top-left corner,
--- |   J + (400, -1455), lies 5 k - 924 along;
--- | - the junction is the least step k at which every margin holds as
--- |   drawn there (review round 3, F1). For "below" (4800), whose object
--- |   stands at the padding, that corner must lie 102 past the
--- |   preposition along the slant: 25 k ≥ 4620 + 5 (1935 + advance) +
--- |   510, so k = 1553, J = (4659, 6212). For "in" (1920) the object is
--- |   moved 2401 right (below), and its words' lower-left corner,
--- |   J + (2401, 145), lies (4 × 2401 - 3 × 145) / 5 = 1833.8 across the
--- |   slant, 376.8 past the box's far edge, 1455 + 2, at every k; the
--- |   horizontal decides: its upper-left corner, J + (0, -37.5), lies
--- |   5 k - 30 along, which must be 102 past the box's end, 1935 + 1920:
--- |   5 k ≥ 3987, so k = 798, J = (2394, 3192);
--- | - the slant ends at J and turns there into the horizontal, drawn as
--- |   one line with a mitered corner (R6), on to the object's end: for
--- |   "below", J + (400 + 4800 + 400, 0) = (10259, 6212);
--- | - "only" hangs on a slant parallel to "in", m steps of (-4, 3) from
--- |   J: the least m at which its word clears what is drawn near it by
--- |   an em / 16 plus its allowance of 2. Its word hangs the drop, 675,
--- |   below its slant's start, so its top lies 675 + 3 m below J and
--- |   clears the horizontal's lower edge, 37.5 below J, for every m ≥ 0;
--- |   it lies 1935 down its slant, past the connector; and "in"'s slant
--- |   ends at J, above it. So m = 0: "only"'s slant starts at J itself,
--- |   with no connector, and runs 1235 steps to (6099, 8132), its word at
--- |   (3695, 4635) (`Test.Features.LayoutPhraseAdverbs` tests a phrase
--- |   whose m is not 0);
--- | - "atmosphere" then moves right by Kennedy's fit (R2 c): the
--- |   descenders of "the", which hangs from it, reach 320 - 175 = 145
--- |   across their slant toward "only", whose word's upper edge lies 175 +
--- |   1280 = 1455 off "only"'s slant toward them. The two slants are
--- |   parallel, so their x apart, d, leaves d - (1455 + 145) × 5 / 4 = d -
--- |   2000 level between those edges, less 300 within a band 400 high,
--- |   which must be the em / 16: d ≥ 2400, and each band's interval is
--- |   rounded outward to whole units, so d = 2401. The object's words
--- |   start at J + (2401, -175) = (4795, 3017), and the horizontal ends at
--- |   J + (2401 + 9600 + 400, 0) = (14795, 3192);
--- | - "just" hangs from "below"'s slant exactly as "very" from "quietly"
--- |   (`Test.Features.LayoutLegs`): a leg from (537, 716) to (-1588, 716).
--- |
--- | C05's phrases, in EB Garamond, are in `Test.Features.LayoutJunctions`.
+-- | - The preposition starts at (1187,1644): the normal gap is 188 and
+-- |   q = 2019 is nearest to 1.7 × 1120 + 75 × 65 / 56. The 1920-unit
+-- |   "in" needs q ≥ 2019 + 1920 + 1456 + 38 × 65 / 56 at its junction,
+-- |   so it turns at step 84, (2772,4704). The advance of "below" is
+-- |   4800 instead, yielding step 128, (4224,7168). Both satisfy the
+-- |   old clearance margins at those steps.
+-- | - "only" hangs from the junction at the nearest exact-gap point
+-- |   (725,860), q = 1109. Its word box begins over 200 below the
+-- |   horizontal, so no connector is needed. The slant runs 85 steps,
+-- |   the least covering q + 3840 + 0.46 × 1120.
+-- | - The band fit separates "only" and "the" under "atmosphere" by
+-- |   ceil((65 × 1600 + 33 × 400) / 56) + 100, plus one for the band
+-- |   intervals' outward rounding, or 2194. The object's baseline is
+-- |   188 above its line, which ends after 2194 + 9600 + 400.
+-- | - "just" leaves "below" on the leg at step 13, as in the worked leg
+-- |   example. The leg reaches from (429,728) to (-1545,728). The word
+-- |   takes the same offset and tail as "only" from that corner.
+-- |   "Falls" takes the usual padding of 400, advance 4800 and end
+-- |   padding 400. C05 in EB Garamond is in LayoutJunctions.
 module Test.Features.LayoutPhrases (layoutPhrasesSpec) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (Either(..))
-import Data.Maybe (Maybe, fromMaybe, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
+import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing, Primitive(..), rightward, slantDirection)
 import Effect.Aff (Aff)
 import Features.Layout.Style (Settings, settingsAt)
+import JS.BigInt as BigInt
+import Test.Analyses (adverbPhrase, analysisOf, clauseOf, phrase, verb)
 import Test.Deferred (deferred)
 import Test.LayoutDiagrams (isSlanted, segmentsOf)
 import Test.LayoutFixtures (Strokes, drawn, withStrokes)
 import Test.LayoutLegChecks (hangsByLeg, labelNamed, ownSlant)
-import Test.PhraseAnalyses (justBelowTheFalls, onlyInTheAtmosphere)
-import Test.PhraseChecks (connectorsOf, horizontalOf)
+import Test.PhraseAnalyses
+  ( justBelowTheFalls
+  , onVerb
+  , onlyInTheAtmosphere
+  , prepPhraseWith
+  , the
+  )
+import Test.PhraseChecks (connectorsOf, horizontalOf, yOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -76,6 +56,8 @@ layoutPhrasesSpec = describe "Features.Layout, prepositional phrases" do
     (deferred drawsOnlyParallel)
   it "draws just on a leg to the left from below's slant, above the junction"
     (deferred drawsJustOnALeg)
+  it "turns by at the first step below right with an em / 16 gap"
+    (deferred clearsRight)
 
 drawsOnlyParallel ∷ Unit → Aff Unit
 drawsOnlyParallel _ =
@@ -83,7 +65,7 @@ drawsOnlyParallel _ =
     Right [ drawing ], Right strokes → do
       map (present drawing) (workedFrom drawing "in" (onlyWorked strokes))
         `shouldEqual` Array.replicate 4 true
-      horizontalStart drawing "in" `shouldEqual` from drawing "in" 2394 3192
+      horizontalStart drawing "in" `shouldEqual` from drawing "in" 2772 4704
       hangsFromJunction drawing "only" "in" `shouldEqual` true
       connectorsOf drawing `shouldEqual` []
       hangsByLeg settings.textGap drawing "only" "in"
@@ -99,13 +81,49 @@ drawsJustOnALeg _ =
       map (present drawing) (workedFrom drawing "below" (justWorked strokes))
         `shouldEqual` Array.replicate 5 true
       horizontalStart drawing "below"
-        `shouldEqual` from drawing "below" 4659 6212
+        `shouldEqual` from drawing "below" 4224 7168
       hangsByLeg settings.textGap drawing "just" "below"
         `shouldEqual` true
       hangsFromJunction drawing "just" "below" `shouldEqual` false
     outcome, _ → unexpected outcome
   where
   settings = referenceSettings unit
+
+-- | "By" has the same advance as "in", so ruling 6 gives step 84.
+-- | The leg of "right" leaves at step 13, at height 728, and its
+-- | 4800-unit word starts at q = 1109 from the leg corner. Its slant
+-- | reaches ceil((1109 + 4800 + 0.46 × 1120) / 65) = 99 steps.
+-- | The slant's bounds reach 728 + 99 × 56 + 38 = 6310, below the
+-- | word's box (728 + 860 + ceil((4800 × 56 + 320 × 33) / 65) + 2).
+-- | With "only" modifying the whole phrase, the object's top edge
+-- | must be 100 below those bounds. Thus 56n - 37.5 ≥ 6410, first
+-- | true at n = 116. At step 115 the gap is only 92.5.
+clearsRight ∷ Unit → Aff Unit
+clearsRight _ = case drawn settings onlyRightByTheGate of
+  Right [ drawing ] → do
+    let actual = dropAtJunction drawing
+    map belowRulingSix actual `shouldEqual` Just true
+    actual `shouldEqual` Just (BigInt.fromInt (116 * 56))
+  outcome → unexpected outcome
+  where
+  settings = referenceSettings unit
+  belowRulingSix depth = depth > BigInt.fromInt (84 * 56)
+  dropAtJunction drawing = do
+    label ← labelNamed "by" drawing
+    slant ← ownSlant settings.textGap drawing label
+    junction ← horizontalStart drawing "by"
+    pure (yOf junction - yOf slant.from)
+
+onlyRightByTheGate ∷ Analysis
+onlyRightByTheGate = analysisOf "We waited only right by the gate." [] clause
+  where
+  clause = clauseOf (phrase "We" []) (verb "waited" []) Nothing [ nearGate ]
+  nearGate = onVerb (prepPhraseWith byWords (phrase "gate" [ the "the" ]))
+  byWords =
+    { preposition: "by"
+    , ofPreposition: [ adverbPhrase "right" [] ]
+    , ofPhrase: [ adverbPhrase "only" [] ]
+    }
 
 -- | The reference settings at 1600, made when a test runs.
 referenceSettings ∷ Unit → Settings
@@ -119,18 +137,18 @@ present ∷ Drawing → Primitive → Boolean
 present drawing primitive = Array.elem primitive drawing.primitives
 
 -- | The point (x, y) from the attachment of the slant carrying the
--- | label, which starts (1301, 1443) after it.
+-- | label, which starts (1187, 1644) after it.
 from ∷ Drawing → String → Int → Int → Maybe Point
 from drawing text x y = at <$> labelNamed text drawing
   where
   at label = fromStart x label.start y
 
 -- | The point (x, y) from the attachment of a slant whose word starts at
--- | the point given, (1301, 1443) after the attachment.
+-- | the point given, (1187, 1644) after the attachment.
 fromStart ∷ Int → Point → Int → Point
 fromStart x start y = displace start offset
   where
-  offset = Offset { x: fromInt (x - 1301), y: fromInt (y - 1443) }
+  offset = Offset { x: fromInt (x - 1187), y: fromInt (y - 1644) }
 
 -- | Expected primitives placed from the slant of the label given.
 workedFrom
@@ -146,10 +164,10 @@ workedFrom drawing text worked = maybe [] worked placed
 onlyWorked ∷ Strokes → (Int → Int → Point) → Array Primitive
 onlyWorked { light } at =
   [ CornerPrimitive
-      { from: at 0 0, corner: at 2394 3192, to: at 14795 3192, stroke: light }
-  , segment (at 2394 3192) (at 6099 8132)
-  , slantedLabel "only" (at 3695 4635)
-  , levelLabel "atmosphere" (at 4795 3017)
+      { from: at 0 0, corner: at 2772 4704, to: at 14966 4704, stroke: light }
+  , segment (at 2772 4704) (at 5577 9464)
+  , slantedLabel "only" (at 3497 5564)
+  , levelLabel "atmosphere" (at 4966 4516)
   ]
   where
   segment start end = SegmentPrimitive { from: start, to: end, stroke: light }
@@ -157,11 +175,11 @@ onlyWorked { light } at =
 justWorked ∷ Strokes → (Int → Int → Point) → Array Primitive
 justWorked { light } at =
   [ CornerPrimitive
-      { from: at 0 0, corner: at 4659 6212, to: at 10259 6212, stroke: light }
-  , segment (at 537 716) (at (-1588) 716)
-  , segment (at (-1588) 716) (at 2117 5656)
-  , slantedLabel "just" (at (-287) 2159)
-  , levelLabel "Falls" (at 5059 6037)
+      { from: at 0 0, corner: at 4224 7168, to: at 9824 7168, stroke: light }
+  , segment (at 429 728) (at (-1545) 728)
+  , segment (at (-1545) 728) (at 1260 5488)
+  , slantedLabel "just" (at (-820) 1588)
+  , levelLabel "Falls" (at 4624 6980)
   ]
   where
   segment start end = SegmentPrimitive { from: start, to: end, stroke: light }
@@ -187,7 +205,7 @@ horizontalStart drawing text = _.from <$> horizontal
   horizontal = labelNamed text drawing >>= horizontalOf gap drawing
 
 -- | Whether the preposition's slant ends at the phrase's junction and a
--- | slant starts there whose word is the dependent, (1301, 1443) after
+-- | slant starts there whose word is the dependent, (725, 860) after
 -- | it. The two slants may lie in line, so the dependent's is found by
 -- | where it starts rather than by `ownSlant`, which takes the first
 -- | slant on the line.
@@ -201,7 +219,7 @@ hangsFromJunction drawing dependent preposition = fromMaybe false do
   pure
     ( prepositionSlant.to == junction
         && Array.any (startsAt junction) (segmentsOf drawing)
-        && label.start == fromStart 2602 junction 2886
+        && label.start == fromStart 1912 junction 2504
     )
   where
   startsAt junction segment = segment.from == junction

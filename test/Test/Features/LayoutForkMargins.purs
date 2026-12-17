@@ -91,6 +91,7 @@ tinyMetrics ∷ TextMetrics
 tinyMetrics =
   { advance: const (Right noLength)
   , ascent: noLength
+  , tallLetter: referenceMetrics.tallLetter
   , descent: noLength
   , descenders: noDescenders
   }

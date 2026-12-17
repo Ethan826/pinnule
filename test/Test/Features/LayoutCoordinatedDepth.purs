@@ -7,7 +7,7 @@
 -- | layout makes it (`Features.Layout.Branch.conjunctPrepared`), and the
 -- | variants hung afresh (`conjunctHang`), in both metrics:
 -- |
--- | - "She spoke in Oz and uncharacteristically": nothing to the right
+-- | - "She spoke beneath Oz and softly": nothing to the right
 -- |   crosses "Oz"'s object, so the phrase hangs at its own step, exactly
 -- |   as when no lowering is ever asked;
 -- | - C14 and C15: the first phrase is lowered, and its conjunct drawn
@@ -15,12 +15,14 @@
 -- |   while one step higher (4 units up) the stated margin fails: its
 -- |   extent no longer ends an em / 16 before the next conjunct's in
 -- |   every band at the gap's least width, so Kennedy's fit moves it
--- |   left and the dotted line grows.
+-- |   left and the dashed line grows.
 module Test.Features.LayoutCoordinatedDepth
   ( layoutCoordinatedDepthSpec
   ) where
 
 import Prelude
+
+import Domain.Diagram as LayoutRole
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
@@ -70,15 +72,15 @@ import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
 -- | What a coordination's layout shows of its first conjunct's depth: the
--- | step its phrase's junction takes, and how long its dotted line runs.
-type Depth = { step ∷ Units, dotted ∷ BigInt }
+-- | step its phrase's junction takes, and how long its dashed line runs.
+type Depth = { step ∷ Units, dashed ∷ BigInt }
 
 layoutCoordinatedDepthSpec ∷ Spec Unit
 layoutCoordinatedDepthSpec =
   describe "Features.Layout, coordinated phrases' depth" do
-    it "hangs \"in Oz\" at its own step, the fixed metric" do
+    it "hangs \"beneath Oz\" at its own step, the fixed metric" do
       withFixed \style → unlowered style inOz
-    it "hangs \"in Oz\" at its own step in EB Garamond" $ deferred \_ →
+    it "hangs \"beneath Oz\" at its own step in EB Garamond" $ deferred \_ →
       withGaramond (garamondSettings unit) \_ style → unlowered style inOz
     it "lowers C14's and C15's first phrase no further than it must" do
       withFixed \style → for_ [ heroOfTheBook, sortOfGunpowder ] (least style)
@@ -105,7 +107,7 @@ unlowered style analysis = either fail compared do
 
 -- | The first phrase lowered past its own step, the drawing the same with
 -- | its junction forced to the step chosen, and one step higher the
--- | dotted line longer: the margin fails there.
+-- | dashed line longer: the margin fails there.
 least ∷ Style → Analysis → Aff Unit
 least style analysis = either fail compared do
   coordination ← coordinationIn analysis
@@ -120,7 +122,7 @@ least style analysis = either fail compared do
   compared found =
     { lowered: found.laid.step > found.alone.step
     , forcedSame: found.forced == found.laid
-    , higherWider: found.higher.dotted > found.laid.dotted
+    , higherWider: found.higher.dashed > found.laid.dashed
     }
       `shouldEqual` { lowered: true, forcedSame: true, higherWider: true }
 
@@ -140,14 +142,14 @@ forcedTo step hang index lowering = hang index (forcedAt index)
 
 -- | The coordination hung from the origin, under words, in its own role,
 -- | with its conjuncts hung as given: its first junction's step and its
--- | dotted line's length.
+-- | dashed line's length.
 depthWith
   ∷ Style → CoordinationBranch → PrepareConjunct → Either String Depth
 depthWith style coordination prepare = do
   fragment ← lmap show
     (hungCoordination LeastClear prepare style hanging coordination)
   step ← note "no junction" (Array.head fragment.junctions)
-  pure { step, dotted: dottedLength fragment }
+  pure { step, dashed: dashedLength fragment }
   where
   hanging = hangingOf coordination
 
@@ -155,16 +157,16 @@ hangingOf ∷ CoordinationBranch → Hanging
 hangingOf coordination =
   { attachment: Point { x: fromInt 0, y: fromInt 0 }
   , role: branchRole (Coordination coordination)
-  , support: UnderWords
+  , support: UnderWords LayoutRole.Primary
   }
 
--- | How far the fragment's dotted strokes run, together.
-dottedLength ∷ Fragment → BigInt
-dottedLength fragment = sum (map lengthOf dotted)
+-- | How far the fragment's dashed strokes run, together.
+dashedLength ∷ Fragment → BigInt
+dashedLength fragment = sum (map lengthOf dashed)
   where
-  dotted = Array.filter isDotted
+  dashed = Array.filter isDashed
     (Array.concatMap segmentsOf fragment.primitives)
-  isDotted segment = strokePattern segment.stroke == Dotted
+  isDashed segment = strokePattern segment.stroke /= Solid
   lengthOf segment = xOf segment.to - xOf segment.from
 
 -- | The first coordination among the verb's modifiers in the analysis's
@@ -186,13 +188,14 @@ coordinationIn analysis = do
 -- | The reviewer's case (review round 1, F1): a phrase coordinated with an
 -- | adverb, nothing to its right reaching down to its object.
 inOz ∷ Analysis
-inOz = analysisOf "She spoke in Oz and uncharacteristically." [] clause
+inOz = analysisOf "She spoke beneath Oz and softly." [] clause
   where
   clause = clauseOf (phrase "She" []) (verb "spoke" []) Nothing
     [ coordinated ]
-  coordinated = verbsCoordinated (onVerb (prepPhrase "in" (phrase "Oz" [])))
-    (NonEmptyArray.singleton (conjunction "and" uncharacteristically))
-  uncharacteristically = adverb "uncharacteristically"
+  coordinated = verbsCoordinated
+    (onVerb (prepPhrase "beneath" (phrase "Oz" [])))
+    (NonEmptyArray.singleton (conjunction "and" softly))
+  softly = adverb "softly"
 
 xOf ∷ Point → BigInt
 xOf (Point point) = toBigInt point.x

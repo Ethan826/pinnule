@@ -257,7 +257,7 @@ dusty.", the road was *long* and *dusty*.
 }
 ```
 
-![road, was, then a fork of long and dusty opening after the slanting line, and on its dotted line](gallery/compound-complement-panel.svg)
+![road, was, then a fork of long and dusty opening after the slanting line, and on its dashed line](gallery/compound-complement-panel.svg)
 
 ### Shared complement
 
@@ -881,7 +881,7 @@ object (*grammar and arithmetic*). Each joined item is a conjunct. The
 diagram draws a compound as a fork: each conjunct on its own line,
 stacked top to bottom, the outer lines joined by arms to the point where
 the fork meets the line it stands for. The conjunction is written down a
-dotted line between the conjuncts.
+dashed line between the conjuncts.
 
 In the JSON, a compound is written with `conjuncts`, the items in order,
 and `joiners`, one conjunction for each gap between them.
@@ -955,7 +955,7 @@ divider.
 }
 ```
 
-![forms above kinds, each with its modifiers and phrase below it, closing into the baseline before the divider; and written down a dotted line between them](gallery/compound-subject-panel.svg)
+![forms above kinds, each with its modifiers and phrase below it, closing into the baseline before the divider; and written down a dashed line between them](gallery/compound-subject-panel.svg)
 
 ### Compound predicate
 
@@ -1038,7 +1038,7 @@ predicate's fork closes again before it.
 "Every stalk, bud, flower, and seed displays a figure, a proportion, a
 harmony, beyond the reach of art." The direct object has three
 conjuncts, each with its own article. Only the first and last lines
-have arms; the middle one ends at the dotted line.
+have arms; the middle one ends at the dashed line.
 
 <!-- example: compound-object -->
 ```json
@@ -1237,14 +1237,14 @@ not look for it there.
 }
 ```
 
-![wives, sisters and mothers closing into the divider, (and) and and written down the dotted line, Anxious under the stretch before the divider](gallery/understood-joiner-panel.svg)
+![wives, sisters and mothers closing into the divider, (and) and and written down the dashed line, Anxious under the stretch before the divider](gallery/understood-joiner-panel.svg)
 
 ### Correlative
 
 A correlative conjunction is a pair whose first word comes before the
 first conjunct: *both … and*, *either … or*. "Both friend and foe
 applauded." *Both* is written beside *and*, joined to it by a short
-dotted line.
+dashed line.
 
 <!-- example: correlative -->
 ```json
@@ -1267,7 +1267,7 @@ dotted line.
 }
 ```
 
-![friend above foe closing into the divider, and written down the dotted line, Both beside it joined by a short dotted line](gallery/correlative-panel.svg)
+![friend above foe closing into the divider, and written down the dashed line, Both beside it joined by a short dashed line](gallery/correlative-panel.svg)
 
 ## Coordinated modifiers
 
@@ -1276,10 +1276,10 @@ parts of a compound are: several adjectives, adverbs or phrases that
 describe the word together. Pinnule calls them coordinated modifiers and
 writes them as one modifier, `coordinated`, holding the joined
 modifiers as its `conjuncts` and a joiner for each gap. The diagram
-hangs each on its own slant from the word, side by side; one dotted line
+hangs each on its own slant from the word, side by side; one dashed line
 crosses the slants a little below the word's line, and each gap's
 conjunction is written above it, *(and)* for an understood one. A
-modifier that describes the word on its own hangs outside the dotted
+modifier that describes the word on its own hangs outside the dashed
 line.
 
 ### Coordinated adjectives
@@ -1329,7 +1329,7 @@ its own.
 }
 ```
 
-![The on a slant under powers, then mental, moral and muscular on three slants side by side, a dotted line crossing them with (and) and and above it](gallery/coordinated-adjectives-panel.svg)
+![The on a slant under powers, then mental, moral and muscular on three slants side by side, a dashed line crossing them with (and) and and above it](gallery/coordinated-adjectives-panel.svg)
 
 ### Coordinated adverbs
 
@@ -1368,7 +1368,7 @@ its own.
 }
 ```
 
-![deliberately and presumptuously on two slants side by side under sin, a dotted line crossing them with and above it](gallery/coordinated-adverbs-panel.svg)
+![deliberately and presumptuously on two slants side by side under sin, a dashed line crossing them with and above it](gallery/coordinated-adverbs-panel.svg)
 
 ### Coordinated phrases
 
@@ -1450,7 +1450,7 @@ phrase's slant, so the two never cross.
 }
 ```
 
-![from and of on slants side by side under came, a dotted line crossing them with and above it; parentage on of's horizontal, land on from's horizontal below it](gallery/coordinated-phrases-panel.svg)
+![from and of on slants side by side under came, a dashed line crossing them with and above it; parentage on of's horizontal, land on from's horizontal below it](gallery/coordinated-phrases-panel.svg)
 
 ## Name
 
@@ -1628,7 +1628,7 @@ breath* name the *three wicks* in "The lamp of a man's life has three
 wicks—brain, blood, and breath." Reed–Kellogg diagrams draw it as a fork
 after the noun, inside a large pair of parentheses: the line runs from
 the noun through "(" to the fork's point, each noun phrase stands on a
-line of its own, and a dotted line between them carries the
+line of its own, and a dashed line between them carries the
 conjunctions, "(and)" for one the sentence leaves out. Modifiers the
 noun phrases share hang from the line between "(" and the point. On a
 subject, the fork closes again and the line runs on through ")" to the
@@ -1683,7 +1683,7 @@ verb's divider.
 }
 ```
 
-![wicks on the baseline after has, three on a slant under it; then a large opening parenthesis, a fork of brain, blood and breath with (and) and and on its dotted line, and a large closing parenthesis](gallery/compound-appositive-panel.svg)
+![wicks on the baseline after has, three on a slant under it; then a large opening parenthesis, a fork of brain, blood and breath with (and) and and on its dashed line, and a large closing parenthesis](gallery/compound-appositive-panel.svg)
 
 ## Relative clause
 
@@ -1694,7 +1694,7 @@ relative pronoun (*who*, *whom*, *which*, *that*, *what*) stands for the
 antecedent inside the clause and does a job there: subject, object, or
 object of a preposition. The diagram draws the clause on its own
 baseline below, in the lighter line of a modifier, and joins it to its
-antecedent by a dotted line that runs down the slant to the end of the
+antecedent by a dashed line that runs down the slant to the end of the
 line holding the relative pronoun.
 
 In the analysis, the clause is a modifier of the antecedent,
@@ -1735,7 +1735,7 @@ pronoun, or *whose*, *where* or *when* (below).
 }
 ```
 
-![girl on the baseline before smiled, The on a slant under it; below, who | painted | fence on a lighter baseline, a dotted line running down from under girl to the end of who's stretch](gallery/relative-clause-panel.svg)
+![girl on the baseline before smiled, The on a slant under it; below, who | painted | fence on a lighter baseline, a dashed line running down from under girl to the end of who's stretch](gallery/relative-clause-panel.svg)
 
 The relative pronoun may be the clause's object: in "The kite that Tom
 flew soared.", *that* is what Tom flew.
@@ -1768,10 +1768,10 @@ flew soared.", *that* is what Tom flew.
 }
 ```
 
-![kite before soared; below, Tom | flew | that, the dotted line running from under kite to the end of that's stretch](gallery/relative-object-panel.svg)
+![kite before soared; below, Tom | flew | that, the dashed line running from under kite to the end of that's stretch](gallery/relative-object-panel.svg)
 
 Or the object of a preposition inside the clause: in "The bench on which
-we sat creaked.", *which* is the object of *on*, and the dotted line
+we sat creaked.", *which* is the object of *on*, and the dashed line
 meets the end of the phrase's line.
 
 <!-- example: relative-phrase-object -->
@@ -1811,7 +1811,7 @@ meets the end of the phrase's line.
 }
 ```
 
-![bench before creaked; below, we | sat, on on a slant under sat and which on its line, the dotted line running from under bench to the end of which's line](gallery/relative-phrase-object-panel.svg)
+![bench before creaked; below, we | sat, on on a slant under sat and which on its line, the dashed line running from under bench to the end of which's line](gallery/relative-phrase-object-panel.svg)
 
 A relative pronoun the sentence leaves out is understood: in "The song
 we heard pleased everyone.", the clause *we heard* means *we heard
@@ -1854,7 +1854,7 @@ noun phrase that holds the relative clause.
 }
 ```
 
-![song before pleased | everyone; below, we | heard | (that), the dotted line running from under song to the end of (that)'s stretch](gallery/understood-relative-panel.svg)
+![song before pleased | everyone; below, we | heard | (that), the dashed line running from under song to the end of (that)'s stretch](gallery/understood-relative-panel.svg)
 
 ### Relative possessive
 
@@ -1863,8 +1863,8 @@ antecedent and, inside the clause, tells whose. In "The boy whose kite
 soared laughed.", *whose kite soared* describes *boy*, and *whose*
 describes *kite*, the clause's subject. In the analysis it is
 `{ "relative": "whose" }` among the clause's subject's `modifiers`. The
-diagram hangs it on a slant under *kite*; the dotted line from under
-*boy* ends left of the clause, and a dotted leg runs on from there to
+diagram hangs it on a slant under *kite*; the dashed line from under
+*boy* ends left of the clause, and a dashed leg runs on from there to
 the middle of *whose*'s slant. Pinnule draws *whose* only on its
 clause's own subject so far.
 
@@ -1896,7 +1896,7 @@ clause's own subject so far.
 }
 ```
 
-![boy before laughed; below, kite | soared, whose on a slant under kite, the dotted line from under boy ending left of the clause and a dotted leg running on to the middle of whose's slant](gallery/relative-possessive-panel.svg)
+![boy before laughed; below, kite | soared, whose on a slant under kite, the dashed line from under boy ending left of the clause and a dashed leg running on to the middle of whose's slant](gallery/relative-possessive-panel.svg)
 
 ### Relative adverb
 
@@ -1906,7 +1906,7 @@ In "The field where we played flooded.", *where we played* describes
 *field*, and *where* describes *played*. In the analysis it is
 `{ "relative": "where" }` among the clause's verb's `modifiers`; *when*
 is written the same way. The diagram stands *where* on a slant above the
-clause's line, before *played*, and the dotted line continues that slant
+clause's line, before *played*, and the dashed line continues that slant
 straight up to *field*. Pinnule draws it only on its clause's own verb,
 not on a compound predicate.
 
@@ -1940,7 +1940,7 @@ not on a compound predicate.
 }
 ```
 
-![field before flooded; below, we | played, where on a slant standing above the line before played, the dotted line from under field continuing that slant](gallery/relative-adverb-panel.svg)
+![field before flooded; below, we | played, where on a slant standing above the line before played, the dashed line from under field continuing that slant](gallery/relative-adverb-panel.svg)
 
 ## Alternative analysis
 

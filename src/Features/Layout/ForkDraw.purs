@@ -1,8 +1,8 @@
 -- | What a fork draws besides its merged segment (P2-T04 ruling 4), from
 -- | its frame (`Features.Layout.ForkFrame`): each conjunct lowered to its
 -- | line, each line, each outer line turning into its arm at a mitered
--- | corner (`Domain.Primitive`, `Corner`), the dotted joiner, the labels
--- | reading down the page and the correlative's dotted line. Every stroke
+-- | corner (`Domain.Primitive`, `Corner`), the dashed joiner, the labels
+-- | reading down the page and the correlative's dashed line. Every stroke
 -- | and label is a shape of the body's extent, so the clause's fit and the
 -- | clearance oracle see them as they see any other (ruling 4).
 module Features.Layout.ForkDraw
@@ -164,7 +164,7 @@ labelPiece style label =
   , shapes: [ uprightTextPolygon label.size label.start ]
   }
 
--- | The correlative's dotted line.
+-- | The correlative's dashed line.
 linkPiece ∷ Style → Role → Link → Either LayoutFailure Piece
 linkPiece style role link = straight (level style role from to)
   where

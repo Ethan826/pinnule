@@ -46,11 +46,13 @@ import Domain.Geometry
   )
 
 -- | How far a string advances along its baseline, how far the font rises
--- | above and falls below the baseline, and the string's descender boxes.
+-- | above and falls below the baseline, the height of its tall letter
+-- | (G2b ruling 8), and the string's descender boxes.
 type TextMetrics =
   { advance ∷ String → Either Unmeasurable Length
   , ascent ∷ Length
   , descent ∷ Length
+  , tallLetter ∷ Length
   , descenders ∷ String → Either Unmeasurable (Array DescenderBox)
   }
 

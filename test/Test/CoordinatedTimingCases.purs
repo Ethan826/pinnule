@@ -12,6 +12,7 @@ module Test.CoordinatedTimingCases
   ( nestingLevels
   , applesTo
   , applesNested
+  , applesNestedAtProductionSize
   , applesDrawn
   ) where
 
@@ -25,18 +26,24 @@ import Data.Foldable (traverse_)
 import Data.Maybe (Maybe(..))
 import Data.String (joinWith)
 import Data.Variant (Variant)
-import Domain.Geometry (fromInt)
+import Domain.Geometry (Units, fromInt)
 import Domain.Grammar (Analysis, NounPhrase)
 import Domain.Grammar.Modifier (NounModifier, PrepPhrase)
 import Domain.TextMetrics (TextMetrics)
-import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
+import Features.Layout.Style
+  ( Style
+  , StyleErrors
+  , mkStyle
+  , referenceFontSize
+  , settingsAt
+  )
 import Features.Notation (diagrams)
 import Test.Analyses (analysisOf, clauseOf, phrase, validated, verb)
 import Test.Compounds (conjunction)
 import Test.Counted (countingWith)
 import Test.CoordinatedAnalyses (nounsCoordinated, verbsCoordinated)
 import Test.LayoutFixtures (laidOut)
-import Test.Metrics (referenceMetrics)
+import Test.Metrics (fixedMetricsAt, referenceMetrics)
 import Test.PhraseAnalyses (onNoun, onVerb, prepPhrase)
 
 type Refusal = Variant (StyleErrors ())
@@ -51,16 +58,26 @@ applesNested ∷ (String → String) → String
 applesNested count =
   applesDrawn (countingWith count referenceMetrics) nestingLevels
 
+-- | The same case measured and laid out at production precision (G2b).
+applesNestedAtProductionSize ∷ (String → String) → String
+applesNestedAtProductionSize count = applesAt referenceFontSize metrics
+  nestingLevels
+  where
+  metrics = countingWith count (fixedMetricsAt referenceFontSize)
+
 -- | "I sat for apples and by me.", nested the levels given, drawn with
 -- | the metric given at the reference settings: "drawn", or why not.
 applesDrawn ∷ TextMetrics → Int → String
-applesDrawn metrics levels = either identity (const "drawn") do
+applesDrawn = applesAt (fromInt 1600)
+
+applesAt ∷ Units → TextMetrics → Int → String
+applesAt fontSize metrics levels = either identity (const "drawn") do
   style ← lmap show styled
   valid ← lmap show (validated (applesTo levels))
   traverse_ (laidOut style) (NonEmptyArray.toArray (diagrams valid))
   where
   styled ∷ Either Refusal Style
-  styled = mkStyle metrics (settingsAt (fromInt 1600))
+  styled = mkStyle metrics (settingsAt fontSize)
 
 -- | "I sat for apples and by me.", the coordination on "sat", and on each
 -- | "apples" but the deepest the same coordination again, the levels given

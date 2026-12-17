@@ -56,7 +56,8 @@ examplesSpec = describe "Domain.Curve" do
   sorted points = Array.sortWith _.y (Array.sortWith _.x points)
   square =
     [ tenths (-10) (-10), tenths (-10) 10, tenths 10 (-10), tenths 10 10 ]
-  tenths x y = { x: BigInt.fromInt x, y: BigInt.fromInt y } ∷ CornerPoint
+  tenths x y =
+    { x: BigInt.fromInt (949 * x), y: BigInt.fromInt (949 * y) } ∷ CornerPoint
   convexAt width from control to =
     strictlyConvex <<< envelope <$> curveAt width from control to
 

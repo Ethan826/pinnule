@@ -74,7 +74,7 @@ envelopeHolds curve = strictlyConvex polygon
   && all (insideConvex polygon) corners
   where
   polygon = envelope curve
-  half = BigInt.fromInt 5 * toBigInt (strokeWidth curve.stroke)
+  half = BigInt.fromInt 4745 * toBigInt (strokeWidth curve.stroke)
   corners = samplesOf curve >>= halfSquareCorners ten half
 
 type Corners = { least ∷ Scaled, greatest ∷ Scaled }
@@ -110,4 +110,4 @@ two ∷ BigInt
 two = BigInt.fromInt 2
 
 ten ∷ BigInt
-ten = BigInt.fromInt 10
+ten = BigInt.fromInt 9490

@@ -3,7 +3,7 @@
 -- | slant under its clause's subject, and its clause's connector cannot
 -- | end on that slant, which it runs parallel to. So the connector ends
 -- | at a port on the level of the slant's middle, left of the whole
--- | clause, and a level dotted leg runs right from the port to that
+-- | clause, and a level dashed leg runs right from the port to that
 -- | middle, touching the slant there alone, as R&K's printed diagram
 -- | shows it. The middle is the whole point of the slant's lattice, a
 -- | whole number of steps along the slant from its attachment, nearest its

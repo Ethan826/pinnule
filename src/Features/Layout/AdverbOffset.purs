@@ -69,7 +69,8 @@ import Domain.Diagram (Role)
 import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry
-  ( Units
+  ( Point
+  , Units
   , divideRoundingUp
   , fromBigInt
   , fromInt
@@ -97,13 +98,15 @@ import Features.Layout.AdverbPlacing
   )
 import Features.Layout.Clearance (clearBeyond)
 import Features.Layout.Failure (LayoutFailure, unplaceable)
-import Features.Layout.Slant (offSlant, wordPolygonAt)
+import Features.Layout.Slant (SlantAnchor, SlantWord(..), wordPolygonAt)
+import Features.Layout.SlantSpacing (Support(..))
 import Features.Layout.Style
   ( Style
   , fontOf
   , settingsOf
   , sixteenthOfEm
   , strokeFor
+  , textGapFor
   )
 import Features.Layout.TextBox (TextSize, angleAllowance)
 
@@ -141,7 +144,7 @@ offsetSteps placing = do
 -- | Twice the step length keeps half the stroke width exact.
 acrossOffsetSteps ∷ Style → Role → TextSize → Units
 acrossOffsetSteps style role size = divideRoundingUp
-  ( times 2 (offSlant style <> (fontOf style).ascent <> margin)
+  ( times 2 (textGapFor style role <> (fontOf style).ascent <> margin)
       <> strokeWidth (strokeFor style role)
   )
   (2 * modifierDimensions.length)
@@ -197,7 +200,7 @@ lastStep placing least = do
   line ← placing.lineFor fragments
   pure (maybe least (max least) (stepsBelow (levelShapes line)))
   where
-  word = wordPolygonAt placing.style placing.junction placing.size
+  word = adverbWord placing placing.junction
   margin = toBigInt (marginOf placing) * cornerPartsPerUnit
   levelShapes line = standingShapes placing line
     <> if placing.continued then [] else [ slantShapeOf placing line ]
@@ -215,6 +218,15 @@ clearAt placing steps fragments =
   where
   wordClear = clearOfAll <$> placing.lineFor fragments
   top = topAt placing.junction steps
-  word = wordPolygonAt placing.style top placing.size
+  word = adverbWord placing top
   clearOfAll line = Array.all clearOf (nearShapes placing top line)
   clearOf shape = clearBeyond (marginOf placing) shape word
+
+-- | The adverb's box at the corner where it starts.
+adverbWord ∷ Placing → Point → Array CornerPoint
+adverbWord placing attachment =
+  wordPolygonAt placing.style ModifierWord anchor placing.size
+  where
+  anchor ∷ SlantAnchor
+  anchor =
+    { attachment, role: placing.principal.hanging.role, support: UnderLeg }

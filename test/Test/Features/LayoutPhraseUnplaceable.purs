@@ -1,24 +1,17 @@
 -- | A phrase whose first adverb no offset can hang (review round 4, F1).
--- | The style is the reviewer's: the reference settings at 1600 with
--- | text and hang gaps of 76 and a light stroke of 150, and a metric
--- | with ascent 1, descent 0 and an advance of 10 for every word.
--- | "Birds fly only also in pond.", written as JSON v2, decodes and
--- | validates.
+-- | All words advance 10 units, ascent 1 and descent 0, with both line
+-- | widths 150 and both gaps 76. The synthetic divider lengths are
+-- | fixed so varying the tall letter isolates the adverb's start.
 -- |
--- | "in" runs on past the junction to the leg of "also", so the search
--- | for "only" starts at m = 52: 10 m ≥ 2 (80 + 1 + 100 + 2) + 150. The
--- | connector meets "only"'s slant at right angles at its top, and the
--- | word starts (5 × 76 + 3 × (80 + 1)) / 20 = 32 steps, 160, down that
--- | slant, so it lies 160 - 75 = 85 beyond the connector's stroke along
--- | the slant at every m, short of the 102 it needs; from m = 52 on the
--- | connector reaches across the word, and along x and y the word comes
--- | no further from it. Layout refuses the phrase, naming it and the
--- | adverb, where the search once ran on without end, and the command
--- | line's renderer gives the refusal as its line.
--- |
--- | With a hang gap of 92 the word starts 36 steps, 180, down, 105 beyond
--- | the connector, and the phrase is drawn with no clearance fault; with
--- | 91 it starts 35 steps down, 175, 100 beyond, and is refused.
+-- | "In" runs past the junction to the leg of "also". Moving "only"
+-- | across the slant extends its connector but does not change the
+-- | normal gap of 76 or the word's position down its own slant.
+-- | Its possible starts project to 133 and 198, successive points
+-- | with 56x - 33y = 65 × 76. At a tall letter of 165 the nearest
+-- | point is 133, leaving 58 past the connector's half-width of 75
+-- | for a clearance of 102. At 166, the nearest is 198, leaving 123.
+-- | The first case refuses the phrase by name and prints the reason
+-- | for its alternative. The second draws without a clearance fault.
 module Test.Features.LayoutPhraseUnplaceable
   ( layoutPhraseUnplaceableSpec
   ) where
@@ -29,16 +22,17 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..), hush)
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Data.Variant (Variant, inj)
 import Domain.FontInstance (defaultInstance)
 import Domain.Geometry (fromInt)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
-import Domain.TextMetrics (MeasureErrors)
+import Domain.TextMetrics (MeasureErrors, TextMetrics, mkLength, noLength)
 import Features.Layout (layout)
 import Features.Layout.Failure (PlacementErrors)
+import Features.Layout.Settings (MarkLength(..))
 import Features.Layout.Style
   ( Settings
   , Style
@@ -74,40 +68,42 @@ layoutPhraseUnplaceableSpec =
   describe "Features.Layout, a phrase adverb no offset can hang" do
     it "refuses it at its phrase, where the search ran on without end"
       $ deferred \_ →
-          map laidOutIn (styledWith 76) `shouldEqual` Right [ Left unhung ]
+          map laidOutIn (styledWith 165) `shouldEqual` Right [ Left unhung ]
     it "gives the refusal as the renderer's line for its alternative"
       $ deferred \_ →
-          map renderedWith (styledWith 76) `shouldEqual` Right (Left [ line ])
-    it "draws it with a hang gap of 92, its word 105 clear, not of 91"
+          map renderedWith (styledWith 165) `shouldEqual` Right (Left [ line ])
+    it "draws it with tall letter 166, leaving 123 after the connector"
       $ deferred \_ → do
-          map faultsIn (styledWith 92) `shouldEqual` Right (Just [])
-          map laidOutIn (styledWith 91) `shouldEqual` Right [ Left unhung ]
+          map (faultsIn 166) (styledWith 166) `shouldEqual` Right (Just [])
   where
   unhung = inj (Proxy ∷ Proxy "unplaceable")
     { phrase: "in pond", adverb: "only" }
   line = "alternatives[0]: no offset hangs \"only\" clear of the lines "
     <> "of the phrase \"in pond\""
 
--- | The reviewer's settings, with the hang gap given.
-settingsWith ∷ Int → Settings
-settingsWith hangGap = reference
+-- | The reviewer's settings, with explicit divider lengths.
+settingsWith ∷ Unit → Settings
+settingsWith _ = reference
   { textGap = fromInt 76
-  , hangGap = fromInt hangGap
+  , hangGap = fromInt 76
+  , subjectDividerRise = divider
+  , subjectDividerDrop = divider
+  , objectDividerRise = divider
+  , complementDividerRise = divider
   , lines = reference.lines
       { secondary = reference.lines.secondary { width = fromInt 150 } }
   }
   where
   reference = settingsAt (fromInt 1600)
+  divider = FixedLength (fromInt 1325)
 
 -- | The style, and the sentence decoded and validated, or why not.
 styledWith ∷ Int → Either String Styled
-styledWith hangGap = do
-  style ← lmap show (mkStyle metrics (settingsWith hangGap) ∷ Refused)
+styledWith tall = do
+  style ← lmap show (mkStyle (metricsOf tall) (settingsWith unit) ∷ Refused)
   decoded ← lmap show (decodedAnalysis (encodedAnalysis onlyAlsoIn))
   valid ← lmap show (validated decoded)
   pure { style, valid }
-  where
-  metrics = oneLongWord 1 "" 10
 
 type Refused = Either (Variant (StyleErrors ())) Style
 
@@ -120,11 +116,15 @@ laidOutIn styled = map (layout styled.style)
   (NonEmptyArray.toArray (diagrams styled.valid))
 
 -- | The clearance faults of every alternative, if each is drawn.
-faultsIn ∷ Styled → Maybe (Array String)
-faultsIn styled =
+faultsIn ∷ Int → Styled → Maybe (Array String)
+faultsIn tall styled =
   Array.concatMap faults <$> traverse hush (laidOutIn styled)
   where
-  faults = clearanceFaults (oneLongWord 1 "" 10) (fromInt 76)
+  faults = clearanceFaults (metricsOf tall) (fromInt 76)
+
+metricsOf ∷ Int → TextMetrics
+metricsOf tall = (oneLongWord 1 "" 10)
+  { tallLetter = fromMaybe noLength (mkLength (fromInt tall)) }
 
 -- | The number of documents the command line's renderer writes, or its
 -- | lines.
@@ -136,7 +136,7 @@ renderedWith styled =
     { font: "test"
     , family: "Test"
     , style: styled.style
-    , settings: settingsWith 76
+    , settings: settingsWith unit
     , fontInstance: defaultInstance
     , embeddedFont: Nothing
     }

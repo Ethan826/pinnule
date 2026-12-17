@@ -35,9 +35,9 @@ import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
 -- | The steps after which an object at the fixtures' settings repeats
--- | moved, 400 / gcd (400, 4).
+-- | moved, 400 / gcd (400, 56).
 periodSteps ∷ Int
-periodSteps = 100
+periodSteps = 50
 
 -- | How many periods of steps the test asks for.
 periods ∷ Int

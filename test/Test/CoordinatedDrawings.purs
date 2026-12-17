@@ -19,7 +19,7 @@ import Data.Maybe (Maybe(..), fromMaybe)
 import Domain.Geometry (Point(..), Units, toBigInt)
 import Domain.Primitive (Drawing, Segment)
 import JS.BigInt as BigInt
-import Test.CoordinationChecks (dottedLines, slantsCrossing)
+import Test.CoordinationChecks (dashedLines, slantsCrossing)
 import Test.DrawingShapes (labelOf, segmentsOf)
 import Test.Overlap (interiorsMeet, strokeRectangle)
 
@@ -32,7 +32,7 @@ type Phrases =
   , belowSecond ∷ Boolean
   }
 
--- | C14: how many slants the dotted line joins from the line, how far
+-- | C14: how many slants the dashed line joins from the line, how far
 -- | apart they stand (the least gap for "and", 1672 + 2880 - 128, so the
 -- | first object passes under the second slant rather than pushing the
 -- | slants apart); whether "land"'s horizontal clears every stroke on the
@@ -40,8 +40,8 @@ type Phrases =
 -- | "parentage"'s horizontal.
 phrasesOf ∷ Drawing → Maybe Phrases
 phrasesOf drawing = do
-  dotted ← Array.head (dottedLines drawing)
-  let uppers = Array.filter startsOnLine (slantsCrossing drawing dotted)
+  dashed ← Array.head (dashedLines drawing)
+  let uppers = Array.filter startsOnLine (slantsCrossing drawing dashed)
   left ← Array.head (Array.sortWith (whole <<< xOf <<< _.from) uppers)
   right ← Array.last (Array.sortWith (whole <<< xOf <<< _.from) uppers)
   land ← horizontalUnder drawing "land"
@@ -71,13 +71,13 @@ reachOf word drawing = do
   leavingFrom leaving = Array.filter leaving (segmentsIn drawing)
 
 -- | The x of the first slant whose upper stretch runs 535 steps down to
--- | the dotted line, (1605, 2140), from the line at 0.
+-- | the dashed line, (1605, 2140), from the line at 0.
 firstConjunct ∷ Drawing → Int
 firstConjunct drawing = fromMaybe 0 (minimum (map startOf uppers))
   where
   uppers = Array.filter isUpper (segmentsIn drawing)
   isUpper segment = startsOnLine segment && runOf segment == upperRun
-  upperRun = { x: 1605, y: 2140 }
+  upperRun = { x: 1287, y: 2184 }
   startOf segment = whole (xOf segment.from)
 
 -- | The x of the first upright stroke that crosses the line at 0: the
@@ -91,7 +91,7 @@ dividerAt drawing = minimum (map (whole <<< xOf <<< _.from) crossing)
     && whole (yOf segment.to) > 0
 
 -- | The level stroke a level label stands on, the fixtures' text gap of
--- | 400 below its baseline, running under its start.
+-- | 363 below its baseline, running under its start.
 horizontalUnder ∷ Drawing → String → Maybe Segment
 horizontalUnder drawing text = do
   label ← Array.find (hasText text) labels
@@ -100,18 +100,18 @@ horizontalUnder drawing text = do
   labels = Array.mapMaybe labelOf drawing.primitives
   hasText wanted label = label.text == wanted
   carries label segment = yOf segment.from == yOf segment.to
-    && whole (yOf segment.from) == whole (yOf label.start) + 400
+    && whole (yOf segment.from) == whole (yOf label.start) + 363
     && xOf segment.from <= xOf label.start
     && xOf label.start <= xOf segment.to
 
--- | Whether a stroke runs along (3, 4) on the line through the slant.
+-- | Whether a stroke runs along (33, 56) on the line through the slant.
 onLineOf ∷ Segment → Segment → Boolean
 onLineOf slant segment = isSlant && sameLine
   where
   run = runOf segment
-  isSlant = 4 * run.x == 3 * run.y && run.x > 0
-  sameLine = 4 * (whole (xOf segment.from) - whole (xOf slant.from))
-    == 3 * (whole (yOf segment.from) - whole (yOf slant.from))
+  isSlant = 56 * run.x == 33 * run.y && run.x > 0
+  sameLine = 56 * (whole (xOf segment.from) - whole (xOf slant.from))
+    == 33 * (whole (yOf segment.from) - whole (yOf slant.from))
 
 -- | Whether two strokes' rectangles do not meet.
 apart ∷ Segment → Segment → Boolean

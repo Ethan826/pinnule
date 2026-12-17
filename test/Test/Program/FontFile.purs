@@ -62,9 +62,9 @@ fontFileSpec = do
     svg ← expectedLoveConquers
     placedLines svg `shouldEqual`
       [ "<line x1=\"0.000\" y1=\"0.000\" x2=\"112.428\" y2=\"0.000\""
-      , "<text x=\"4.000\" y=\"-1.750\""
-      , "<line x1=\"43.262\" y1=\"-14.000\" x2=\"43.262\" y2=\"14.000\""
-      , "<text x=\"52.012\" y=\"-1.750\""
+      , "<text x=\"4.000\" y=\"-2.250\""
+      , "<line x1=\"43.262\" y1=\"-8.072\" x2=\"43.262\" y2=\"8.072\""
+      , "<text x=\"52.012\" y=\"-2.250\""
       ]
   it "refuses a font with an ascender of zero as broken, exit 2"
     $ deferred \_ → do
@@ -200,7 +200,7 @@ brokenTable ascender advances =
   """{ "family": "EB Garamond", "id": "eb-garamond", "unitsPerEm": 1000,"""
     <> """ "ascender": """
     <> ascender
-    <> """, "descender": 298, "advances": """
+    <> """, "descender": 298, "tallLetter": 704, "advances": """
     <> advances
     <> """, "builtFrom": { "font": "f", "instance": { "wght": 400 },"""
     <> """ "licenseFile": "l" } }"""
@@ -234,7 +234,7 @@ loveText weight = loveTextWith weight ""
 -- | "Love" at the weight, with the variation settings written after the
 -- | rest of its inline style.
 loveTextWith ∷ String → String → String
-loveTextWith weight variations = "<text x=\"4.000\" y=\"-1.750\""
+loveTextWith weight variations = "<text x=\"4.000\" y=\"-2.250\""
   <> " font-family=\"&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;,"
   <> " &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;,"
   <> " Georgia, serif\" font-size=\"16.000\" font-weight=\""

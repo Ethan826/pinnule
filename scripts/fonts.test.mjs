@@ -14,6 +14,18 @@ describe("fonts gate", () => {
     assert.deepEqual(fonts.findingsIn(entry()), [])
   })
 
+  it("requires a positive whole tall-letter height", () => {
+    const { tallLetter, ...withoutTallLetter } = metrics
+    const finding = "demo: metrics.json tallLetter is not a positive integer"
+    assert.deepEqual(fonts.findingsIn(entry({ metrics: withoutTallLetter })),
+      [finding])
+    for (const invalid of [0, -1, 1.5]) {
+      assert.deepEqual(fonts.findingsIn(entry({
+        metrics: { ...withoutTallLetter, tallLetter: invalid },
+      })), [finding], String(invalid))
+    }
+  })
+
   it("reports a source.json missing a field", () => {
     const { family, ...partial } = source
     assert.deepEqual(fonts.findingsIn(entry({ source: partial })),

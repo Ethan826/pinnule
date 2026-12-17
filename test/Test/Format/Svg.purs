@@ -22,6 +22,7 @@ import Test.Format.Svg.Fixtures
   , lineDrawing
   , mixedDrawing
   , render
+  , sampleDash
   , style
   , unshaped
   , wideBounds
@@ -70,17 +71,17 @@ documentSpec = describe "serialize" do
           <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.075\""
           <> " stroke-linejoin=\"miter\" stroke-miterlimit=\"2\"/>\n"
       )
-  it "gives a dotted stroke a dash and gap of its width" $ deferred \_ → do
-    documentOf (render style (lineDrawing Dotted))
-      `shouldContain` "stroke-dasharray=\"0.150 0.150\""
+  it "writes the dash and gap carried by a dashed stroke" $ deferred \_ → do
+    documentOf (render style (lineDrawing sampleDash))
+      `shouldContain` "stroke-dasharray=\"0.650 0.303\""
   it "gives a solid stroke no dash array" $ deferred \_ → do
     documentOf (render style (lineDrawing Solid))
       `shouldContain` "stroke-width=\"0.150\"/>"
     documentOf (render style (lineDrawing Solid))
       `shouldNotContain` "stroke-dasharray"
   it "writes the same drawing the same way twice" $ deferred \_ → do
-    render style (lineDrawing Dotted)
-      `shouldEqual` render style (lineDrawing Dotted)
+    render style (lineDrawing sampleDash)
+      `shouldEqual` render style (lineDrawing sampleDash)
   it "writes every primitive of a mixed drawing, in order" $ deferred \_ → do
     render style mixedDrawing `shouldEqual` Just
       ( Right $ header
@@ -92,7 +93,7 @@ documentSpec = describe "serialize" do
           <> ">first</text>\n"
           <> "<line x1=\"1.000\" y1=\"0.500\" x2=\"0.000\" y2=\"0.000\""
           <> " stroke=\"black\" stroke-width=\"0.150\""
-          <> " stroke-dasharray=\"0.150 0.150\"/>\n"
+          <> " stroke-dasharray=\"0.650 0.303\"/>\n"
           <> "<text x=\"0.100\" y=\"0.200\""
           <> " transform=\"rotate(90.00 0.100 0.200)\" font-family=\"serif\""
           <> " font-size=\"1.200\""

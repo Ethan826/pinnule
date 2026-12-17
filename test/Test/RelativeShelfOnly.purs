@@ -98,7 +98,10 @@ baselineOf analysis = do
 levelOf ∷ Style → Baseline → Either String Fragment
 levelOf style baseline = do
   measured ← lmap show
-    (lineOf style (const (partFragment style)) baseline.first baseline.rest)
+    ( lineOf style baseline.role (const (partFragment style baseline.role))
+        baseline.first
+        baseline.rest
+    )
   let
     fragment = measured.fragment
     line = segmentFragment style

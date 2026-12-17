@@ -60,7 +60,7 @@ whose drawing = Array.mapMaybe footed (connectorsOf drawing)
     slant ← slantOf drawing leg
     pure { connector, foot: slant.to }
 
--- | Each connector continued by a solid slant along (3, 4), and its foot.
+-- | Each connector continued by a solid slant along (33, 56), and its foot.
 raised ∷ Drawing → Array Footed
 raised drawing = Array.mapMaybe footed (connectorsOf drawing)
   where
@@ -95,7 +95,7 @@ onConjunct drawing footed = Array.any holding drawing.primitives
     && y anchor == y corner.from
     && within (x corner.from) (x corner.corner) (x anchor)
 
--- | A slant leaving the clause's line, down along (3, 4), right of the
+-- | A slant leaving the clause's line, down along (33, 56), right of the
 -- | foot: an adverb's or a phrase's on the verb.
 slantAfter ∷ Drawing → Footed → Boolean
 slantAfter drawing footed = Array.any after (solidSegments drawing)
@@ -106,7 +106,7 @@ slantAfter drawing footed = Array.any after (solidSegments drawing)
 
 -- | Both an adverb's slant and a phrase's leaving the clause's line right
 -- | of the foot (correction 4, F4): an adverb's is a stroke of its own,
--- | down along (3, 4); a phrase's turns level at its corner, onto its
+-- | down along (33, 56); a phrase's turns level at its corner, onto its
 -- | object's line. One slant alone, of either kind, does not show it.
 adverbAndPhraseAfter ∷ Drawing → Footed → Boolean
 adverbAndPhraseAfter drawing footed =
@@ -162,15 +162,15 @@ solidSegments drawing = Array.filter solid
   where
   solid segment = strokePattern segment.stroke == Solid
 
--- | Whether the segment runs down and right along (3, 4).
+-- | Whether the segment runs down and right along (33, 56).
 alongSlant ∷ Segment → Boolean
 alongSlant segment = slantBetween segment.from segment.to
 
 -- | Whether the second point lies down and right of the first along
--- | (3, 4).
+-- | (33, 56).
 slantBetween ∷ Point → Point → Boolean
 slantBetween from to = dx > zero
-  && dx * BigInt.fromInt 4 == dy * BigInt.fromInt 3
+  && dx * BigInt.fromInt 56 == dy * BigInt.fromInt 33
   where
   dx = x to - x from
   dy = y to - y from
@@ -183,12 +183,14 @@ isUpright ∷ Segment → Boolean
 isUpright segment = x segment.from == x segment.to
   && y segment.from /= y segment.to
 
--- | Along (3, 4) either way: a complement divider's lean, rising from
+-- | Along (48, 55) either way: a complement divider's lean, rising from
 -- | the line back toward the verb.
 isLeaning ∷ Segment → Boolean
-isLeaning segment = alongSlant segment || alongSlant (reversed segment)
+isLeaning segment = dx /= zero
+  && dx * BigInt.fromInt 55 == dy * BigInt.fromInt 48
   where
-  reversed found = found { from = found.to, to = found.from }
+  dx = x segment.to - x segment.from
+  dy = y segment.to - y segment.from
 
 lowerY ∷ Segment → BigInt
 lowerY segment = max (y segment.from) (y segment.to)

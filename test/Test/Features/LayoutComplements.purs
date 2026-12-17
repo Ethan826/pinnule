@@ -45,12 +45,12 @@ layoutComplementsSpec ∷ Spec Unit
 layoutComplementsSpec = describe "Features.Layout, complements" do
   it "stands D01's divider on the line, leaning back onto the lattice"
     $ withDrawing reference slangIsVulgar \drawing → do
-        leaningRuns drawing `shouldEqual` [ run (-1050) (-1400) ]
+        leaningRuns drawing `shouldEqual` [ run (-864) (-990) ]
         map yOf' (leaningDividers drawing) `shouldEqual` [ zero ]
         Array.length (standingUprights drawing) `shouldEqual` 0
-  it "rounds the rise down to the 4-unit lattice at another size"
+  it "rounds the rise up when the nearer point is above the target"
     $ withDrawing smaller slangIsVulgar \drawing →
-        leaningRuns drawing `shouldEqual` [ run (-654) (-872) ]
+        leaningRuns drawing `shouldEqual` [ run (-864) (-990) ]
   it "draws D01 as Slang | is \\ vulgar" $ withDrawing reference slangIsVulgar
     \drawing →
       inOrder
@@ -85,7 +85,8 @@ layoutComplementsSpec = describe "Features.Layout, complements" do
           `shouldEqual` true
   where
   reference = 1600
-  -- At 1000, 7/8 em is 875, which the lattice rounds down to 872.
+  -- This helper keeps T = 1120 at both sizes. The target is 940.8
+  -- beyond a half-width of 75 or 47. Both round to 18 steps of 55.
   smaller = 1000
   yOf' segment = yOf segment.from
   opensAfter analysis = withDrawing reference analysis \drawing →

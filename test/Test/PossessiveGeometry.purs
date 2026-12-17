@@ -18,7 +18,8 @@ import JS.BigInt (BigInt)
 import Domain.TextMetrics (TextMetrics)
 import Features.Layout.ConnectorStroke (connectorWidth)
 import Features.Layout.Style
-  ( Settings
+  ( MarkLength(..)
+  , Settings
   , Style
   , settingsAt
   , settingsOf
@@ -67,7 +68,7 @@ possessiveGeometrySpec = describe "Features.Layout, \"whose\" drawn" do
     $ deferred \_ → do
         (settingsAt (fromInt 1600)).possessiveLeg `shouldEqual` fromInt 2400
         (settingsAt (fromInt 1000)).possessiveLeg `shouldEqual` fromInt 1500
-        fixtureSettings.slantExtension `shouldEqual` fromInt 400
+        fixtureSettings.slantExtension `shouldEqual` FixedLength (fromInt 400)
   it "lets the clearance bind past the least under \"pygmy\" in EB Garamond"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style → do

@@ -1,4 +1,4 @@
--- | Pending clauses and the dotted connectors that hang them (P3-T02a
+-- | Pending clauses and the dashed connectors that hang them (P3-T02a
 -- | ruling 5; the design's "Connectors in sheared coordinates", "Ports
 -- | and anchors" and "Rays, the shelf, and where pending clauses stop").
 -- | Sources: ports on measured subtrees, after Spönemann, Fuhrmann, von

@@ -27,6 +27,8 @@ module Test.Features.LayoutRemeasured
 
 import Prelude
 
+import Domain.Diagram as LayoutRole
+
 import Data.Array as Array
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either, note)
@@ -126,7 +128,11 @@ taggedSlot style _ role (Point point) part = case part of
   measuredMarked slot =
     markedAt <$> slotFragmentWith branches style point.y slot
   branches =
-    { measure: measureBranch, roleOf, clause: const (Left unexpected) }
+    { measure: measureBranch
+    , roleOf
+    , lineRole: LayoutRole.Secondary
+    , clause: const (Left unexpected)
+    }
   measureBranch _ _ branch = branchFragment style branch
   roleOf _ = role
   unexpected = unplaceable
@@ -176,7 +182,7 @@ hangingOf ∷ Branch → Hanging
 hangingOf branch =
   { attachment: Point { x: fromInt 0, y: fromInt 0 }
   , role: branchRole branch
-  , support: UnderWords
+  , support: UnderWords LayoutRole.Primary
   }
 
 -- | The first conjunct of the analysis's first coordination.

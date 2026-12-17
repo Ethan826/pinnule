@@ -82,8 +82,9 @@ anchor ∷ Point
 anchor = at 600 0
 
 -- | "Men" with a clause pending at (600, 0), with and without a divider,
--- | a box from x = 629 to 631 and y = -22 to -10, beside the cap of the
--- | connector, whose corner reaches (630, -22.5) (review 3, F1): how
+-- | a box from x = 630 to 632 and y = -19 to -15, beside the cap of the
+-- | connector at (600 + 37.5 × 56/65, -37.5 × 33/65) (review 3, F1).
+-- | How
 -- | many clauses are left pending once placed.
 capAcross
   ∷ Unit
@@ -95,7 +96,7 @@ capAcross _ = do
     { word: "who", width: 3000, right: 2000, depth: 1600 }
   level ← lmap described (withPending style anchor clause men)
   let
-    divider = boxFragment style 629 (-22) 631 (-10)
+    divider = boxFragment style 630 (-19) 632 (-15)
     divided = overlayAll level.anchors (NonEmptyArray.cons' level [ divider ])
     placed fragment = Array.length <<< _.pending <$>
       placePending style [ anchor ] fragment
@@ -186,7 +187,7 @@ shelfOnly plans = do
 
 wordFragment ∷ Style → String → Either String Fragment
 wordFragment style text = lmap show
-  (_.fragment <$> partFragment style (Plain (word text)))
+  (_.fragment <$> partFragment style Primary (Plain (word text)))
   where
   word value =
     { words: NonEmptyArray.singleton value

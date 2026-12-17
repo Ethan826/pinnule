@@ -1,5 +1,5 @@
 -- | A configured font's `metrics.json` decoded (T04 ruling 2): the CSS
--- | family, the units per em, the ascender and descender, and each code
+-- | family, units per em, ascender, descender, tall letter, and each code
 -- | point's advance, all in font units, and from `builtFrom` the instance
 -- | of the font they were measured at (T04 round 3, F10). The ascender
 -- | and the advances are refused where `scripts/fonts.mjs` refuses them:
@@ -71,6 +71,7 @@ type MetricsTable =
   { family ∷ String
   , unitsPerEm ∷ Positive
   , ascender ∷ Positive
+  , tallLetter ∷ Positive
   , descender ∷ Length
   , advances ∷ NonEmptyArray (Tuple Int Length)
   , fontInstance ∷ FontInstance
@@ -97,6 +98,7 @@ knownFields =
   , "descender"
   , "family"
   , "id"
+  , "tallLetter"
   , "unitsPerEm"
   ]
 
@@ -107,6 +109,7 @@ table = objectOf knownFields fieldsOf
     family ← field "family" string fields
     unitsPerEm ← field "unitsPerEm" positive fields
     ascender ← field "ascender" positive fields
+    tallLetter ← field "tallLetter" positive fields
     descender ← field "descender" fontUnits fields
     advances ← field "advances" advanceTable fields
     origin ← field "builtFrom" builtFrom fields
@@ -115,6 +118,7 @@ table = objectOf knownFields fieldsOf
       { family
       , unitsPerEm
       , ascender
+      , tallLetter
       , descender
       , advances
       , fontInstance: origin.fontInstance

@@ -87,7 +87,7 @@ instance Show Part where
     Forked fork → shownWith "Forked" (show fork)
 
 -- | Conjunct lines stacked in source order, joined to the line they
--- | stand for by arms, with a dotted joiner carrying the conjunctions
+-- | stand for by arms, with a dashed joiner carrying the conjunctions
 -- | (notation reference, sections 2.13 and 2.14).
 type Fork =
   { -- | How heavy the conjunct lines and the arms are drawn: `Primary`
@@ -95,7 +95,7 @@ type Fork =
     -- | "Line weight").
     role ∷ Role
   , -- | How the joiner and a correlative's line are drawn: `Connector`,
-    -- | dotted (section 2, "Line weight").
+    -- | dashed (section 2, "Line weight").
     joinerRole ∷ Role
   , -- | Which way the fork meets its line: a subject closes into the
     -- | divider, a predicate or an object opens after it (section 2.13).
@@ -138,7 +138,7 @@ type Slot =
   , -- | The appositive after the words, if any: "disciple" after "John".
     appositive ∷ Maybe Apposition
   , -- | The clauses hung below, each on its own baseline, joined to a
-    -- | point under the words by a dotted connector (2.19, P3-T02b).
+    -- | point under the words by a dashed connector (2.19, P3-T02b).
     clauses ∷ Array Baseline
   , -- | Where its clause's connector meets it, if it does (2.19).
     port ∷ Port
@@ -229,14 +229,14 @@ type PhraseBranch =
   }
 
 -- | Branches joined by conjunctions, each on its own slant from the same
--- | line, side by side in order, one dotted line crossing from the
+-- | line, side by side in order, one dashed line crossing from the
 -- | first's slant to the last's with each gap's label above it (notation
 -- | reference, section 2.13; HL p. 39).
 type CoordinationBranch =
   { -- | How heavy every conjunct's slant is drawn: `Secondary` for
     -- | "mental" in "The mental, moral, and muscular powers" (section 2).
     role ∷ Role
-  , -- | How the line crossing the slants is drawn: `Connector`, dotted.
+  , -- | How the line crossing the slants is drawn: `Connector`, dashed.
     joinerRole ∷ Role
   , -- | The first conjunct: "mental" in the same phrase (2.13).
     first ∷ Branch

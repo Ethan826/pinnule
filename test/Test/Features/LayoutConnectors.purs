@@ -144,7 +144,7 @@ oneClause style = clauseFragment style
 
 menFragment ∷ Style → Either String Fragment
 menFragment style = lmap show
-  (_.fragment <$> partFragment style (Plain (word "Men")))
+  (_.fragment <$> partFragment style Primary (Plain (word "Men")))
 
 -- | A second clause pending on the anchor of the first.
 secondOnOneAnchor ∷ Unit → Either String (Either Failure Fragment)
@@ -155,10 +155,10 @@ secondOnOneAnchor _ = do
   first ← lmap described (withPending style anchorPoint clause men)
   pure (withPending style anchorPoint clause first)
 
--- | Another point in the column of `anchorPoint`: one step of (3, 4)
+-- | Another point in the column of `anchorPoint`: one step of (33, 56)
 -- | down from it, the same u (review 1, F5).
 columnPoint ∷ Point
-columnPoint = Point { x: fromInt 603, y: fromInt 4 }
+columnPoint = Point { x: fromInt 633, y: fromInt 56 }
 
 -- | A second clause pending at another anchor in the first's column.
 secondInOneColumn ∷ Unit → Either String (Either Failure Fragment)
@@ -205,7 +205,7 @@ placedOneOfOneColumn _ = do
   pure (placePending style [ anchorPoint ] both)
 
 -- | A clause pending at `anchorPoint`, u = 600, and a ray of the level up
--- | from (3601, 4000), at u = 601 (review 2, N2): the drop takes the
+-- | from (2958, 4000), a unit beyond u = 600 (review 2, N2): the drop takes the
 -- | clause below the ray's start, and its connector, from the anchor
 -- | down to the port, runs up the ray's column above it.
 connectorAcross ∷ Unit → Either String (Either Failure Fragment)
@@ -216,7 +216,7 @@ connectorAcross _ = do
   level ← lmap described (withPending style anchorPoint clause men)
   let
     up = rayFrom Upward (connectorWidth style)
-      (Point { x: fromInt 3601, y: fromInt 4000 })
+      (Point { x: fromInt 2958, y: fromInt 4000 })
   pure
     (placePending style [ anchorPoint ] level { rays = level.rays <> [ up ] })
 

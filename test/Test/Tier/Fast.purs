@@ -79,6 +79,7 @@ import Test.Features.LayoutLegs (layoutLegsSpec)
 import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
 import Test.Features.LayoutMeasure (layoutMeasureSpec)
 import Test.Features.LayoutObjectCache (layoutObjectCacheSpec)
+import Test.Features.LayoutMarks (layoutMarksSpec)
 import Test.Features.LayoutOnTheLine (layoutOnTheLineSpec)
 import Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec)
 import Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec)
@@ -121,6 +122,7 @@ import Test.Format.Metrics (metricsDecodingSpec)
 import Test.Format.Svg (svgSpec)
 import Test.MetricsSpec (metricsSpec)
 import Test.OverlapSpec (overlapSpec)
+import Test.PrintInk (printInkSpec)
 import Test.Previews (previewsSpec)
 import Test.Program.Command (commandSpec)
 import Test.Program.EmbedFont (embedFontSpec)
@@ -181,6 +183,8 @@ fastSpec = do
   styleRelationsSpec
   layoutMeasureSpec
   layoutOnTheLineSpec
+  layoutMarksSpec
+  printInkSpec
   previewsSpec
   layoutSettingsSpec
   layoutLegsSpec

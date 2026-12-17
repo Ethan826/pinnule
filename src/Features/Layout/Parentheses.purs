@@ -44,7 +44,7 @@ import Domain.Geometry
   )
 import Domain.Primitive (Curve, Primitive(..))
 import Features.Layout.ForkOutline (Outline)
-import Features.Layout.Style (Style, fontOf, settingsOf, strokeFor)
+import Features.Layout.Style (Style, fontOf, settingsOf, strokeFor, textGapFor)
 
 -- | Which parenthesis: "(" bulges left, ")" right.
 data Bracket = LeftParenthesis | RightParenthesis
@@ -135,7 +135,7 @@ rightEnds outline = map _.end outline.lines <> outline.attachments
 -- | the font's ascent above that.
 chordTop ∷ Style → Units → Units
 chordTop style line = line
-  <> negateUnits ((settingsOf style).textGap <> (fontOf style).ascent)
+  <> negateUnits ((textGapFor style Secondary) <> (fontOf style).ascent)
   <> negateUnits (reach style)
 
 -- | An em / 4, rounded up as every fraction of the em is.

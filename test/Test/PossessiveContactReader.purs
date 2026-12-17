@@ -92,7 +92,7 @@ nearerFault step candidate = "the leg from step " <> show candidate
   <> " clears, before step "
   <> show step
 
--- | The whole steps of (3, 4) from the slant's top to the contact.
+-- | The whole steps of (33, 56) from the slant's top to the contact.
 stepOf ∷ Found → Int
 stepOf found = stepsFrom found.slant.from found.leg.to
 
@@ -133,14 +133,14 @@ inkFaults metrics textGap found shift =
         ]
     }
 
--- | The segment moved the given whole steps of (3, 4).
+-- | The segment moved the given whole steps of (33, 56).
 movedBy ∷ Int → Segment → Segment
 movedBy steps segment = segment
   { from = displace segment.from offset, to = displace segment.to offset }
   where
-  offset = Offset { x: fromInt (3 * steps), y: fromInt (4 * steps) }
+  offset = Offset { x: fromInt (33 * steps), y: fromInt (56 * steps) }
 
--- | The whole steps of (3, 4) from the first point to the second.
+-- | The whole steps of (33, 56) from the first point to the second.
 stepsFrom ∷ Point → Point → Int
 stepsFrom from to =
-  fromMaybe 0 (BigInt.toInt ((x to - x from) / BigInt.fromInt 3))
+  fromMaybe 0 (BigInt.toInt ((x to - x from) / BigInt.fromInt 33))

@@ -1,34 +1,21 @@
--- | Whether a compound object's rise is the same measured at the origin
--- | and measured in place (owner ruling R3 of the P2-T04b continuation),
--- | and the rise re-check that its failure keeps.
+-- | A compound object's rise is checked where the object is finally
+-- | measured (P2-T04b continuation, owner ruling R3). The original
+-- | generated fixture exposed a four-unit change in rise on 2026-12-03.
+-- | With G2b's marks that fixture no longer rises further in place.
 -- |
--- | A phrase's compound object that holds coordinated modifiers is
--- | measured in place at each step its junction tries
--- | (`Features.Layout.ObjectMeasure`), and its rise above the phrase's
--- | horizontal decides the junction's least step. The property tried, on
--- | 2026-12-03: for every phrase with such an object in the generated
--- | analyses (`Test.CompoundCoordinatedGenerators`, coordinations nested
--- | in forks inside coordinations), measured as a phrase measures its
--- | object (`Features.Layout.Branch`, `measuresOf`), roughly, exactly and
--- | exactly at the rough steps, the object rises as far with its line at
--- | the origin as at a generated point, and as far roughly as exactly,
--- | at band heights 390 to 413 (`Test.CompoundRises`). It failed on its
--- | first sample: an object rose 22804 units at the point and 22800 at
--- | the origin, and 22800 roughly and 22804 exactly in place. So the rise
--- | re-check stays (`Features.Layout.PhraseSearch`, `checkedInPlace`),
--- | and that case, made again from its seed, is its regression test at
--- | band height 405: the rise must still differ there, and each phrase
--- | with a compound object, hung through layout with its object's line at
--- | the case's point or a unit of 4 above it, must hang its junction at
--- | or below the least step that its object's rise as drawn allows:
--- | measured exactly in place at the junction, the phrases in it at the
--- | steps the drawing records. With the re-check bypassed, the phrase
--- | hangs at step 5744 where its object needs 5745 or 5746.
+-- | Keep its generated compound objects, number of placements, and
+-- | band height. To exercise a deeper rise independently of the shapes,
+-- | the test's measurement capability reports an extra two steps of
+-- | rise for exact measurements. Check the resulting junction against
+-- | the exact rise at the point drawn. A probe without the rise recheck
+-- | must leave a shallow junction.
 module Test.Features.LayoutRiseInPlace
   ( layoutRiseInPlaceSpec
   ) where
 
 import Prelude
+
+import Domain.Diagram as LayoutRole
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
@@ -37,13 +24,24 @@ import Data.Either (Either, either, note)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Domain.Diagram (PhraseBranch)
-import Domain.Geometry (Offset(..), Point, Units, displace, fromInt, times)
+import Domain.Geometry
+  ( Offset(..)
+  , Point
+  , Units
+  , boxOf
+  , displace
+  , fromInt
+  , maxCorner
+  , minCorner
+  , times
+  )
 import Features.Layout.Branch (measuresOf)
 import Features.Layout.Leg (Support(..))
-import Features.Layout.Phrase (hungPhrase)
+import Features.Layout.Phrase (Measures, hungPhrase)
 import Features.Layout.PhraseLine (stepsFrom)
 import Features.Layout.PhraseObject (stepsBelowLine)
 import Features.Layout.Precision (Precision(..))
+import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style)
 import Domain.Slope (modifierDimensions)
 import Features.Layout.Within (topOf)
@@ -51,7 +49,6 @@ import Features.Notation (diagrams)
 import Test.Analyses (validated)
 import Test.CompoundRises
   ( Case
-  , differences
   , genCase
   , holdsCompound
   , phrasesInDiagram
@@ -62,7 +59,7 @@ import Test.LayoutFixtures (checkedStyle, fixtureSettings)
 import Test.QuickCheck (mkSeed)
 import Test.QuickCheck.Gen (evalGen)
 import Test.Spec (Spec, describe, it)
-import Test.Spec.Assertions (fail, shouldEqual, shouldNotEqual)
+import Test.Spec.Assertions (fail, shouldEqual)
 
 -- | The seed QuickCheck reported for the case that broke the property on
 -- | 2026-12-03, from which `genCase` makes that case again, at the size
@@ -73,15 +70,18 @@ counterSeed = 903685793
 generationSize ∷ Int
 generationSize = 10
 
--- | How many attachments, a unit of 4 apart, the phrase is hung from.
+-- | How many attachments, one modifier step apart, the phrase hangs from.
 attachments ∷ Int
 attachments = 4
 
--- | A band height, of 390 to 413, at which the case's object rises
--- | differently in place than at the origin (found 2026-12-03, as at
--- | 407); checking one keeps the test to seconds.
-brokenHeights ∷ Array Int
-brokenHeights = [ 405 ]
+-- | The historical witness used this band height.
+bandHeight ∷ Int
+bandHeight = 405
+
+-- | Two extra lattice steps ensure the observed exact rise can change
+-- | the junction even when the first estimate left up to a step to spare.
+addedSteps ∷ Int
+addedSteps = 2
 
 -- | A phrase hung with its junction above the least step its object's
 -- | rise where drawn allows: the band height, the phrase, the step, and
@@ -92,9 +92,9 @@ type Shallow =
 layoutRiseInPlaceSpec ∷ Spec Unit
 layoutRiseInPlaceSpec =
   describe "Features.Layout, a compound object's rise in place" do
-    it "rises further in place than at the origin in a generated case"
-      $ deferred \_ → either fail (_ `shouldNotEqual` [])
-          (heightsDiffering (counterCase unit))
+    it "measures a greater exact rise for the generated compound objects"
+      $ deferred \_ → either fail (_ `shouldEqual` true)
+          (risesDiffer (counterCase unit))
     it "hangs its junction deep enough for its rise where it is drawn"
       $ deferred \_ → either fail (_ `shouldEqual` [])
           (shallowJunctions (counterCase unit))
@@ -104,37 +104,39 @@ counterCase ∷ Unit → Case
 counterCase _ =
   evalGen genCase { newSeed: mkSeed counterSeed, size: generationSize }
 
--- | Of the band heights checked, those at which a compound object of the
--- | case still rises differently at the case's point than at the origin.
-heightsDiffering ∷ Case → Either String (Array Int)
-heightsDiffering found = Array.catMaybes <$> traverse differingAt
-  brokenHeights
-  where
-  differingAt height = do
-    style ← styleAt height
-    checked ← differences style found
-    pure (if Array.null checked.found then Nothing else Just height)
+-- | Confirm the witness makes the selected compound objects rise more at
+-- | their final measurement. At least one compound must be exercised.
+risesDiffer ∷ Case → Either String Boolean
+risesDiffer found = do
+  style ← styleAt bandHeight
+  phrases ← compoundPhrases found
+  changes ← traverse (largerAt style found.point) phrases
+  pure (not (Array.null changes) && Array.all identity changes)
 
--- | At each band height where the rise differs, every phrase with a
--- | compound object hung through layout so that its object's line lies
--- | at or near the case's point, wherever its junction is above the least
--- | step that the object's rise, measured where it is drawn, allows.
+largerAt ∷ Style → Point → PhraseBranch → Either String Boolean
+largerAt style point phrase = do
+  rough ← lmap show (measure Rough phrase.role point phrase.object)
+  exact ← lmap show (measure (Exact []) phrase.role point phrase.object)
+  pure (riseOf point exact > riseOf point rough)
+  where
+  measure = (probeMeasures style).slotAt
+
+compoundPhrases ∷ Case → Either String (Array PhraseBranch)
+compoundPhrases found = do
+  valid ← lmap show (validated found.analysis)
+  let drawn = NonEmptyArray.toArray (diagrams valid)
+  pure (Array.filter holdsCompound (Array.concatMap phrasesInDiagram drawn))
+
+-- | Find every junction that fails the margin with the object's exact
+-- | rise at the point drawn.
 shallowJunctions ∷ Case → Either String (Array Shallow)
 shallowJunctions found = do
-  heights ← heightsDiffering found
-  Array.concat <$> traverse shallowAt heights
-  where
-  shallowAt height = do
-    style ← styleAt height
-    valid ← lmap show (validated found.analysis)
-    let
-      drawn = NonEmptyArray.toArray (diagrams valid)
-      phrases = Array.filter holdsCompound
-        (Array.concatMap phrasesInDiagram drawn)
-    Array.concat <$> traverse (shallowPhrase style height found.point) phrases
+  style ← styleAt bandHeight
+  phrases ← compoundPhrases found
+  Array.concat <$> traverse (shallowPhrase style bandHeight found.point) phrases
 
 -- | The phrase hung so that its object's line starts at the point, and
--- | from the attachments a unit of 4 above that, where its junction is
+-- | from attachments a modifier step apart above it, where its junction is
 -- | too shallow.
 shallowPhrase
   ∷ Style → Int → Point → PhraseBranch → Either String (Array Shallow)
@@ -144,9 +146,9 @@ shallowPhrase style height point phrase = do
   Array.catMaybes <$> traverse shallowFrom
     (map (raisedBy start) (Array.range 0 (attachments - 1)))
   where
-  measures = measuresOf (topOf style) Nothing
+  measures = probeMeasures style
   hangingAt attachment =
-    { attachment, role: phrase.role, support: UnderWords }
+    { attachment, role: phrase.role, support: UnderWords LayoutRole.Primary }
   junctionFrom attachment = do
     hung ← lmap show (hungPhrase measures style (hangingAt attachment) phrase)
     note "no junction" (Array.head hung.junctions)
@@ -174,15 +176,34 @@ riseWhereDrawn
   ∷ Style → PhraseBranch → Point → Array Units → Either String Units
 riseWhereDrawn style phrase point inner = riseOf point <$> lmap show measured
   where
-  measures = measuresOf (topOf style) Nothing
+  measures = probeMeasures style
   measured = measures.slotAt (Exact inner) phrase.role point phrase.object
 
--- | `count` steps of (3, 4) back up the slant.
+-- | `count` steps of (33, 56) back up the slant.
 stepsUp ∷ Units → Offset
 stepsUp count = Offset
   { x: times (negate modifierDimensions.run) count
   , y: times (negate modifierDimensions.fall) count
   }
+
+-- | Deliberately vary the reported ink bounds between the rough and
+-- | exact object measurements. The layout and all other measurements
+-- | follow the generated analysis.
+probeMeasures ∷ Style → Measures
+probeMeasures style = real { slotAt = withRise }
+  where
+  real = measuresOf (topOf style) Nothing
+  withRise precision role point part = changed precision <$>
+    real.slotAt precision role point part
+  changed Rough parts = parts
+  changed (Exact _) parts = higher parts
+
+higher ∷ SlotParts → SlotParts
+higher parts = parts { fragment { bounds = boxOf raised (maxCorner bounds) } }
+  where
+  bounds = parts.fragment.bounds
+  raised = displace (minCorner bounds) (Offset { x: mempty, y: rise })
+  rise = fromInt (negate (addedSteps * modifierDimensions.fall))
 
 styleAt ∷ Int → Either String Style
 styleAt height = checkedStyle (fixtureSettings { bandHeight = fromInt height })

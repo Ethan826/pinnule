@@ -48,6 +48,7 @@ fixedMetricsAt ∷ Units → TextMetrics
 fixedMetricsAt size =
   { advance
   , ascent: tenthsRoundedUp (times 8 size)
+  , tallLetter: tenthsRoundedUp (times 7 size)
   , descent: tenthsRoundedUp (times 2 size)
   , descenders: noDescenders
   }
@@ -65,6 +66,7 @@ oneLongWord ∷ Int → String → Int → TextMetrics
 oneLongWord ascent long advance =
   { advance: advanceOf
   , ascent: whole ascent
+  , tallLetter: referenceMetrics.tallLetter
   , descent: whole 0
   , descenders: noDescenders
   }

@@ -74,14 +74,21 @@ def instance_font(path, instance):
 
 
 def metrics(font, source):
+    from fontTools.pens.boundsPen import BoundsPen
+
     cmap = font.getBestCmap()
     hmtx = font["hmtx"]
+    glyphs = font.getGlyphSet()
+    bounds = BoundsPen(glyphs)
+    glyphs[cmap[ord("d")]].draw(bounds)
     return {
         "id": source["id"],
         "family": source["family"],
         "unitsPerEm": font["head"].unitsPerEm,
         "ascender": font["hhea"].ascent,
         "descender": -font["hhea"].descent,
+        # G2b ruling 8: the top of the "d" outline, in whole font units.
+        "tallLetter": math.ceil(bounds.bounds[3]),
         "advances": {str(code): hmtx[glyph][0] for code, glyph in sorted(cmap.items())},
         "builtFrom": {
             "font": source["font"]["sha256"],

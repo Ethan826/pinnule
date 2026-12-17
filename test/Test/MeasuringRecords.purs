@@ -30,12 +30,12 @@ import JS.BigInt as BigInt
 
 -- | How far one step of the junction lowers a line, in units.
 stepFall ∷ Int
-stepFall = 4
+stepFall = 56
 
--- | The band period in steps at the heights the tests use: 100 at 400,
+-- | The band period in steps at the heights the tests use: 50 at 400,
 -- | 401 at 401.
 periodAt ∷ Int → Int
-periodAt height = if height == 400 then 100 else height
+periodAt height = if height == 400 then 50 else height
 
 -- | Layout's measures for a phrase among coordinated phrases at the top
 -- | of a clause, at the band height given, each measuring of its object

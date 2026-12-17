@@ -87,6 +87,7 @@ junctionOf ∷ ∀ r. Style → Settled r → TextSize → JunctionInput
 junctionOf style settled objectSize =
   { attachment: hanging.attachment
   , role: hanging.role
+  , support: hanging.support
   , preposition: settled.size
   , object: objectSize
   , floor: max pastAdverbs (if modified then belowPreposition else none)

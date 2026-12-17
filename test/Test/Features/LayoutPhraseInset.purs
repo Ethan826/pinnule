@@ -7,8 +7,8 @@
 -- | padding of 1: the words' lower-left corner, d right of the junction
 -- | and 320 - 175 = 145 below it, lies (-4 d + 3 × 145) / 5 across the
 -- | slant, and must lie an em / 16 (100) beyond the light stroke's half
--- | width (37.5): 8 d ≥ 6 × 145 + 5 × 75 + 10 × 100 = 2245, so d = 281,
--- | the least; at 280 the margin fails. "Birds fly over hills." drawn so
+-- | width (37.5): 112 d ≥ 66 × 132 + 65 × 75 + 130 × 100 = 26587, so d = 238,
+-- | the least; at 237 the margin fails. "Birds fly over hills." drawn so
 -- | passes the clearance oracle, and its words clear the slant as drawn,
 -- | overshoot included.
 module Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec) where
@@ -53,11 +53,11 @@ layoutPhraseInsetSpec = describe "Features.Layout, a phrase's object inset" do
               `shouldEqual` []
             drawnSlantClear drawing `shouldEqual` Just true
           outcome → unexpected outcome
-  it "starts the object 281 right of the junction, the least clear across"
+  it "starts the object 238 right of the junction, the least clear across"
     $ deferred \_ →
         case drawn (narrowSettings unit) birdsOverHills of
           Right [ drawing ] → do
-            insetOf drawing `shouldEqual` Just (BigInt.fromInt 281)
+            insetOf drawing `shouldEqual` Just (BigInt.fromInt 238)
             acrossMargins drawing `shouldEqual` Just [ true, false ]
           outcome → unexpected outcome
 

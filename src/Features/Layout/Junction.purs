@@ -1,7 +1,7 @@
 -- | Where a prepositional phrase's horizontal leaves its slant (P2-T03
--- | ruling 3): the first whole step down the modifier slant that carries
--- | the preposition's word and reaches an em / 16 past it (review round
--- | 4, F3), and at which (review round 3, F1),
+-- | ruling 3): the first whole step down the modifier slant at which the
+-- | object's upper edge is 1.3 tall letters past the preposition's advance
+-- | (G2b ruling 6), and at which (review round 3, F1),
 -- |
 -- | - the preposition's text box clears the horizontal, and the mitered
 -- |   corner where the slant, ending at the junction, turns into it
@@ -10,22 +10,8 @@
 -- | - the slant as drawn, from its attachment to its end, clears the
 -- |   words by an em / 16, the hair text keeps from a stroke (T04b ruling 1);
 -- |
--- | each decided along a separating axis (`Features.Layout.Clearance`,
--- | `clearBeyond`). What is drawn at a step, the horizontal's end, which
--- | the object's branches and its fit to the right decide, the words'
--- | start and the slant's end, is measured by the caller
--- | (`Features.Layout.Phrase`) with the junction at that step, and the
--- | search (`Features.Layout.JunctionSearch`) checks its candidates
--- | against what is drawn there (review round 4, F2: the object measured
--- | at `firstTried`, moved to the others, then again exactly at the step
--- | found, `junctionPartsAt`, which keeps the floor).
--- |
--- | The search starts from the least drawing, the horizontal as long as
--- | the inset, the words and the padding after them, and goes no further
--- | than the step at which every text box lies its margin above the line:
--- | there the preposition's box clears the horizontal, its corner and the
--- | words along the upright axis, and the slant clears the words across
--- | it, whatever the horizontal's length and the words' shift.
+-- | The margins are tested along separating axes. `JunctionSearch`
+-- | describes the caller's measurements and the search bounds.
 module Features.Layout.Junction
   ( JunctionInput
   , Drawn
@@ -65,7 +51,15 @@ import Features.Layout.JunctionSearch
   , searched
   )
 import Features.Layout.ObjectInset (objectInset)
-import Features.Layout.Slant (wordBoxAt, wordPolygonAt, wordSteps)
+import Features.Layout.Slant
+  ( SlantAnchor
+  , SlantWord(..)
+  , prepositionEnd
+  , wordBoxAt
+  , wordOffset
+  , wordPolygonAt
+  )
+import Features.Layout.SlantSpacing (Support)
 import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
   ( levelPolygon
@@ -77,6 +71,7 @@ import Features.Layout.Style
   , settingsOf
   , sixteenthOfEm
   , strokeFor
+  , textGapFor
   )
 import Features.Layout.TextBox
   ( TextSize
@@ -90,6 +85,7 @@ import Features.Layout.TextBox
 type JunctionInput =
   { attachment ∷ Point
   , role ∷ Role
+  , support ∷ Support
   , preposition ∷ TextSize
   , object ∷ TextSize
   , floor ∷ Units
@@ -161,12 +157,12 @@ startingRange style input =
 leastStep ∷ Style → JunctionInput → Units
 leastStep style input = max (carryingSteps style input) input.floor
 
--- | The least step at which the slant runs an em / 16 past the end of
--- | the preposition's word: 5 k ≥ 5 (word's steps) + advance + em / 16.
+-- | The earliest step whose object's upper edge meets the word margin.
 carryingSteps ∷ Style → JunctionInput → Units
-carryingSteps style input = wordSteps style <> divideRoundingUp
-  (input.preposition.advance <> sixteenthOfEm (settingsOf style))
-  modifierDimensions.length
+carryingSteps style input = prepositionEnd style input.role offset
+  input.preposition.advance
+  where
+  offset = wordOffset style input.role input.support PrepositionWord
 
 -- | The least the phrase can draw with the junction at a step: the
 -- | slant ending there, the words after the inset, and the horizontal as
@@ -206,7 +202,7 @@ clearAt style input drawn =
   where
   hair = sixteenthOfEm (settingsOf style)
   textMargin = hair <> angleAllowance input.preposition
-  box = wordPolygonAt style input.attachment input.preposition
+  box = wordPolygonAt style PrepositionWord (anchorOf input) input.preposition
   stroke = strokeFor style input.role
   horizontal = { from: drawn.junction, to: drawn.end, stroke }
   slant = { from: input.attachment, to: drawn.slantEnd, stroke }
@@ -222,7 +218,7 @@ wordsAt style input drawn = levelTextPolygon input.object start
   where
   start = displace drawn.junction offset
   offset = Offset
-    { x: drawn.wordsAt, y: negateUnits (settingsOf style).textGap }
+    { x: drawn.wordsAt, y: negateUnits (textGapFor style input.role) }
 
 -- | The step at which the preposition's box, grown by its allowance,
 -- | lies an em / 16 above both the line's top and the words' top: then
@@ -231,13 +227,17 @@ lowestBound ∷ Style → JunctionInput → Units
 lowestBound style input = divideRoundingUp depth modifierDimensions.fall
   where
   settings = settingsOf style
-  box = wordBoxAt style input.attachment input.preposition
+  box = wordBoxAt style PrepositionWord (anchorOf input) input.preposition
   boxBottom = yOf (maxCorner box)
   depth = boxBottom <> negateUnits (yOf input.attachment)
     <> sixteenthOfEm settings
-    <> settings.textGap
+    <> textGapFor style input.role
     <> (fontOf style).ascent
     <> strokeWidth (strokeFor style input.role)
+
+anchorOf ∷ JunctionInput → SlantAnchor
+anchorOf input =
+  { attachment: input.attachment, role: input.role, support: input.support }
 
 stepsDown ∷ Units → Offset
 stepsDown steps = Offset

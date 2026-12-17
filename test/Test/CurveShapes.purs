@@ -1,7 +1,7 @@
 -- | The drawing checks' own shapes for a quadratic curve (P2-T05b rulings
 -- | 1 and 2), written apart from `Domain.Curve`:
 -- |
--- | - its envelope, in tenths: the convex hull of its three points, each
+-- | - its envelope, in oracle parts: the convex hull of its three points, each
 -- |   moved to the four corners of a square of the stroke's width around
 -- |   it, found by gift wrapping (Jarvis, "On the identification of the
 -- |   convex hull of a finite set of points in the plane", Information
@@ -24,17 +24,17 @@ import Domain.Geometry (Point(..), toBigInt)
 import Domain.Primitive (Curve, strokeWidth)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
-import Test.Overlap (Polygon, Vertex)
+import Test.Overlap (Polygon, Vertex, inParts, partsPerUnit)
 
 -- | A value as a fraction, its denominator positive.
 type Fraction = { numerator ∷ BigInt, denominator ∷ BigInt }
 
--- | The envelope, in tenths, its vertices in order around it.
+-- | The envelope, in oracle parts, its vertices in order around it.
 curveEnvelope ∷ Curve → Polygon
 curveEnvelope curve = maybe [] (wrapped points) (lowestOf points)
   where
-  half = BigInt.fromInt 5 * toBigInt (strokeWidth curve.stroke)
-  ends = map tenths [ curve.from, curve.control, curve.to ]
+  half = partsPerUnit * toBigInt (strokeWidth curve.stroke) / BigInt.fromInt 2
+  ends = map inParts [ curve.from, curve.control, curve.to ]
   points = Array.nub (Array.concatMap (cornersAround half) ends)
 
 -- | The ink box's least and greatest corners, in whole units.
@@ -113,10 +113,6 @@ xOf (Point point) = toBigInt point.x
 
 yOf ∷ Point → BigInt
 yOf (Point point) = toBigInt point.y
-
-tenths ∷ Point → Vertex
-tenths point =
-  { x: BigInt.fromInt 10 * xOf point, y: BigInt.fromInt 10 * yOf point }
 
 cornersAround ∷ BigInt → Vertex → Array Vertex
 cornersAround half point =

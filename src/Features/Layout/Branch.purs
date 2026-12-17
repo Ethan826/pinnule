@@ -1,11 +1,5 @@
--- | Where every kind of branch, the slot and the fork meet. A slot
--- | measures its branches (`Features.Layout.Slot`), a slant hangs its
--- | dependents (`Features.Layout.Hanging`), a phrase hangs its adverbs and
--- | measures its object as a part (`Features.Layout.Phrase`), and a fork
--- | measures its conjuncts as lines and hangs its shared modifiers
--- | (`Features.Layout.ForkPlaced`); this module ties the measurings each
--- | takes as a function, so a phrase in a phrase's object, a fork in a
--- | conjunct or a relative clause, to any depth, is measured alike. A
+-- | Compose the recursive measurements of slots, slants, phrases and
+-- | forks. Relatives and conjuncts pass their own line roles to their parts. A
 -- | branch at the top of a baseline's slot hangs in its own role; one
 -- | hanging from another, or from a phrase's horizontal, in the role of
 -- | what it hangs from (P2-T03 ruling 3), each with a `Within`.
@@ -82,17 +76,17 @@ branchFragment style = branchAt (topOf style) branchRole origin
 -- | A slot on the clause's baseline, measured as the part it is there, a
 -- | compound appositive's fork and parentheses included (`partFragment`).
 slotFragment ∷ Style → Slot → Either LayoutFailure Fragment
-slotFragment style slot = _.fragment <$> partFragment style (Plain slot)
+slotFragment style slot = _.fragment <$> partMeasured (topOf style) branchRole
+  (Plain slot)
 
 -- | A part on the clause's baseline, its line's left end at the origin,
 -- | each branch in its own role, drawn exactly, with the stretches of the
 -- | line it leaves undrawn.
-partFragment ∷ Style → Part → Either LayoutFailure Measured
-partFragment style = partMeasured (topOf style) branchRole
+partFragment ∷ Style → Role → Part → Either LayoutFailure Measured
+partFragment style role = partMeasured ((topOf style) { lineRole = role })
+  branchRole
 
--- | Each conjunct of a coordination at the top of a clause hung afresh,
--- | keeping nothing: the slow exact scan the tests compare layout's with
--- | (owner ruling R2).
+-- | A conjunct hung afresh for the exact scan (owner ruling R2).
 conjunctHang ∷ Precision → Style → HangConjunct
 conjunctHang precision style _ below =
   hangBelow below (atTop precision style)
@@ -126,7 +120,8 @@ measuresOf within below =
   }
   where
   unhinted = atPrecision within (withoutSteps within.precision)
-  objectAt precision role = partAt (nestedIn within precision) (const role)
+  objectAt precision role =
+    partAt ((nestedIn within precision) { lineRole = role }) (const role)
 
 -- | Each conjunct of a coordination made ready, given each conjunct's
 -- | share of the steps (`Features.Layout.Within`): a phrase settled once
@@ -171,23 +166,20 @@ slotMeasures within roleOf =
   where
   forkThere precision = forkAt (atPrecision within precision) roleOf
 
--- | A fork with its apex at the origin, its parts and branches in the
--- | role the function gives, measured where it is drawn, its apex at the
--- | height given, if it holds coordinated modifiers
--- | (`Features.Layout.ForkPlaced`).
+-- | A fork with its apex at the given height and its branches in the
+-- | role the caller supplies.
 forkAt
   ∷ Within → (Branch → Role) → Units → Fork → Either LayoutFailure ForkParts
-forkAt within roleOf =
-  ForkPlaced.forkAt recursion within.precision within.style
+forkAt within roleOf height fork =
+  ForkPlaced.forkAt recursion within.precision within.style height fork
   where
   recursion = { part, partAt: partThere, branch, roleOf }
-  part precision = partMeasured (atPrecision within precision) roleOf
-  partThere precision = partMeasuredAt (atPrecision within precision) roleOf
-  branch precision = branchAt (atPrecision within precision) roleOf
+  onFork precision = (atPrecision within precision) { lineRole = fork.role }
+  part precision = partMeasured (onFork precision) roleOf
+  partThere precision = partMeasuredAt (onFork precision) roleOf
+  branch precision = branchAt (onFork precision) roleOf
 
--- | A slot whose line's left end is the point, each branch in the role
--- | the function gives it, at its share of the precision given: measured
--- | with its line at the point's height, then moved along x.
+-- | A slot measured at its line's height, then moved along x.
 slotAt
   ∷ Within → (Branch → Role) → Point → Slot → Either LayoutFailure SlotParts
 slotAt within roleOf (Point point) slot =
@@ -197,7 +189,12 @@ slotAt within roleOf (Point point) slot =
   measure attachment index =
     branchAt (atPrecision within (precisionAt precisions index)) roleOf
       attachment
-  branches = { measure, roleOf, clause: relativeClauseAt within.style }
+  branches =
+    { measure
+    , roleOf
+    , lineRole: within.lineRole
+    , clause: relativeClauseAt within.style
+    }
   moved parts =
     { fragment: shift point.x parts.fragment
     , words: shift point.x parts.words
@@ -210,10 +207,11 @@ relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
 relativeClauseAt style baseline =
   dependentClause style baseline.role (clausePort baseline) beneath
   where
-  beneath floor = lineOf style (const (partMeasured (within floor) branchRole))
+  beneath floor = lineOf style baseline.role
+    (const (partMeasured (within floor) branchRole))
     baseline.first
     baseline.rest
-  within floor = (topOf style) { portFloor = floor }
+  within floor = (topOf style) { portFloor = floor, lineRole = baseline.role }
 
 -- | A branch at the top of a slot, under the slot's words, in the role
 -- | the function gives it.
@@ -222,7 +220,8 @@ branchAt
 branchAt within roleOf attachment branch =
   hangBelow Nothing within hanging branch
   where
-  hanging = { attachment, role: roleOf branch, support: UnderWords }
+  hanging =
+    { attachment, role: roleOf branch, support: UnderWords within.lineRole }
 
 -- | Any branch, hung as told, a phrase's object lowered as a coordination
 -- | asks, if it does (P2-T04b ruling 4, R1), or beneath its clause's port

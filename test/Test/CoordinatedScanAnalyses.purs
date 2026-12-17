@@ -61,16 +61,16 @@ wandered = analysisOf sentence [] clause
     , ofPhrase: []
     }
 
--- | Two phrases coordinated on "sat", the second of two-letter words:
+-- | Two phrases coordinated on "sat", the second with a longer preposition:
 -- | the first's object, long enough to reach past the second's slant,
 -- | must pass below the second phrase, and its preposition is long enough
 -- | that its own step lies a short way above where it clears.
 smallCases ∷ Array Analysis
 smallCases =
-  [ twoPhrases "for" "apples" "by" "me"
-  , twoPhrases "off" "apples" "at" "us"
-  , twoPhrases "into" "apples" "by" "me"
-  , twoPhrases "upon" "apples" "at" "us"
+  [ twoPhrases "for" "apples" "beside" "me"
+  , twoPhrases "off" "apples" "around" "us"
+  , twoPhrases "into" "apples" "beside" "me"
+  , twoPhrases "upon" "apples" "around" "us"
   ]
 
 -- | "I sat" with the two phrases given, "and" between them.

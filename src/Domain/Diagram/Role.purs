@@ -16,7 +16,7 @@ data Role
   -- | A light line for everything else: the slant under "cold" in "The
   -- | cold November rain is falling." (section 2, "Line weight").
   | Secondary
-  -- | A dotted line for a connecting word: "and" in "Birds sing and
+  -- | A dashed line for a connecting word: "and" in "Birds sing and
   -- | fly." (section 2, "Line weight").
   | Connector
 

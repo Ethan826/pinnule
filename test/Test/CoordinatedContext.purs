@@ -20,6 +20,8 @@ module Test.CoordinatedContext
 
 import Prelude
 
+import Domain.Diagram as LayoutRole
+
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
@@ -40,7 +42,7 @@ import Domain.Geometry
   )
 import Features.Layout.Branch (conjunctHang, conjunctPrepared)
 import Features.Layout.Coordination (DepthRule(..), hungCoordination)
-import Features.Layout.CoordinationSpacing (hangingSteps, marginsOf)
+import Features.Layout.CoordinationSpacing (hangingSteps, lineDepth, marginsOf)
 import Features.Layout.Hanging (Hanging, branchRole)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Lowering
@@ -152,23 +154,27 @@ gapsOf fragment = Array.zipWith widthOf points (Array.drop 1 points)
   widthOf (Point left) (Point right) = right.x <> negateUnits left.x
 
 -- | Where layout hangs each conjunct from: the attachment moved down the
--- | slant to the dotted line's lattice point.
+-- | slant to the dashed line's lattice point.
 belowOf ∷ Style → CoordinationBranch → Hanging → Hanging
-belowOf style coordination hanging = hanging { attachment = moved }
+belowOf style coordination hanging = hanging
+  { attachment = moved, support = UnderDash edge }
   where
   moved = displace hanging.attachment down
   down = Offset
     { x: times modifierDimensions.run steps
     , y: times modifierDimensions.fall steps
     }
-  steps = hangingSteps (marginsOf style hanging.role coordination.joinerRole)
+  margins = marginsOf style hanging.role coordination.joinerRole
+  steps = hangingSteps margins
+  edge = lineDepth margins <> margins.halfConnector
+    <> negateUnits (times modifierDimensions.fall steps)
 
 -- | The coordination hung from the origin, under words, in its own role.
 hangingOf ∷ CoordinationBranch → Hanging
 hangingOf coordination =
   { attachment: Point { x: fromInt 0, y: fromInt 0 }
   , role: branchRole (Coordination coordination)
-  , support: UnderWords
+  , support: UnderWords LayoutRole.Primary
   }
 
 -- | The step as an `Int`, if it is one.

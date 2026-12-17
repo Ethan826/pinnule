@@ -26,6 +26,7 @@ import Data.Array as Array
 import Data.Either (Either)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
+import Domain.Diagram (Role)
 import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, negateUnits)
@@ -39,7 +40,13 @@ import Features.Layout.Descenders
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.LineShapes (modifierSlants)
 import Features.Layout.StrokePolygon (slantPolygon)
-import Features.Layout.Style (Style, descendersOf, settingsOf, sixteenthOfEm)
+import Features.Layout.Style
+  ( Style
+  , descendersOf
+  , settingsOf
+  , sixteenthOfEm
+  , textGapFor
+  )
 
 -- | A part of the line, or the line so far: what it draws, and the
 -- | stretches of the line, from one x to a greater, that it leaves
@@ -63,23 +70,24 @@ type Parts =
 -- | of a descender of the other's words; or a word the font cannot
 -- | measure.
 clearAcross
-  ∷ Style → Units → Part → Part → Units → Either LayoutFailure Units
-clearAcross style height before next floor = ado
-  fixedBoxes ← boxesOnLine style height before.fragment.primitives
-  movingBoxes ← boxesOnLine style height next.fragment.primitives
+  ∷ Style → Role → Units → Part → Part → Units → Either LayoutFailure Units
+clearAcross style role height before next floor = ado
+  fixedBoxes ← boxesOnLine style role height before.fragment.primitives
+  movingBoxes ← boxesOnLine style role height next.fragment.primitives
   in clearedWith { style, height, before, next, floor } fixedBoxes movingBoxes
 
 -- | The descender boxes, in corner parts, of the words on the line at the
 -- | height given among the primitives.
 boxesOnLine
   ∷ Style
+  → Role
   → Units
   → Array Primitive
   → Either LayoutFailure (Array (Array CornerPoint))
-boxesOnLine style height primitives =
+boxesOnLine style role height primitives =
   Array.concat <$> traverse boxesOf (Array.mapMaybe onLine primitives)
   where
-  baseline = height <> negateUnits (settingsOf style).textGap
+  baseline = height <> negateUnits (textGapFor style role)
   onLine primitive = case primitive of
     LabelPrimitive label | standsOn baseline label → Just label
     _ → Nothing

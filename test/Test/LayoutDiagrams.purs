@@ -40,7 +40,8 @@ import Domain.Primitive
   , Segment
   , cornerSegments
   , rightward
-  , slantDirection
+  , directionX
+  , directionY
   )
 import Domain.TextMetrics (lengthUnits)
 import JS.BigInt (BigInt)
@@ -117,7 +118,8 @@ isSlanted ∷ Segment → Boolean
 isSlanted segment = not (isLevel segment || isUpright segment)
 
 isSlantedLabel ∷ Label → Boolean
-isSlantedLabel label = label.direction == slantDirection
+isSlantedLabel label = directionX label.direction == 33
+  && directionY label.direction == 56
 
 uprights ∷ Drawing → Array Primitive
 uprights drawing = map SegmentPrimitive
@@ -145,7 +147,7 @@ placementOf label = placementWith <$> advanceIn referenceMetrics label.text
     , below: toBigInt (lengthUnits referenceMetrics.descent)
     }
 
--- | The farthest right, in tenths, any slanted label's exact box reaches.
+-- | The farthest right, in oracle parts, any slanted label's exact box reaches.
 farthestSlantedReach ∷ Drawing → Maybe BigInt
 farthestSlantedReach drawing = maximum
   (Array.concatMap rightmost (Array.filter isSlantedLabel (labelsOf drawing)))

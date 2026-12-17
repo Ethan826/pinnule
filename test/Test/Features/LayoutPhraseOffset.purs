@@ -1,6 +1,6 @@
 -- | How far the first adverb of a whole phrase hangs off the
 -- | preposition's slant (owner rulings R1, R2 and R6, review rounds 2 and
--- | 3, F3 and F2): the least m, in steps of (-4, 3), at which its word
+-- | 3, F3 and F2): the least m, in steps of (-56, 33), at which its word
 -- | clears the shapes drawn by an em / 16 plus its angle allowance. Each
 -- | test reads m from the drawing and checks the word against every
 -- | stroke and corner drawn but its own slant and connector, the
@@ -9,31 +9,27 @@
 -- | one step nearer and its connector one step shorter; at m - 1 a margin
 -- | fails. Each drawing also passes the clearance oracle.
 -- |
--- | - One adverb, the fixed metric, a text gap of 400 and a hang gap of
--- |   80 at 1600: "only"'s word starts (5 × 80 + 3 × (400 + 1280)) / 20
--- |   = 272 steps down its slant, so its box's top lies 80 below the
--- |   slant's start, 3 m + 80 below the junction. "in"'s slant ends at
--- |   the junction and nothing runs on beside the word; the horizontal,
--- |   carried past the word by "atmosphere", has its lower edge 37.5
--- |   below the junction: 3 m + 80 - 37.5 ≥ 102, so m = 20, and at 19
--- |   the gap is 99.5.
+-- | - One adverb, fixed metric, a heavy center gap of 400, and a hang
+-- |   gap of 80. For the light gap of 363, the point at normal distance
+-- |   363 and projected distance nearest to 1120 is (891,797). Its full
+-- |   box reaches 1280 × 33 / 65 upward, leaving more than 102 below
+-- |   the horizontal's bottom at 37.5. So m = 0.
 -- | - Two adverbs at the reference settings with the fixed metric: "in"'s
 -- |   slant runs on past the junction to the leg of "also" (R2 b),
 -- |   alongside "only"'s word, whose upper edge lies the text gap and the
--- |   ascent, 175 + 1280, off its slant; it must lie 102 beyond the
--- |   stroke's half width, 37.5: 5 m ≥ 1594.5, so m = 319, and at 318 the
--- |   gap is 97.5.
+-- |   ascent, 188 + 1280, off its slant. Add the margin 102 and half
+-- |   the stroke 37.5: 65 m ≥ 1607.5, so m = 25.
 -- | - Two adverbs with the metrics of review round 3, F2: a light stroke
 -- |   of 76, text and hang gaps of 76, ascent 22, descent 0, an advance of
 -- |   20,000 for "only" and 10 for any other word. "only"'s allowance is
 -- |   then 1 + 20,022 × 873 / 10^7 rounded up, 3, so its word must lie 103
 -- |   beyond the half width, 38, of the slant running on beside it:
--- |   5 m ≥ 80 + 22 + 38 + 103, so m = 49 (the search once took 48).
+-- |   65 m ≥ (76 - 75 + 38) + 22 + 38 + 103, so m = 4.
 -- | - "alongside" (ascent 1, descent 0, 10,000 for it and 10 for other
 -- |   words, text gap 400, hang gap 76, word padding 1, light stroke 150):
--- |   the slant carries the whole word before it turns (review round 4,
--- |   F3), and "only"'s word, 400 down its slant, lies 333 along it past
--- |   the horizontal's far corner, 67: m = 0, and no step less to try.
+-- |   the slant carries the whole word before it turns. "Only"'s word
+-- |   starts at (898,736) from the corner. Its top is more than 100
+-- |   below the horizontal, so m = 0.
 module Test.Features.LayoutPhraseOffset (layoutPhraseOffsetSpec) where
 
 import Prelude
@@ -108,13 +104,13 @@ layoutPhraseOffsetSpec ∷ Spec Unit
 layoutPhraseOffsetSpec = describe "Features.Layout, a phrase adverb's offset" do
   it "offsets only by the least m its word needs from the shapes drawn"
     $ deferred \_ →
-        offsetIs fixed lowHang 20 "atmosphere" [ "only" ] [ true, false ]
+        offsetIs fixed lowHang 0 "atmosphere" [ "only" ] [ true ]
   it "offsets only across from in's slant where a second adverb runs it on"
     $ deferred \_ →
-        offsetIs fixed reference 319 "x" [ "only", "also" ] [ true, false ]
+        offsetIs fixed reference 25 "x" [ "only", "also" ] [ true, false ]
   it "keeps only's word its allowance clear of the slant running on"
     $ deferred \_ →
-        offsetIs continuing narrowGaps 49 "x" [ "only", "also" ] [ true, false ]
+        offsetIs continuing narrowGaps 4 "x" [ "only", "also" ] [ true, false ]
   it "hangs only from the junction past a long preposition's whole word"
     $ deferred \_ →
         offsetIs alongside heavyLight 0 "x" [ "only" ] [ true ]
@@ -198,7 +194,7 @@ offsetsOf fixture nearer drawing = do
   let drawn = { shapes, junction, slant, only, metrics: fixture.metrics }
   margins ← traverse (marginsAt drawn) nearer
   pure
-    { steps: (xOf junction - xOf slant.from) / BigInt.fromInt 4
+    { steps: (xOf junction - xOf slant.from) / BigInt.fromInt 56
     , margins
     , faults: clearanceFaults fixture.metrics gap drawing
     }
@@ -235,7 +231,7 @@ marginsAt drawn nearer = ado
   connector ← traverse strokeRectangle connectors
   in Array.all (clearOf word) (drawn.shapes <> connector)
   where
-  offset = Offset { x: fromInt (4 * nearer), y: fromInt (-3 * nearer) }
+  offset = Offset { x: fromInt (56 * nearer), y: fromInt (-33 * nearer) }
   top = displace drawn.slant.from offset
   margin = BigInt.fromInt 100 + angleAllowanceOf drawn.metrics drawn.only
   clearOf word shape = clearBy margin shape word

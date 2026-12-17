@@ -33,14 +33,16 @@ import Data.Maybe (Maybe(..))
 import Domain.Geometry (Box, Point, Units, boxOf, grow, halfRoundedUp)
 
 -- | How a stroke is drawn along its length.
-data Pattern = Solid | Dotted
+data Pattern = Solid | Dashed { on ∷ Units, off ∷ Units }
 
 derive instance Eq Pattern
 
 instance Show Pattern where
   show pattern = case pattern of
     Solid → "Solid"
-    Dotted → "Dotted"
+    Dashed lengths → shownDashes lengths
+    where
+    shownDashes lengths = "Dashed " <> show lengths
 
 -- | A positive width in units and a pattern. Built by `mkStroke`.
 newtype Stroke = Stroke { width ∷ Units, pattern ∷ Pattern }

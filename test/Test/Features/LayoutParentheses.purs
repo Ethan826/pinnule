@@ -44,23 +44,24 @@ layoutParenthesesSpec =
       drawnAs LeftParenthesis (chord 0 (-1003) 0)
         `shouldEqual` light (at 0 (-1003)) (at (-201) (-502)) (at 0 0)
     it "stands the chords as the ruling places them" $ deferred \_ →
-      -- The top line at -1000: its words' box tops at -1000 - 400 - 1280
-      -- = -2680, and the chord 400 above, at -3080; the bottom line at
+      -- The top line at -1000: its words' box tops at -1000 - 363 - 1280
+      -- = -2643 (the light center gap is 400 - 75 + 38). The chord
+      -- stands 400 above, at -3043; the bottom line at
       -- 1000, the chord 400 below, at 1400. "(" the padding before the
       -- first shared attachment, 200; ")" the padding after the
       -- attachment at 3200, past both lines' ends.
       chordsFor shared `shouldEqual` pure
         ( Just
-            { opening: chord (-200) (-3080) 1400
-            , closing: chord 3600 (-3080) 1400
+            { opening: chord (-200) (-3043) 1400
+            , closing: chord 3600 (-3043) 1400
             }
         )
     it "stands \"(\" before the opening apex, \")\" after the closing one"
       $ deferred \_ →
           chordsFor unshared `shouldEqual` pure
             ( Just
-                { opening: chord 100 (-3080) 1400
-                , closing: chord 4400 (-3080) 1400
+                { opening: chord 100 (-3043) 1400
+                , closing: chord 4400 (-3043) 1400
                 }
             )
 

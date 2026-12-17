@@ -38,7 +38,7 @@ import Features.Layout.StrokePolygon
   ( levelPolygon
   , slantPolygon
   )
-import Features.Layout.Style (Style, settingsOf, strokeFor)
+import Features.Layout.Style (Style, extensionOf, settingsOf, strokeFor)
 
 -- | Where the slant attaches, where the horizontal leaves it, where the
 -- | slant ends, the same point unless it runs on, and where the
@@ -76,7 +76,7 @@ stepsFrom attachment steps = displace attachment offset
 -- | slant extension past a leg leaving `steps` down the slant.
 stepsPast ∷ Style → Units → Units
 stepsPast style steps = divideRoundingUp
-  (pastLeg (settingsOf style).slantExtension steps)
+  (pastLeg (extensionOf style) steps)
   modifierDimensions.length
 
 -- | The slant's stroke, with the join at the junction when the slant

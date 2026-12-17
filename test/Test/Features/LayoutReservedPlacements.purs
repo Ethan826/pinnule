@@ -53,7 +53,7 @@ import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.Generators (at)
 import Test.LayoutFixtures (referenceStyle)
-import Test.Overlap (Polygon, interiorsMeet, strokeRectangle)
+import Test.Overlap (Polygon, interiorsMeet, partsPerUnit, strokeRectangle)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -77,13 +77,14 @@ conjunctsRefused _ = reservedCrossed
   { placement: "a conjunct lowered among the conjuncts" }
 
 -- | "aa and bb" hung below all, "aa" with a ray from where it hangs, at
--- | the dotted line's depth, 300 units right, across the dotted line.
+-- | 100 above its lower slant's start and 300 right. The ray starts
+-- | above the dashed line and crosses it.
 conjunctsAcross ∷ Unit → Either String (Either LayoutFailure Fragment)
 conjunctsAcross _ = do
   style ← force referenceStyle
   pure (hungCoordination BelowAll (prepared style) style hanging coordination)
   where
-  hanging = { attachment: at 0 0, role: Secondary, support: UnderWords }
+  hanging = { attachment: at 0 0, role: Secondary, support: UnderWords Primary }
   coordination =
     { role: Secondary
     , joinerRole: Connector
@@ -98,7 +99,7 @@ prepared style index hanging branch =
     <$> branchFragment style branch
   where
   ray = rayFrom Downward (connectorWidth style)
-    (displace hanging.attachment (Offset { x: fromInt 300, y: fromInt 0 }))
+    (displace hanging.attachment (Offset { x: fromInt 300, y: fromInt (-100) }))
   withRay fragment
     | index == 0 = rayed ray fragment
     | otherwise = fragment
@@ -124,7 +125,7 @@ legsAcross _ = do
         }
     )
   where
-  hanging = { attachment: at 0 0, role: Secondary, support: UnderWords }
+  hanging = { attachment: at 0 0, role: Secondary, support: UnderWords Primary }
 
 slant ∷ String → Branch
 slant word = Slant { role: Secondary, word, dependents: [] }
@@ -207,7 +208,7 @@ probeAt style point = fromMaybe [] (strokeRectangle segment)
   where
   segment =
     { from: point
-    , to: displace point (Offset { x: fromInt 30000, y: fromInt 40000 })
+    , to: displace point (Offset { x: fromInt 33000, y: fromInt 56000 })
     , stroke: strokeFor style Connector
     }
 
@@ -235,6 +236,7 @@ boxFragment style x0 y0 x1 y1 = unconnected
 
 boxPolygon ∷ Int → Int → Int → Int → Array CornerPoint
 boxPolygon x0 y0 x1 y1 =
-  [ tenths x0 y0, tenths x1 y0, tenths x1 y1, tenths x0 y1 ]
+  [ cornerParts x0 y0, cornerParts x1 y0, cornerParts x1 y1, cornerParts x0 y1 ]
   where
-  tenths x y = { x: BigInt.fromInt (10 * x), y: BigInt.fromInt (10 * y) }
+  cornerParts x y =
+    { x: partsPerUnit * BigInt.fromInt x, y: partsPerUnit * BigInt.fromInt y }

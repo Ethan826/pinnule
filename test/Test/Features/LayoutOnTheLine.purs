@@ -1,9 +1,6 @@
--- | Words on the line (T04b rulings 1 to 3 and 5), in EB Garamond at 1600
--- | units: ascent 1612, descent 477, textGap 75 + 100 = 175 and hangGap
--- | 75 + 600 = 675. A level word's baseline stands 175 above its line's
--- | center, so its descenders cross the line; a slanted word's baseline
--- | lies 175 off its slant, and its text box at least 675 below the line
--- | it hangs from. Distances are in units; text boxes in tenths.
+-- | Words in EB Garamond at 1600 units per em (G2b rulings 4 and 9).
+-- | The ascent is 1612, the descent 477 and the tall letter 1127. The
+-- | primary center gap is 225, and the light center gap is 188.
 module Test.Features.LayoutOnTheLine (layoutOnTheLineSpec) where
 
 import Prelude
@@ -42,6 +39,7 @@ import Test.Metrics (advanceIn)
 import Test.Overlap
   ( Polygon
   , interiorsMeet
+  , partsPerUnit
   , strokeRectangle
   , textQuadrilateral
   )
@@ -50,27 +48,27 @@ import Test.Spec.Assertions (shouldEqual)
 
 layoutOnTheLineSpec ∷ Spec Unit
 layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
-  it "stands every level word 175 above its line's center" $ deferred \_ →
+  it "stands each word on the primary line 225 above its center" $ deferred \_ →
     withGaramond (garamondSettings unit) \_ style →
       map (map levelRises) (traverse (drawnAll style) references)
         `shouldEqual` Right
-          (whole [ [ 175, 175 ], [ 175, 175, 175 ], [ 175, 175 ] ])
-  -- 175 = 5 × 35, so the text gap needs no rounding off the slant. A
-  -- start's distance from a slant is (start - attachment) · (4, -3)
-  -- / 5; five times it is 875.
-  it "sets every slanted word 175 off its slant, the gap a whole fifth"
-    $ deferred \_ →
+          (whole [ [ 225, 225 ], [ 225, 225, 225 ], [ 225, 225 ] ])
+  -- The light stroke has half-width 38 after rounding, so the center
+  -- gap is 38 + 150. The normal dot product is 65 × 188 = 12220.
+  it "sets every slanted word 188 units from its slant's center"
+    $ deferred \_ → do
         withGaramond (garamondSettings unit) \_ style →
           map (map offSlants) (traverse (drawnAll style) references)
-            `shouldEqual` Right (whole [ [], [ 875, 875 ], [ 875, 875, 875 ] ])
-  it "rounds the gap off a slant up to whole fifths: 138 to 140" $ deferred \_ →
-    -- Set the gap to 138 explicitly. Off a slant it is rounded up
-    -- to 5 × ceil(138 / 5) = 140, so the start is a
-    -- whole point; five times its distance off the slant is 700.
-    -- Rounding down would give 135, and 675.
-    withGaramond (gapRoundingSettings unit) \_ style →
-      map offSlants (drawnAll style clearThinking)
-        `shouldEqual` Right (map BigInt.fromInt [ 700, 700 ])
+            `shouldEqual` Right
+              (whole [ [], [ 12220, 12220 ], [ 12220, 12220, 12220 ] ])
+  it "keeps an exact 115-unit center gap even off the slant lattice"
+    $ deferred \_ → do
+        -- A primary center gap of 138 at 1000 has 138 - 47 = 91 beyond
+        -- the edge. On a light stroke the center gap is 91 + 24 = 115,
+        -- so the normal dot product is 65 × 115 = 7475.
+        withGaramond (gapRoundingSettings unit) \_ style →
+          map offSlants (drawnAll style clearThinking)
+            `shouldEqual` Right (map BigInt.fromInt [ 7475, 7475 ])
   it "lets a word in each sentence cross its line with its descenders"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style → do
@@ -80,65 +78,51 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
             `shouldEqual` Right [ true ]
           crossed metrics "is falling" (drawnAll style coldRain)
             `shouldEqual` Right [ true ]
-  it "hangs every slanted word's box at least 675 below its line"
+  -- The rounded edge is 75. Along the slant the start target is
+  -- 1127 + 75 × 65 / 56. With an exact normal gap of 188, the nearest
+  -- whole point is (791, 972), whose along projection is 1239.
+  -- The ascent box starts at y = 972 - 33 × 1612 / 65 = 153.6,
+  -- above the tall-letter box's top and below the bottom stroke edge.
+  it "hangs each full ascent box clear of the stroke below its carrier"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style →
           map (map (Array.concatMap (slantedTops metrics)))
             (traverse (drawnAll style) references)
             `shouldEqual` Right
-              (whole [ [], [ 6758, 6758 ], [ 6758, 6758, 6758 ] ])
-  -- With hangGap 76 the slide binds: the corner must lie max(76,
-  -- 477 - 175 + 100) = 402 below the line. The start is a (3, 4) + 35
-  -- (4, -3); its highest corner lies (5 (4a - 105) - 3 × 1612) / 5 =
-  -- 4a - 1072.2 below. a = ceil((5 × 402 + 3 × (175 + 1612)) / 20)
-  -- = ceil(368.55) = 369 gives 403.8, 4038 tenths; 368 would give
-  -- 399.8. The reference hangGap 675 gives a = ceil(436.8) = 437 and
-  -- 675.8, 6758 tenths.
-  it "slides a slant's word down past the descenders on its line"
+              ( whole
+                  [ [], [ 1457664, 1457664 ], [ 1457664, 1457664, 1457664 ] ]
+              )
+  it "keeps that start when the leg and joiner hang gap changes"
     $ deferred \_ → do
         withGaramond (leastHang unit) \metrics style → do
           map (clearanceFaults metrics (leastHang unit).textGap)
             (drawnWith style clearThinkingAlone)
             `shouldEqual` Right []
           map (slantedTops metrics) (drawnWith style clearThinkingAlone)
-            `shouldEqual` Right [ BigInt.fromInt 4038 ]
-        withGaramond (garamondSettings unit) \metrics style →
-          map (slantedTops metrics) (drawnWith style clearThinkingAlone)
-            `shouldEqual` Right [ BigInt.fromInt 6758 ]
-  -- "Love" advances ceil(1907 × 1.6) = 3052 from the padding of 400,
-  -- so its box ends at x = 3452 in every band it occupies, from
-  -- y = -175 - 1612 = -1787 to -175 + 477 = 302; it shares with the
-  -- divider (-1400 to 1400) the bands from -1400 to 302. The divider's
-  -- left edge stands 800 further: x - 75 = 4252, so x = 4327.
-  -- "conquers" starts 800 past its right edge, 4327 + 75 + 800 = 5202.
-  -- Lowering the words keeps these x-extents, so this divider stands
-  -- where T04 put it; the slanted words' dividers do move.
+            `shouldEqual` Right [ BigInt.fromInt 1457664 ]
+  -- "Love" advances ceil(1907 × 1.6) = 3052 from x = 400, and its
+  -- box from y = -1837 to 252 shares bands with the divider, whose
+  -- top and bottom are 75 + ceil(0.65 × 1127) = 808 from center.
+  -- The divider stands at x = 3452 + 800 + 75 = 4327, and "conquers"
+  -- starts at x = 4327 + 75 + 800 = 5202.
   it "stands the subject divider the slot gap from Love and conquers"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \_ style →
           map (map dividerAndWords) (drawnAll style loveConquers)
             `shouldEqual` Right (whole [ [ 4327, 400, 5202 ] ])
-  -- "November" advances ceil(4132 × 1.6) = 6612. The slants attach at
-  -- 400, then every max(800, ceil(5 × (1612 + 477) / 4) = 2612,
-  -- ceil((10 × 1787 + 5 × 75) / 8) = 2281) = 2612: "November" at
-  -- 5624. Its word starts 437 (3, 4) + 35 (4, -3) = (1451, 1643) past
-  -- the attachment (the slide's working above), so the top corner,
-  -- 1612 up from the start across the slant, is (1451, 1643) + 1612
-  -- (4, -3) / 5 = (2740.6, 675.8), and the top edge runs from it
-  -- along (3, 4). The divider, from y = -1400 to 1400, occupies the
-  -- 400-unit bands -4 to 3, the last up to y = 1600, where that edge
-  -- reaches 2740.6 + (1600 - 675.8) × 3 / 4 = 3433.75, rounded up to
-  -- 3434: x = 5624 + 3434 = 9058. The slant's own right edge, 37.5
-  -- across from its center, there reaches 30 + (1600 + 22.5) × 3 / 4
-  -- = 1246.9 past 5624, less; the earlier words lie 2612 further
-  -- left. So the divider stands at 9058 + 800 + 75 = 9933. "is
-  -- falling", padded by 400, starts 800 past the divider's right
-  -- edge: 9933 + 75 + 800 = 10808.
+  -- The slants attach at 400, then every ceil(65 × 2089 / 56) = 2425,
+  -- enough for both parallel ascent boxes and the stroke. "November"
+  -- hangs from x = 5250. Its upper-left ascent corner is (2179.8, 153.6)
+  -- from that attachment. The last band of the divider ends at y = 1200,
+  -- where the long upper edge reaches 2179.8 + (1200 - 153.6) × 33 / 56
+  -- = 2796.43, rounded up to 2797. The slant and earlier words lie left.
+  -- The divider stands at 5250 + 2797 + 800 + 75 = 8922, followed by
+  -- "is falling" at x = 8922 + 75 + 800 = 9797.
   it "fits the cold rain's subject divider to its lowered slanted words"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \_ style →
           map (map dividerAndWords) (drawnAll style coldRain)
-            `shouldEqual` Right (whole [ [ 9933, 400, 10808 ] ])
+            `shouldEqual` Right (whole [ [ 8922, 400, 9797 ] ])
   where
   references = [ loveConquers, clearThinking, coldRain ]
   leastHang _ = (garamondSettings unit) { hangGap = fromInt 76 }
@@ -158,7 +142,7 @@ levelRises drawings = Array.concatMap risesIn drawings
   risesIn drawing = map (riseAbove drawing) (levelLabels drawing)
   riseAbove drawing label = lineY drawing - yOf label.start
 
--- | Five times each slanted word's distance from the nearest slant on its
+-- | Sixty-five times each slanted word's distance from the nearest slant on its
 -- | descender side.
 offSlants ∷ Array Drawing → Array BigInt
 offSlants drawings = Array.concatMap offsetsIn drawings
@@ -166,11 +150,11 @@ offSlants drawings = Array.concatMap offsetsIn drawings
   offsetsIn drawing = Array.mapMaybe (nearestSlant drawing)
     (Array.filter isSlantedLabel (labelsOf drawing))
   nearestSlant drawing label = minimum
-    (Array.filter (_ > zero) (map (fiveTimesOff label) (slants drawing)))
+    (Array.filter (_ > zero) (map (normalProduct label) (slants drawing)))
   slants drawing = Array.filter isSlanted (segmentsOf drawing)
-  fiveTimesOff label slant =
-    BigInt.fromInt 4 * (xOf label.start - xOf slant.from)
-      - BigInt.fromInt 3 * (yOf label.start - yOf slant.from)
+  normalProduct label slant =
+    BigInt.fromInt 56 * (xOf label.start - xOf slant.from)
+      - BigInt.fromInt 33 * (yOf label.start - yOf slant.from)
 
 -- | Whether the named word's text box meets the level line's stroke, in
 -- | each drawing.
@@ -192,13 +176,13 @@ crossesItsLine metrics word drawing = Array.any meetsLine
     (interiorsMeet <$> quadrilateral metrics label <*> line)
 
 -- | The highest point of each slanted word's exact box below the level
--- | line's center, in tenths.
+-- | line's center, in oracle parts.
 slantedTops ∷ TextMetrics → Drawing → Array BigInt
 slantedTops metrics drawing = Array.mapMaybe depthOf
   (Array.filter isSlantedLabel (labelsOf drawing))
   where
   depthOf label = map belowLine (topOf metrics label)
-  belowLine top = top - BigInt.fromInt 10 * lineY drawing
+  belowLine top = top - partsPerUnit * lineY drawing
 
 -- | The divider's x, then each level word's start.
 dividerAndWords ∷ Drawing → Array BigInt
@@ -212,7 +196,7 @@ levelLabels drawing = Array.filter isLevelLabel (labelsOf drawing)
   where
   isLevelLabel label = label.direction == rightward
 
--- | The highest point of a label's exact text box, in tenths.
+-- | The highest point of a label's exact text box, in oracle parts.
 topOf ∷ TextMetrics → Label → Maybe BigInt
 topOf metrics label = quadrilateral metrics label >>= lowestY
   where

@@ -27,7 +27,7 @@ import Data.Either (Either)
 import Data.Foldable (foldl)
 import Data.Maybe (maybe)
 import Data.FoldableWithIndex (foldWithIndexM)
-import Domain.Diagram (Continuation, Part)
+import Domain.Diagram (Continuation, Part, Role)
 import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Features.Layout.Dividers (Standing, dividerFragment)
@@ -50,11 +50,12 @@ type MeasurePart = Int → Part → Either LayoutFailure Measured
 -- | line at y = 0, or the first failure in the line's order.
 lineOf
   ∷ Style
+  → Role
   → MeasurePart
   → Part
   → Array Continuation
   → Either LayoutFailure Measured
-lineOf style = lineAt style (fromInt 0)
+lineOf style role = lineAt style role (fromInt 0)
 
 -- | The line's parts side by side and the dividers between them, the
 -- | line at the height given, where a fork that holds coordinated
@@ -63,16 +64,17 @@ lineOf style = lineAt style (fromInt 0)
 -- | order.
 lineAt
   ∷ Style
+  → Role
   → Units
   → MeasurePart
   → Part
   → Array Continuation
   → Either LayoutFailure Measured
-lineAt style height measure first rest = do
+lineAt style lineRole height measure first rest = do
   measuredFirst ← measure 0 first
   foldWithIndexM appendAt measuredFirst rest
   where
-  appendAt index = appendPart style height (measure (index + 1))
+  appendAt index = appendPart style lineRole height (measure (index + 1))
 
 -- | The line from the left end to the right, less its gaps, in order,
 -- | each gap clipped to the line's ends; a piece of no length is not
@@ -96,16 +98,17 @@ linePieces left right gaps =
 -- | after both (`placedAfter`), its gaps moved with it.
 appendPart
   ∷ Style
+  → Role
   → Units
   → (Part → Either LayoutFailure Measured)
   → Measured
   → Continuation
   → Either LayoutFailure Measured
-appendPart style height measure soFar continuation =
+appendPart style lineRole height measure soFar continuation =
   measure continuation.slot >>= joined
   where
   joined next = placedAfter style soFar
-    { divider: continuation.divider, height }
+    { divider: continuation.divider, height, lineRole }
     next
 
 -- | The divider fitted after the line so far, no earlier than the last of
@@ -117,6 +120,7 @@ appendPart style height measure soFar continuation =
 placedAfter
   ∷ Style → Measured → Standing → Measured → Either LayoutFailure Measured
 placedAfter style soFar divider next = joinedAt <$> clearAcross style
+  divider.lineRole
   divider.height
   soFar
   next

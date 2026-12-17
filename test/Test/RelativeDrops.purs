@@ -68,8 +68,8 @@ leastFaults metrics style drawing run = maybe [ named "no drop clears it" ]
   clauseShapes = map (inFrame frame) (polygonsOf metrics clause)
   sideOf shapes = { shapes, rays: [], shelf: [], extent: noExtent }
   named text = run.clause.verb <> ": " <> text
-  oneStep = y run.connector.to - y run.connector.from == BigInt.fromInt 4
-  step = BigInt.fromInt (-160)
+  oneStep = y run.connector.to - y run.connector.from == BigInt.fromInt 56
+  step = BigInt.fromInt (-29760640)
 
 -- | The frame of the level the clause was placed at.
 frameOf ∷ Drawing → Run → Frame
@@ -98,11 +98,11 @@ levelStrokes primitives = Array.filter level
   where
   level segment = y segment.from == y segment.to
 
--- | The polygon, in tenths, moved into the frame.
+-- | The polygon, in corner parts, moved into the frame.
 inFrame ∷ Frame → Polygon → Polygon
 inFrame frame = map moved
   where
-  ten = BigInt.fromInt 10
+  ten = BigInt.fromInt 9490
   moved vertex = { x: vertex.x - ten * frame.x, y: vertex.y - ten * frame.y }
 
 -- | What the drop keeps between a clause and its level: an em / 16, in

@@ -5,7 +5,7 @@
 -- | check (correction 5, F4); and the witness of an
 -- | adverb and a phrase on a "where" verb needs both, each read from a
 -- | drawing built by hand: a connector continued by a solid slant to its
--- | foot at (600, 800), an adverb's slant leaving that level at x = 1000,
+-- | foot at (660, 1120), an adverb's slant leaving that level at x = 1000,
 -- | and a phrase's, turning level at its corner, at x = 2000.
 module Test.PossessiveAdverbWitness (possessiveAdverbWitnessSpec) where
 
@@ -67,7 +67,9 @@ type Part = Stroke → Primitive
 -- | The connector, its slant and the parts given, as a drawing.
 drawingOf ∷ Array Part → Maybe Drawing
 drawingOf parts = drawingWith <$> sequence
-  ( [ connector <$> mkStroke (fromInt 75) Dotted ]
+  ( [ connector <$> mkStroke (fromInt 75)
+        (Dashed { on: fromInt 650, off: fromInt 303 })
+    ]
       <> map (_ <$> mkStroke (fromInt 75) Solid) (Array.cons slant parts)
   )
   where
@@ -75,18 +77,18 @@ drawingOf parts = drawingWith <$> sequence
     { bounds: box (-20000) (-20000) 20000 20000, primitives }
 
 connector ∷ Part
-connector = strokeBetween (at 0 0) (at 300 400)
+connector = strokeBetween (at 0 0) (at 330 560)
 
 -- | The "where" slant: it continues the connector down to its foot.
 slant ∷ Part
-slant = strokeBetween (at 300 400) (at 600 800)
+slant = strokeBetween (at 330 560) (at 660 1120)
 
 adverb ∷ Part
-adverb = strokeBetween (at 1000 800) (at 1300 1200)
+adverb = strokeBetween (at 1000 1120) (at 1330 1680)
 
 phrase ∷ Part
 phrase stroke = CornerPrimitive
-  { from: at 2000 800, corner: at 2300 1200, to: at 3000 1200, stroke }
+  { from: at 2000 1120, corner: at 2330 1680, to: at 3000 1680, stroke }
 
 strokeBetween ∷ Point → Point → Part
 strokeBetween from to stroke = SegmentPrimitive { from, to, stroke }

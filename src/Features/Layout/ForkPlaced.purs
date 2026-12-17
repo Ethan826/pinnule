@@ -155,12 +155,13 @@ drawnLine
   ∷ Placing → Int → Units → Conjunct → Either LayoutFailure Measured
 drawnLine placing index height = lineWhereDrawn placing.recursion
   placing.style
+  placing.role
   (placing.base <> height)
   (lineShares placing index)
 
 -- | The conjunct's line measured with its line at y = 0.
 levelLine ∷ Placing → Int → Conjunct → Either LayoutFailure Measured
-levelLine placing index conjunct = lineAt placing.style (fromInt 0)
+levelLine placing index conjunct = lineAt placing.style placing.role (fromInt 0)
   partAtShare
   (Plain conjunct.first)
   conjunct.rest
@@ -190,12 +191,13 @@ levelShared placing attachment index =
 lineWhereDrawn
   ∷ Recursion
   → Style
+  → Role
   → Units
   → Array Precision
   → Conjunct
   → Either LayoutFailure Measured
-lineWhereDrawn recursion style height line conjunct =
-  raised <$> lineAt style height partAtShare (Plain conjunct.first)
+lineWhereDrawn recursion style role height line conjunct =
+  raised <$> lineAt style role height partAtShare (Plain conjunct.first)
     conjunct.rest
   where
   partAtShare index = recursion.partAt (precisionAt line index) height

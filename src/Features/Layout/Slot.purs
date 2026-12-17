@@ -39,7 +39,7 @@ import Data.Foldable (foldl)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String (joinWith)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Apposition(..), Slot, SlotAppositive)
+import Domain.Diagram (Apposition(..), Role, Slot, SlotAppositive)
 import Domain.Extent (Extent, merge, noExtent)
 import Domain.Fragment
   ( Anchors
@@ -128,24 +128,25 @@ plainSlot branches style line slot = do
   boxes ← measured (descendersOf style text)
   hung ← traverseWithIndex (branches.measure (onLine line (fromInt 0)))
     slot.branches
-  plainOf style line text (placed boxes hung) size
+  plainOf style branches.lineRole line text (placed boxes hung) size
   where
   text = slotText slot
   padding = (settingsOf style).wordPadding
   placed boxes hung = placedBranches style branches.roleOf
-    (clearanceOf style line padding boxes)
+    (clearanceOf style branches.lineRole line padding boxes)
     (Array.zip slot.branches hung)
 
 -- | The stretch, the words on it and the branches placed along it; refused
 -- | by name if the words meet a branch's ray (`slotWords`).
 plainOf
   ∷ Style
+  → Role
   → Units
   → String
   → Placed
   → TextSize
   → Either LayoutFailure SlotParts
-plainOf style line text placed size = ado
+plainOf style role line text placed size = ado
   fragment ← overlayClear style slotWords anchors
     ( NonEmptyArray.cons' (stretchOf anchors)
         (Array.cons words placed.fragments)
@@ -165,12 +166,10 @@ plainOf style line text placed size = ado
             (foldl max (padding <> size.advance) placed.positions)
         }
     }
-  words = labelFragment style line anchors size text padding
+  words = labelFragment style role line anchors size text padding
 
 -- | A slot with the appositive given: the noun's group, then the
 -- | appositive's opening label and closing parenthesis, placed after it.
--- | The appositive comes first, so that choosing this path measures
--- | nothing (review round 2, F1).
 appositiveSlot
   ∷ SlotAppositive
   → SlotBranches

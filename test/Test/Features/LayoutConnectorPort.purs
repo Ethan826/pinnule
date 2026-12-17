@@ -34,13 +34,13 @@ layoutConnectorPortSpec = describe "Features.Layout.Connector, the port" do
         `shouldEqual` Right { atPort: [], shorter: true, moved: true }
   it "lets only the port's own line touch its ray, not a box beside it"
     $ deferred \_ → ownLineOnly unit
-        `shouldEqual` Right { ownLine: at 1000 0, beside: at 1253 0 }
+        `shouldEqual` Right { ownLine: at 1000 0, beside: at 1249 0 }
 
 -- | A port at (1000, 0) on a line from (0, 0), the line among the shapes
 -- | it clears, and then with a box from (1000, -8) to (1200, 8) too,
 -- | centered on the line's height and starting at the port, as a label
 -- | or a stroke might stand there (review 4, F1): the port, unmoved past
--- | its own line, and moved past the box, to 1253: the box's greatest u
+-- | its own line, and moved past the box, to 1249: the box's greatest u
 -- | above the line, 1200 + 3/4 of 8, and the connector's reach, 5/8 of
 -- | its width of 75, rounded up to a whole unit.
 ownLineOnly ∷ Unit → Either String { ownLine ∷ Point, beside ∷ Point }
@@ -86,7 +86,7 @@ portRule _ = do
       ]
     upFrom point = placedStroke
       { from: point
-      , to: displace point (Offset { x: fromInt (-30000), y: fromInt (-40000) })
+      , to: displace point (Offset { x: fromInt (-33000), y: fromInt (-56000) })
       , stroke: strokeFor style Connector
       }
     crossings point = do

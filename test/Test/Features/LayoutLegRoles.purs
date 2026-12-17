@@ -83,30 +83,30 @@ layoutLegRolesSpec = describe "Features.Layout, a leg's role and depth" do
             (drawnWith style (subjectWith [ quietlyVery ]))
             `shouldEqual` Right { faults: [], clear: [ true ] }
   -- "more" hangs from the first leg, which carries no text, so its leg
-  -- leaves at the least t with 8 t ≥ 2 × 76 + 75, t = 29, 4 × 29 = 116
-  -- below the first leg at y = 440: y = 556. Only the first leg, under
-  -- the labeled line, keeps the descenders' reach.
+  -- leaves at the least t with 112 t ≥ 2 × 76 + 75: three steps or
+  -- 168 below the first leg. That leg is seven steps (392) down since
+  -- it clears a descent of 352 plus half the slant width.
   it "hangs a leg under a leg by the hang gap alone (C03, hang gap 76)"
     $ deferred \_ →
         withGaramond (smallHangGap unit) \metrics style →
           map (map (legHeightsAndFaults metrics))
             (drawnAll style stillMoreRapidly)
             `shouldEqual` Right
-              [ { heights: [ BigInt.fromInt 440, BigInt.fromInt 556 ]
+              [ { heights: [ BigInt.fromInt 392, BigInt.fromInt 560 ]
                 , faults: []
                 }
               ]
-  -- The reviewer's style (round 3, F1): the fixed metric with an ascent
-  -- of 5, text and hang gaps 76. The word starts a = 99 steps down;
-  -- a leg 105 steps down (y = 420) is not 25 t + 2 × 150 + 5 × (100
-  -- + 2) ≤ 25 a ahead of it, so it leaves below the word's box, whose
-  -- foot is 5,918: 8 t ≥ 2 (5,918 + 100) + 150, t = 1,524, y = 6,096.
+  -- An ascent of 5 and hang gap of 1120 put the initial leg beside
+  -- the word. The word's start (694, 1028) and advance 6720 put the foot
+  -- at 1028 + 6720 × 56 / 65 = 6817.54. The fixed metric's descent
+  -- adds 320 × 33 / 65, so the leg needs 6980 + 100 + 75 of rise.
+  -- This rounds up to 128 steps of 56, or 7168.
   it "leaves a first leg below its principal's word when not ahead of it"
     $ deferred \_ →
         map (legHeightsAndFaults shortAscent <<< legsAndLabels)
           (drawnShortAscent (subjectWith [ quietlyPrimary ]))
           `shouldEqual` Right
-            { heights: [ BigInt.fromInt 6096 ], faults: [] }
+            { heights: [ BigInt.fromInt 7168 ], faults: [] }
   it "leaves a second leg below its principal's word, not through it"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style →
@@ -142,12 +142,12 @@ shortAscent ∷ TextMetrics
 shortAscent = (fixedMetrics 1600)
   { ascent = fromMaybe noLength (mkLength (fromInt 5)) }
 
--- | The fixtures' settings with text and hang gaps of 76, in the short
+-- | A text gap of 76 and hang gap of 1120, in the short
 -- | ascent's style, or why `mkStyle` refused it; made when a check asks.
 shortAscentStyle ∷ Unit → Either String Style
 shortAscentStyle _ = lmap show closed
   where
-  settings = fixtureSettings { textGap = fromInt 76, hangGap = fromInt 76 }
+  settings = fixtureSettings { textGap = fromInt 76, hangGap = fromInt 1120 }
   closed =
     mkStyle shortAscent settings ∷ Either (Variant (StyleErrors ())) Style
 

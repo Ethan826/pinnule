@@ -13,7 +13,7 @@ module Test.ForkReading
   , crossingUprights
   , standingUprights
   , joinersOf
-  , dottedLevels
+  , dashedLevels
   , levelSolid
   , armRuns
   , threeFour
@@ -101,14 +101,14 @@ standingUprights drawing = Array.filter standing (segmentsOf drawing)
     && yOf segment.to < zero
 
 joinersOf ∷ Drawing → Array Segment
-joinersOf drawing = Array.filter dottedUpright (segmentsOf drawing)
+joinersOf drawing = Array.filter dashedUpright (segmentsOf drawing)
   where
-  dottedUpright segment = not (solid segment) && upright segment
+  dashedUpright segment = not (solid segment) && upright segment
 
-dottedLevels ∷ Drawing → Array Segment
-dottedLevels drawing = Array.filter dottedLevel (segmentsOf drawing)
+dashedLevels ∷ Drawing → Array Segment
+dashedLevels drawing = Array.filter dashedLevel (segmentsOf drawing)
   where
-  dottedLevel segment = not (solid segment) && level segment
+  dashedLevel segment = not (solid segment) && level segment
 
 levelSolid ∷ Drawing → Array Segment
 levelSolid drawing = Array.filter levelLine (segmentsOf drawing)

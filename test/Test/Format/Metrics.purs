@@ -71,10 +71,10 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
       verdict metrics ((ownSettings unit) { hangGap = fromInt 75 })
         `shouldEqual` styleRefused "hangGap > primary width / 2"
   it "gives fonts of different descents the same gaps" do
-    -- The T04b gaps of 175 and 675 at 1600 occupy ten times as many
+    -- The gaps of 225 and 675 at 1600 occupy ten times as many
     -- units on the production grid, regardless of descent.
     files ← liftEffect garamondDrawerFiles
-    let gaps = map (times 10 <<< fromInt) [ 175, 675 ]
+    let gaps = map (times 10 <<< fromInt) [ 225, 675 ]
     map gapsOf (drawerFor "eb-garamond" files)
       `shouldEqual` Right gaps
     map gapsOf (drawerFor "t" (filesOf (tableWith "1000" """{ "76": 584 }""")))
@@ -94,6 +94,15 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
       }
       []
     decoded (tableWithAscender "1") `shouldEqual` Right "T"
+  it "requires a positive whole tall-letter height" $ deferred \_ → do
+    decoded (withTallLetter "") `shouldEqual` tallLetterRefused "nothing"
+    decoded (withTallLetter """ "tallLetter": 0,""")
+      `shouldEqual` tallLetterRefused "0"
+    decoded (withTallLetter """ "tallLetter": -1,""")
+      `shouldEqual` tallLetterRefused "-1"
+    decoded (withTallLetter """ "tallLetter": 1.5,""")
+      `shouldEqual` tallLetterRefused "1.5"
+    decoded (withTallLetter """ "tallLetter": 700,""") `shouldEqual` Right "T"
   it "refuses an empty advances object, and accepts one advance"
     $ deferred \_ → do
         decoded (tableWith "1000" "{}") `shouldEqual` refused
@@ -148,6 +157,7 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
       ]
   withoutAscender =
     """{ "family": "T", "unitsPerEm": 1000, "descender": 200,"""
+      <> """ "tallLetter": 700,"""
       <> """ "advances": { "76": 584 }, "builtFrom": """
       <> builtFrom
       <> " }"
@@ -155,6 +165,14 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
   tableWithAscender ascender =
     tableOf "1000" ascender """{ "76": 584 }""" builtFrom
   builtFrom = builtFromInstance """{ "wght": 400 }"""
+  withTallLetter field = "{ " <> field
+    <> """ "family": "T", "unitsPerEm": 1000, "ascender": 800,"""
+    <> """ "descender": 200, "advances": { "76": 584 }, "builtFrom": """
+    <> builtFrom
+    <> " }"
+  tallLetterRefused found = refused
+    { path: "tallLetter", expected: "a whole number of one or more", found }
+    []
 
 -- | The metrics table given, with descenders that match it: none, for
 -- | the minimal tables `tableOf` builds.

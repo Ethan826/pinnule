@@ -8,8 +8,8 @@
 -- | apples", "apples" holding the coordination "for apples and by me",
 -- | whose placement depends on the bands. Its gap is never taken as the
 -- | least, so the scan runs every step from the phrase's own to a bound
--- | 3200 units below it (1245 steps), past a band period at a band height
--- | of 400 (100 steps) and of 401 (401 steps). At each precision the
+-- | 1245 steps below it, past a band period at a band height
+-- | of 400 (50 steps) and of 401 (401 steps). At each precision the
 -- | times an object is measured in place, which the cache counts as it
 -- | measures, are exactly the period: each residue measured once, none
 -- | again. A cache that never reused an object measures 1246 times.
@@ -27,6 +27,8 @@ module Test.Features.LayoutScanBudget
   ) where
 
 import Prelude
+
+import Domain.Diagram as LayoutRole
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
@@ -72,17 +74,17 @@ type Budget = { scanned ∷ Int, rough ∷ Int, exact ∷ Int, measured ∷ Int 
 layoutScanBudgetSpec ∷ Spec Unit
 layoutScanBudgetSpec =
   describe "Features.Layout, the depth scan's measurements" do
-    it "measures each precision 100 times at a band height of 400" do
-      within 400 100 inShade
+    it "measures each precision 50 times at a band height of 400" do
+      within 400 50 inShade
     it "measures each precision 401 times at a band height of 401" do
       within 401 401 inShade
-    it "measures 100 times with a coordination nested, band height 400" do
-      within 400 100 applesTwice
+    it "measures 50 times with a coordination nested, band height 400" do
+      within 400 50 applesTwice
     it "measures 401 times with a coordination nested, band height 401" do
       within 401 401 applesTwice
-    it "measures a compound object 100 times, its rise among them, at 400"
+    it "measures a compound object 50 times, its rise among them, at 400"
       do
-        compoundWithin 400 100
+        compoundWithin 400 50
     it "measures a compound object 401 times, its rise among them, at 401"
       do
         compoundWithin 401 401
@@ -208,7 +210,7 @@ scannedWith ready = do
   least = fromInt 0
   neverLeast _ = fromInt 1
   ruleNothingOut _ = least
-  boundBelow step = times 4 step <> fromInt 3200
+  boundBelow step = times 56 (step <> fromInt 1245)
   stepsBetween from to = wholeOf to - wholeOf from
   wholeOf steps = fromMaybe 0 (wholeSteps steps)
 
@@ -216,7 +218,7 @@ hangingOf ∷ Branch → Hanging
 hangingOf branch =
   { attachment: Point { x: fromInt 0, y: fromInt 0 }
   , role: branchRole branch
-  , support: UnderWords
+  , support: UnderWords LayoutRole.Primary
   }
 
 -- | "I sat in shade of trees and by me."

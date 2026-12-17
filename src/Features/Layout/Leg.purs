@@ -30,7 +30,7 @@
 -- |   ("Drawing Trees", 1996) on the transposed axis;
 -- | - the leg ends at the dependent slant's start, with no overhang.
 module Features.Layout.Leg
-  ( Support(..)
+  ( module Features.Layout.SlantSpacing
   , legLeavesAhead
   , legLength
   , firstLegSteps
@@ -54,7 +54,8 @@ import Domain.Geometry
   , times
   )
 import Domain.Primitive (Primitive(..), segmentBounds, strokeWidth)
-import Features.Layout.Slant (dropBelowLine, offSlant, wordSteps)
+import Features.Layout.Slant (dropBelowLine)
+import Features.Layout.SlantSpacing (Support(..))
 import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style
   ( Style
@@ -62,15 +63,12 @@ import Features.Layout.Style
   , settingsOf
   , sixteenthOfEm
   , strokeFor
+  , textGapFor
   )
 import Features.Layout.TextBox
   ( TextSize
   , angleAllowance
   )
-
--- | What the line a principal hangs from carries: words, whose
--- | descenders its legs must clear, or nothing, as a leg does.
-data Support = UnderWords | UnderLeg
 
 -- | The least whole leg length whose projection across the slant clears
 -- | the text gap, ascent, and an em / 16 beyond the greater of the
@@ -84,10 +82,10 @@ legLength style role = divideRoundingUp
   (2 * modifierDimensions.fall)
   where
   font = fontOf style
-  clearance = offSlant style <> font.ascent
+  clearance = textGapFor style role <> font.ascent
     <> sixteenthOfEm (settingsOf style)
   width = legWidth style role
-  descenders = font.descent <> negateUnits (offSlant style)
+  descenders = font.descent <> negateUnits (textGapFor style role)
 
 -- | How many steps along the slant down the principal the first leg leaves: the
 -- | first step whose drop by the slant's fall leaves the stroke's top
@@ -98,20 +96,25 @@ firstLegSteps style support role = divideRoundingUp
   (2 * modifierDimensions.fall)
 
 -- | Whether the first leg clears the principal's word along its slant.
-leavesAheadOfWord ∷ Style → Role → TextSize → Units → Boolean
-leavesAheadOfWord style role size steps = legLeavesAhead modifierSlant
-  { wordSteps: wordSteps style
-  , legSteps: steps
-  , width: legWidth style role
-  , clearance: sixteenthOfEm (settingsOf style) <> angleAllowance size
-  }
+leavesAheadOfWord ∷ Style → Role → TextSize → Units → Units → Boolean
+leavesAheadOfWord style role size wordProjection steps =
+  legLeavesAhead modifierSlant
+    { wordProjection
+    , legSteps: steps
+    , width: legWidth style role
+    , clearance: sixteenthOfEm (settingsOf style) <> angleAllowance size
+    }
 
 -- | The lower right corner of the leg projects another half width
 -- | times fall / length along the slant. Compare in twice the length
 -- | to keep this projection exact even when the fall is odd.
 legLeavesAhead
   ∷ Slope
-  → { wordSteps ∷ Units, legSteps ∷ Units, width ∷ Units, clearance ∷ Units }
+  → { wordProjection ∷ Units
+    , legSteps ∷ Units
+    , width ∷ Units
+    , clearance ∷ Units
+    }
   → Boolean
 legLeavesAhead slope leg = legEnd <= wordStart
   where
@@ -120,7 +123,7 @@ legLeavesAhead slope leg = legEnd <= wordStart
   stepsScale = twiceLength * length
   legEnd = times stepsScale leg.legSteps <> times fall leg.width
     <> times twiceLength leg.clearance
-  wordStart = times stepsScale leg.wordSteps
+  wordStart = times 2 leg.wordProjection
 
 -- | How many steps down the principal a later leg leaves: no fewer than
 -- | the first's, and the least t whose leg's top lies an em / 16 below
@@ -161,8 +164,9 @@ legFragment style role departure end = unconnected
 -- | first leg must lie: the drop a slanted word keeps under words, and
 -- | the hang gap alone under a leg (P2-T02, review round 2, F2).
 dropBelow ∷ Style → Support → Units
-dropBelow style UnderWords = dropBelowLine style
+dropBelow style (UnderWords role) = dropBelowLine style role
 dropBelow style UnderLeg = (settingsOf style).hangGap
+dropBelow style (UnderDash _) = (settingsOf style).hangGap
 
 legWidth ∷ Style → Role → Units
 legWidth style role = strokeWidth (strokeFor style role)

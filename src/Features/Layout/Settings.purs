@@ -8,8 +8,12 @@
 module Features.Layout.Settings
   ( Settings
   , Line
+  , MarkLength(..)
   , StyleFailure(..)
-  , complementDividerRise
+  , hundredths
+  , markLength
+  , gapForWidth
+  , tickRise
   , referenceFontSize
   , settingsAt
   , sixteenthOfEm
@@ -19,8 +23,6 @@ module Features.Layout.Settings
 
 import Prelude
 
-import Domain.Slope (tickDimensions)
-
 import Data.String as String
 import Domain.Geometry
   ( Units
@@ -28,14 +30,14 @@ import Domain.Geometry
   , divideRoundingUp
   , fromInt
   , halfRoundedUp
+  , negateUnits
   , times
   )
-import Domain.Primitive (Pattern(..))
+import Domain.Slope (tickDimensions)
 
--- | The constants of layout. `textGap` is the space between the center
--- | of a line and the baseline of the text written on it; `hangGap` is
--- | the least distance from the center of a line down to the highest
--- | corner of the text box of a slant's word hanging from it;
+-- | The constants of layout. `textGap` is the space from a Primary line's
+-- | center to the text baseline. Other strokes keep the same edge gap.
+-- | `hangGap` sets the minimum drop for legs and joined modifiers' labels;
 -- | `wordPadding` lies at each end of a slot's words; `attachmentGap` is
 -- | the least distance between two slants' attachment points;
 -- | `slantExtension` is how far a slant runs past the end of its word;
@@ -51,11 +53,12 @@ type Settings =
   , hangGap ∷ Units
   , slotGap ∷ Units
   , wordPadding ∷ Units
-  , subjectDividerRise ∷ Units
-  , subjectDividerDrop ∷ Units
-  , objectDividerRise ∷ Units
+  , subjectDividerRise ∷ MarkLength
+  , subjectDividerDrop ∷ MarkLength
+  , objectDividerRise ∷ MarkLength
+  , complementDividerRise ∷ MarkLength
   , attachmentGap ∷ Units
-  , slantExtension ∷ Units
+  , slantExtension ∷ MarkLength
   , possessiveLeg ∷ Units
   , bandHeight ∷ Units
   , margin ∷ Units
@@ -63,7 +66,18 @@ type Settings =
   }
 
 -- | How a line of one role is drawn.
-type Line = { width ∷ Units, pattern ∷ Pattern }
+type Line = { width ∷ Units, dashed ∷ Boolean }
+
+-- | A measure that scales with the font's tall letter, or a length in
+-- | layout units supplied by a caller.
+data MarkLength = HundredthsOfTallLetter Int | FixedLength Units
+
+derive instance Eq MarkLength
+
+instance Show MarkLength where
+  show (HundredthsOfTallLetter count) = shownWith "HundredthsOfTallLetter"
+    (show count)
+  show (FixedLength length) = shownWith "FixedLength" (show length)
 
 -- | A setting out of range, named by its field (a line by its role), or
 -- | a relation between settings and metrics that does not hold, named by
@@ -106,9 +120,6 @@ threeEighths = { numerator: 3, denominator: 8 }
 fiveEighths ∷ Fraction
 fiveEighths = { numerator: 5, denominator: 8 }
 
-sevenEighths ∷ Fraction
-sevenEighths = { numerator: 7, denominator: 8 }
-
 threeHalves ∷ Fraction
 threeHalves = { numerator: 3, denominator: 2 }
 
@@ -116,39 +127,79 @@ threeHalves = { numerator: 3, denominator: 2 }
 primaryStroke ∷ Fraction
 primaryStroke = { numerator: 3, denominator: 32 }
 
+-- | The gap from a stroke's edge to its letters (G2b ruling 4).
+textEdgeGap ∷ Fraction
+textEdgeGap = { numerator: 3, denominator: 32 }
+
 -- | The Secondary and Connector stroke width (G2a ruling 4).
 lightStroke ∷ Fraction
 lightStroke = { numerator: 3, denominator: 64 }
 
--- | The settings for any font at a size (T04b rulings 1 and 2): the text
--- | gap is Primary width / 2 + em / 16, so a word's body sits a sixteenth
--- | of an em above its line and its descenders pass through it, as on
--- | ruled paper; the hang gap is Primary width / 2 + 3/8 em; every other
--- | spacing is a fraction of the em; each half and fraction is rounded up
--- | to a whole unit, so the style scales with its font. At 1600 the stroke
--- | fractions give T03's widths.
+-- | One whole layout unit in the units used by `markLength`.
+hundredths ∷ Int
+hundredths = 100
+
+-- | The divider and tick heights from their line (G2b ruling 2).
+subjectHeight ∷ MarkLength
+subjectHeight = HundredthsOfTallLetter 65
+
+objectHeight ∷ MarkLength
+objectHeight = HundredthsOfTallLetter 77
+
+complementHeight ∷ MarkLength
+complementHeight = HundredthsOfTallLetter 84
+
+-- | The modifier's tail after the word (G2b ruling 5).
+modifierTail ∷ MarkLength
+modifierTail = HundredthsOfTallLetter 46
+
+-- | The measure in hundredths of a layout unit before rounding.
+markLength ∷ Units → MarkLength → Units
+markLength tallLetter (HundredthsOfTallLetter count) = times count tallLetter
+markLength _ (FixedLength length) = times hundredths length
+
+-- | G2b rulings 4 and 9: keep the same gap beyond every stroke's
+-- | half-width, rounding each half-width up to a whole unit.
+gapForWidth ∷ Settings → Units → Units
+gapForWidth settings width = settings.textGap <> halfRoundedUp width
+  <> negateUnits (halfRoundedUp settings.lines.primary.width)
+
+-- | G2b ruling 2: round the distance from the center of the baseline
+-- | to the nearest step of the complement tick.
+tickRise ∷ Units → Units → MarkLength → Units
+tickRise tallLetter halfWidth length = times fall steps
+  where
+  fall = tickDimensions.fall
+  rise = markLength tallLetter length <> times hundredths halfWidth
+  lattice = hundredths * fall
+  steps = divideRoundingDown (rise <> fromInt (lattice / 2)) lattice
+
+-- | G2b rulings 2, 4 and 5 set the divider heights, text gap and slant
+-- | extension. The hang gap for legs and coordinations stays at Primary
+-- | width / 2 + 3/8 em. Fractions of the em are rounded up.
 -- | The family is the serif stack alone; a drawing in a configured font
 -- | names it first (`fontFamilyFor`).
 settingsAt ∷ Units → Settings
 settingsAt fontSize =
   { fontSize
   , fontFamily: serifStack
-  , textGap: halfRoundedUp primaryWidth <> ofEm sixteenth
+  , textGap: halfRoundedUp primaryWidth <> ofEm textEdgeGap
   , hangGap: halfRoundedUp primaryWidth <> ofEm threeEighths
   , slotGap: ofEm half
   , wordPadding: ofEm quarter
-  , subjectDividerRise: ofEm sevenEighths
-  , subjectDividerDrop: ofEm sevenEighths
-  , objectDividerRise: ofEm sevenEighths
+  , subjectDividerRise: subjectHeight
+  , subjectDividerDrop: subjectHeight
+  , objectDividerRise: objectHeight
+  , complementDividerRise: complementHeight
   , attachmentGap: ofEm half
-  , slantExtension: ofEm quarter
+  , slantExtension: modifierTail
   , possessiveLeg: ofEm threeHalves
   , bandHeight: ofEm quarter
   , margin: ofEm fiveEighths
   , lines:
-      { primary: { width: primaryWidth, pattern: Solid }
-      , secondary: { width: lightWidth, pattern: Solid }
-      , connector: { width: lightWidth, pattern: Dotted }
+      { primary: { width: primaryWidth, dashed: false }
+      , secondary: { width: lightWidth, dashed: false }
+      , connector: { width: lightWidth, dashed: true }
       }
   }
   where
@@ -156,20 +207,9 @@ settingsAt fontSize =
   lightWidth = ofEm lightStroke
   ofEm fraction = fractionOf fraction fontSize
 
--- | How high the complement divider stands: the object divider's rise
--- | rounded down to whole steps of the tick's slope, so that its top is
--- | a whole point (P3-T01 ruling 3). Layout draws it
--- | (`Features.Layout.Dividers`) and the style checks that it shows
--- | (`Features.Layout.StyleChecks`).
-complementDividerRise ∷ Settings → Units
-complementDividerRise settings =
-  times fall (divideRoundingDown settings.objectDividerRise fall)
-  where
-  fall = tickDimensions.fall
-
 -- | A sixteenth of the settings' em, rounded up to a whole unit: the
--- | clearance a word's body keeps above its line, and a slant's word
--- | below the descenders above it (T04b rulings 1 and 2).
+-- | clearance a slant's word keeps below the descenders above it
+-- | (G2b ruling 10), and the margin used for other collisions.
 sixteenthOfEm ∷ Settings → Units
 sixteenthOfEm settings = fractionOf sixteenth settings.fontSize
 

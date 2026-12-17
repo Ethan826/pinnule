@@ -9,7 +9,7 @@ import Data.Maybe (Maybe)
 import Domain.Geometry (boxOf, fromInt)
 import Domain.Primitive (Drawing, Pattern(..), Primitive(..), mkStroke)
 import Test.Deferred (deferred)
-import Test.Format.Svg.Fixtures (documentOf, render, style)
+import Test.Format.Svg.Fixtures (documentOf, render, sampleDash, style)
 import Test.Generators (at)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions.String (shouldContain)
@@ -21,17 +21,17 @@ svgCurveSpec = describe "Format.Svg, curves" do
       ( "<path d=\"M 0.100 -0.200 Q -0.051 0.350 0.100 0.500\""
           <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.075\"/>\n"
       )
-  it "gives a dotted curve the dash and gap of its width" $ deferred \_ →
-    documentOf (render style (curveDrawing Dotted)) `shouldContain`
+  it "writes a dashed curve's dash and gap" $ deferred \_ →
+    documentOf (render style (curveDrawing sampleDash)) `shouldContain`
       ( "<path d=\"M 0.100 -0.200 Q -0.051 0.350 0.100 0.500\""
           <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.075\""
-          <> " stroke-dasharray=\"0.075 0.075\"/>\n"
+          <> " stroke-dasharray=\"0.650 0.303\"/>\n"
       )
-  it "prints the production light width and both dotted lengths"
+  it "keeps the dash and gap when only the stroke width changes"
     $ deferred \_ →
-        documentOf (render style (curveAt 750 Dotted)) `shouldContain`
+        documentOf (render style (curveAt 750 sampleDash)) `shouldContain`
           ( "stroke-width=\"0.750\""
-              <> " stroke-dasharray=\"0.750 0.750\"/>\n"
+              <> " stroke-dasharray=\"0.650 0.303\"/>\n"
           )
 
 -- | One curve, bulging left, in a box that holds it.

@@ -1,7 +1,7 @@
 -- | A relative possessive's connector as a drawing shows it, read from
 -- | its primitives alone (P3-T02c ruling 4): the one connector ends at a
--- | port; a level dotted leg runs right from the port to the middle of a
--- | solid slant along (3, 4), touching it there (R4); the leg meets no
+-- | port; a level dashed leg runs right from the port to the middle of a
+-- | solid slant along (33, 56), touching it there (R4); the leg meets no
 -- | other stroke or label, apart from the slant's own word, whose
 -- | descender band it may enter where no glyph has ink, as the clearance
 -- | oracle checks (R7, `Test.DrawingChecks`), and a word whose ink
@@ -59,7 +59,7 @@ whoseFaults rule drawing = case connectorsOf drawing of
 -- | The faults of the drawing's one connector and its leg.
 oneConnector ∷ Rule → Drawing → Segment → Array String
 oneConnector rule drawing connector = maybe
-  [ "no level dotted leg leaves the port" ]
+  [ "no level dashed leg leaves the port" ]
   (legFaults rule drawing connector)
   (legOf drawing connector)
 
@@ -67,7 +67,7 @@ oneConnector rule drawing connector = maybe
 countFault ∷ Array Segment → Array String
 countFault found = [ show (Array.length found) <> " connectors, not 1" ]
 
--- | The level dotted stroke that leaves the connector's port to the
+-- | The level dashed stroke that leaves the connector's port to the
 -- | right, if any.
 legOf ∷ Drawing → Segment → Maybe Segment
 legOf drawing connector = Array.find leaving
@@ -76,7 +76,7 @@ legOf drawing connector = Array.find leaving
   leaving segment = segment.from == connector.to
     && y segment.to == y segment.from
     && x segment.to > x segment.from
-    && strokePattern segment.stroke == Dotted
+    && strokePattern segment.stroke /= Solid
 
 -- | The faults of the leg and the port it leaves.
 legFaults ∷ Rule → Drawing → Segment → Segment → Array String
@@ -85,7 +85,7 @@ legFaults rule drawing connector leg = maybe
   (slantFaults rule drawing connector leg)
   (slantOf drawing leg)
 
--- | The solid slant along (3, 4) the leg ends on, if any.
+-- | The solid slant along (33, 56) the leg ends on, if any.
 slantOf ∷ Drawing → Segment → Maybe Segment
 slantOf drawing leg =
   Array.find (through leg.to) (Array.concatMap segmentsOf drawing.primitives)
@@ -101,7 +101,8 @@ slantFaults rule drawing connector leg slant =
       "the port's ray meets the clause"
     <> check (atLeast || not clearsRight) "the port could stand further right"
     <> check (legLength >= toBigInt rule.leastLeg) "the leg is too short"
-    <> check (drop `mod` BigInt.fromInt 4 == zero) "the drop is off the lattice"
+    <> check (drop `mod` BigInt.fromInt 56 == zero)
+      "the drop is off the lattice"
   where
   ends = { anchor: connector.from, port: connector.to }
   legLength = x leg.to - x leg.from
@@ -117,13 +118,13 @@ slantFaults rule drawing connector leg slant =
     true → Just (nameOf primitive)
     false → Nothing
 
--- | Whether the segment is a solid stroke down along (3, 4) through the
+-- | Whether the segment is a solid stroke down along (33, 56) through the
 -- | point, its ends included.
 through ∷ Point → Segment → Boolean
 through point segment = strokePattern segment.stroke == Solid
-  && dx * four == dy * three
+  && dx * fall == dy * runPart
   && dx > zero
-  && (x point - x segment.from) * four == (y point - y segment.from) * three
+  && (x point - x segment.from) * fall == (y point - y segment.from) * runPart
   && y point >= y segment.from
   && y point <= y segment.to
   where
@@ -131,21 +132,21 @@ through point segment = strokePattern segment.stroke == Solid
   dy = y segment.to - y segment.from
 
 -- | The slant's middle as R4 places it: the whole number of steps of
--- | (3, 4) from its top nearest half its steps, the upper where two are as
+-- | (33, 56) from its top nearest half its steps, the upper where two are as
 -- | near.
 middleOf ∷ Segment → Point
 middleOf slant = Point
-  { x: fromBigInt (x slant.from + three * halfSteps)
-  , y: fromBigInt (y slant.from + four * halfSteps)
+  { x: fromBigInt (x slant.from + runPart * halfSteps)
+  , y: fromBigInt (y slant.from + fall * halfSteps)
   }
   where
-  halfSteps = ((x slant.to - x slant.from) / three) / BigInt.fromInt 2
+  halfSteps = ((x slant.to - x slant.from) / runPart) / BigInt.fromInt 2
 
-three ∷ BigInt
-three = BigInt.fromInt 3
+runPart ∷ BigInt
+runPart = BigInt.fromInt 33
 
-four ∷ BigInt
-four = BigInt.fromInt 4
+fall ∷ BigInt
+fall = BigInt.fromInt 56
 
 -- | Whether the primitive is the label the slant carries as its own line
 -- | (`Test.OwnLine`).

@@ -6,19 +6,23 @@
 module Test.ConnectorLines
   ( linesAt
   , linesUnder
+  , labelLine
   ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), maybe)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Point(..), Units, displace, offsetBetween)
-import Domain.Primitive (Corner, Primitive(..), Segment)
+import Domain.Geometry (Point(..), Units, displace, offsetBetween, toBigInt)
+import Domain.Primitive (Corner, Label, Primitive(..), Segment)
 import Domain.Shear (Stroke)
 import Domain.Translation (translateCornerPoint)
+import Features.Layout.Style (Style, settingsOf)
 import Features.Layout.StrokePolygon (levelPolygon)
-import Test.DrawingShapes (labelOf)
+import JS.BigInt (BigInt)
+import Test.DrawingShapes (labelOf, segmentsOf)
+import Test.OwnLine (zoneCrossers)
 
 -- | The strokes of the fragment the point sits on, as the fragment drew
 -- | them: each line, or part of a corner, drawn level through the point,
@@ -44,6 +48,19 @@ linesUnder text whole point part = case startOf part, startOf whole of
     (Array.mapMaybe labelOf fragment.primitives)
   brought before after = map (translateCornerPoint (offsetBetween after before))
     <$> linesAt (displace point (offsetBetween before after)) whole
+
+-- | The carrier below a phrase's label is already drawn. A plain slot's
+-- | carrier is still to be laid, at the configured primary gap.
+labelLine ∷ Style → Fragment → Label → BigInt → Point
+labelLine style fragment label advance = Point { x: start.x, y: carrierY }
+  where
+  Point start = label.start
+  gap = (settingsOf style).textGap
+  segments = Array.concatMap segmentsOf fragment.primitives
+  carrier =
+    (zoneCrossers { label, advance, textGap: toBigInt gap } segments).carrier
+  carrierY = maybe (start.y <> gap) (yOf <<< _.from)
+    (carrier >>= Array.index segments)
 
 -- | The straight parts of a line or a corner, each in the order drawn.
 partsOf ∷ Primitive → Array Segment

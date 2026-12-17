@@ -10,7 +10,7 @@
 -- |   "bells" at x=204.95.
 -- | - D12 to D14 as the owner approved them (correction 5's tree).
 -- |
--- | The hashes pin the G2a unit change. The drawings go to
+-- | The hashes pin the marks approved for G2b. The drawings go to
 -- | `.build/kept/<metric>/<ID>.svg`.
 module Test.KeptDrawings (keptDrawingsSpec) where
 
@@ -36,7 +36,8 @@ type Drawn = { id ∷ String, text ∷ String }
 
 keptDrawingsSpec ∷ Spec Unit
 keptDrawingsSpec = describe "drawings correction 6 keeps" do
-  it "draws a fork conjunct's object, phrase or subject relative as the base"
+  it
+    "keeps G2b's object, phrase and subject relatives on fork conjuncts"
     $ deferred \_ → hashesOf forkRows >>= (_ `shouldEqual` forkHashes)
   it "draws D12 to D14 as approved"
     $ deferred \_ → do
@@ -80,32 +81,32 @@ forkRows =
   , { id: "bells-with-which", text: bellsWithWhich }
   ]
 
--- | G2a's hash lines for `forkRows`.
+-- | G2b's hash lines for `forkRows`.
 forkHashes ∷ Array String
 forkHashes = linesOf (map _.id forkRows)
-  [ "d45e4614337e46d540263c7840f338c29cdc69605249190e3dfd54a4b73e4c93"
-  , "9fffe9e061437d76219d9378fd29b51001e3a19fcbbfc69ed098cd7c8421059e"
-  , "654b0db495eeed00782fbfa7f62df59796ba86d9e351c7e5cd8e7fbefb666f91"
-  , "0d6e041862b4f115115ede4157307bdd865f55371d1fc6e7dcd94541f43ac0f5"
-  , "75f60af6921b283af77c714e351fc383c0ecb6a3cf8a783be79e222757756698"
+  [ "4334a2cdec4db76e94a0673e97fcf6ec97104d4523083430843c205bf85b150b"
+  , "698559c535eb2ae58dafe893e83b82b353ae880e368334be294172f72d40f011"
+  , "479a38939d8b9b4c63e1d5fe35c52b3404272e181949cd1591aa556fa4e3aed9"
+  , "d5ba9983ae8b48c18d28f55a2a286cbc1554395c2e9754500397677f4f8f407c"
+  , "0857506920b9c19604cd84ffefca63865a5c812cef08c6b1f1e2d989e9b9ad5b"
   ]
-  [ "94dc2f9b0db0c892605be5ea6845a287584b2db3eb2a60997986cbb63d4b94c7"
-  , "5ed4fc7af4d82d2521c0108e471f66415a50890c4f274ac7a8823b9e3b68a714"
-  , "c405fc3945c647630daa0b6112ba1171ee6658514bfd2b24dd953b9c82f8f7b7"
-  , "ad5457889ba5f0c359b17a0be35ce81deddc55b2afc7b0e6ef31c67bea040645"
-  , "dd1f9de89ab84ac880a1c8d4d26d5cd03fa6af9e245d359012321aef54fc9695"
+  [ "a2e7feaad51cce1e9c0efec677d7b82f532d26637eca3f37d124232fefc4fc1a"
+  , "6b829a60a3225502e336abbdd1e07b8a63052d9732ead1ea3d0ecd7bf67b4dba"
+  , "4a4ee39d33f419649e8946e75e0c9056958a24af61fa376fea1735a3fffb81b9"
+  , "90633af280d7ea4cb3243e00f3df5e79c8cfabd218850b57d2588f58bbf0626f"
+  , "a989321db01f24dbf4b6d8035ec5b9ef03bb2e79b5f0beaf03fdbeba551a5893"
   ]
 
--- | G2a's hash lines of D12 to D14.
+-- | G2b's hash lines of D12 to D14.
 corpusHashes ∷ Array String
 corpusHashes = linesOf [ "D12", "D13", "D14" ]
-  [ "5d86e0d17b04d2c420b26afc11c34eef6b803bddee9d6bfae28f95d1b7fed8f5"
-  , "a0d76340e5090fe96b14a17f8074230a94de2462487a17f28864454842a3ccd2"
-  , "4a537672b5b12f43aa930a1f51da77f7b6da9dab82230c827805449e34936d8c"
+  [ "f25df2ec8bebceb0c1fc99a1c9cb8542f0d2f4ef832de898b4ba2d5df9780af8"
+  , "740a0ba8564e94d6301006791830b7e51a699010f3d534b961074ae1eefcfc05"
+  , "0963d4f6d0e565c571aa4bbcb4312c1b43590e8bf7b985c578809ed67230e97f"
   ]
-  [ "d9dcf8266b33607adfd5ccf2ec3c6798816418ec79f8898716b8065856f36c6f"
-  , "9885e5c5958f14ac1b96f422a6429c056cdfaa9f160f6ff7e89f4d5bc9435082"
-  , "9858a96337848c3af80b46a894371fc1d201ce731be63c8ba1984560b5954cc5"
+  [ "09ba11f0cbd7c7a5c98ce8d267eae0f861fed4b550fb644a19a016859cc20ea8"
+  , "1f31e7af1a27d919323c352bd51afe778eac6006d51e3e757b52ce24a0e19ba4"
+  , "a8ab4ed24ccc4593f6b702a87338fe8d4c5980812789de565a2932760925da9a"
   ]
 
 -- | The hash lines of the rows named, given their EB Garamond hashes and

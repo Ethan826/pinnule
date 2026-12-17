@@ -15,8 +15,8 @@ import Prelude
 
 import Data.Array as Array
 import Data.Either (either)
-import Data.Maybe (Maybe(..), maybe)
-import Domain.Geometry (Point(..), toBigInt)
+import Data.Maybe (maybe)
+import Domain.Geometry (toBigInt)
 import Domain.Primitive
   ( Label
   , Segment
@@ -28,17 +28,14 @@ import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingShapes (placedStroke)
-import Test.Overlap (Polygon, strokeRectangle)
+import Test.Overlap (Polygon, inParts, strokeRectangle, unitAtScale)
 import Test.OverlapMargin (apartBy)
 
--- | A descender box as a rectangle in tenths, and its character.
+-- | A descender box as a rectangle in oracle parts, and its character.
 type Descender = { character ∷ String, polygon ∷ Polygon }
 
 sixteen ∷ BigInt
 sixteen = BigInt.fromInt 16
-
-ten ∷ BigInt
-ten = BigInt.fromInt 10
 
 -- | Each slant, of those given as hanging from the label's own line, that
 -- | comes within an em / 16 of one of the label's descender boxes, as a
@@ -77,15 +74,19 @@ faultOf margin label slant descender = (placedStroke slant).name
   <> " in label "
   <> show label.text
 
--- | The label's descender boxes, each a rectangle in tenths from its
+-- | The label's descender boxes, each a rectangle in oracle parts from its
 -- | baseline down, turned with the label, and the character it belongs
--- | to; none for a label whose direction has no whole length in tenths.
+-- | to; none for a label whose direction has no whole length in oracle parts.
 descenderShapes ∷ TextMetrics → Label → Array Descender
-descenderShapes metrics label = maybe [] boxesAlong (unitOf label)
+descenderShapes metrics label = maybe [] boxesAlong (unitAtScale direction)
   where
   boxesAlong unit = either (const []) (map (shapeOf unit))
     (metrics.descenders label.text)
-  start = startOf label.start
+  start = inParts label.start
+  direction =
+    { x: BigInt.fromInt (directionX label.direction)
+    , y: BigInt.fromInt (directionY label.direction)
+    }
   shapeOf unit descender =
     { character: descender.character
     , polygon:
@@ -96,26 +97,6 @@ descenderShapes metrics label = maybe [] boxesAlong (unitOf label)
         ]
     }
   corner unit along across =
-    { x: ten * start.x + along * unit.x - across * unit.y
-    , y: ten * start.y + along * unit.y + across * unit.x
+    { x: start.x + along * unit.x - across * unit.y
+    , y: start.y + along * unit.y + across * unit.x
     }
-
--- | A unit along the label's direction in tenths: whole for a direction
--- | of length 1, ten times it, or of length 5, twice it.
-unitOf ∷ Label → Maybe { x ∷ BigInt, y ∷ BigInt }
-unitOf label = map scaled (tenthsPerLength (dx * dx + dy * dy))
-  where
-  dx = BigInt.fromInt (directionX label.direction)
-  dy = BigInt.fromInt (directionY label.direction)
-  scaled factor = { x: factor * dx, y: factor * dy }
-
--- | Tenths of a unit per unit of a direction's length, given its square:
--- | ten for a length of 1, two for a length of 5.
-tenthsPerLength ∷ BigInt → Maybe BigInt
-tenthsPerLength lengthSquared
-  | lengthSquared == one = Just ten
-  | lengthSquared == BigInt.fromInt 25 = Just (BigInt.fromInt 2)
-  | otherwise = Nothing
-
-startOf ∷ Point → { x ∷ BigInt, y ∷ BigInt }
-startOf (Point point) = { x: toBigInt point.x, y: toBigInt point.y }

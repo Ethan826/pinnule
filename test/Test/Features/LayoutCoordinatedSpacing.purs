@@ -1,14 +1,10 @@
--- | The spacing of coordinated modifiers is the least that meets its
--- | margins (P2-T04b ruling 3), each checked against the margin with the
--- | separating-axis measure layout keeps (`Features.Layout.Clearance`) on
--- | polygons the test builds itself (`Test.Overlap`), and one unit less
--- | shown to fail it. Worked with the fixed metric at 1600 and the
--- | fixtures' settings: an em / 16 of 100, a label box from 400 (the hang
--- | gap) to 2000 below the line (ascent 1280, descent 320), the dotted
--- | stroke 75 wide, so its center at 2000 + 100 + 38 = 2138; conjuncts
--- | hang ceil(2138 / 4) = 535 steps down; "(and)" advances 4800, and its
--- | gap is ceil((6 × 2000 + 10 × 100 + 5 × 75) / 8) = 1672, plus 4800,
--- | plus ceil((10 × 100 + 5 × 75 - 6 × 400) / 8) = -128: 6344.
+-- | A coordinated label's top is 400 below the line and its box ends at
+-- | 2000. The dash lies at 2000 + 100 + 38 = 2138. The slants take
+-- | ceil(2138/56) = 39 steps down to it. Project the lower-left and
+-- | upper-right corners against the adjacent slants: the two margins
+-- | are ceil((66 × 2000 + 130 × 100 + 65 × 75)/112) = 1339 and
+-- | ceil((130 × 100 + 65 × 75 - 66 × 400)/112) = -76. Add the
+-- | label's 4800 advance to get a gap width of 6063.
 module Test.Features.LayoutCoordinatedSpacing
   ( layoutCoordinatedSpacingSpec
   ) where
@@ -38,7 +34,13 @@ import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.Generators (at)
 import Test.LayoutFixtures (checkedStyle, fixtureSettings, referenceStyle)
-import Test.Overlap (Polygon, Vertex, strokeRectangle, textQuadrilateral)
+import Test.Overlap
+  ( Polygon
+  , Vertex
+  , partsPerUnit
+  , strokeRectangle
+  , textQuadrilateral
+  )
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -49,20 +51,20 @@ layoutCoordinatedSpacingSpec =
       withMargins \margins → do
         labelBaseline margins `shouldEqual` fromInt 1680
         lineDepth margins `shouldEqual` fromInt 2138
-        hangingSteps margins `shouldEqual` fromInt 535
-        gapWidth margins (fromInt 4800) `shouldEqual` fromInt 6344
-        labelOffset margins (fromInt 6344) (fromInt 4800)
-          `shouldEqual` fromInt 1672
-    it "stands the dotted line where the label clears it, and no higher" do
+        hangingSteps margins `shouldEqual` fromInt 39
+        gapWidth margins (fromInt 4800) `shouldEqual` fromInt 6063
+        labelOffset margins (fromInt 6063) (fromInt 4800)
+          `shouldEqual` fromInt 1339
+    it "stands the dashed line where the label clears it, and no higher" do
       withMargins \margins → do
         labelClearsLine margins (lineDepth margins) `shouldEqual` Just true
         labelClearsLine margins (lineDepth margins <> fromInt (-1))
           `shouldEqual` Just false
-    it "hangs the conjuncts at the first step at or below the dotted line" do
+    it "hangs the conjuncts at the first step at or below the dashed line" do
       withMargins \margins → do
-        (times 4 (hangingSteps margins) >= lineDepth margins)
+        (times 56 (hangingSteps margins) >= lineDepth margins)
           `shouldEqual` true
-        (times 4 (hangingSteps margins <> fromInt (-1)) < lineDepth margins)
+        (times 56 (hangingSteps margins <> fromInt (-1)) < lineDepth margins)
           `shouldEqual` true
     it "keeps labels an em / 16 below a heavy line, hang gap 76, text gap 500"
       do
@@ -112,12 +114,12 @@ labelClearsHanging style margins moved = do
     { from: at (-10000) 0, to: at 10000 0, stroke: heaviestStroke style }
   pure (clearBeyond margins.hair line (map (lowered moved) label))
 
--- | Whether "(and)"'s box lies an em / 16 above a dotted stroke 75 wide
+-- | Whether "(and)"'s box lies an em / 16 above a dashed stroke 75 wide
 -- | whose center is at the depth given.
 labelClearsLine ∷ Margins → Units → Maybe Boolean
 labelClearsLine margins depth = do
   label ← labelAt margins (fromInt 0)
-  stroke ← mkStroke (fromInt 75) Dotted
+  stroke ← mkStroke (fromInt 75) (Dashed { on: fromInt 650, off: fromInt 303 })
   line ← strokeRectangle
     { from: at (-10000) 0, to: at 10000 0, stroke }
   pure (clearBeyond margins.hair label (map (lowered depth) line))
@@ -133,7 +135,7 @@ clears
 clears margins width offset = do
   label ← labelAt margins offset
   stroke ← mkStroke (fromInt 75) Solid
-  slant ← strokeRectangle { from: at 0 0, to: at 1605 2140, stroke }
+  slant ← strokeRectangle { from: at 0 0, to: at 1782 3024, stroke }
   pure
     { left: clearBeyond margins.hair slant label
     , right: clearBeyond margins.hair label (map (shifted width) slant)
@@ -160,4 +162,4 @@ lowered ∷ Units → Vertex → Vertex
 lowered y vertex = vertex { y = vertex.y + inCornerParts y }
 
 inCornerParts ∷ Units → BigInt
-inCornerParts units = BigInt.fromInt 10 * toBigInt units
+inCornerParts units = partsPerUnit * toBigInt units

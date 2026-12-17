@@ -222,7 +222,7 @@ plainMeasures style = measuresOf (topOf style) Nothing
 
 hungAt ∷ Style → Measures → PhraseBranch → Either LayoutFailure Fragment
 hungAt style measures = hungPhrase measures style
-  { attachment: at 0 0, role: Secondary, support: UnderWords }
+  { attachment: at 0 0, role: Secondary, support: UnderWords Primary }
 
 -- | Midway along the fragment's line, rounded down to a whole unit.
 middle ∷ Fragment → Point

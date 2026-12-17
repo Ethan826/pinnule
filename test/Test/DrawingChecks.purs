@@ -16,12 +16,13 @@
 -- |   the label's font size / 16 rounded up, from each glyph's descender
 -- |   box, measured as `Test.OverlapMargin.apartBy` measures, and
 -- |   equality is clear (`Test.DescenderChecks`);
--- | - a relative possessive's level dotted leg, from the end of a clause
+-- | - a relative possessive's level dashed leg, from the end of a clause
 -- |   connector onto a slanted label's own line, may cross that label's
 -- |   descender zone too (P3-T02c, owner ruling R7; `Test.OwnLeg`), with
 -- |   the same margin from each glyph's descender box turned with the
 -- |   label; it clears the body, and every other label's whole box;
--- | - no two labels' text boxes overlap;
+-- | - no two labels' boxes overlap. A slanted word hanging under a level
+-- |   word uses the tall-letter height for that pair (G2b ruling 10);
 -- | - its bounds hold each curve's ink box, and no curve's envelope meets
 -- |   a label's text box, decided by the separating axis test along the
 -- |   edge normals of both polygons (`Test.Overlap`, `Test.CurveShapes`;
@@ -68,7 +69,6 @@ import Test.DrawingShapes
   , curveOf
   , labelOf
   , meetFault
-  , pairs
   , placedCurve
   , placedJoin
   , placedStroke
@@ -79,7 +79,8 @@ import Test.DrawingShapes
 import Test.Metrics (advanceIn)
 import Test.OwnLeg (ownLegs)
 import Test.OwnLine (Crossers, zoneCrossers)
-import Test.Overlap (Polygon)
+import Test.Overlap (Polygon, partsPerUnit)
+import Test.SlantWordPairs (wordOverlaps)
 
 -- | A required box in whole units.
 type Corners = { least ∷ Vertex, greatest ∷ Vertex }
@@ -124,9 +125,7 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
     curve ← curves
     text ← texts
     meetFault " crosses " curve text
-  overlaps = do
-    pair ← pairs texts
-    meetFault " overlaps " pair.first pair.second
+  overlaps = wordOverlaps metrics (toBigInt textGap) segments labels
 
 -- | Each stroke crossing the label: its own line and the slants hanging
 -- | from it are checked against the body, every other stroke against the
@@ -154,9 +153,6 @@ crossingsOf metrics textGap segments label =
       (strokesAt (crossers.hanging <> crossers.continuing))
       <> legsNearDescenders metrics label (strokesAt legs)
 
-ten ∷ BigInt
-ten = BigInt.fromInt 10
-
 -- | A join's exact polygon rounded outward to whole units, which the
 -- | bounds must hold.
 joinRequirement ∷ Shape → Maybe { name ∷ String, corners ∷ Corners }
@@ -179,7 +175,7 @@ segmentRequirement segment =
   , corners: cornersOf (segmentBounds segment)
   }
 
--- | Ruling 4's box for a label: its exact corners (tenths) rounded
+-- | Ruling 4's box for a label: its exact corners (oracle parts) rounded
 -- | outward to units, and for a slanted label grown by the allowance.
 labelRequirement
   ∷ TextMetrics → Label → Maybe { name ∷ String, corners ∷ Corners }
@@ -203,14 +199,14 @@ allowanceFor advance = one + ceilingDivide
 
 roundedOutward ∷ Polygon → Corners
 roundedOutward polygon =
-  { least: { x: floorTenths (lowest _.x), y: floorTenths (lowest _.y) }
-  , greatest: { x: ceilTenths (highest _.x), y: ceilTenths (highest _.y) }
+  { least: { x: floorParts (lowest _.x), y: floorParts (lowest _.y) }
+  , greatest: { x: ceilParts (highest _.x), y: ceilParts (highest _.y) }
   }
   where
   lowest coordinate = fromMaybe zero (minimum (map coordinate polygon))
   highest coordinate = fromMaybe zero (maximum (map coordinate polygon))
-  floorTenths value = value / ten
-  ceilTenths value = ceilingDivide value ten
+  floorParts value = value / partsPerUnit
+  ceilParts value = ceilingDivide value partsPerUnit
 
 grown ∷ BigInt → Corners → Corners
 grown amount corners =

@@ -4,7 +4,7 @@
 -- | port's upward ray, as wide as the connector's reach and a margin each
 -- | side, clears the shapes between its port and its anchor's line. The
 -- | ray is a strip along (-3, -4), decided by the separating axis test
--- | (`Test.Overlap`) in fortieths of a unit, so its reach is exact; the
+-- | (`Test.Overlap`) in sheared parts of a unit, so its reach is exact; the
 -- | strokes through its two ends are the lines it starts and ends on.
 module Test.RelativeDrawn
   ( Clearing
@@ -82,7 +82,7 @@ rayClears ∷ TextMetrics → Clearing → Drawing → Ends → Boolean
 rayClears metrics clearing drawing ends = Array.all clear shapes
   where
   strip = rayStrip clearing ends
-  clear polygon = not (interiorsMeet strip (inFortieths polygon))
+  clear polygon = not (interiorsMeet strip (inShearedScale polygon))
   shapes = Array.mapMaybe _.polygon
     ( map placedStroke (Array.filter crossable segments)
         <> map (placedText metrics)
@@ -102,32 +102,32 @@ rayClears metrics clearing drawing ends = Array.all clear shapes
   theConnector segment = segment.from == ends.anchor
     && y segment.from /= y segment.to
 
--- | The strip in fortieths: from the port's height to the anchor's, its
+-- | The strip in sheared parts: from the port's height to the anchor's, its
 -- | u the port's, give or take the reach and the margin.
 rayStrip ∷ Clearing → Ends → Polygon
 rayStrip clearing ends =
   [ at (portX - half) portY
   , at (portX + half) portY
-  , at (portX + half - rise * three) anchorY
-  , at (portX - half - rise * three) anchorY
+  , at (portX + half - rise * runPart) anchorY
+  , at (portX - half - rise * runPart) anchorY
   ]
   where
-  forty = BigInt.fromInt 40
-  three = BigInt.fromInt 3
+  shearedUnit = BigInt.fromInt 531440
+  runPart = BigInt.fromInt 33
   half = toShearedParts
     (connectorReach clearing.width <> fromUnits clearing.margin)
-  portX = forty * x ends.port
-  portY = forty * y ends.port
-  anchorY = forty * y ends.anchor
-  rise = (portY - anchorY) / BigInt.fromInt 4
+  portX = shearedUnit * x ends.port
+  portY = shearedUnit * y ends.port
+  anchorY = shearedUnit * y ends.anchor
+  rise = (portY - anchorY) / BigInt.fromInt 56
   at u v = { x: u, y: v }
 
--- | A polygon in tenths, in fortieths.
-inFortieths ∷ Polygon → Polygon
-inFortieths = map scaled
+-- | A polygon in corner parts, in sheared parts.
+inShearedScale ∷ Polygon → Polygon
+inShearedScale = map scaled
   where
-  scaled vertex = { x: four * vertex.x, y: four * vertex.y }
-  four = BigInt.fromInt 4
+  scaled vertex = { x: scale * vertex.x, y: scale * vertex.y }
+  scale = BigInt.fromInt 56
 
 -- | The point moved left by the units given.
 movedLeft ∷ Int → Point → Point

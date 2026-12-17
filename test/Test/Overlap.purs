@@ -1,7 +1,6 @@
--- | Exact overlap of convex polygons, for the clearance tests (T03 ruling
--- | 5). Coordinates are in tenths of a unit, so that a stroke along
--- | (3, 4), whose corners lie (-4, 3) / 10 of its width from its ends, has
--- | whole corners even for an odd width: half a width is kept exactly,
+-- | Exact overlap of convex polygons for the clearance tests. One unit
+-- | has 9490 parts, twice the LCM of 5, 65 and 73. Half a stroke width
+-- | along any of the three print slopes has whole coordinates at this scale,
 -- | never rounded (T03 F3). The decision is the separating axis test
 -- | (de Berg et al., Computational Geometry, 3rd ed., 2008; Gottschalk,
 -- | Lin and Manocha, "OBBTree", SIGGRAPH 1996): two convex polygons are
@@ -17,7 +16,9 @@ module Test.Overlap
   , strokeRectangle
   , miterJoin
   , textQuadrilateral
-  , inTenths
+  , inParts
+  , partsPerUnit
+  , unitAtScale
   ) where
 
 import Prelude
@@ -61,15 +62,13 @@ interiorsMeet a b = not (any separates (edgeNormals a <> edgeNormals b))
   where
   separates axis = apartAlong axis a b
 
--- | The rectangle a butt-capped stroke covers, in tenths: the segment
--- | moved exactly half the width to each side. `Nothing` for a segment
--- | that is not horizontal, vertical or along a multiple of (3, 4), whose
--- | length would not be a whole number.
+-- | The rectangle a butt-capped stroke covers, or no rectangle for a
+-- | stroke outside the known directions.
 strokeRectangle ∷ Segment → Maybe Polygon
 strokeRectangle segment = rectangleOf <$> sideOffset width along
   where
-  from = inTenths segment.from
-  to = inTenths segment.to
+  from = inParts segment.from
+  to = inParts segment.to
   along = { x: to.x - from.x, y: to.y - from.y }
   width = toBigInt (strokeWidth segment.stroke)
   rectangleOf side =
@@ -79,12 +78,12 @@ strokeRectangle segment = rectangleOf <$> sideOffset width along
     , shift from (opposite side)
     ]
 
--- | The join a corner adds to its strokes' rectangles, in tenths: the
+-- | The join a corner adds to its strokes' rectangles: the
 -- | corner, the outer corners of the two strokes' ends there, and between
 -- | them the miter's tip (SVG 1.1, `stroke-linejoin`), h (L2 a + L1 b) /
 -- | (L1 L2 + a · b) from the corner for half width h and outer normals
 -- | a and b of lengths L1 and L2, rounded away from the corner; the bevel
--- | past the miter limit of 2; `Nothing` in line or off the 4 directions.
+-- | past the miter limit of 2, or no join for a straight line.
 miterJoin ∷ Corner → Maybe Polygon
 miterJoin corner = do
   firstLength ← exactLength first
@@ -103,9 +102,9 @@ miterJoin corner = do
     outline = Just ([ at ] <> ends)
   if turn == zero then Nothing else outline
   where
-  at = inTenths corner.corner
-  from = inTenths corner.from
-  to = inTenths corner.to
+  at = inParts corner.corner
+  from = inParts corner.from
+  to = inParts corner.to
   first = { x: at.x - from.x, y: at.y - from.y }
   second = { x: to.x - at.x, y: to.y - at.y }
   width = toBigInt (strokeWidth corner.stroke)
@@ -116,7 +115,8 @@ outerNormal turn direction
   | turn < zero = { x: negate direction.y, y: direction.x }
   | otherwise = { x: direction.y, y: negate direction.x }
 
--- | 5 w (L2 a + L1 b) / (L1 L2 + a · b), in tenths, away from zero.
+-- | The miter tip is half the scaled width times (L2 a + L1 b) /
+-- | (L1 L2 + a · b), rounded away from zero.
 tipOffset ∷ BigInt → Vertex → Vertex → BigInt → BigInt → Vertex
 tipOffset width a b firstLength secondLength =
   { x: awayFromZero (scaled (secondLength * a.x + firstLength * b.x))
@@ -124,7 +124,7 @@ tipOffset width a b firstLength secondLength =
   }
   where
   denominator = firstLength * secondLength + dot a b
-  scaled value = { numerator: five * width * value, denominator }
+  scaled value = { numerator: halfParts * width * value, denominator }
 
 awayFromZero ∷ { numerator ∷ BigInt, denominator ∷ BigInt } → BigInt
 awayFromZero { numerator, denominator } =
@@ -134,21 +134,18 @@ awayFromZero { numerator, denominator } =
   ceilingOf value = negate (negate value / denominator)
 
 withinWidth ∷ BigInt → Vertex → Boolean
-withinWidth width tip = dot tip tip <= ten * width * ten * width
+withinWidth width tip = dot tip tip <= partsPerUnit * width * partsPerUnit *
+  width
 
--- | The text's box as a quadrilateral, in tenths. `Nothing` for a
--- | direction other than horizontal, vertical or along (3, 4).
+-- | The text's box as a quadrilateral, for a known direction.
 textQuadrilateral ∷ TextPlacement → Maybe Polygon
-textQuadrilateral label = corners <$> unitInTenths
+textQuadrilateral label = corners <$> unitAtScale direction
   where
-  start = inTenths label.start
+  start = inParts label.start
   direction =
     { x: BigInt.fromInt (directionX label.direction)
     , y: BigInt.fromInt (directionY label.direction)
     }
-  unitInTenths = exactLength direction <#> scaledBy
-  scaledBy length =
-    { x: ten * direction.x / length, y: ten * direction.y / length }
   corners unit =
     [ corner unit zero (negate label.above)
     , corner unit label.advance (negate label.above)
@@ -160,66 +157,69 @@ textQuadrilateral label = corners <$> unitInTenths
     , y: start.y + along * unit.y + across * unit.x
     }
 
--- | A point in tenths of a unit.
-inTenths ∷ Point → Vertex
-inTenths (Point point) =
-  { x: ten * toBigInt point.x, y: ten * toBigInt point.y }
+-- | A point in the oracle's polygon coordinate scale.
+inParts ∷ Point → Vertex
+inParts (Point point) =
+  { x: partsPerUnit * toBigInt point.x, y: partsPerUnit * toBigInt point.y }
 
-ten ∷ BigInt
-ten = BigInt.fromInt 10
+-- | Twice the least common multiple of the three print slope lengths.
+partsPerUnit ∷ BigInt
+partsPerUnit = BigInt.fromInt 9490
 
-five ∷ BigInt
-five = BigInt.fromInt 5
+halfParts ∷ BigInt
+halfParts = partsPerUnit / (one + one)
 
--- | Half a width (in units) at right angles to `along`, in tenths:
--- | (width / 2) × 10 × (-y, x) / length = 5 × width × (-y, x) / length,
--- | when that is whole.
+-- | A unit vector in the oracle's coordinate scale, for a known direction.
+unitAtScale ∷ Vertex → Maybe Vertex
+unitAtScale direction = exactLength direction <#> scaledBy
+  where
+  scaledBy length =
+    { x: partsPerUnit * direction.x / length
+    , y: partsPerUnit * direction.y / length
+    }
+
+-- | Half a width (in units) at right angles to the stroke.
 sideOffset ∷ BigInt → Vertex → Maybe Vertex
 sideOffset width along = exactLength along >>= offsetOver
   where
-  x = five * width * negate along.y
-  y = five * width * along.x
+  x = halfParts * width * negate along.y
+  y = halfParts * width * along.x
   offsetOver length
     | x `mod` length == zero && y `mod` length == zero =
         Just (dividedBy length)
     | otherwise = Nothing
   dividedBy length = { x: x / length, y: y / length }
 
--- | The length of a horizontal or vertical vector, or of a multiple of
--- | (3, 4) or of (4, 3) in any quadrant; `Nothing` for the zero vector and
--- | any other.
 exactLength ∷ Vertex → Maybe BigInt
 exactLength vector
   | vector.x == zero && vector.y == zero = Nothing
-  | vector.x == zero = Just (abs vector.y)
-  | vector.y == zero = Just (abs vector.x)
-  | isThreeFourMultiple vector = Just (threeFourLength vector)
-  | isThreeFourMultiple (transposed vector) = Just (fourThreeLength vector)
-  | otherwise = Nothing
+  | vector.x == zero = absoluteLength vector.y
+  | vector.y == zero = absoluteLength vector.x
+  | otherwise = slopedLength vector
 
--- | The length 5k of k × (±4, ±3).
-fourThreeLength ∷ Vertex → BigInt
-fourThreeLength vector = threeFourLength (transposed vector)
+slopedLength ∷ Vertex → Maybe BigInt
+slopedLength vector = Array.head
+  (Array.mapMaybe (lengthAlong vector) directions)
 
--- | The vector with its coordinates swapped: k × (±4, ±3) becomes
--- | k × (±3, ±4).
-transposed ∷ Vertex → Vertex
-transposed { x, y } = { x: y, y: x }
+absoluteLength ∷ BigInt → Maybe BigInt
+absoluteLength length = Just (abs length)
 
--- | The length 5k of k × (±3, ±4).
-threeFourLength ∷ Vertex → BigInt
-threeFourLength vector = five * abs vector.x / three
+directions ∷ Array { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt }
+directions = Array.concatMap withPerpendicular
+  [ direction 3 4 5, direction 33 56 65, direction 48 55 73 ]
+  where
+  direction x y length =
+    { x: BigInt.fromInt x, y: BigInt.fromInt y, length: BigInt.fromInt length }
+  withPerpendicular slope = [ slope, slope { x = slope.y, y = slope.x } ]
 
--- | Whether a vector is k × (±3, ±4) for a whole k.
-isThreeFourMultiple ∷ Vertex → Boolean
-isThreeFourMultiple { x, y } = four * abs x == three * abs y
-  && abs x `mod` three == zero
-
-three ∷ BigInt
-three = BigInt.fromInt 3
-
-four ∷ BigInt
-four = BigInt.fromInt 4
+lengthAlong
+  ∷ Vertex → { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt } → Maybe BigInt
+lengthAlong vector direction = withOffsets (abs vector.x) (abs vector.y)
+  where
+  withOffsets run fall
+    | run * direction.y == fall * direction.x = projectedLength run
+    | otherwise = Nothing
+  projectedLength run = Just (direction.length * run / direction.x)
 
 abs ∷ BigInt → BigInt
 abs value = if value < zero then negate value else value

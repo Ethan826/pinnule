@@ -26,6 +26,7 @@ export const metrics = {
   family: "Demo",
   unitsPerEm: 1000,
   ascender: 800,
+  tallLetter: 700,
   descender: 200,
   advances: { 32: 200, 76: 584 },
   builtFrom: { font: sha("a"), licenseFile: sha("b"), instance: { wght: 400 } },

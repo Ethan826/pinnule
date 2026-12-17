@@ -131,7 +131,7 @@ firstAdverb hang style principal junction split = do
     (startedWith junction.steps fragments)
   lineFor fragments = junction.lineFor <$> withLater fragments
   boxesFor fragments = withLater fragments
-    >>= boxesOnLine style (yOf at) <<< junction.objectFor
+    >>= boxesOnLine style principal.hanging.role (yOf at) <<< junction.objectFor
 
 -- | The first adverb's fragments, hung from the junction `steps` down.
 startedWith ∷ Units → Array Fragment → Hung

@@ -3,6 +3,21 @@
 -- | as it can, since measuring it measures every phrase nested in its
 -- | object, each with its own search (review round 3, F1).
 -- |
+-- | The caller supplies the horizontal's end (from the object's branches
+-- | and its fit to the right), the words' start, and the slant's end.
+-- | `PhraseFound` measures the object roughly at `firstTried` and shifts
+-- | it to the other candidates. At the step found it measures the object
+-- | in place and checks it with `junctionPartsAt`, preserving the floor.
+-- | If that check moves the junction, it measures the object again at
+-- | the new step (review round 4, F2).
+-- |
+-- | The first model draws the horizontal only as far as the inset, the
+-- | words and their trailing padding. The upper bound lets the box of
+-- | the preposition clear the horizontal, its corner and the object's
+-- | words along the upright axis. At that depth the slant also clears
+-- | the object's words across the slant, regardless of the horizontal's
+-- | length or how far right the words have moved.
+-- |
 -- | A model says whether every margin would hold at a step: what the
 -- | phrase draws at a step where it was measured, moved down or up the
 -- | slant unchanged, or before any measuring, the least it can draw. The

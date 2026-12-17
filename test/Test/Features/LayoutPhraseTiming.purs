@@ -47,8 +47,8 @@
 -- | G2a also draws `onlyChain` at 16000. It measures 1066 words. A
 -- | junction search that measures every step from its lower bound
 -- | measures 37856. At that size the coordination case measures 30009
--- | because the cache period rises from 100 to 1000. Its existing check
--- | at 1600 still guards repeated scans inside nested coordinations.
+-- | because the cache period rises from 100 to 1000. With the G2b marks
+-- | it measures 4359 at that size, within the same ceiling as at 1600.
 module Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec) where
 
 import Prelude
@@ -109,6 +109,12 @@ layoutPhraseTimingSpec = do
           , name: "applesNested"
           , ceiling: applesNestedCeiling
           }
+    it "keeps the nested coordination within the same count at 16000" do
+      countedWithin
+        { cases: coordinatedCases
+        , name: "applesNestedAtProductionSize"
+        , ceiling: applesNestedCeiling
+        }
   where
   coordinatedName =
     "Features.Layout, coordinated phrases nested, counted in a child process"

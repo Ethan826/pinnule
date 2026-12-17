@@ -13,6 +13,7 @@ import Data.Either (Either(..), either)
 import Data.Variant (Variant)
 import Domain.Diagram (Role(..))
 import Domain.Geometry (Offset(..), Point(..), Units, displace, fromInt, times)
+import Features.Layout.SlantSpacing (Support(..))
 import Features.Layout.Junction (Drawn, JunctionInput, junctionPartsAt)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import Features.Layout.TextBox (TextSize)
@@ -54,6 +55,7 @@ input ∷ JunctionInput
 input =
   { attachment: origin
   , role: Secondary
+  , support: UnderWords Primary
   , preposition: sized 2
   , object: sized 5
   , floor: fromInt floorSteps

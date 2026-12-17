@@ -95,7 +95,7 @@ newtype Nominal = Nominal
 -- | prepositional phrase, each on a slant under its noun (2.6 to 2.8);
 -- | modifiers joined by conjunctions (2.13, P2-T04b); a possessive
 -- | (P2-T05 ruling 3); or a relative clause, drawn on its own line below
--- | and joined to its noun by a dotted connector (2.19, P3-T02b), "that
+-- | and joined to its noun by a dashed connector (2.19, P3-T02b), "that
 -- | touch pitch" in "They that touch pitch will be defiled."
 data NounModifier
   = Article String

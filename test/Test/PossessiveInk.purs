@@ -76,7 +76,7 @@ fixedContact inks atMiddle = either fail checked (styleFor >>= foundWith)
     )
   checked found = do
     (found.leg.to == middleOf found.slant) `shouldEqual` atMiddle
-    clearanceFaults metrics (fromInt 175) found.drawing `shouldEqual` []
+    clearanceFaults metrics (fromInt 225) found.drawing `shouldEqual` []
 
 -- | D12's one drawing in the style, its leg and the slant the leg meets.
 foundWith ∷ Style → Either String Found

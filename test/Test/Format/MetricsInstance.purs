@@ -83,7 +83,7 @@ instanceDecodingSpec = do
   noInstance = """{ "font": "f", "licenseFile": "l" }"""
   withoutBuiltFrom =
     """{ "family": "T", "unitsPerEm": 1000, "ascender": 800,"""
-      <> """ "descender": 200, "advances": { "76": 584 } }"""
+      <> """ "descender": 200, "tallLetter": 700, "advances": { "76": 584 } }"""
 
 -- | A table with the units per em, ascender, advances and `builtFrom`,
 -- | its id "t".
@@ -92,7 +92,7 @@ tableOf perEm ascender advances built =
   """{ "family": "T", "id": "t", "unitsPerEm": """ <> perEm
     <> """, "ascender": """
     <> ascender
-    <> """, "descender": 200, "advances": """
+    <> """, "descender": 200, "tallLetter": 700, "advances": """
     <> advances
     <> """, "builtFrom": """
     <> built
