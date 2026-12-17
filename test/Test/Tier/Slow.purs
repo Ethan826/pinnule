@@ -20,6 +20,7 @@ import Test.Domain.PrimitiveProperties
   )
 import Test.Domain.CurveProperties (curveProperties)
 import Test.Domain.ShearProperties (shearProperties)
+import Test.Domain.SlopeShearProperties (slopeShearProperties)
 import Test.Features.LayoutAppositivesGenerated
   ( layoutAppositivesGenerated
   )
@@ -37,6 +38,7 @@ import Test.Features.LayoutGeometryProperties
   ( slantProperties
   , textBoxProperties
   )
+import Test.Features.LayoutSlopeTextProperties (slopeTextProperties)
 import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
 import Test.Features.LayoutNamesGenerated (layoutNamesGenerated)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
@@ -81,6 +83,7 @@ groups =
   , notationProperties
   , slantProperties
   , textBoxProperties
+  , slopeTextProperties
   , layoutProperties
   , jsonProperties
   , layoutLegsGenerated
@@ -96,6 +99,7 @@ groups =
   , roundTripProperties
   , compareProperties
   , shearProperties
+  , slopeShearProperties
   , layoutConnectorsGenerated
   , layoutRelativesGenerated
   ]

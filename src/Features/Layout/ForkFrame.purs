@@ -9,7 +9,7 @@
 -- | end on an opening fork, from 0 to the joiner on a closing one, and
 -- | from the joiner to the far edge on a fork with both sides (`stripOf`).
 -- | The apex is level with the middle of the stack, halfway between the
--- | first and last lines rounded down onto the 4-unit lattice. Only the
+-- | first and last lines rounded down onto the fork-arm lattice. Only the
 -- | outer lines have arms, along (3, ±4), to the apex; each inner line
 -- | ends at the joiner, or on a closing side with no joiner at the far
 -- | edge. A closing side with no joiner has its apex the deeper arm's run

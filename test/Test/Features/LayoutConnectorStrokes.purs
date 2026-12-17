@@ -31,7 +31,7 @@ import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Primitive(..))
 import Domain.Reserve (fitClear)
-import Domain.Shear (connectorReach, fromUnits, shearPoint, toFortieths)
+import Domain.Shear (connectorReach, fromUnits, shearPoint, toShearedParts)
 import Features.Layout.Branch (partFragment)
 import Features.Layout.Connector
   ( ConnectorFailure(..)
@@ -142,10 +142,10 @@ fittedPair _ = do
       (NonEmptyArray.cons' first [ shift offset second ])
     secondAnchor = displace anchor (Offset { x: offset, y: fromInt 0 })
     needed = fromUnits gap <> connectorReach (connectorWidth style)
-    roomAfter interval = toFortieths (shearPoint secondAnchor).u
-      - toFortieths interval.right
-    exact room = room >= toFortieths needed
-      && room < toFortieths (needed <> fromUnits (fromInt 1))
+    roomAfter interval = toShearedParts (shearPoint secondAnchor).u
+      - toShearedParts interval.right
+    exact room = room >= toShearedParts needed
+      && room < toShearedParts (needed <> fromUnits (fromInt 1))
     rooms = map roomAfter first.shelf
   pure
     { pending: Array.length <<< _.pending <$>

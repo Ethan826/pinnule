@@ -44,7 +44,7 @@ import Domain.Primitive
   , Primitive(..)
   , Segment
   , strokeWidth
-  , threeFour
+  , slantDirection
   )
 import Effect.Aff (Aff)
 import Features.Layout.Branch (branchFragment)
@@ -146,7 +146,7 @@ veryQuietlyWorked { light } drawing = maybe [] worked
         { text: "very"
         , start: from quietly (-287) 2159
         , fontSize: fromInt 1600
-        , direction: threeFour
+        , direction: slantDirection
         }
     ]
   segment start end = SegmentPrimitive { from: start, to: end, stroke: light }

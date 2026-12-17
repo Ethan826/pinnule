@@ -19,7 +19,7 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Domain.Geometry (displace)
-import Domain.Primitive (Drawing, Label, Primitive(..), Segment, threeFour)
+import Domain.Primitive (Drawing, Label, Primitive(..), Segment, slantDirection)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import JS.BigInt (BigInt)
@@ -111,7 +111,7 @@ slantedLabels ∷ Drawing → Array Label
 slantedLabels drawing = Array.filter slanted labels
   where
   labels = Array.concatMap labelOf drawing.primitives
-  slanted label = label.direction == threeFour
+  slanted label = label.direction == slantDirection
   labelOf primitive = case primitive of
     LabelPrimitive label → [ label ]
     _ → []

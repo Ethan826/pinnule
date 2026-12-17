@@ -13,9 +13,9 @@
 -- | - each lies no higher than the one before, and further below it than
 -- |   the room the joiner's label in the gap between them needs (the
 -- |   ordering floor);
--- | - the last lies a multiple of 4 units below the first, so that both
--- |   outer lines lie on the 4-unit lattice relative to the apex, which a
--- |   3:4 arm between whole points needs; inner lines are not held to it;
+-- | - the last lies a whole number of arm steps below the first, so both
+-- |   outer lines can meet the apex at whole points. Inner lines can be
+-- |   off that lattice.
 -- | - the last lies at least two lattice steps below the first, so that
 -- |   the apex, halfway between them rounded down onto the lattice, lies
 -- |   at least one step from each, and both outer lines have an arm to
@@ -47,6 +47,8 @@ module Features.Layout.ForkStack
 
 import Prelude
 
+import Domain.Slope (forkDimensions)
+
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.FoldableWithIndex (foldlWithIndex)
@@ -69,7 +71,6 @@ import Domain.ReserveBelow
   , unitStep
   )
 import Domain.ReserveBelow as ReserveBelow
-import Features.Layout.TextBox (slopeFall)
 
 -- | A conjunct to stack: its extent in columns, its strip included, the
 -- | least distance the next line must lie below its own, and the least
@@ -90,10 +91,9 @@ type Stack =
   , reserved ∷ Array ReserveBelow.Stacked
   }
 
--- | The lattice an outer line's height above or below the apex keeps: a
--- | step of (3, 4) drops 4 units.
+-- | The vertical lattice for whole points along a fork arm.
 latticeStep ∷ Int
-latticeStep = slopeFall
+latticeStep = forkDimensions.fall
 
 -- | The least depth of the last line below the first: two lattice steps,
 -- | one above the apex and one below it.

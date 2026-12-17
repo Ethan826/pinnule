@@ -35,7 +35,7 @@ import Domain.Primitive
   , Stroke
   , mkStroke
   , rightward
-  , threeFour
+  , slantDirection
   )
 import Features.Layout (layout)
 import Features.Layout.Failure (PlacementErrors)
@@ -130,7 +130,11 @@ level text x y = LabelPrimitive
 -- | A label along (3, 4) at the reference font size.
 slanted ∷ String → Int → Int → Primitive
 slanted text x y = LabelPrimitive
-  { text, start: at x y, fontSize: fromInt 1600, direction: threeFour }
+  { text
+  , start: at x y
+  , fontSize: fromInt 1600
+  , direction: slantDirection
+  }
 
 box ∷ Int → Int → Int → Int → Box
 box leastX leastY greatestX greatestY =

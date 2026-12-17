@@ -27,7 +27,7 @@ import Data.Lazy (force)
 import Data.Maybe (fromMaybe)
 import Data.Tuple (Tuple(..))
 import Domain.Diagram (Branch(..), Role(..))
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment, extentOfShapes, lower, shift, unconnected)
 import Domain.Geometry
   ( Offset(..)
@@ -233,7 +233,7 @@ boxFragment style x0 y0 x1 y1 = unconnected
   where
   polygon = boxPolygon x0 y0 x1 y1
 
-boxPolygon ∷ Int → Int → Int → Int → Array TenthPoint
+boxPolygon ∷ Int → Int → Int → Int → Array CornerPoint
 boxPolygon x0 y0 x1 y1 =
   [ tenths x0 y0, tenths x1 y0, tenths x1 y1, tenths x0 y1 ]
   where

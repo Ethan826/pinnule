@@ -3,7 +3,7 @@
 -- | At m = 0 the adverb's slants hang from the horizontal, all of a
 -- | coordination's upper slants among them, so they must keep an em / 16
 -- | from the descender boxes of the object's words standing there. The
--- | adverb moves whole, along (-4, 3), and the object moves right as what
+-- | adverb moves whole, across the slant, and the object moves right as what
 -- | hangs from the slant makes it (`Features.Layout.PhraseParts`), so at
 -- | each m the boxes are taken where the object is drawn with the adverb
 -- | at m. Each box forbids an open interval of m
@@ -30,11 +30,13 @@ module Features.Layout.AdverbDescenders
 
 import Prelude
 
+import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
+
 import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (maybe)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, fromBigInt, toBigInt)
 import Features.Layout.AdverbPlacing (Placing)
@@ -42,23 +44,20 @@ import Features.Layout.Descenders (Forbidden, forbiddenAlong, hangingSlants)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.StrokePolygon (slantPolygon)
 import Features.Layout.Style (settingsOf, sixteenthOfEm)
-import Features.Layout.TextBox (slopeFall, slopeRun)
+
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
-
--- | One step of the offset, at right angles to the slants: (-4, 3).
+-- | One step of the offset, at right angles to the slants.
 offAxis ∷ { x ∷ Int, y ∷ Int }
-offAxis = { x: negate slopeFall, y: slopeRun }
+offAxis = { x: negate modifierDimensions.fall, y: modifierDimensions.run }
 
 -- | Whether no box of the object's words, where the object is drawn with
 -- | the fragments given hung, forbids the steps to the slants, given as
 -- | they hang at m = 0.
 descendersClearAt
   ∷ Placing
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Units
   → Array Fragment
   → Either LayoutFailure Boolean
@@ -69,7 +68,7 @@ descendersClearAt placing slants steps fragments
 -- | The adverb's slants hanging from the horizontal when it hangs at the
 -- | junction as the fragments given: every one, so that a coordination's
 -- | later upper slants count with its first (P2-T04d ruling 5).
-adverbSlants ∷ Placing → Array Fragment → Array (Array TenthPoint)
+adverbSlants ∷ Placing → Array Fragment → Array (Array CornerPoint)
 adverbSlants placing fragments = map slantPolygon
   ( hangingSlants (yOfPoint placing.junction)
       (Array.concatMap _.primitives fragments)
@@ -80,14 +79,14 @@ adverbSlants placing fragments = map slantPolygon
 -- | from there no box forbids a step.
 pastBoxes
   ∷ Placing
-  → Array (Array TenthPoint)
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
+  → Array (Array CornerPoint)
   → Units
   → Units
 pastBoxes placing slants boxes last = maybe last (max last) clearBelow
   where
   margin = toBigInt (sixteenthOfEm (settingsOf placing.style))
-    * tenthsPerUnit
+    * cornerPartsPerUnit
   clearBelow = ado
     top ← minimum (map _.y (Array.concat slants))
     bottom ← maximum (map _.y (Array.concat boxes))
@@ -100,25 +99,26 @@ pastBoxes placing slants boxes last = maybe last (max last) clearBelow
 -- | and no run found at one step is known to hold at the next.
 skippedRuns
   ∷ Placing
-  → Array (Array TenthPoint)
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
+  → Array (Array CornerPoint)
   → Array Forbidden
 skippedRuns placing slants boxes
   | placing.objectStill = forbiddenSteps placing slants boxes
   | otherwise = []
 
--- | The least whole number of steps, each 3 down, that cover a height
--- | in tenths; none for a height of none or less.
+-- | The least whole number of steps, each dropping by the slant's run, that
+-- | cover a height
+-- | in corner parts; none for a height of none or less.
 stepsToCover ∷ BigInt → BigInt
 stepsToCover height = max zero ((height + perStep - one) / perStep)
   where
-  perStep = BigInt.fromInt slopeRun * tenthsPerUnit
+  perStep = BigInt.fromInt modifierDimensions.run * cornerPartsPerUnit
 
 -- | Whether no box of the object's words, where the object is drawn with
 -- | the fragments given hung, forbids the steps to any of the slants.
 boxesAllow
   ∷ Placing
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Units
   → Array Fragment
   → Either LayoutFailure Boolean
@@ -128,9 +128,9 @@ boxesAllow placing slants steps fragments =
 -- | Whether no box forbids the steps to any of the slants.
 allowedBy
   ∷ Placing
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Units
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Boolean
 allowedBy placing slants steps boxes =
   not (Array.any (holds steps) (forbiddenSteps placing slants boxes))
@@ -138,8 +138,8 @@ allowedBy placing slants steps boxes =
 -- | The steps each box forbids each slant, as open intervals.
 forbiddenSteps
   ∷ Placing
-  → Array (Array TenthPoint)
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
+  → Array (Array CornerPoint)
   → Array Forbidden
 forbiddenSteps placing slants boxes = Array.catMaybes do
   slant ← slants

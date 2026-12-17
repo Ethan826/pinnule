@@ -14,6 +14,7 @@ import Prelude
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (Units, fromInt)
+import Domain.Slope (tickDimensions)
 import Features.Layout.Settings
   ( Line
   , Settings
@@ -51,7 +52,7 @@ lengthFailures settings = Array.catMaybes
 -- | role (T03 round 3, F2): first each word's body clear of its line,
 -- | then each slant's word clear of the line it hangs from, then each
 -- | divider's visibility. The complement divider rises the object
--- | divider's rise rounded down to the 4-unit lattice, so it is checked at
+-- | divider's rise rounded down to the tick's lattice, so it is checked at
 -- | that rounded rise: a rise that passes for the object divider may round
 -- | down to none (P3-T01 correction 2, F1).
 relationFailures ∷ Settings → Array StyleFailure
@@ -65,7 +66,7 @@ relationFailures settings =
     [ { field: "subjectDividerRise", height: settings.subjectDividerRise }
     , { field: "subjectDividerDrop", height: settings.subjectDividerDrop }
     , { field: "objectDividerRise", height: settings.objectDividerRise }
-    , { field: "objectDividerRise rounded down to 4"
+    , { field: "objectDividerRise rounded down to " <> show tickDimensions.fall
       , height: complementDividerRise settings
       }
     ]
@@ -76,8 +77,9 @@ relationFailures settings =
 -- | half the line's width: twice the gap more than the width. Its
 -- | descenders may cross the line. A slant's word lies at least the hang
 -- | gap below the center of the line it hangs from, so the same holds for
--- | the hang gap. The slant's upper end reaches 3/10 of its width above
--- | that line, less than half, so the text gap keeps it below the bodies
+-- | the hang gap. The upper cap extends less than half the stroke width
+-- | vertically,
+-- | so the text gap keeps it below the bodies
 -- | of the words there.
 clearOfLine ∷ String → Units → NamedLine → Maybe StyleFailure
 clearOfLine field gap { role, line }

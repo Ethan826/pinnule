@@ -61,7 +61,7 @@ import Features.Layout.Style
   , settingsOf
   , sixteenthOfEm
   )
-import Features.Layout.TextBox (slopeFall, slopeRun)
+import Domain.Slope (modifierDimensions)
 import Features.Notation (diagrams)
 import Test.Analyses
   ( adjective
@@ -123,13 +123,16 @@ conjunctsHanging style coordination hanging =
   where
   steps = hangingSteps
     (marginsOf style hanging.role coordination.joinerRole)
-  down = Offset { x: times slopeRun steps, y: times slopeFall steps }
+  down = Offset
+    { x: times modifierDimensions.run steps
+    , y: times modifierDimensions.fall steps
+    }
 
 -- | The top of the words on the line of a phrase hung from the point
 -- | given with its junction the steps given down its slant.
 wordsTop ∷ Style → Hanging → Units → Units
 wordsTop style hanging steps = yOf hanging.attachment
-  <> times slopeFall steps
+  <> times modifierDimensions.fall steps
   <> negateUnits ((settingsOf style).textGap <> (fontOf style).ascent)
 
 bottomOf ∷ Fragment → Units

@@ -45,7 +45,7 @@ import Data.Either (Either(..))
 import Data.Foldable (foldl, maximum, minimum)
 import Data.Maybe (Maybe, fromMaybe)
 import Domain.Diagram (Fork)
-import Domain.Extent (TenthPoint, bandsOf, columnsOf, merge, noExtent)
+import Domain.Extent (CornerPoint, bandsOf, columnsOf, merge, noExtent)
 import Domain.Geometry (Point(..), Units, fromInt)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkFrame
@@ -180,7 +180,7 @@ stackableWith stacking edges conjunct room least =
   shapes = shapesWith stacking.style stacking.fork edges conjunct
 
 -- | A conjunct's shapes, its line reserved as a strip.
-shapesWith ∷ Style → Fork → Edges → Measured → Array (Array TenthPoint)
+shapesWith ∷ Style → Fork → Edges → Measured → Array (Array CornerPoint)
 shapesWith style fork edges conjunct = Array.snoc conjunct.fragment.shapes
   ( levelPolygon
       { from: Point { x: reserved.from, y: fromInt 0 }

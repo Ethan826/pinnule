@@ -31,12 +31,12 @@ import Domain.Geometry (Point(..), Units)
 import Domain.Shear
   ( Heading(..)
   , Sheared
-  , fromFortieths
+  , fromShearedParts
   , fromUnits
   , negateSheared
   , shearPoint
   , shearedCorner
-  , toFortieths
+  , toShearedParts
   )
 import Features.Layout.ConnectorPort (pointAtU)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
@@ -127,4 +127,4 @@ leftmostReached (Pending pending) = case pending.clause.ports of
   anchorU = (shearPoint pending.anchor).u
   leftmostFrom port = reachedFrom port <$> minimum (map _.x corners)
   reachedFrom port least = anchorU
-    <> fromFortieths (least - toFortieths (shearPoint port).u)
+    <> fromShearedParts (least - toShearedParts (shearPoint port).u)

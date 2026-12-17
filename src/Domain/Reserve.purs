@@ -44,7 +44,7 @@ import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe, maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Clip (Fraction, roundedDown, roundedUp)
-import Domain.Extent (Extent, TenthPoint, fit)
+import Domain.Extent (Extent, CornerPoint, fit)
 import Domain.Geometry (Units)
 import Domain.RayPast (pastStart)
 import Domain.Shear
@@ -52,10 +52,10 @@ import Domain.Shear
   , Ray
   , Sheared
   , ShelfInterval
-  , fromFortieths
+  , fromShearedParts
   , fromUnits
   , negateSheared
-  , toFortieths
+  , toShearedParts
   , unitsAtLeast
   )
 import Domain.Shelf (besideRay, shelfFit)
@@ -63,14 +63,14 @@ import JS.BigInt (BigInt)
 
 -- | What a side of a placement reserves beside what it draws.
 type Reserving r =
-  ( shapes ∷ Array (Array TenthPoint)
+  ( shapes ∷ Array (Array CornerPoint)
   , rays ∷ Array Ray
   , shelf ∷ Array ShelfInterval
   | r
   )
 
 -- | The least and greatest u of a shape, or of a part of one, in whole
--- | fortieths.
+-- | sheared parts.
 type USpan = { least ∷ BigInt, greatest ∷ BigInt }
 
 -- | The least offset along x at which `next` clears `placed`: Kennedy's
@@ -139,9 +139,9 @@ raysMetGeneral gap pieces = Array.any rayMet (Array.mapWithIndex Tuple pieces)
       || Array.any (raysCross margin ray) (Array.concatMap _.rays others)
   meets ray shape = maybe false (withinReach margin ray) (spanPast ray shape)
 
--- | The least and greatest u, in whole fortieths rounded outward, of the
+-- | The least and greatest u, in whole sheared parts rounded outward, of the
 -- | part of the shape strictly past the ray's start, if any lies there.
-spanPast ∷ Ray → Array TenthPoint → Maybe USpan
+spanPast ∷ Ray → Array CornerPoint → Maybe USpan
 spanPast ray shape = spanOf
   <$> minimum (map (roundedDown one) us)
   <*> maximum (map (roundedUp one) us)
@@ -155,8 +155,8 @@ withinReach ∷ Sheared → Ray → USpan → Boolean
 withinReach margin ray span = span.least < middle + width
   && span.greatest > middle - width
   where
-  middle = toFortieths ray.start.u
-  width = toFortieths (besideRay margin ray)
+  middle = toShearedParts ray.start.u
+  width = toShearedParts (besideRay margin ray)
 
 -- | Kennedy's fit and the shelf's, the rays left unvisited.
 unrayedFit
@@ -177,8 +177,8 @@ unrayedFit gap placed next = maximum
 raysCross ∷ Sheared → Ray → Ray → Boolean
 raysCross margin first second = near && overlapping first.heading second.heading
   where
-  apart = toFortieths first.start.u - toFortieths second.start.u
-  reaches = toFortieths (first.reach <> second.reach <> margin)
+  apart = toShearedParts first.start.u - toShearedParts second.start.u
+  reaches = toShearedParts (first.reach <> second.reach <> margin)
   near = apart < reaches && negate apart < reaches
   overlapping Downward Upward = second.start.y > first.start.y
   overlapping Upward Downward = first.start.y > second.start.y
@@ -214,16 +214,16 @@ raysFit margin placed next =
 rightOfRay ∷ Sheared → Ray → Array Fraction → Maybe Units
 rightOfRay margin ray us = neededBy <$> minimum (map (roundedDown one) us)
   where
-  edge = toFortieths (ray.start.u <> besideRay margin ray)
-  neededBy least = unitsAtLeast (fromFortieths (edge - least))
+  edge = toShearedParts (ray.start.u <> besideRay margin ray)
+  neededBy least = unitsAtLeast (fromShearedParts (edge - least))
 
 -- | The least d with the ray, moved d, the reach and the margin past the
 -- | greatest u of a shape past its start.
 leftOfRay ∷ Sheared → Ray → Array Fraction → Maybe Units
 leftOfRay margin ray us = neededBy <$> maximum (map (roundedUp one) us)
   where
-  edge = toFortieths (besideRay margin ray <> negateSheared ray.start.u)
-  neededBy greatest = unitsAtLeast (fromFortieths (greatest + edge))
+  edge = toShearedParts (besideRay margin ray <> negateSheared ray.start.u)
+  neededBy greatest = unitsAtLeast (fromShearedParts (greatest + edge))
 
 -- | The least d putting the second ray both reaches and the margin right
 -- | of the first.

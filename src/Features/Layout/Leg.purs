@@ -5,9 +5,10 @@
 -- | leaves the principal partway down. Every value is derived from the
 -- | clearances layout already keeps:
 -- |
--- | - the leg's length L puts the two slants 4 L / 5 apart, at right
--- |   angles, at least the dependent's gap off its slant (the text gap in
--- |   whole fifths) plus the ascent plus the larger of half the
+-- | - the leg's length times fall / length of the slope gives the gap
+-- |   between slants at right angles. This is at least the dependent's
+-- |   gap off its slant (the text gap in whole normal steps), the ascent,
+-- |   and the larger of half the
 -- |   principal's width and the depth its descenders reach past its slant
 -- |   (the descent less that gap) plus an em / 16, so the dependent's
 -- |   word, which reads between the two slants, clears the principal's
@@ -30,6 +31,7 @@
 -- | - the leg ends at the dependent slant's start, with no overhang.
 module Features.Layout.Leg
   ( Support(..)
+  , legLeavesAhead
   , legLength
   , firstLegSteps
   , leavesAheadOfWord
@@ -38,6 +40,8 @@ module Features.Layout.Leg
   ) where
 
 import Prelude
+
+import Domain.Slope (modifierDimensions, Slope, dimensions, modifierSlant)
 
 import Domain.Diagram (Role)
 import Domain.Extent (extentOf)
@@ -62,24 +66,22 @@ import Features.Layout.Style
 import Features.Layout.TextBox
   ( TextSize
   , angleAllowance
-  , slopeFall
-  , slopeLength
   )
 
 -- | What the line a principal hangs from carries: words, whose
 -- | descenders its legs must clear, or nothing, as a leg does.
 data Support = UnderWords | UnderLeg
 
--- | The least whole length L of a leg from a principal of this role (R1):
--- | 4 L / 5 ≥ gap + ascent + max(width / 2, descent - gap) + em / 16,
--- | that is 8 L ≥ 10 (gap + ascent + em / 16) + max(5 width,
--- | 10 (descent - gap)), with no half unit rounded.
+-- | The least whole leg length whose projection across the slant clears
+-- | the text gap, ascent, and an em / 16 beyond the greater of the
+-- | principal's half stroke width or its descenders off the slant (R1).
 legLength ∷ Style → Role → Units
 legLength style role = divideRoundingUp
-  ( times (2 * slopeLength) clearance
-      <> max (times slopeLength width) (times (2 * slopeLength) descenders)
+  ( times (2 * modifierDimensions.length) clearance
+      <> max (times modifierDimensions.length width)
+        (times (2 * modifierDimensions.length) descenders)
   )
-  (2 * slopeFall)
+  (2 * modifierDimensions.fall)
   where
   font = fontOf style
   clearance = offSlant style <> font.ascent
@@ -87,39 +89,50 @@ legLength style role = divideRoundingUp
   width = legWidth style role
   descenders = font.descent <> negateUnits (offSlant style)
 
--- | How many steps of (3, 4) down the principal the first leg leaves: the
--- | least t whose leg's top, 4 t - width / 2 below the principal's
--- | attachment, lies the drop below it: 8 t ≥ 2 × drop + width.
+-- | How many steps along the slant down the principal the first leg leaves: the
+-- | first step whose drop by the slant's fall leaves the stroke's top
+-- | edge below the required drop.
 firstLegSteps ∷ Style → Support → Role → Units
 firstLegSteps style support role = divideRoundingUp
   (times 2 (dropBelow style support) <> legWidth style role)
-  (2 * slopeFall)
+  (2 * modifierDimensions.fall)
 
--- | Whether a first leg leaving `steps` down a principal of this role
--- | passes an em / 16 ahead of the principal's word, of this size (review
--- | round 3, F1). Measured along the slant, as the separating axis of
--- | the two shapes (Gottschalk, Lin and Manocha, "OBBTree", 1996): the
--- | leg's farthest corner, its lower right, lies 5 t + 2 width / 5 along,
--- | and the word's box, grown by its angle allowance, starts 5 a less
--- | that allowance along, so 25 t + 2 width + 5 (em / 16 + allowance)
--- | ≤ 25 a.
+-- | Whether the first leg clears the principal's word along its slant.
 leavesAheadOfWord ∷ Style → Role → TextSize → Units → Boolean
-leavesAheadOfWord style role size steps =
-  times (slopeLength * slopeLength) steps <> times 2 (legWidth style role)
-    <> times slopeLength (sixteenthOfEm (settingsOf style) <> allowance)
-    <= times (slopeLength * slopeLength) (wordSteps style)
+leavesAheadOfWord style role size steps = legLeavesAhead modifierSlant
+  { wordSteps: wordSteps style
+  , legSteps: steps
+  , width: legWidth style role
+  , clearance: sixteenthOfEm (settingsOf style) <> angleAllowance size
+  }
+
+-- | The lower right corner of the leg projects another half width
+-- | times fall / length along the slant. Compare in twice the length
+-- | to keep this projection exact even when the fall is odd.
+legLeavesAhead
+  ∷ Slope
+  → { wordSteps ∷ Units, legSteps ∷ Units, width ∷ Units, clearance ∷ Units }
+  → Boolean
+legLeavesAhead slope leg = legEnd <= wordStart
   where
-  allowance = angleAllowance size
+  { fall, length } = dimensions slope
+  twiceLength = 2 * length
+  stepsScale = twiceLength * length
+  legEnd = times stepsScale leg.legSteps <> times fall leg.width
+    <> times twiceLength leg.clearance
+  wordStart = times stepsScale leg.wordSteps
 
 -- | How many steps down the principal a later leg leaves: no fewer than
 -- | the first's, and the least t whose leg's top lies an em / 16 below
 -- | `bottom`, the lowest point of the dependents before it and of the
 -- | principal's word, for a principal attached at height `top`:
--- | 8 t ≥ 2 (bottom + em / 16 - top) + width.
+-- | compare twice the drop to keep half the stroke width exact.
 legStepsBelow ∷ Style → Support → Role → Units → Units → Units
 legStepsBelow style support role top bottom =
   max (firstLegSteps style support role)
-    (divideRoundingUp (times 2 depth <> legWidth style role) (2 * slopeFall))
+    ( divideRoundingUp (times 2 depth <> legWidth style role)
+        (2 * modifierDimensions.fall)
+    )
   where
   depth = bottom <> sixteenthOfEm (settingsOf style) <> negateUnits top
 

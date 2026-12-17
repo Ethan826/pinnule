@@ -17,14 +17,14 @@ module Test.Domain.Reserve
 import Prelude
 
 import Data.Maybe (Maybe(..), fromMaybe, isJust)
-import Domain.Extent (Extent, TenthPoint, bandExtent, noExtent)
+import Domain.Extent (Extent, CornerPoint, bandExtent, noExtent)
 import Domain.Geometry (Units, fromInt)
 import Domain.Shear
   ( Heading(..)
   , Ray
   , ShelfInterval
   , connectorReach
-  , fromFortieths
+  , fromShearedParts
   , rayFrom
   )
 import Domain.Reserve (fitClear, raysMet)
@@ -112,20 +112,20 @@ dropSpec = describe "Domain.Reserve, the drop beside rays" do
     ( _.most <$> dropRange dropping (side [] [ down 0 0 ] [])
         (side [ box (-1) (-10) 1 (-2) ] [] [])
     )
-      `shouldEqual` Just (Just (fromFortieths (BigInt.fromInt 80)))
+      `shouldEqual` Just (Just (fromShearedParts (BigInt.fromInt 80)))
   it "drops the shape below past a port's ray above" do
     -- At its top, y = -30, its u runs from -0.5 to 23.5, across the
     -- ray's column, so that top must reach y = 0: 30 units.
     ( _.least <$> dropRange dropping (side [] [ up 0 0 ] [])
         (side [ box (-23) (-30) 1 (-10) ] [] [])
     )
-      `shouldEqual` Just (fromFortieths (BigInt.fromInt 1200))
+      `shouldEqual` Just (fromShearedParts (BigInt.fromInt 1200))
   it "drops a downward ray below past the shapes above" do
     -- The shape above reaches y = 6; the ray below starts at y = 0.
     ( _.least <$> dropRange dropping (side [ box (-1) 0 1 6 ] [] [])
         (side [] [ down 0 0 ] [])
     )
-      `shouldEqual` Just (fromFortieths (BigInt.fromInt 240))
+      `shouldEqual` Just (fromShearedParts (BigInt.fromInt 240))
   it "refuses two downward rays in one column at any drop" do
     -- (30, 40) has u = 0, as (0, 0) has.
     ( _.least <$> dropRange dropping (side [] [ down 0 0 ] [])
@@ -136,7 +136,7 @@ dropSpec = describe "Domain.Reserve, the drop beside rays" do
     ( _.most <$> dropRange dropping (side [] [ down 0 0 ] [])
         (side [] [ up 0 (-8) ] [])
     )
-      `shouldEqual` Just (Just (fromFortieths (BigInt.fromInt 320)))
+      `shouldEqual` Just (Just (fromShearedParts (BigInt.fromInt 320)))
   it "clears a shape exactly the reach and the gap from a ray, both ways" do
     -- The shape's u runs from 7 to 9, at the ray's reach, 5, and the
     -- gap, 2, from its u, 0, at y from 4 to 8 (review 3, F5).
@@ -189,13 +189,13 @@ dropping ∷ { gap ∷ Units, column ∷ Units }
 dropping = { gap, column: fromInt 100 }
 
 type Side =
-  { shapes ∷ Array (Array TenthPoint)
+  { shapes ∷ Array (Array CornerPoint)
   , rays ∷ Array Ray
   , shelf ∷ Array ShelfInterval
   , extent ∷ Extent
   }
 
-side ∷ Array (Array TenthPoint) → Array Ray → Array ShelfInterval → Side
+side ∷ Array (Array CornerPoint) → Array Ray → Array ShelfInterval → Side
 side shapes rays intervals =
   { shapes, rays, shelf: intervals, extent: noExtent }
 
@@ -211,8 +211,8 @@ up x y = rayFrom Upward (fromInt 8) (at x y)
 -- | A shelf interval in fortieths, its connector reaching nothing.
 shelf ∷ Int → Int → ShelfInterval
 shelf left right =
-  { left: fromFortieths (BigInt.fromInt left)
-  , right: fromFortieths (BigInt.fromInt right)
+  { left: fromShearedParts (BigInt.fromInt left)
+  , right: fromShearedParts (BigInt.fromInt right)
   , reach: mempty
   }
 
@@ -224,7 +224,7 @@ reaching left right = (shelf left right)
 -- | A parallelogram from y0 to y1, in units, whose u runs from u0 to u1
 -- | at every height, as a polygon in tenths: x = u + 3y / 4, for y
 -- | multiples of 4.
-leaning ∷ Int → Int → Int → Int → Array TenthPoint
+leaning ∷ Int → Int → Int → Int → Array CornerPoint
 leaning u0 u1 y0 y1 =
   [ tenths (u0 + across y0) y0
   , tenths (u1 + across y0) y0
@@ -237,7 +237,7 @@ leaning u0 u1 y0 y1 =
 
 -- | A rectangle from (x0, y0) to (x1, y1), in units, as a polygon in
 -- | tenths.
-box ∷ Int → Int → Int → Int → Array TenthPoint
+box ∷ Int → Int → Int → Int → Array CornerPoint
 box x0 y0 x1 y1 =
   [ tenths x0 y0, tenths x1 y0, tenths x1 y1, tenths x0 y1 ]
   where

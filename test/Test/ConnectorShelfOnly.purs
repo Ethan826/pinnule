@@ -20,7 +20,7 @@ import Data.Array as Array
 import Data.Either (Either, note)
 import Data.Foldable (foldM)
 import Domain.Diagram (Role(..))
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment, Pending(..), lower, shift)
 import Domain.Geometry
   ( Offset(..)
@@ -40,7 +40,7 @@ import Test.ConnectorChecks (Placed)
 import Test.ConnectorLevels (Level)
 
 -- | The bodies hung so far, and the drawing so far.
-type Hanging = { shapes ∷ Array (Array TenthPoint), placed ∷ Placed }
+type Hanging = { shapes ∷ Array (Array CornerPoint), placed ∷ Placed }
 
 -- | A step of (3, 4) drops 4 units.
 fallStep ∷ Int

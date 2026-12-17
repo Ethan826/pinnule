@@ -58,7 +58,7 @@ import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Maybe (Maybe, fromMaybe, maybe)
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
-import Domain.Primitive (Drawing, Primitive(..), rightward, threeFour)
+import Domain.Primitive (Drawing, Primitive(..), rightward, slantDirection)
 import Effect.Aff (Aff)
 import Features.Layout.Style (Settings, settingsAt)
 import Test.Deferred (deferred)
@@ -168,7 +168,11 @@ justWorked { light } at =
 
 slantedLabel ∷ String → Point → Primitive
 slantedLabel text start = LabelPrimitive
-  { text, start, fontSize: fromInt 1600, direction: threeFour }
+  { text
+  , start
+  , fontSize: fromInt 1600
+  , direction: slantDirection
+  }
 
 levelLabel ∷ String → Point → Primitive
 levelLabel text start = LabelPrimitive

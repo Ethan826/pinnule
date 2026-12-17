@@ -50,7 +50,7 @@ import Features.Layout.Lowering
   )
 import Features.Layout.Precision (Precision(..))
 import Features.Layout.Style (Style)
-import Features.Layout.TextBox (slopeFall, slopeRun)
+import Domain.Slope (modifierDimensions)
 import JS.BigInt as BigInt
 
 -- | What the layout draws of a coordination: the step of each conjunct's
@@ -157,7 +157,10 @@ belowOf ∷ Style → CoordinationBranch → Hanging → Hanging
 belowOf style coordination hanging = hanging { attachment = moved }
   where
   moved = displace hanging.attachment down
-  down = Offset { x: times slopeRun steps, y: times slopeFall steps }
+  down = Offset
+    { x: times modifierDimensions.run steps
+    , y: times modifierDimensions.fall steps
+    }
   steps = hangingSteps (marginsOf style hanging.role coordination.joinerRole)
 
 -- | The coordination hung from the origin, under words, in its own role.

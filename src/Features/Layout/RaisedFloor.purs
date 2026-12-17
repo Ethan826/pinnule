@@ -18,37 +18,32 @@ module Features.Layout.RaisedFloor
 
 import Prelude
 
+import Domain.Slope (cornerScale)
+
 import Data.Array as Array
 import Data.Foldable (maximum)
 import Data.Maybe (Maybe)
 import Domain.Diagram (Role(..))
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, fromBigInt, toBigInt)
 import Domain.Primitive (strokeWidth)
 import Domain.Reserve (spanPast)
 import Domain.Separation (leastShift)
 import Domain.Shear
-  ( Heading(..)
+  ( shearedPartsPerUnit
+  , Heading(..)
   , Ray
   , fromUnits
   , rayOn
   , shearPoint
-  , toFortieths
+  , toShearedParts
   )
 import Features.Layout.ConnectorPort (floorDivide)
 import Features.Layout.ConnectorStroke (connectorWidth)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
-
--- | How many tenths a unit holds.
-tenthsPerUnit ∷ Int
-tenthsPerUnit = 10
-
--- | How many fortieths a unit holds (`Domain.Shear`).
-fortiethsPerUnit ∷ Int
-fortiethsPerUnit = 40
 
 -- | The least distance at which the next part's raised port and the
 -- | shapes above its foot clear the line so far, as the header says;
@@ -65,9 +60,9 @@ raisedFloor style placed next = do
   greatests = map _.greatest
     (Array.mapMaybe (spanPast column.ray) placed.shapes)
   clearOfColumn greatest = fromBigInt
-    (ceilingOf (greatest - column.edge) (BigInt.fromInt fortiethsPerUnit))
+    (ceilingOf (greatest - column.edge) (shearedPartsPerUnit))
   wordFloors = Array.catMaybes
-    ( leastShift (BigInt.fromInt tenthsPerUnit) <$> placed.shapes
+    ( leastShift (BigInt.fromInt cornerScale) <$> placed.shapes
         <*> Array.filter (wholeAbove foot) next.shapes
     )
 
@@ -77,22 +72,22 @@ ceilingOf numerator denominator =
   negate (floorDivide (negate numerator) denominator)
 
 -- | Whether every vertex of the shape stands above the point.
-wholeAbove ∷ Point → Array TenthPoint → Boolean
+wholeAbove ∷ Point → Array CornerPoint → Boolean
 wholeAbove (Point point) shape = Array.all above shape
   where
-  above vertex = vertex.y < BigInt.fromInt tenthsPerUnit * toBigInt point.y
+  above vertex = vertex.y < BigInt.fromInt cornerScale * toBigInt point.y
 
 -- | The upward ray from the foot, as wide as the wider of the connector
--- | and the slant, and the u, in fortieths, of its column's left edge an
+-- | and the slant, and the u, in sheared parts, of its column's left edge an
 -- | em / 16 beyond its reach.
 columnFrom ∷ Style → Point → { ray ∷ Ray, edge ∷ BigInt }
 columnFrom style foot = { ray, edge: footU - reach }
   where
   stroke = strokeFor style Secondary
   ray = rayOn Upward (max (connectorWidth style) (strokeWidth stroke)) foot []
-  reach = toFortieths
+  reach = toShearedParts
     (ray.reach <> fromUnits (sixteenthOfEm (settingsOf style)))
-  footU = toFortieths (shearPoint foot).u
+  footU = toShearedParts (shearPoint foot).u
 
 -- | Whether the port stands above the fragment's own line.
 aboveLine ∷ Fragment → Point → Boolean

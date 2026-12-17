@@ -31,6 +31,8 @@ module Features.Layout.PhraseObject
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
@@ -62,7 +64,7 @@ import Features.Layout.Style
   , sixteenthOfEm
   , sizeOf
   )
-import Features.Layout.TextBox (TextSize, slopeFall, slopeRun)
+import Features.Layout.TextBox (TextSize)
 
 -- | What the junction's step is decided from: where the phrase hangs,
 -- | the phrase, its preposition's size and the preposition's adverbs.
@@ -128,7 +130,7 @@ objectWordsSize style object = case object of
 stepsBelowLine ∷ Style → Units → Units
 stepsBelowLine style rise = divideRoundingUp
   (rise <> sixteenthOfEm (settingsOf style) <> max heaviest descenders)
-  slopeFall
+  modifierDimensions.fall
   where
   heaviest = halfRoundedUp (strokeWidth (heaviestStroke style))
   descenders = (fontOf style).descent <> negateUnits (settingsOf style).textGap
@@ -136,14 +138,14 @@ stepsBelowLine style rise = divideRoundingUp
 -- | The least step at which the object of a phrase attached at the point,
 -- | rising the height given above its horizontal, and at least as far as
 -- | its words do, the text gap and the ascent, lies an em / 16 below the
--- | depth given: 4 k ≥ depth + em / 16 + rise - the attachment's height
+-- | depth given: fall × k ≥ depth + em / 16 + rise - the attachment's height
 -- | (P2-T04b ruling 4).
 stepsBeneath ∷ Style → Point → Units → Units → Units
 stepsBeneath style attachment rise depth = divideRoundingUp
   ( depth <> sixteenthOfEm settings <> max rise words
       <> negateUnits (yOf attachment)
   )
-  slopeFall
+  modifierDimensions.fall
   where
   settings = settingsOf style
   words = settings.textGap <> (fontOf style).ascent
@@ -164,9 +166,12 @@ partText part = case part of
     (map gapText (NonEmptyArray.toArray fork.rest))
   gapText gap = gap.joiner <> " " <> slotText gap.conjunct.first
 
--- | `steps` steps of (3, 4).
+-- | `steps` steps along the slant.
 stepsDown ∷ Units → Offset
-stepsDown steps = Offset { x: times slopeRun steps, y: times slopeFall steps }
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }
 
 yOf ∷ Point → Units
 yOf (Point point) = point.y

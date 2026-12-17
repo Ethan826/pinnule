@@ -26,7 +26,7 @@ import Data.Array as Array
 import Data.Either (Either)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, negateUnits)
 import Domain.Primitive (Label, Primitive(..), rightward)
@@ -69,13 +69,13 @@ clearAcross style height before next floor = ado
   movingBoxes ← boxesOnLine style height next.fragment.primitives
   in clearedWith { style, height, before, next, floor } fixedBoxes movingBoxes
 
--- | The descender boxes, in tenths, of the words on the line at the
+-- | The descender boxes, in corner parts, of the words on the line at the
 -- | height given among the primitives.
 boxesOnLine
   ∷ Style
   → Units
   → Array Primitive
-  → Either LayoutFailure (Array (Array TenthPoint))
+  → Either LayoutFailure (Array (Array CornerPoint))
 boxesOnLine style height primitives =
   Array.concat <$> traverse boxesOf (Array.mapMaybe onLine primitives)
   where
@@ -89,7 +89,7 @@ boxesOnLine style height primitives =
 -- | The least clear distance at or above the floor, the parts' slants
 -- | looked for only when some word on the line descends.
 clearedWith
-  ∷ Parts → Array (Array TenthPoint) → Array (Array TenthPoint) → Units
+  ∷ Parts → Array (Array CornerPoint) → Array (Array CornerPoint) → Units
 clearedWith parts fixedBoxes movingBoxes
   | Array.null fixedBoxes && Array.null movingBoxes = parts.floor
   | otherwise = leastClear parts.floor
@@ -100,8 +100,8 @@ clearedWith parts fixedBoxes movingBoxes
 -- | slants of the line so far.
 forbiddenAcross
   ∷ Parts
-  → Array (Array TenthPoint)
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
+  → Array (Array CornerPoint)
   → Array Forbidden
 forbiddenAcross parts fixedBoxes movingBoxes = Array.catMaybes
   ( pairs (slantsOf parts.next) fixedBoxes <> pairs movingBoxes

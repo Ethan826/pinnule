@@ -1,0 +1,78 @@
+module Test.Domain.Slope (slopeSpec) where
+
+import Prelude
+
+import Data.Foldable (for_)
+import Domain.Slope
+  ( Slope
+  , SlopeTable
+  , allSlopes
+  , cornerScaleFor
+  , dimensions
+  , fortyEightFiftyFive
+  , shearedScaleFor
+  , slopeAxes
+  , slopes
+  , thirtyThreeFiftySix
+  , twentyTwentyOne
+  )
+import Effect.Aff (Aff)
+import Test.Deferred (deferred)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (shouldEqual)
+
+slopeSpec ∷ Spec Unit
+slopeSpec = describe "Domain.Slope" do
+  it "lists the four approved slopes" $ deferred \_ → do
+    map dimensions allSlopes `shouldEqual`
+      [ { run: 3, fall: 4, length: 5 }
+      , { run: 33, fall: 56, length: 65 }
+      , { run: 20, fall: 21, length: 29 }
+      , { run: 48, fall: 55, length: 73 }
+      ]
+  it "lists only right triangles" $ deferred \_ → do
+    for_ (map dimensions allSlopes) checkTriangle
+  it "uses the coarsest corner scale for both role tables" $ deferred \_ → do
+    cornerScaleFor slopes `shouldEqual` 10
+    cornerScaleFor swap `shouldEqual` 275210
+  it "holds half an odd stroke width across each slope exactly" $ deferred \_ →
+    do
+      for_ [ slopes, swap ] checkCorners
+  it "holds sheared corners exactly at both prescribed scales" $ deferred \_ →
+    do
+      shearedScaleFor slopes `shouldEqual` 40
+      shearedScaleFor swap `shouldEqual` 15411760
+  it "gives the directed, perpendicular axes of each slope" $ deferred \_ → do
+    for_ allSlopes checkAxes
+
+checkTriangle ∷ { run ∷ Int, fall ∷ Int, length ∷ Int } → Aff Unit
+checkTriangle { run, fall, length } =
+  (run * run + fall * fall) `shouldEqual` (length * length)
+
+checkCorners ∷ SlopeTable → Aff Unit
+checkCorners table =
+  for_ [ table.shared, table.forkArm, table.complementTick ] check
+  where
+  scale = cornerScaleFor table
+  width = 7
+  check slope = do
+    ((scale * width * run) `mod` (2 * length)) `shouldEqual` 0
+    ((scale * width * fall) `mod` (2 * length)) `shouldEqual` 0
+    where
+    { run, fall, length } = dimensions slope
+
+checkAxes ∷ Slope → Aff Unit
+checkAxes slope = do
+  along `shouldEqual` { x: run, y: fall, length }
+  across `shouldEqual` { x: negate fall, y: run, length }
+  (along.x * across.x + along.y * across.y) `shouldEqual` 0
+  where
+  { run, fall, length } = dimensions slope
+  { along, across } = slopeAxes slope
+
+swap ∷ SlopeTable
+swap =
+  { shared: thirtyThreeFiftySix
+  , forkArm: twentyTwentyOne
+  , complementTick: fortyEightFiftyFive
+  }

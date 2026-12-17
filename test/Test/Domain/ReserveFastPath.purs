@@ -12,7 +12,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Maybe (fromMaybe)
-import Domain.Extent (TenthPoint, bandExtent)
+import Domain.Extent (CornerPoint, bandExtent)
 import Domain.Geometry (Units, fromInt)
 import Domain.Reserve (fitClear, fitClearGeneral, raysMet, raysMetGeneral)
 import Domain.ReserveBelow
@@ -159,7 +159,7 @@ rayBelow =
   , from: fromInt 4
   }
 
-boxOnly ∷ Array (Array TenthPoint) → Piece
+boxOnly ∷ Array (Array CornerPoint) → Piece
 boxOnly shapes = { shapes, rays: [], shelf: [] }
 
 placedAt ∷ Piece → Stacked

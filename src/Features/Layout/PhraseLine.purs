@@ -18,8 +18,10 @@ module Features.Layout.PhraseLine
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Domain.Diagram (Role)
-import Domain.Extent (Extent, TenthPoint, extentOf)
+import Domain.Extent (Extent, CornerPoint, extentOf)
 import Domain.Fragment (Anchors, Fragment, extentOfShapes, unconnected)
 import Domain.Geometry
   ( Offset(..)
@@ -31,13 +33,12 @@ import Domain.Geometry
   )
 import Domain.Primitive (Primitive(..), cornerBounds, segmentBounds)
 import Features.Layout.Hanging (pastLeg)
+import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
-  ( levelJoinPolygon
-  , levelPolygon
+  ( levelPolygon
   , slantPolygon
   )
 import Features.Layout.Style (Style, settingsOf, strokeFor)
-import Features.Layout.TextBox (slopeFall, slopeLength, slopeRun)
 
 -- | Where the slant attaches, where the horizontal leaves it, where the
 -- | slant ends, the same point unless it runs on, and where the
@@ -62,22 +63,25 @@ slantExtent ∷ Style → Role → Line → Extent
 slantExtent style role line =
   extentOfShapes (settingsOf style).bandHeight (slantShapes style role line)
 
--- | The point `steps` steps of (3, 4) down from the attachment.
+-- | The point `steps` steps along the slant down from the attachment.
 stepsFrom ∷ Point → Units → Point
 stepsFrom attachment steps = displace attachment offset
   where
-  offset = Offset { x: times slopeRun steps, y: times slopeFall steps }
+  offset = Offset
+    { x: times modifierDimensions.run steps
+    , y: times modifierDimensions.fall steps
+    }
 
--- | The least whole number of steps of (3, 4), 5 long each, that run the
+-- | The least whole number of steps that run the
 -- | slant extension past a leg leaving `steps` down the slant.
 stepsPast ∷ Style → Units → Units
 stepsPast style steps = divideRoundingUp
   (pastLeg (settingsOf style).slantExtension steps)
-  slopeLength
+  modifierDimensions.length
 
 -- | The slant's stroke, with the join at the junction when the slant
 -- | turns there.
-slantShapes ∷ Style → Role → Line → Array (Array TenthPoint)
+slantShapes ∷ Style → Role → Line → Array (Array CornerPoint)
 slantShapes style role line =
   if line.slantEnd == line.junction then [ stroke, join ] else [ stroke ]
   where

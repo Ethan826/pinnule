@@ -1,7 +1,7 @@
 -- | How far the first adverb of a whole phrase hangs off the
 -- | preposition's slant (notation reference 2.8, HL p. 33, owner rulings
 -- | R1, R2 and R6, review round 2, F3): the least whole number m ≥ 0 of
--- | steps of (-4, 3), at right angles to the slants, at which its word,
+-- | normal steps away from the slants, at which its word,
 -- | which reads on its slant's upper-right side, clears every shape drawn
 -- | near it by an em / 16 plus its angle allowance, as the preposition's
 -- | word clears its line (`Features.Layout.Junction`), hung as
@@ -22,18 +22,14 @@
 -- | first adverb's word to below it, past the leg of the second; then the
 -- | word lies between the two slants, and the search starts at the least
 -- | m that puts it an em / 16 plus its angle allowance across from the
--- | preposition's stroke (review round 3, F2): 5 m ≥ text gap (in whole
--- | fifths) + ascent + width / 2 + em / 16 + allowance, that is 10 m ≥
--- | 2 (text gap + ascent + em / 16 + allowance) + width, the clearance
--- | P2-T02's leg keeps between parallel slants (`Features.Layout.Leg`,
--- | `legLength`) measured at right angles.
+-- | preposition's stroke by the text gap, ascent, half the stroke width,
+-- | an em / 16 and the label's angle allowance (review round 3, F2).
 -- |
 -- | The search goes a step at a time from that least to a last step
 -- | (review round 4, F1): the least m at which the word's box lies its
 -- | margin below every shape but the connector and a slant that runs on.
--- | A step moves the word 3 down, so each of those gaps grows with m and
--- | holds from the last step on; the word moves 5 further across from a
--- | slant that runs on, which it clears from the least step on. The
+-- | Each step moves the word down and farther from the preposition's
+-- | slant, so each gap grows and stays clear from its least step. The
 -- | connector, from the junction to the word's own slant at right angles
 -- | to it, reaches further toward the word as m grows, while the word's
 -- | gaps from it along x, along y and down the slants stay as they are
@@ -63,12 +59,14 @@ module Features.Layout.AdverbOffset
 
 import Prelude
 
+import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
+
 import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (maybe)
 import Domain.Diagram (Role)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry
   ( Units
@@ -107,21 +105,16 @@ import Features.Layout.Style
   , sixteenthOfEm
   , strokeFor
   )
-import Features.Layout.TextBox (TextSize, angleAllowance, slopeLength)
-import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
+import Features.Layout.TextBox (TextSize, angleAllowance)
 
 -- | The last step the search may take, the adverb's slants hanging from
--- | the horizontal with it at m = 0, in tenths, and the runs of steps the
+-- | the horizontal with it at m = 0, in corner parts, and the runs of steps the
 -- | search may skip whole, which the descenders forbid.
 type Bounds =
   { last ∷ Units
-  , slants ∷ Array (Array TenthPoint)
+  , slants ∷ Array (Array CornerPoint)
   , skipped ∷ Array Forbidden
   }
-
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
 
 -- | The least m at which the word clears it all and the slant the object's
 -- | descenders, or the failure to hang it when there is none.
@@ -145,13 +138,13 @@ offsetSteps placing = do
 
 -- | The least m at which an adverb's word lies an em / 16 plus its angle
 -- | allowance across from the preposition's stroke running on beside it:
--- | 10 m ≥ 2 (text gap + ascent + em / 16 + allowance) + width.
+-- | Twice the step length keeps half the stroke width exact.
 acrossOffsetSteps ∷ Style → Role → TextSize → Units
 acrossOffsetSteps style role size = divideRoundingUp
   ( times 2 (offSlant style <> (fontOf style).ascent <> margin)
       <> strokeWidth (strokeFor style role)
   )
-  (2 * slopeLength)
+  (2 * modifierDimensions.length)
   where
   margin = sixteenthOfEm (settingsOf style) <> angleAllowance size
 
@@ -205,7 +198,7 @@ lastStep placing least = do
   pure (maybe least (max least) (stepsBelow (levelShapes line)))
   where
   word = wordPolygonAt placing.style placing.junction placing.size
-  margin = toBigInt (marginOf placing) * tenthsPerUnit
+  margin = toBigInt (marginOf placing) * cornerPartsPerUnit
   levelShapes line = standingShapes placing line
     <> if placing.continued then [] else [ slantShapeOf placing line ]
   stepsBelow shapes = ado

@@ -33,6 +33,8 @@ module Features.Layout.Hanging
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
@@ -62,7 +64,7 @@ import Features.Layout.Leg
 import Features.Layout.Reserved (overlayClear)
 import Features.Layout.Slant (slantAt, wordBoxAt)
 import Features.Layout.Style (Style, settingsOf, sizeOf)
-import Features.Layout.TextBox (TextSize, slopeFall, slopeLength, slopeRun)
+import Features.Layout.TextBox (TextSize)
 
 -- | Where a branch attaches, the role it and everything hanging from it
 -- | are drawn in, and what the line it hangs from carries.
@@ -144,7 +146,7 @@ dependentsAfter hang style principal hung dependents =
 -- | The principal's length that runs the extension past a leg leaving
 -- | `steps` down it.
 pastLeg ∷ Units → Units → Units
-pastLeg extension steps = times slopeLength steps <> extension
+pastLeg extension steps = times modifierDimensions.length steps <> extension
 
 -- | The principal's slant, then each leg and dependent in turn; refused
 -- | if a shape of one meets a ray of another, which no depth down the
@@ -221,10 +223,12 @@ lowest bottom fragment = maybe below (max below) bottom
 leftward ∷ Units → Offset
 leftward length = Offset { x: negateUnits length, y: fromInt 0 }
 
--- | `steps` steps of (3, 4).
+-- | `steps` steps along the slant.
 stepsDown ∷ Units → Offset
 stepsDown steps = Offset
-  { x: times slopeRun steps, y: times slopeFall steps }
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }
 
 yOf ∷ Point → Units
 yOf (Point point) = point.y

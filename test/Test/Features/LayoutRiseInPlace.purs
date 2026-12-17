@@ -45,7 +45,7 @@ import Features.Layout.PhraseLine (stepsFrom)
 import Features.Layout.PhraseObject (stepsBelowLine)
 import Features.Layout.Precision (Precision(..))
 import Features.Layout.Style (Style)
-import Features.Layout.TextBox (slopeFall, slopeRun)
+import Domain.Slope (modifierDimensions)
 import Features.Layout.Within (topOf)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
@@ -151,7 +151,11 @@ shallowPhrase style height point phrase = do
     hung ← lmap show (hungPhrase measures style (hangingAt attachment) phrase)
     note "no junction" (Array.head hung.junctions)
   raisedBy start count = displace start
-    (Offset { x: fromInt 0, y: times (negate slopeFall) (fromInt count) })
+    ( Offset
+        { x: fromInt 0
+        , y: times (negate modifierDimensions.fall) (fromInt count)
+        }
+    )
   shallowFrom attachment = do
     hung ← lmap show (hungPhrase measures style (hangingAt attachment) phrase)
     split ← note "no junction" (Array.uncons hung.junctions)
@@ -176,7 +180,9 @@ riseWhereDrawn style phrase point inner = riseOf point <$> lmap show measured
 -- | `count` steps of (3, 4) back up the slant.
 stepsUp ∷ Units → Offset
 stepsUp count = Offset
-  { x: times (negate slopeRun) count, y: times (negate slopeFall) count }
+  { x: times (negate modifierDimensions.run) count
+  , y: times (negate modifierDimensions.fall) count
+  }
 
 styleAt ∷ Int → Either String Style
 styleAt height = checkedStyle (fixtureSettings { bandHeight = fromInt height })

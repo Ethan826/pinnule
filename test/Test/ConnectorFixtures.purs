@@ -19,7 +19,7 @@ import Domain.Shear
   , Sheared
   , ShelfInterval
   , connectorReach
-  , fromFortieths
+  , fromShearedParts
   , rayFrom
   )
 import Test.Generators (at, genPoint, genUnits)
@@ -27,7 +27,7 @@ import Test.QuickCheck.Gen (Gen, arrayOf, chooseInt, elements, resize)
 
 -- | Fortieths reaching well past 2^53, as `genUnits` does.
 genSheared ∷ Gen Sheared
-genSheared = fromFortieths <<< toBigInt <$> genUnits
+genSheared = fromShearedParts <<< toBigInt <$> genUnits
 
 -- | A fragment drawing nothing at the origin, with a few ports, rays,
 -- | shelf intervals and pending clauses, anywhere.

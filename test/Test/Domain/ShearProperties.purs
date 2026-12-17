@@ -25,7 +25,7 @@ import Domain.Geometry
   , fromInt
   , toBigInt
   )
-import Domain.Shear (Ray, ShelfInterval, toFortieths)
+import Domain.Shear (Ray, ShelfInterval, toShearedParts)
 import Effect.Class (liftEffect)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -150,13 +150,13 @@ moved offset fragment = movedWith offset fragment.extent fragment
 
 rayStart ∷ Ray → Moved
 rayStart ray =
-  { u: toFortieths ray.start.u, y: toFortieths ray.start.y }
+  { u: toShearedParts ray.start.u, y: toShearedParts ray.start.y }
 
 -- | A shelf interval's ends, as u and y are kept in `Moved`: its left
 -- | end and its right.
 shelfEnds ∷ ShelfInterval → Moved
 shelfEnds interval =
-  { u: toFortieths interval.left, y: toFortieths interval.right }
+  { u: toShearedParts interval.left, y: toShearedParts interval.right }
 
 -- | Whole fortieths moved by the offset: u by 40 dx - 30 dy, y by 40 dy.
 movedBy ∷ Offset → Moved → Moved
@@ -168,8 +168,8 @@ movedBy (Offset offset) start =
 -- | Both ends of a shelf interval moved by 40 dx - 30 dy.
 shelfMovedBy ∷ Offset → ShelfInterval → Moved
 shelfMovedBy (Offset offset) interval =
-  { u: toFortieths interval.left + change
-  , y: toFortieths interval.right + change
+  { u: toShearedParts interval.left + change
+  , y: toShearedParts interval.right + change
   }
   where
   change = forty * toBigInt offset.x - thirty * toBigInt offset.y

@@ -25,7 +25,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
 import Domain.Contact (interiorsMeet)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment
   ( Anchors
   , Fragment
@@ -85,7 +85,7 @@ segmentFragment style segment = unconnected
 -- | The level's shapes the run along the stroke through the port to the
 -- | point would cross, the stroke's own left out; none if there is no
 -- | such stroke or the point is the port.
-runMeets ∷ Fragment → Point → Point → Array (Array TenthPoint)
+runMeets ∷ Fragment → Point → Point → Array (Array CornerPoint)
 runMeets level port moved =
   maybe [] (metAlong level port moved) (runThrough level port moved)
 
@@ -99,7 +99,7 @@ runThrough level port moved
 -- | The level's shapes the run along the stroke given would cross, the
 -- | stroke's own left out.
 metAlong
-  ∷ Fragment → Point → Point → Segment → Array (Array TenthPoint)
+  ∷ Fragment → Point → Point → Segment → Array (Array CornerPoint)
 metAlong level port moved through = Array.filter
   (interiorsMeet (levelPolygon through { from = port, to = moved }))
   (Array.filter (_ /= levelPolygon through) level.shapes)
@@ -175,7 +175,7 @@ lengthenedIn pieced level through longer =
 
 -- | The shape, the stroke's made longer.
 lengthenedShape
-  ∷ Segment → Segment → Array TenthPoint → Array TenthPoint
+  ∷ Segment → Segment → Array CornerPoint → Array CornerPoint
 lengthenedShape through longer shape =
   if shape == levelPolygon through then levelPolygon longer else shape
 

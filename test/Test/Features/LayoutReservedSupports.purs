@@ -42,7 +42,7 @@ import Domain.Shear
   , rayOn
   , shearPoint
   )
-import Domain.Translation (translateTenths)
+import Domain.Translation (translateCornerPoint)
 import Features.Layout.Branch (measuresOf)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkDraw (bodyOf)
@@ -96,7 +96,7 @@ onChairs supported = do
   pure (Array.length <<< _.rays <$> hungAt style measures branch)
 
 -- | A closing fork's body: lines at -400 and 400 from 0 to 2000, its apex
--- | at (2600, 0), its joiner at x = 2800; the upper conjunct a box from
+-- | at (2300, 0), its joiner at x = 2800; the upper conjunct a box from
 -- | (0, -300) to (1800, 20), the lower one from (0, -300) to (1000, 20)
 -- | with a ray down from (500, 0), on the line the fork draws once it is
 -- | lowered to 400, carrying that line as its support, or nothing (review
@@ -113,7 +113,7 @@ forkOnLine supported = do
   plain ← lmap show (body [ upper, lower ])
   let
     raised = Offset { x: fromInt 0, y: fromInt (-400) }
-    named = map (translateTenths raised) <$> linesAt (at 500 400) plain
+    named = map (translateCornerPoint raised) <$> linesAt (at 500 400) plain
     lines = if supported then named else []
     rayed = lower
       { rays = [ rayOn Downward (connectorWidth style) (at 500 0) lines ] }
@@ -124,7 +124,7 @@ closingFrame =
   { lines: [ lineAt (-400), lineAt 400 ]
   , joiner: { x: fromInt 2800, top: fromInt (-400), bottom: fromInt 400 }
   , opening: Nothing
-  , closing: Just (fromInt 2600)
+  , closing: Just (fromInt 2300)
   , labels: []
   , link: Nothing
   }

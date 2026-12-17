@@ -32,7 +32,7 @@ import Domain.Geometry
   , toBigInt
   )
 import Domain.Primitive (Drawing, Label, Primitive(..), Segment)
-import Domain.Shear (connectorReach, fromUnits, toFortieths)
+import Domain.Shear (connectorReach, fromUnits, toShearedParts)
 import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -114,7 +114,7 @@ rayStrip clearing ends =
   where
   forty = BigInt.fromInt 40
   three = BigInt.fromInt 3
-  half = toFortieths
+  half = toShearedParts
     (connectorReach clearing.width <> fromUnits clearing.margin)
   portX = forty * x ends.port
   portY = forty * y ends.port

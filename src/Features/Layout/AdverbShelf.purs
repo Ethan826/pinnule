@@ -4,8 +4,8 @@
 -- | apart by the gap and the reach of the later one's connector, the rule
 -- | every other shelf fit keeps (`Domain.Shelf`).
 -- |
--- | Each step of (-4, 3) moves the adverb whole, and its intervals 25/4
--- | units left in u. So for each two intervals, one the adverb's and one
+-- | A step across the slant moves the adverb and its intervals left in u. So
+-- | for each two intervals, one the adverb's and one
 -- | another's, the steps at which they meet are one run: after the last
 -- | at which the adverb's still starts the rule's clearance after the
 -- | other ends, and before the first at which it ends that clearance
@@ -34,7 +34,7 @@ import Domain.Shear
   , fromUnits
   , negateSheared
   , shearOffset
-  , toFortieths
+  , toShearedParts
   )
 import Domain.Shelf (besideRay, shelvesApart)
 import Features.Layout.AdverbPlacing (Placing, topAt)
@@ -70,21 +70,21 @@ shelfBound placing atJunction = fromMaybe (fromInt 0)
 shelfGap ∷ Placing → Sheared
 shelfGap placing = fromUnits (sixteenthOfEm (settingsOf placing.style))
 
--- | How far left in u, in fortieths, one step moves the adverb.
+-- | How far left in u, in sheared parts, one step moves the adverb.
 acrossPerStep ∷ Placing → BigInt
-acrossPerStep placing = negate (toFortieths (shearOffset step).u)
+acrossPerStep placing = negate (toShearedParts (shearOffset step).u)
   where
   step = offsetBetween placing.junction (topAt placing.junction (fromInt 1))
 
 -- | The run of steps at which the adverb's interval, moving left by the
--- | fortieths given at each, meets the other: after the greatest m with
+-- | sheared parts given at each, meets the other: after the greatest m with
 -- | other.right + clearance ≤ own.left - m across, and before the least
 -- | m ≥ 0 with own.right - m across + clearance ≤ other.left.
 runOf ∷ Sheared → BigInt → ShelfInterval → ShelfInterval → Forbidden
 runOf gap across own other =
-  { after: fromBigInt (toFortieths rightOf / across)
+  { after: fromBigInt (toShearedParts rightOf / across)
   , before: fromBigInt
-      (max zero (negate (negate (toFortieths leftOf) / across)))
+      (max zero (negate (negate (toShearedParts leftOf) / across)))
   }
   where
   rightOf = own.left <> negateSheared (besideRay gap own)

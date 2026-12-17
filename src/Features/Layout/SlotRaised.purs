@@ -2,12 +2,12 @@
 -- | ruling 2026-12-09): "The line representing where is made up of two
 -- | parts", a solid slant standing above its clause's line, its foot on
 -- | the verb's line, and the dotted connector continuing it straight on
--- | to the antecedent. The slant leans along (-3, -4) from its foot, in
+-- | to the antecedent. The slant leans up and left from its foot, in
 -- | the modifier stroke, its word on its upper-right side the text gap
 -- | off it, starting at the slant's top; it is as long as the least the
 -- | style sets (the slant extension, until the owner fixes it from the
 -- | previews) or as its word needs to stand the text gap above the line,
--- | whichever is more, in whole steps of (3, 4). The verb's words start
+-- | whichever is more, in whole steps along the slant. The verb's words start
 -- | the text gap after the slant and its word. The line places the foot
 -- | (`Features.Layout.Line`) no nearer than `Features.Layout.RaisedFloor`
 -- | allows; once
@@ -20,6 +20,8 @@ module Features.Layout.SlotRaised
   ) where
 
 import Prelude
+
+import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
@@ -52,23 +54,12 @@ import Features.Layout.StrokePolygon (slantPolygon)
 import Features.Layout.TextBox
   ( TextSize
   , slantedTextPolygon
-  , slopeFall
-  , slopeLength
-  , slopeRun
   )
-import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 
 -- | A slot's parts as `Features.Layout.Slot` measures them.
 type Parts =
   { fragment ∷ Fragment, words ∷ Fragment, branches ∷ Array Fragment }
-
--- | How many tenths a unit holds.
-tenthsPerUnit ∷ Int
-tenthsPerUnit = 10
-
-ten ∷ BigInt
-ten = BigInt.fromInt tenthsPerUnit
 
 -- | The slot's parts with its relative adverb's slant before its words,
 -- | if its port is one; as measured otherwise.
@@ -103,7 +94,9 @@ groupOf style line word size = group
   steps = slantSteps style size
   top = displace foot
     ( Offset
-        { x: times (negate slopeRun) steps, y: times (negate slopeFall) steps }
+        { x: times (negate modifierDimensions.run) steps
+        , y: times (negate modifierDimensions.fall) steps
+        }
     )
   stroke = strokeFor style Secondary
   anchors =
@@ -137,26 +130,31 @@ joined style parts group =
   anchors = moved.anchors
     { left = foot, marked = moved.anchors.marked { first = foot } }
 
--- | How many steps of (3, 4) the slant runs: its least length, or as many
+-- | How many steps along the slant the slant runs: its least length, or as many
 -- | as stand its word, from the slant's top, the text gap above the line.
 slantSteps ∷ Style → TextSize → Units
-slantSteps style size = max least (fromBigInt (ceilingOf needed (four * ten)))
+slantSteps style size = max least
+  (fromBigInt (ceilingOf needed (fall * cornerPartsPerUnit)))
   where
   settings = settingsOf style
-  least = divideRoundingUp settings.slantExtension slopeLength
+  least = divideRoundingUp settings.slantExtension modifierDimensions.length
   origin = Point { x: fromInt 0, y: fromInt 0 }
   lowest = fromMaybe zero
     (maximum (map _.y (slantedTextPolygon size (wordStartAt style origin))))
-  needed = lowest + ten * toBigInt settings.textGap
-  four = BigInt.fromInt slopeFall
+  needed = lowest + cornerPartsPerUnit * toBigInt settings.textGap
+  fall = BigInt.fromInt modifierDimensions.fall
 
 -- | Where the word of the slant whose top is given starts: at the top,
--- | the text gap, in whole fifths, off it toward the upper right.
+-- | the text gap, in whole normal steps, off it toward the upper right.
 wordStartAt ∷ Style → Point → Point
 wordStartAt style top = displace top
-  (Offset { x: times slopeFall off, y: times (negate slopeRun) off })
+  ( Offset
+      { x: times modifierDimensions.fall off
+      , y: times (negate modifierDimensions.run) off
+      }
+  )
   where
-  off = divideRoundingUp (offSlant style) slopeLength
+  off = divideRoundingUp (offSlant style) modifierDimensions.length
 
 -- | The level with the port's ray, sitting on the slant, and every shape
 -- | it draws counted in its extent, the slant and its word among them.
@@ -170,7 +168,7 @@ portedOn style top level slant = level
 
 -- | The rightmost x of the fragment's shapes, rounded up to whole units.
 rightOf ∷ Fragment → Units
-rightOf fragment = fromBigInt (ceilingOf rightmost ten)
+rightOf fragment = fromBigInt (ceilingOf rightmost cornerPartsPerUnit)
   where
   rightmost = fromMaybe zero
     (maximum (map _.x (Array.concat fragment.shapes)))

@@ -154,10 +154,10 @@ labelAt margins offset = map (map placed) quadrilateral
     }
 
 shifted ∷ Units → Vertex → Vertex
-shifted x vertex = vertex { x = vertex.x + inTenths x }
+shifted x vertex = vertex { x = vertex.x + inCornerParts x }
 
 lowered ∷ Units → Vertex → Vertex
-lowered y vertex = vertex { y = vertex.y + inTenths y }
+lowered y vertex = vertex { y = vertex.y + inCornerParts y }
 
-inTenths ∷ Units → BigInt
-inTenths units = BigInt.fromInt 10 * toBigInt units
+inCornerParts ∷ Units → BigInt
+inCornerParts units = BigInt.fromInt 10 * toBigInt units

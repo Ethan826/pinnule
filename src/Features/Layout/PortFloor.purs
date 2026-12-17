@@ -21,6 +21,8 @@ module Features.Layout.PortFloor
 
 import Prelude
 
+import Domain.Slope (cornerScale)
+
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (maximum)
@@ -34,15 +36,10 @@ import Domain.Diagram
   , PhraseBranch
   , Port(..)
   )
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry (Units, fromBigInt)
 import Features.Layout.Lowering (Lowering(..))
 import JS.BigInt as BigInt
-
--- | How many tenths a point's coordinates count to the unit
--- | (`Domain.Extent`).
-tenthsPerUnit ∷ Int
-tenthsPerUnit = 10
 
 -- | The lowering a phrase is hung with: beneath the floor, if one is set
 -- | and the phrase's object holds its clause's port; as asked otherwise.
@@ -53,13 +50,13 @@ portBelow floor phrase below
 
 -- | The lowest point of the shapes given, in whole units rounded down
 -- | the page, if there are any.
-lowestMet ∷ Array (Array TenthPoint) → Maybe Units
+lowestMet ∷ Array (Array CornerPoint) → Maybe Units
 lowestMet shapes = map toUnits
   (maximum (Array.concatMap (map _.y) shapes))
   where
-  toUnits tenths = fromBigInt
-    ( roundedUp (BigInt.fromInt tenthsPerUnit)
-        { numerator: tenths, denominator: one }
+  toUnits corner = fromBigInt
+    ( roundedUp (BigInt.fromInt cornerScale)
+        { numerator: corner, denominator: one }
     )
 
 -- | The floor a run that met shapes as low as given asks for, if it

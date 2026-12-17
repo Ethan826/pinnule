@@ -15,9 +15,9 @@
 -- |   on every side, then rounded outward. Every point the stroke inks,
 -- |   its butt-capped ends included, lies within half a width of the
 -- |   centerline, so the box holds it.
--- | - Envelope: a convex polygon, in tenths, holding the inked stroke: the
--- |   convex hull of the three points, each moved to the four corners of a
--- |   square of side the stroke's width centered on it. The curve lies in
+-- | - Envelope: a convex polygon in corner parts holding the inked
+-- |   stroke. Take the convex hull of the four corners of a square
+-- |   centered on each point, with sides the stroke's width. The curve lies in
 -- |   the hull of its three points (the convex hull property of the
 -- |   Bernstein form, Farin, ch. 4), and a disk of half the width lies in
 -- |   that square. The hull is found by Andrew's monotone chain ("Another
@@ -28,9 +28,11 @@ module Domain.Curve (centerlineBounds, inkBox, envelope) where
 
 import Prelude
 
+import Domain.Slope (cornerPartsPerUnit)
+
 import Data.Array as Array
 import Data.Foldable (foldl)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry (Box, Point(..), boxOf, fromBigInt, toBigInt)
 import Domain.Primitive (Curve, strokeWidth)
 import JS.BigInt (BigInt)
@@ -42,12 +44,8 @@ type Fraction = { numerator ∷ BigInt, denominator ∷ BigInt }
 -- | The least and greatest value along one axis.
 type Span = { least ∷ Fraction, greatest ∷ Fraction }
 
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
-
--- | Tenths in half a unit.
-tenthsPerHalf ∷ BigInt
-tenthsPerHalf = BigInt.fromInt 5
+halfUnit ∷ BigInt
+halfUnit = cornerPartsPerUnit / (one + one)
 
 -- | The exact box of the centerline, rounded outward to whole units.
 centerlineBounds ∷ Curve → Box
@@ -62,13 +60,13 @@ inkBox curve =
   where
   width = toBigInt (strokeWidth curve.stroke)
 
--- | The convex hull, in tenths, of the corners of a square of the
+-- | The convex hull, in corner parts, of the corners of a square of the
 -- | stroke's width around each of the three points, in order around it.
-envelope ∷ Curve → Array TenthPoint
+envelope ∷ Curve → Array CornerPoint
 envelope curve = convexHull (Array.concatMap (cornersAround half) points)
   where
-  half = tenthsPerHalf * toBigInt (strokeWidth curve.stroke)
-  points = map inTenths [ curve.from, curve.control, curve.to ]
+  half = halfUnit * toBigInt (strokeWidth curve.stroke)
+  points = map inCornerParts [ curve.from, curve.control, curve.to ]
 
 -- | The least and greatest of the ends and of any turning point between
 -- | them, along the axis given.
@@ -162,10 +160,11 @@ xOf (Point point) = toBigInt point.x
 yOf ∷ Point → BigInt
 yOf (Point point) = toBigInt point.y
 
-inTenths ∷ Point → TenthPoint
-inTenths point = { x: tenthsPerUnit * xOf point, y: tenthsPerUnit * yOf point }
+inCornerParts ∷ Point → CornerPoint
+inCornerParts point =
+  { x: cornerPartsPerUnit * xOf point, y: cornerPartsPerUnit * yOf point }
 
-cornersAround ∷ BigInt → TenthPoint → Array TenthPoint
+cornersAround ∷ BigInt → CornerPoint → Array CornerPoint
 cornersAround half point =
   [ { x: point.x - half, y: point.y - half }
   , { x: point.x + half, y: point.y - half }
@@ -178,7 +177,7 @@ cornersAround half point =
 -- | without its last point, which begins the other.
 -- | The twelve points of an envelope make each chain at most twelve
 -- | long, so copying it at each step costs nothing that grows.
-convexHull ∷ Array TenthPoint → Array TenthPoint
+convexHull ∷ Array CornerPoint → Array CornerPoint
 convexHull points = Array.dropEnd 1 lower <> Array.dropEnd 1 upper
   where
   sorted = Array.sortBy byXThenY (Array.nub points)
@@ -188,23 +187,23 @@ convexHull points = Array.dropEnd 1 lower <> Array.dropEnd 1 upper
 
 -- | The chain with the point added once every point it would leave in
 -- | line or turning back is dropped from the chain's end.
-kept ∷ Array TenthPoint → TenthPoint → Array TenthPoint
+kept ∷ Array CornerPoint → CornerPoint → Array CornerPoint
 kept chain point
   | turnsBack chain point = kept (Array.dropEnd 1 chain) point
   | otherwise = Array.snoc chain point
 
 -- | Whether the chain's last two points and the point turn back or lie in
 -- | line.
-turnsBack ∷ Array TenthPoint → TenthPoint → Boolean
+turnsBack ∷ Array CornerPoint → CornerPoint → Boolean
 turnsBack chain point = case Array.takeEnd 2 chain of
   [ before, last ] → noTurn before last point
   _ → false
 
 -- | Whether the three points turn back or lie in line.
-noTurn ∷ TenthPoint → TenthPoint → TenthPoint → Boolean
+noTurn ∷ CornerPoint → CornerPoint → CornerPoint → Boolean
 noTurn before last point = turn before last point <= zero
 
 -- | The cross product of (b - a) and (c - b): positive for a turn one
 -- | way, negative for the other, zero in line.
-turn ∷ TenthPoint → TenthPoint → TenthPoint → BigInt
+turn ∷ CornerPoint → CornerPoint → CornerPoint → BigInt
 turn a b c = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)

@@ -5,7 +5,7 @@
 -- | in band -1, the lowest band above it.
 -- |
 -- | An item's interval in a band is the x-range of its convex polygon
--- | clipped to the band, computed exactly in tenths of a unit and rounded
+-- | clipped to the band, computed exactly in corner parts of a unit and rounded
 -- | outward to whole units. `fit` and `merge` are Kennedy's: the least
 -- | offset at which one extent clears another by a gap in every band both
 -- | occupy, and the two joined band by band.
@@ -14,7 +14,7 @@
 -- | folded into these bands: `Domain.Reserve` compares them beside the
 -- | fit. Every placement in `Features.Layout` that puts one fragment
 -- | against another, with its rule for rays and the shelf (ruling 3;
--- | review 1, F1 and F2; a move along (3, 4) leaves u as it was, so no
+-- | review 1, F1 and F2; a move along the slant leaves u as it was, so no
 -- | depth taken that way clears a ray). Each rule but a bare `fitClear`
 -- | has its test in `Test.Features.LayoutReserved*`; `fitClear`'s are in
 -- | `Test.Domain.Reserve`:
@@ -76,8 +76,7 @@
 -- | placed, and every caller keeps their rays and shelf beside the merge
 -- | (`Domain.Reserve.sideOf`).
 module Domain.Extent
-  ( Interval
-  , TenthPoint
+  ( module Domain.Extent.Bands
   , Extent
   , noExtent
   , bandExtent
@@ -90,27 +89,22 @@ module Domain.Extent
   , fitMoved
   , fitBelow
   , columnsOf
+  , columnsOfAtScale
   ) where
 
 import Prelude
 
-import Data.Foldable (maximum, minimum)
+import Domain.Slope (cornerPartsPerUnit)
+
+import Data.Foldable (maximum)
 import Data.FoldableWithIndex (foldMapWithIndex, foldlWithIndex)
 import Data.Map (Map)
 import Data.Map as Map
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Clip (roundedDown, roundedUp, xsWithin)
-import Domain.Geometry (Units, fromBigInt, negateUnits, toBigInt)
+import Data.Maybe (Maybe(..), maybe)
+import Domain.Extent.Bands (CornerPoint, Interval)
+import Domain.Extent.Bands as Bands
+import Domain.Geometry (Units, negateUnits)
 import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
-
--- | The least and greatest x something occupies in one band.
-type Interval = { left ∷ Units, right ∷ Units }
-
--- | A point in tenths of a unit. A stroke along (3, 4) has corners half
--- | its width from its ends, at multiples of (-4, 3) / 10 of the width, so
--- | tenths hold every corner layout makes exactly.
-type TenthPoint = { x ∷ BigInt, y ∷ BigInt }
 
 -- | One interval per occupied band, keyed by the band's index, each with
 -- | its left end at or before its right. Built by the functions below.
@@ -120,9 +114,6 @@ derive newtype instance Eq Extent
 
 instance Show Extent where
   show extent = "(Extent " <> show (bandsOf extent) <> ")"
-
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
 
 -- | The extent of nothing.
 noExtent ∷ Extent
@@ -135,14 +126,8 @@ bandExtent band a b = Extent
 
 -- | The extent of a convex polygon, its vertices in order around it, in
 -- | bands of the given height. A height of zero or less occupies nothing.
-extentOf ∷ Units → Array TenthPoint → Extent
-extentOf height polygon = Extent (fromMaybe Map.empty clipped)
-  where
-  tall = tenthsPerUnit * toBigInt height
-  heights = map _.y polygon
-  bandAt y = bandHolding tall y
-  clipped = clipBands tall polygon <$> (bandAt <$> minimum heights)
-    <*> (bandAt <$> maximum heights)
+extentOf ∷ Units → Array CornerPoint → Extent
+extentOf = extentOfAtScale cornerPartsPerUnit
 
 -- | Each occupied band, lowest index first.
 bandsOf ∷ Extent → Array { band ∷ BigInt, interval ∷ Interval }
@@ -212,39 +197,16 @@ fitBelow gap floor above below = maybe floor (max floor) (fit gap above below)
 
 -- | The extent of a convex polygon in columns of the given width: its
 -- | y-range in each, the polygon's extent with x and y exchanged.
-columnsOf ∷ Units → Array TenthPoint → Extent
-columnsOf width polygon = extentOf width (map transposed polygon)
+columnsOf ∷ Units → Array CornerPoint → Extent
+columnsOf = columnsOfAtScale cornerPartsPerUnit
+
+-- | Columns of a polygon expressed at a supplied scale.
+columnsOfAtScale ∷ BigInt → Units → Array CornerPoint → Extent
+columnsOfAtScale scale width polygon =
+  extentOfAtScale scale width (map transposed polygon)
   where
   transposed point = { x: point.y, y: point.x }
 
--- | The band holding y, for bands `tall` tenths high: the least j with
--- | y ≤ (j + 1) × tall, which is ceil(y / tall) - 1.
-bandHolding ∷ BigInt → BigInt → BigInt
-bandHolding tall y = negate (negate y / tall) - one
-
--- | The clipped interval of every band from `lowest` to `highest`, from
--- | the highest index down, so that each is added once.
-clipBands ∷ BigInt → Array TenthPoint → BigInt → BigInt → Map BigInt Interval
-clipBands tall polygon lowest highest = gather
-  { band: highest, found: Map.empty }
-  where
-  gather { band, found }
-    | tall <= zero || band < lowest = found
-    | otherwise = gather (stepDown band found)
-  stepDown band found = { band: band - one, found: withBand band found }
-  withBand band found = maybe found (inserted band found)
-    (clip tall polygon band)
-  inserted band found interval = Map.insert band interval found
-
--- | The x-range of the polygon within the closed band, rounded outward:
--- | over the vertices inside it and the points where its edges cross the
--- | band's top and bottom. The polygon is convex, so these hold its least
--- | and greatest x there.
-clip ∷ BigInt → Array TenthPoint → BigInt → Maybe Interval
-clip tall polygon band = intervalOf
-  <$> minimum (map (roundedDown tenthsPerUnit) crossings)
-  <*> maximum (map (roundedUp tenthsPerUnit) crossings)
-  where
-  top = band * tall
-  crossings = xsWithin top (top + tall) polygon
-  intervalOf left right = { left: fromBigInt left, right: fromBigInt right }
+extentOfAtScale ∷ BigInt → Units → Array CornerPoint → Extent
+extentOfAtScale scale height polygon = Extent
+  (Bands.clipBands scale height polygon)

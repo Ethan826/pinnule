@@ -18,7 +18,7 @@ import Data.Array as Array
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe, fromMaybe)
 import Domain.Geometry (Point(..), Units, toBigInt)
-import Domain.Primitive (Drawing, Label, Segment, threeFour)
+import Domain.Primitive (Drawing, Label, Segment, slantDirection)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.LayoutDiagrams (isLevel, isUpright, labelsOf, segmentsOf)
@@ -52,7 +52,7 @@ ownSlant textGap drawing label = Array.find carries slants
   where
   slants = Array.filter alongThreeFour (segmentsOf drawing)
   offSteps = ceilingFifth (toBigInt textGap)
-  carries segment = label.direction == threeFour
+  carries segment = label.direction == slantDirection
     && isAlong (offsetOf segment.from label.start `minus` off)
   off = { x: four * offSteps, y: negate three * offSteps }
 

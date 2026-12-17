@@ -15,7 +15,8 @@ module Domain.Primitive
   , strokePattern
   , rightward
   , downward
-  , threeFour
+  , slantDirection
+  , directionOfSlope
   , mkDirection
   , directionX
   , directionY
@@ -25,6 +26,8 @@ module Domain.Primitive
   ) where
 
 import Prelude
+
+import Domain.Slope (Slope, dimensions, modifierSlant)
 
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (Box, Point, Units, boxOf, grow, halfRoundedUp)
@@ -112,10 +115,15 @@ rightward = directionOf 1 0
 downward ∷ Direction
 downward = directionOf 0 1
 
--- | The direction (3, 4), down and to the right. Its length is 5, so a
--- | whole number of steps along it ends on a whole point.
-threeFour ∷ Direction
-threeFour = directionOf 3 4
+-- | The reading direction of a modifier's label.
+slantDirection ∷ Direction
+slantDirection = directionOfSlope modifierSlant
+
+-- | The direction of a label that reads along a layout slope.
+directionOfSlope ∷ Slope → Direction
+directionOfSlope slope = directionOf run fall
+  where
+  { run, fall } = dimensions slope
 
 -- | A stroke, or `Nothing` for a width of zero or less.
 mkStroke ∷ Units → Pattern → Maybe Stroke

@@ -34,11 +34,11 @@ import Domain.Shear
   , ShelfInterval
   , Stroke
   , connectorReach
-  , fromFortieths
+  , fromShearedParts
   , rayOn
   , shearPoint
   , shearedCorner
-  , toFortieths
+  , toShearedParts
   )
 import Features.Layout.ConnectorFailure
   ( ConnectorErrors
@@ -132,12 +132,12 @@ uOfPending pending = (shearPoint (anchorOf pending)).u
 shelfFor ∷ Units → Point → Point → Fragment → ShelfInterval
 shelfFor width anchor port clause =
   { left: anchorU
-  , right: anchorU <> fromFortieths (rightmost - portU)
+  , right: anchorU <> fromShearedParts (rightmost - portU)
   , reach: connectorReach width
   }
   where
   anchorU = (shearPoint anchor).u
-  portU = toFortieths (shearPoint port).u
+  portU = toShearedParts (shearPoint port).u
   corners = map shearedCorner (Array.concat clause.shapes)
   rightmost = fromMaybe portU (maximum (map _.x corners))
 

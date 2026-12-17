@@ -37,27 +37,27 @@ import Prelude
 import Data.Array as Array
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe(..))
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry (Offset(..), Units, fromInt)
 import Domain.Reserve (raysMet)
 import Domain.Shear
   ( Ray
   , ShelfInterval
-  , fromFortieths
+  , fromShearedParts
   , fromUnits
   , moveRay
   , moveShelf
   , negateSheared
   , shearedCorner
-  , toFortieths
+  , toShearedParts
   , unitsAtLeast
   )
-import Domain.Translation (translateTenths)
+import Domain.Translation (translateCornerPoint)
 import JS.BigInt (BigInt)
 
 -- | What a stacked piece draws and reserves, where it stands unmoved.
 type Piece =
-  { shapes ∷ Array (Array TenthPoint)
+  { shapes ∷ Array (Array CornerPoint)
   , rays ∷ Array Ray
   , shelf ∷ Array ShelfInterval
   }
@@ -144,9 +144,8 @@ clearAt gap placed piece depth =
   not (raysMet gap (Array.snoc placed (lowered depth piece)))
 
 -- | A depth at which the piece lies wholly left in u of every piece
--- | placed, by the gap: lowering by a unit moves u 30 fortieths left, so
--- | any depth of at least (its greatest u + gap - their least u) / 30
--- | fortieths will do, and this takes a twentieth, rounded up.
+-- | placed, by the gap. Every allowed connector's run / fall exceeds
+-- | one half, so a unit downward moves u at least half a unit left.
 boundOf ∷ Units → Array Stacked → Piece → Units
 boundOf gap stacked piece = case greatestU piece, leastU placed of
   Just greatest, Just least → leftOfAll gap greatest least
@@ -154,11 +153,11 @@ boundOf gap stacked piece = case greatestU piece, leastU placed of
   where
   placed = map placedOf stacked
 
--- | (greatest + gap - least) / 20 fortieths, rounded up to a unit.
+-- | Twice the needed change in u, rounded up to whole units.
 leftOfAll ∷ Units → BigInt → BigInt → Units
-leftOfAll gap greatest least = unitsAtLeast (fromFortieths (needed + needed))
+leftOfAll gap greatest least = unitsAtLeast (fromShearedParts (needed + needed))
   where
-  needed = greatest + toFortieths (fromUnits gap) - least
+  needed = greatest + toShearedParts (fromUnits gap) - least
 
 -- | The greatest u the piece reaches, shapes and rays' reach included.
 greatestU ∷ Piece → Maybe BigInt
@@ -167,7 +166,7 @@ greatestU piece = maximum
       <> map rayRight piece.rays
   )
   where
-  rayRight ray = toFortieths (ray.start.u <> ray.reach)
+  rayRight ray = toShearedParts (ray.start.u <> ray.reach)
 
 -- | The least u any of the pieces reaches.
 leastU ∷ Array Piece → Maybe BigInt
@@ -177,7 +176,7 @@ leastU pieces = minimum
   )
   where
   shapes = map _.shapes pieces
-  rayLeft ray = toFortieths (ray.start.u <> negateSheared ray.reach)
+  rayLeft ray = toShearedParts (ray.start.u <> negateSheared ray.reach)
 
 -- | A piece stacked before, where it went.
 placedOf ∷ Stacked → Piece
@@ -186,7 +185,7 @@ placedOf stacked = lowered stacked.depth stacked.piece
 -- | The piece moved straight down.
 lowered ∷ Units → Piece → Piece
 lowered depth piece =
-  { shapes: map (translateTenths offset) <$> piece.shapes
+  { shapes: map (translateCornerPoint offset) <$> piece.shapes
   , rays: map (moveRay offset) piece.rays
   , shelf: map (moveShelf offset) piece.shelf
   }

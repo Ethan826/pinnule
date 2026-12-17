@@ -2,18 +2,11 @@
 -- | of its junction (`Features.Layout.CoordinationDepth`), kept and reused
 -- | by band shift (owner ruling R2, P2-T04b review round 3, F1).
 -- |
--- | Step k of the junction puts the object's line at the attachment
--- | moved (3 k, 4 k). Extents are taken in bands of height H fixed to the
--- | page (`Domain.Extent`), and nothing else in layout depends on where a
--- | piece stands but through its bands, so an object measured with its
--- | line at step k + p, where p = H / gcd (H, 4) is the least number of
--- | steps that lowers it by a whole number of bands, 4 p / H, is the one
--- | measured at step k moved (3 p, 4 p), its bands renumbered
--- | (`Domain.Fragment`, `lowerByBands`). So an object is measured in place
--- | at most once for each residue of its step modulo p (H / 4 of them
--- | when 4 divides H, as it does at every size whose band height, a
--- | quarter of the em, is a multiple of 4) and each precision, and every
--- | other step it is asked at is one of those moved. The tests check the
+-- | Step k of the junction moves the object by (run × k, fall × k).
+-- | Its extent uses bands of height H fixed to the page. After
+-- | p = H / gcd (H, fall) steps it moves by a whole number of bands,
+-- | fall × p / H. Measure once per residue of k modulo p and per
+-- | precision, then use `Domain.Fragment.lowerByBands`. Tests check the
 -- | premise by brute force: a coordination laid out with objects so
 -- | reused is the one laid out with every object measured in place.
 -- |
@@ -38,6 +31,8 @@ module Features.Layout.ObjectCache
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Either (Either)
 import Data.Map (Map)
 import Data.Map as Map
@@ -50,7 +45,7 @@ import Features.Layout.PhraseObject (MeasuredObject)
 import Features.Layout.Precision (Precision(..))
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, settingsOf)
-import Features.Layout.TextBox (slopeFall, slopeRun)
+
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 
@@ -152,12 +147,12 @@ hintsOf precision = case precision of
   Rough → Nothing
   Exact steps → Just steps
 
--- | p = H / gcd (H, 4) steps lower an object 4 p / H bands.
+-- | p = H / gcd (H, fall) steps lower an object fall × p / H bands.
 periodOf ∷ Style → Period
 periodOf style = { steps: height / common, bands: fall / common }
   where
   height = toBigInt (settingsOf style).bandHeight
-  fall = BigInt.fromInt slopeFall
+  fall = BigInt.fromInt modifierDimensions.fall
   common = gcd height fall
 
 -- | The step's residue modulo the period, from 0 to the period less one.
@@ -176,8 +171,8 @@ shiftTo period steps object =
   periods = (toBigInt steps - toBigInt object.steps) / period.steps
   across = periods * period.steps
   offset = Offset
-    { x: fromBigInt (across * BigInt.fromInt slopeRun)
-    , y: fromBigInt (across * BigInt.fromInt slopeFall)
+    { x: fromBigInt (across * BigInt.fromInt modifierDimensions.run)
+    , y: fromBigInt (across * BigInt.fromInt modifierDimensions.fall)
     }
 
 -- | The object moved as far as given, to the step given.

@@ -4,7 +4,7 @@
 -- |
 -- | The margin is measured as `Features.Layout.Clearance` measures it:
 -- | two shapes are clear when their projections onto the level, upright,
--- | along-(3, 4) or across-(3, 4) axis lie the margin apart, equality
+-- | slant or slant-normal axis lie the margin apart, equality
 -- | included. Moving a slant along the line by p moves each projection by
 -- | p times the axis's x part, so along one axis the positions at which
 -- | the two are not apart form an open interval of p, or every p, or
@@ -15,7 +15,7 @@
 -- | the least whole position at or above its floor in none of them.
 -- |
 -- | The same holds for a move by whole steps of any fixed vector, as a
--- | phrase's first adverb is set off from the junction along (-4, 3)
+-- | phrase's first adverb is set off from the junction across the slant
 -- | (`Features.Layout.AdverbOffset`).
 -- |
 -- | The search sorts the forbidden intervals by their lower ends and
@@ -36,10 +36,12 @@ module Features.Layout.Descenders
 
 import Prelude
 
+import Domain.Slope (cornerPartsPerUnit, Axis, modifierSlant, slopeAxes)
+
 import Data.Array as Array
 import Data.Foldable (foldl, maximum, minimum)
 import Data.Maybe (Maybe(..))
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry (Units, fromBigInt, toBigInt)
 import Domain.Primitive (Primitive)
 import Features.Layout.LineShapes (boxPolygon, hangingSlants)
@@ -51,12 +53,9 @@ import JS.BigInt as BigInt
 type Forbidden = { after ∷ Units, before ∷ Units }
 
 -- | What the slants hanging from a line must clear: the line's height,
--- | the margin, and the descender boxes of the words on it, in tenths.
+-- | the margin, and the descender boxes of the words on it, in corner parts.
 type Clearance =
-  { height ∷ Units, margin ∷ Units, boxes ∷ Array (Array TenthPoint) }
-
--- | An axis the margin is measured along, and its length.
-type Axis = { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt }
+  { height ∷ Units, margin ∷ Units, boxes ∷ Array (Array CornerPoint) }
 
 -- | The least and greatest projection of a polygon onto an axis.
 type Span = { least ∷ BigInt, greatest ∷ BigInt }
@@ -76,17 +75,14 @@ everywhere = { after: Nothing, before: Nothing }
 level ∷ Step
 level = { x: 1, y: 0 }
 
--- | Level, upright, along (3, 4) and across it, along (-4, 3).
+-- | Level, upright, along the slant and across it.
 axes ∷ Array Axis
 axes =
   [ { x: one, y: zero, length: one }
   , { x: zero, y: one, length: one }
-  , { x: BigInt.fromInt 3, y: BigInt.fromInt 4, length: BigInt.fromInt 5 }
-  , { x: BigInt.fromInt (-4), y: BigInt.fromInt 3, length: BigInt.fromInt 5 }
+  , (slopeAxes modifierSlant).along
+  , (slopeAxes modifierSlant).across
   ]
-
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
 
 -- | The least whole position at or above the floor in no forbidden
 -- | interval.
@@ -103,14 +99,14 @@ leastClear floor forbidden =
 -- | would bring it nearer the second than the margin, if any: the open
 -- | interval in which no axis parts them, its ends rounded outward.
 forbiddenShifts
-  ∷ Units → Array TenthPoint → Array TenthPoint → Maybe Forbidden
+  ∷ Units → Array CornerPoint → Array CornerPoint → Maybe Forbidden
 forbiddenShifts = forbiddenAlong level
 
 -- | The whole numbers of steps, each by the vector given in units, by
 -- | which moving the first polygon would bring it nearer the second than
 -- | the margin, if any: as `forbiddenShifts`, which steps along the line.
 forbiddenAlong
-  ∷ Step → Units → Array TenthPoint → Array TenthPoint → Maybe Forbidden
+  ∷ Step → Units → Array CornerPoint → Array CornerPoint → Maybe Forbidden
 forbiddenAlong step margin moving fixed =
   foldl narrowed (Just everywhere) axes >>= bounded
   where
@@ -144,20 +140,24 @@ forbiddenBy clearance primitives = Array.catMaybes do
 -- | one than the margin along the axis: every position, none, or the
 -- | whole positions of an open interval, bounded on either side or both.
 nearAlong
-  ∷ Step → Units → Array TenthPoint → Array TenthPoint → Axis → Maybe Open
+  ∷ Step → Units → Array CornerPoint → Array CornerPoint → Axis → Maybe Open
 nearAlong step margin moving fixed axis = do
   first ← spanOf axis moving
   second ← spanOf axis fixed
   nearSpans (marginOn axis margin) (projectedStep step axis) first second
 
--- | How far one step moves a projection onto the axis, in tenths.
+-- | How far one step moves a projection onto the axis, in corner parts.
 projectedStep ∷ Step → Axis → BigInt
-projectedStep step axis = tenthsPerUnit
-  * (axis.x * BigInt.fromInt step.x + axis.y * BigInt.fromInt step.y)
+projectedStep step axis = cornerPartsPerUnit
+  *
+    ( BigInt.fromInt axis.x * BigInt.fromInt step.x + BigInt.fromInt axis.y *
+        BigInt.fromInt step.y
+    )
 
 -- | The margin along the axis, in its projections' measure.
 marginOn ∷ Axis → Units → BigInt
-marginOn axis margin = toBigInt margin * tenthsPerUnit * axis.length
+marginOn axis margin = toBigInt margin * cornerPartsPerUnit * BigInt.fromInt
+  axis.length
 
 -- | With the moving span s and the fixed span f, p steps shift s by k p,
 -- | k the projected step; the two are near while
@@ -217,11 +217,12 @@ smaller a b = case a, b of
   Nothing, _ → b
   _, Nothing → a
 
-spanOf ∷ Axis → Array TenthPoint → Maybe Span
+spanOf ∷ Axis → Array CornerPoint → Maybe Span
 spanOf axis polygon = ado
   least ← minimum projections
   greatest ← maximum projections
   in { least, greatest }
   where
   projections = map project polygon
-  project vertex = axis.x * vertex.x + axis.y * vertex.y
+  project vertex = BigInt.fromInt axis.x * vertex.x + BigInt.fromInt axis.y *
+    vertex.y

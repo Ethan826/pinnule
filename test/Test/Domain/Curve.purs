@@ -8,7 +8,7 @@ import Prelude
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Domain.Curve (centerlineBounds, envelope, inkBox)
-import Domain.Extent (TenthPoint, noExtent)
+import Domain.Extent (CornerPoint, noExtent)
 import Domain.Fragment (Fragment, shift, unconnected)
 import Domain.Geometry (Box, Point, boxOf, fromInt)
 import Domain.Primitive (Curve, Primitive(..))
@@ -56,7 +56,7 @@ examplesSpec = describe "Domain.Curve" do
   sorted points = Array.sortWith _.y (Array.sortWith _.x points)
   square =
     [ tenths (-10) (-10), tenths (-10) 10, tenths 10 (-10), tenths 10 10 ]
-  tenths x y = { x: BigInt.fromInt x, y: BigInt.fromInt y } ∷ TenthPoint
+  tenths x y = { x: BigInt.fromInt x, y: BigInt.fromInt y } ∷ CornerPoint
   convexAt width from control to =
     strictlyConvex <<< envelope <$> curveAt width from control to
 

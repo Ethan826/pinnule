@@ -15,6 +15,7 @@ module Features.Layout.Failure
   , measured
   , unplaceable
   , reservedCrossed
+  , unsupportedArm
   , connected
   ) where
 
@@ -23,6 +24,7 @@ import Data.Either (Either)
 import Data.Variant (Variant, expand, inj)
 import Domain.TextMetrics (MeasureErrors, Unmeasurable)
 import Features.Layout.ConnectorFailure (ConnectorErrors)
+import JS.BigInt (BigInt)
 import Type.Proxy (Proxy(..))
 
 -- | The phrase, its preposition and the object's words, and the adverb
@@ -36,6 +38,7 @@ type ReservedCrossed = { placement ∷ String }
 type PlacementErrors r =
   ( unplaceable ∷ Unplaceable
   , reservedCrossed ∷ ReservedCrossed
+  , unsupportedArm ∷ { x ∷ BigInt, y ∷ BigInt }
   | ConnectorErrors r
   )
 
@@ -51,6 +54,10 @@ unplaceable = inj (Proxy ∷ Proxy "unplaceable")
 
 reservedCrossed ∷ ReservedCrossed → LayoutFailure
 reservedCrossed = inj (Proxy ∷ Proxy "reservedCrossed")
+
+-- | An arm run that does not follow a direction allowed for a fork.
+unsupportedArm ∷ { x ∷ BigInt, y ∷ BigInt } → LayoutFailure
+unsupportedArm = inj (Proxy ∷ Proxy "unsupportedArm")
 
 -- | A connector's placing's failure as layout's.
 connected

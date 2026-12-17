@@ -16,7 +16,7 @@ import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, displace, offsetBetween)
 import Domain.Primitive (Corner, Primitive(..), Segment)
 import Domain.Shear (Stroke)
-import Domain.Translation (translateTenths)
+import Domain.Translation (translateCornerPoint)
 import Features.Layout.StrokePolygon (levelPolygon)
 import Test.DrawingShapes (labelOf)
 
@@ -42,7 +42,7 @@ linesUnder text whole point part = case startOf part, startOf whole of
   where
   startOf fragment = _.start <$> Array.find ((_ == text) <<< _.text)
     (Array.mapMaybe labelOf fragment.primitives)
-  brought before after = map (translateTenths (offsetBetween after before))
+  brought before after = map (translateCornerPoint (offsetBetween after before))
     <$> linesAt (displace point (offsetBetween before after)) whole
 
 -- | The straight parts of a line or a corner, each in the order drawn.

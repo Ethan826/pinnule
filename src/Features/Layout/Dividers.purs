@@ -8,8 +8,8 @@
 -- | The complement divider stands on the line and leans back, up and to
 -- | the left, toward what the complement belongs to (reference 2.4, HL p.
 -- | 51: it "slants toward the subject"). No source gives its slope or its
--- | length: it runs along (-3, -4), the slants' direction reversed, and
--- | rises the object divider's rise rounded down to the 4-unit lattice,
+-- | length. It follows the complement tick slope up and left and rises the
+-- | object divider's rise rounded down to the tick's lattice,
 -- | so that its top is a whole point (P3-T01 ruling 3, the owner's, with
 -- | no published source; `complementDividerRise`). The style refuses
 -- | settings whose rounded rise would not show (correction 2, F1).
@@ -20,8 +20,10 @@ module Features.Layout.Dividers
 
 import Prelude
 
+import Domain.Slope (tickDimensions, cornerScale, complementTick)
+
 import Domain.Diagram (Divider(..), Role)
-import Domain.Extent (TenthPoint, extentOf)
+import Domain.Extent (CornerPoint, extentOf)
 import Domain.Fragment (Fragment, unconnected)
 import Domain.Geometry
   ( Point(..)
@@ -33,10 +35,9 @@ import Domain.Geometry
   )
 import Domain.Primitive (Segment, segmentBounds)
 import Domain.Primitive (Primitive(..)) as Primitive
-import Features.Layout.StrokePolygon (slantPolygon, uprightPolygon)
+import Features.Layout.StrokePolygon (slantPolygonWith, uprightPolygon)
 import Features.Layout.Settings (complementDividerRise)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
-import Features.Layout.TextBox (slopeFall, slopeRun)
 
 -- | A divider and the height of the line it stands on.
 type Standing = { divider ∷ Divider, height ∷ Units }
@@ -69,18 +70,18 @@ uprightFragment style role height ends =
     }
 
 -- | A stroke from x = 0 on the line at the height given, up and to the
--- | left along (-3, -4), rising the rise given, a whole number of steps
--- | of (3, 4).
+-- | left along its slope, rising the whole lattice steps given.
 leaningFragment ∷ Style → Role → Units → Units → Fragment
 leaningFragment style role height rise =
-  strokeFragment style height slantPolygon segment
+  strokeFragment style height (slantPolygonWith cornerScale complementTick)
+    segment
   where
-  steps = divideRoundingDown rise slopeFall
+  steps = divideRoundingDown rise tickDimensions.fall
   segment =
     { from: Point { x: fromInt 0, y: height }
     , to: Point
-        { x: negateUnits (times slopeRun steps)
-        , y: height <> negateUnits (times slopeFall steps)
+        { x: negateUnits (times tickDimensions.run steps)
+        , y: height <> negateUnits (times tickDimensions.fall steps)
         }
     , stroke: strokeFor style role
     }
@@ -88,7 +89,7 @@ leaningFragment style role height rise =
 -- | The stroke as a fragment anchored at x = 0 on the line, its polygon
 -- | the one given for its direction.
 strokeFragment
-  ∷ Style → Units → (Segment → Array TenthPoint) → Segment → Fragment
+  ∷ Style → Units → (Segment → Array CornerPoint) → Segment → Fragment
 strokeFragment style height polygonOf segment = unconnected
   { bounds: segmentBounds segment
   , anchors:

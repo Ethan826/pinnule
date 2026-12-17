@@ -1,9 +1,10 @@
 -- | The shapes the descender clearance reads off a line (P2-T04d ruling
 -- | 3): each descender box of the words standing on it, as a rectangle in
--- | tenths from the baseline down, and each segment of each straight
+-- | corner parts from the baseline down, and each segment of each straight
 -- | stroke hanging from it. A slant hangs from the line when it starts on
--- | it and runs down along a positive multiple of (3, 4); a stroke that
--- | starts where a hanging segment ends and runs on down along (3, 4) is
+-- | it and runs down along a positive multiple of the modifier slope; a
+-- | stroke that
+-- | starts where a hanging segment ends and runs on down along the slant is
 -- | a further segment of the same slant, as a coordination of modifiers
 -- | carries each conjunct's slant on below its dotted line.
 module Features.Layout.LineShapes
@@ -14,21 +15,20 @@ module Features.Layout.LineShapes
 
 import Prelude
 
+import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
+
 import Data.Array as Array
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry (Point(..), Units, toBigInt)
 import Domain.Primitive (Primitive(..), Segment, cornerSegments)
 import Domain.TextMetrics (DescenderBox)
-import Features.Layout.TextBox (slopeFall, slopeRun)
+
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
-
--- | The polygon, in tenths, of a descender box of words whose baseline
+-- | The polygon, in corner parts, of a descender box of words whose baseline
 -- | starts at the point given.
-boxPolygon ∷ Point → DescenderBox → Array TenthPoint
+boxPolygon ∷ Point → DescenderBox → Array CornerPoint
 boxPolygon (Point start) box =
   [ corner box.left zero
   , corner box.right zero
@@ -37,14 +37,14 @@ boxPolygon (Point start) box =
   ]
   where
   corner x y =
-    { x: tenthsPerUnit * (toBigInt start.x + toBigInt x)
-    , y: tenthsPerUnit * (toBigInt start.y + y)
+    { x: cornerPartsPerUnit * (toBigInt start.x + toBigInt x)
+    , y: cornerPartsPerUnit * (toBigInt start.y + y)
     }
 
 -- | Every segment of the slants among the primitives that hang from the
 -- | line at the height given: each straight stroke, a corner's two
--- | included, that runs down along a positive multiple of (3, 4) from a
--- | point on the line, or from where such a segment ends.
+-- | included, on the modifier slope from a point on the line or where such
+-- | a segment ends.
 hangingSlants ∷ Units → Array Primitive → Array Segment
 hangingSlants = modifierSlants []
 
@@ -88,10 +88,11 @@ straightOf primitive = case primitive of
 startsAt ∷ BigInt → Segment → Boolean
 startsAt height segment = yOf segment.from == height
 
--- | Whether the stroke runs down along a positive multiple of (3, 4).
+-- | Whether the stroke goes down and right along the modifier slope.
 runsDown ∷ Segment → Boolean
 runsDown segment = run.x > zero
-  && run.x * BigInt.fromInt slopeFall == run.y * BigInt.fromInt slopeRun
+  && run.x * BigInt.fromInt modifierDimensions.fall == run.y * BigInt.fromInt
+    modifierDimensions.run
   where
   run =
     { x: xOf segment.to - xOf segment.from

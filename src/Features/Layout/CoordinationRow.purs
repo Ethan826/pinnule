@@ -19,7 +19,7 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (foldMap)
 import Data.Maybe (Maybe(..), maybe)
-import Domain.Extent (Extent, TenthPoint, fit, fitMoved, merge)
+import Domain.Extent (Extent, CornerPoint, fit, fitMoved, merge)
 import Domain.Reserve (fitClear)
 import Domain.Shear (Ray, ShelfInterval)
 import Domain.Fragment (Fragment, shift)
@@ -105,7 +105,7 @@ offsetBefore style placed width fragment = offsetWith placed width fitted
 reservedOf
   ∷ Placed
   → { extent ∷ Extent
-    , shapes ∷ Array (Array TenthPoint)
+    , shapes ∷ Array (Array CornerPoint)
     , rays ∷ Array Ray
     , shelf ∷ Array ShelfInterval
     }

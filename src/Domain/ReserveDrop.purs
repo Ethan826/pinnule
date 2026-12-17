@@ -20,17 +20,20 @@
 -- | the caller leaves them out (`Features.Layout.Connector`).
 module Domain.ReserveDrop
   ( Range
+  , dropRangeWith
   , dropRange
   ) where
 
 import Prelude
+
+import Domain.Slope (SlopeTable, cornerScaleFor, dimensions, slopes)
 
 import Data.Array as Array
 import Data.Foldable (foldl, maximum, minimum)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Clip (Fraction, roundedDown, roundedUp, xsWithin)
 import Domain.Contact (supports)
-import Domain.Extent (TenthPoint, columnsOf, fit, merge, noExtent)
+import Domain.Extent (CornerPoint, columnsOfAtScale, fit, merge, noExtent)
 import Domain.Geometry (Units, times, toBigInt)
 import Domain.Reserve (Reserving, withinReach)
 import Domain.Shelf (besideRay)
@@ -38,10 +41,10 @@ import Domain.Shear
   ( Heading(..)
   , Ray
   , Sheared
-  , fromFortieths
-  , fromUnits
-  , shearedCorner
-  , toFortieths
+  , fromShearedParts
+  , fromUnitsWith
+  , shearedCornerWith
+  , toShearedParts
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -52,16 +55,8 @@ type Range = { least ∷ Sheared, most ∷ Maybe Sheared }
 -- | What one ray asks of a drop.
 data Bound = AtLeast Sheared | AtMost Sheared | Blocked
 
--- | The least and greatest y of a shape in a column, in fortieths.
+-- | The least and greatest y of a shape in a column, in sheared parts.
 type Span = { least ∷ BigInt, greatest ∷ BigInt }
-
--- | Fortieths in a quarter of a unit: a sheared corner's fortieths are
--- | tenths of a quarter, the scale `columnsOf` takes them in.
-fortiethsPerQuarter ∷ Int
-fortiethsPerQuarter = 10
-
-quartersPerUnit ∷ Int
-quartersPerUnit = 4
 
 -- | The drops of `lower`, moved straight down in u, at which it clears
 -- | `upper` by the gap, in sheared columns of the width given, or
@@ -72,23 +67,41 @@ dropRange
   → Record (Reserving a)
   → Record (Reserving b)
   → Maybe Range
-dropRange { gap, column } upper lower = foldl bounded (Just start) bounds
+dropRange = dropRangeWith slopes
+
+dropRangeWith
+  ∷ ∀ a b
+  . SlopeTable
+  → { gap ∷ Units, column ∷ Units }
+  → Record (Reserving a)
+  → Record (Reserving b)
+  → Maybe Range
+dropRangeWith table spacing upper lower = foldl bounded (Just start) bounds
   where
-  margin = fromUnits gap
+  scale = BigInt.fromInt (cornerScaleFor table)
+  fall = (dimensions table.shared).fall
+  sheared = shearedCornerWith table
+  margin = fromUnitsWith table spacing.gap
   start =
-    { least: maybe mempty quarters (columnsFit gap column upper lower)
+    { least: maybe mempty (fromShearedParts <<< (_ * scale) <<< toBigInt) fitted
     , most: Nothing
     }
-  bounds = raysOver margin upper.rays lower.shapes
-    <> raysUnder margin lower.rays upper.shapes
+  fitted = columnsFit { scale, fall, sheared } spacing upper lower
+  bounds = raysOver sheared margin upper.rays lower.shapes
+    <> raysUnder sheared margin lower.rays upper.shapes
     <> rayPairs margin upper.rays lower.rays
 
 -- | What every ray of the upper side asks of the lower side's shapes.
-raysOver ∷ Sheared → Array Ray → Array (Array TenthPoint) → Array Bound
-raysOver margin rays shapes = do
+raysOver
+  ∷ (CornerPoint → CornerPoint)
+  → Sheared
+  → Array Ray
+  → Array (Array CornerPoint)
+  → Array Bound
+raysOver sheared margin rays shapes = do
   ray ← rays
   shape ← shapes
-  Array.fromFoldable (overBound ray <$> spanInColumn margin ray shape)
+  Array.fromFoldable (overBound ray <$> spanInColumn sheared margin ray shape)
   where
   overBound ray span = overHeading ray.heading (startY ray) span
 
@@ -115,14 +128,19 @@ pairHeadings above below apart = case above, below of
   _, _ → Blocked
 
 difference ∷ BigInt → BigInt → Sheared
-difference a b = fromFortieths (a - b)
+difference a b = fromShearedParts (a - b)
 
 -- | What every ray of the lower side asks of the upper side's shapes.
-raysUnder ∷ Sheared → Array Ray → Array (Array TenthPoint) → Array Bound
-raysUnder margin rays shapes = do
+raysUnder
+  ∷ (CornerPoint → CornerPoint)
+  → Sheared
+  → Array Ray
+  → Array (Array CornerPoint)
+  → Array Bound
+raysUnder sheared margin rays shapes = do
   ray ← rays
   shape ← shapes
-  Array.fromFoldable (underBound ray <$> spanInColumn margin ray shape)
+  Array.fromFoldable (underBound ray <$> spanInColumn sheared margin ray shape)
   where
   underBound ray span = underHeading ray.heading (startY ray) span
 
@@ -135,19 +153,20 @@ rayPairs margin upper lower = do
   where
   apart above below = distance above below >= reaches above below
   distance above below = abs (columnOf above - columnOf below)
-  columnOf ray = toFortieths ray.start.u
-  reaches above below = toFortieths (above.reach <> below.reach <> margin)
+  columnOf ray = toShearedParts ray.start.u
+  reaches above below = toShearedParts (above.reach <> below.reach <> margin)
   pairBound above below = pairHeadings above.heading below.heading
     (difference (startY above) (startY below))
 
--- | The least and greatest y, in whole fortieths rounded outward, of the
+-- | The least and greatest y, in whole sheared parts rounded outward, of the
 -- | shape within the ray's column, if the shape comes strictly within
 -- | the column (`withinReach`, the rule `Domain.Reserve` keeps; review
 -- | 3, F5) and is not the stroke the ray starts on (`supports`).
-spanInColumn ∷ Sheared → Ray → Array TenthPoint → Maybe Span
-spanInColumn margin ray shape
+spanInColumn
+  ∷ (CornerPoint → CornerPoint) → Sheared → Ray → Array CornerPoint → Maybe Span
+spanInColumn sheared margin ray shape
   | supports ray shape = Nothing
-  | otherwise = columnSpan margin ray (map shearedCorner shape)
+  | otherwise = columnSpan margin ray (map sheared shape)
 
 -- | The span in the ray's column of the sheared corners, if their u
 -- | comes strictly within it.
@@ -157,8 +176,8 @@ columnSpan margin ray sheared = do
   span ← uSpanOf sheared
   if withinReach margin ray span then ySpanOf clipped else Nothing
   where
-  width = toFortieths (besideRay margin ray)
-  middle = toFortieths ray.start.u
+  width = toShearedParts (besideRay margin ray)
+  middle = toShearedParts ray.start.u
   clipped = xsWithin (middle - width) (middle + width) (map turn sheared)
   turn vertex = { x: vertex.y, y: vertex.x }
 
@@ -168,27 +187,28 @@ uSpanOf corners = { least: _, greatest: _ } <$> minimum us <*> maximum us
   where
   us = map _.x corners
 
--- | The least and greatest of the ys, rounded outward to whole fortieths.
+-- | The least and greatest of the ys, rounded outward to whole sheared parts.
 ySpanOf ∷ Array Fraction → Maybe Span
 ySpanOf ys = { least: _, greatest: _ }
   <$> minimum (map (roundedDown one) ys)
   <*> maximum (map (roundedUp one) ys)
 
--- | Kennedy's fit of the two sides' shapes in sheared columns of the
--- | width given, in quarters of a unit, if they share a column.
+-- | Fit in units of 1 / fall. The shear maps a whole point onto
+-- | this grid, and each of these units holds `scale` sheared parts.
 columnsFit
   ∷ ∀ a b
-  . Units
-  → Units
+  . { scale ∷ BigInt, fall ∷ Int, sheared ∷ CornerPoint → CornerPoint }
+  → { gap ∷ Units, column ∷ Units }
   → Record (Reserving a)
   → Record (Reserving b)
   → Maybe Units
-columnsFit gap column upper lower =
-  fit (inQuarters gap) (columnsOfShapes upper.shapes)
-    (columnsOfShapes lower.shapes)
+columnsFit grid spacing upper lower =
+  fit (times grid.fall spacing.gap) (columns upper.shapes)
+    (columns lower.shapes)
   where
-  columnsOfShapes shapes = foldl merge noExtent (map columnOf shapes)
-  columnOf shape = columnsOf (inQuarters column) (map shearedCorner shape)
+  columns shapes = foldl merge noExtent (map columnOf shapes)
+  columnOf shape = columnsOfAtScale grid.scale width (map grid.sheared shape)
+  width = times grid.fall spacing.column
 
 -- | A drop range narrowed by one bound.
 bounded ∷ Maybe Range → Bound → Maybe Range
@@ -207,16 +227,8 @@ raised range least = range { least = max range.least least }
 capped ∷ Range → Sheared → Range
 capped range most = range { most = Just (maybe most (min most) range.most) }
 
-inQuarters ∷ Units → Units
-inQuarters = times quartersPerUnit
-
--- | A length in quarters of a unit, in fortieths.
-quarters ∷ Units → Sheared
-quarters count = fromFortieths
-  (BigInt.fromInt fortiethsPerQuarter * toBigInt count)
-
 startY ∷ Ray → BigInt
-startY ray = toFortieths ray.start.y
+startY ray = toShearedParts ray.start.y
 
 abs ∷ BigInt → BigInt
 abs value = max value (negate value)

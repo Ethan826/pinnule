@@ -26,7 +26,7 @@ import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Geometry (Point, toBigInt)
 import Domain.Primitive (Drawing, Primitive(..), Segment, strokeWidth)
-import Domain.Shear (connectorReach, toFortieths)
+import Domain.Shear (connectorReach, toShearedParts)
 import Domain.TextMetrics (TextMetrics)
 import Features.Layout.ConnectorStroke (connectorWidth)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
@@ -47,7 +47,7 @@ dividerClearance _ style drawing = withOne clearOf drawing
     (clearance connector.from)
     (dividerAfter connector.from)
   forty = BigInt.fromInt 40
-  reach = toFortieths (connectorReach (connectorWidth style))
+  reach = toShearedParts (connectorReach (connectorWidth style))
   gap = forty * toBigInt (settingsOf style).slotGap
   clearance anchor divider
     | footU divider < uOf anchor + reach + gap = [ "the divider meets the ray" ]
@@ -125,7 +125,7 @@ shelfClearance metrics style relatives drawing = either pure
     (greatestU left)
   notTwo runs = [ show (Array.length runs) <> " clauses, not 2" ]
   forty = BigInt.fromInt 40
-  needed = toFortieths (connectorReach (connectorWidth style))
+  needed = toShearedParts (connectorReach (connectorWidth style))
     + forty * toBigInt (sixteenthOfEm (settingsOf style))
   greatestU run = maximum
     (map uOfVertex (Array.concat (polygonsOf metrics (primitivesOf run))))

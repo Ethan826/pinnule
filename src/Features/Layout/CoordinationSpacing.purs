@@ -13,17 +13,15 @@
 -- |   every label's box: the box's bottom, the hair, and half the dotted
 -- |   stroke's width, rounded up;
 -- | - each conjunct hangs from the point where its slant crosses the
--- |   least depth on the lattice of whole steps of (3, 4) at or below the
+-- |   least depth on the modifier lattice at or below the
 -- |   dotted line, so that it hangs as it would from a line there;
 -- | - a gap is at least as wide as lets its label's box lie the hair
 -- |   beyond both slants' strokes, measured at right angles to them, as
 -- |   the clearance oracle measures (`Features.Layout.Clearance`): for a
--- |   slant through (q, 0) along (3, 4) of width w, a point (x, y) on its
--- |   upper right lies (4 (x - q) - 3 y) / 5 from its center line, so the
--- |   box's lower-left corner keeps 8 (x - q) ≥ 6 bottom + 10 hair + 5 w
--- |   from the slant on its left, and its upper-right corner
--- |   8 (q' - x - advance) ≥ 10 hair + 5 w - 6 top from the one on its
--- |   right. A wider gap centers its label in the room it leaves.
+-- |   slant through (q, 0), a point (x, y) on its upper right lies
+-- |   (fall × (x - q) - run × y) / length from its center. Use the box's
+-- |   lower left for the slant on the left and its upper right for the
+-- |   slant on the right. A wider gap centers the label in the extra room.
 module Features.Layout.CoordinationSpacing
   ( Margins
   , marginsOf
@@ -35,6 +33,8 @@ module Features.Layout.CoordinationSpacing
   ) where
 
 import Prelude
+
+import Domain.Slope (modifierDimensions)
 
 import Domain.Diagram (Role)
 import Domain.Geometry
@@ -55,7 +55,6 @@ import Features.Layout.Style
   , sixteenthOfEm
   , strokeFor
   )
-import Features.Layout.TextBox (slopeFall, slopeLength, slopeRun)
 
 -- | What the spacing is worked from: the hair, the width of a conjunct's
 -- | slant, half the dotted stroke's width rounded up, the depth of a
@@ -94,9 +93,10 @@ lineDepth ∷ Margins → Units
 lineDepth margins =
   labelBottom margins <> margins.hair <> margins.halfConnector
 
--- | How many steps of (3, 4) down its slant each conjunct hangs.
+-- | How many steps along the slant down its slant each conjunct hangs.
 hangingSteps ∷ Margins → Units
-hangingSteps margins = divideRoundingUp (lineDepth margins) slopeFall
+hangingSteps margins = divideRoundingUp (lineDepth margins)
+  modifierDimensions.fall
 
 -- | The least width of a gap whose label has the advance given.
 gapWidth ∷ Margins → Units → Units
@@ -116,21 +116,21 @@ labelBottom ∷ Margins → Units
 labelBottom margins = labelBaseline margins <> margins.descent
 
 -- | The least distance from the left slant to the label's start:
--- | 8 d ≥ 6 bottom + 10 hair + 5 w.
+-- | Use the box's lower-left corner.
 leftClearance ∷ Margins → Units
 leftClearance margins = divideRoundingUp
-  ( times (2 * slopeRun) (labelBottom margins)
-      <> times (2 * slopeLength) margins.hair
-      <> times slopeLength margins.slantWidth
+  ( times (2 * modifierDimensions.run) (labelBottom margins)
+      <> times (2 * modifierDimensions.length) margins.hair
+      <> times modifierDimensions.length margins.slantWidth
   )
-  (2 * slopeFall)
+  (2 * modifierDimensions.fall)
 
 -- | The least distance from the label's end to the right slant:
--- | 8 d ≥ 10 hair + 5 w - 6 top.
+-- | Use the box's upper-right corner.
 rightClearance ∷ Margins → Units
 rightClearance margins = divideRoundingUp
-  ( times (2 * slopeLength) margins.hair
-      <> times slopeLength margins.slantWidth
-      <> negateUnits (times (2 * slopeRun) margins.labelTop)
+  ( times (2 * modifierDimensions.length) margins.hair
+      <> times modifierDimensions.length margins.slantWidth
+      <> negateUnits (times (2 * modifierDimensions.run) margins.labelTop)
   )
-  (2 * slopeFall)
+  (2 * modifierDimensions.fall)

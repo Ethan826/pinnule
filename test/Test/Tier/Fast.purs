@@ -12,21 +12,16 @@ import Test.Corpus (corpusSpec)
 import Test.ComplementSpecs (complementSpecs)
 import Test.ConnectorSpecs (connectorSpecs)
 import Test.CorpusPlain (corpusPlainSpec)
-import Test.Domain.Arithmetic (arithmeticSpec)
-import Test.Domain.Coordination (coordinationSpec)
-import Test.Domain.Curve (curveSpec)
 import Test.DrawingChecksCurves (drawingChecksCurvesSpec)
 import Test.Format.SvgCurve (svgCurveSpec)
 import Test.Domain.DiagramLabels (diagramLabelsSpec)
-import Test.Domain.Extent (extentSpec)
-import Test.Domain.ExtentStackingSpec (extentStackingSpec)
 import Test.Domain.Font (fontSpec)
-import Test.Domain.Geometry (geometrySpec)
-import Test.Domain.Primitive (primitiveSpec)
-import Test.Domain.TextMetrics (textMetricsSpec)
 import Test.DrawingChecksDescenders (drawingChecksDescendersSpec)
 import Test.DrawingChecksSpec (drawingChecksSpec)
 import Test.Features.Layout (layoutSpec)
+import Test.Features.LayoutSlopeBoundaries (layoutSlopeBoundariesSpec)
+import Test.Features.LayoutSlopePolygons (layoutSlopePolygonsSpec)
+import Test.Features.LayoutSlopeTextProperties (slopeTextProperties)
 import Test.Features.LayoutAppositivesGenerated
   ( layoutAppositivesGenerated
   )
@@ -133,20 +128,14 @@ import Test.Runtime.Files (filesSpec)
 import Test.SharedSpec (sharedSpec)
 import Test.SkillRun.Specs (skillRunSpecs)
 import Test.Spec (Spec)
+import Test.Tier.FastDomain (fastDomainSpec)
 import Test.Tier.FastSampled (smallGroup)
 import Test.TimingSpec (timingSpec)
 
 -- | Every spec of the fast tier.
 fastSpec ∷ Spec Unit
 fastSpec = do
-  geometrySpec
-  arithmeticSpec
-  primitiveSpec
-  curveSpec
-  extentSpec
-  coordinationSpec
-  extentStackingSpec
-  textMetricsSpec
+  fastDomainSpec
   svgSpec
   svgCurveSpec
   base64Spec
@@ -163,6 +152,9 @@ fastSpec = do
   metricsSpec
   layoutStyleSpec
   layoutGeometrySpec
+  layoutSlopeBoundariesSpec
+  layoutSlopePolygonsSpec
+  smallGroup slopeTextProperties
   overlapSpec
   drawingChecksSpec
   drawingChecksCurvesSpec

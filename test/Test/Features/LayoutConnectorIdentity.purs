@@ -33,7 +33,7 @@ import Domain.Fragment
   , overlayAll
   , unconnected
   )
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry
   ( Box
   , Offset(..)
@@ -207,7 +207,7 @@ segmentFragment style segment = drawnFragment style
 
 -- | What draws the primitives, with the shapes and bounds given.
 drawnFragment
-  ∷ Style → Array Primitive → Array (Array TenthPoint) → Box → Fragment
+  ∷ Style → Array Primitive → Array (Array CornerPoint) → Box → Fragment
 drawnFragment style primitives shapes bounds = unconnected
   { bounds
   , anchors:

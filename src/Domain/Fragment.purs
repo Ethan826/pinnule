@@ -41,7 +41,7 @@ import Data.Foldable (foldMap, foldl)
 import Data.Maybe (maybe)
 import Domain.Extent
   ( Extent
-  , TenthPoint
+  , CornerPoint
   , extentOf
   , lowerBands
   , merge
@@ -55,7 +55,7 @@ import Domain.Shear (Ray, ShelfInterval, moveRay, moveShelf)
 import Domain.Translation
   ( translatePrimitive
   , translateSegment
-  , translateTenths
+  , translateCornerPoint
   , translatedBox
   )
 import JS.BigInt (BigInt)
@@ -71,7 +71,7 @@ type Anchors =
   , marked ∷ { first ∷ Point, last ∷ Point }
   }
 
--- | `shapes` holds the convex polygon, in tenths, of each shape drawn;
+-- | `shapes` holds the convex polygon, in corner parts, of each shape drawn;
 -- | `extent` is their extents merged; `junctions` holds, in tree order,
 -- | how many steps down its slant each prepositional phrase drawn turns
 -- | into its horizontal, which a later measuring of the same tree may
@@ -85,7 +85,7 @@ type Fragment =
   { bounds ∷ Box
   , anchors ∷ Anchors
   , primitives ∷ Array Primitive
-  , shapes ∷ Array (Array TenthPoint)
+  , shapes ∷ Array (Array CornerPoint)
   , extent ∷ Extent
   , junctions ∷ Array Units
   , crossings ∷ Array Crossing
@@ -100,7 +100,7 @@ type Drawn =
   { bounds ∷ Box
   , anchors ∷ Anchors
   , primitives ∷ Array Primitive
-  , shapes ∷ Array (Array TenthPoint)
+  , shapes ∷ Array (Array CornerPoint)
   , extent ∷ Extent
   , junctions ∷ Array Units
   , crossings ∷ Array Crossing
@@ -174,7 +174,7 @@ movedWith offset extent fragment = (translated offset fragment)
   { extent = extent }
 
 -- | The merged extent of the shapes, in bands of the height given.
-extentOfShapes ∷ Units → Array (Array TenthPoint) → Extent
+extentOfShapes ∷ Units → Array (Array CornerPoint) → Extent
 extentOfShapes height shapes =
   foldl merge noExtent (map (extentOf height) shapes)
 
@@ -223,7 +223,7 @@ translated offset fragment = fragment
           }
       }
   , primitives = map (translatePrimitive offset) fragment.primitives
-  , shapes = map (translateTenths offset) <$> fragment.shapes
+  , shapes = map (translateCornerPoint offset) <$> fragment.shapes
   , crossings = map (translateCrossing offset) fragment.crossings
   , ports = map move fragment.ports
   , rays = map (moveRay offset) fragment.rays

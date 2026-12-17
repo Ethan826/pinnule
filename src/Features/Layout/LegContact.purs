@@ -1,7 +1,7 @@
 -- | Where a relative possessive's level leg meets its slant (P3-T02c
 -- | ruling 4, owner rulings R4, R7 and R8). R4 puts the contact at the
 -- | slant's middle: the whole point of its lattice, a whole number of
--- | steps of (3, 4) from its top, nearest half its steps, the upper where
+-- | steps along the slant from its top, nearest half its steps, the upper where
 -- | two are as near.
 -- |
 -- | The leg comes from the left, so near the slant it runs through the
@@ -27,13 +27,15 @@ module Features.Layout.LegContact (legContactOf) where
 
 import Prelude
 
+import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
+
 import Data.Array as Array
 import Data.Either (either)
 import Data.Foldable (minimum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Diagram (Role(..))
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry
   ( Offset(..)
@@ -47,7 +49,7 @@ import Domain.Geometry
   , times
   , toBigInt
   )
-import Domain.Primitive (Label, Primitive(..), Segment, threeFour)
+import Domain.Primitive (Label, Primitive(..), Segment, slantDirection)
 import Features.Layout.Descenders (forbiddenShifts)
 import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style
@@ -57,12 +59,8 @@ import Features.Layout.Style
   , sixteenthOfEm
   , strokeFor
   )
-import Features.Layout.TextBox (slantedDescenderPolygon, slopeFall, slopeRun)
-import JS.BigInt (BigInt)
+import Features.Layout.TextBox (slantedDescenderPolygon)
 import JS.BigInt as BigInt
-
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
 
 -- | Where the leg meets the slant, which leaves the branch given at its
 -- | top: its middle, the lattice point nearest it whose leg clears the
@@ -109,25 +107,29 @@ nearness steps step = Tuple (abs (2 * step - steps)) step
   where
   abs value = if value < 0 then negate value else value
 
--- | The whole steps of (3, 4) the slant takes.
+-- | The whole steps along the slant the slant takes.
 stepsOf ∷ Segment → Int
 stepsOf slant = fromMaybe 0
-  (BigInt.toInt (toBigInt (divideRoundingDown run slopeRun)))
+  (BigInt.toInt (toBigInt (divideRoundingDown run modifierDimensions.run)))
   where
   Point from = slant.from
   Point to = slant.to
   run = to.x <> negateUnits from.x
 
--- | The point the given whole steps of (3, 4) down from the slant's top.
+-- | The point the given whole steps along the slant down from the slant's top.
 stepsDown ∷ Segment → Int → Point
 stepsDown slant step = displace slant.from
-  (Offset { x: times slopeRun count, y: times slopeFall count })
+  ( Offset
+      { x: times modifierDimensions.run count
+      , y: times modifierDimensions.fall count
+      }
+  )
   where
   count = fromInt step
 
 -- | The descender boxes of the branch's slanted words, as polygons in
--- | tenths.
-inkOf ∷ Style → Fragment → Array (Array TenthPoint)
+-- | corner parts.
+inkOf ∷ Style → Fragment → Array (Array CornerPoint)
 inkOf style branch =
   Array.concatMap glyphsOf (Array.mapMaybe slantedLabel branch.primitives)
   where
@@ -137,12 +139,13 @@ inkOf style branch =
 
 slantedLabel ∷ Primitive → Maybe Label
 slantedLabel primitive = case primitive of
-  LabelPrimitive label | label.direction == threeFour → Just label
+  LabelPrimitive label | label.direction == slantDirection →
+    Just label
   _ → Nothing
 
 -- | Whether a level leg reaching left from the contact past every box
 -- | keeps the margin from each.
-legClears ∷ Style → Array (Array TenthPoint) → Point → Boolean
+legClears ∷ Style → Array (Array CornerPoint) → Point → Boolean
 legClears style inks contact = Array.all apart inks
   where
   margin = sixteenthOfEm (settingsOf style)
@@ -156,14 +159,15 @@ legClears style inks contact = Array.all apart inks
 
 -- | A point on the contact's level left of every box by more than the
 -- | margin, and at least a unit left of the contact. A box's least x in
--- | tenths, divided by ten, is at most a unit off its floor, which the
+-- | corner parts, converted back to units, is at most a unit off its floor,
+-- | which the
 -- | further unit covers.
-leftOf ∷ Units → Array (Array TenthPoint) → Point → Point
+leftOf ∷ Units → Array (Array CornerPoint) → Point → Point
 leftOf margin inks (Point contact) = Point
   { x: min (contact.x <> negateUnits unit) beyondInk, y: contact.y }
   where
   unit = fromInt 1
-  leastTenths = minimum (map _.x (Array.concat inks))
-  beyondInk = maybe contact.x pastBox leastTenths
-  pastBox tenths = fromBigInt (tenths / tenthsPerUnit)
+  leastCorner = minimum (map _.x (Array.concat inks))
+  beyondInk = maybe contact.x pastBox leastCorner
+  pastBox corner = fromBigInt (corner / cornerPartsPerUnit)
     <> negateUnits (margin <> fromInt 2)

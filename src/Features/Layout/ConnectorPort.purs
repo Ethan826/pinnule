@@ -31,7 +31,7 @@ import Prelude
 import Data.Array as Array
 import Data.Foldable (minimum)
 import Data.Maybe (fromMaybe, maybe)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry
   ( Point(..)
   , Units
@@ -41,25 +41,19 @@ import Domain.Geometry
   )
 import Domain.Reserve (spanPast)
 import Domain.Shear
-  ( Heading(..)
+  ( shearedPartsPerUnit
+  , shearPerUnit
+  , Heading(..)
   , Sheared
   , Stroke
   , fromUnits
   , rayOn
   , shearPoint
-  , toFortieths
+  , toShearedParts
   )
 import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
 
 type Span = { least ∷ BigInt, greatest ∷ BigInt }
-
-fortiethsPerUnit ∷ BigInt
-fortiethsPerUnit = BigInt.fromInt 40
-
--- | 3/4 of a unit, in fortieths.
-shearPerUnit ∷ BigInt
-shearPerUnit = BigInt.fromInt 30
 
 -- | The port moved right along its line, no further than it must be for
 -- | its upward ray, for a connector of the width given, to clear every
@@ -68,7 +62,7 @@ shearPerUnit = BigInt.fromInt 30
 lengthenToClearRay
   ∷ { margin ∷ Units, width ∷ Units }
   → { port ∷ Point, lines ∷ Array Stroke }
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Point
 lengthenToClearRay = clearAlong Upward
 
@@ -78,7 +72,7 @@ lengthenToClearRay = clearAlong Upward
 anchorToClearRay
   ∷ { margin ∷ Units, width ∷ Units }
   → { port ∷ Point, lines ∷ Array Stroke }
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Point
 anchorToClearRay = clearAlong Downward
 
@@ -91,13 +85,13 @@ leftOfAllAbove
   ∷ { margin ∷ Units, width ∷ Units }
   → Units
   → Point
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Point
 leftOfAllAbove { margin, width } leastLeg (Point reached) shapes =
   Point { x: min cleared (reached.x <> negateUnits leastLeg), y: reached.y }
   where
   ray = rayOn Upward width (Point reached) []
-  column = toFortieths (ray.reach <> fromUnits margin)
+  column = toShearedParts (ray.reach <> fromUnits margin)
   leastU = minimum (map _.least (Array.mapMaybe (spanPast ray) shapes))
   cleared = maybe reached.x (xAtU (Point reached) <<< (_ - column)) leastU
 
@@ -110,13 +104,13 @@ floorDivide numerator denominator
 -- | The point on the given point's level whose u is the least at or past
 -- | the one given.
 pointAtU ∷ Point → Sheared → Point
-pointAtU point u = portAtU point (toFortieths u)
+pointAtU point u = portAtU point (toShearedParts u)
 
 -- | The x on the point's level whose u is at or left of the one given:
--- | x = (u + 30 y) / 40, rounded down.
+-- | Undo the shear at that y and round x down.
 xAtU ∷ Point → BigInt → Units
 xAtU (Point point) u = fromBigInt
-  (floorDivide (u + shearPerUnit * toBigInt point.y) fortiethsPerUnit)
+  (floorDivide (u + shearPerUnit * toBigInt point.y) shearedPartsPerUnit)
 
 -- | Minus the quotient of the negated numerator, rounded up: the floor of
 -- | a negative numerator's quotient.
@@ -130,16 +124,16 @@ clearAlong
   ∷ Heading
   → { margin ∷ Units, width ∷ Units }
   → { port ∷ Point, lines ∷ Array Stroke }
-  → Array (Array TenthPoint)
+  → Array (Array CornerPoint)
   → Point
 clearAlong heading { margin, width } { port, lines } shapes =
   fromMaybe (fromMaybe port (Array.last tried)) (Array.find clears tried)
   where
   ray = rayOn heading width port lines
-  column = toFortieths (ray.reach <> fromUnits margin)
+  column = toShearedParts (ray.reach <> fromUnits margin)
   spans = Array.mapMaybe (spanPast ray) shapes
   tried = map (portAtU port)
-    (candidates column (toFortieths ray.start.u) spans)
+    (candidates column (toShearedParts ray.start.u) spans)
   clears candidate = Array.all (clearOf column (uOf candidate)) spans
 
 -- | The u tried, least first: the port's own, and each at which the
@@ -156,14 +150,14 @@ clearOf column u span = span.greatest <= u - column
   || span.least >= u + column
 
 -- | The point on the port's line whose u is the least at or past the one
--- | given: x = (u + 30 y) / 40, rounded up.
+-- | given, undoing the shear and rounding x up.
 portAtU ∷ Point → BigInt → Point
 portAtU (Point port) u = Point
-  { x: fromBigInt (negate (negate (u + shearPerUnit * y) / fortiethsPerUnit))
+  { x: fromBigInt (negate (negate (u + shearPerUnit * y) / shearedPartsPerUnit))
   , y: port.y
   }
   where
   y = toBigInt port.y
 
 uOf ∷ Point → BigInt
-uOf point = toFortieths (shearPoint point).u
+uOf point = toShearedParts (shearPoint point).u

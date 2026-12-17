@@ -4,7 +4,7 @@ import Prelude
 
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (fromInt)
-import Domain.Primitive (Pattern(..), mkStroke, rightward, threeFour)
+import Domain.Primitive (Pattern(..), mkStroke, rightward, slantDirection)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Generators (at)
@@ -100,7 +100,7 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
 slantedBox ∷ Maybe Polygon
 slantedBox = textQuadrilateral
   { start: at 0 0
-  , direction: threeFour
+  , direction: slantDirection
   , advance: BigInt.fromInt 4800
   , above: BigInt.fromInt 1280
   , below: BigInt.fromInt 320

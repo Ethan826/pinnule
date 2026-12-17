@@ -1,5 +1,5 @@
 -- | The first adverb of a whole phrase hung a number m of steps of
--- | (-4, 3) off the preposition's slant at the junction, at right angles
+-- | across the preposition's slant at the junction, at right angles
 -- | to the slants (notation reference 2.8, HL p. 33, owner rulings R1 and
 -- | R6), and the shapes drawn near its word, which its offset is decided
 -- | against (`Features.Layout.AdverbOffset`). At m = 0 its slant starts
@@ -18,10 +18,12 @@ module Features.Layout.AdverbPlacing
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Array as Array
 import Data.Either (Either)
 import Domain.Diagram (Branch, Role)
-import Domain.Extent (TenthPoint, extentOf)
+import Domain.Extent (CornerPoint, extentOf)
 import Domain.Fragment (Fragment, unconnected)
 import Domain.Geometry
   ( Offset(..)
@@ -38,9 +40,9 @@ import Features.Layout.Hanging (HangBranch, Principal)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.PhraseLine (Line)
 import Features.Layout.Slant (wordPolygonAt)
+import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
   ( acrossPolygon
-  , levelJoinPolygon
   , levelPolygon
   , slantPolygon
   )
@@ -48,15 +50,13 @@ import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
 import Features.Layout.TextBox
   ( TextSize
   , angleAllowance
-  , slopeFall
-  , slopeRun
   )
 
 -- | What the first adverb's offset is decided from: how to hang it, the
 -- | preposition's slant, the junction, the phrase's line as drawn with
 -- | the fragments given hung below the junction and the adverbs after
 -- | them, whether the slant runs on, the adverb and its word's size, the
--- | names a failure gives, and the descender boxes, in tenths, of the
+-- | names a failure gives, and the descender boxes, in corner parts, of the
 -- | object's words on the horizontal, standing where the object is drawn
 -- | with the fragments given hung (P2-T04d ruling 4), whether the
 -- | object stands still whatever hangs, so that those boxes do too, and
@@ -72,7 +72,7 @@ type Placing =
   , adverb ∷ Branch
   , size ∷ TextSize
   , names ∷ Unplaceable
-  , boxesFor ∷ Array Fragment → Either LayoutFailure (Array (Array TenthPoint))
+  , boxesFor ∷ Array Fragment → Either LayoutFailure (Array (Array CornerPoint))
   , objectStill ∷ Boolean
   , besideShelf ∷ Array ShelfInterval
   }
@@ -88,18 +88,20 @@ hungAt placing steps = withConnector <$> placing.hang hanging placing.adverb
   withConnector fragment =
     if top == placing.junction then [ fragment ] else [ connector, fragment ]
 
--- | The top of the adverb's slant, `steps` steps of (-4, 3) from the
+-- | The top of the adverb's slant, `steps` steps across the slant from the
 -- | junction.
 topAt ∷ Point → Units → Point
 topAt junction steps = displace junction offset
   where
   offset = Offset
-    { x: negateUnits (times slopeFall steps), y: times slopeRun steps }
+    { x: negateUnits (times modifierDimensions.fall steps)
+    , y: times modifierDimensions.run steps
+    }
 
 -- | The preposition's slant to where it ends, the corner when it turns at
 -- | the junction, the horizontal to its end, the connector to `top` and
 -- | the preposition's word.
-nearShapes ∷ Placing → Point → Line → Array (Array TenthPoint)
+nearShapes ∷ Placing → Point → Line → Array (Array CornerPoint)
 nearShapes placing top line =
   Array.cons (slantShapeOf placing line) (standingShapes placing line)
     <> connector
@@ -111,7 +113,7 @@ nearShapes placing top line =
 
 -- | The horizontal, the preposition's word and the corner when the slant
 -- | turns at the junction: shapes whose heights no offset changes.
-standingShapes ∷ Placing → Line → Array (Array TenthPoint)
+standingShapes ∷ Placing → Line → Array (Array CornerPoint)
 standingShapes placing line =
   [ levelPolygon { from: at, to: line.end, stroke }
   , wordPolygonAt placing.style hanging.attachment placing.principal.size
@@ -124,7 +126,7 @@ standingShapes placing line =
   corner = if turns then [ levelJoinPolygon at stroke ] else []
 
 -- | The preposition's slant, from its attachment to where it ends.
-slantShapeOf ∷ Placing → Line → Array TenthPoint
+slantShapeOf ∷ Placing → Line → Array CornerPoint
 slantShapeOf placing line =
   slantPolygon { from: hanging.attachment, to: line.slantEnd, stroke }
   where
@@ -137,7 +139,7 @@ marginOf placing =
   sixteenthOfEm (settingsOf placing.style) <> angleAllowance placing.size
 
 -- | The connector from the junction to the top of the adverb's slant,
--- | along (-4, 3), drawn in the preposition's role.
+-- | across the slant, drawn in the preposition's role.
 connectorFragment ∷ Style → Role → Point → Point → Fragment
 connectorFragment style role junction top = unconnected
   { bounds: segmentBounds segment

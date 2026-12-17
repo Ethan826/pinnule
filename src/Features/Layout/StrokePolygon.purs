@@ -1,219 +1,118 @@
--- | The exact rectangle a butt-capped stroke covers, in tenths of a unit,
--- | for the directions layout draws: upright (dividers), level (legs; the
--- | baseline occupies no band), along (3, 4) (slants) and along (-4, 3)
--- | (the connector of an adverb of a whole phrase, owner ruling R1). Each
--- | corner lies half the width from an end, at right angles to the
--- | stroke; in tenths that is (±5 w, 0) for an upright stroke of width w,
--- | (0, ±5 w) for a level one, ±(-4 w, 3 w) for one along (3, 4), whose
--- | unit normal is (-4, 3) / 5, and ±(3 w, 4 w) for one along (-4, 3),
--- | whose unit normal is (3, 4) / 5. Tenths keep the half of an odd width
--- | exact (T03 F3).
--- |
--- | Where a slant along (3, 4) ends and the line turns level to the right
--- | (a phrase's junction, owner ruling R6), the mitered join adds the
--- | quadrilateral between the corner, the slant's outer end corner,
--- | (-4 w, 3 w) in tenths, the horizontal's lower-left corner, (0, 5 w),
--- | and the miter's tip, where the two outer edges meet: half a width
--- | below the corner and a quarter of a width left of it, (-2.5 w, 5 w).
--- | A quarter of an odd width is not a whole tenth, so the tip is taken
--- | half a tenth further left, which only enlarges the shape.
+-- | Butt-capped strokes cover rectangles, with each corner half a
+-- | width along a unit normal from its end (SVG 1.1, stroke-linecap).
 module Features.Layout.StrokePolygon
-  ( uprightPolygon
+  ( ArmDirection(..)
+  , halfWidth
+  , uprightPolygon
   , levelPolygon
   , slantPolygon
   , acrossPolygon
-  , risingPolygon
-  , levelJoinPolygon
-  , miterPolygon
+  , slantPolygonWith
+  , risingPolygonWith
+  , acrossPolygonWith
+  , strokePolygonWith
+  , armDirection
+  , runBetween
+  , moved
   ) where
 
 import Prelude
 
-import Domain.Extent (TenthPoint)
+import Data.Either (Either(..))
+import Domain.Extent (CornerPoint)
 import Domain.Geometry (Point, toBigInt)
-import Domain.Primitive (Corner, Segment, Stroke, strokeWidth)
-import Features.Layout.TextBox
-  ( inTenths
-  , slopeFall
-  , slopeLength
-  , slopeRun
-  )
+import Domain.Primitive (Segment, Stroke, strokeWidth)
+import Domain.Slope (Slope, cornerScale, dimensions, modifierSlant, slopeAxes)
+import Features.Layout.TextBox (pointInParts)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 
--- | Tenths in half a unit.
-tenthsPerHalf ∷ Int
-tenthsPerHalf = 5
+data ArmDirection = Upright | Level | Descending | Rising
 
--- | An upright segment's stroke.
-uprightPolygon ∷ Segment → Array TenthPoint
-uprightPolygon segment = rectangleAround segment
-  { x: scaledWidth tenthsPerHalf segment, y: zero }
+uprightNormal ∷ { x ∷ Int, y ∷ Int, length ∷ Int }
+uprightNormal = { x: 1, y: 0, length: 1 }
 
--- | A level segment's stroke: a leg (notation reference 2.7).
-levelPolygon ∷ Segment → Array TenthPoint
-levelPolygon segment = rectangleAround segment
-  { x: zero, y: scaledWidth tenthsPerHalf segment }
+levelNormal ∷ { x ∷ Int, y ∷ Int, length ∷ Int }
+levelNormal = { x: 0, y: 1, length: 1 }
 
--- | A segment along (3, 4)'s stroke.
-slantPolygon ∷ Segment → Array TenthPoint
-slantPolygon segment = rectangleAround segment
-  { x: scaledWidth (negate slopeFall) segment
-  , y: scaledWidth slopeRun segment
-  }
+uprightPolygon ∷ Segment → Array CornerPoint
+uprightPolygon = aroundNormal cornerScale uprightNormal
 
--- | A segment along (3, -4)'s stroke: a fork's arm rising to the right
--- | (P2-T04 ruling 4), whose unit normal is (4, 3) / 5.
-risingPolygon ∷ Segment → Array TenthPoint
-risingPolygon segment = rectangleAround segment
-  { x: scaledWidth slopeFall segment
-  , y: scaledWidth slopeRun segment
-  }
+levelPolygon ∷ Segment → Array CornerPoint
+levelPolygon = aroundNormal cornerScale levelNormal
 
--- | The mitered join a corner adds to its two strokes, where each runs
--- | level, upright or along a multiple of (3, ±4): the corner, the outer
--- | corners of the two strokes' ends there, and between them the miter's
--- | tip, h (L2 a + L1 b) / (L1 L2 + a · b) from the corner for half width
--- | h and outer normals a and b of lengths L1 and L2 (SVG 1.1,
--- | `stroke-linejoin`), rounded away from the corner, which only enlarges
--- | the shape. A fork's corners turn by the angle between level and
--- | (3, ±4), whose miter reaches 1.12 half widths, inside the miter limit
--- | of 2, so no bevel arises; a corner in line adds nothing.
-miterPolygon ∷ Corner → Array TenthPoint
-miterPolygon corner = if turn == zero then [] else joinOf corner turn
+slantPolygon ∷ Segment → Array CornerPoint
+slantPolygon = slantPolygonWith cornerScale modifierSlant
+
+acrossPolygon ∷ Segment → Array CornerPoint
+acrossPolygon = acrossPolygonWith cornerScale modifierSlant
+
+slantPolygonWith ∷ Int → Slope → Segment → Array CornerPoint
+slantPolygonWith scale slope = aroundNormal scale across
   where
-  turn = crossOf (runInto corner) (runOutOf corner)
+  { across } = slopeAxes slope
 
--- | A segment along (-4, 3)'s stroke, at right angles to the slants.
-acrossPolygon ∷ Segment → Array TenthPoint
-acrossPolygon segment = rectangleAround segment
-  { x: scaledWidth slopeRun segment
-  , y: scaledWidth slopeFall segment
-  }
-
--- | The mitered join at the corner where a slant along (3, 4) of the
--- | stroke given ends and a level stroke leaves it to the right.
-levelJoinPolygon ∷ Point → Stroke → Array TenthPoint
-levelJoinPolygon corner stroke =
-  [ at, moved at slantSide, moved at tip, moved at levelSide ]
+risingPolygonWith ∷ Int → Slope → Segment → Array CornerPoint
+risingPolygonWith scale slope = aroundNormal scale { x: fall, y: run, length }
   where
-  at = inTenths corner
-  width = toBigInt (strokeWidth stroke)
-  half = BigInt.fromInt tenthsPerHalf * width
-  slantSide =
-    { x: BigInt.fromInt (negate slopeFall) * width
-    , y: BigInt.fromInt slopeRun * width
-    }
-  tip = { x: negate ((half + one) / BigInt.fromInt 2), y: half }
-  levelSide = { x: zero, y: half }
+  { run, fall, length } = dimensions slope
 
--- | The segment's ends moved by `side` and by its opposite, in order
--- | around the rectangle.
-rectangleAround ∷ Segment → TenthPoint → Array TenthPoint
-rectangleAround segment side =
-  [ moved from side
-  , moved to side
-  , moved to (opposite side)
-  , moved from (opposite side)
-  ]
+acrossPolygonWith ∷ Int → Slope → Segment → Array CornerPoint
+acrossPolygonWith scale slope = aroundNormal scale along
   where
-  from = inTenths segment.from
-  to = inTenths segment.to
+  { along } = slopeAxes slope
 
-scaledWidth ∷ Int → Segment → BigInt
-scaledWidth factor segment =
-  BigInt.fromInt factor * toBigInt (strokeWidth segment.stroke)
-
-moved ∷ TenthPoint → TenthPoint → TenthPoint
-moved point side = { x: point.x + side.x, y: point.y + side.y }
-
--- | The join's quadrilateral at a corner turning the way given.
-joinOf ∷ Corner → BigInt → Array TenthPoint
-joinOf corner turn =
-  map (moved at) [ { x: zero, y: zero }, first.side, tip, second.side ]
+-- | A fork can have a level or upright stroke or an arm in either
+-- | direction of its assigned slope. A zero run keeps the upright caps.
+strokePolygonWith
+  ∷ Int → Slope → Segment → Either CornerPoint (Array CornerPoint)
+strokePolygonWith scale slope segment = draw <$> armDirection slope run
   where
-  at = inTenths corner.corner
-  half = BigInt.fromInt tenthsPerHalf * toBigInt (strokeWidth corner.stroke)
-  first = outerEdge half turn (runInto corner)
-  second = outerEdge half turn (runOutOf corner)
-  tip = tipOf half first.normal second.normal first.length second.length
+  run = runBetween scale segment.from segment.to
+  draw direction = drawArm scale slope direction segment
 
--- | A stroke's outer normal, its length, and the stroke's outer corner
--- | at the join.
-outerEdge
-  ∷ BigInt
-  → BigInt
-  → TenthPoint
-  → { normal ∷ TenthPoint, length ∷ BigInt, side ∷ TenthPoint }
-outerEdge half turn run = { normal, length, side: scaledBy half normal length }
+-- | Compare cross products exactly, accepting signs in every quadrant.
+armDirection ∷ Slope → CornerPoint → Either CornerPoint ArmDirection
+armDirection slope vector = classified
   where
-  normal = outerNormal turn run
-  length = lengthOf run
+  { run, fall } = dimensions slope
+  acrossX = vector.x * BigInt.fromInt fall
+  acrossY = vector.y * BigInt.fromInt run
+  classified
+    | vector.x == zero = Right Upright
+    | vector.y == zero = Right Level
+    | acrossX == acrossY = Right Descending
+    | acrossX == negate acrossY = Right Rising
+    | otherwise = Left vector
 
--- | The run into the corner and out of it, in tenths.
-runInto ∷ Corner → TenthPoint
-runInto corner = difference (inTenths corner.corner) (inTenths corner.from)
+halfWidth ∷ Int → Stroke → BigInt
+halfWidth scale stroke = BigInt.fromInt (scale / 2) * toBigInt
+  (strokeWidth stroke)
 
-runOutOf ∷ Corner → TenthPoint
-runOutOf corner = difference (inTenths corner.to) (inTenths corner.corner)
+moved ∷ CornerPoint → CornerPoint → CornerPoint
+moved point offset = { x: point.x + offset.x, y: point.y + offset.y }
 
-crossOf ∷ TenthPoint → TenthPoint → BigInt
-crossOf a b = a.x * b.y - a.y * b.x
-
-difference ∷ TenthPoint → TenthPoint → TenthPoint
-difference to from = { x: to.x - from.x, y: to.y - from.y }
-
--- | The normal on the outer side of a turn: (-y, x) for a negative cross
--- | product, (y, -x) otherwise.
-outerNormal ∷ BigInt → TenthPoint → TenthPoint
-outerNormal turn direction
-  | turn < zero = { x: negate direction.y, y: direction.x }
-  | otherwise = { x: direction.y, y: negate direction.x }
-
--- | The length of a level or upright vector, or of a multiple of (3, 4)
--- | or (4, 3) in any quadrant, the only directions a fork draws.
-lengthOf ∷ TenthPoint → BigInt
-lengthOf vector
-  | vector.y == zero = absolute vector.x
-  | vector.x == zero = absolute vector.y
-  | otherwise = threeFourLength vector
-
--- | 5k for k (±3, ±4) or k (±4, ±3): the larger part times 5 / 4.
-threeFourLength ∷ TenthPoint → BigInt
-threeFourLength vector = BigInt.fromInt slopeLength * larger
-  / BigInt.fromInt slopeFall
+runBetween ∷ Int → Point → Point → CornerPoint
+runBetween scale start end = { x: to.x - from.x, y: to.y - from.y }
   where
-  larger = max (absolute vector.x) (absolute vector.y)
+  from = pointInParts scale start
+  to = pointInParts scale end
 
-absolute ∷ BigInt → BigInt
-absolute value = if value < zero then negate value else value
+drawArm ∷ Int → Slope → ArmDirection → Segment → Array CornerPoint
+drawArm scale slope = case _ of
+  Descending → slantPolygonWith scale slope
+  Rising → risingPolygonWith scale slope
+  Upright → aroundNormal scale uprightNormal
+  Level → aroundNormal scale levelNormal
 
--- | h n / L, exact for the directions a fork draws.
-scaledBy ∷ BigInt → TenthPoint → BigInt → TenthPoint
-scaledBy half normal length =
-  { x: half * normal.x / length, y: half * normal.y / length }
-
--- | h (L2 a + L1 b) / (L1 L2 + a · b), each part rounded away from zero.
-tipOf
-  ∷ BigInt → TenthPoint → TenthPoint → BigInt → BigInt → TenthPoint
-tipOf half a b firstLength secondLength =
-  { x: awayFromZero (half * (secondLength * a.x + firstLength * b.x))
-      denominator
-  , y: awayFromZero (half * (secondLength * a.y + firstLength * b.y))
-      denominator
-  }
+aroundNormal
+  ∷ Int → { x ∷ Int, y ∷ Int, length ∷ Int } → Segment → Array CornerPoint
+aroundNormal scale normal segment =
+  [ moved from side, moved to side, moved to opposite, moved from opposite ]
   where
-  denominator = firstLength * secondLength + a.x * b.x + a.y * b.y
-
--- | A quotient rounded away from zero, for a positive divisor.
-awayFromZero ∷ BigInt → BigInt → BigInt
-awayFromZero numerator divisor =
-  if numerator < zero then negate below else roundedUp numerator divisor
-  where
-  below = roundedUp (negate numerator) divisor
-
-roundedUp ∷ BigInt → BigInt → BigInt
-roundedUp numerator divisor = negate (negate numerator / divisor)
-
-opposite ∷ TenthPoint → TenthPoint
-opposite side = { x: negate side.x, y: negate side.y }
+  from = pointInParts scale segment.from
+  to = pointInParts scale segment.to
+  offset = halfWidth scale segment.stroke / BigInt.fromInt normal.length
+  side =
+    { x: offset * BigInt.fromInt normal.x, y: offset * BigInt.fromInt normal.y }
+  opposite = { x: negate side.x, y: negate side.y }

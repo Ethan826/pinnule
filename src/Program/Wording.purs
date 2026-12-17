@@ -7,9 +7,13 @@ module Program.Wording
   ( alternativeAt
   , misplacedLine
   , connectorLine
+  , armLine
   ) where
 
 import Prelude
+
+import JS.BigInt (BigInt)
+import JS.BigInt as BigInt
 
 import Domain.Geometry (Point(..))
 import Domain.Grammar.RelativeWording (misplacedWording)
@@ -46,3 +50,12 @@ misplacedLine misplaced = alternativeAt misplaced.alternative <> "."
   <> misplaced.path
   <> ": "
   <> misplacedWording misplaced.found
+
+-- | The unsupported run of a fork arm, in whole units.
+armLine ∷ Int → { x ∷ BigInt, y ∷ BigInt } → String
+armLine alternative run = alternativeAt alternative
+  <> ": unsupported fork arm run ("
+  <> BigInt.toString run.x
+  <> ", "
+  <> BigInt.toString run.y
+  <> ")"

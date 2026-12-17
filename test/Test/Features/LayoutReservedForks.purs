@@ -82,12 +82,12 @@ forkDrawn ∷ String
 forkDrawn = "a fork's arms, joiner and labels"
 
 -- | A closing fork's body (`Features.Layout.ForkDraw`, review 2, N2):
--- | lines at -400 and 400 from 0 to 2000, its apex at (2600, 0), its
+-- | lines at -400 and 400 from 0 to 2000, its apex at (2300, 0), its
 -- | joiner at x = 2800; the upper conjunct a box from (0, -300) to
 -- | (1800, 20), the lower from (0, -300) to (1000, 20), each given with
 -- | its line at y = 0. With a ray down from (1700, 20) on the upper
 -- | conjunct, at u = 1985 once lowered, the lower arm, from u = 1700 to
--- | 2600, crosses it, and nothing else does; without, the body is drawn.
+-- | 2300, crosses it, and nothing else does; without, the body is drawn.
 armAcross
   ∷ Unit
   → Either String
@@ -111,7 +111,7 @@ closingFrame =
   { lines: [ lineAt (-400), lineAt 400 ]
   , joiner: { x: fromInt 2800, top: fromInt (-400), bottom: fromInt 400 }
   , opening: Nothing
-  , closing: Just (fromInt 2600)
+  , closing: Just (fromInt 2300)
   , labels: []
   , link: Nothing
   }

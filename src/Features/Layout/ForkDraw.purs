@@ -14,12 +14,15 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Bifunctor (lmap)
 import Data.Either (Either)
+import Data.Traversable (traverse)
+import Data.Tuple (Tuple(..), uncurry)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Diagram (Role)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment, extentOfShapes, lower, unconnected)
-import Domain.Geometry (Box, Point(..), Units, boxOf, fromInt, toBigInt)
+import Domain.Geometry (Box, Point(..), Units, boxOf, fromInt)
 import Domain.Primitive
   ( Corner
   , Primitive(..)
@@ -28,18 +31,14 @@ import Domain.Primitive
   , downward
   , segmentBounds
   )
-import Features.Layout.Failure (LayoutFailure)
+import Domain.Slope (cornerPartsPerUnit, cornerScale, forkArm)
+import Features.Layout.Failure (LayoutFailure, unsupportedArm)
 import Features.Layout.ForkFrame (Frame, Line)
 import Features.Layout.ForkLabels (Link, PlacedLabel)
 import Features.Layout.Line (linePieces)
 import Features.Layout.Reserved (overlayClear)
-import Features.Layout.StrokePolygon
-  ( levelPolygon
-  , miterPolygon
-  , risingPolygon
-  , slantPolygon
-  , uprightPolygon
-  )
+import Features.Layout.StrokeJoin (miterPolygonWith)
+import Features.Layout.StrokePolygon (strokePolygonWith)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 import Features.Layout.TextBox (uprightBoundsBox, uprightTextPolygon)
 
@@ -51,7 +50,7 @@ type Roles = { role ∷ Role, joinerRole ∷ Role }
 type Piece =
   { bounds ∷ Box
   , primitives ∷ Array Primitive
-  , shapes ∷ Array (Array TenthPoint)
+  , shapes ∷ Array (Array CornerPoint)
   }
 
 zeroPoint ∷ Point
@@ -65,32 +64,35 @@ zeroPoint = Point { x: fromInt 0, y: fromInt 0 }
 -- | so none can move clear (`Features.Layout.Reserved`).
 bodyOf
   ∷ Style → Roles → Frame → Array Fragment → Either LayoutFailure Fragment
-bodyOf style roles frame conjuncts =
+bodyOf style roles frame conjuncts = do
+  drawn ← map (fragmentOf style) <$> pieces style roles frame
   overlayClear style "a fork's arms, joiner and labels" origin.anchors
     (NonEmptyArray.cons' origin (lowered <> drawn))
   where
   height = (settingsOf style).bandHeight
   lowered = Array.zipWith (lowerTo height) frame.lines conjuncts
-  drawn = map (fragmentOf style) (pieces style roles frame)
   origin = fragmentOf style
     { bounds: boxOf zeroPoint zeroPoint, primitives: [], shapes: [] }
 
 -- | Every piece but the conjuncts: lines and arms, the joiner, the
 -- | labels and the correlative's line.
-pieces ∷ Style → Roles → Frame → Array Piece
-pieces style roles frame =
-  Array.concatMap (lineStretches style roles.role frame) frame.lines
-    <> [ joinerPiece style roles.joinerRole frame ]
-    <> map (labelPiece style) frame.labels
-    <> maybe [] (pure <<< linkPiece style roles.joinerRole) frame.link
+pieces ∷ Style → Roles → Frame → Either LayoutFailure (Array Piece)
+pieces style roles frame = do
+  stretches ← Array.concat <$> traverse line frame.lines
+  joiner ← joinerPiece style roles.joinerRole frame
+  link ← traverse (linkPiece style roles.joinerRole) frame.link
+  pure (stretches <> [ joiner ] <> labels <> maybe [] pure link)
+  where
+  line = lineStretches style roles.role frame
+  labels = map (labelPiece style) frame.labels
 
 -- | A line in its pieces, less its gaps: an inner line's each a level
 -- | stroke; an outer line's first turning from the opening apex's arm and
 -- | its last into the closing apex's arm, the second a stroke of its own
 -- | when the line has both.
-lineStretches ∷ Style → Role → Frame → Line → Array Piece
+lineStretches ∷ Style → Role → Frame → Line → Either LayoutFailure (Array Piece)
 lineStretches style role frame line =
-  Array.mapWithIndex pieceAt stretches
+  traverse (uncurry pieceAt) (Array.mapWithIndex Tuple stretches)
   where
   stretches = linePieces line.from line.to line.gaps
   lastIndex = Array.length stretches - 1
@@ -112,7 +114,7 @@ stretchPiece
   → Role
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
   → { from ∷ Point, to ∷ Point }
-  → Piece
+  → Either LayoutFailure Piece
 stretchPiece style role apexes stretch =
   case apexes.opening, apexes.closing of
     Just opening, Nothing → cornered (apexAt opening) from to
@@ -123,19 +125,24 @@ stretchPiece style role apexes stretch =
   from = stretch.from
   to = stretch.to
   apexAt x = Point { x, y: fromInt 0 }
-  bothArms opening closing = withArm (cornered (apexAt opening) from to)
-    (level style role to (apexAt closing))
+  bothArms opening closing = do
+    piece ← cornered (apexAt opening) from to
+    withArm piece (level style role to (apexAt closing))
   stroke = strokeFor style role
   cornered start at end =
     cornerPiece { from: start, corner: at, to: end, stroke }
-  withArm piece segment = piece
-    { bounds = piece.bounds <> segmentBounds segment
-    , primitives = Array.snoc piece.primitives (SegmentPrimitive segment)
-    , shapes = Array.snoc piece.shapes (strokePolygon segment)
-    }
+  withArm piece segment = do
+    polygon ← strokePolygon segment
+    pure
+      ( piece
+          { bounds = piece.bounds <> segmentBounds segment
+          , primitives = Array.snoc piece.primitives (SegmentPrimitive segment)
+          , shapes = Array.snoc piece.shapes polygon
+          }
+      )
 
 -- | The joiner, from the first line to the last.
-joinerPiece ∷ Style → Role → Frame → Piece
+joinerPiece ∷ Style → Role → Frame → Either LayoutFailure Piece
 joinerPiece style role frame = straight
   { from: Point { x: frame.joiner.x, y: frame.joiner.top }
   , to: Point { x: frame.joiner.x, y: frame.joiner.bottom }
@@ -158,47 +165,42 @@ labelPiece style label =
   }
 
 -- | The correlative's dotted line.
-linkPiece ∷ Style → Role → Link → Piece
+linkPiece ∷ Style → Role → Link → Either LayoutFailure Piece
 linkPiece style role link = straight (level style role from to)
   where
   from = Point { x: link.from, y: link.y }
   to = Point { x: link.to, y: link.y }
 
 -- | A corner, its two strokes and its mitered join.
-cornerPiece ∷ Corner → Piece
-cornerPiece corner =
-  { bounds: cornerBounds corner
-  , primitives: [ CornerPrimitive corner ]
-  , shapes:
-      [ strokePolygon { from: corner.from, to: corner.corner, stroke }
-      , strokePolygon { from: corner.corner, to: corner.to, stroke }
-      , miterPolygon corner
-      ]
-  }
+cornerPiece ∷ Corner → Either LayoutFailure Piece
+cornerPiece corner = do
+  first ← strokePolygon { from: corner.from, to: corner.corner, stroke }
+  second ← strokePolygon { from: corner.corner, to: corner.to, stroke }
+  miter ← lmap badRun (miterPolygonWith cornerScale forkArm corner)
+  pure
+    { bounds: cornerBounds corner
+    , primitives: [ CornerPrimitive corner ]
+    , shapes: [ first, second, miter ]
+    }
   where
   stroke = corner.stroke
 
-straight ∷ Segment → Piece
-straight segment =
-  { bounds: segmentBounds segment
-  , primitives: [ SegmentPrimitive segment ]
-  , shapes: [ strokePolygon segment ]
-  }
+straight ∷ Segment → Either LayoutFailure Piece
+straight segment = do
+  polygon ← strokePolygon segment
+  pure
+    { bounds: segmentBounds segment
+    , primitives: [ SegmentPrimitive segment ]
+    , shapes: [ polygon ]
+    }
 
--- | A segment's stroke, for the four directions a fork draws.
-strokePolygon ∷ Segment → Array TenthPoint
-strokePolygon segment = polygonFor (run segment.from segment.to) segment
+strokePolygon ∷ Segment → Either LayoutFailure (Array CornerPoint)
+strokePolygon = lmap badRun <<< strokePolygonWith cornerScale forkArm
+
+badRun ∷ CornerPoint → LayoutFailure
+badRun run = unsupportedArm { x: whole run.x, y: whole run.y }
   where
-  run (Point from) (Point to) =
-    { x: toBigInt to.x - toBigInt from.x, y: toBigInt to.y - toBigInt from.y }
-
--- | The stroke for the direction of its run.
-polygonFor ∷ TenthPoint → Segment → Array TenthPoint
-polygonFor run segment
-  | run.x == zero = uprightPolygon segment
-  | run.y == zero = levelPolygon segment
-  | run.x * run.y > zero = slantPolygon segment
-  | otherwise = risingPolygon segment
+  whole part = part / cornerPartsPerUnit
 
 level ∷ Style → Role → Point → Point → Segment
 level style role from to = { from, to, stroke: strokeFor style role }

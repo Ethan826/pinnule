@@ -1,10 +1,7 @@
 -- | Where a prepositional phrase's horizontal leaves its slant (P2-T03
--- | ruling 3): the junction, a whole number k of steps of (3, 4) down the
--- | slant, so that it stays on the lattice. It is the first step at
--- | which the slant carries the whole of the preposition's word, its
--- | length reaching the end of the word along it and an em / 16 beyond
--- | (review round 4, F3), 5 k ≥ 5 (word's steps) + advance + em / 16,
--- | and at which, as drawn with the junction there (review round 3, F1),
+-- | ruling 3): the first whole step down the modifier slant that carries
+-- | the preposition's word and reaches an em / 16 past it (review round
+-- | 4, F3), and at which (review round 3, F1),
 -- |
 -- | - the preposition's text box clears the horizontal, and the mitered
 -- |   corner where the slant, ending at the junction, turns into it
@@ -41,10 +38,12 @@ module Features.Layout.Junction
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Maybe (Maybe(..))
 import Data.Either (Either)
 import Domain.Diagram (Role)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Geometry
   ( Offset(..)
   , Point(..)
@@ -67,9 +66,9 @@ import Features.Layout.JunctionSearch
   )
 import Features.Layout.ObjectInset (objectInset)
 import Features.Layout.Slant (wordBoxAt, wordPolygonAt, wordSteps)
+import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
-  ( levelJoinPolygon
-  , levelPolygon
+  ( levelPolygon
   , slantPolygon
   )
 import Features.Layout.Style
@@ -83,9 +82,6 @@ import Features.Layout.TextBox
   ( TextSize
   , angleAllowance
   , levelTextPolygon
-  , slopeFall
-  , slopeLength
-  , slopeRun
   )
 
 -- | What decides a junction: where the slant attaches, the role its lines
@@ -170,7 +166,7 @@ leastStep style input = max (carryingSteps style input) input.floor
 carryingSteps ∷ Style → JunctionInput → Units
 carryingSteps style input = wordSteps style <> divideRoundingUp
   (input.preposition.advance <> sixteenthOfEm (settingsOf style))
-  slopeLength
+  modifierDimensions.length
 
 -- | The least the phrase can draw with the junction at a step: the
 -- | slant ending there, the words after the inset, and the horizontal as
@@ -221,7 +217,7 @@ clearAt style input drawn =
 
 -- | The exact box of the object's words, standing on the horizontal the
 -- | distance given right of the junction.
-wordsAt ∷ Style → JunctionInput → Drawn → Array TenthPoint
+wordsAt ∷ Style → JunctionInput → Drawn → Array CornerPoint
 wordsAt style input drawn = levelTextPolygon input.object start
   where
   start = displace drawn.junction offset
@@ -232,7 +228,7 @@ wordsAt style input drawn = levelTextPolygon input.object start
 -- | lies an em / 16 above both the line's top and the words' top: then
 -- | both clear it along the upright axis.
 lowestBound ∷ Style → JunctionInput → Units
-lowestBound style input = divideRoundingUp depth slopeFall
+lowestBound style input = divideRoundingUp depth modifierDimensions.fall
   where
   settings = settingsOf style
   box = wordBoxAt style input.attachment input.preposition
@@ -244,7 +240,10 @@ lowestBound style input = divideRoundingUp depth slopeFall
     <> strokeWidth (strokeFor style input.role)
 
 stepsDown ∷ Units → Offset
-stepsDown steps = Offset { x: times slopeRun steps, y: times slopeFall steps }
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }
 
 yOf ∷ Point → Units
 yOf (Point point) = point.y

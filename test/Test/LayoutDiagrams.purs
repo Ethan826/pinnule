@@ -40,7 +40,7 @@ import Domain.Primitive
   , Segment
   , cornerSegments
   , rightward
-  , threeFour
+  , slantDirection
   )
 import Domain.TextMetrics (lengthUnits)
 import JS.BigInt (BigInt)
@@ -117,7 +117,7 @@ isSlanted ∷ Segment → Boolean
 isSlanted segment = not (isLevel segment || isUpright segment)
 
 isSlantedLabel ∷ Label → Boolean
-isSlantedLabel label = label.direction == threeFour
+isSlantedLabel label = label.direction == slantDirection
 
 uprights ∷ Drawing → Array Primitive
 uprights drawing = map SegmentPrimitive

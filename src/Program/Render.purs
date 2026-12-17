@@ -63,7 +63,7 @@ import Program.Messages
   , reservedLine
   , validationLine
   )
-import Program.Wording (connectorLine)
+import Program.Wording (armLine, connectorLine)
 
 -- | A font's id and family, its checked style, the settings that style
 -- | holds, the instance the font was measured at, and the font to embed
@@ -161,6 +161,7 @@ documentOf drawer alternative diagram = do
     , unplaceable: unplaceableLine alternative
     , reservedCrossed: reservedLine alternative
     , connector: connectorLine alternative
+    , unsupportedArm: armLine alternative
     }
 
 allDrawn

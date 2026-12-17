@@ -26,7 +26,7 @@ import Domain.Extent (noExtent)
 import Domain.Geometry (Units)
 import Domain.Primitive (Drawing, Primitive, Segment)
 import Domain.ReserveDrop (dropRange)
-import Domain.Shear (toFortieths)
+import Domain.Shear (toShearedParts)
 import Domain.TextMetrics (TextMetrics)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 import JS.BigInt (BigInt)
@@ -54,8 +54,8 @@ leastFaults metrics style drawing run = maybe [ named "no drop clears it" ]
   (dropRange (droppingOf style) (sideOf levelShapes) (sideOf clauseShapes))
   where
   rangeFaults range
-    | toFortieths range.least > zero = [ named "drawn too high" ]
-    | toFortieths range.least <= step && not oneStep =
+    | toShearedParts range.least > zero = [ named "drawn too high" ]
+    | toShearedParts range.least <= step && not oneStep =
         [ named "a step higher still clears" ]
     | otherwise = []
   frame = frameOf drawing run

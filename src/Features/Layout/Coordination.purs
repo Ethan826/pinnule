@@ -45,6 +45,8 @@ module Features.Layout.Coordination
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
@@ -85,7 +87,6 @@ import Features.Layout.Lowering
   )
 import Features.Layout.ObjectCache (noObjects)
 import Features.Layout.Style (Style, sizeOf)
-import Features.Layout.TextBox (slopeFall, slopeRun)
 
 -- | How a coordination hangs each phrase among its conjuncts: as high as
 -- | it stands clear, every step of its junction tried in turn, or below
@@ -205,6 +206,9 @@ hungBeneath ∷ Units → Lowerable → Either LayoutFailure Fragment
 hungBeneath depth ready =
   _.value <$> ready.hang (Just (Beneath depth)) noObjects
 
--- | `steps` steps of (3, 4).
+-- | `steps` steps along the slant.
 stepsDown ∷ Units → Offset
-stepsDown steps = Offset { x: times slopeRun steps, y: times slopeFall steps }
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }

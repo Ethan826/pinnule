@@ -21,6 +21,8 @@ module Features.Layout.PhraseAdverbs
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Foldable (maximum)
@@ -49,10 +51,9 @@ import Features.Layout.Hanging
 import Features.Layout.LineDescenders (boxesOnLine)
 import Features.Layout.PhraseLine (Line)
 import Features.Layout.Style (Style, sizeOf)
-import Features.Layout.TextBox (slopeFall, slopeRun)
 
 -- | Where the phrase's horizontal leaves the preposition's slant, in steps
--- | of (3, 4) down it, the phrase's line when the adverbs given hang
+-- | down the slant, the phrase's line when the adverbs given hang
 -- | from the slant below the junction, the phrase's name, and what the
 -- | object draws there, moved as those adverbs move it, whose words'
 -- | descenders the first adverb's slants must clear (P2-T04d ruling 4),
@@ -151,9 +152,12 @@ wordOf branch = case branch of
 bottomOf ∷ Fragment → Units
 bottomOf fragment = yOf (maxCorner fragment.bounds)
 
--- | `steps` steps of (3, 4).
+-- | `steps` steps along the slant.
 stepsDown ∷ Units → Offset
-stepsDown steps = Offset { x: times slopeRun steps, y: times slopeFall steps }
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }
 
 yOf ∷ Point → Units
 yOf (Point point) = point.y

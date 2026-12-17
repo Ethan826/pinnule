@@ -14,7 +14,7 @@ import Domain.Primitive
   , rightward
   , strokePattern
   , strokeWidth
-  , threeFour
+  , slantDirection
   )
 import Test.Domain.PrimitiveProperties
   ( boundsOf
@@ -48,7 +48,9 @@ directionSpec ∷ Spec Unit
 directionSpec = describe "mkDirection" do
   it "has rightward (1, 0) and the slope (3, 4) as constants" do
     [ directionX rightward, directionY rightward ] `shouldEqual` [ 1, 0 ]
-    [ directionX threeFour, directionY threeFour ] `shouldEqual` [ 3, 4 ]
+    [ directionX slantDirection
+    , directionY slantDirection
+    ] `shouldEqual` [ 3, 4 ]
   it "refuses the zero vector" do
     isJust (mkDirection 0 0) `shouldEqual` false
   smallChecks directionProperties

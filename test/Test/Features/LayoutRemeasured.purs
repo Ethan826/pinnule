@@ -43,7 +43,7 @@ import Features.Layout.Phrase (Measures, hungPhrase)
 import Features.Layout.Precision (Precision(..))
 import Features.Layout.Slot (SlotParts, slotFragmentWith)
 import Features.Layout.Style (Style)
-import Features.Layout.TextBox (slopeFall)
+import Domain.Slope (modifierDimensions)
 import Domain.Grammar (Analysis)
 import Test.CoordinatedNested (nestedInCompound)
 import Test.CoordinatedTimingCases (applesTo)
@@ -88,7 +88,9 @@ tagged style = do
 -- | measured at the height of the step it took.
 movedFrom ∷ Units → Units → { moved ∷ Boolean, measuredThere ∷ Boolean }
 movedFrom step height =
-  { moved: step > fromInt 0, measuredThere: height == times slopeFall step }
+  { moved: step > fromInt 0
+  , measuredThere: height == times modifierDimensions.fall step
+  }
 
 unexpectedJunctions ∷ ∀ a. Array Units → Either String a
 unexpectedJunctions junctions = Left ("junctions " <> show junctions)

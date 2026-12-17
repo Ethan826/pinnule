@@ -38,7 +38,8 @@ import Features.Layout.ConnectorFailure
   , connectorFailure
   )
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
-import Features.Layout.StrokePolygon (slantPolygon)
+import Domain.Slope (connector, cornerScale)
+import Features.Layout.StrokePolygon (slantPolygonWith)
 
 -- | Where a connector starts and ends.
 type Ends = { anchor ∷ Point, port ∷ Point }
@@ -53,7 +54,7 @@ type Hung =
   , lines ∷ { anchor ∷ Array Stroke, port ∷ Array Stroke }
   }
 
--- | The dotted stroke from the anchor to the port, along (3, 4).
+-- | The dotted stroke from the anchor to the port, along the slant.
 connectorFrom ∷ Style → Fragment → Ends → Fragment
 connectorFrom style level ends = unconnected
   { bounds: segmentBounds segment
@@ -67,7 +68,7 @@ connectorFrom style level ends = unconnected
   where
   segment =
     { from: ends.anchor, to: ends.port, stroke: strokeFor style Connector }
-  polygon = slantPolygon segment
+  polygon = slantPolygonWith cornerScale connector segment
 
 -- | Nothing, or the refusal naming the anchor: the connector's stroke
 -- | meeting a shape of the level or of the clause as hung, the lines its

@@ -30,7 +30,7 @@ import Data.FoldableWithIndex (foldlWithIndex)
 import Data.Maybe (fromMaybe, maybe)
 import Data.Tuple (Tuple(..), fst)
 import Domain.Diagram (Branch(..), Role)
-import Domain.Extent (Extent, TenthPoint, fit, merge, noExtent)
+import Domain.Extent (Extent, CornerPoint, fit, merge, noExtent)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Point(..), Units, fromInt)
 import Domain.Reserve (fitClear)
@@ -131,7 +131,7 @@ positionOf style index placed nested role fragment =
 reservedOf
   ∷ Array Fragment
   → { extent ∷ Extent
-    , shapes ∷ Array (Array TenthPoint)
+    , shapes ∷ Array (Array CornerPoint)
     , rays ∷ Array Ray
     , shelf ∷ Array ShelfInterval
     }

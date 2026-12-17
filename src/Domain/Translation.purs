@@ -1,14 +1,16 @@
 -- | Drawn things moved by an offset, exactly: primitives, segments, boxes
--- | and points in tenths of a unit. A fragment moves everything it draws
+-- | and points in corner parts of a unit. A fragment moves everything it draws
 -- | with these (`Domain.Fragment`).
 module Domain.Translation
   ( translatePrimitive
   , translateSegment
   , translatedBox
-  , translateTenths
+  , translateCornerPoint
   ) where
 
 import Prelude
+
+import Domain.Slope (cornerPartsPerUnit)
 
 import Domain.Geometry
   ( Box
@@ -21,10 +23,6 @@ import Domain.Geometry
   )
 import Domain.Primitive (Corner, Curve, Label, Primitive(..), Segment)
 import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
-
-tenthsPerUnit ∷ BigInt
-tenthsPerUnit = BigInt.fromInt 10
 
 translatePrimitive ∷ Offset → Primitive → Primitive
 translatePrimitive offset primitive = case primitive of
@@ -41,13 +39,13 @@ translatedBox ∷ Offset → Box → Box
 translatedBox offset box =
   boxOf (displace (minCorner box) offset) (displace (maxCorner box) offset)
 
--- | A point in tenths moved by the offset, which is in units.
-translateTenths
+-- | A point in corner parts moved by the offset, which is in units.
+translateCornerPoint
   ∷ Offset → { x ∷ BigInt, y ∷ BigInt } → { x ∷ BigInt, y ∷ BigInt }
-translateTenths (Offset offset) point =
-  { x: point.x + inTenths offset.x, y: point.y + inTenths offset.y }
+translateCornerPoint (Offset offset) point =
+  { x: point.x + inCornerParts offset.x, y: point.y + inCornerParts offset.y }
   where
-  inTenths units = toBigInt units * tenthsPerUnit
+  inCornerParts units = toBigInt units * cornerPartsPerUnit
 
 translateCurve ∷ Offset → Curve → Curve
 translateCurve offset curve = curve

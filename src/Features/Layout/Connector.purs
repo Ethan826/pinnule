@@ -17,10 +17,11 @@
 -- | the clause will have once hung, are known then, since a clause's u
 -- | offset is fixed by its anchor and port. `placePending`, at a stopping
 -- | level, places the clauses asked for in order of their anchor's u,
--- | each at its fixed u offset, at the least drop on the 4-unit lattice
+-- | each at its fixed u offset, at the least drop on the connector lattice
 -- | at which it clears everything placed so far at that level, the rays
 -- | of every clause still pending included; then draws the connector
--- | along (3, 4) from the anchor to the port, a whole point at each end.
+-- | along the connector slope from the anchor to the port, a whole point at
+-- | each end.
 -- | Each anchor's ray and its port's are consumed by the connector, and
 -- | exempt from each other; the stroke as drawn, caps included, is
 -- | refused across another ray of the level or of the clause, or a shape
@@ -38,9 +39,18 @@ module Features.Layout.Connector
   , withPending
   , withPendingOn
   , placePending
+  , latticeDropWith
   ) where
 
 import Prelude
+
+import Domain.Slope
+  ( SlopeTable
+  , connectorDimensions
+  , dimensions
+  , shearedScaleFor
+  , slopes
+  )
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
@@ -55,19 +65,16 @@ import Domain.Geometry
   , Units
   , displace
   , divideRoundingDown
-  , fromInt
+  , fromBigInt
   , offsetBetween
   , times
+  , toBigInt
   )
 import Domain.ReserveDrop (Range, dropRange)
 import Domain.Shear
   ( Heading(..)
-  , Sheared
   , Stroke
-  , fromFortieths
-  , fromUnits
-  , toFortieths
-  , unitsAtLeast
+  , toShearedParts
   )
 import Features.Layout.ConnectorFailure
   ( ConnectorErrors
@@ -93,7 +100,7 @@ import Features.Layout.ConnectorStroke
   , strokeClear
   )
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
-import Features.Layout.TextBox (slopeFall, slopeRun)
+
 import JS.BigInt as BigInt
 
 -- | The clause left pending at the anchor, with the anchor's ray and its
@@ -148,6 +155,20 @@ placePending style anchors level = do
   chosen = Array.sortWith uOfPending
     (Array.filter (anchoredAmong anchors) level.pending)
 
+latticeDropWith ∷ SlopeTable → Maybe Range → Maybe Units
+latticeDropWith table found = found >>= allowed
+  where
+  fall = (dimensions table.shared).fall
+  scale = BigInt.fromInt (shearedScaleFor table)
+  stride = scale * BigInt.fromInt fall
+  allowed range = fitting range.most (onLattice range.least)
+  onLattice least = times fall (fromBigInt (max one (ceilingSteps least)))
+  ceilingSteps least = negate (negate (toShearedParts least) / stride)
+  fitting most drop
+    | maybe true ((scale * toBigInt drop) <= _) (toShearedParts <$> most) =
+        Just drop
+    | otherwise = Nothing
+
 -- | One clause placed under the level, with its connector.
 placedClause
   ∷ ∀ r
@@ -187,28 +208,18 @@ hungWith ∷ Fragment → Fragment → Fragment → Fragment
 hungWith level clause connector = overlayAll level.anchors
   (NonEmptyArray.cons' level [ clause { ports = [] }, connector ])
 
--- | The least drop on the lattice the range allows, in units: at least
--- | one step, 4 ⌈least / 4⌉, and no more than the range's most.
+-- | The least positive lattice drop the range allows.
 latticeDrop ∷ Maybe Range → Maybe Units
-latticeDrop found = found >>= allowed
-  where
-  allowed range = fitting range.most (onLattice (max step range.least))
-  step = fromUnits (fromInt slopeFall)
-  onLattice least = times slopeFall (unitsAtLeast (quarterOf least))
-  fitting most fall
-    | maybe true (fromUnits fall <= _) most = Just fall
-    | otherwise = Nothing
+latticeDrop = latticeDropWith slopes
 
--- | A quarter of a length, rounded up to a whole fortieth.
-quarterOf ∷ Sheared → Sheared
-quarterOf length = fromFortieths
-  (negate (negate (toFortieths length) / BigInt.fromInt slopeFall))
-
--- | A drop down the slant: 3/4 of it right, all of it down; the drop is
--- | on the lattice, so both are whole.
+-- | A lattice drop along the connector slope, with a whole offset on each
+-- | axis.
 down ∷ Units → Offset
 down fall = Offset
-  { x: times slopeRun (divideRoundingDown fall slopeFall), y: fall }
+  { x: times connectorDimensions.run
+      (divideRoundingDown fall connectorDimensions.fall)
+  , y: fall
+  }
 
 -- | The clause moved by the offset, its extent built anew where it then
 -- | stands.

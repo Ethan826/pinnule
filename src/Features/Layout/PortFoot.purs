@@ -6,7 +6,7 @@
 -- | clause, and a level dotted leg runs right from the port to that
 -- | middle, touching the slant there alone, as R&K's printed diagram
 -- | shows it. The middle is the whole point of the slant's lattice, a
--- | whole number of steps of (3, 4) from its attachment, nearest its
+-- | whole number of steps along the slant from its attachment, nearest its
 -- | middle, the upper where two are as near; where the leg from there
 -- | would meet the ink of its word's descenders, the nearest point from
 -- | which it would not, or the slant's foot where none is clear (R7, R8,

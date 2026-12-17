@@ -1,4 +1,4 @@
--- | Where strokes meet, exactly, in tenths of a unit (P3-T02a; review 3,
+-- | Where strokes meet, exactly, in corner parts of a unit (P3-T02a; review 3,
 -- | F1 and F2):
 -- |
 -- | - whether the interiors of two convex polygons meet, by the
@@ -25,7 +25,7 @@ import Prelude
 import Data.Array as Array
 import Data.Foldable (maximum, minimum)
 import Data.Maybe (Maybe, maybe)
-import Domain.Extent (TenthPoint)
+import Domain.Extent (CornerPoint)
 import Domain.Shear (Stroke)
 import JS.BigInt (BigInt)
 
@@ -33,23 +33,23 @@ type Span = { least ∷ BigInt, greatest ∷ BigInt }
 
 -- | Whether the interiors of the two convex polygons meet. A polygon with
 -- | no area has no interior, and meets nothing.
-interiorsMeet ∷ Array TenthPoint → Array TenthPoint → Boolean
+interiorsMeet ∷ Array CornerPoint → Array CornerPoint → Boolean
 interiorsMeet first second = hasArea first && hasArea second
   && Array.all (overlapsAlong first second)
     (normalsOf first <> normalsOf second)
 
 -- | Whether the shape is one of the strokes the ray carries as its
 -- | support.
-supports ∷ ∀ r. { support ∷ Array Stroke | r } → Array TenthPoint → Boolean
+supports ∷ ∀ r. { support ∷ Array Stroke | r } → Array CornerPoint → Boolean
 supports ray shape = Array.elem shape ray.support
 
 -- | The shapes but the strokes given.
-besidesSupport ∷ Array Stroke → Array (Array TenthPoint) → Array Stroke
+besidesSupport ∷ Array Stroke → Array (Array CornerPoint) → Array Stroke
 besidesSupport support = Array.filter (not <<< (_ `Array.elem` support))
 
 -- | Whether the projections of the two polygons on the normal overlap by
 -- | more than a point.
-overlapsAlong ∷ Array TenthPoint → Array TenthPoint → TenthPoint → Boolean
+overlapsAlong ∷ Array CornerPoint → Array CornerPoint → CornerPoint → Boolean
 overlapsAlong first second normal =
   maybe false identity
     ( spansOverlap <$> spanAlong normal first
@@ -59,18 +59,18 @@ overlapsAlong first second normal =
 spansOverlap ∷ Span → Span → Boolean
 spansOverlap a b = a.least < b.greatest && b.least < a.greatest
 
-spanAlong ∷ TenthPoint → Array TenthPoint → Maybe Span
+spanAlong ∷ CornerPoint → Array CornerPoint → Maybe Span
 spanAlong normal polygon = { least: _, greatest: _ } <$> minimum projections
   <*> maximum projections
   where
   projections = map (dot normal) polygon
 
-dot ∷ TenthPoint → TenthPoint → BigInt
+dot ∷ CornerPoint → CornerPoint → BigInt
 dot a b = a.x * b.x + a.y * b.y
 
 -- | A normal of each edge of some length, the last edge joining the last
 -- | corner to the first.
-normalsOf ∷ Array TenthPoint → Array TenthPoint
+normalsOf ∷ Array CornerPoint → Array CornerPoint
 normalsOf polygon = Array.filter (_ /= origin)
   (Array.zipWith normalOf polygon (rotated polygon))
   where
@@ -79,7 +79,7 @@ normalsOf polygon = Array.filter (_ /= origin)
 
 -- | Whether the polygon encloses some area: twice its signed area is not
 -- | zero.
-hasArea ∷ Array TenthPoint → Boolean
+hasArea ∷ Array CornerPoint → Boolean
 hasArea polygon = Array.foldl add zero crossings /= zero
   where
   crossings = Array.zipWith cross polygon (rotated polygon)

@@ -12,13 +12,13 @@ import Data.Foldable (maximum, minimum)
 import Data.Maybe (maybe)
 import Domain.Clip (Fraction, Vertex, xsWithin)
 import Domain.Contact (supports)
-import Domain.Extent (TenthPoint)
-import Domain.Shear (Heading(..), Ray, shearedCorner, toFortieths)
+import Domain.Extent (CornerPoint)
+import Domain.Shear (Heading(..), Ray, shearedCorner, toShearedParts)
 import JS.BigInt (BigInt)
 
 -- | The u of every point of the shape past the ray's start, if any lies
 -- | strictly past it; none of the stroke the ray starts on.
-pastStart ∷ Ray → Array TenthPoint → Array (Array Fraction)
+pastStart ∷ Ray → Array CornerPoint → Array (Array Fraction)
 pastStart ray shape
   | supports ray shape = []
   | otherwise = pastStartOf ray (map shearedCorner shape)
@@ -29,7 +29,7 @@ pastStartOf ray sheared = case ray.heading of
   Downward → belowStart start sheared
   Upward → aboveStart start sheared
   where
-  start = toFortieths ray.start.y
+  start = toShearedParts ray.start.y
 
 belowStart ∷ BigInt → Array Vertex → Array (Array Fraction)
 belowStart start sheared =

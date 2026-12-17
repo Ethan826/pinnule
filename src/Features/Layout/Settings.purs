@@ -19,6 +19,8 @@ module Features.Layout.Settings
 
 import Prelude
 
+import Domain.Slope (tickDimensions)
+
 import Data.String as String
 import Domain.Geometry
   ( Units
@@ -28,7 +30,7 @@ import Domain.Geometry
   , halfRoundedUp
   , times
   )
-import Domain.Primitive (Pattern(..), directionY, threeFour)
+import Domain.Primitive (Pattern(..))
 
 -- | The constants of layout. `textGap` is the space between the center
 -- | of a line and the baseline of the text written on it; `hangGap` is
@@ -153,7 +155,7 @@ settingsAt fontSize =
   ofEm fraction = fractionOf fraction fontSize
 
 -- | How high the complement divider stands: the object divider's rise
--- | rounded down to whole steps of the slants' (3, 4), so that its top is
+-- | rounded down to whole steps of the tick's slope, so that its top is
 -- | a whole point (P3-T01 ruling 3). Layout draws it
 -- | (`Features.Layout.Dividers`) and the style checks that it shows
 -- | (`Features.Layout.StyleChecks`).
@@ -161,7 +163,7 @@ complementDividerRise ∷ Settings → Units
 complementDividerRise settings =
   times fall (divideRoundingDown settings.objectDividerRise fall)
   where
-  fall = directionY threeFour
+  fall = tickDimensions.fall
 
 -- | A sixteenth of the settings' em, rounded up to a whole unit: the
 -- | clearance a word's body keeps above its line, and a slant's word

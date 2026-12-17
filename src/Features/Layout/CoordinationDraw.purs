@@ -16,6 +16,8 @@ module Features.Layout.CoordinationDraw
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
@@ -58,8 +60,6 @@ import Features.Layout.TextBox
   ( TextSize
   , levelTextBox
   , levelTextPolygon
-  , slopeFall
-  , slopeRun
   )
 
 -- | A gap's label, measured, and the least width the gap needs.
@@ -165,8 +165,10 @@ dottedLine style frame rows =
   }
   where
   depth = lineDepth frame.margins
-  across = divideRoundingDown (times slopeRun depth) slopeFall
-  acrossUp = divideRoundingUp (times slopeRun depth) slopeFall
+  across = divideRoundingDown (times modifierDimensions.run depth)
+    modifierDimensions.fall
+  acrossUp = divideRoundingUp (times modifierDimensions.run depth)
+    modifierDimensions.fall
   atDepth offset run = displace (alongLine frame.hanging offset)
     (Offset { x: run, y: depth })
 
@@ -222,6 +224,9 @@ alongLine ∷ Hanging → Units → Point
 alongLine hanging offset =
   displace hanging.attachment (Offset { x: offset, y: mempty })
 
--- | `steps` steps of (3, 4).
+-- | `steps` steps along the slant.
 stepsDown ∷ Units → Offset
-stepsDown steps = Offset { x: times slopeRun steps, y: times slopeFall steps }
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }
