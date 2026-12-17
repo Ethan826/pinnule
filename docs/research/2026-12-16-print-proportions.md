@@ -128,6 +128,11 @@ height:
 - A preposition stands wherever its slant has room ("of" under "hero", p. 44
   s. 4, starts far down), so the figures for where a modifier's word starts
   and ends do not apply to prepositions.
+- Prepositions, measured 2026-12-17 (`prepositions.py`, n = 637, twelve
+  checked by eye), 10th, 25th, 50th, 75th and 90th percentile, along the
+  slant: from the line's edge to the word 1.29, 1.68, 2.06, 2.42, 2.85; from
+  the word to the object's line 0.88, 1.31, 1.70, 2.00, 2.68. The word stands
+  about midway.
 
 ## Not yet done
 

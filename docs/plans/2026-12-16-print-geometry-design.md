@@ -118,8 +118,8 @@ be one of the listed ones, and is passed to whatever needs it.
 | G0 | A fidelity check: numbers pooled from the scans of the whole *Key*, compared with Pinnule's drawings of sentences the *Key* prints. It must fail on today's drawings | none change |
 | G1 | The slope's type and table, no repeated constants, still drawing (3, 4) | none change, byte for byte: the proof that the refactoring is safe |
 | G2a | The finer unit, measured by itself: a tenth of today's, three decimals written | all, by a hair |
-| G2b | The marks: 59.49° slants, dividers, ticks, dashes, tails, the 3/32 em gap, and where a word starts and ends on its slant (A6, A10) | all change |
-| G2c | Placement: words centered on their stretch (A5), modifiers centered under it (A11), and the last one beside the subject divider (F14); the fidelity check gains A11 | all change |
+| G2b | The marks: 59.49° slants, dividers, ticks, dashes, the 3/32 em gap, and where a word starts and ends on its slant (A10) | all change |
+| G2c | A preposition's tail past its object's line (A6), and placement: words centered on their stretch (A5), modifiers centered under it (A11), and the last one beside the subject divider (F14); the fidelity check gains A11 | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
@@ -163,6 +163,14 @@ Owner, 2026-12-17, on a sheet of originals, today's drawings and proposals
   its ends, and the fidelity check tests it.
 - Published drawings change with each task, not all at once after G5.
 - Codex implements and corrects G2, and Claude reviews, the gate included.
+
+Owner, 2026-12-17, on `g2b-sheet.png` (*Key* p. 43 s. 5 and 9, p. 51 s. 7,
+p. 57 s. 14, beside trial builds):
+
+- A preposition's word starts 1.7 tall letters along its slant, and its
+  object's line lies 1.3 past the word: the print's lower quartile.
+- The tail past the object's line moves from G2b to G2c, which makes room for
+  it.
 
 Nothing is open. The owner approved the design as a whole on 2026-12-16, and
 P3-T02d was closed without landing; its work is kept on the local branch
