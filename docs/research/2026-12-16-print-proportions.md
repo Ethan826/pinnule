@@ -133,6 +133,11 @@ height:
   slant: from the line's edge to the word 1.29, 1.68, 2.06, 2.42, 2.85; from
   the word to the object's line 0.88, 1.31, 1.70, 2.00, 2.68. The word stands
   about midway.
+- Space around level words, measured 2026-12-17 (`relations.py`), 10th
+  percentile and median: word to the divider after it 0.54 and 1.21 (n = 1744);
+  divider to the next word 0.37 and 1.11 (n = 1721); line start to first word
+  0.23 and 1.29, last word to line end 0.65 and 1.23 (n = 2700). Pinnule
+  leaves 0.36.
 
 ## Not yet done
 

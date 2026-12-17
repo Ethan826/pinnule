@@ -119,7 +119,8 @@ be one of the listed ones, and is passed to whatever needs it.
 | G1 | The slope's type and table, no repeated constants, still drawing (3, 4) | none change, byte for byte: the proof that the refactoring is safe |
 | G2a | The finer unit, measured by itself: a tenth of today's, three decimals written | all, by a hair |
 | G2b | The marks: 59.49° slants, dividers, ticks, dashes, the 3/32 em gap, and where a word starts and ends on its slant (A10) | all change |
-| G2c | A preposition's tail past its object's line (A6), and placement: words centered on their stretch (A5), modifiers centered under it (A11), and the last one beside the subject divider (F14); the fidelity check gains A11 | all change |
+| G2c | A preposition's tail past its object's line (A6), and the object's words and modifiers centered on that line (A5, A11) | those with a phrase change |
+| G2d | At least 0.5 tall letters of line beside each word, the divider 1/16 em clear of the last modifier's word, and every other line's words and modifiers centered between its dividers (A5, A11); the fidelity check gains A11 | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
@@ -171,6 +172,17 @@ p. 57 s. 14, beside trial builds):
   object's line lies 1.3 past the word: the print's lower quartile.
 - The tail past the object's line moves from G2b to G2c, which makes room for
   it.
+
+Owner, 2026-12-17, after two trials of G2c (`g2c-trial-1.png`):
+
+- G2 gets a fourth part. G2c: tails, and centering on a preposition's object's
+  line, the only line with no divider. G2d: centering between dividers, with
+  the line's words and modifiers placed after the dividers are, by a new
+  procedure that gets an adversarial review first.
+- Beside each word at least 0.5 tall letters of line (the print's 10th
+  percentile; its median is about 1.2), then centered.
+- A divider stands 1/16 em clear of the last modifier's word, not half an em.
+- F14 moves to G4: its three samples are all joined modifiers.
 
 Nothing is open. The owner approved the design as a whole on 2026-12-16, and
 P3-T02d was closed without landing; its work is kept on the local branch
