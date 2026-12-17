@@ -92,7 +92,7 @@ not, and the third costs far more.
 | Component | Source | Fidelity |
 |---|---|---|
 | Every visible rule above | The measurements and pages cited | Faithful, to the half degree |
-| Directions of whole-number length | Pythagorean triples (textbook); Canny, Donald and Ressler, "A rational rotation method for robust geometric algorithms", SoCG 1992, for the idea of choosing small rational rotations near a wanted angle | Adapted: a fixed short list, no search. The paper's record was checked, its text not yet read; read it before G1 |
+| Directions of whole-number length | Pythagorean triples (textbook); Canny, Donald and Ressler, "A rational rotation method for robust geometric algorithms", SoCG 1992, for the idea of choosing small rational rotations near a wanted angle | Adapted: a fixed short list, no search. The paper's record was checked, its text not yet read; read it before G2, the first task to use the new directions; on 2026-12-16 neither the author's copy nor the publisher's could be fetched |
 | Clause in an opening fork | *Key* p. 101 s. 14 with p. 94 s. 6 | Extension, for the owner to approve |
 | When a connector bends, and where | The print shows the shape in two places and no rule | Adapted: straight when it fits, otherwise the bend with the shortest level part. Adversarial review before G5 |
 | Finding the room a conjunction needs in the triangle | None: the print fits it by eye | Adapted: exact clearance tests as elsewhere. Adversarial review before G3 |
@@ -116,8 +116,8 @@ be one of the listed ones, and is passed to whatever needs it.
 | Task | Result | Drawings |
 |---|---|---|
 | G0 | A fidelity check: numbers pooled from the scans of the whole *Key*, compared with Pinnule's drawings of sentences the *Key* prints. It must fail on today's drawings | none change |
-| G1 | The direction type, the finer unit, no repeated constants, still drawing (3, 4) | none change: the proof that the refactoring is safe |
-| G2 | 59.49° slants, ticks, dashes, tails, centered words, words placed on their slants (A10) | all change |
+| G1 | The slope's type and table, no repeated constants, still drawing (3, 4) | none change, byte for byte: the proof that the refactoring is safe |
+| G2 | The finer unit first, measured by itself (owner, 2026-12-16: it adds a decimal to every coordinate and changes how word widths round, so it cannot go in G1); then 59.49° slants, ticks, dashes, tails, centered words, words placed on their slants (A10) | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
