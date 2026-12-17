@@ -30,7 +30,7 @@ build is pedantic). All are in the package set and add no npm package.
 
 ### js-bigints 2.2.1
 
-- Why: `Units` holds a whole number of hundredths of a user unit. An
+- Why: `Units` holds a whole number of thousandths of a user unit. An
   `Int` is 32 bits and wraps, and a `Number` stops holding every whole
   number past 2^53, so a bound on each length would not bound a sum.
   `JS.BigInt` binds the engine's own `BigInt`, which is exact at any size.

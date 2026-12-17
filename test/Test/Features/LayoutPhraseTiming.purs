@@ -43,6 +43,12 @@
 -- |
 -- | No mutant yet found makes `onlyChain` or `widenedChain` fail: the
 -- | cache is not the work they guard. Finding theirs is left open.
+-- |
+-- | G2a also draws `onlyChain` at 16000. It measures 1066 words. A
+-- | junction search that measures every step from its lower bound
+-- | measures 37856. At that size the coordination case measures 30009
+-- | because the cache period rises from 100 to 1000. Its existing check
+-- | at 1600 still guards repeated scans inside nested coordinations.
 module Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec) where
 
 import Prelude
@@ -88,6 +94,12 @@ layoutPhraseTimingSpec = do
         { cases: phraseCases
         , name: "widenedChain"
         , ceiling: widenedChainCeiling
+        }
+    it "keeps the same budgets for the nested junction searches at 16000" do
+      countedWithin
+        { cases: phraseCases
+        , name: "onlyChainAtProductionSize"
+        , ceiling: onlyChainCeiling
         }
   describe coordinatedName do
     it "draws \"I sat for apples and by me.\" three deep within its count"

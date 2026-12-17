@@ -18,19 +18,28 @@ svgCurveSpec ∷ Spec Unit
 svgCurveSpec = describe "Format.Svg, curves" do
   it "writes a solid curve as one unfilled path" $ deferred \_ →
     documentOf (render style (curveDrawing Solid)) `shouldContain`
-      ( "<path d=\"M 1.00 -2.00 Q -0.51 3.50 1.00 5.00\""
-          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.75\"/>\n"
+      ( "<path d=\"M 0.100 -0.200 Q -0.051 0.350 0.100 0.500\""
+          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.075\"/>\n"
       )
   it "gives a dotted curve the dash and gap of its width" $ deferred \_ →
     documentOf (render style (curveDrawing Dotted)) `shouldContain`
-      ( "<path d=\"M 1.00 -2.00 Q -0.51 3.50 1.00 5.00\""
-          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.75\""
-          <> " stroke-dasharray=\"0.75 0.75\"/>\n"
+      ( "<path d=\"M 0.100 -0.200 Q -0.051 0.350 0.100 0.500\""
+          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.075\""
+          <> " stroke-dasharray=\"0.075 0.075\"/>\n"
       )
+  it "prints the production light width and both dotted lengths"
+    $ deferred \_ →
+        documentOf (render style (curveAt 750 Dotted)) `shouldContain`
+          ( "stroke-width=\"0.750\""
+              <> " stroke-dasharray=\"0.750 0.750\"/>\n"
+          )
 
 -- | One curve, bulging left, in a box that holds it.
 curveDrawing ∷ Pattern → Maybe Drawing
-curveDrawing pattern = drawingOf <$> mkStroke (fromInt 75) pattern
+curveDrawing = curveAt 75
+
+curveAt ∷ Int → Pattern → Maybe Drawing
+curveAt width pattern = drawingOf <$> mkStroke (fromInt width) pattern
   where
   drawingOf stroke =
     { bounds: boxOf (at (-1000) (-1000)) (at 1000 1000)

@@ -6,11 +6,8 @@
 -- | (`Test.CorpusReferences`),
 -- | for the sentence the table gives, validates, and is drawn in EB
 -- | Garamond with no bounds or clearance fault; its drawing is written to
--- | `.build/corpus/` for the owner, as `pinnule render` writes it. P2-T02's
--- | rows are drawn byte for byte as that tranche drew them (P2-T03
--- | ruling 5), kept in `test/fixtures/p2-t02-corpus/`, and P2-T03's as it
--- | drew them, in `test/fixtures/p2-t03-corpus/`, except the rows P2-T04d
--- | redrew (`supersededRows`).
+-- | `.build/corpus/` for the owner, as `pinnule render` writes it. The
+-- | kept drawings of P2-T02 and P2-T03 pin the bytes after G2a.
 module Test.Corpus (corpusSpec, drawnAsKept, supersededRows) where
 
 import Prelude
@@ -56,28 +53,34 @@ trancheDrawn =
 supplementalDrawn ∷ Array String
 supplementalDrawn = [ "S01", "S02", "S03", "S04", "S05" ]
 
--- | Where P2-T02's drawings of its rows are kept, byte for byte, so that
--- | later tranches can show they leave them as they were.
+-- | Where P2-T02's drawings are kept.
 earlierDrawings ∷ String
 earlierDrawings = "test/fixtures/p2-t02-corpus"
 
--- | Where P2-T03's drawings of its rows are kept, byte for byte, taken
--- | before P2-T04 changed layout (P2-T04 ruling 6).
+-- | Where P2-T03's drawings are kept.
 phraseDrawings ∷ String
 phraseDrawings = "test/fixtures/p2-t03-corpus"
 
--- | The kept rows whose slants P2-T04d moved clear of a descender, the
--- | oracle having found them crossing one (ruling 8): each kept drawing is
--- | the new one, which `npm run gallery` (scripts/gallery-write.mjs)
--- | writes where it is kept. C04's second slant clears the g of
--- | "suggestion"; C05's first the p of "pitch"; C08's second the g of
--- | "Bridge".
-supersededRows ∷ Array { row ∷ String, directory ∷ String }
-supersededRows =
+earlierRows ∷ Array String
+earlierRows = [ "C01", "C02", "C03" ]
+
+phraseRows ∷ Array String
+phraseRows = [ "C06", "C07", "C09" ]
+
+descenderRows ∷ Array { row ∷ String, directory ∷ String }
+descenderRows =
   [ { row: "C04", directory: earlierDrawings }
   , { row: "C05", directory: phraseDrawings }
   , { row: "C08", directory: phraseDrawings }
   ]
+
+-- | The drawings `npm run gallery` writes back to the kept directories.
+-- | P2-T04d redrew C04, C05 and C08 to clear descenders. For an approved
+-- | redraw of another kept row, run `npm run test` to generate its SVG in
+-- | `.build/corpus/`. Review it and copy it into its kept directory by
+-- | hand as a one-time update. Keep this list limited to the P2-T04d rows.
+supersededRows ∷ Array { row ∷ String, directory ∷ String }
+supersededRows = descenderRows
 
 corpusSpec ∷ Spec Unit
 corpusSpec = describe "the Phase 2 corpus" do
@@ -116,12 +119,12 @@ corpusSpec = describe "the Phase 2 corpus" do
   it "writes each drawing to .build/corpus as pinnule render draws it" do
     liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
     for_ references writeDrawings
-  it "draws C01 to C03 byte for byte as P2-T02 drew them" do
-    for_ [ "C01", "C02", "C03" ] (drawnAsKept earlierDrawings)
-  it "draws C06, C07 and C09 byte for byte as P2-T03 drew them" do
-    for_ [ "C06", "C07", "C09" ] (drawnAsKept phraseDrawings)
-  it "draws C04, C05 and C08 byte for byte as P2-T04d redrew them" do
-    for_ supersededRows \kept → drawnAsKept kept.directory kept.row
+  it "matches C01 to C03 byte for byte on the G2a grid" do
+    for_ earlierRows (drawnAsKept earlierDrawings)
+  it "matches C06, C07 and C09 byte for byte on the G2a grid" do
+    for_ phraseRows (drawnAsKept phraseDrawings)
+  it "matches C04, C05 and C08 byte for byte on the G2a grid" do
+    for_ descenderRows \kept → drawnAsKept kept.directory kept.row
   where
   perms = mkPerms all all all
 

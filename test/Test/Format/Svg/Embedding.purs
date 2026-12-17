@@ -109,7 +109,7 @@ withWeight document = replace (Pattern size)
   (Replacement (size <> " font-weight=\"400\""))
   document
   where
-  size = " font-size=\"12.00\""
+  size = " font-size=\"1.200\""
 
 uncovered ∷ String → Int → Outcome
 uncovered text codePoint = Left

@@ -49,7 +49,7 @@ style =
 
 header ∷ String
 header = "<svg xmlns=\"http://www.w3.org/2000/svg\""
-  <> " viewBox=\"-1.00 -1.00 12.00 7.00\">\n"
+  <> " viewBox=\"-0.100 -0.100 1.200 0.700\">\n"
 
 wideBounds ∷ Box
 wideBounds = boxOf (at 0 0) (at 1000 500)
@@ -72,9 +72,9 @@ unshaped = " style=\"font-kerning: none; font-variant-ligatures: none;"
 -- | The document holding one horizontal label, as both are printed.
 labelDocumentWith ∷ String → String → String
 labelDocumentWith fontFamily text = header
-  <> "<text x=\"1.00\" y=\"2.00\" font-family=\""
+  <> "<text x=\"0.100\" y=\"0.200\" font-family=\""
   <> fontFamily
-  <> "\" font-size=\"12.00\""
+  <> "\" font-size=\"1.200\""
   <> unshaped
   <> ">"
   <> text

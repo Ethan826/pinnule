@@ -17,6 +17,7 @@
 module Test.PhraseTimingCases
   ( chainDepth
   , onlyChain
+  , onlyChainAtProductionSize
   , widenedChain
   ) where
 
@@ -54,7 +55,7 @@ import Test.Analyses
 import Test.Counted (countingWith)
 import Test.Features.LayoutPhraseWidened (narrowMetrics, wideGap)
 import Test.LayoutFixtures (laidOut)
-import Test.Metrics (referenceMetrics)
+import Test.Metrics (fixedMetrics)
 import Test.PhraseAnalyses (onNoun, onVerb, prepPhraseWith, the)
 
 -- | How each phrase of a chain is written: its preposition, the adverbs
@@ -78,8 +79,15 @@ chainDepth = 32
 -- | "Birds fly only in pond …", 32 phrases deep, each word measured
 -- | counted.
 onlyChain ∷ (String → String) → String
-onlyChain count = outcomeOf (countingWith count referenceMetrics)
-  (settingsAt (fromInt 1600))
+onlyChain = onlyChainAt 1600
+
+-- | The same junction searches on the production grid.
+onlyChainAtProductionSize ∷ (String → String) → String
+onlyChainAtProductionSize = onlyChainAt 16000
+
+onlyChainAt ∷ Int → (String → String) → String
+onlyChainAt size count = outcomeOf (countingWith count (fixedMetrics size))
+  (settingsAt (fromInt size))
   (chainOf onlyIn)
   where
   onlyIn =

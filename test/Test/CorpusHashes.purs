@@ -2,11 +2,11 @@
 -- | DS07) in both metrics, written with their SHA-256 hashes, so a later
 -- | tranche can show that none of them changed (P3-T02c's compatibility
 -- | row). In EB Garamond each is drawn as `pinnule render` draws it; with
--- | the fixed metric, with the fixtures' settings and serialized with the
--- | fixtures' typeface and margin. The drawings go to
+-- | the fixed metric, at the production size with the fixtures' quarter-em
+-- | gaps. The drawings go to
 -- | `.build/corpus/hashed/<metric>/<ID>.svg` and the hashes, one line
 -- | each as `<metric> <ID> <hash>`, to `.build/corpus/hashed/hashes.txt`,
--- | and the hashes must be those at the tranche's base.
+-- | and the hashes must match G2a's drawings.
 module Test.CorpusHashes
   ( corpusHashesSpec
   , fixedOf
@@ -20,13 +20,17 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either, either)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..))
 import Data.String (joinWith)
-import Data.Traversable (for, traverse)
+import Data.Traversable (for)
 import Data.Variant (Variant)
 import Domain.FontInstance (defaultInstance)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
+import Domain.Geometry (divideRoundingUp)
+import Features.Layout.Settings (Settings, referenceFontSize, settingsAt)
+import Features.Layout.Style (Style, StyleErrors, mkStyle)
+import Features.Notation (diagrams)
 import Format.Svg (SvgErrors, serialize)
 import Node.Encoding (Encoding(..))
 import Node.FS.Perms (all, mkPerms)
@@ -35,7 +39,9 @@ import Program.Render (checkedAnalysis, documentsFor, drawerFor)
 import Test.Deferred (deferred)
 import Test.FontDisk (garamondDrawerFiles)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
-import Test.LayoutFixtures (drawn, fixtureSettings)
+import Test.LayoutFixtures (laidOut)
+import Test.Analyses (validated)
+import Test.Metrics (fixedMetricsAt)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -73,44 +79,43 @@ corpusHashesSpec = describe "P3-T02b's corpus rows, hashed" do
           )
         (garamondLines <> fixedLines) `shouldEqual` baseHashes
 
--- | Each row's hash line at P3-T02c's base (tree 3a22484), as `written`
--- | gives it: no drawing of P3-T02b's may change.
+-- | Each row's hash line after G2a's change of unit.
 baseHashes ∷ Array String
 baseHashes = Array.zipWith (lineOf "garamond") hashedRows garamondHashes
   <> Array.zipWith (lineOf "fixed") hashedRows fixedHashes
   where
   lineOf metric id hash = joinWith " " [ metric, id, hash ]
 
--- | The base's EB Garamond hashes, in `hashedRows`'s order.
+-- | G2a's EB Garamond hashes, in `hashedRows`'s order.
 garamondHashes ∷ Array String
 garamondHashes =
-  [ "224c8b34820e377ffffd62f23e8a89305fa615fb36455e262de275b248b8b5d4"
-  , "6a683f0a17b930ae73ce2812e7e2db36ea773450d87c049b59a32ae2a701fced"
-  , "870d6f93c3412ce3f2997c837a358ae646a66f086881ed8352ccd81384d80ca8"
-  , "629db6a567ae6445c387e080b635e8b308d8bdded614ccafbf445ea999489a48"
-  , "71e5031a1148221041e50c33dee9c06b9d5ffcc7045d64fcc1ab73ad625199a5"
-  , "87021cb03afe93d2925fd552b9096ed814c54441ef0a78d0674606c3821c8894"
-  , "fa2aeaf846696e02f1344170bc602a4722ddc7854ef2f84c77745ec342f03648"
-  , "35f9a3af92142038fcaa219a4a3c34675a910cd1641b8d37cd854b8d7ee4d091"
-  , "fe0f3258619ea8797b6dba8eebbafe086f52684d6d72be2cabd476fb62307821"
-  , "d7578190fde69108afc5c9f40e244902d2ed667ab5d537aa2d7367428bfc3d4d"
-  , "ca6b029e6de825eb817af925f47bb24bfae8b7f76af066b7cb9dd3faa840bc29"
+  [ "4c8a12a0007c07b5d8e9d16c3ece99d4245e1278385f3c872b7c408e0723af52"
+  , "1871b91ddb1abc9dd724eb2fc94955caf33f89d2cae09d9fa2e17fdd0fb1570e"
+  , "a7d19cf0c1bb40d21275c8a9f9ab397a8042831e700c8d0677618b6f8b38ec06"
+  , "1cb9120f303b3fd6c10363392cb78fc4e40a14dc799f4caf6c09c44f662a32ac"
+  , "e276ece81cc9a343897dbdaefb7df89d3de6858dddd2290dc73453a3737a1081"
+  , "a9be3268e9bace06dc258f77c58b45696da1505c419956b82ec62fe570434c38"
+  , "85be9e8a484b58addee2652a15a48e1d9fcae661ef77a79d8469f2ca6c656706"
+  , "0ad2aefcededb6e0ff96b4527eda680f79ab0491a271527164efd2172e1d9daa"
+  , "99ccd308edebeedd0b9459b1c8bcc38d32060cd8022f8a9482c55f4ba93fa573"
+  , "48d197d7b7aafda0935c7b00f5e2271be3e0f7c1277cd089dfd5823b164e2a98"
+  , "9c727882760e8cb03a880e3e07a2b6b033e0013dcc663759be42a7aff83ad6ee"
   ]
 
--- | The base's fixed-metric hashes, in `hashedRows`'s order.
+-- | G2a's fixed-metric hashes, in `hashedRows`'s order.
 fixedHashes ∷ Array String
 fixedHashes =
-  [ "373536ca0158b658b02017861f074b6ed13268cf8997440d98a17846e0a6515e"
-  , "bab7302c96168b65b5a0efceb102f5da061d2683d775d8812b11ae1c0be505a5"
-  , "79fe76bc85d2c99384872f84f1967ce4a5938795f66abcb6e54e747ecb537dbd"
-  , "9fab545a997049b4668dd36a66e8992b70e56bad8e655c9edb01408866b6f3ed"
-  , "9bac77bf52c2fc7ab290bfb90768ee89bab841f448319a6549f2107f21ecca2b"
-  , "ea9a6bc6015bf300bb7268a8cacf017ca45fb0bd5917db007e7425322ba1b3c4"
-  , "3c0ae15a5aae800aa322ca227cc5aa59708f684bce63bd176cd0ee0d42e406f3"
-  , "73a04772ad5c056196d1dc7dd1a824b92e390f9021ecfa5213ded6daf59a44c1"
-  , "eb915745147ae820179b55d1d4398a0dd3baf19cea5e8556662a9bee53a471de"
-  , "97779b843a12c57799364777b9782cdcc3f2942ed0f1ab3bf9fc2ce79b4090eb"
-  , "d7f389b4c7b71c83d29804dd1c79fea945c7153d054a7fdabe65f2a2910fe02a"
+  [ "91431a68d868b8ff1053729cfbdf990095bc58ef6a8215079629f3c338599624"
+  , "8c1a99838a7ab23ebaf0b8dd43ee514d27767292765c87827dcfb1e9a4f69035"
+  , "69067df897796a253b85c2b9e4d344dd4aaa4c719ab7a8c6071174c527a70019"
+  , "23f1f84bd7171622810fdda397faf5cb29db235cc1fa4c9c18b61aff95a6d509"
+  , "82ce7a819f849079e47345a0661b4fa79f4af2060028f654f88c383e8d3c71aa"
+  , "d9dd37410a6d80e3c14b95fb5c58b13cef51fc4565a808953f44292853f2e266"
+  , "ffa7c97873c890fbace63cd638c5a01754689a8a6d169f6efc636a857c4f7a62"
+  , "5abd3f134d3d69b9324985825a2fef24d51f017e9eab9834838db89ab66b7474"
+  , "c86ca101f147a67d264b40d62922fb09a65d186a12c2ad13937bc29729bda766"
+  , "485b51cb137b4e2fba47eef20f90b287c879aacd43f3ce1e467ec23c588786be"
+  , "951442a1b1785a49b7caa585164a78ed32e44e01cb9cfd762c06a8006c225a19"
   ]
 
 -- | The row's first document, drawn by the drawer given, written under
@@ -142,22 +147,32 @@ garamondOf files text = lmap (joinWith "; ") do
   valid ← checkedAnalysis text
   NonEmptyArray.head <$> documentsFor drawer valid
 
--- | The first drawing with the fixed metric and the fixtures' settings,
--- | serialized with their typeface and margin.
+-- | The first drawing with the fixed metric at the production size.
 fixedOf ∷ String → Either String String
 fixedOf text = do
   analysis ← lmap show (decodedAnalysis text)
-  drawings ← drawn fixtureSettings analysis
-  documents ← traverse serialized drawings
-  pure (fromMaybe "" (Array.head documents))
+  valid ← lmap show (validated analysis)
+  style ← lmap show (checkedFixedStyle settings)
+  drawing ← laidOut style (NonEmptyArray.head (diagrams valid))
+  serialized drawing
   where
+  settings = fixedSettings unit
   serialized drawing = lmap show
     ( serialize svgStyle drawing
         ∷ Either (Variant (SvgErrors ())) String
     )
   svgStyle =
-    { fontFamily: fixtureSettings.fontFamily
+    { fontFamily: settings.fontFamily
     , fontInstance: defaultInstance
-    , margin: fixtureSettings.margin
+    , margin: settings.margin
     , embeddedFont: Nothing
     }
+
+fixedSettings ∷ Unit → Settings
+fixedSettings _ = settings { textGap = gap, hangGap = gap }
+  where
+  settings = settingsAt referenceFontSize
+  gap = divideRoundingUp referenceFontSize 4
+
+checkedFixedStyle ∷ Settings → Either (Variant (StyleErrors ())) Style
+checkedFixedStyle settings = mkStyle (fixedMetricsAt referenceFontSize) settings

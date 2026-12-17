@@ -6,12 +6,12 @@
 -- |   re-gate mxkqa5kd-9stqx5, F1): the line a conjunct holds for its
 -- |   pending clauses moved "bells" and "drums" right in the first, by
 -- |   20.72 in EB Garamond, though nothing of the clause came near the
--- |   line the fork draws. The hashes are the base's (3a22484), taken
--- |   from this tree with `Features.Layout.HeldLine` restored to the
--- |   base's line, and agree with the base's "bells" at x=204.95;
+-- |   line the fork draws. Before G2a, the base (3a22484) placed
+-- |   "bells" at x=204.95.
 -- | - D12 to D14 as the owner approved them (correction 5's tree).
 -- |
--- | The drawings go to `.build/kept/<metric>/<ID>.svg`.
+-- | The hashes pin the G2a unit change. The drawings go to
+-- | `.build/kept/<metric>/<ID>.svg`.
 module Test.KeptDrawings (keptDrawingsSpec) where
 
 import Prelude
@@ -80,32 +80,32 @@ forkRows =
   , { id: "bells-with-which", text: bellsWithWhich }
   ]
 
--- | The base's hash lines for `forkRows`.
+-- | G2a's hash lines for `forkRows`.
 forkHashes ∷ Array String
 forkHashes = linesOf (map _.id forkRows)
-  [ "09f5d488b20741d65c8607358c0d198d7aac92d181383c18a77f84566709a32c"
-  , "a81f6f54a471e43b7d374feeebf762126b58161ae32ec32245a91d315b143514"
-  , "b91a174e08ef9931c24d9d2bb3afd14474bc00ba4bbbcdb3dcf89b4ffad27067"
-  , "42477cb24b3ef1e7473a5799cb687bdde0d268652567589ce9f2ffcf5266b5b6"
-  , "3406ebf32937406d1d018701919a87018f16a3683aa707bc1675818f34f9d80c"
+  [ "d45e4614337e46d540263c7840f338c29cdc69605249190e3dfd54a4b73e4c93"
+  , "9fffe9e061437d76219d9378fd29b51001e3a19fcbbfc69ed098cd7c8421059e"
+  , "654b0db495eeed00782fbfa7f62df59796ba86d9e351c7e5cd8e7fbefb666f91"
+  , "0d6e041862b4f115115ede4157307bdd865f55371d1fc6e7dcd94541f43ac0f5"
+  , "75f60af6921b283af77c714e351fc383c0ecb6a3cf8a783be79e222757756698"
   ]
-  [ "2e2b6a5d9e44d3247fed6b8d926483907c5593d994b81349e2dc24be01143ed3"
-  , "6ebbe6623dabad6d4ce3c6c7220c110a0a2f5a8001dbf6ee4b6e9c4c1b824592"
-  , "f360849cd0c557beed4f91ea4584035cf167f72b1c72e461cb0fc2abcef12579"
-  , "3dac3757926b39bc7dfbc25e60b87c77bc006ec1bcbc7d020b93f0df92a6764c"
-  , "3c0f1c7f732ab7a8386d7071f5620d0d01ea3cc903834761d5116850498f075f"
+  [ "94dc2f9b0db0c892605be5ea6845a287584b2db3eb2a60997986cbb63d4b94c7"
+  , "5ed4fc7af4d82d2521c0108e471f66415a50890c4f274ac7a8823b9e3b68a714"
+  , "c405fc3945c647630daa0b6112ba1171ee6658514bfd2b24dd953b9c82f8f7b7"
+  , "ad5457889ba5f0c359b17a0be35ce81deddc55b2afc7b0e6ef31c67bea040645"
+  , "dd1f9de89ab84ac880a1c8d4d26d5cd03fa6af9e245d359012321aef54fc9695"
   ]
 
--- | The approved hash lines of D12 to D14.
+-- | G2a's hash lines of D12 to D14.
 corpusHashes ∷ Array String
 corpusHashes = linesOf [ "D12", "D13", "D14" ]
-  [ "e912c2902d30e3018eb92c2935d4b753d71a00a8cbd7f555ea3932c2d4bb56e3"
-  , "1827e54d91b9746a3976c53e2bad2a09ddc4b6ecdc4bc9b0310cbf1c6d0a6c44"
-  , "5d755374faa4b621bdc37072998a6bfa8b21d3a9b36940c812b40b209733a111"
+  [ "5d86e0d17b04d2c420b26afc11c34eef6b803bddee9d6bfae28f95d1b7fed8f5"
+  , "a0d76340e5090fe96b14a17f8074230a94de2462487a17f28864454842a3ccd2"
+  , "4a537672b5b12f43aa930a1f51da77f7b6da9dab82230c827805449e34936d8c"
   ]
-  [ "3d0fcbb3b0aa0734b2de8b524aa91a333812eef3f099053ad7c7748530ecf9d0"
-  , "a09d852a61cc9322589c14e5a23a6dd6580df7d6866e0c1c1c3a42b1bb8085dc"
-  , "155db7e76e316a26e74b6f1a96bd6f022b35e89cae3db2161f2f4af072ed14d9"
+  [ "d9dcf8266b33607adfd5ccf2ec3c6798816418ec79f8898716b8065856f36c6f"
+  , "9885e5c5958f14ac1b96f422a6429c056cdfaa9f160f6ff7e89f4d5bc9435082"
+  , "9858a96337848c3af80b46a894371fc1d201ce731be63c8ba1984560b5954cc5"
   ]
 
 -- | The hash lines of the rows named, given their EB Garamond hashes and

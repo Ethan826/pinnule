@@ -64,11 +64,11 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
           map (map offSlants) (traverse (drawnAll style) references)
             `shouldEqual` Right (whole [ [], [ 875, 875 ], [ 875, 875, 875 ] ])
   it "rounds the gap off a slant up to whole fifths: 138 to 140" $ deferred \_ →
-    -- At 1000 units the text gap is 75 + ceil(62.5) = 138. Off a slant
-    -- it is rounded up to 5 × ceil(138 / 5) = 140, so the start is a
+    -- Set the gap to 138 explicitly. Off a slant it is rounded up
+    -- to 5 × ceil(138 / 5) = 140, so the start is a
     -- whole point; five times its distance off the slant is 700.
     -- Rounding down would give 135, and 675.
-    withGaramond (garamondAt 1000) \_ style →
+    withGaramond (gapRoundingSettings unit) \_ style →
       map offSlants (drawnAll style clearThinking)
         `shouldEqual` Right (map BigInt.fromInt [ 700, 700 ])
   it "lets a word in each sentence cross its line with its descenders"
@@ -142,8 +142,8 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
   where
   references = [ loveConquers, clearThinking, coldRain ]
   leastHang _ = (garamondSettings unit) { hangGap = fromInt 76 }
-  garamondAt size = (settingsAt (fromInt size))
-    { fontFamily = fontFamilyFor "EB Garamond" }
+  gapRoundingSettings _ = (settingsAt (fromInt 1000))
+    { fontFamily = fontFamilyFor "EB Garamond", textGap = fromInt 138 }
   clearThinkingAlone = clause (slotOf "thinking" [ "Clear" ])
     (slotOf "makes" [])
     []

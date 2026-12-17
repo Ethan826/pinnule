@@ -78,9 +78,8 @@ relationFailures settings =
 -- | descenders may cross the line. A slant's word lies at least the hang
 -- | gap below the center of the line it hangs from, so the same holds for
 -- | the hang gap. The upper cap extends less than half the stroke width
--- | vertically,
--- | so the text gap keeps it below the bodies
--- | of the words there.
+-- | vertically, so the text gap keeps it below the bodies of the words
+-- | there.
 clearOfLine ∷ String → Units → NamedLine → Maybe StyleFailure
 clearOfLine field gap { role, line }
   | twice gap > line.width = Nothing

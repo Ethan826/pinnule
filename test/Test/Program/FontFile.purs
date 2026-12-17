@@ -30,12 +30,14 @@ import Test.Deferred (deferred)
 import Test.FontDisk (garamondTexts)
 import Test.Program.Expected (expectedLoveConquers)
 import Test.Program.Memory (Disk, Memory, memoryCapabilities)
+import Test.Program.ProductionGeometry (productionGeometrySpec)
 import Test.Program.Running (runOnDisk)
 import Test.Spec (Spec, it)
 import Test.Spec.Assertions (shouldEqual)
 
 fontFileSpec ∷ Spec Unit
 fontFileSpec = do
+  productionGeometrySpec
   it "asks for the weight the font was measured at: 400, exactly" do
     disk ← diskWithInstance "{\"wght\":400}"
     firstText (outcomeOf disk).stdout `shouldEqual` Just (loveText "400")
@@ -54,18 +56,15 @@ fontFileSpec = do
           "; font-variation-settings: &quot;opsz&quot; 10.5"
       )
   it "expects Love conquers at the coordinates worked by hand" do
-    -- T04b: each word 175 above the baseline; "Love" from the padding,
-    -- 400; the divider at 4327 and "conquers" at 5202, worked in
-    -- `Test.Features.LayoutOnTheLine`. "conquers" advances c 407 + o 495
-    -- + n 528 + q 522 + u 527 + e 390 + r 334 + s 323 = 3526 per 1000,
-    -- ceil(5641.6) = 5642 at 1600, so the baseline ends at 5202 + 5642
-    -- + 400 = 11244.
+    -- "Love" advances 30512 and "conquers" 56416. Padding is 4000
+    -- at each word's edge and the slot gap is 8000, so the divider is
+    -- at 43262 and the baseline ends at 112428.
     svg ← expectedLoveConquers
     placedLines svg `shouldEqual`
-      [ "<line x1=\"0.00\" y1=\"0.00\" x2=\"112.44\" y2=\"0.00\""
-      , "<text x=\"4.00\" y=\"-1.75\""
-      , "<line x1=\"43.27\" y1=\"-14.00\" x2=\"43.27\" y2=\"14.00\""
-      , "<text x=\"52.02\" y=\"-1.75\""
+      [ "<line x1=\"0.000\" y1=\"0.000\" x2=\"112.428\" y2=\"0.000\""
+      , "<text x=\"4.000\" y=\"-1.750\""
+      , "<line x1=\"43.262\" y1=\"-14.000\" x2=\"43.262\" y2=\"14.000\""
+      , "<text x=\"52.012\" y=\"-1.750\""
       ]
   it "refuses a font with an ascender of zero as broken, exit 2"
     $ deferred \_ → do
@@ -235,10 +234,10 @@ loveText weight = loveTextWith weight ""
 -- | "Love" at the weight, with the variation settings written after the
 -- | rest of its inline style.
 loveTextWith ∷ String → String → String
-loveTextWith weight variations = "<text x=\"4.00\" y=\"-1.75\""
+loveTextWith weight variations = "<text x=\"4.000\" y=\"-1.750\""
   <> " font-family=\"&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;,"
   <> " &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;,"
-  <> " Georgia, serif\" font-size=\"16.00\" font-weight=\""
+  <> " Georgia, serif\" font-size=\"16.000\" font-weight=\""
   <> weight
   <> "\" style=\"font-kerning: none; font-variant-ligatures: none;"
   <> " font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0,"

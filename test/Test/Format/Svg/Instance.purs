@@ -84,8 +84,8 @@ instanceSpec = describe "the font's instance" do
         , Nothing
         ]
   where
-  textStart = "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-    <> " font-size=\"12.00\""
+  textStart = "<text x=\"0.100\" y=\"0.200\" font-family=\"serif\""
+    <> " font-size=\"1.200\""
   shaping = " style=\"font-kerning: none; font-variant-ligatures: none;"
     <> " font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0,"
     <> " &quot;clig&quot; 0; font-optical-sizing: none"

@@ -1,8 +1,8 @@
 -- | The settings for a configured font (T04b rulings 1 and 2): the text
 -- | gap is Primary width / 2 + em / 16, the hang gap Primary width / 2
 -- | + 3/8 em, every other spacing a fraction of the em rounded up to a
--- | whole unit, and the stroke widths absolute. No setting depends on the
--- | font's descent. Each expected value is worked by hand here.
+-- | whole unit, including the primary width of 3/32 and the light width
+-- | of 3/64. Each expected value is worked by hand here.
 module Test.Features.LayoutSettings (layoutSettingsSpec) where
 
 import Prelude
@@ -40,24 +40,26 @@ layoutSettingsSpec = describe "Features.Layout.Settings, scaled by the em" do
           , 1000
           ]
   it "rounds a sixteenth of 1000 up: 62.5 becomes 63" $ deferred \_ → do
-    -- textGap = 75 + ceil(62.5) = 138; hangGap = 75 + 3 × 1000 / 8 = 75
-    -- + 375 = 450. slotGap 500; wordPadding 250; dividers 7 × 1000 / 8
+    -- Half the rounded primary width is 47. textGap = 47 + 63 = 110;
+    -- hangGap = 47 + 375 = 422. Slot gap 500; padding 250; dividers
     -- = 875; attachmentGap 500; slantExtension 250; possessiveLeg 3 ×
     -- 1000 / 2 = 1500; bandHeight 250; margin 5 × 1000 / 8 = 625.
     lengthsOf (scaled 1000) `shouldEqual` map fromInt
-      [ 1000, 138, 450, 500, 250, 875, 875, 875, 500, 250, 1500, 250, 625 ]
+      [ 1000, 110, 422, 500, 250, 875, 875, 875, 500, 250, 1500, 250, 625 ]
   it "rounds every fraction of 1001 up" $ deferred \_ → do
-    -- textGap = 75 + ceil(62.5625) = 138; hangGap = 75 + ceil(375.375)
-    -- = 451. slotGap ceil(500.5) = 501; wordPadding ceil(250.25) = 251;
+    -- textGap = 47 + ceil(62.5625) = 110; hangGap = 47 + ceil(375.375)
+    -- = 423. slotGap ceil(500.5) = 501; wordPadding ceil(250.25) = 251;
     -- dividers ceil(875.875) = 876; attachmentGap 501; slantExtension
     -- 251; possessiveLeg ceil(1501.5) = 1502; bandHeight 251; margin
     -- ceil(625.625) = 626.
     lengthsOf (scaled 1001) `shouldEqual` map fromInt
-      [ 1001, 138, 451, 501, 251, 876, 876, 876, 501, 251, 1502, 251, 626 ]
-  it "keeps the stroke widths absolute and the serif stack as family"
+      [ 1001, 110, 423, 501, 251, 876, 876, 876, 501, 251, 1502, 251, 626 ]
+  it "rounds both stroke widths up at 1000 and at 1001" $ deferred \_ → do
+    linesOf (scaled 1000) `shouldEqual` roundedLines
+    linesOf (scaled 1001) `shouldEqual` roundedLines
+  it "keeps the original stroke widths at 1600 and the serif family"
     $ deferred \_ → do
-        linesOf (scaled 1000) `shouldEqual` absoluteLines
-        linesOf (scaled 1600) `shouldEqual` absoluteLines
+        linesOf (scaled 1600) `shouldEqual` originalLines
         (scaled 1600).fontFamily `shouldEqual`
           ( "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, "
               <> "\"Book Antiqua\", Georgia, serif"
@@ -86,7 +88,9 @@ layoutSettingsSpec = describe "Features.Layout.Settings, scaled by the em" do
           { textGap = fromInt 175, hangGap = fromInt 675 }
   where
   scaled size = settingsAt (fromInt size)
-  absoluteLines =
+  roundedLines =
+    [ "(Units 94) Solid", "(Units 47) Solid", "(Units 47) Dotted" ]
+  originalLines =
     [ "(Units 150) Solid", "(Units 75) Solid", "(Units 75) Dotted" ]
 
 lengthsOf ∷ Settings → Array Units

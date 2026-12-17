@@ -1,5 +1,5 @@
 -- | Exact plane geometry. A length is a whole number of units, one unit
--- | being a hundredth of an SVG user unit, so sums never round and the
+-- | being a thousandth of an SVG user unit, so sums never round and the
 -- | laws below hold with exact equality. The y axis points down, as in SVG.
 module Domain.Geometry
   ( Units
@@ -29,7 +29,7 @@ import Prelude
 import JS.BigInt (BigInt, shr)
 import JS.BigInt as BigInt
 
--- | A length: a whole number of hundredths of an SVG user unit. It holds a
+-- | A length: a whole number of thousandths of an SVG user unit. It holds a
 -- | `BigInt` because an `Int` wraps and a `Number` rounds, and a bound on
 -- | each length does not bound their sum. Units add and negate; they have
 -- | no `Semiring`, since a length times a length is not a length.

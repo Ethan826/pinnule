@@ -8,7 +8,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..), either)
 import Data.Variant (Variant, inj)
 import Domain.Font (familyOf)
-import Domain.Geometry (Units, fromInt)
+import Domain.Geometry (Units, fromInt, times)
 import Domain.TextMetrics (TextMetrics, Unmeasurable, lengthUnits)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
@@ -71,14 +71,14 @@ metricsDecodingSpec = describe "Format.Metrics and EB Garamond" do
       verdict metrics ((ownSettings unit) { hangGap = fromInt 75 })
         `shouldEqual` styleRefused "hangGap > primary width / 2"
   it "gives fonts of different descents the same gaps" do
-    -- EB Garamond's descent at 1600 is 477; the minimal table's, 200 per
-    -- 1000, is 320. Both get textGap 75 + 100 = 175 and hangGap 75 + 600
-    -- = 675 (T04b ruling 1).
+    -- The T04b gaps of 175 and 675 at 1600 occupy ten times as many
+    -- units on the production grid, regardless of descent.
     files ← liftEffect garamondDrawerFiles
+    let gaps = map (times 10 <<< fromInt) [ 175, 675 ]
     map gapsOf (drawerFor "eb-garamond" files)
-      `shouldEqual` Right [ fromInt 175, fromInt 675 ]
+      `shouldEqual` Right gaps
     map gapsOf (drawerFor "t" (filesOf (tableWith "1000" """{ "76": 584 }""")))
-      `shouldEqual` Right [ fromInt 175, fromInt 675 ]
+      `shouldEqual` Right gaps
   it "refuses a table with a missing field, naming it" $ deferred \_ → do
     decoded withoutAscender `shouldEqual` refused
       { path: "ascender"

@@ -2,10 +2,9 @@
 -- | 3): each descender box of the words standing on it, as a rectangle in
 -- | corner parts from the baseline down, and each segment of each straight
 -- | stroke hanging from it. A slant hangs from the line when it starts on
--- | it and runs down along a positive multiple of the modifier slope; a
--- | stroke that
--- | starts where a hanging segment ends and runs on down along the slant is
--- | a further segment of the same slant, as a coordination of modifiers
+-- | it and runs down along a positive multiple of the modifier slope. A
+-- | stroke that starts where a hanging segment ends and runs down along
+-- | the slant continues the same slant, as a coordination of modifiers
 -- | carries each conjunct's slant on below its dotted line.
 module Features.Layout.LineShapes
   ( boxPolygon

@@ -7,6 +7,7 @@
 -- | string.
 module Test.Metrics
   ( fixedMetrics
+  , fixedMetricsAt
   , referenceMetrics
   , oneLongWord
   , advanceIn
@@ -40,14 +41,17 @@ import JS.BigInt (BigInt)
 -- | rounded up, so it is never negative; a negative font size, which no
 -- | spec uses, would measure zero.
 fixedMetrics ∷ Int → TextMetrics
-fixedMetrics fontSize =
+fixedMetrics = fixedMetricsAt <<< fromInt
+
+-- | The same metric at a size supplied in layout units.
+fixedMetricsAt ∷ Units → TextMetrics
+fixedMetricsAt size =
   { advance
   , ascent: tenthsRoundedUp (times 8 size)
   , descent: tenthsRoundedUp (times 2 size)
   , descenders: noDescenders
   }
   where
-  size = fromInt fontSize
   advance text = Right
     (tenthsRoundedUp (times (String.length text) (times 6 size)))
 

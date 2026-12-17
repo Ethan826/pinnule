@@ -46,36 +46,36 @@ svgSpec = describe "Format.Svg" do
 
 unitsSpec ∷ Spec Unit
 unitsSpec = describe "formatUnits" do
-  it "prints hundredths exactly, with two decimals" $ deferred \_ → do
-    map (formatUnits <<< fromInt) [ 0, 5, -5, 100, 1234, -1234, 10000 ]
+  it "prints thousandths exactly, with three decimals" $ deferred \_ → do
+    map (formatUnits <<< fromInt) [ 0, 5, -5, 100, 1234, -1234, 16000 ]
       `shouldEqual`
-        [ "0.00", "0.05", "-0.05", "1.00", "12.34", "-12.34", "100.00" ]
+        [ "0.000", "0.005", "-0.005", "0.100", "1.234", "-1.234", "16.000" ]
   it "prints 2^53 + 1 units without rounding" $ deferred \_ → do
-    formatUnits pastDoublePrecision `shouldEqual` "90071992547409.93"
+    formatUnits pastDoublePrecision `shouldEqual` "9007199254740.993"
     formatUnits (negateUnits pastDoublePrecision)
-      `shouldEqual` "-90071992547409.93"
+      `shouldEqual` "-9007199254740.993"
 
 documentSpec ∷ Spec Unit
 documentSpec = describe "serialize" do
   it "writes a drawing with one solid segment" $ deferred \_ → do
     render style (lineDrawing Solid) `shouldEqual` Just
       ( Right $ header
-          <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
-          <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
+          <> "<line x1=\"0.000\" y1=\"0.250\" x2=\"1.000\" y2=\"0.250\""
+          <> " stroke=\"black\" stroke-width=\"0.150\"/>\n"
           <> "</svg>\n"
       )
   it "writes a corner as one polyline with a mitered join" $ deferred \_ → do
     documentOf (render style cornerDrawing) `shouldContain`
-      ( "<polyline points=\"-3.00,-4.00 0.00,0.00 10.00,0.00\""
-          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.75\""
+      ( "<polyline points=\"-0.300,-0.400 0.000,0.000 1.000,0.000\""
+          <> " fill=\"none\" stroke=\"black\" stroke-width=\"0.075\""
           <> " stroke-linejoin=\"miter\" stroke-miterlimit=\"2\"/>\n"
       )
   it "gives a dotted stroke a dash and gap of its width" $ deferred \_ → do
     documentOf (render style (lineDrawing Dotted))
-      `shouldContain` "stroke-dasharray=\"1.50 1.50\""
+      `shouldContain` "stroke-dasharray=\"0.150 0.150\""
   it "gives a solid stroke no dash array" $ deferred \_ → do
     documentOf (render style (lineDrawing Solid))
-      `shouldContain` "stroke-width=\"1.50\"/>"
+      `shouldContain` "stroke-width=\"0.150\"/>"
     documentOf (render style (lineDrawing Solid))
       `shouldNotContain` "stroke-dasharray"
   it "writes the same drawing the same way twice" $ deferred \_ → do
@@ -84,18 +84,18 @@ documentSpec = describe "serialize" do
   it "writes every primitive of a mixed drawing, in order" $ deferred \_ → do
     render style mixedDrawing `shouldEqual` Just
       ( Right $ header
-          <> "<line x1=\"0.00\" y1=\"2.50\" x2=\"10.00\" y2=\"2.50\""
-          <> " stroke=\"black\" stroke-width=\"1.50\"/>\n"
-          <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-          <> " font-size=\"12.00\""
+          <> "<line x1=\"0.000\" y1=\"0.250\" x2=\"1.000\" y2=\"0.250\""
+          <> " stroke=\"black\" stroke-width=\"0.150\"/>\n"
+          <> "<text x=\"0.100\" y=\"0.200\" font-family=\"serif\""
+          <> " font-size=\"1.200\""
           <> unshaped
           <> ">first</text>\n"
-          <> "<line x1=\"10.00\" y1=\"5.00\" x2=\"0.00\" y2=\"0.00\""
-          <> " stroke=\"black\" stroke-width=\"1.50\""
-          <> " stroke-dasharray=\"1.50 1.50\"/>\n"
-          <> "<text x=\"1.00\" y=\"2.00\""
-          <> " transform=\"rotate(90.00 1.00 2.00)\" font-family=\"serif\""
-          <> " font-size=\"12.00\""
+          <> "<line x1=\"1.000\" y1=\"0.500\" x2=\"0.000\" y2=\"0.000\""
+          <> " stroke=\"black\" stroke-width=\"0.150\""
+          <> " stroke-dasharray=\"0.150 0.150\"/>\n"
+          <> "<text x=\"0.100\" y=\"0.200\""
+          <> " transform=\"rotate(90.00 0.100 0.200)\" font-family=\"serif\""
+          <> " font-size=\"1.200\""
           <> unshaped
           <> ">second</text>\n"
           <> "</svg>\n"
@@ -105,13 +105,13 @@ viewportSpec ∷ Spec Unit
 viewportSpec = describe "the viewport" do
   it "is the bounds grown by the margin" $ deferred \_ → do
     documentOf (render style (Just (emptyDrawing wideBounds)))
-      `shouldContain` "viewBox=\"-1.00 -1.00 12.00 7.00\""
+      `shouldContain` "viewBox=\"-0.100 -0.100 1.200 0.700\""
   it "refuses bounds of zero height with no margin" $ deferred \_ → do
     serialize (style { margin = fromInt 0 }) (emptyDrawing flatBounds)
       `shouldEqual` emptyViewport 1000 0
   it "accepts the same bounds with a margin of one unit" $ deferred \_ → do
     documentOf (render (style { margin = fromInt 1 }) (Just flat))
-      `shouldContain` "viewBox=\"-0.01 -0.01 10.02 0.02\""
+      `shouldContain` "viewBox=\"-0.001 -0.001 1.002 0.002\""
   it "refuses a margin that shrinks the bounds to nothing" $ deferred \_ → do
     serialize (style { margin = fromInt (-250) }) (emptyDrawing wideBounds)
       `shouldEqual` emptyViewport 500 0
@@ -119,7 +119,7 @@ viewportSpec = describe "the viewport" do
     render (style { margin = fromInt (-100) }) (Just (emptyDrawing wideBounds))
       `shouldEqual` Just
         ( Right $ "<svg xmlns=\"http://www.w3.org/2000/svg\""
-            <> " viewBox=\"1.00 1.00 8.00 3.00\">\n"
+            <> " viewBox=\"0.100 0.100 0.800 0.300\">\n"
             <> "</svg>\n"
         )
   it "refuses bounds of zero width with no margin" $ deferred \_ → do
@@ -193,8 +193,8 @@ labelSpec = describe "labels" do
   it "writes horizontal text with no transform" $ deferred \_ → do
     labelDocument 1 0 `shouldEqual`
       ( header
-          <> "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-          <> " font-size=\"12.00\""
+          <> "<text x=\"0.100\" y=\"0.200\" font-family=\"serif\""
+          <> " font-size=\"1.200\""
           <> unshaped
           <> ">word</text>\n"
           <> "</svg>\n"
@@ -202,8 +202,8 @@ labelSpec = describe "labels" do
   it "turns off kerning, ligatures and optical sizing in a label, inline"
     $ deferred \_ → do
         documentOf (render style (labelDrawing "office" 1 0)) `shouldContain`
-          ( "<text x=\"1.00\" y=\"2.00\" font-family=\"serif\""
-              <> " font-size=\"12.00\" style=\"font-kerning: none;"
+          ( "<text x=\"0.100\" y=\"0.200\" font-family=\"serif\""
+              <> " font-size=\"1.200\" style=\"font-kerning: none;"
               <> " font-variant-ligatures: none; font-feature-settings:"
               <> " &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0;"
               <> " font-optical-sizing: none\">office</text>\n"
@@ -228,13 +228,13 @@ labelSpec = describe "labels" do
           `shouldEqual` Just (Right (labelDocumentWith "serif" "word"))
   where
   labelDocument dx dy = documentOf (render style (labelDrawing "word" dx dy))
-  rotation degrees = "<text x=\"1.00\" y=\"2.00\" transform=\"rotate("
+  rotation degrees = "<text x=\"0.100\" y=\"0.200\" transform=\"rotate("
     <> degrees
-    <> " 1.00 2.00)\" font-family=\"serif\""
+    <> " 0.100 0.200)\" font-family=\"serif\""
   rotatedDocument degrees = Just
     ( Right $ header
         <> rotation degrees
-        <> " font-size=\"12.00\""
+        <> " font-size=\"1.200\""
         <> unshaped
         <> ">word</text>\n"
         <> "</svg>\n"

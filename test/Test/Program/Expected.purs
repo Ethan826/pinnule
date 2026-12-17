@@ -1,6 +1,6 @@
 -- | What the command line should print, assembled in the test from the
 -- | library's own steps (decode, validate, check the style against EB
--- | Garamond at 1600 units, lay out, serialize) with the settings written
+-- | Garamond at 16000 units, lay out, serialize) with the settings written
 -- | out by hand, not computed by the code under test.
 module Test.Program.Expected
   ( expectedLoveConquers
@@ -48,31 +48,31 @@ usageLine =
     <> "       pinnule check <analysis.json> [--from json|conllu]\n"
     <> "A .conllu file is read as CoNLL-U; - reads standard input.\n"
 
--- | EB Garamond's settings at 1600 units, written out by hand from T04b
--- | rulings 1 and 2: textGap 150 / 2 + 1600 / 16 = 175, hangGap 150 / 2
--- | + 3 × 1600 / 8 = 675, each other spacing its fraction of 1600, and
+-- | EB Garamond's settings at 16000 units, written out by hand from T04b
+-- | rulings 1 and 2: textGap 1500 / 2 + 16000 / 16 = 1750, hangGap 1500 / 2
+-- | + 3 × 16000 / 8 = 6750, each other spacing its fraction of 16000, and
 -- | the family named first.
 settings ∷ Settings
 settings =
-  { fontSize: fromInt 1600
+  { fontSize: fromInt 16000
   , fontFamily: "\"EB Garamond\", \"Iowan Old Style\", "
       <> "\"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif"
-  , textGap: fromInt 175
-  , hangGap: fromInt 675
-  , slotGap: fromInt 800
-  , wordPadding: fromInt 400
-  , subjectDividerRise: fromInt 1400
-  , subjectDividerDrop: fromInt 1400
-  , objectDividerRise: fromInt 1400
-  , attachmentGap: fromInt 800
-  , slantExtension: fromInt 400
-  , possessiveLeg: fromInt 2400
-  , bandHeight: fromInt 400
-  , margin: fromInt 1000
+  , textGap: fromInt 1750
+  , hangGap: fromInt 6750
+  , slotGap: fromInt 8000
+  , wordPadding: fromInt 4000
+  , subjectDividerRise: fromInt 14000
+  , subjectDividerDrop: fromInt 14000
+  , objectDividerRise: fromInt 14000
+  , attachmentGap: fromInt 8000
+  , slantExtension: fromInt 4000
+  , possessiveLeg: fromInt 24000
+  , bandHeight: fromInt 4000
+  , margin: fromInt 10000
   , lines:
-      { primary: { width: fromInt 150, pattern: Solid }
-      , secondary: { width: fromInt 75, pattern: Solid }
-      , connector: { width: fromInt 75, pattern: Dotted }
+      { primary: { width: fromInt 1500, pattern: Solid }
+      , secondary: { width: fromInt 750, pattern: Solid }
+      , connector: { width: fromInt 750, pattern: Dotted }
       }
   }
 
@@ -90,7 +90,7 @@ expectedDocuments json = documentsOrFailure <$> ebGaramond
 
 svgsOf ∷ String → FontTable → Either String (Array String)
 svgsOf json table = do
-  size ← note "1600 refused" (mkLength (fromInt 1600))
+  size ← note "16000 refused" (mkLength (fromInt 16000))
   weight ← note "400 refused" (mkFontWeight 400.0)
   lmap show (documentsOf weight (fontMetrics table size))
   where

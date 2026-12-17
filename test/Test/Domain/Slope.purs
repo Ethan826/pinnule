@@ -32,6 +32,8 @@ slopeSpec = describe "Domain.Slope" do
       ]
   it "lists only right triangles" $ deferred \_ → do
     for_ (map dimensions allSlopes) checkTriangle
+  it "runs more than half its fall on every slope" $ deferred \_ → do
+    for_ (map dimensions allSlopes) checkRun
   it "uses the coarsest corner scale for both role tables" $ deferred \_ → do
     cornerScaleFor slopes `shouldEqual` 10
     cornerScaleFor swap `shouldEqual` 275210
@@ -44,6 +46,9 @@ slopeSpec = describe "Domain.Slope" do
       shearedScaleFor swap `shouldEqual` 15411760
   it "gives the directed, perpendicular axes of each slope" $ deferred \_ → do
     for_ allSlopes checkAxes
+
+checkRun ∷ { run ∷ Int, fall ∷ Int, length ∷ Int } → Aff Unit
+checkRun { run, fall } = (2 * run > fall) `shouldEqual` true
 
 checkTriangle ∷ { run ∷ Int, fall ∷ Int, length ∷ Int } → Aff Unit
 checkTriangle { run, fall, length } =

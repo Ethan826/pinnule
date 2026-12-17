@@ -1,7 +1,7 @@
 -- | The constants of layout in one record (T03 ruling 7, amended by R1
 -- | and R3, and by T04b rulings 1 and 2, which make every spacing a
 -- | fraction of the em whatever the font), and the font family a drawing
--- | names (T04 ruling 5). Lengths are in units, a hundredth of an SVG
+-- | names (T04 ruling 5). Lengths are in units, a thousandth of an SVG
 -- | user unit.
 -- | `Features.Layout.Style` checks a record against the metrics it will be
 -- | measured with.
@@ -89,7 +89,7 @@ serifStack = "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, "
 
 -- | The font size configured fonts are drawn at (T03 ruling 7).
 referenceFontSize ∷ Units
-referenceFontSize = fromInt 1600
+referenceFontSize = fromInt 16000
 
 half ∷ Fraction
 half = { numerator: 1, denominator: 2 }
@@ -112,21 +112,21 @@ sevenEighths = { numerator: 7, denominator: 8 }
 threeHalves ∷ Fraction
 threeHalves = { numerator: 3, denominator: 2 }
 
--- | The Primary stroke width (T03 ruling 2).
-primaryWidth ∷ Units
-primaryWidth = fromInt 150
+-- | The Primary stroke width as a fraction of the em (G2a ruling 4).
+primaryStroke ∷ Fraction
+primaryStroke = { numerator: 3, denominator: 32 }
 
--- | The Secondary and Connector stroke width (T03 ruling 2).
-lightWidth ∷ Units
-lightWidth = fromInt 75
+-- | The Secondary and Connector stroke width (G2a ruling 4).
+lightStroke ∷ Fraction
+lightStroke = { numerator: 3, denominator: 64 }
 
 -- | The settings for any font at a size (T04b rulings 1 and 2): the text
 -- | gap is Primary width / 2 + em / 16, so a word's body sits a sixteenth
 -- | of an em above its line and its descenders pass through it, as on
 -- | ruled paper; the hang gap is Primary width / 2 + 3/8 em; every other
 -- | spacing is a fraction of the em; each half and fraction is rounded up
--- | to a whole unit, so the style scales with its font. The stroke widths
--- | are absolute (T03 ruling 2). At 1600 the fractions give T03's values.
+-- | to a whole unit, so the style scales with its font. At 1600 the stroke
+-- | fractions give T03's widths.
 -- | The family is the serif stack alone; a drawing in a configured font
 -- | names it first (`fontFamilyFor`).
 settingsAt ∷ Units → Settings
@@ -152,6 +152,8 @@ settingsAt fontSize =
       }
   }
   where
+  primaryWidth = ofEm primaryStroke
+  lightWidth = ofEm lightStroke
   ofEm fraction = fractionOf fraction fontSize
 
 -- | How high the complement divider stands: the object divider's rise
