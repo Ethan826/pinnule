@@ -92,7 +92,7 @@ not, and the third costs far more.
 | Component | Source | Fidelity |
 |---|---|---|
 | Every visible rule above | The measurements and pages cited | Faithful, to the half degree |
-| Directions of whole-number length | Pythagorean triples (textbook); Canny, Donald and Ressler, "A rational rotation method for robust geometric algorithms", SoCG 1992, for the idea of choosing small rational rotations near a wanted angle | Adapted: a fixed short list, no search. The paper's record was checked, its text not yet read; read it before G2, the first task to use the new directions; on 2026-12-16 neither the author's copy nor the publisher's could be fetched |
+| Directions of whole-number length | Pythagorean triples (textbook); Canny, Donald and Ressler, "A rational rotation method for robust geometric algorithms", SoCG 1992, for the idea of choosing small rational rotations near a wanted angle | Adapted: a fixed short list, no search. The paper's record was checked; its text is unread (no copy could be fetched on 2026-12-16 or 17; Cornell's report 91-1247 can be had by hand) and nothing here rests on it |
 | Clause in an opening fork | *Key* p. 101 s. 14 with p. 94 s. 6 | Extension, for the owner to approve |
 | When a connector bends, and where | The print shows the shape in two places and no rule | Adapted: straight when it fits, otherwise the bend with the shortest level part. Adversarial review before G5 |
 | Finding the room a conjunction needs in the triangle | None: the print fits it by eye | Adapted: exact clearance tests as elsewhere. Adversarial review before G3 |

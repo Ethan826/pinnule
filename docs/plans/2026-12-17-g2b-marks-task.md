@@ -23,7 +23,9 @@ checked by eye):
 | Line's edge to its word, along the slant | 1.29 | 1.68 | 2.06 | 2.42 | 2.85 |
 | Its word to its object's line, along the slant | 0.88 | 1.31 | 1.70 | 2.00 | 2.68 |
 
-n = 637. The word stands about midway down its slant.
+n = 637. The word stands about midway down its slant. The sheet and the script are
+on the owner's machine; the implementer needs neither, since every number used is
+in this file.
 
 ## What exists today
 
@@ -46,7 +48,7 @@ Checked against `acc9c55`:
 Tried by the supervising session on 2026-12-17, in a separate copy, with the
 marks below except the per-line gap:
 
-- All 115 distinct analyses draw, in both metrics.
+- All 115 distinct analyses draw, in EB Garamond. The fixed metric was not tried.
 - 197 departures, none of them new. 109 are the gap, which the trial did not
   set for light lines and slants.
 - The slow sentences recover: C14, C15, H06 and H10 take 0.5 to 0.6 s, against
@@ -58,8 +60,12 @@ marks below except the per-line gap:
 
 ## Rulings
 
-Lengths are in tall letters (T) unless marked, and are measured from the edge
-of the line concerned, whatever its weight.
+Lengths are in tall letters (T) unless marked. Heights, and distances down a
+slant, are measured from the nearer edge of the line concerned, whatever its
+weight; under a leg, from the leg's corner; for a joined modifier's slant, from
+the lower edge of the dashed line. Layout knows a word by its start and its
+advance, and measures from those. The fidelity check measures the ink, whose small
+difference its ranges allow.
 
 1. (Owner, 2026-12-16) Modifier slants and connectors take (33, 56, 65); the
    complement tick takes (48, 55, 73). Fork arms stay (3, 4, 5) until G3.
@@ -72,9 +78,9 @@ of the line concerned, whatever its weight.
 5. (Owner, 2026-12-16) A modifier's word starts 1.0 along its slant, and the
    slant ends 0.46 past the word.
 6. (Owner, 2026-12-17, on `g2b-sheet.png`) A preposition's word starts 1.7 along its
-   slant, and its object's line lies 1.3 past the word, along the slant. Both
-   are the print's lower quartile. Other margins may push the object's line
-   lower, never higher.
+   slant, and the upper edge of its object's line lies 1.3 past the word, along the
+   slant, rounded up to a whole step. Both are the print's lower quartile.
+   Other margins may push the object's line lower, never higher.
 7. (Owner, 2026-12-17) The tail of 0.65 past the object's line
    moves to G2c, which centers the object and its modifiers and so makes room
    for it. Its ledger entries already name G2 and stay.
@@ -87,17 +93,21 @@ of the line concerned, whatever its weight.
    would give 1885 units for 1875. Since 56 x - 33 y takes every whole value, a
    word can start at a whole point at exactly the right distance, within half
    a step (33 units) of where it should start along the slant. Take the
-   nearest such point.
+   nearest such point. Half a stroke's width is rounded up to a whole unit, as
+   now, so the gap is exact at 16000 to the em and within half a unit at 1600.
 10. (Coordinator) At 1.0 along its slant, a word's box, drawn to the font's
     full ascent, reaches under the descenders of the words on the line above,
     while its letters do not. The start is therefore the later of 1.0 and the
     first point at which a box one tall letter high clears the font's descent
-    below that line by 1/16 em, and the full box clears the line's stroke. In
-    EB Garamond 1.0 is enough.
+    below that line by 1/16 em, and the full box clears the line's stroke. Where
+    ruling 9's point does not clear, take the first later one that does. In EB
+    Garamond 1.0 is enough; if any case there needs more, show it to the owner.
 11. (Coordinator) Joined modifiers, their dashed line and its conjunction, the
-    adverb of a whole phrase, forks, and where a connector lands keep their
-    present rules, with the new marks. They are G3's, G4's and G5's. A joined
-    preposition takes ruling 6 below the dashed line.
+    adverb of a whole phrase, forks, and where a connector lands are G3's, G4's
+    and G5's. They keep their present rules, with the new marks. A joined
+    preposition takes ruling 6 below the dashed line. C07's adverb "only"
+    starts 1.0 down from its present corner, so its F5 entry goes, though it
+    names G4.
 
 ## Input domain
 
@@ -109,30 +119,40 @@ Red first.
 
 | Fact | Must also fail on |
 |---|---|
-| Slants and connectors run along (33, 56), the complement tick along (48, 55), fork arms along (3, 4) | any one of the three given another's slope |
-| Each divider and tick reaches its height from the line's edge, on a heavy and on a light line | a height from the line's center; a height right only for heavy lines |
-| A dashed stroke prints 0.58 T and 0.27 T; a solid one prints no dash | the two exchanged; lengths taken from the stroke's width |
-| The gap is 3/32 em from the edge of a heavy line, a light line and a slant, exactly | 1885 units on a slant; one gap from the center for all lines |
-| A modifier's word starts 1.0 T along, within half a step, from a line and from a leg; its slant ends at least 0.46 T past the word and less than a step more | the start measured to the box; a start that follows the ascent |
-| A preposition's word starts and its object's line stands as ruling 6 says | a modifier's start; an object's line 1/16 em past the word |
-| The tall letter comes from the font: a metric with another height moves dividers, ticks, dashes and starts in proportion | 0.704 em written in layout |
-| `fonts.mjs` refuses a `metrics.json` with `tallLetter` missing, zero, or not whole | a check that the key exists |
-| In EB Garamond no letter of a slanted word touches a letter of the words above it: "Élan" hung under "gypsy" | ink taken as one tall letter high for "É", whose top is 838 |
-| With a metric whose descent is deeper, the word starts later and still clears | a start fixed at 1.0 |
-
-The last-but-one row reads the ink from the font, not from layout.
+| Slants, slanted words and connectors run along (33, 56), the complement tick along (48, 55), fork arms along (3, 4), each read from the drawing | each one alone given another's slope |
+| Each divider and tick reaches its height from the line's edge, on a heavy and on a light line; the subject divider's drop by itself | a height from the line's center; a height right only for heavy lines |
+| The complement tick takes the nearest step, where the nearest is above and where it is below | rounding always down; rounding always up |
+| Every dashed stroke prints 0.58 T and 0.27 T: connector, fork joiner, joined modifiers' line, a correlative's line, and a dashed curve | the two exchanged; lengths taken from the stroke's width |
+| A solid stroke prints no dash | a solid stroke given one |
+| At 16000 the gap is exactly 3/32 em from the edge of a heavy line, a light line and a slant | 1885 units on a slant; one gap from the center for all lines |
+| A word moved one step along its slant keeps its gap and fails its start | a start test that only reads the gap |
+| A modifier's word starts within half a step of 1.0 T where nothing forces it later, from a line and from a leg | the old start, which follows the ascent |
+| Its slant ends at least 0.46 T past the word's advance and less than a step more | rounding down; a tail from the word's start |
+| An unhindered preposition's word starts and its object's line stands as ruling 6 says, hung from a line and from a dashed line | a modifier's start; an object's line 1/16 em past the word |
+| Where another margin forces the object's line lower, it stands at the first step that meets that margin | the line left where ruling 6 puts it |
+| An ordinary preposition's slant still ends at its object's line | a tail (ruling 7) |
+| With only the tall letter changed, every divider, tick, dash, start, end and preposition distance changes in proportion | 0.704 em written in layout, for any one of them |
+| `fonts.mjs`, and the decoder that reads `metrics.json`, refuse a `tallLetter` that is missing, and one that is zero, negative or not whole | a check that the key exists; one that passes a missing key |
+| In EB Garamond the ink of "Élan" hung under "gypsy" meets none of the ink above it, the outlines read from the font file | the word moved up its slant until the inks overlap, which the oracle must report |
+| With a deeper descent the word starts at the first point that clears it; likewise with an ascent high enough for the stroke to decide | a start fixed at 1.0; the point after the first |
 
 **Existing tests.** Many state today's geometry and will change: 289 of the
 fast tier's 1386 failed on the trial. Three kinds,
 each listed in the handoff by file with its reason:
 
-- The oracles that hold (3, 4) on their own (`Test.Overlap`,
-  `Test.ForkReading` and those that read a slant's direction) take the new
-  slopes as numbers of their own. They import nothing from `Domain.Slope`.
+- The oracles that hold (3, 4) on their own (`Test.Overlap` and those that read
+  a slant's direction) take the new slopes as numbers of their own.
+  They import nothing from `Domain.Slope`.
 - A worked example gets a new value worked out in its comment, as now. Never
   copy a value from the program's output.
-- Kept bytes and hashes are rewritten only after the owner approves the
-  drawings (below).
+- Kept bytes and hashes, listed under "The drawings".
+
+Known cases: `LayoutStyle` and `StyleRelations` tie the complement tick's
+height to the object tick's, which ruling 2 ends; `Test.Format.Svg` and `SvgCurve`
+expect dashes as wide as the stroke; `Test.Format.Metrics` and
+`scripts/fonts-fixtures.mjs` build metrics with no tall letter; and
+`Test.Overlap` counts in tenths, too coarse for 65ths and 73rds, so it needs a
+finer exact scale. `Test.ForkReading` keeps (3, 4) for the arms.
 
 An oracle that forbids a slanted word's box from meeting the words above it
 changes for that pair alone, to ruling 10's heights. No other margin, property
@@ -142,7 +162,9 @@ size, time limit or word count is loosened.
 
 Measure again, and give the numbers beside G2a's: C14, C15, H06 and H10, and the
 nested coordination at 1600 and at 16000 to the em (30009 words at 16000 after
-G2a). Add a count for the last at 16000 if it now fits the ceiling used at
+G2a). Time each case at the base and now, on the same machine, three runs each.
+At 16000 scale the settings and the metric together: the case's helper fixes 1600.
+Add a count for the last at 16000 if it now fits the ceiling used at
 1600. If it does not, report it; do not raise a ceiling.
 
 ## The drawings
@@ -150,18 +172,22 @@ G2a). Add a count for the last at 16000 if it now fits the ceiling used at
 1. Run `node scripts/fidelity.mjs --raw --table`. Every F1, F2, F3, F5, F6, F11
    and F19 measurement passes, and every F17 but those of joined modifiers'
    conjunctions (G4). Nothing departs that passes today.
-2. Render every analysis under `docs/corpus/`, `docs/gallery/` and
-   `test/fixtures/`, in both metrics. Each one that draws at the base draws
-   now, with the same texts in the same order.
-3. Stop there, without running `npm run gallery` or changing a kept drawing or
-   hash, and hand off. The tests that compare kept bytes fail at this point;
-   the handoff lists them, and shows that nothing else fails.
-4. The supervising session shows the owner originals, old and new drawings. On
-   approval, a correction runs `npm run gallery`, refreshes the six kept corpus
-   drawings by hand (C01, C02, C03, C06, C07, C09, as the comment on
-   `Test.Corpus.supersededRows` says, adding no row to that list), updates the
-   pinned hashes, and removes from the ledger the entries that now pass. D09's
+2. Before any tracked drawing changes, render every analysis under
+   `docs/corpus/`, `docs/gallery/` and `test/fixtures/` with the command, every
+   alternative, at the base and at the new source, into `$TMPDIR`. There are 115
+   distinct analyses. Do the same for the fixed-metric rows through the suites
+   that draw them (`Test.CorpusHashes`, `Test.CorpusPhaseThree`). Each one that
+   draws at the base draws now, with the same texts in the same order.
+3. Then run `npm run gallery`, which rewrites the gallery, the previews and the
+   plain fixtures. Refresh by hand the six kept corpus drawings C01, C02, C03,
+   C06, C07 and C09, as the comment on `Test.Corpus.supersededRows` says, adding no
+   row to that list. Update the pinned hashes (`Test.CorpusHashes`,
+   `Test.KeptDrawings`, `test/fixtures/p2-t05-svg-baseline.json` and any other the
+   suites name), and remove from the ledger the entries that now pass. D09's
    line-end landing stays asserted.
+4. The supervising session then shows the owner originals, old and new drawings
+   side by side. Nothing is committed or published before the owner approves
+   them.
 
 The ledger gains nothing, and neither the start list nor `targets.json`
 changes.
@@ -190,10 +216,10 @@ changes.
 ## Done when
 
 - `npm run format` has run. `npm run check`, `npm run test` and
-  `npm run test:slow` pass, except, at the first handoff, the comparisons with
-  kept drawings.
+  `npm run test:slow` pass.
 - The handoff has the fidelity table's departures, the speed numbers, the list
-  of changed tests with reasons, and the list of failing comparisons.
+  of changed tests with reasons, the ledger entries removed, and the list of kept
+  files rewritten.
 
 ## For later tasks
 
@@ -204,3 +230,12 @@ changes.
 - The paper on rational rotations (Canny, Donald and Ressler) is still unread.
   A free copy is at Cornell (technical report 91-1247,
   hdl.handle.net/1813/7087), whose site refuses automated downloads.
+
+## Task review
+
+Codex, 2026-12-17 (`mxrwtcq1-ivtytb`): eleven findings, all accepted and
+answered in the text above. None changes an owner's decision. F3 and F9: the
+kept drawings and the ledger now change in the first handoff, so that every check
+can pass, and the owner's approval comes before the commit instead. F1: the
+paper is no longer a condition (see the design's provenance table); the
+directions are Pythagorean triples, checked by the tests of G1.
