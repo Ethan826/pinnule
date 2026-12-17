@@ -39,6 +39,18 @@ is to complete it.
   `ForkDraw.polygonFor` takes any such run for a slant or a rising arm;
   `StrokePolygon.levelJoinPolygon` puts the miter's tip a quarter of a width
   left, which holds only for (3, 4).
+- A hidden coefficient: `Leg.leavesAheadOfWord` multiplies the leg's width by
+  2, which is half the fall of (3, 4). For (33, 56) it is 28, and for (20, 21)
+  it is not whole, so the comparison must be scaled. Look for others like it:
+  a bare small number in a comment or formula that speaks of steps, a normal
+  or a projection.
+- A borrowed scale: `ReserveDrop.columnsFit` passes sheared corners to
+  `Extent.columnsOf` as tenths of a quarter of a unit, with the gap and the
+  column in quarters. `columnsOf` uses the corner scale both to clip and to
+  convert, so the rounding to quarters must come out the same.
+- The complement tick's lattice: `Settings.complementDividerRise` rounds its
+  rise down to steps of the fall, and `StyleChecks.relationFailures` checks
+  the rounded rise.
 - About 25 layout modules already use `slopeRun`, `slopeFall` and
   `slopeLength`. They do not say which stroke they mean: a modifier's slant,
   a connector, a fork's arm or the complement tick.
@@ -66,10 +78,13 @@ is to complete it.
 6. (Coordinator) The exact scales follow from the table. A corner is held in
    parts of a unit fine enough for half a width across every slope in the
    table and for half a unit: twice the least common multiple of their
-   lengths, which is 10 now. A sheared length is held in that many parts
-   times the fall of the connectors' slope, which is 40 now. Each scale has
-   one definition. Names that state a number ("tenths", "fortieths") change,
-   since the number will.
+   lengths, which is 10 now. That holds the corners of butt-capped strokes and
+   of slanted text exactly. A join's tip may fall between parts, as it does
+   now (2.5 parts for a stroke one unit wide), and is rounded away from the
+   corner, which only enlarges the shape. A sheared length is held in that
+   many parts times the fall of the connectors' slope, which is 40 now. Each
+   scale has one definition. Names that state a number ("tenths",
+   "fortieths") change, since the number will.
 7. (Coordinator) A stroke's polygon comes from its slope, not from a guess
    about its run. Where a run must be classified, it is compared with the
    slopes it may have, and a run that fits none is a failure as a value, as
@@ -91,21 +106,33 @@ Analyses the decoder accepts today. The only slopes are the four in ruling
 ## Tests
 
 Red first. The existing tests are the proof that nothing moved, so their
-expected values do not change. A test may change only its imports and the
-names of renamed functions; the handoff lists each such file.
+expected values and byte fixtures do not change. An existing test file may
+change only its imports, the names of renamed functions, and a slope or table
+argument that gives today's values where a signature gained one; the handoff
+lists each such file. New specs are registered in the tiers as
+`scripts/tiers.mjs` asks, sampled properties at full size in the slow tier.
+`test/Test/Tier/Fast.purs` stands at 250 lines and may be split. If ruling 7
+adds a layout failure, `src/Program/Render.purs` must handle it. All suites
+run on today's table; `StyleRelations` and the fixed oracles would rightly
+fail on another.
 
 | Fact | Must also fail on |
 |---|---|
-| Each listed slope is a right triangle: run² + fall² = length² | a list with (3, 4, 6) |
+| Each listed slope is a right triangle: run² + fall² = length² | a list with (3, 4, 6); a missing, added or replaced slope, the four being pinned as numbers in the test |
 | No slope outside the list can be made | a case in `negative/` that tries the constructor |
-| The corner scale holds half a width across each listed slope exactly, for odd widths too, and is 10 for today's table | a scale of 10 with (33, 56, 65) in the table |
-| The sheared scale holds the u of every such corner exactly, and is 40 for today's table | a scale of 40 with (33, 56, 65) in the table |
-| A point along a slope from another has the same u, for every slope a connector may take | a shear by 3/4 under (33, 56, 65) |
-| Slanted, rising and across polygons: each corner lies half a width from the stroke's line, square to it, for every listed slope | the normal (-4, 3) used for (33, 56) |
-| Join polygons hold the whole mitered join, for every listed slope | the tip a quarter of a width left for (33, 56) |
-| The slanted text box and text polygon: sides square, advance and height kept, for every listed slope | the length 5 used for (33, 56) |
-| The clearance axes along and across a slope are square and have its length | (3, 4) axes beside (33, 56) |
-| A run along no allowed slope is a failure that names it | today's default to a slant |
+| The corner scale holds half a width across each slope in the table exactly, for odd widths too. It is 10 for today's table and 275210 for the swap trial's | a scale of 10 with (33, 56, 65) in the table; a scale from one role alone; a multiple finer than needed |
+| The sheared scale holds the u of every such corner exactly, and is 40 for today's table and 15411760 for the swap trial's | a scale of 40 with (33, 56, 65) in the table |
+| A point along a slope from another has the same u, for every slope a connector may take | a shear by 3/4 under (33, 56, 65); a constant u, by a level move that must change u by its length; whole points and corners that disagree |
+| A connector's reach across u is that of its drawn polygon, for every slope a connector may take | 5/8 of the width under (33, 56, 65) |
+| Connectors and modifier slants share one setting | a table that gives them two, which must not compile (`negative/`) |
+| Slanted, rising and across polygons: each corner lies half a width from the stroke's line, square to it, for every listed slope | the normal (-4, 3) used for (33, 56); a collapsed, shifted or overlong rectangle, by asserting each corner's signed offset from its end |
+| Join polygons hold the whole mitered join, for every listed slope | the tip a quarter of a width left, which is too little for (33, 56) and too much for (20, 21); rounding toward the corner |
+| The slanted text polygon: exact sides, square, in order and direction, for every listed slope | the length 5 used for (33, 56) |
+| The slanted text box holds that polygon, and still does after the printed angle is rounded | no allowance for the rounded angle |
+| The clearance axes along and across a slope are square and have its length | (3, 4) axes beside (33, 56); the two axes exchanged; the along axis reversed |
+| A run along no allowed slope is a failure that gives the run; each allowed direction is accepted | today's default to a slant; a run that fits another role's slope |
+| A zero run, and a corner whose two runs are in line, do what they do today for (3, 4), by a stated rule | a malformed run hidden because the join returned early |
+| The least lattice drop, the sheared column fit turned back into a drop, and the leg's projection, each just below, on and just above its boundary, for (3, 4), (33, 56) and (20, 21) | each formula with today's number left in |
 
 State laws as properties where the repository already does, with exact
 equality.
@@ -113,26 +140,37 @@ equality.
 ## The swap trial
 
 Run once by the implementer and again by the supervising session; nothing of
-it is committed. In a copy of the tree outside the repository, change only
-the table of ruling 4: modifier slants and connectors to (33, 56, 65), fork
-arms to (20, 21, 29), the complement tick to (48, 55, 73). Build it and run
-`node scripts/fidelity.mjs --raw --table` there. It must show:
+it is committed. In the worktree, change only the table of ruling 4: modifier
+slants and connectors to (33, 56, 65), fork arms to (20, 21, 29), the
+complement tick to (48, 55, 73). Run `npm run build` and
+`node scripts/fidelity.mjs --raw --table`, never the gallery or the test
+suites, then put the table back and build again. The handoff shows that the
+table is back. If the sandbox will not allow it, say so; the supervising
+session's run then decides.
 
-- all fourteen sentences drawn and measured, with no error;
-- F1 a pass on every slant and connector, and F19's angle a pass;
-- every fork arm at 46.40 degrees under F9 (C19's tall fork departs, as it
-  should until G3).
+The command exits 1, since departures are expected. The trial passes when:
 
-Other departures are expected. If a sentence cannot be laid out at these
-slopes, the table is not the only place: find the other. If the cause is
-today's coarse unit, show that with numbers and report it; do not work round
-it.
+- each of the fourteen sentence IDs has measurements, and no line reports an
+  error of drawing or measuring;
+- every F1 measurement passes, on slants and connectors, and F19's angle
+  passes;
+- every F9 arm measures 46.40 degrees to two decimals. Whether F9 calls that
+  a pass depends on the fork's height as drawn, and a tall fork departs until
+  G3 chooses the angle by height.
+
+If a sentence cannot be laid out at these slopes, the table is not the only
+place: find the other. If the cause is today's coarse unit, stop, show it
+with numbers and report it, without a way round it. G1 then waits: accepting
+a failed trial, or moving the finer unit back into G1, is the owner's
+decision.
 
 ## Rules
 
 - No file under `docs/gallery/`, `docs/previews/`, `assets/`,
-  `test/fixtures/` or `docs/corpus/` changes, and no pinned hash. After
-  `npm run gallery`, `git status` shows no drawing.
+  `test/fixtures/` or `docs/corpus/` changes, and no pinned hash. Run
+  `npm run gallery` once, with the table as it is today; afterward
+  `git status` shows no drawing. If it shows one, restore the file and report
+  the difference, since it means a drawing moved.
 - The fidelity ledger does not change: 414 departures.
 - No new dependency. No change to a gate, except that a new case in
   `negative/` is expected. No loosening of a time or word-count budget.
@@ -150,7 +188,8 @@ it.
 - A search of `src/` for the numbers of a slope, its length or its scales
   finds them only in `Domain.Slope` and the table. The handoff gives the
   search and explains any hit that remains.
-- `npm run check`, `npm run test` and `npm run test:slow` pass, and the swap
+- `npm run format` has run, `npm run check`, `npm run test` and
+  `npm run test:slow` pass, and the swap
   trial gives the results above.
 - The handoff holds the completed inventory of "What exists today", each
   entry with what became of it; the list of test files changed by name only;
@@ -159,3 +198,10 @@ it.
 The supervising session then renders every analysis in `docs/corpus/` and
 every gallery example at the base and at the new tree, with EB Garamond and
 with the default metrics, and compares the bytes.
+
+## Task review
+
+Codex, 2026-12-16 (`mxqzgd8y-typicn`): nine findings, all accepted and
+answered in the text above. None changes an owner's decision. G1-01: the
+trial runs in the worktree, which is writable and already builds, so it needs
+no second copy or cache.
