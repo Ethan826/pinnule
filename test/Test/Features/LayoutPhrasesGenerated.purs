@@ -49,7 +49,8 @@ import Test.PhraseAnalysisGenerators
   , genBoundaryPhrases
   , genPhrases
   )
-import Test.QuickCheck (Result, quickCheckGen', (===))
+import Test.QuickCheck (Result, mkSeed, quickCheckGen', (===))
+import Test.QuickCheck as QuickCheck
 import Test.QuickCheck.Gen (Gen, randomSample')
 import Test.Sampled
   ( SampledGroup
@@ -70,6 +71,8 @@ layoutPhrasesGenerated =
           reachesBoundary
       , property defaultSizes "bounds and clearance hold with the fixed metric"
           (fixedHolds <$> genPair)
+      , sampled regressionSizes "keeps the R13 fixed-metric phrase witness"
+          fixedWitness
       , sampled defaultSizes "bounds and clearance hold in EB Garamond"
           garamondProperty
       ]
@@ -81,12 +84,22 @@ layoutPhrasesGenerated =
       Array.replicate size (Right { depth: deepestPhrase, both: true })
   garamondProperty runs = withGaramond (garamondSettings unit) \metrics style →
     liftEffect (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
+  fixedWitness runs = liftEffect
+    ( QuickCheck.quickCheckGenWithSeed (mkSeed phraseSeed) runs
+        (fixedHolds <$> genPair)
+    )
 
 -- | How many boundary analyses the reach is judged on: 50 in the slow
 -- | tier, as before the tiers, and 5 in the fast tier. Every one must
 -- | reach the limits, so a smaller sample cannot miss.
 reachSizes ∷ Sizes
 reachSizes = { small: 5, full: 50 }
+
+regressionSizes ∷ Sizes
+regressionSizes = { small: 1, full: 1 }
+
+phraseSeed ∷ Int
+phraseSeed = 1507620571
 
 genPair ∷ Gen (Tuple Analysis Analysis)
 genPair = Tuple <$> genBoundaryPhrases <*> genPhrases

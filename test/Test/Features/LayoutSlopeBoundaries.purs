@@ -73,7 +73,12 @@ boundarySpec slope = describe (show run <> "/" <> show fall) do
         [ true, true, false ]
   where
   { run, fall, length } = dimensions slope
-  table = { shared: slope, forkArm: slope, complementTick: slope }
+  table =
+    { shared: slope
+    , forkArm: slope
+    , complementTick: slope
+    , phraseFigure: slope
+    }
   scale = cornerScaleFor table
   shearScale = shearedScaleFor table
   boundary = 2 * fall * shearScale

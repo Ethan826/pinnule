@@ -495,7 +495,7 @@ describes, and put it there, however deep.
 limits the whole phrase *in the atmosphere of freedom*: genius breathes
 freely there and nowhere else. An adverb that modifies a whole phrase is
 written in the phrase's own `modifiers`, beside `preposition` and
-`object`.
+`object`. The print draws one adverb of a whole phrase and no more.
 
 <!-- example: adverb-of-phrase -->
 ```json

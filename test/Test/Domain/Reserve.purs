@@ -2,6 +2,7 @@
 -- | each case is worked by hand in sheared coordinates, u = x - 33y/56. A
 -- | connector 8 units wide reaches 65/14 units across u each side of its
 -- | ray (half its width over 56/65), and every case keeps a gap of 2.
+-- | G4a: 275210 corner parts × 56 = 15411760 sheared parts per unit.
 module Test.Domain.Reserve
   ( reserveSpec
   , Side
@@ -106,24 +107,25 @@ dropSpec ∷ Spec Unit
 dropSpec = describe "Domain.Reserve, the drop beside rays" do
   it "keeps the shape below from reaching an anchor's ray above" do
     -- The shape's bottom, y = -2, may drop no further than y = 0: 2
-    -- units, 2 × 531440 sheared parts.
+    -- units, 2 × 15411760 sheared parts.
     ( _.most <$> dropRange dropping (side [] [ down 0 0 ] [])
         (side [ box (-1) (-10) 1 (-2) ] [] [])
     )
-      `shouldEqual` Just (Just (fromShearedParts (BigInt.fromInt (2 * 531440))))
+      `shouldEqual` Just
+        (Just (fromShearedParts (BigInt.fromInt (2 * 15411760))))
   it "drops the shape below past a port's ray above" do
     -- At its top, y = -30, its u runs from -0.5 to 23.5, across the
     -- ray's column, so that top must reach y = 0: 30 units.
     ( _.least <$> dropRange dropping (side [] [ up 0 0 ] [])
         (side [ box (-23) (-30) 1 (-10) ] [] [])
     )
-      `shouldEqual` Just (fromShearedParts (BigInt.fromInt (30 * 531440)))
+      `shouldEqual` Just (fromShearedParts (BigInt.fromInt (30 * 15411760)))
   it "drops a downward ray below past the shapes above" do
     -- The shape above reaches y = 6; the ray below starts at y = 0.
     ( _.least <$> dropRange dropping (side [ box (-1) 0 1 6 ] [] [])
         (side [] [ down 0 0 ] [])
     )
-      `shouldEqual` Just (fromShearedParts (BigInt.fromInt (6 * 531440)))
+      `shouldEqual` Just (fromShearedParts (BigInt.fromInt (6 * 15411760)))
   it "refuses two downward rays in one column at any drop" do
     -- (33, 56) has u = 0, as (0, 0) has.
     ( _.least <$> dropRange dropping (side [] [ down 0 0 ] [])
@@ -134,7 +136,8 @@ dropSpec = describe "Domain.Reserve, the drop beside rays" do
     ( _.most <$> dropRange dropping (side [] [ down 0 0 ] [])
         (side [] [ up 0 (-8) ] [])
     )
-      `shouldEqual` Just (Just (fromShearedParts (BigInt.fromInt (8 * 531440))))
+      `shouldEqual` Just
+        (Just (fromShearedParts (BigInt.fromInt (8 * 15411760))))
   it "clears a shape exactly the reach and the gap from a ray, both ways" do
     -- The shape begins at u = 372/56, exactly 65/14 + 2 from the ray.
     -- Its x at y = 4 is (372 + 132) / 56 = 9.
@@ -205,11 +208,11 @@ down x y = rayFrom Downward (fromInt 8) (at x y)
 up ∷ Int → Int → Ray
 up x y = rayFrom Upward (fromInt 8) (at x y)
 
--- | A shelf interval in fortieths, its connector reaching nothing.
+-- | A shelf interval in fortieths (15411760 / 40 = 385294 parts each).
 shelf ∷ Int → Int → ShelfInterval
 shelf left right =
-  { left: fromShearedParts (BigInt.fromInt (13286 * left))
-  , right: fromShearedParts (BigInt.fromInt (13286 * right))
+  { left: fromShearedParts (BigInt.fromInt (385294 * left))
+  , right: fromShearedParts (BigInt.fromInt (385294 * right))
   , reach: mempty
   }
 
@@ -229,8 +232,8 @@ leaning u0 u1 y0 y1 =
   ]
   where
   corner u y =
-    { x: BigInt.fromInt (9490 * ((u + 33 * y) / 56))
-    , y: BigInt.fromInt (9490 * y)
+    { x: BigInt.fromInt 275210 * BigInt.fromInt ((u + 33 * y) / 56)
+    , y: BigInt.fromInt 275210 * BigInt.fromInt y
     }
 
 -- | A rectangle from (x0, y0) to (x1, y1), in units, as a polygon in
@@ -239,4 +242,7 @@ box ∷ Int → Int → Int → Int → Array CornerPoint
 box x0 y0 x1 y1 =
   [ tenths x0 y0, tenths x1 y0, tenths x1 y1, tenths x0 y1 ]
   where
-  tenths x y = { x: BigInt.fromInt (9490 * x), y: BigInt.fromInt (9490 * y) }
+  tenths x y =
+    { x: BigInt.fromInt 275210 * BigInt.fromInt x
+    , y: BigInt.fromInt 275210 * BigInt.fromInt y
+    }

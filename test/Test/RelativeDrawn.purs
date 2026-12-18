@@ -112,7 +112,8 @@ rayStrip clearing ends =
   , at (portX - half - rise * runPart) anchorY
   ]
   where
-  shearedUnit = BigInt.fromInt 531440
+  -- 275210 corner parts × 56 fall units (G4a R12).
+  shearedUnit = BigInt.fromInt 15411760
   runPart = BigInt.fromInt 33
   half = toShearedParts
     (connectorReach clearing.width <> fromUnits clearing.margin)

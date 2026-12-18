@@ -10,7 +10,7 @@
 -- |
 -- | Exit 0 on success; 1 for an analysis that fails to decode, map onto
 -- | the grammar, validate, measure or lay out (an adverb of a phrase that
--- | no offset can hang), or that holds a word the embedded font does not
+-- | no depth can hang clear), or that holds a word the embedded font does not
 -- | cover (P2-T04c ruling 2); 2 for a usage error (an unknown command,
 -- | flag, format or font, a missing argument, `-` without `--from`,
 -- | several alternatives without `--out-dir`, a file or standard input

@@ -58,9 +58,8 @@ import Test.OwnLine (centerGap)
 type Axis = { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt }
 
 -- | The level stroke that leaves the label's own slant to the right from
--- | a point after its start: at its end, where the slant turns into it
--- | (owner ruling R6), or before, where the slant runs on to the legs of
--- | a second adverb of the whole phrase: the phrase's horizontal.
+-- | a point after its start: the corner before the preposition's tail
+-- | (G2c ruling 1 and G4a ruling 5), where the phrase's horizontal starts.
 horizontalOf ∷ Units → Drawing → Label → Maybe Segment
 horizontalOf textGap drawing label = do
   slant ← ownSlant textGap drawing label
@@ -99,8 +98,7 @@ carriesPreposition metrics label advance slant = projected - edge >= need
   need = BigInt.fromInt (65 * 56 * 13) * tall
 
 -- | Every stroke running down and left along (-56, 33), at right angles to
--- | the slants: the connectors that join an adverb of a whole phrase to
--- | its junction (owner ruling R1).
+-- | the slants: the former connectors replaced by the G4a figure.
 connectorsOf ∷ Drawing → Array Segment
 connectorsOf drawing = Array.filter across (segmentsOf drawing)
   where

@@ -7,7 +7,7 @@
 -- | compared with the scale times the margin times its length. All arithmetic
 -- | is on `BigInt`. This module is an oracle written apart from layout's
 -- | margin test (`Features.Layout.Clearance`, `Features.Layout.Descenders`).
-module Test.OverlapMargin (apartBy) where
+module Test.OverlapMargin (apartBy, apartByFigure) where
 
 import Prelude
 
@@ -36,7 +36,23 @@ marginAxes =
 -- | Whether the polygons lie at least `margin` units apart along one of
 -- | the four axes.
 apartBy ∷ BigInt → Polygon → Polygon → Boolean
-apartBy margin a b = any separatedAlong marginAxes
+apartBy = apartAlongAxes marginAxes
+
+-- | The additional normals for a figure's rising (20, -21) side.
+apartByFigure ∷ BigInt → Polygon → Polygon → Boolean
+apartByFigure = apartAlongAxes (marginAxes <> figureAxes)
+  where
+  figureAxes =
+    [ { axis: { x: BigInt.fromInt 20, y: BigInt.fromInt (-21) }
+      , length: BigInt.fromInt 29
+      }
+    , { axis: { x: BigInt.fromInt 21, y: BigInt.fromInt 20 }
+      , length: BigInt.fromInt 29
+      }
+    ]
+
+apartAlongAxes ∷ Array Axis → BigInt → Polygon → Polygon → Boolean
+apartAlongAxes axes margin a b = any separatedAlong axes
   where
   separatedAlong { axis, length } =
     gapAlong axis a b >= partsPerUnit * margin * length

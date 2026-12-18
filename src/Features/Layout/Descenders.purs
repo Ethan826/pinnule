@@ -15,8 +15,7 @@
 -- | the least whole position at or above its floor in none of them.
 -- |
 -- | The same holds for a move by whole steps of any fixed vector, as a
--- | phrase's first adverb is set off from the junction across the slant
--- | (`Features.Layout.AdverbOffset`).
+-- | fragment is moved by a fixed vector.
 -- |
 -- | The search sorts the forbidden intervals by their lower ends and
 -- | passes over them once, stepping past each that holds the position so

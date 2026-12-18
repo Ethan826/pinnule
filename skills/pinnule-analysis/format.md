@@ -147,7 +147,7 @@ word's modifiers as `{ "phrase": { … } }`, with these fields:
 |---|---|
 | `preposition` | The preposition as written, a string: `"of"`. When an adverb modifies the preposition alone (*just* in *just below the Falls*), a word object: `{ "word": "below", "modifiers": [{ "adverb": "just" }] }`. |
 | `object` | A noun phrase: the object of the preposition, with its own `modifiers`, which may hold further phrases; or a compound of noun phrases ("Compound parts" below). |
-| `modifiers` | A list of the adverbs that modify the whole phrase (*only* in *only in the atmosphere*), each `{ "adverb": "only" }`. Leave it out when there are none. |
+| `modifiers` | A list containing at most one adverb that modifies the whole phrase (*only* in *only in the atmosphere*), as `{ "adverb": "only" }`. Leave it out when there is none. Its adverb may have modifiers of its own. |
 
 A phrase inside another phrase's object is written among that object's
 modifiers: *of vibration* in *upon the rapidity of vibration* goes in

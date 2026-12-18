@@ -1,16 +1,4 @@
--- | The adverbs of a whole phrase, the roles of a phrase's object, and the
--- | object's shift (P2-T03 ruling 3, owner rulings R1 and R2), with the
--- | fixed metric and the reference settings at 1600: an em / 16 of 100, a
--- | light stroke of 75, a heavy one of 150.
--- |
--- | - A second adverb of the whole phrase hangs from a level leg off the
--- |   preposition's slant, below the junction (R2 b, R3).
--- | - Every line of the phrase, its object's branches and their legs
--- |   included, takes the role of the preposition's slant (ruling 3).
--- | - When the object's branches would reach what hangs from the slant,
--- |   the object moves right by the least amount that leaves an em / 16
--- |   between their extents in every band they share (R2 c, G2c R18).
--- |   The nearest band's gap is exactly 100, so one unit less fails.
+-- | A whole-phrase adverb's dependent and the centered object's clearance.
 module Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec) where
 
 import Prelude
@@ -18,7 +6,6 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Foldable (foldl, minimum)
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Domain.Diagram
@@ -30,9 +17,16 @@ import Domain.Diagram
   , Role(..)
   , Slot
   )
-import Domain.Extent (Extent, extentOf, merge, noExtent)
-import Domain.Geometry (Units, fromInt, toBigInt)
-import Domain.Primitive (Drawing, Segment, Stroke)
+import Domain.Geometry (Offset(..), Units, fromInt, toBigInt)
+import Domain.Primitive
+  ( Drawing
+  , Label
+  , Primitive(..)
+  , Segment
+  , Stroke
+  , rightward
+  )
+import Domain.TextMetrics (noLength)
 import Effect.Aff (Aff)
 import Features.Layout.Slant (attachmentSpacing)
 import Features.Layout.Style (Settings, settingsAt)
@@ -45,15 +39,15 @@ import Test.LayoutFixtures
   , fixtureSettings
   , withStrokes
   )
-import Test.LayoutLegChecks (hangsByLeg, labelNamed, levelLegs, ownSlant)
+import Test.LayoutLegChecks (hangsByLeg, labelNamed, ownSlant)
+import Test.LayoutDiagrams (labelsOf, segmentsOf)
 import Test.Metrics (referenceMetrics)
-import Test.Overlap (Polygon, miterJoin, strokeRectangle)
+import Test.Overlap (Polygon, strokeRectangle)
+import Test.OverlapMargin (apartByFigure)
 import Test.PhraseChecks
-  ( connectorsOf
-  , cornersOf
-  , gapsBetween
+  ( angleAllowanceOf
   , horizontalOf
-  , objectOn
+  , movedSegment
   , textPolygon
   , xOf
   , yOf
@@ -63,14 +57,10 @@ import Test.Spec.Assertions (fail, shouldEqual)
 
 layoutPhraseAdverbsSpec ∷ Spec Unit
 layoutPhraseAdverbsSpec = describe "Features.Layout, a phrase's adverbs" do
-  it "hangs a second adverb of the phrase by a leg, below the junction"
+  it "hangs almost on the slant of the phrase's single adverb"
     $ deferred \_ →
-        case drawnReference twoAdverbs of
-          Right drawing → do
-            hangsByLeg (referenceGap unit) drawing "also" "in"
-              `shouldEqual` true
-            belowJunction drawing "also" `shouldEqual` Just true
-            Array.length (connectorsOf drawing) `shouldEqual` 1
+        case drawnReference nestedAdverb of
+          Right drawing → checkNested drawing
           outcome → unexpected outcome
   it "draws every line of a phrase in its role, its object's branches too"
     $ deferred \_ →
@@ -85,18 +75,28 @@ layoutPhraseAdverbsSpec = describe "Features.Layout, a phrase's adverbs" do
         slantsApart drawing "a" "b"
           `shouldEqual` Just (toBigInt (attachmentSpacing style Primary))
       outcome, _ → unexpected outcome
-  it "moves the object right by the least fit, an em / 16 from only"
+  it "keeps the first attachment 0.7 T past the figure and its branches clear"
     $ deferred \_ →
         case drawnReference darkUnderOnly of
           Right drawing → do
-            map (_ > BigInt.fromInt 400) (objectInset drawing)
-              `shouldEqual` Just true
-            nearestBandGap drawing `shouldEqual` Just (BigInt.fromInt 100)
+            figureGap drawing `shouldEqual` Just true
           outcome → unexpected outcome
+  it "reports an unrelated stroke touching the rising side" $ deferred \_ →
+    case drawnReference darkUnderOnly of
+      Right drawing → checkContact drawing
+      outcome → unexpected outcome
   where
+  checkNested drawing = hangsByLeg (referenceGap unit) drawing "almost" "only"
+    `shouldEqual` true
+  checkContact drawing = map figureGap (withContact drawing)
+    `shouldEqual` Just (Just false)
   fixtureStyle _ = checkedStyle fixtureSettings
-  twoAdverbs = subjectWith
-    [ phrase Secondary "in" (wordSlot "x" []) [ plain "only", plain "also" ] ]
+  nestedAdverb = subjectWith
+    [ phrase Secondary "in" (wordSlot "pond" [])
+        [ Slant
+            { role: Secondary, word: "only", dependents: [ plain "almost" ] }
+        ]
+    ]
   heavyPhrase = subjectWith
     [ phrase Primary "in" (wordSlot "x" [ dark ]) [] ]
   spacedPhrase = subjectWith
@@ -153,18 +153,6 @@ subjectWith branches = ClauseDiagram
       ]
   }
 
--- | Whether the leg of the adverb's slant lies below the junction of "in".
-belowJunction ∷ Drawing → String → Maybe Boolean
-belowJunction drawing adverb = do
-  preposition ← labelNamed "in" drawing
-  horizontal ← horizontalOf (referenceGap unit) drawing preposition
-  label ← labelNamed adverb drawing
-  slant ← ownSlant (referenceGap unit) drawing label
-  leg ← Array.find (endsAt slant) (levelLegs drawing)
-  pure (yOf leg.from > yOf horizontal.from)
-  where
-  endsAt slant leg = leg.to == slant.from
-
 strokeOf ∷ Drawing → String → Maybe Stroke
 strokeOf drawing text = do
   label ← labelNamed text drawing
@@ -181,59 +169,68 @@ slantsApart drawing first second = do
   slantOf text =
     labelNamed text drawing >>= ownSlant fixtureSettings.textGap drawing
 
--- | How far right of the junction the object's words start.
-objectInset ∷ Drawing → Maybe BigInt
-objectInset drawing = do
+-- | The rising side lands at least 784 units before dark's attachment.
+-- | Its entire stroke clears the object modifiers by the em / 16 margin.
+figureGap ∷ Drawing → Maybe Boolean
+figureGap drawing = do
   preposition ← labelNamed "in" drawing
+  prepSlant ← ownSlant (referenceGap unit) drawing preposition
   horizontal ← horizontalOf (referenceGap unit) drawing preposition
-  object ← objectOn (referenceGap unit) drawing horizontal
-  pure (xOf object.start - xOf horizontal.from)
-
--- | The least gap, over the bands both occupy, between the extent of what
--- | hangs from "in"'s slant (its stroke, the corner at its junction, the
--- | connector if there is one, "only") and that of the object's branch
--- | ("dark", its leg and "very").
-nearestBandGap ∷ Drawing → Maybe BigInt
-nearestBandGap drawing = do
-  hung ← extentOfShapes <$> hungShapes drawing
-  branches ← extentOfShapes <$> branchShapes drawing
-  minimum (gapsBetween hung branches)
-
-hungShapes ∷ Drawing → Maybe (Array Polygon)
-hungShapes drawing = do
-  preposition ← labelNamed "in" drawing
-  slant ← ownSlant (referenceGap unit) drawing preposition
-  only ← slantedShapes drawing "only"
-  withSegments ([ slant ] <> connectorsOf drawing)
-    (only <> Array.mapMaybe miterJoin (cornersOf drawing))
-
-branchShapes ∷ Drawing → Maybe (Array Polygon)
-branchShapes drawing = do
-  dark ← slantedShapes drawing "dark"
-  very ← slantedShapes drawing "very"
-  label ← labelNamed "very" drawing
-  verySlant ← ownSlant (referenceGap unit) drawing label
-  leg ← Array.find (endsAt verySlant) (levelLegs drawing)
-  withSegments [ leg ] (dark <> very)
+  only ← labelNamed "only" drawing >>= ownSlant (referenceGap unit) drawing
+  upright ← Array.find (uprightTo only) (segmentsOf drawing)
+  side ← Array.find (risingFrom only) (segmentsOf drawing)
+  dark ← labelNamed "dark" drawing >>= ownSlant (referenceGap unit) drawing
+  firstClear ← sideClear drawing upright [ prepSlant, side, only ]
+  secondClear ← sideClear drawing side [ upright, horizontal, only ]
+  pure
+    ( xOf dark.from - xOf side.to >= BigInt.fromInt 784
+        && yOf side.to == yOf horizontal.from
+        && firstClear
+        && secondClear
+    )
   where
-  endsAt slant leg = leg.to == slant.from
+  uprightTo only side = side.to == only.from
+    && xOf side.from == xOf side.to
+  risingFrom only side = side.from == only.from && yOf side.to < yOf side.from
 
--- | A slanted label's box and its slant's stroke.
-slantedShapes ∷ Drawing → String → Maybe (Array Polygon)
-slantedShapes drawing text = do
-  label ← labelNamed text drawing
-  slant ← ownSlant (referenceGap unit) drawing label
-  stroke ← strokeRectangle slant
-  box ← textPolygon referenceMetrics label
-  pure [ stroke, box ]
-
--- | The shapes with the strokes of the segments before them.
-withSegments ∷ Array Segment → Array Polygon → Maybe (Array Polygon)
-withSegments segments shapes = withShapes <$> traverse strokeRectangle segments
+-- | A parallel stroke just one unit above the rising side is unrelated
+-- | to its joins and overlaps its ink. The same check must report it.
+withContact ∷ Drawing → Maybe Drawing
+withContact drawing = do
+  only ← labelNamed "only" drawing >>= ownSlant (referenceGap unit) drawing
+  side ← Array.find (risingFrom only) (segmentsOf drawing)
+  pure (drawing { primitives = drawing.primitives <> [ contact side ] })
   where
-  withShapes strokes = strokes <> shapes
+  risingFrom only side = side.from == only.from && yOf side.to < yOf side.from
+  contact = SegmentPrimitive <<< movedSegment
+    (Offset { x: fromInt 0, y: fromInt (-1) })
 
-extentOfShapes ∷ Array Polygon → Extent
-extentOfShapes shapes = foldl merge noExtent (map measured shapes)
+-- | Check each side against every other stroke and every word. The only
+-- | excluded strokes are its three explicitly identified joins.
+sideClear ∷ Drawing → Segment → Array Segment → Maybe Boolean
+sideClear drawing side joins = do
+  stroke ← strokeRectangle side
+  unrelated ← traverse strokeRectangle others
+  words ← traverse wordShape (labelsOf drawing)
+  pure
+    ( Array.all (apartByFigure margin stroke) unrelated
+        && Array.all (clearWord stroke) words
+    )
   where
-  measured = extentOf (referenceSettings unit).bandHeight
+  margin = BigInt.fromInt 100
+  others = Array.filter (not <<< (_ `Array.elem` (Array.cons side joins)))
+    (segmentsOf drawing)
+  clearWord stroke word = apartByFigure (margin + word.allowance) stroke
+    word.box
+
+-- | The fixed metric has no glyph descenders. The receiving word "x"
+-- | has only its body above the baseline; all other boxes are complete.
+wordShape ∷ Label → Maybe { box ∷ Polygon, allowance ∷ BigInt }
+wordShape label = { box: _, allowance } <$> textPolygon metrics label
+  where
+  metrics =
+    if label.text == "x" then referenceMetrics { descent = noLength }
+    else referenceMetrics
+  allowance =
+    if label.direction == rightward then zero
+    else angleAllowanceOf referenceMetrics label

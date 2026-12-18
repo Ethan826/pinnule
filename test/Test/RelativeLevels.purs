@@ -55,7 +55,7 @@ dividerClearance _ style drawing = withOne clearOf drawing
   clearOf connector = maybe [ "no divider after the anchor" ]
     (clearance connector.from)
     (dividerAfter connector.from)
-  shearedUnit = BigInt.fromInt 531440
+  shearedUnit = BigInt.fromInt 15411760
   reach = toShearedParts (connectorReach (connectorWidth style))
   gap = shearedUnit * toBigInt (settingsOf style).slotGap
   clearance anchor divider
@@ -64,7 +64,7 @@ dividerClearance _ style drawing = withOne clearOf drawing
         [ "the divider stands a unit or more further than it needs" ]
     | otherwise = []
   footU divider = uOf (lower divider)
-    - BigInt.fromInt 265720 * toBigInt (strokeWidth divider.stroke)
+    - BigInt.fromInt 7705880 * toBigInt (strokeWidth divider.stroke)
   dividerAfter anchor = Array.head
     (Array.sortWith (x <<< _.from) (Array.filter (rightOf anchor) segments))
   segments = Array.concatMap segmentsOf drawing.primitives
@@ -136,7 +136,7 @@ shelfClearance metrics style relatives drawing = either pure
     (clearOf right.connector.from)
     (greatestU left)
   notTwo runs = [ show (Array.length runs) <> " clauses, not 2" ]
-  shearedUnit = BigInt.fromInt 531440
+  shearedUnit = BigInt.fromInt 15411760
   needed = toShearedParts (connectorReach (connectorWidth style))
     + shearedUnit * toBigInt (sixteenthOfEm (settingsOf style))
   greatestU run = maximum
@@ -147,9 +147,9 @@ shelfClearance metrics style relatives drawing = either pure
     | uOf anchor >= greatest + needed = []
     | otherwise = [ "the right anchor's column meets the left clause" ]
 
--- | A point's u, in fortieths of a unit.
+-- | A point's u: 275210 × 56 parts of x minus 275210 × 33 parts of y.
 uOf ∷ Point → BigInt
-uOf point = BigInt.fromInt 531440 * x point - BigInt.fromInt 313170 * y point
+uOf point = BigInt.fromInt 15411760 * x point - BigInt.fromInt 9081930 * y point
 
 -- | The rule on the drawing's one connector, or how many it has.
 withOne ∷ (Segment → Array String) → Drawing → Array String

@@ -1,10 +1,6 @@
--- | Prepositional phrases in JSON v2 (P2-T03 ruling 1): `{ "phrase": {
--- | "preposition", "object", "modifiers" } }` under a noun's or a verb's
--- | modifiers, the preposition a word that may carry adverbs, the object
--- | a noun phrase whose own modifiers and phrases nest as usual, and the
--- | phrase's own modifiers adverbs. Nesting shares the depth limit of 32
--- | with adverbs (P2-T02 R5): each phrase inside a phrase's object counts
--- | one level, and the budget is never reset inside an object.
+-- | Prepositional phrases in JSON v2 (P2-T03 ruling 1), with an object,
+-- | a preposition admitting adverbs and at most one adverb of the whole
+-- | phrase (G4a). Nesting shares the depth limit of 32 with adverbs.
 module Test.Format.AnalysisPhrases (analysisPhrasesSpec) where
 
 import Prelude
@@ -18,6 +14,7 @@ import Domain.Grammar.Head as Head
 import Domain.Grammar.Modifier (NounModifier)
 import Domain.Grammar.Modifier as Modifier
 import Domain.Grammar.VerbModifier (VerbModifier)
+import Program.Render (checkedAnalysis)
 import Test.Analyses
   ( adjectiveWith
   , adverbPhrase
@@ -49,6 +46,10 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
     (deferred decodesPhraseDepth)
   it "shares the budget between phrases and adverbs, never resetting it"
     (deferred sharesDepthBudget)
+  it "refuses two adverbs of a whole phrase at the phrase"
+    (deferred refusesTwoAdverbs)
+  it "refuses two adverbs of a nested whole phrase at the nested phrase"
+    (deferred refusesNestedAdverbs)
   where
   decodesPhraseOnNoun _ =
     decodedAnalysis (subjectWith (phraseJson ofJson ofTheNote ""))
@@ -134,6 +135,27 @@ analysisPhrasesSpec = describe "a prepositional phrase" do
     "{ \"word\": \"below\", \"modifiers\": [ { \"adverb\": \"just\" } ] }"
   onlyJson = "{ \"adverb\": \"only\" }"
   article = Modifier.Article
+  twoAdverbs = onlyJson <> ", { \"adverb\": \"even\" }"
+  refusal path = Left
+    [ path <> ": the print draws one adverb of a whole phrase and no more" ]
+  refusesTwoAdverbs _ =
+    checkedAnalysis
+      ( loveConquersWith _
+          { sentence = "\"Love only even of x conquers.\""
+          , subject = loveWith (phraseJson ofJson (objectJson []) twoAdverbs)
+          }
+      )
+      `shouldEqual` refusal (subjectModifier <> ".phrase")
+  refusesNestedAdverbs _ =
+    checkedAnalysis
+      ( loveConquersWith _
+          { sentence = "\"Love of x only even of x conquers.\""
+          , subject = loveWith (phraseJson ofJson (objectJson [ nested ]) "")
+          }
+      )
+      `shouldEqual` refusal (subjectModifier <> phraseLevel <> ".phrase")
+    where
+    nested = phraseJson ofJson (objectJson []) twoAdverbs
 
 -- | A phrase as JSON: its preposition and its object as JSON text, and
 -- | the items of its modifiers' list, if any.
@@ -152,7 +174,6 @@ phraseJson preposition object modifiers =
 phraseChainJson ∷ Int → String
 phraseChainJson levels = phraseJson ofJson (objectJson (jsonBelow levels)) ""
 
--- | The chain one level shorter, as JSON, or none at the bottom.
 jsonBelow ∷ Int → Array String
 jsonBelow levels
   | levels <= 0 = []
@@ -161,11 +182,9 @@ jsonBelow levels
 shorterJson ∷ Int → String
 shorterJson levels = phraseChainJson (levels - 1)
 
--- | The same chain as the analysis holds it.
 phraseChain ∷ Int → NounModifier
 phraseChain levels = onNoun (prepPhrase "of" (objectOf (chainBelow levels)))
 
--- | The chain one level shorter, or none at the bottom.
 chainBelow ∷ Int → Array NounModifier
 chainBelow levels
   | levels <= 0 = []

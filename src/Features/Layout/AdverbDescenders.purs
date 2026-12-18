@@ -1,156 +1,161 @@
--- | The descenders a phrase's first adverb must clear as its offset is
--- | searched (`Features.Layout.AdverbOffset`; P2-T04d rulings 3 to 5).
--- | At m = 0 the adverb's slants hang from the horizontal, all of a
--- | coordination's upper slants among them, so they must keep an em / 16
--- | from the descender boxes of the object's words standing there. The
--- | adverb moves whole, across the slant, and the object moves right as what
--- | hangs from the slant makes it (`Features.Layout.PhraseParts`), so at
--- | each m the boxes are taken where the object is drawn with the adverb
--- | at m. Each box forbids an open interval of m
--- | (`Features.Layout.Descenders`, `forbiddenAlong`), and m is clear when
--- | it lies in none of those taken at m.
--- |
--- | A box's heights do not depend on m: the object moves only along the
--- | line. So from the least m that puts the top of every slant the margin
--- | below the bottom of every box, measured upright, no box forbids any
--- | step, and the search need look no further for the descenders' sake.
--- |
--- | When the object stands still whatever hangs from the slant
--- | (`Features.Layout.PhraseParts`, `objectStaysPut`), its boxes are the
--- | same at every m, so the intervals they forbid are known before the
--- | search, which skips each whole run of them as ruling 5's interval
--- | search does (`Features.Layout.Descenders`, `leastClear`).
+-- | Shapes against which the whole-phrase figure and adverb must clear
+-- | (G4a rulings 8 and 11). Every turned word retains its angle allowance.
 module Features.Layout.AdverbDescenders
-  ( descendersClearAt
-  , adverbSlants
-  , pastBoxes
-  , skippedRuns
-  , stepsToCover
+  ( Shape
+  , shapesOf
+  , shapesAt
+  , strokeShape
+  , shapesClear
   ) where
 
 import Prelude
 
-import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
-
 import Data.Array as Array
-import Data.Either (Either(..))
-import Data.Foldable (maximum, minimum)
-import Data.Maybe (maybe)
+import Data.Either (Either)
+import Data.Maybe (Maybe(..), maybe')
+import Data.Traversable (traverse)
+import Domain.Contact (apartBy)
 import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Point(..), Units, fromBigInt, toBigInt)
-import Features.Layout.AdverbPlacing (Placing)
-import Features.Layout.Descenders (Forbidden, forbiddenAlong, hangingSlants)
-import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.StrokePolygon (slantPolygon)
-import Features.Layout.Style (settingsOf, sixteenthOfEm)
-
-import JS.BigInt (BigInt)
+import Domain.Geometry (Point(..), Units, fromBigInt)
+import Domain.Primitive (Label, Primitive(..), rightward, slantDirection)
+import Domain.Slope (cornerPartsPerUnit, modifierDimensions)
+import Features.Layout.Failure (LayoutFailure, measured)
+import Features.Layout.LineShapes (boxPolygon)
+import Features.Layout.Style
+  ( Style
+  , descendersOf
+  , fontOf
+  , settingsOf
+  , sixteenthOfEm
+  , sizeOf
+  )
+import Features.Layout.TextBox
+  ( TextSize
+  , angleAllowance
+  , levelTextPolygon
+  , slantedTextPolygon
+  , uprightTextPolygon
+  )
 import JS.BigInt as BigInt
 
--- | One step of the offset, at right angles to the slants.
-offAxis ∷ { x ∷ Int, y ∷ Int }
-offAxis = { x: negate modifierDimensions.fall, y: modifierDimensions.run }
+type Shape = { polygon ∷ Array CornerPoint, allowance ∷ Units }
 
--- | Whether no box of the object's words, where the object is drawn with
--- | the fragments given hung, forbids the steps to the slants, given as
--- | they hang at m = 0.
-descendersClearAt
-  ∷ Placing
-  → Array (Array CornerPoint)
-  → Units
-  → Array Fragment
-  → Either LayoutFailure Boolean
-descendersClearAt placing slants steps fragments
-  | Array.null slants = Right true
-  | otherwise = boxesAllow placing slants steps fragments
+type Ink = { original ∷ Array CornerPoint, shapes ∷ Array Shape }
 
--- | The adverb's slants hanging from the horizontal when it hangs at the
--- | junction as the fragments given: every one, so that a coordination's
--- | later upper slants count with its first (P2-T04d ruling 5).
-adverbSlants ∷ Placing → Array Fragment → Array (Array CornerPoint)
-adverbSlants placing fragments = map slantPolygon
-  ( hangingSlants (yOfPoint placing.junction)
-      (Array.concatMap _.primitives fragments)
-  )
+lastCornerIndex ∷ Int
+lastCornerIndex = 3
 
--- | The last step, or past it the least step that puts the top of every
--- | slant an em / 16 below the bottom of every box, measured upright:
--- | from there no box forbids a step.
-pastBoxes
-  ∷ Placing
-  → Array (Array CornerPoint)
-  → Array (Array CornerPoint)
-  → Units
-  → Units
-pastBoxes placing slants boxes last = maybe last (max last) clearBelow
+strokeShape ∷ Array CornerPoint → Shape
+strokeShape polygon = { polygon, allowance: mempty }
+
+shapesOf ∷ Style → Fragment → Either LayoutFailure (Array Shape)
+shapesOf style = shapesAt style Nothing
+
+-- | A word on the figure's receiving line contributes its body and each
+-- | glyph descender. Unrelated words contribute their whole box.
+shapesAt ∷ Style → Maybe Units → Fragment → Either LayoutFailure (Array Shape)
+shapesAt style baseline fragment = combined <$> traverse ink labels
   where
-  margin = toBigInt (sixteenthOfEm (settingsOf placing.style))
-    * cornerPartsPerUnit
-  clearBelow = ado
-    top ← minimum (map _.y (Array.concat slants))
-    bottom ← maximum (map _.y (Array.concat boxes))
-    in fromBigInt (stepsToCover (bottom + margin - top))
+  ink = inkOf style baseline fragment.shapes
+  labels = Array.mapMaybe labelOf fragment.primitives
+  labelOf (LabelPrimitive label) = Just label
+  labelOf _ = Nothing
+  combined found =
+    map strokeShape (Array.filter (notText found) fragment.shapes)
+      <> Array.concatMap _.shapes found
+  notText found polygon = not (Array.any (_.original >>> (_ == polygon)) found)
 
--- | The runs of steps the boxes forbid the search to skip whole: when the
--- | object stands still its boxes are the same at every step, and each
--- | run is the open interval a box forbids a slant. Otherwise none, and
--- | the search goes a step at a time, since the boxes move with the step
--- | and no run found at one step is known to hold at the next.
-skippedRuns
-  ∷ Placing
-  → Array (Array CornerPoint)
-  → Array (Array CornerPoint)
-  → Array Forbidden
-skippedRuns placing slants boxes
-  | placing.objectStill = forbiddenSteps placing slants boxes
-  | otherwise = []
-
--- | The least whole number of steps, each dropping by the slant's run, that
--- | cover a height
--- | in corner parts; none for a height of none or less.
-stepsToCover ∷ BigInt → BigInt
-stepsToCover height = max zero ((height + perStep - one) / perStep)
+shapesClear ∷ Style → Array Shape → Array Shape → Boolean
+shapesClear style first second = Array.all clear first
   where
-  perStep = BigInt.fromInt modifierDimensions.run * cornerPartsPerUnit
+  clear shape = Array.all (clearOf shape) second
+  clearOf a b = apartBy (margin <> a.allowance <> b.allowance) a.polygon
+    b.polygon
+  margin = sixteenthOfEm (settingsOf style)
 
--- | Whether no box of the object's words, where the object is drawn with
--- | the fragments given hung, forbids the steps to any of the slants.
-boxesAllow
-  ∷ Placing
+inkOf
+  ∷ Style
+  → Maybe Units
   → Array (Array CornerPoint)
-  → Units
-  → Array Fragment
-  → Either LayoutFailure Boolean
-boxesAllow placing slants steps fragments =
-  allowedBy placing slants steps <$> placing.boxesFor fragments
-
--- | Whether no box forbids the steps to any of the slants.
-allowedBy
-  ∷ Placing
-  → Array (Array CornerPoint)
-  → Units
-  → Array (Array CornerPoint)
-  → Boolean
-allowedBy placing slants steps boxes =
-  not (Array.any (holds steps) (forbiddenSteps placing slants boxes))
-
--- | The steps each box forbids each slant, as open intervals.
-forbiddenSteps
-  ∷ Placing
-  → Array (Array CornerPoint)
-  → Array (Array CornerPoint)
-  → Array Forbidden
-forbiddenSteps placing slants boxes = Array.catMaybes do
-  slant ← slants
-  box ← boxes
-  pure (forbiddenAlong offAxis margin slant box)
+  → Label
+  → Either LayoutFailure Ink
+inkOf style baseline polygons label = do
+  size ← maybe' measure pure (knownSize style label polygons)
+  if label.direction == rightward && baseline == Just height then
+    inkOnLine style label size
+  else pure (wholeInk label size)
   where
-  margin = sixteenthOfEm (settingsOf placing.style)
+  Point { y: height } = label.start
+  measure _ = measured (sizeOf style label.text)
 
--- | Whether the interval forbids the whole number of steps.
-holds ∷ Units → Forbidden → Boolean
-holds steps interval = interval.after < steps && steps < interval.before
+inkOnLine ∷ Style → Label → TextSize → Either LayoutFailure Ink
+inkOnLine style label size = do
+  descenders ← measured (descendersOf style label.text)
+  pure
+    { original: levelTextPolygon size label.start
+    , shapes: map strokeShape
+        (Array.cons body (map (boxPolygon label.start) descenders))
+    }
+  where
+  body = levelTextPolygon (size { descent = mempty }) label.start
 
-yOfPoint ∷ Point → Units
-yOfPoint (Point point) = point.y
+wholeInk ∷ Label → TextSize → Ink
+wholeInk label size = { original, shapes: [ { polygon: original, allowance } ] }
+  where
+  original = polygonOf label size
+  allowance =
+    if label.direction == rightward then mempty else angleAllowance size
+
+-- | Recover the measured advance from the exact label polygon in the
+-- | fragment. No word is measured again in each enclosing phrase.
+knownSize ∷ Style → Label → Array (Array CornerPoint) → Maybe TextSize
+knownSize style label polygons = Array.find matches polygons >>= sizeFrom style
+  label
+  where
+  font = fontOf style
+  shape = polygonOf label
+    { advance: mempty, ascent: font.ascent, descent: font.descent }
+  otherEnd = if isUpright label then 1 else lastCornerIndex
+  matches polygon = Array.head polygon == Array.head shape
+    && Array.index polygon otherEnd == Array.index shape otherEnd
+    && Array.length polygon == Array.length shape
+
+sizeFrom ∷ Style → Label → Array CornerPoint → Maybe TextSize
+sizeFrom style label polygon = do
+  first ← Array.head polygon
+  second ← Array.index polygon advanceIndex
+  let
+    size =
+      { advance: advanceOf label first second
+      , ascent: font.ascent
+      , descent: font.descent
+      }
+  if polygonOf label size == polygon then Just size else Nothing
+  where
+  font = fontOf style
+  advanceIndex = if isUpright label then lastCornerIndex else 1
+
+isUpright ∷ Label → Boolean
+isUpright label = label.direction /= rightward && label.direction /=
+  slantDirection
+
+advanceOf ∷ Label → CornerPoint → CornerPoint → Units
+advanceOf label first second = fromBigInt (projection / cornerPartsPerUnit)
+  where
+  run = second.x - first.x
+  fall = second.y - first.y
+  slope = modifierDimensions
+  projection
+    | label.direction == rightward = run
+    | label.direction == slantDirection = alongSlope
+    | otherwise = fall
+  alongSlope =
+    (run * BigInt.fromInt slope.run + fall * BigInt.fromInt slope.fall)
+      / BigInt.fromInt slope.length
+
+polygonOf ∷ Label → TextSize → Array CornerPoint
+polygonOf label size
+  | label.direction == rightward = levelTextPolygon size label.start
+  | label.direction == slantDirection = slantedTextPolygon size label.start
+  | otherwise = uprightTextPolygon size label.start

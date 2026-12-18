@@ -45,6 +45,7 @@ import Domain.Grammar.Word
   , whitespace
   )
 import Domain.Grammar.Word (punctuation) as Exports
+import Features.PhraseValidation (excessAdverbs)
 import Type.Proxy (Proxy(..))
 
 -- | An analysis that `validate` accepted. Only `validate` builds one.
@@ -66,6 +67,7 @@ data ValidationFailure
   | WordsMismatch
       { alternative ∷ Int, missing ∷ Array String, surplus ∷ Array String }
   | MisplacedRelative { alternative ∷ Int, path ∷ String, found ∷ Found }
+  | TooManyPhraseAdverbs { alternative ∷ Int, path ∷ String }
 
 derive instance Eq ValidationFailure
 
@@ -76,6 +78,7 @@ instance Show ValidationFailure where
     WordsMismatch mismatch → shownWith "WordsMismatch" (show mismatch)
     MisplacedRelative misplaced →
       shownWith "MisplacedRelative" (show misplaced)
+    TooManyPhraseAdverbs place → shownWith "TooManyPhraseAdverbs" (show place)
 
 type ValidationErrors r =
   (invalidAnalysis ∷ NonEmptyArray ValidationFailure | r)
@@ -131,6 +134,7 @@ failuresOf analysis = emptiness <> Array.concat
     treeFailures written alternative (treeWords tree)
       <> malformedUnderstood alternative tree
       <> misplacedRelatives alternative tree
+      <> map TooManyPhraseAdverbs (excessAdverbs alternative tree)
 
 -- | An alternative's understood heads' words that are malformed, in tree
 -- | order: each is held to the rules a written word meets, and none is

@@ -1,7 +1,8 @@
 -- | The translation laws of sheared coordinates and of a fragment's
 -- | ports, rays, shelf and pending clauses (P3-T02a ruling 2), checked
--- | with exact equality: u = x - 3y/4 in sheared parts of a unit, so a move
--- | (dx, dy) moves u by 531440 dx - 313170 dy, and y by 531440 dy. The
+-- | with exact equality: u = x - 33y/56, with 275210 × 56 = 15411760 parts
+-- | per unit and 275210 × 33 = 9081930 per unit of fall, so a move
+-- | (dx, dy) moves u by 15411760 dx - 9081930 dy, and y by 15411760 dy. The
 -- | checks compute here, apart from `Domain.Shear`.
 module Test.Domain.ShearProperties (shearProperties) where
 
@@ -50,10 +51,12 @@ shearProperties =
       , property defaultSizes "a moved fragment's ports move by the offset"
           (portsMove <$> genConnected <*> genOffset)
       , property defaultSizes
-          "moves ray starts by 531440 dx - 313170 dy in u and 531440 dy in y"
+          ( "moves ray starts by 15411760 dx - 9081930 dy in u"
+              <> " and 15411760 dy in y"
+          )
           (raysMove <$> genConnected <*> genOffset)
       , property defaultSizes
-          "a moved fragment's shelf moves by 531440 dx - 313170 dy"
+          "a moved fragment's shelf moves by 15411760 dx - 9081930 dy"
           (shelfMoves <$> genConnected <*> genOffset)
       , property defaultSizes
           "a moved fragment's pending anchors move, their clauses stay"
@@ -64,7 +67,7 @@ shearProperties =
       , property defaultSizes
           "lowering by whole bands shifts the shelf by the move, not bands"
           (bandsShift <$> genConnected <*> genOffset <*> genBands)
-      , property defaultSizes "shifting along x moves u by 531440 dx alone"
+      , property defaultSizes "shifting along x moves u by 15411760 dx alone"
           (shifted <$> genConnected <*> genUnits)
       , property defaultSizes "moving twice is moving once by the sum"
           (movedTwice <$> genConnected <*> genOffset <*> genOffset)
@@ -159,7 +162,7 @@ shelfEnds ∷ ShelfInterval → Moved
 shelfEnds interval =
   { u: toShearedParts interval.left, y: toShearedParts interval.right }
 
--- | Move u by 531440 dx - 313170 dy, and y by 531440 dy.
+-- | Move u by 15411760 dx - 9081930 dy, and y by 15411760 dy.
 movedBy ∷ Offset → Moved → Moved
 movedBy (Offset offset) start =
   { u: start.u + shearedUnit * toBigInt offset.x - shearedFall * toBigInt
@@ -167,7 +170,7 @@ movedBy (Offset offset) start =
   , y: start.y + shearedUnit * toBigInt offset.y
   }
 
--- | Both ends of a shelf interval moved by 531440 dx - 313170 dy.
+-- | Both ends of a shelf interval moved by 15411760 dx - 9081930 dy.
 shelfMovedBy ∷ Offset → ShelfInterval → Moved
 shelfMovedBy (Offset offset) interval =
   { u: toShearedParts interval.left + change
@@ -177,7 +180,7 @@ shelfMovedBy (Offset offset) interval =
   change = shearedUnit * toBigInt offset.x - shearedFall * toBigInt offset.y
 
 shearedUnit ∷ BigInt
-shearedUnit = BigInt.fromInt 531440
+shearedUnit = BigInt.fromInt 15411760
 
 shearedFall ∷ BigInt
-shearedFall = BigInt.fromInt 313170
+shearedFall = BigInt.fromInt 9081930

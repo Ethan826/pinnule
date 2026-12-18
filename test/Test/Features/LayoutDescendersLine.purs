@@ -13,15 +13,20 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Domain.Diagram (Branch(..), Diagram, Part(..), Port(..), Role(..))
+import Program.Render (checkedAnalysis)
+import Test.AnalysisJson (loveConquersWith)
 import Test.Deferred (deferred)
 import Test.DescendersLayout
   ( deepInk
+  , centeredReceiving
   , drawnWith
   , faultsOf
+  , figureDepth
   , hangingXs
   , horizontalOf
   , ink
   , whole
+  , wordFromLanding
   )
 import Test.LayoutDiagrams (clause, slotOf)
 import Test.Spec (Spec, describe, it)
@@ -76,19 +81,40 @@ layoutDescendersLineSpec =
       $ deferred \_ →
           drawnWith [ ink "a" (-300) (-140) ] withModifiedObject
             `shouldEqual` drawnWith [] withModifiedObject
-    it "moves coordinated adverbs of a phrase whole past a descender"
+    it "refuses a coordinated adverb of a whole phrase in the decoder"
       $ deferred \_ →
-          faultsOf [ ink "a" 0 960 ]
-            (phraseWith "xxxxa" [] [ coordinationOf "m" "n" ])
-            `shouldEqual` Right []
-    it "sets a phrase's first adverb off a descender beside the junction"
-      $ deferred \_ →
-          -- The object's a stands at the padding, 400 past the junction,
-          -- its ink from 300 before its origin: 100 past the junction,
-          -- where the adverb's slant, hanging from the junction, comes
-          -- within 70 of it.
+          checkedAnalysis coordinatedPhraseJson `shouldEqual` Left
+            [ "alternatives[0].subject.modifiers[0].phrase.modifiers[0]: "
+                <> "expected one key: \"adverb\", found the key \"coordinated\""
+            ]
+    it "fits the receiving word past the rising side at the first depth"
+      $ deferred \_ → do
+          -- R12: fit the descender to the right of the rising side
+          -- before trying a deeper figure. 1.85 × 1120 rounds to 99
+          -- depth steps of 21 units.
+          map figureDepth (drawnWith [ ink "a" (-300) 1100 ] adverbAtJunction)
+            `shouldEqual` Right (Just (whole 2079))
+          -- The ink starts 300 before the word and must lie 100 units
+          -- past the side's rightmost corner, 37.5 × 21 / 29 past the
+          -- landing. The least whole distance is 300 + 128 = 428.
+          map (wordFromLanding "ab")
+            (drawnWith [ ink "a" (-300) 1100 ] adverbAtJunction)
+            `shouldEqual` Right (Just (whole 428))
           faultsOf [ ink "a" (-300) 1100 ] adverbAtJunction
             `shouldEqual` Right []
+    it "moves the receiving word and its centered attachment group together"
+      $ deferred \_ → do
+          let inkBesideFigure = [ ink "a" (-800) 100 ]
+          faultsOf inkBesideFigure withModifiedObject `shouldEqual` Right []
+          map (centeredReceiving "ab" 1920)
+            (drawnWith inkBesideFigure withModifiedObject)
+            `shouldEqual` Right (Just true)
+          map figureDepth (drawnWith inkBesideFigure withModifiedObject)
+            `shouldEqual` Right (Just (whole 2079))
+          -- The same 128-unit gap, with the ink 800 left of the word.
+          map (wordFromLanding "ab")
+            (drawnWith inkBesideFigure withModifiedObject)
+            `shouldEqual` Right (Just (whole 928))
     it "spaces a coordination's slants 4143 apart, with no descenders"
       $ deferred \_ →
           map hangingXs (drawnWith [] (subjectWith coordinated))
@@ -126,6 +152,16 @@ layoutDescendersLineSpec =
   wide = [ ink "g" (-1000) 2000 ]
   within = phraseWith "xxgx" [ "m", "n" ] []
   grownBy line = map (line.end - _) (Array.last line.slants)
+
+coordinatedPhraseJson ∷ String
+coordinatedPhraseJson = loveConquersWith _
+  { sentence = "\"Love m and n of x conquers.\""
+  , subject =
+      """{"head":{"noun":"Love"},"modifiers":[{"phrase":{
+    "preposition":"of","object":{"head":{"noun":"x"}},"modifiers":[
+    {"coordinated":{"conjuncts":[{"adverb":"m"},{"adverb":"n"}],
+    "joiners":["and"]}}]}}]}"""
+  }
 
 -- | "v" with "in xxg", "m" and "n" hanging from the object.
 phraseOnVerb ∷ Diagram

@@ -16,6 +16,8 @@
 -- |   rule is the design's, with no published source of its own.
 module Domain.Contact
   ( interiorsMeet
+  , apartBy
+  , rightShift
   , supports
   , besidesSupport
   ) where
@@ -24,9 +26,11 @@ import Prelude
 
 import Data.Array as Array
 import Data.Foldable (maximum, minimum)
-import Data.Maybe (Maybe, maybe)
+import Data.Maybe (Maybe(..), maybe)
 import Domain.Extent (CornerPoint)
+import Domain.Geometry (Units, fromBigInt, toBigInt)
 import Domain.Shear (Stroke)
+import Domain.Slope (cornerPartsPerUnit)
 import JS.BigInt (BigInt)
 
 type Span = { least ∷ BigInt, greatest ∷ BigInt }
@@ -38,6 +42,34 @@ interiorsMeet first second = hasArea first && hasArea second
   && Array.all (overlapsAlong first second)
     (normalsOf first <> normalsOf second)
 
+-- | The separating axis test with a margin. Squaring the projection gap
+-- | and the axis length compares the normalized gap without rounding.
+apartBy ∷ Units → Array CornerPoint → Array CornerPoint → Boolean
+apartBy margin first second = Array.any separated
+  (normalsOf first <> normalsOf second)
+  where
+  separated normal = maybe true (clear normal)
+    (gapOf <$> spanAlong normal first <*> spanAlong normal second)
+  gapOf a b = max (b.least - a.greatest) (a.least - b.greatest)
+  clear normal gap = gap >= zero && gap * gap >= distance * distance * dot
+    normal
+    normal
+  distance = toBigInt margin * cornerPartsPerUnit
+
+-- | Least whole move to the right that clears a pair currently in
+-- | contact. On each normal with positive x, translating the second
+-- | polygon increases its projection gap linearly. The least of those
+-- | separating distances is the open forbidden interval's right end.
+-- | The same squared comparison as apartBy keeps the margin exact.
+rightShift ∷ Units → Array CornerPoint → Array CornerPoint → Maybe Units
+rightShift margin first second
+  | apartBy margin first second = Just mempty
+  | otherwise = separated unit
+      where
+      separated _ = fromBigInt <$> minimum (Array.mapMaybe distance axes)
+      axes = normalsOf first <> normalsOf second
+      distance axis = shiftAlong margin first second (rightward axis)
+
 -- | Whether the shape is one of the strokes the ray carries as its
 -- | support.
 supports ∷ ∀ r. { support ∷ Array Stroke | r } → Array CornerPoint → Boolean
@@ -46,6 +78,56 @@ supports ray shape = Array.elem shape ray.support
 -- | The shapes but the strokes given.
 besidesSupport ∷ Array Stroke → Array (Array CornerPoint) → Array Stroke
 besidesSupport support = Array.filter (not <<< (_ `Array.elem` support))
+
+rightward ∷ CornerPoint → CornerPoint
+rightward axis = if axis.x < zero then opposite else axis
+  where
+  opposite = { x: negate axis.x, y: negate axis.y }
+
+shiftAlong
+  ∷ Units → Array CornerPoint → Array CornerPoint → CornerPoint → Maybe BigInt
+shiftAlong margin first second axis
+  | axis.x == zero = Nothing
+  | otherwise = separating
+      where
+      separating = ado
+        fixed ← spanAlong axis first
+        moving ← spanAlong axis second
+        in shiftForGap margin axis (moving.least - fixed.greatest)
+
+-- | The length of the normal lies between its largest component and
+-- | the sum of its absolute components. These give a bracket of at
+-- | most `margin` whole shifts, regardless of the polygons' size or
+-- | separation. Binary search inside that bracket compares squares.
+shiftForGap ∷ Units → CornerPoint → BigInt → BigInt
+shiftForGap margin axis gap =
+  if clear low then low else firstClear clear low high
+  where
+  { low, high } = shiftBounds margin axis gap
+  motion = axis.x * cornerPartsPerUnit
+  distance = toBigInt margin * cornerPartsPerUnit
+  needed = distance * distance * dot axis axis
+  clear shift = apart (gap + shift * motion)
+  apart projection = projection >= zero && projection * projection >= needed
+
+shiftBounds ∷ Units → CornerPoint → BigInt → { low ∷ BigInt, high ∷ BigInt }
+shiftBounds margin axis gap =
+  { low: bound (max run rise), high: bound (run + rise) }
+  where
+  run = axis.x
+  rise = max axis.y (negate axis.y)
+  distance = toBigInt margin * cornerPartsPerUnit
+  motion = run * cornerPartsPerUnit
+  bound length = max zero (negate (negate (distance * length - gap) / motion))
+
+-- | The lower endpoint clashes, the upper clears.
+firstClear ∷ (BigInt → Boolean) → BigInt → BigInt → BigInt
+firstClear clear low high = if high - low <= one then high else bisect unit
+  where
+  middle = (low + high) / (one + one)
+  bisect _ =
+    if clear middle then firstClear clear low middle
+    else firstClear clear middle high
 
 -- | Whether the projections of the two polygons on the normal overlap by
 -- | more than a point.

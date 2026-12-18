@@ -34,7 +34,7 @@ import Features.Validate (ValidationFailure(..))
 import Format.Analysis (AnalysisErrors)
 import Format.Json (DecodeFailure)
 import Format.Svg (EmptyViewport, InvalidCharacter, UncoveredCharacter)
-import Program.Wording (alternativeAt, misplacedLine)
+import Program.Wording (alternativeAt, misplacedLine, tooManyPhraseAdverbsLine)
 import Program.Wording (alternativeAt) as Exports
 
 -- | The fewest hexadecimal digits a code point is written with, as in
@@ -111,6 +111,7 @@ validationLine failure = case failure of
   MalformedWord malformed → malformedLine malformed
   WordsMismatch mismatch → mismatchLine mismatch
   MisplacedRelative misplaced → misplacedLine misplaced
+  TooManyPhraseAdverbs place → tooManyPhraseAdverbsLine place
 
 -- | The character, its code point and its word, with the font's id.
 unmeasurableLine ∷ String → Int → Unmeasurable → String
@@ -124,7 +125,7 @@ unmeasurableLine font alternative missing = alternativeAt alternative
   <> "), in "
   <> show missing.word
 
--- | The adverb no offset can hang clear of its phrase's lines, and the
+-- | The adverb no depth can hang clear of its phrase's lines, and the
 -- | phrase.
 unplaceableLine ∷ Int → Unplaceable → String
 unplaceableLine alternative unplaced = alternativeAt alternative

@@ -345,10 +345,12 @@ drawn the lines which represent the modifiers of the principal word." The
 preposition is written along the slant; the slant descends from the
 modified word's line and continues a little below the horizontal leaving
 it to the right. The object words and the group of modifier attachments
-are centered on the horizontal (Key pp. 42–44, G2c). When a whole-phrase
-adverb hangs at the corner, Pinnule retains the previous object placement
-and the corner without a tail until it draws the print's figure (G2c R18,
-Key p. 43 s. 8, p. 49 s. 12; HL p. 33). Phrases nest:
+are centered on the horizontal (Key pp. 42–44, G2c). One adverb of the
+whole phrase hangs from two light solid strokes meeting below and to
+the left of the corner, one upright from the preposition's slant and one
+rising right to the center of the object's line (G4a, Key p. 43 s. 8,
+p. 49 s. 12; HL p. 33). The drawing keeps the tail and the centering of
+the object. Phrases nest:
 "of vibration" hangs from "rapidity".
 
 Compound objects of one preposition fork from its horizontal (HL

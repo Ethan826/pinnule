@@ -12,6 +12,10 @@ module Test.DescendersLayout
   , hangingXs
   , stretchOf
   , horizontalOf
+  , figureDepth
+  , wordFromLanding
+  , centeredReceiving
+  , receivingAttachmentClear
   , whole
   ) where
 
@@ -26,14 +30,17 @@ import Data.Tuple (Tuple(..))
 import Data.Variant (Variant)
 import Domain.Diagram (Diagram)
 import Domain.Geometry (Point(..), fromInt, toBigInt)
-import Domain.Primitive (Drawing)
+import Domain.Primitive (Drawing, Segment)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingChecks (clearanceFaults)
 import Test.LayoutDiagrams (clause, isLevel, labelsOf, segmentsOf, slotOf)
 import Test.LayoutFixtures (laidOut)
+import Test.LayoutLegChecks (labelNamed, ownSlant)
 import Test.Metrics (Ink, descendingMetrics)
+import Test.Overlap (strokeRectangle)
+import Test.OverlapMargin (apartByFigure)
 
 -- | A character whose ink runs from `left` to `right` from its origin,
 -- | 320 down.
@@ -101,8 +108,61 @@ horizontalOf drawing = do
     && yOf segment.to > height
     && xOf segment.to > xOf segment.from
 
+figureDepth ∷ Drawing → Maybe BigInt
+figureDepth drawing = map riseOf (Array.find rising (segmentsOf drawing))
+
+wordFromLanding ∷ String → Drawing → Maybe BigInt
+wordFromLanding text drawing = do
+  side ← Array.find rising (segmentsOf drawing)
+  word ← Array.find (_.text >>> eq text) (labelsOf drawing)
+  pure (xOf word.start - xOf side.to)
+
+-- | Whether a receiving object of the given advance and one attachment
+-- | has both centered on the horizontal, read from the final drawing.
+centeredReceiving ∷ String → Int → Drawing → Maybe Boolean
+centeredReceiving text advance drawing = do
+  side ← Array.find rising segments
+  line ← Array.find (receives side) segments
+  word ← Array.find (_.text >>> eq text) (labelsOf drawing)
+  branch ← Array.find (under line) segments
+  let middleTwice = xOf line.from + xOf line.to
+  pure
+    ( whole 2 * xOf word.start + whole advance == middleTwice
+        && whole 2 * xOf branch.from == middleTwice
+    )
+  where
+  segments = segmentsOf drawing
+  receives side line = yOf line.from == yOf side.to
+    && yOf line.to == yOf side.to
+    && xOf line.to > xOf side.to
+  under line branch = yOf branch.from == yOf line.from
+    && xOf branch.from > xOf line.from
+    && yOf branch.to > yOf branch.from
+
+-- | At the reference metric, the modifier has the 784-unit leading
+-- | inset from the landing and its stroke keeps the 100-unit gap.
+receivingAttachmentClear ∷ String → Drawing → Maybe Boolean
+receivingAttachmentClear text drawing = do
+  side ← Array.find rising (segmentsOf drawing)
+  label ← labelNamed text drawing
+  branch ← ownSlant (fromInt 225) drawing label
+  sideShape ← strokeRectangle side
+  branchShape ← strokeRectangle branch
+  pure
+    ( xOf branch.from - xOf side.to >= whole 784
+        && apartByFigure (whole 100) sideShape branchShape
+    )
+
 whole ∷ Int → BigInt
 whole = BigInt.fromInt
+
+rising ∷ Segment → Boolean
+rising side = run > zero && run * whole 21 == riseOf side * whole 20
+  where
+  run = xOf side.to - xOf side.from
+
+riseOf ∷ Segment → BigInt
+riseOf side = yOf side.from - yOf side.to
 
 styleWith ∷ Array (Tuple String Ink) → Either String Style
 styleWith inks = lmap show checked

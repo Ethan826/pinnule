@@ -1,160 +1,145 @@
--- | The first adverb of a whole phrase hung a number m of steps of
--- | across the preposition's slant at the junction, at right angles
--- | to the slants (notation reference 2.8, HL p. 33, owner rulings R1 and
--- | R6), and the shapes drawn near its word, which its offset is decided
--- | against (`Features.Layout.AdverbOffset`). At m = 0 its slant starts
--- | at the junction itself and no connector is drawn; otherwise the
--- | connector, the shortest stroke from the junction to its slant, joins
--- | them, drawn in the role of the preposition's slant.
+-- | The whole-phrase figure in Key p. 43 s. 8 and p. 49 s. 12,
+-- | and Higher Lessons p. 33 (G4a rulings 1–4, 7 and 11).
 module Features.Layout.AdverbPlacing
-  ( Placing
-  , hungAt
-  , topAt
-  , nearShapes
-  , standingShapes
-  , slantShapeOf
-  , marginOf
+  ( Figure
+  , figureAt
+  , measuredFigure
+  , firstDepth
+  , figureLeftSteps
+  , receivingInset
+  , depthStep
   ) where
 
 import Prelude
 
-import Domain.Slope (modifierDimensions)
-
+import Domain.Diagram (Role)
 import Data.Array as Array
-import Data.Either (Either)
-import Domain.Diagram (Branch, Role)
-import Domain.Extent (CornerPoint, extentOf)
-import Domain.Fragment (Fragment, unconnected)
+import Data.Maybe (maybe')
+import Domain.Extent (CornerPoint, noExtent, rectangleExtent)
+import Domain.Fragment (Fragment, extentOfShapes, unconnected)
 import Domain.Geometry
   ( Offset(..)
   , Point
   , Units
   , displace
+  , divideRoundingDown
+  , divideRoundingUp
+  , fromInt
   , negateUnits
   , times
   )
-import Domain.Primitive (Primitive(..), segmentBounds)
-import Domain.Shear (ShelfInterval)
-import Features.Layout.Failure (LayoutFailure, Unplaceable)
-import Features.Layout.Hanging (HangBranch, Principal)
-import Features.Layout.Leg (Support(..))
-import Features.Layout.PhraseLine (Line)
-import Features.Layout.Slant (SlantWord(..), wordPolygonAt)
-import Features.Layout.StrokeJoin (levelJoinPolygon)
-import Features.Layout.StrokePolygon
-  ( acrossPolygon
-  , levelPolygon
-  , slantPolygon
-  )
-import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
-import Features.Layout.TextBox
-  ( TextSize
-  , angleAllowance
+import Domain.Primitive (Primitive(..), Segment, segmentBounds)
+import Domain.Slope (cornerScale, dimensions, modifierDimensions, phraseFigure)
+import Features.Layout.StrokePolygon (risingPolygonWith, uprightPolygon)
+import Features.Layout.Style
+  ( Style
+  , hundredths
+  , settingsOf
+  , strokeFor
+  , tallLetterOf
   )
 
--- | What the first adverb's offset is decided from: how to hang it, the
--- | preposition's slant, the junction, the phrase's line as drawn with
--- | the fragments given hung below the junction and the adverbs after
--- | them, whether the slant runs on, the adverb and its word's size, the
--- | names a failure gives, and the descender boxes, in corner parts, of the
--- | object's words on the horizontal, standing where the object is drawn
--- | with the fragments given hung (P2-T04d ruling 4), whether the
--- | object stands still whatever hangs, so that those boxes do too, and
--- | the shelf of the preposition's own adverbs, which the adverb's shelf
--- | keeps apart from (review 4, F4).
-type Placing =
-  { hang ∷ HangBranch
-  , style ∷ Style
-  , principal ∷ Principal
-  , junction ∷ Point
-  , lineFor ∷ Array Fragment → Either LayoutFailure Line
-  , continued ∷ Boolean
-  , adverb ∷ Branch
-  , size ∷ TextSize
-  , names ∷ Unplaceable
-  , boxesFor ∷ Array Fragment → Either LayoutFailure (Array (Array CornerPoint))
-  , objectStill ∷ Boolean
-  , besideShelf ∷ Array ShelfInterval
+type Figure =
+  { meeting ∷ Point
+  , landing ∷ Point
+  , upright ∷ Fragment
+  , rising ∷ Fragment
   }
 
--- | The adverb hung `steps` steps off, after its connector if it has one.
-hungAt ∷ Placing → Units → Either LayoutFailure (Array Fragment)
-hungAt placing steps = withConnector <$> placing.hang hanging placing.adverb
+-- | G4a ruling 1: 0.30 T to the left and 1.85 T down, rounded
+-- | independently to the nearest lattice step, a tie upward.
+horizontalHundredths ∷ Int
+horizontalHundredths = 30
+
+depthHundredths ∷ Int
+depthHundredths = 185
+
+receivingHundredths ∷ Int
+receivingHundredths = 70
+
+depthStep ∷ Int
+depthStep = (dimensions phraseFigure).fall
+
+-- | G4a rulings 8 and 10: the receiving line continues 0.7 T past
+-- | the landing, and the first object modifier leaves after that inset.
+receivingInset ∷ Style → Units
+receivingInset style = divideRoundingUp
+  (times receivingHundredths (tallLetterOf style))
+  hundredths
+
+firstDepth ∷ Style → Units
+firstDepth style = times depthStep
+  (nearestSteps style depthHundredths depthStep)
+
+figureAt ∷ Style → Role → Point → Units → Figure
+figureAt style role junction depth =
+  { meeting, landing, upright, rising }
   where
-  role = placing.principal.hanging.role
-  top = topAt placing.junction steps
-  hanging = { attachment: top, role, support: UnderLeg }
-  connector = connectorFragment placing.style role placing.junction top
-  withConnector fragment =
-    if top == placing.junction then [ fragment ] else [ connector, fragment ]
+  { meeting, start, landing } = figurePoints style junction depth
+  stroke = strokeFor style role
+  first = { from: start, to: meeting, stroke }
+  second = { from: meeting, to: landing, stroke }
+  upright = sideFragment first (uprightPolygon first)
+  rising = sideFragment second
+    (risingPolygonWith cornerScale phraseFigure second)
 
--- | The top of the adverb's slant, `steps` steps across the slant from the
--- | junction.
-topAt ∷ Point → Units → Point
-topAt junction steps = displace junction offset
+-- | The upright meets the preposition this many modifier steps above
+-- | the corner, so the preposition's own adverbs must finish above it.
+figureLeftSteps ∷ Style → Units
+figureLeftSteps style = nearestSteps style horizontalHundredths
+  modifierDimensions.run
+
+-- | Only the figure that the depth search chooses needs band extents.
+measuredFigure ∷ Style → Figure → Figure
+measuredFigure style figure = figure
+  { upright = measuredUpright figure.upright, rising = measured figure.rising }
   where
-  offset = Offset
-    { x: negateUnits (times modifierDimensions.fall steps)
-    , y: times modifierDimensions.run steps
-    }
+  height = (settingsOf style).bandHeight
+  measured fragment = fragment
+    { extent = extentOfShapes height fragment.shapes }
+  measuredUpright fragment = maybe' (\_ → measured fragment) withExtent extent
+    where
+    withExtent found = fragment { extent = found }
+    extent = do
+      polygon ← Array.head fragment.shapes
+      first ← Array.head polygon
+      opposite ← Array.index polygon 2
+      pure (rectangleExtent height first opposite)
 
--- | The preposition's slant to where it ends, the corner when it turns at
--- | the junction, the horizontal to its end, the connector to `top` and
--- | the preposition's word.
-nearShapes ∷ Placing → Point → Line → Array (Array CornerPoint)
-nearShapes placing top line =
-  Array.cons (slantShapeOf placing line) (standingShapes placing line)
-    <> connector
+figurePoints
+  ∷ Style
+  → Point
+  → Units
+  → { meeting ∷ Point, start ∷ Point, landing ∷ Point }
+figurePoints style junction depth = { meeting, start, landing }
   where
-  at = placing.junction
-  stroke = strokeFor placing.style placing.principal.hanging.role
-  connector = if top == at then [] else [ connectorPolygon ]
-  connectorPolygon = acrossPolygon { from: at, to: top, stroke }
+  leftSteps = figureLeftSteps style
+  left = negateUnits (times modifierDimensions.run leftSteps)
+  above = negateUnits (times modifierDimensions.fall leftSteps)
+  meeting = displace junction (Offset { x: left, y: depth })
+  start = displace junction (Offset { x: left, y: above })
+  reach = times (dimensions phraseFigure).run
+    (divideRoundingDown depth depthStep)
+  landing = displace junction (Offset { x: left <> reach, y: mempty })
 
--- | The horizontal, the preposition's word and the corner when the slant
--- | turns at the junction: shapes whose heights no offset changes.
-standingShapes ∷ Placing → Line → Array (Array CornerPoint)
-standingShapes placing line =
-  [ levelPolygon { from: at, to: line.end, stroke }
-  , wordPolygonAt placing.style PrepositionWord hanging placing.principal.size
-  ] <> corner
+nearestSteps ∷ Style → Int → Int → Units
+nearestSteps style proportion lattice = divideRoundingDown numerator denominator
   where
-  hanging = placing.principal.hanging
-  at = placing.junction
-  stroke = strokeFor placing.style hanging.role
-  turns = line.slantEnd == at
-  corner = if turns then [ levelJoinPolygon at stroke ] else []
+  denominator = hundredths * lattice
+  numerator = times proportion (tallLetterOf style) <> fromInt (denominator / 2)
 
--- | The preposition's slant, from its attachment to where it ends.
-slantShapeOf ∷ Placing → Line → Array CornerPoint
-slantShapeOf placing line =
-  slantPolygon { from: hanging.attachment, to: line.slantEnd, stroke }
-  where
-  hanging = placing.principal.hanging
-  stroke = strokeFor placing.style hanging.role
-
--- | An em / 16 plus the adverb's word's angle allowance.
-marginOf ∷ Placing → Units
-marginOf placing =
-  sixteenthOfEm (settingsOf placing.style) <> angleAllowance placing.size
-
--- | The connector from the junction to the top of the adverb's slant,
--- | across the slant, drawn in the preposition's role.
-connectorFragment ∷ Style → Role → Point → Point → Fragment
-connectorFragment style role junction top = unconnected
+sideFragment ∷ Segment → Array CornerPoint → Fragment
+sideFragment segment polygon = unconnected
   { bounds: segmentBounds segment
   , anchors:
-      { left: top
-      , right: junction
-      , attachments: [ top ]
-      , marked: { first: top, last: junction }
+      { left: segment.from
+      , right: segment.to
+      , attachments: []
+      , marked: { first: segment.from, last: segment.to }
       }
   , primitives: [ SegmentPrimitive segment ]
   , shapes: [ polygon ]
-  , extent: extentOf (settingsOf style).bandHeight polygon
+  , extent: noExtent
   , junctions: []
   , crossings: []
   }
-  where
-  segment = { from: junction, to: top, stroke: strokeFor style role }
-  polygon = acrossPolygon segment

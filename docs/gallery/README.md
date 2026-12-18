@@ -118,14 +118,13 @@ horizontal as *upon* hangs from the verb's line: phrases nest. Analysis:
 
 "Genius can breathe freely only in the atmosphere of freedom."
 (*Higher Lessons*, Lesson 17, sentence 8; corpus C07.) *only* modifies
-the whole phrase *in the atmosphere of freedom*: it hangs from the point
-where *in*'s slant ends and turns into the horizontal, on a slant parallel
-to *in*'s, set off from it only as far as its word needs. The object and
-its modifiers keep their original placement pending the print's corner
-figure (G2c R18). Analysis:
+the whole phrase *in the atmosphere of freedom*. Two strokes from *in*'s
+slant and the object's horizontal meet below the corner, where *only*'s
+slant begins. The preposition has its tail, and the object's word and
+modifiers are centered. Analysis:
 [adverb-of-phrase.json](adverb-of-phrase.json).
 
-![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere, with the and of freedom under it; only on a parallel slant joined to that corner by a short stroke](adverb-of-phrase-panel.svg)
+![Genius and can breathe on the baseline; freely and in under the verb; atmosphere centered on its horizontal, with the and of freedom under it; only hanging from two strokes meeting below the corner](adverb-of-phrase-panel.svg)
 
 ## Adverb of a preposition
 

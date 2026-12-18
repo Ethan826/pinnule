@@ -1,7 +1,7 @@
 -- | Generated analyses with prepositional phrases (P2-T03): phrases on
 -- | nouns and on the verb, among articles, adjectives with adverbs and
 -- | attributive nouns, nested in their objects up to `deepestPhrase`
--- | levels, each with up to two adverbs of its preposition and two of the
+-- | levels, each with up to two adverbs of its preposition and one of the
 -- | whole phrase, words of 1 to 30 code points, written out as the
 -- | sentence so that every analysis validates. `genBoundaryPhrases` has
 -- | the limits in every value it makes: a chain of phrases exactly
@@ -145,14 +145,16 @@ wordModifiers =
   , Modifier.AttributiveNoun <$> genLongWord
   ]
 
--- | A phrase with up to two adverbs of each kind, its object `levels - 1`
+-- | A phrase with up to two preposition adverbs and one of the phrase,
+-- | its object `levels - 1`
 -- | phrases deep at most.
 genPhrase ∷ Int → Gen PrepPhrase
 genPhrase levels = phraseOf <$> genLongWord <*> genAdverbs
   <*> genNounPhrase (levels - 1)
-  <*> genAdverbs
+  <*> genWholeAdverb
   where
   genAdverbs = chooseInt 0 2 >>= flip vectorOf (genAdverb 1)
+  genWholeAdverb = chooseInt 0 1 >>= flip vectorOf (genAdverb 1)
   phraseOf word ofPreposition object phraseModifiers = PrepPhrase
     { preposition: { word, modifiers: ofPreposition }
     , object: singleNominal object

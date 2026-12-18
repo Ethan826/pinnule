@@ -1,12 +1,13 @@
 -- | Center a phrase object's words and its group of modifier attachments
 -- | on the horizontal leaving the preposition (G2c rulings 2 and 4).
--- | Whole-phrase adverbs keep the original object placement (R18).
+-- | Whole-phrase adverbs use the same centering (G4a ruling 5).
 module Features.Layout.ObjectCenter
   ( Position
   , centerableSlot
   , positionOn
   , wordsBegin
   , centeredObject
+  , movedPosition
   ) where
 
 import Prelude
@@ -55,11 +56,11 @@ leadingInset = 70
 trailingInset ∷ Int
 trailingInset = 64
 
--- | A plain object that can be centered (G2c rulings 5, 7 and R18).
+-- | A plain object that can be centered (G2c rulings 5 and 7).
 centerableSlot ∷ PhraseBranch → Maybe Slot
 centerableSlot phrase = case phrase.object of
   Plain slot
-    | Array.null phrase.phraseDependents && isNothing (compoundOf slot) →
+    | isNothing (compoundOf slot) →
         Just slot
   _ → Nothing
 
@@ -67,14 +68,19 @@ centerableSlot phrase = case phrase.object of
 -- | the floor from fitting beside the slant. With whole-unit moves the
 -- | group's midpoint can differ by half a unit before descender clearance.
 positionOn
-  ∷ Style → Units → SlotParts → Array (Array CornerPoint) → Units → Position
+  ∷ Style
+  → Units
+  → SlotParts
+  → Array (Array CornerPoint)
+  → { words ∷ Units, branches ∷ Units }
+  → Position
 positionOn style width object boxes floor =
   maybe (placed wordFloor mempty) withBranches (attachmentsOf object)
   where
   midpointTwice = twiceWordCenter object
   Point junction = object.fragment.anchors.left
   minimumEnd = junction.x <> width
-  wordFloor = max floor
+  wordFloor = max floor.words
     ( divideRoundingDown
         (minimumEnd <> junction.x <> negateUnits midpointTwice)
         2
@@ -92,7 +98,7 @@ positionOn style width object boxes floor =
     where
     relative = relativeShift style object midpointTwice span boxes
     distance = max wordFloor
-      ( groupFloor style junction.x floor
+      ( groupFloor style junction.x floor.branches
           midpointTwice
           span
           relative
@@ -100,6 +106,15 @@ positionOn style width object boxes floor =
 
 wordsBegin ∷ SlotParts → Units
 wordsBegin object = (wordsOf object).first
+
+-- | R12: grow both halves of the horizontal by the least extra move,
+-- | keeping the words and the group of attachments centered together.
+movedPosition ∷ Units → Position → Position
+movedPosition distance position = position
+  { words = position.words <> distance
+  , branches = position.branches <> distance
+  , end = displace position.end (along (distance <> distance))
+  }
 
 -- | Reassemble the fragments in their original primitive order, with the
 -- | words and branches moved by their respective distances.

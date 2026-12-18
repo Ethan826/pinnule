@@ -82,7 +82,8 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
   -- 1127 + 75 × 65 / 56. With an exact normal gap of 188, the nearest
   -- whole point is (791, 972), whose along projection is 1239.
   -- The ascent box starts at y = 972 - 33 × 1612 / 65 = 153.6,
-  -- above the tall-letter box's top and below the bottom stroke edge.
+  -- 153.6 × 275210 = 42272256 corner parts, above the tall-letter
+  -- box's top and below the bottom stroke edge.
   it "hangs each full ascent box clear of the stroke below its carrier"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style →
@@ -90,7 +91,10 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
             (traverse (drawnAll style) references)
             `shouldEqual` Right
               ( whole
-                  [ [], [ 1457664, 1457664 ], [ 1457664, 1457664, 1457664 ] ]
+                  [ []
+                  , [ 42272256, 42272256 ]
+                  , [ 42272256, 42272256, 42272256 ]
+                  ]
               )
   it "keeps that start when the leg and joiner hang gap changes"
     $ deferred \_ → do
@@ -99,7 +103,7 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
             (drawnWith style clearThinkingAlone)
             `shouldEqual` Right []
           map (slantedTops metrics) (drawnWith style clearThinkingAlone)
-            `shouldEqual` Right [ BigInt.fromInt 1457664 ]
+            `shouldEqual` Right [ BigInt.fromInt 42272256 ]
   -- "Love" advances ceil(1907 × 1.6) = 3052 from x = 400, and its
   -- box from y = -1837 to 252 shares bands with the divider, whose
   -- top and bottom are 75 + ceil(0.65 × 1127) = 808 from center.

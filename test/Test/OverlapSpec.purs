@@ -49,6 +49,16 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
       , vertex 185 330
       , vertex 225 300
       ]
+  it "holds the full width of a rising phrase-figure stroke exactly" do
+    -- Half width in parts is 75 * 275210 / 2 = 10320375. The normal
+    -- offset is 10320375/29 * (21,20) = (7473375,7117500).
+    -- The endpoint is (20,-21) * 275210 = (5504200,-5779410).
+    lightStroke 0 0 20 (-21) `shouldEqual` Just
+      [ exactVertex 7473375 7117500
+      , exactVertex 12977575 1338090
+      , exactVertex (-1969175) (-12896910)
+      , exactVertex (-7473375) (-7117500)
+      ]
   it "fills a corner's miter, and reports text there that both strokes miss" do
     -- A light slant along (3, 4) turning level at the origin (owner
     -- ruling R6): its outer end corner lies 375 × (-4, 3) / 5 = (-300,
@@ -58,7 +68,7 @@ overlapSpec = describe "Test.Overlap, the clearance checker" do
     lightCorner `shouldEqual` Just
       [ vertex 0 0
       , vertex (-300) 225
-      , { x: BigInt.fromInt (-177938), y: BigInt.fromInt 355875 }
+      , { x: BigInt.fromInt (-5160188), y: BigInt.fromInt 10320375 }
       , vertex 0 375
       ]
     (interiorsMeet <$> notchBox <*> lightCorner) `shouldEqual` Just true
@@ -157,9 +167,12 @@ moved ∷ Int → Polygon → Polygon
 moved steps polygon = map shift polygon
   where
   shift point =
-    { x: point.x + BigInt.fromInt (949 * 8 * steps)
-    , y: point.y - BigInt.fromInt (949 * 6 * steps)
+    { x: point.x + BigInt.fromInt (27521 * 8 * steps)
+    , y: point.y - BigInt.fromInt (27521 * 6 * steps)
     }
 
 vertex ∷ Int → Int → { x ∷ BigInt, y ∷ BigInt }
-vertex x y = { x: BigInt.fromInt (949 * x), y: BigInt.fromInt (949 * y) }
+vertex x y = { x: BigInt.fromInt (27521 * x), y: BigInt.fromInt (27521 * y) }
+
+exactVertex ∷ Int → Int → { x ∷ BigInt, y ∷ BigInt }
+exactVertex x y = { x: BigInt.fromInt x, y: BigInt.fromInt y }

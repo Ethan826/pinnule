@@ -50,6 +50,7 @@ import Domain.Geometry
   , times
   )
 import Domain.Primitive (strokeWidth)
+import Features.Layout.AdverbPlacing (figureLeftSteps)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Hanging (Hanging, Hung)
 import Features.Layout.Junction (JunctionInput)
@@ -81,8 +82,8 @@ type MeasuredObject = { steps ∷ Units, parts ∷ SlotParts }
 
 -- | What decides the junction's step; it lies past the slant extension
 -- | below the last leg of the preposition's adverbs, and below all they
--- | hang when the whole phrase has adverbs (R2 a). The G2c tail extends
--- | below that junction when no adverb of the whole phrase hangs there.
+-- | hang when the whole phrase has an adverb (R2 a). The G4a figure's
+-- | upright starts above the junction, which retains the G2c tail.
 junctionOf ∷ ∀ r. Style → Settled r → TextSize → JunctionInput
 junctionOf style settled objectSize =
   { attachment: hanging.attachment
@@ -99,7 +100,9 @@ junctionOf style settled objectSize =
   pastAdverbs = maybe none (stepsPast style) settled.ofPreposition.lastSteps
   belowPreposition = maybe none belowAdverbs settled.ofPreposition.bottom
   top = yOf hanging.attachment
-  belowAdverbs = legStepsBelow style hanging.support hanging.role top
+  belowAdverbs bottom =
+    legStepsBelow style hanging.support hanging.role top bottom
+      <> figureLeftSteps style
 
 -- | The object with the junction `steps` down the slant: as measured at
 -- | its own step, otherwise moved there.

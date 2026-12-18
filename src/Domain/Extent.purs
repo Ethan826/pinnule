@@ -37,8 +37,8 @@
 -- |   with the slant, the preposition and its adverbs, a ray crossed is
 -- |   refused (`drawn`); the object's shift right is `fitClear` of its
 -- |   branches after all that hangs from the slant (`objectShift`).
--- | - `AdverbPlacing`, `AdverbOffset`: the first adverb of a phrase m
--- |   steps off its slant, by clearance and its shelf apart from its
+-- | - `AdverbPlacing`, `AdverbOffset`: the phrase figure's meeting point
+-- |   moves down by clearance, with the adverb's shelf apart from its
 -- |   preposition's adverbs' (`AdverbShelf`); a ray crossed is refused.
 -- | - `ForkStack`, `ForkHeights`: each conjunct below the merge of those
 -- |   above (`fitBelow` over columns), the floor and the lattice; then
@@ -81,6 +81,7 @@ module Domain.Extent
   , noExtent
   , bandExtent
   , extentOf
+  , rectangleExtent
   , bandsOf
   , shiftExtent
   , lowerBands
@@ -128,6 +129,11 @@ bandExtent band a b = Extent
 -- | bands of the given height. A height of zero or less occupies nothing.
 extentOf ∷ Units → Array CornerPoint → Extent
 extentOf = extentOfAtScale cornerPartsPerUnit
+
+-- | The extent of the axis-aligned rectangle between two exact corners.
+rectangleExtent ∷ Units → CornerPoint → CornerPoint → Extent
+rectangleExtent height first second = Extent
+  (Bands.rectangleBands cornerPartsPerUnit height first second)
 
 -- | Each occupied band, lowest index first.
 bandsOf ∷ Extent → Array { band ∷ BigInt, interval ∷ Interval }

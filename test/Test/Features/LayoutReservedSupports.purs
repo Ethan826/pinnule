@@ -10,7 +10,7 @@
 -- | - "in town", the preposition's adverb "just" and the object "town"
 -- |   each with a shelf interval: the object moves right until its
 -- |   anchor's column lies the gap after the adverb's interval (F4);
--- |   and "just" and the phrase's adverb "quickly": one interval ends
+-- |   and "just" and the figure's adverb "quickly": one interval ends
 -- |   the gap before the other (review 4, F4).
 module Test.Features.LayoutReservedSupports
   ( layoutReservedSupportsSpec
@@ -73,7 +73,7 @@ layoutReservedSupportsSpec =
       $ deferred \_ → (isLeft <$> forkOnLine false) `shouldEqual` Right true
     it "moves a phrase's object right until its shelf clears the adverb's"
       $ deferred \_ → shelvesApart unit `shouldEqual` Right (Right true)
-    it "sets a phrase's adverb off until its shelf clears the preposition's"
+    it "lowers a phrase figure until its shelf clears the preposition's"
       $ deferred \_ → adverbShelves unit `shouldEqual` Right (Right true)
 
 -- | "on chairs" hung at the origin, the object given a ray down from the

@@ -27,7 +27,7 @@ import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.LayoutFixtures (laidOut)
-import Test.LayoutLegChecks (labelNamed, levelLegs, ownSlant)
+import Test.LayoutLegChecks (labelNamed, ownSlant)
 import Test.LayoutDiagrams (segmentsOf)
 import Test.Metrics (advanceIn, descendingMetrics, fixedMetrics)
 import Test.Overlap (strokeRectangle, textQuadrilateral)
@@ -45,11 +45,10 @@ layoutPhrasePrintSpec = describe "Features.Layout, print phrase geometry" do
         tailAt 1600 (taller 1200) [] [] `shouldEqual` depth 784
         -- 0.65 × 1150 = 747.5. Nearest gives 13 steps, ceiling gives 14.
         tailAt 1600 (taller 1150) [] [] `shouldEqual` depth 784
-  it "keeps the first whole-phrase adverb's corner and the second's leg"
+  it "keeps the tail with a whole-phrase adverb"
     $ deferred \_ → do
         tailAt 1600 (fixedMetrics 1600) [] [ plain "only" ]
-          `shouldEqual` depth 0
-        continuation unit `shouldEqual` Right (Just (BigInt.fromInt 448))
+          `shouldEqual` depth 728
   it "keeps the tail when the preposition alone has an adverb"
     $ deferred \_ →
         tailAt 1600 (fixedMetrics 1600) [ plain "just" ] []
@@ -57,13 +56,16 @@ layoutPhrasePrintSpec = describe "Features.Layout, print phrase geometry" do
   it "centers the object's advance from the junction, after the inset"
     $ deferred \_ →
         centerAt 1600 (fixedMetrics 1600) [] `shouldEqual` Right (Just true)
-  it "keeps the object's advance off center with a whole-phrase adverb"
+  it "centers the object's advance with a whole-phrase adverb"
     $ deferred \_ →
         centerAt 1600 (fixedMetrics 1600) [ plain "only" ]
-          `shouldEqual` Right (Just false)
+          `shouldEqual` Right (Just true)
   it "centers the modifier attachments with the required end insets"
     $ deferred \_ →
-        modifierCenter unit `shouldEqual` Right (Just true)
+        modifierCenter [] `shouldEqual` Right (Just true)
+  it "centers the object's attachments with a whole-phrase adverb"
+    $ deferred \_ →
+        modifierCenter [ plain "only" ] `shouldEqual` Right (Just true)
   it "counts the second slant of a coordination in the modifier center"
     $ deferred \_ →
         coordinationCenter unit `shouldEqual` Right (Just true)
@@ -104,8 +106,9 @@ descendantClearance _ = readClearance <$> drawnAt 1600 descending [] []
   along x = Offset { x: fromInt x, y: fromInt 0 }
   gap = (settingsAt (fromInt 1600)).textGap
 
-modifierCenter ∷ Unit → Either String (Maybe Boolean)
-modifierCenter _ = readAttachments <$> drawnAt 1600 (fixedMetrics 1600) [] []
+modifierCenter ∷ Array Branch → Either String (Maybe Boolean)
+modifierCenter adverbs = readAttachments <$>
+  drawnAt 1600 (fixedMetrics 1600) [] adverbs
   where
   readAttachments drawing = do
     preposition ← labelNamed "below" drawing
@@ -120,19 +123,6 @@ modifierCenter _ = readAttachments <$> drawnAt 1600 (fixedMetrics 1600) [] []
           && trailing - leading <= BigInt.fromInt 2
       )
   gap = (settingsAt (fromInt 1600)).textGap
-
-continuation ∷ Unit → Either String (Maybe BigInt)
-continuation _ = readEnd <$> drawnAt 1600 (fixedMetrics 1600) []
-  [ plain "only", plain "also" ]
-  where
-  readEnd drawing = do
-    below ← labelNamed "below" drawing >>= ownSlant gap drawing
-    also ← labelNamed "also" drawing >>= ownSlant gap drawing
-    leg ← Array.find (endsAt also.from) (levelLegs drawing)
-    -- ceil(0.46 × 1120 / 65) = 8 steps, reaching 8 × 56 units down.
-    pure (yOf below.to - yOf leg.from)
-  gap = (settingsAt (fromInt 1600)).textGap
-  endsAt point leg = leg.to == point
 
 coordinationCenter ∷ Unit → Either String (Maybe Boolean)
 coordinationCenter _ = readCenter <$> drawnWith 1600 (fixedMetrics 1600) []

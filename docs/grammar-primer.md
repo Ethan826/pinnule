@@ -20,9 +20,8 @@ slanted lines; a word that describes one of those hangs on a parallel
 slant below and to its left, joined to it by a short level leg. A
 prepositional phrase hangs on a slant like any modifier. A simple object
 stands centered on its own horizontal, with its modifiers grouped under
-it. The slant usually runs a short distance below the horizontal. When an
-adverb of the whole phrase hangs at the corner, the object and its
-modifiers keep their original placement clear of that adverb. The
+it. The slant runs a short distance below the horizontal. An adverb of
+the whole phrase hangs from two strokes that meet below its corner. The
 heavy lines are the baseline and its
 dividers; the light lines are the slants, legs and horizontals.
 
@@ -616,15 +615,12 @@ as an adjective does (*the pitch of the note*: which pitch?), or the verb,
 as an adverb does (*died into silent noon*: died where?). Reed and Kellogg
 write the preposition on a slant under the word the phrase modifies, and
 the object on a horizontal line that leaves the slant near its foot and
-runs right. The slant runs on a little below that line. When an adverb of
-the whole phrase hangs from the junction, the slant turns into the
-horizontal in a corner. Further adverbs of the whole phrase hang from
-the slant below it. The slant is always long enough to carry the whole
+runs right. The slant runs on a little below that line. An adverb of
+the whole phrase hangs from two strokes that meet below the junction.
+The print draws one such adverb per phrase. The slant is long enough to carry the whole
 preposition first. The point where the horizontal leaves it is the
 junction. A simple object's words stand centered on its horizontal, with
-its modifiers grouped under it. When an adverb of the whole phrase hangs
-at the corner, Pinnule keeps the object and its modifiers at their original
-positions, pending the drawing of the print's corner figure (G2c R18).
+its modifiers grouped under it, including when the phrase has an adverb.
 In Pinnule's format a phrase is
 written among the modifiers of the word it describes, as `{ "phrase": {
 "preposition", "object" } }`.
@@ -779,11 +775,11 @@ A phrase may describe the object of another phrase. Phrases then nest: in
 
 An adverb may modify a whole phrase. In "Genius can breathe freely only
 in the atmosphere of freedom.", *only* limits *in the atmosphere of
-freedom*. It is written in the phrase's own `modifiers`, and drawn from
-the junction, where the preposition's slant turns into the horizontal, on
-a slant parallel to the preposition's and nearly in line with it. It is set
-off only as far as its word needs; here that is not at all, so *only*'s
-slant runs on in line with *in*'s.
+freedom*. It is written in the phrase's own `modifiers`. An upright
+stroke from the preposition's slant and a rising stroke to the object's
+horizontal meet below the corner, where *only*'s slant begins. Its own
+modifiers hang from that slant. The print draws one adverb of a whole
+phrase and no more.
 
 <!-- example: adverb-of-phrase -->
 ```json
@@ -824,7 +820,7 @@ slant runs on in line with *in*'s.
 }
 ```
 
-![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere; only on a slant running on from that corner in line with in's](gallery/adverb-of-phrase-panel.svg)
+![Genius and can breathe on the baseline; freely and in under the verb; atmosphere centered on its horizontal; only hanging from the meeting of two strokes below in's corner](gallery/adverb-of-phrase-panel.svg)
 
 An adverb may instead modify the preposition alone. In "The Suspension
 Bridge is stretched across the Niagara river just below the Falls.",

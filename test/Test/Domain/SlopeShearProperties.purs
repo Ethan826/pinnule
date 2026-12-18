@@ -88,7 +88,8 @@ reachMatchesPolygon x y width = map actual allSlopes === map expected allSlopes
     toShearedParts (shearCornerWith table corner).u - center
 
 tableFor ∷ Slope → SlopeTable
-tableFor slope = { shared: slope, forkArm: slope, complementTick: slope }
+tableFor slope =
+  { shared: slope, forkArm: slope, complementTick: slope, phraseFigure: slope }
 
 at ∷ Int → Int → Point
 at x y = Point { x: fromInt x, y: fromInt y }

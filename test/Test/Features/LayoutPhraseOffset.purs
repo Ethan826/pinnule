@@ -1,35 +1,4 @@
--- | How far the first adverb of a whole phrase hangs off the
--- | preposition's slant (owner rulings R1, R2 and R6, review rounds 2 and
--- | 3, F3 and F2): the least m, in steps of (-56, 33), at which its word
--- | clears the shapes drawn by an em / 16 plus its angle allowance. Each
--- | test reads m from the drawing and checks the word against every
--- | stroke and corner drawn but its own slant and connector, the
--- | preposition's slant running on past the junction among them, and
--- | against every other label, as drawn and with "only"'s slant and word
--- | one step nearer and its connector one step shorter; at m - 1 a margin
--- | fails. Each drawing also passes the clearance oracle.
--- |
--- | - One adverb, fixed metric, a heavy center gap of 400, and a hang
--- |   gap of 80. For the light gap of 363, the point at normal distance
--- |   363 and projected distance nearest to 1120 is (891,797). Its full
--- |   box reaches 1280 × 33 / 65 upward, leaving more than 102 below
--- |   the horizontal's bottom at 37.5. So m = 0.
--- | - Two adverbs at the reference settings with the fixed metric: "in"'s
--- |   slant runs on past the junction to the leg of "also" (R2 b),
--- |   alongside "only"'s word, whose upper edge lies the text gap and the
--- |   ascent, 188 + 1280, off its slant. Add the margin 102 and half
--- |   the stroke 37.5: 65 m ≥ 1607.5, so m = 25.
--- | - Two adverbs with the metrics of review round 3, F2: a light stroke
--- |   of 76, text and hang gaps of 76, ascent 22, descent 0, an advance of
--- |   20,000 for "only" and 10 for any other word. "only"'s allowance is
--- |   then 1 + 20,022 × 873 / 10^7 rounded up, 3, so its word must lie 103
--- |   beyond the half width, 38, of the slant running on beside it:
--- |   65 m ≥ (76 - 75 + 38) + 22 + 38 + 103, so m = 4.
--- | - "alongside" (ascent 1, descent 0, 10,000 for it and 10 for other
--- |   words, text gap 400, hang gap 76, word padding 1, light stroke 150):
--- |   the slant carries the whole word before it turns. "Only"'s word
--- |   starts at (898,736) from the corner. Its top is more than 100
--- |   below the horizontal, so m = 0.
+-- | G4a's whole-phrase figure, measured from the centerlines.
 module Test.Features.LayoutPhraseOffset (layoutPhraseOffsetSpec) where
 
 import Prelude
@@ -37,116 +6,185 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
-import Data.Either (Either, either)
-import Data.Maybe (Maybe(..))
-import Data.Traversable (traverse)
+import Data.Either (Either(..), either)
+import Data.Maybe (Maybe(..), fromMaybe, isJust)
 import Data.Variant (Variant)
 import Domain.Diagram
-  ( Branch(..)
+  ( Apposition(..)
+  , Branch(..)
   , Diagram(..)
   , Divider(..)
   , Part(..)
   , Port(..)
   , Role(..)
+  , Sides(..)
   )
 import Domain.Diagram as Diagram
-import Domain.Geometry (Offset(..), Point, displace, fromInt)
-import Domain.Primitive (Drawing, Label, Primitive(..), Segment)
-import Domain.TextMetrics (TextMetrics)
+import Domain.Geometry (fromInt, toBigInt)
+import Domain.Primitive (Drawing, Pattern(..), strokePattern, strokeWidth)
+import Domain.TextMetrics (TextMetrics, lengthUnits, mkLength)
 import Effect.Aff (Aff)
-import Features.Layout.Style (Settings, Style, StyleErrors, mkStyle)
+import Features.Layout.Style (Settings, Style, StyleErrors, mkStyle, settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
-import Test.Features.LayoutPhraseOffsetSettings
-  ( heavyLight
-  , lowHang
-  , narrowGaps
-  , reference
-  )
-import Test.LayoutDiagrams (labelsOf, segmentsOf)
+import Test.Features.LayoutPhraseOffsetSettings (heavyLight, lowHang)
+import Test.Features.LayoutPhraseOffsetSettings as OffsetSettings
+import Test.LayoutDiagrams (segmentsOf)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
-import Test.Metrics (oneLongWord, referenceMetrics)
-import Test.Overlap (Polygon, miterJoin, strokeRectangle)
-import Test.PhraseChecks
-  ( angleAllowanceOf
-  , clearBy
-  , cornersOf
-  , horizontalOf
-  , movedLabel
-  , textPolygon
-  , xOf
-  )
+import Test.Metrics (fixedMetrics, oneLongWord)
+import Test.PhraseChecks (horizontalOf, xOf, yOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
--- | What the offset test reads: m, whether the margins hold as drawn and
--- | one step nearer, and the oracle's faults.
-type Offsets =
-  { steps ∷ BigInt, margins ∷ Array Boolean, faults ∷ Array String }
+layoutPhraseOffsetSpec ∷ Spec Unit
+layoutPhraseOffsetSpec = describe "Features.Layout, a whole-phrase figure" do
+  it "rounds the offset and depth independently at 1600" $ deferred \_ →
+    figureAt (fixedMetrics 1600) (settingsAt (fromInt 1600)) "in" "x"
+      330
+      2079
+  it "rounds the offset and depth independently at 16000" $ deferred \_ →
+    -- .3 × 11200 / 33 rounds to 102; 1.85 × 11200 / 21 to 987.
+    figureAt (fixedMetrics 16000) (settingsAt (fromInt 16000)) "in" "x"
+      3366
+      20727
+  it "takes the geometry from the tall letter" $ deferred \_ →
+    -- .3 × 1200 / 33 rounds to 11; 1.85 × 1200 / 21 to 106.
+    figureAt (taller 1200) (settingsAt (fromInt 1600)) "in" "x" 363 2226
+  it "rounds ties to the larger lattice point" $ deferred \_ → do
+    -- 1155 / 110 = 10.5; 1.85 × 1155 / 21 = 101.75.
+    figureAt (taller 1155) (settingsAt (fromInt 1600)) "in" "x" 363 2142
+    -- 1.85 × 1050 / 21 = 92.5, and .3 × 1050 / 33 rounds to 10.
+    figureAt (taller 1050) (settingsAt (fromInt 1600)) "in" "x" 330 1953
+  it "still draws with a low hang gap" $ deferred \_ →
+    figureAt (fixedMetrics 1600) (lowHang unit) "in" "atmosphere" 330 2079
+  it "hangs the figure past a long preposition's whole word" $ deferred \_ →
+    figureAt (oneLongWord 1 "alongside" 10000) (heavyLight unit)
+      "alongside"
+      "x"
+      330
+      2079
+  it "extends a fork's receiving stem without changing its conjuncts"
+    $ deferred \_ → exceptionalObject (Forked shortFork)
+  it "keeps a compound appositive with its object as a whole"
+    $ deferred \_ → exceptionalObject (Plain apposed)
+  it "occupies both complete stroke polygons" $ deferred \_ →
+    OffsetSettings.wholeFigurePolygons unit `shouldEqual` Right true
+  where
+  metrics = fixedMetrics 1600
+  taller height = metrics
+    { tallLetter = fromMaybe metrics.tallLetter (mkLength (fromInt height)) }
+  apposed = (wordSlot "pair" [])
+    { appositive = Just (CompoundApposition shortFork) }
 
--- | The shapes the word is checked against, and where "only" hangs.
-type Drawn =
-  { shapes ∷ Array Polygon
-  , junction ∷ Point
-  , slant ∷ Segment
-  , only ∷ Label
-  , metrics ∷ TextMetrics
+shortFork ∷ Diagram.Fork
+shortFork =
+  { role: Secondary
+  , joinerRole: Connector
+  , sides: Opening
+  , first: conjunct "a"
+  , rest: NonEmptyArray.singleton { joiner: "and", conjunct: conjunct "b" }
+  , correlative: Nothing
+  , shared: []
+  }
+  where
+  conjunct word = { first: wordSlot word [], rest: [] }
+
+exceptionalObject ∷ Part → Aff Unit
+exceptionalObject object = either fail check paired
+  where
+  metrics = fixedMetrics 1600
+  settings = settingsAt (fromInt 1600)
+  draw modified = drawnWithMetrics metrics settings
+    (withPart "in" object modified)
+  paired = { before: _, after: _ } <$> draw false <*> draw true
+  check pair = do
+    map _.within (figureOf metrics settings "in" pair.after) `shouldEqual` Just
+      true
+    clearanceFaults metrics settings.textGap pair.after `shouldEqual` []
+    isJust (forkDifference pair.before) `shouldEqual` true
+    forkDifference pair.before `shouldEqual` forkDifference pair.after
+  forkDifference drawing = do
+    preposition ← labelNamed "in" drawing
+    stem ← horizontalOf settings.textGap drawing preposition
+    a ← labelNamed "a" drawing
+    b ← labelNamed "b" drawing
+    let
+      relative label =
+        { x: xOf label.start - xOf stem.to
+        , y: yOf label.start - yOf stem.to
+        }
+    pure
+      { first: relative a
+      , second: relative b
+      , noun: map relative (labelNamed "pair" drawing)
+      }
+
+figureAt ∷ TextMetrics → Settings → String → String → Int → Int → Aff Unit
+figureAt metrics settings preposition object left depth =
+  either fail check (drawnWithMetrics metrics settings diagram)
+  where
+  diagram = withPhrase preposition object
+  check drawing = do
+    figureOf metrics settings preposition drawing `shouldEqual`
+      Just
+        { left: BigInt.fromInt left
+        , depth: BigInt.fromInt depth
+        , upright: true
+        , rising: true
+        , light: true
+        , within: true
+        }
+    clearanceFaults metrics settings.textGap drawing `shouldEqual` []
+
+type Figure =
+  { left ∷ BigInt
+  , depth ∷ BigInt
+  , upright ∷ Boolean
+  , rising ∷ Boolean
+  , light ∷ Boolean
+  , within ∷ Boolean
   }
 
--- | A fixture: its metric, its settings and its preposition.
-type Fixture =
-  { metrics ∷ TextMetrics, settings ∷ Settings, preposition ∷ String }
-
-layoutPhraseOffsetSpec ∷ Spec Unit
-layoutPhraseOffsetSpec = describe "Features.Layout, a phrase adverb's offset" do
-  it "offsets only by the least m its word needs from the shapes drawn"
-    $ deferred \_ →
-        offsetIs fixed lowHang 0 "atmosphere" [ "only" ] [ true ]
-  it "offsets only across from in's slant where a second adverb runs it on"
-    $ deferred \_ →
-        offsetIs fixed reference 25 "x" [ "only", "also" ] [ true, false ]
-  it "keeps only's word its allowance clear of the slant running on"
-    $ deferred \_ →
-        offsetIs continuing narrowGaps 4 "x" [ "only", "also" ] [ true, false ]
-  it "hangs only from the junction past a long preposition's whole word"
-    $ deferred \_ →
-        offsetIs alongside heavyLight 0 "x" [ "only" ] [ true ]
+figureOf ∷ TextMetrics → Settings → String → Drawing → Maybe Figure
+figureOf metrics settings preposition drawing = do
+  prep ← labelNamed preposition drawing
+  principal ← ownSlant gap drawing prep
+  horizontal ← horizontalOf gap drawing prep
+  only ← labelNamed "only" drawing >>= ownSlant gap drawing
+  first ← Array.find (endsAt only.from) segments
+  second ← Array.find (startsUp only.from) segments
+  let
+    left = xOf horizontal.from - xOf only.from
+    depth = yOf only.from - yOf horizontal.from
+    run = xOf second.to - xOf second.from
+    fall = yOf second.from - yOf second.to
+    onSlant = (xOf first.from - xOf principal.from) * BigInt.fromInt 56
+      == (yOf first.from - yOf principal.from) * BigInt.fromInt 33
+    light segment = strokePattern segment.stroke == Solid
+      && toBigInt (strokeWidth segment.stroke)
+        == toBigInt settings.lines.secondary.width
+  pure
+    { left
+    , depth
+    , upright: xOf first.from == xOf first.to && onSlant
+        && yOf first.from < yOf horizontal.from
+    , rising: run * BigInt.fromInt 21 == fall * BigInt.fromInt 20
+        && yOf second.to == yOf horizontal.from
+    , light: Array.all light [ first, second, only ]
+    , within: xOf second.to > xOf horizontal.from
+        && (xOf horizontal.to - xOf second.to) * BigInt.fromInt 10
+          >= BigInt.fromInt 7 * toBigInt (lengthUnits metrics.tallLetter)
+    }
   where
-  fixed settings = { metrics: referenceMetrics, settings, preposition: "in" }
-  longOnly = oneLongWord 22 "only" 20000
-  continuing settings = { metrics: longOnly, settings, preposition: "in" }
-  longAlongside = oneLongWord 1 "alongside" 10000
-  alongside settings =
-    { metrics: longAlongside, settings, preposition: "alongside" }
+  segments = segmentsOf drawing
+  gap = settings.textGap
+  endsAt point segment = segment.to == point
+  startsUp point segment = segment.from == point
+    && yOf segment.to < yOf point
 
--- | That the fixture's phrase, with the object and adverbs given, is
--- | drawn, m being the steps given, the margins as given at m and, while
--- | m > 0, one step nearer, and the oracle finding no fault. The settings
--- | are made when the check runs.
-offsetIs
-  ∷ (Settings → Fixture)
-  → (Unit → Settings)
-  → Int
-  → String
-  → Array String
-  → Array Boolean
-  → Aff Unit
-offsetIs fixtureFor settingsFor steps object adverbs margins =
-  either fail checked (drawnWithMetrics fixture.metrics settings diagram)
-  where
-  settings = settingsFor unit
-  fixture = fixtureFor settings
-  diagram = withPhrase fixture.preposition object adverbs
-  nearer = Array.take (Array.length margins) [ 0, 1 ]
-  expected = { steps: BigInt.fromInt steps, margins, faults: [] }
-  checked drawing =
-    offsetsOf fixture nearer drawing `shouldEqual` pure expected
-
--- | The diagram drawn with the metric and the settings, or why it could
--- | not be.
 drawnWithMetrics ∷ TextMetrics → Settings → Diagram → Either String Drawing
 drawnWithMetrics metrics settings diagram = styled >>= draw
   where
@@ -155,9 +193,13 @@ drawnWithMetrics metrics settings diagram = styled >>= draw
 
 type Refusal = Variant (StyleErrors ())
 
--- | "entertainment | was", the phrase under the subject, adverbs on it.
-withPhrase ∷ String → String → Array String → Diagram
-withPhrase preposition object adverbs = ClauseDiagram
+withPhrase ∷ String → String → Diagram
+withPhrase preposition object = withPart preposition
+  (Plain (wordSlot object []))
+  true
+
+withPart ∷ String → Part → Boolean → Diagram
+withPart preposition object modified = ClauseDiagram
   { role: Primary
   , first: Plain (wordSlot "entertainment" [ phrase ])
   , rest: [ { divider: SubjectPredicate Primary, slot: was } ]
@@ -168,10 +210,10 @@ withPhrase preposition object adverbs = ClauseDiagram
     { role: Secondary
     , preposition
     , dependents: []
-    , object: Plain (wordSlot object [])
-    , phraseDependents: map plain adverbs
+    , object
+    , phraseDependents: if modified then adverbs else []
     }
-  plain word = Slant { role: Secondary, word, dependents: [] }
+  adverbs = [ Slant { role: Secondary, word: "only", dependents: [] } ]
 
 wordSlot ∷ String → Array Branch → Diagram.Slot
 wordSlot word branches =
@@ -181,59 +223,3 @@ wordSlot word branches =
   , clauses: []
   , port: NoPort
   }
-
--- | m, read from the drawing, the margins with "only" each number of
--- | steps nearer, and the oracle's faults.
-offsetsOf ∷ Fixture → Array Int → Drawing → Maybe Offsets
-offsetsOf fixture nearer drawing = do
-  preposition ← labelNamed fixture.preposition drawing
-  junction ← _.from <$> horizontalOf gap drawing preposition
-  only ← labelNamed "only" drawing
-  slant ← ownSlant gap (withoutCorners drawing) only
-  shapes ← shapesBeside fixture.metrics drawing junction slant only
-  let drawn = { shapes, junction, slant, only, metrics: fixture.metrics }
-  margins ← traverse (marginsAt drawn) nearer
-  pure
-    { steps: (xOf junction - xOf slant.from) / BigInt.fromInt 56
-    , margins
-    , faults: clearanceFaults fixture.metrics gap drawing
-    }
-  where
-  gap = fixture.settings.textGap
-
--- | The drawing without its corners, which "only"'s slant may continue.
-withoutCorners ∷ Drawing → Drawing
-withoutCorners drawing =
-  drawing { primitives = Array.filter (not <<< isCorner) drawing.primitives }
-  where
-  isCorner primitive = case primitive of
-    CornerPrimitive _ → true
-    _ → false
-
--- | Every stroke and corner drawn but "only"'s slant and connector, and
--- | the boxes of the labels but "only".
-shapesBeside
-  ∷ TextMetrics → Drawing → Point → Segment → Label → Maybe (Array Polygon)
-shapesBeside metrics drawing junction slant only = ado
-  strokes ← traverse strokeRectangle (Array.filter other (segmentsOf drawing))
-  boxes ← traverse (textPolygon metrics) labels
-  in strokes <> boxes <> Array.mapMaybe miterJoin (cornersOf drawing)
-  where
-  other segment = segment /= slant && not (connects segment)
-  connects segment = segment.from == junction && segment.to == slant.from
-  labels = Array.filter (_ /= only) (labelsOf drawing)
-
--- | Whether "only"'s word clears every shape, and its connector, by an
--- | em / 16 plus its allowance, with its slant `nearer` steps nearer.
-marginsAt ∷ Drawn → Int → Maybe Boolean
-marginsAt drawn nearer = ado
-  word ← textPolygon drawn.metrics (movedLabel offset drawn.only)
-  connector ← traverse strokeRectangle connectors
-  in Array.all (clearOf word) (drawn.shapes <> connector)
-  where
-  offset = Offset { x: fromInt (56 * nearer), y: fromInt (-33 * nearer) }
-  top = displace drawn.slant.from offset
-  margin = BigInt.fromInt 100 + angleAllowanceOf drawn.metrics drawn.only
-  clearOf word shape = clearBy margin shape word
-  connectors = Array.filter (_.to >>> (_ /= drawn.junction)) [ shortened ]
-  shortened = { from: drawn.junction, to: top, stroke: drawn.slant.stroke }

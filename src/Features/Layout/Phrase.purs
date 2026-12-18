@@ -11,7 +11,7 @@
 -- |
 -- | The junction lies past the slant extension below the last leg of the
 -- | preposition's adverbs, and below all they hang when the whole phrase
--- | has adverbs (R2 a), which hang from the junction
+-- | has an adverb (R2 a), whose figure hangs below the junction
 -- | (`Features.Layout.PhraseAdverbs`). Each candidate junction is checked
 -- | against the phrase as drawn with its junction there (review round 3,
 -- | F1), its object measured once and moved to each candidate, and, when
@@ -35,7 +35,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Either (Either)
-import Data.Maybe (Maybe, isJust, isNothing)
+import Data.Maybe (Maybe(..), isJust, isNothing)
 import Domain.Diagram (Part(..), PhraseBranch, Role)
 import Domain.Diagram.Appositive (compoundOf)
 import Domain.Extent (CornerPoint, Extent)
@@ -45,8 +45,6 @@ import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Hanging
   ( HangBranch
   , Hanging
-  , Hung
-  , Principal
   , dependentsFrom
   , principalOf
   )
@@ -69,15 +67,11 @@ import Features.Layout.PhraseObject
   , junctionOf
   , objectAt
   , objectWordsSize
-  , phraseName
   )
 import Features.Layout.PhraseParts
   ( Parts
   , drawn
   , lineDrawn
-  , lineEnds
-  , objectDrawn
-  , objectStaysPut
   )
 import Features.Layout.PhraseSearch (searchedParts)
 import Features.Layout.Precision (Precision)
@@ -134,7 +128,7 @@ preparedPhrase measures style hanging phrase = do
     phrase.object
   let
     settled = { hanging, phrase, size, ofPreposition }
-    search = searchOf measures style principal settled
+    search = searchOf measures style settled
       { objectSize, object }
     known = knownOf style hanging phrase size
   pure (lowerableWith style measures.precision object.rise search known)
@@ -171,11 +165,10 @@ lowerableWith style precision rise search known = { hang: hungFrom, within }
 searchOf
   ∷ Measures
   → Style
-  → Principal
   → Settled ()
   → { objectSize ∷ TextSize, object ∷ ObjectMeasure }
   → Search
-searchOf measures style principal settled found =
+searchOf measures style settled found =
   { input: junctionOf style settled found.objectSize
   , objectAt: keptObject style found.object.objectAt
   , shiftedAt: keptShifted style found.object.objectAt
@@ -184,7 +177,7 @@ searchOf measures style principal settled found =
   where
   hanging = settled.hanging
   measuredWith object =
-    { measuredAt: measuredAt measures style principal (fixedWith object)
+    { measuredAt: measuredAt measures style (fixedWith object)
     , drawnOf: lineDrawn style
     }
   fixedWith object =
@@ -200,36 +193,25 @@ searchOf measures style principal settled found =
 measuredAt
   ∷ Measures
   → Style
-  → Principal
   → Fixed
   → Units
   → Either LayoutFailure Parts
-measuredAt measures style principal fixed steps = do
+measuredAt measures style fixed steps = do
   descenders ← objectDescenders style fixed object
-  let partsWith = partsFor fixed steps object descenders measures.portWidth
-  partsWith <$> phraseAdverbs measures.hang style principal
-    (junction partsWith)
-    fixed.phrase.phraseDependents
+  phraseAdverbs measures.hang style
+    (partsFor fixed steps object descenders measures.portWidth)
   where
   object = objectAt style fixed.object steps
-  junction partsWith =
-    { steps
-    , lineFor: lineEnds style <<< partsWith
-    , phrase: phraseName fixed.phrase
-    , objectFor: _.primitives <<< objectDrawn style <<< partsWith
-    , objectStill: objectStaysPut object
-    , besideShelf: Array.concatMap _.shelf fixed.ofPreposition.fragments
-    }
 
 partsFor
-  ∷ Fixed → Units → SlotParts → Array (Array CornerPoint) → Units → Hung → Parts
-partsFor fixed steps object descenders portWidth ofPhrase =
+  ∷ Fixed → Units → SlotParts → Array (Array CornerPoint) → Units → Parts
+partsFor fixed steps object descenders portWidth =
   { hanging: fixed.hanging
   , phrase: fixed.phrase
   , size: fixed.size
   , steps
   , ofPreposition: fixed.ofPreposition
-  , ofPhrase
+  , ofPhrase: Nothing
   , object
   , descenders
   , portWidth

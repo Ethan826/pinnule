@@ -3,6 +3,7 @@ module Domain.Extent.Bands
   ( Interval
   , CornerPoint
   , clipBands
+  , rectangleBands
   ) where
 
 import Prelude
@@ -30,6 +31,27 @@ clipBands scale height polygon = fromMaybe Map.empty clipped
   bandAt = bandHolding tall
   clipped = clipOccupied scale tall polygon <$> (bandAt <$> minimum heights)
     <*> (bandAt <$> maximum heights)
+
+-- | Every band intersecting an axis-aligned rectangle has the same
+-- | interval, so round the two x-coordinates once.
+rectangleBands
+  ∷ BigInt → Units → CornerPoint → CornerPoint → Map BigInt Interval
+rectangleBands scale height first second =
+  if tall <= zero then Map.empty else gather highest Map.empty
+  where
+  tall = scale * toBigInt height
+  lowest = bandHolding tall (min first.y second.y)
+  highest = bandHolding tall (max first.y second.y)
+  interval =
+    { left: fromBigInt (min first.x second.x / scale)
+    , right: fromBigInt (negate (negate (max first.x second.x) / scale))
+    }
+  gather band found
+    | band < lowest = found
+    | otherwise = gather previous placed
+        where
+        previous = band - one
+        placed = Map.insert band interval found
 
 -- | The band holding y, for bands `tall` corner parts high: the least j with
 -- | y ≤ (j + 1) × tall, which is ceil(y / tall) - 1.

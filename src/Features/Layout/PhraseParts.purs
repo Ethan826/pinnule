@@ -1,22 +1,17 @@
--- | What a prepositional phrase draws once its parts are measured with
--- | its junction at a step (`Features.Layout.Phrase`; notation reference
--- | 2.8, P2-T03 rulings 3 and 5, owner rulings R2 and R6).
--- |
--- | The slant has a tail below the junction (G2c ruling 1). An adverb of
--- | the whole phrase at the corner keeps the mitered join, and a second
--- | adverb keeps the slant extension past its leg (G2c ruling 3).
+-- | What a phrase draws once its parts are measured at its junction.
+-- | The slant has a tail below the junction (G2c ruling 1, G4a ruling 5).
 -- | Kennedy's fit ("Drawing Trees", 1996) puts the object clear of the
 -- | slant and its dependents, including their rays and shelves. This
 -- | supplies the floor for centering a plain object's words and modifiers
--- | (`ObjectCenter`). Whole-phrase adverbs, forks and compound appositives
--- | keep the original object placement (G2c R18, rulings 5 and 7).
+-- | (`ObjectCenter`). Forks and compound appositives keep the original
+-- | placement, extended where the figure requires (G4a ruling 10).
 module Features.Layout.PhraseParts
   ( Parts
+  , PhraseAdverb
   , drawn
   , lineDrawn
   , lineEnds
   , objectDrawn
-  , objectStaysPut
   , leastObjectShift
   ) where
 
@@ -29,7 +24,7 @@ import Data.Maybe (Maybe(..), isJust, maybe, maybe')
 import Domain.Diagram (Part(..), PhraseBranch, Port(..), Role)
 import Domain.Diagram.Appositive (compoundOf)
 import Data.Either (Either)
-import Domain.Extent (CornerPoint, Extent, bandsOf, merge)
+import Domain.Extent (CornerPoint, Extent, merge)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry
   ( Offset(..)
@@ -41,6 +36,7 @@ import Domain.Geometry
   )
 import Domain.Reserve (Reserving, fitClear, sideOf)
 import Features.Layout.ConnectorLines (pendingSupportedBy)
+import Features.Layout.AdverbPlacing (Figure)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Hanging (Hanging, Hung)
 import Features.Layout.Junction (Drawn)
@@ -48,11 +44,13 @@ import Features.Layout.ObjectCenter
   ( Position
   , centerableSlot
   , centeredObject
+  , movedPosition
   , positionOn
   , wordsBegin
   )
 import Features.Layout.ObjectConnections (reconnectObject)
 import Features.Layout.ObjectInset (objectInset)
+import Features.Layout.Receiving (receivingShift, receivingWidth)
 import Features.Layout.Reserved (overlayClear, raysClear)
 import Features.Layout.PhraseLine
   ( Line
@@ -60,7 +58,6 @@ import Features.Layout.PhraseLine
   , slantExtent
   , slantShapes
   , stepsFrom
-  , stepsPast
   , tailSteps
   )
 import Features.Layout.Slant (slantWord)
@@ -75,28 +72,24 @@ type Parts =
   , size ∷ TextSize
   , steps ∷ Units
   , ofPreposition ∷ Hung
-  , ofPhrase ∷ Hung
+  , ofPhrase ∷ Maybe PhraseAdverb
   , object ∷ SlotParts
   , descenders ∷ Array (Array CornerPoint)
   , portWidth ∷ Units
   }
 
--- | The placements a refusal names: the object at its junction, and the
--- | first adverb of the whole phrase off the slant.
+type PhraseAdverb =
+  { figure ∷ Figure, adverb ∷ Fragment, objectMove ∷ Units }
+
+-- | The placements a ray refusal names.
 atJunction ∷ String
 atJunction = "a phrase's object at its junction"
 
 offSlant ∷ String
 offSlant = "an adverb off its phrase's slant"
 
--- | The preposition's word and line, the preposition's adverbs, the
--- | object moved clear of what hangs from the slant, and the adverbs of
--- | the whole phrase; its junction's step recorded before those of the
--- | phrases in its object. Refused by name if a shape of one piece meets
--- | a ray of another (P3-T02a ruling 3): first among all but the adverbs
--- | of the whole phrase, the object moved down the slant to its
--- | junction, then with them, hung off the slant there
--- | (`Features.Layout.Reserved`).
+-- | Draw the phrase's pieces, checking the rays at both placements
+-- | (P3-T02a ruling 3). Record its junction before the nested junctions.
 drawn ∷ Style → Parts → Either LayoutFailure Fragment
 drawn style parts = do
   placed ← connectedObject style parts
@@ -107,7 +100,7 @@ drawn style parts = do
   let beforeAdverbs = parts.ofPreposition.fragments <> lines <> [ object ]
   raysClear style atJunction (Array.cons word beforeAdverbs)
   whole ← overlayClear style offSlant word.anchors
-    (NonEmptyArray.cons' word (beforeAdverbs <> parts.ofPhrase.fragments))
+    (NonEmptyArray.cons' word (beforeAdverbs <> phraseFragments parts))
   pure (whole { junctions = Array.cons parts.steps object.junctions })
   where
   word = slantWord style parts.hanging parts.phrase.preposition
@@ -127,33 +120,21 @@ lineDrawn style parts =
   position = centeredAt style parts
   ends = lineOf style parts (maybe' oldEnd _.end position)
   oldEnd _ = objectEnd style parts
-  oldStart _ = (settingsOf style).wordPadding <> objectShift style parts
+  oldStart _ = (settingsOf style).wordPadding <> exceptionalShift style parts
   movedStart found = wordsBegin parts.object <> found.words
     <> negateUnits (xOf ends.junction)
 
--- | Where the slant and the horizontal end, with the adverbs of the whole
--- | phrase the parts hold.
+-- | The slant and horizontal as drawn.
 lineEnds ∷ Style → Parts → Line
 lineEnds style parts = lineOf style parts end
   where
   end = maybe' oldEnd _.end (centeredAt style parts)
   oldEnd _ = objectEnd style parts
 
--- | The object as drawn: moved right by its shift.
 objectDrawn ∷ Style → Parts → Fragment
 objectDrawn style parts = case centeredAt style parts of
   Just found → centeredObject parts.object found
   Nothing → shiftedObject style parts
-
--- | Whether the object stands in the same place whatever hangs from the
--- | slant: it moves right by the larger of its inset and Kennedy's fit
--- | of its branches and reservations after what hangs there
--- | (`objectShift`), and with no branches, rays or shelf there is nothing
--- | to fit, so it moves by its inset alone.
-objectStaysPut ∷ SlotParts → Boolean
-objectStaysPut object = Array.null (bandsOf (branchesExtent object))
-  && Array.null object.fragment.rays
-  && Array.null object.fragment.shelf
 
 -- | The least the object of a phrase drawn in the role moves right: what
 -- | its inset adds to the word padding.
@@ -168,56 +149,72 @@ connectedObject style parts =
     _, _ → pure (shiftedObject style parts)
 
 shiftedObject ∷ Style → Parts → Fragment
-shiftedObject style parts = shift (objectShift style parts)
+shiftedObject style parts = shift (exceptionalShift style parts)
   parts.object.fragment
 
 centeredAt ∷ Style → Parts → Maybe Position
 centeredAt style parts = positioned <$> centerableSlot parts.phrase
   where
-  positioned slot = positionOn style (width slot.port) parts.object
-    parts.descenders
-    (objectShift style parts)
-  width port = if port == LineEnd then parts.portWidth else mempty
+  positioned slot = movedPosition (figureMove parts)
+    ( positionOn style (width slot.port) parts.object parts.descenders
+        { words: floor, branches: max floor receiving }
+    )
+  floor = objectShift style parts
+  receiving = maybe floor (shiftFor style parts <<< _.figure)
+    parts.ofPhrase
+  width port = max receivingStretch
+    (if port == LineEnd then parts.portWidth else mempty)
+  receivingStretch = receivingWidth style parts.object
+    (map _.figure parts.ofPhrase)
+
+figureMove ∷ Parts → Units
+figureMove parts = maybe mempty _.objectMove parts.ofPhrase
+
+exceptionalShift ∷ Style → Parts → Units
+exceptionalShift style parts = objectShift style parts <> figureMove parts
 
 -- | Where the horizontal ends: at the end of the object's stretch, moved
 -- | right by the object's shift.
 objectEnd ∷ Style → Parts → Point
 objectEnd style parts = displace parts.object.fragment.anchors.right
-  (Offset { x: objectShift style parts, y: fromInt 0 })
+  (Offset { x: exceptionalShift style parts, y: fromInt 0 })
 
--- | The phrase's line, its horizontal ending at the point given.
 lineOf ∷ Style → Parts → Point → Line
 lineOf style parts end =
   { attachment
   , junction: stepsFrom attachment parts.steps
-  , slantEnd: stepsFrom attachment (slantSteps style parts)
+  , slantEnd: stepsFrom attachment (parts.steps <> tailSteps style)
   , end
   }
   where
   attachment = parts.hanging.attachment
 
--- | The floor from the inset and the fit of the branches and reservations.
 objectShift ∷ Style → Parts → Units
-objectShift style parts = maybe inset (max inset) fitted
+objectShift style parts = maybe fitWithInset (max fitWithInset) receiving
   where
   settings = settingsOf style
   inset = leastObjectShift style parts.hanging.role
   fitted = fitClear (sixteenthOfEm settings) (slantSide style parts)
     (reservedOf parts.object)
+  fitWithInset = maybe inset (max inset) fitted
+  receiving = case centerableSlot parts.phrase of
+    Just _ → Nothing
+    Nothing → exceptionalReceiving
+  exceptionalReceiving = map (shiftFor style parts <<< _.figure)
+    parts.ofPhrase
 
 slantSide ∷ Style → Parts → Record (Reserving (extent ∷ Extent))
 slantSide style parts = withStroke (sideOf hungFromSlant hung)
   where
-  hung = parts.ofPreposition.fragments <> parts.ofPhrase.fragments
-    <> prepositionBesideFork style parts
+  hung = parts.ofPreposition.fragments <> prepositionBesideFork style parts
+    <> Array.fromFoldable (map _.adverb parts.ofPhrase)
   line = lineOf style parts parts.object.fragment.anchors.right
   stroke = slantExtent style parts.hanging.role line
   hungFromSlant = foldl merge stroke (map _.extent hung)
   withStroke side = side
     { shapes = slantShapes style parts.hanging.role line <> side.shapes }
 
--- | The object as `objectShift` fits it: its branches' extent and shapes,
--- | and the whole object's rays and shelf.
+-- | The branches' extent and shapes, and the object's rays and shelf.
 reservedOf ∷ SlotParts → Record (Reserving (extent ∷ Extent))
 reservedOf object = (sideOf (branchesExtent object) object.branches)
   { rays = object.fragment.rays, shelf = object.fragment.shelf }
@@ -236,14 +233,13 @@ prepositionBesideFork style parts = case parts.phrase.object of
   word = slantWord style parts.hanging parts.phrase.preposition
     parts.size
 
--- | The tail ends below the junction unless an adverb of the whole phrase
--- | hangs there. Later whole-phrase adverbs keep their existing extension.
-slantSteps ∷ Style → Parts → Units
-slantSteps style parts = maybe withTail (max parts.steps <<< below)
-  parts.ofPhrase.lastSteps
+shiftFor ∷ Style → Parts → Figure → Units
+shiftFor style parts = receivingShift style parts.phrase parts.object
+
+phraseFragments ∷ Parts → Array Fragment
+phraseFragments parts = maybe [] fragments parts.ofPhrase
   where
-  withTail = parts.steps <> tailSteps style
-  below steps = if steps > parts.steps then stepsPast style steps else steps
+  fragments found = [ found.figure.upright, found.figure.rising, found.adverb ]
 
 xOf ∷ Point → Units
 xOf (Point point) = point.x

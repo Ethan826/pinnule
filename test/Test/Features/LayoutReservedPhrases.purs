@@ -6,15 +6,15 @@
 -- |
 -- | - the object hung at its junction (`Features.Layout.Junction`), with
 -- |   a ray of the preposition's adverb across the horizontal: refused;
--- | - the first adverb of the whole phrase hung off the slant
+-- | - the adverb of the whole phrase hung from its figure
 -- |   (`Features.Layout.AdverbPlacing`, `AdverbOffset`), with a ray of
 -- |   its own across the horizontal: refused;
 -- | - a slot's words joined with a branch whose ray runs up through them
 -- |   (`Features.Layout.Slot`; review 2, N2): refused.
 -- |
 -- | The ray starts a unit above the middle of the horizontal as the
--- | phrase draws it with no ray, and runs down across it: no search of
--- | the phrase's sees rays, so the phrase stands as it did.
+-- | phrase draws it with no ray, and runs down across it. That placement
+-- | still fails the reserved-ray check with the figure.
 module Test.Features.LayoutReservedPhrases
   ( layoutReservedPhrasesSpec
   ) where
@@ -35,17 +35,18 @@ import Domain.Diagram
   , Role(..)
   , Slot
   )
-import Domain.Fragment (Fragment)
+import Domain.Fragment (Fragment, lower, overlayAll, shift)
 import Domain.Geometry (Point(..), divideRoundingDown, fromInt)
 import Domain.Primitive (Primitive(..), Segment)
 import Domain.Shear (Heading(..), Ray, rayFrom)
 import Features.Layout.Branch (measuresOf)
-import Features.Layout.Failure (LayoutFailure, reservedCrossed)
+import Features.Layout.Failure (LayoutFailure, reservedCrossed, unplaceable)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Phrase (Measures, hungPhrase)
 import Features.Layout.Within (topOf)
 import Test.Deferred (deferred)
 import Features.Layout.Slot (slotFragmentWith)
+import Features.Layout.Style (Style, settingsOf)
 import Test.Features.LayoutReservedPlacements (boxFragment, connectorWidth)
 import Test.Generators (at)
 import Test.LayoutFixtures (referenceStyle)
@@ -59,10 +60,13 @@ layoutReservedPhrasesSpec =
       $ deferred \_ → rayedPhrase "just" withAdverb
           `shouldEqual` Right
             (Left (refused "a phrase's object at its junction"))
-    it "refuses an adverb off the slant whose ray crosses the line"
+    it "refuses a phrase figure whose adverb's ray crosses the line"
       $ deferred \_ → rayedPhrase "quickly" adverbOfPhrase
           `shouldEqual` Right
             (Left (refused "an adverb off its phrase's slant"))
+    it "refuses an unrelated shape touching the rising side near its foot"
+      $ deferred \_ → contactWithFigure unit `shouldEqual` Right
+          (Left (unplaceable { phrase: "in town", adverb: "quickly" }))
     it "refuses a slot's words across a ray of its branch"
       $ deferred \_ → wordsAcross unit
           `shouldEqual` Right
@@ -97,11 +101,31 @@ wordsAcross _ = do
 refused ∷ String → LayoutFailure
 refused placement = reservedCrossed { placement }
 
+-- | The extra box is centered on the rising side, ten (20, -21)
+-- | steps from the adverb's attachment. It is beyond the upright's gap
+-- | and stays on the rising side at every possible depth.
+contactWithFigure ∷ Unit → Either String (Either LayoutFailure Fragment)
+contactWithFigure _ = do
+  style ← force referenceStyle
+  let measures = withContact style (measuresOf (topOf style) Nothing)
+  pure (hungPhrase measures style hanging adverbOfPhrase)
+  where
+  hanging = { attachment: at 0 0, role: Secondary, support: UnderWords Primary }
+
+withContact ∷ Style → Measures → Measures
+withContact style measures = measures { hang = hang }
+  where
+  hang hanging branch = added hanging <$> measures.hang hanging branch
+  added hanging fragment = overlayAll fragment.anchors
+    (NonEmptyArray.cons' fragment [ moved hanging.attachment ])
+  moved (Point point) = lower (settingsOf style).bandHeight point.y
+    (shift point.x (boxFragment style 199 (-211) 201 (-209)))
+
 -- | "in town", "just" hanging from the preposition's slant.
 withAdverb ∷ PhraseBranch
 withAdverb = (phrase "in" "town") { dependents = [ slant "just" ] }
 
--- | "in town", "quickly" hanging off the slant at the junction.
+-- | "in town", "quickly" hanging from the whole-phrase figure.
 adverbOfPhrase ∷ PhraseBranch
 adverbOfPhrase = (phrase "in" "town")
   { phraseDependents = [ slant "quickly" ] }

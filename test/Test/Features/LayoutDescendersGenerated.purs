@@ -23,6 +23,7 @@ import Domain.Geometry (fromInt)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
+import Effect.Class (liftEffect)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
@@ -32,8 +33,8 @@ import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.LayoutFixtures (laidOut)
 import Test.Metrics (Ink, descendingMetrics)
 import Test.PhraseAnalysisGenerators (genPhrases)
-import Test.QuickCheck (Result, (===))
-import Test.Sampled (SampledGroup, Sizes, property)
+import Test.QuickCheck (Result, mkSeed, quickCheckGenWithSeed, (===))
+import Test.Sampled (SampledGroup, Sizes, property, sampled)
 
 layoutDescendersGenerated ∷ SampledGroup
 layoutDescendersGenerated =
@@ -41,17 +42,25 @@ layoutDescendersGenerated =
   , checks:
       [ property sizes "phrases clear the descenders on their lines"
           (holds <$> genPhrases)
+      , sampled regressionSizes "keeps the R13 phrase descender witness"
+          fixedWitness
       , property sizes "coordinated modifiers clear the descenders"
           (holds <$> genCoordinated)
       , property sizes "forks' lines clear their descenders"
           (holds <$> genCompounds)
       ]
   }
+  where
+  fixedWitness runs = liftEffect
+    (quickCheckGenWithSeed (mkSeed 1031051334) runs (holds <$> genPhrases))
 
 -- | 100 analyses of each kind in the slow tier, and 4 in the fast tier,
 -- | which draws each kind in about a second.
 sizes ∷ Sizes
 sizes = { small: 4, full: 100 }
+
+regressionSizes ∷ Sizes
+regressionSizes = { small: 1, full: 1 }
 
 -- | Ink for four of the five letters the generators write words from
 -- | (`Test.LayoutGenerators.genLongWord`; M has none): a from before its

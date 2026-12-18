@@ -17,6 +17,7 @@ module Domain.Slope
   , connector
   , forkArm
   , complementTick
+  , phraseFigure
   , modifierDimensions
   , connectorDimensions
   , forkDimensions
@@ -42,7 +43,12 @@ type NormalCoefficients = { x ∷ Int, y ∷ Int }
 type EuclideanStep = { remainder ∷ Int, x ∷ Int, y ∷ Int }
 
 -- | A connector is upright in the same shear as a modifier slant.
-type SlopeTable = { shared ∷ Slope, forkArm ∷ Slope, complementTick ∷ Slope }
+type SlopeTable =
+  { shared ∷ Slope
+  , forkArm ∷ Slope
+  , complementTick ∷ Slope
+  , phraseFigure ∷ Slope
+  }
 
 -- | A directed axis with its Euclidean length.
 type Axis = { x ∷ Int, y ∷ Int, length ∷ Int }
@@ -70,6 +76,7 @@ slopes =
   { shared: thirtyThreeFiftySix
   , forkArm: threeFour
   , complementTick: fortyEightFiftyFive
+  , phraseFigure: twentyTwentyOne -- G4a ruling 3
   }
 
 modifierSlant ∷ Slope
@@ -83,6 +90,9 @@ forkArm = slopes.forkArm
 
 complementTick ∷ Slope
 complementTick = slopes.complementTick
+
+phraseFigure ∷ Slope
+phraseFigure = slopes.phraseFigure
 
 modifierDimensions ∷ Dimensions
 modifierDimensions = dimensions modifierSlant
@@ -112,11 +122,12 @@ bezoutNormal (Slope slope) = slope.normal
 -- | Twice the LCM of the lengths holds half a width in every stroke's
 -- | unit normal exactly, including half units for level and upright lines.
 cornerScaleFor ∷ SlopeTable → Int
-cornerScaleFor table = 2 * lcm shared (lcm arm tick)
+cornerScaleFor table = 2 * lcm shared (lcm arm (lcm tick figure))
   where
   shared = (dimensions table.shared).length
   arm = (dimensions table.forkArm).length
   tick = (dimensions table.complementTick).length
+  figure = (dimensions table.phraseFigure).length
 
 -- | The shear multiplies a y-coordinate by run / fall.
 shearedScaleFor ∷ SlopeTable → Int

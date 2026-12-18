@@ -16,7 +16,7 @@ import Prelude
 import Data.Array as Array
 import Data.Either (either)
 import Data.Maybe (maybe)
-import Domain.Geometry (toBigInt)
+import Domain.Geometry (Point(..), toBigInt)
 import Domain.Primitive
   ( Label
   , Segment
@@ -29,7 +29,7 @@ import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingShapes (placedStroke)
 import Test.Overlap (Polygon, inParts, strokeRectangle, unitAtScale)
-import Test.OverlapMargin (apartBy)
+import Test.OverlapMargin (apartBy, apartByFigure)
 
 -- | A descender box as a rectangle in oracle parts, and its character.
 type Descender = { character ∷ String, polygon ∷ Polygon }
@@ -62,8 +62,17 @@ marginOf label = negate (negate (toBigInt label.fontSize) / sixteen)
 
 tooNear ∷ BigInt → Descender → Segment → String → Boolean
 tooNear margin descender slant _ = maybe false
-  (not <<< apartBy margin descender.polygon)
+  (not <<< clearance margin descender.polygon)
   (strokeRectangle slant)
+  where
+  Point from = slant.from
+  Point to = slant.to
+  run = toBigInt to.x - toBigInt from.x
+  fall = toBigInt from.y - toBigInt to.y
+  clearance =
+    if run > zero && run * BigInt.fromInt 21 == fall * BigInt.fromInt 20 then
+      apartByFigure
+    else apartBy
 
 faultOf ∷ BigInt → Label → Segment → Descender → String
 faultOf margin label slant descender = (placedStroke slant).name

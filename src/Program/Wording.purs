@@ -6,6 +6,7 @@
 module Program.Wording
   ( alternativeAt
   , misplacedLine
+  , tooManyPhraseAdverbsLine
   , connectorLine
   , armLine
   ) where
@@ -50,6 +51,12 @@ misplacedLine misplaced = alternativeAt misplaced.alternative <> "."
   <> misplaced.path
   <> ": "
   <> misplacedWording misplaced.found
+
+-- | The phrase at which the print's single-adverb limit is exceeded.
+tooManyPhraseAdverbsLine ∷ { alternative ∷ Int, path ∷ String } → String
+tooManyPhraseAdverbsLine place = alternativeAt place.alternative <> "."
+  <> place.path
+  <> ": the print draws one adverb of a whole phrase and no more"
 
 -- | The unsupported run of a fork arm, in whole units.
 armLine ∷ Int → { x ∷ BigInt, y ∷ BigInt } → String

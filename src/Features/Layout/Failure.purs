@@ -1,7 +1,6 @@
 -- | What keeps layout from drawing a diagram: a word holding a character
 -- | the font cannot measure (T04 ruling 2), a prepositional phrase whose
--- | first adverb of the whole phrase no offset can hang clear of the
--- | stroke that joins it to the junction (P2-T03, review round 4, F1),
+-- | adverb of the whole phrase no depth can hang clear (G4a ruling 8),
 -- | a placement that would put a shape across a ray reserved for a
 -- | connector, which no move it makes can clear (P3-T02a ruling 3), or a
 -- | relative clause whose connector cannot be hung

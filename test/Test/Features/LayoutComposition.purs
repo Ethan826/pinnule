@@ -33,12 +33,12 @@ layoutCompositionSpec = describe "Features.Layout, composition (R3)" do
     -- "dog" advances 2880. The first slanted label reaches only 3250
     -- at the end of the divider's last band (y = 1600), so "dog"'s end
     -- at 3280 sets the divider at 4155 and "barks" starts at 5030.
-    -- The slant's label reaches x = 126588/13, or 92409240 parts,
-    -- beneath the predicate's line.
+    -- The slant's label reaches x = 126588/13 beneath the predicate.
+    -- Its x in corner parts is 126588 × (275210/13) = 2679867960.
     (lastDividerAndWords <$> drawnDiagram fixtureSettings underPredicate)
       `shouldEqual` withStrokes underPredicateParts
     (farthestSlantedReach <$> drawnDiagram fixtureSettings underPredicate)
-      `shouldEqual` pure (Just (BigInt.fromInt 92409240))
+      `shouldEqual` pure (Just (BigInt.fromInt 126588 * BigInt.fromInt 21170))
   it "lets a predicate's slant push the next slot only in deep bands"
     $ deferred \_ → do
         -- "dogs" ends at 4240, so its divider is at 5115. The first

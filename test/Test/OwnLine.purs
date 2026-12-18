@@ -118,41 +118,40 @@ positionsHangingFrom segments own =
     guard (hangsFrom own segment || isWholePhraseSlant segments own segment)
       $> position
 
--- | Whole-phrase adverbs can start at a corner's across-slant connector.
--- | For a coordination, the parallel upper strokes join that first
--- | slant on the same dashed line. They clear the same descenders.
+-- | The rising side of the whole-phrase figure joins the object's line
+-- | and its adverb's slant at opposite ends (G4a). Like a hanging slant,
+-- | each must clear the glyph descenders, measured separately from the
+-- | empty descender zone of the level label's bounding box.
 isWholePhraseSlant ∷ Array Segment → Segment → Segment → Boolean
-isWholePhraseSlant segments own candidate =
-  ownRun.y == zero && run.x > zero && run.x * fall == run.y * runPart
-    && Array.any fromBridge segments
+isWholePhraseSlant segments own candidate = Array.any belongsToFigure segments
   where
   ownRun = offsetFrom own.from own.to
-  run = offsetFrom candidate.from candidate.to
-  fromBridge bridge = acrossBridge bridge && linksTo bridge.to
-  acrossBridge bridge = bridge.from == own.from && bridgeRun.x < zero
-    && negate bridgeRun.x * runPart == bridgeRun.y * fall
+  belongsToFigure rising = joinsLine rising
+    && Array.any (uprightTo rising) segments
+    && Array.any (slantsFrom rising) segments
+    && (candidate == rising || slantsFrom rising candidate)
+  joinsLine rising = ownRun.y == zero && side.x > zero
+    && side.x * BigInt.fromInt 21 == negate side.y * BigInt.fromInt 20
+    && landing.y == zero
+    && landing.x > zero
+    && landing.x <= ownRun.x
+    && strokePattern rising.stroke == Solid
     where
-    bridgeRun = offsetFrom bridge.from bridge.to
-  linksTo foot = candidate.from == foot || Array.any (groupWith foot) segments
-  groupWith foot first = first.from == foot
-    && offsetFrom first.from first.to == run
-    && Array.any (joinsBoth first) segments
-  joinsBoth first dash = strokePattern dash.stroke /= Solid
-    && (offsetFrom dash.from dash.to).y == zero
-    && crossesAt dash first
-    && crossesAt dash candidate
-
-crossesAt ∷ Segment → Segment → Boolean
-crossesAt dash slant = down >= zero && down <= length
-  && intersection >= zero
-  && intersection <= length * run.x
-  where
-  run = offsetFrom dash.from dash.to
-  start = offsetFrom dash.from slant.from
-  slanted = offsetFrom slant.from slant.to
-  length = slanted.y
-  down = negate start.y
-  intersection = start.x * length + down * slanted.x
+    side = offsetFrom rising.from rising.to
+    landing = offsetFrom own.from rising.to
+  uprightTo rising upright = upright.to == rising.from
+    && uprightRun.x == zero
+    && uprightRun.y > zero
+    && top.x < zero
+    && top.y < zero
+    && strokePattern upright.stroke == Solid
+    where
+    uprightRun = offsetFrom upright.from upright.to
+    top = offsetFrom own.from upright.from
+  slantsFrom rising slant = slant.from == rising.from && slantRun.x > zero
+    && slantRun.x * fall == slantRun.y * runPart
+    where
+    slantRun = offsetFrom slant.from slant.to
 
 -- | Whether the stroke is parallel to the label, its center line exactly
 -- | the gap below the baseline, and it runs from before the label's

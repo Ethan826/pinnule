@@ -31,19 +31,23 @@ slopeSpec = describe "Domain.Slope" do
       , { run: 20, fall: 21, length: 29 }
       , { run: 48, fall: 55, length: 73 }
       ]
+    dimensions slopes.phraseFigure `shouldEqual`
+      { run: 20, fall: 21, length: 29 }
   it "lists only right triangles" $ deferred \_ → do
     for_ (map dimensions allSlopes) checkTriangle
   it "runs more than half its fall on every slope" $ deferred \_ → do
     for_ (map dimensions allSlopes) checkRun
   it "uses the coarsest corner scale for both role tables" $ deferred \_ → do
-    cornerScaleFor slopes `shouldEqual` 9490
+    -- Twice the LCM of 65, 5, 73 and 29 is 275210 (G4a R12).
+    cornerScaleFor slopes `shouldEqual` 275210
     cornerScaleFor swap `shouldEqual` 275210
   it "holds half an odd stroke width across each slope exactly" $ deferred \_ →
     do
       for_ [ slopes, swap ] checkCorners
   it "holds sheared corners exactly at both prescribed scales" $ deferred \_ →
     do
-      shearedScaleFor slopes `shouldEqual` 531440
+      -- 275210 corner parts times the modifier fall of 56.
+      shearedScaleFor slopes `shouldEqual` 15411760
       shearedScaleFor swap `shouldEqual` 15411760
   it "gives the directed, perpendicular axes of each slope" $ deferred \_ → do
     for_ allSlopes checkAxes
@@ -65,7 +69,8 @@ checkTriangle { run, fall, length } =
 
 checkCorners ∷ SlopeTable → Aff Unit
 checkCorners table =
-  for_ [ table.shared, table.forkArm, table.complementTick ] check
+  for_ [ table.shared, table.forkArm, table.complementTick, table.phraseFigure ]
+    check
   where
   scale = cornerScaleFor table
   width = 7
@@ -89,4 +94,5 @@ swap =
   { shared: thirtyThreeFiftySix
   , forkArm: twentyTwentyOne
   , complementTick: fortyEightFiftyFive
+  , phraseFigure: twentyTwentyOne
   }

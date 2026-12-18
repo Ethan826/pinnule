@@ -7,9 +7,8 @@
 -- | at every depth and for every kind of branch. The legs leave the
 -- | principal in the author's order, the first ahead of the principal's
 -- | word if it passes an em / 16 clear of it there and otherwise below
--- | it, and each later one below that word and the dependents before it,
--- | those the caller has already hung included (a phrase's first adverb
--- | of the whole phrase, `Features.Layout.PhraseAdverbs`); the principal
+-- | it, and each later one below that word and the dependents before it;
+-- | the principal
 -- | runs on past its last leg by the slant extension. Every leg and
 -- | dependent slant, to any depth, is drawn in the role of the slant the
 -- | branch hangs from (ruling 3).
@@ -25,7 +24,6 @@ module Features.Layout.Hanging
   , principalOf
   , hungSlant
   , dependentsFrom
-  , dependentsAfter
   , pastLeg
   , branchRole
   , hasDependents
@@ -142,20 +140,9 @@ hungSlant hang style hanging slant = do
 dependentsFrom
   ∷ HangBranch → Style → Principal → Array Branch → Either LayoutFailure Hung
 dependentsFrom hang style principal dependents =
-  dependentsAfter hang style principal none dependents
+  foldM (hangNext hang style principal) none dependents
   where
   none = { fragments: [], lastSteps: Nothing, bottom: Nothing }
-
--- | Each dependent hung in turn after those already hung, below them all.
-dependentsAfter
-  ∷ HangBranch
-  → Style
-  → Principal
-  → Hung
-  → Array Branch
-  → Either LayoutFailure Hung
-dependentsAfter hang style principal hung dependents =
-  foldM (hangNext hang style principal) hung dependents
 
 -- | The principal's length that runs the extension past a leg leaving
 -- | `steps` down it.

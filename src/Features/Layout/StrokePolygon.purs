@@ -6,7 +6,6 @@ module Features.Layout.StrokePolygon
   , uprightPolygon
   , levelPolygon
   , slantPolygon
-  , acrossPolygon
   , slantPolygonWith
   , risingPolygonWith
   , acrossPolygonWith
@@ -43,9 +42,6 @@ levelPolygon = aroundNormal cornerScale levelNormal
 
 slantPolygon ∷ Segment → Array CornerPoint
 slantPolygon = slantPolygonWith cornerScale modifierSlant
-
-acrossPolygon ∷ Segment → Array CornerPoint
-acrossPolygon = acrossPolygonWith cornerScale modifierSlant
 
 slantPolygonWith ∷ Int → Slope → Segment → Array CornerPoint
 slantPolygonWith scale slope = aroundNormal scale across

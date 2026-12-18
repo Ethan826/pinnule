@@ -2,12 +2,6 @@
  "format": 2,
  "about": "Ledger of the fidelity check (scripts/fidelity.mjs): every departure from the print that today's drawings make. Each group names a sentence, a fact, a measure and the reason with the task that removes it, and lists its parts by their place in parts.json, role and word, with the place on the part where one part is measured more than once. Entries are only removed; each must be in departures-start.json, reason included. G5 empties this file and deletes it with departures-start.json. \"format\": 2 is there because every JSON file under docs/ must carry it (scripts/format-version.test.mjs).",
  "entries": [
-  { "sentence": "C07", "fact": "F4", "measure": "word's center minus the stretch's center", "reason": "word 1.17 tall letters right of its stretch's center; G2",
-    "parts": ["6: level word atmosphere"] },
-  { "sentence": "C07", "fact": "F16", "measure": "hangs from a triangle under the corner", "reason": "no triangle under the corner; G4",
-    "parts": ["5: adverb of a whole phrase only"] },
-  { "sentence": "C07", "fact": "F7", "measure": "depth past the line", "reason": "no tail past the object's line; G2",
-    "parts": ["4: preposition in"] },
   { "sentence": "C08", "fact": "F4", "measure": "word's center minus the stretch's center", "reason": "word 1.51 tall letters left of its stretch's center; G2",
     "parts": ["0: level word Bridge"] },
   { "sentence": "C09", "fact": "F4", "measure": "word's center minus the stretch's center", "reason": "words off their stretches' centers, 2.18 left and 1.24 right; G2",

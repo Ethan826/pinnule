@@ -5,9 +5,9 @@
 -- | - a fork's arms are not modifier slants and are never moved for
 -- |   descenders (owner ruling R2), though a neighboring slot's ink lies
 -- |   over them;
--- | - a phrase's adverb set off a descender 100000 deep, under an object
--- |   that does not move with it, skips each forbidden run whole.
--- |   Stepping one offset at a time, it took 25 s.
+-- | - a whole-phrase figure clears a descender 100000 deep, with the
+-- |   centered object's words moving as the receiving line grows.
+-- |   The search skips steps at which the upright still meets the ink.
 -- |
 -- | That search is arithmetic and measures no text, so it is timed, but
 -- | against a reference rather than a clock (P3-T01b ruling 2): in this
@@ -46,7 +46,17 @@ import Domain.Diagram
 import Effect (Effect)
 import Effect.Class (liftEffect)
 import Test.Deferred (deferred)
-import Test.DescendersLayout (deepInk, drawnWith, faultsOf, hangingXs, ink)
+import Test.DescendersLayout
+  ( deepInk
+  , drawnWith
+  , faultsOf
+  , figureDepth
+  , hangingXs
+  , ink
+  , receivingAttachmentClear
+  , whole
+  , wordFromLanding
+  )
 import Test.Metrics (Ink)
 import Test.LayoutDiagrams (clause, slotOf)
 import Test.Spec (Spec, describe, it)
@@ -88,14 +98,32 @@ layoutDescendersBoundsSpec =
             `shouldEqual` map hangingXs (drawnWith [] gThenFork)
     it "sets a phrase's adverb off a deep descender within 6 references"
       $ deferred \_ → do
-          -- a's ink runs from 200000 before its origin to 5000 past it
-          -- and 100000 down, so the adverb's slant clears it only once
-          -- its top lies the margin below the box: about 33000 steps of
-          -- (-4, 3).
+          -- R12: at landing L the deep rectangle must move until its left
+          -- edge is L + ceil(100 + 37.5 × 21 / 29) = L + 128. At depth
+          -- 2079, L = 1650, so the ink starts at 1778. It lies across the
+          -- entire height of m's box. Its rightmost corner is at
+          -- 395 + (960 × 33 + 1280 × 56) / 65 = 1985.154, which needs
+          -- another 102 units (margin and angle allowance). The first
+          -- ink start beyond 2087.154 is 2098, sixteen steps further.
+          -- At fifteen steps it is 2078. Depth: 2079 + 16 × 21 = 2415.
           timed ← liftEffect timedRounds
           compared timed `shouldEqual`
             { drawn: true, withinRatio: true, ratio: ratioOf timed }
           faultsOf [ deepA ] deep `shouldEqual` Right []
+          map figureDepth (drawnWith [ deepA ] deep)
+            `shouldEqual` Right (Just (whole 2415))
+          map (wordFromLanding "ab") (drawnWith [ deepA ] deep)
+            `shouldEqual` Right (Just (whole 200128))
+    it "keeps a receiving modifier clear when the deep figure is lowered"
+      $ deferred \_ → do
+          -- The modifier sits on the same receiving stretch. The deep
+          -- ink still binds the figure sixteen steps below its first
+          -- depth, and the modifier must clear the rising side there.
+          map figureDepth (drawnWith [ deepA ] (deepWith [ "n" ]))
+            `shouldEqual` Right (Just (whole 2415))
+          map (receivingAttachmentClear "n")
+            (drawnWith [ deepA ] (deepWith [ "n" ]))
+            `shouldEqual` Right (Just true)
 
 -- | Whether every drawing was drawn, and whether the smallest deep time
 -- | is at most the ratio allowed of the smallest reference time; with
@@ -173,14 +201,17 @@ gThenFork = ClauseDiagram
 
 -- | "v" with "in ab", its object plain, and "m" modifying the whole phrase.
 deep ∷ Diagram
-deep = clause (slotOf "s" [])
+deep = deepWith []
+
+deepWith ∷ Array String → Diagram
+deepWith modifiers = clause (slotOf "s" [])
   { words: NonEmptyArray.singleton "v"
   , branches:
       [ Phrase
           { role: Secondary
           , preposition: "in"
           , dependents: []
-          , object: Plain (slotOf "ab" [])
+          , object: Plain (slotOf "ab" modifiers)
           , phraseDependents:
               [ Slant { role: Secondary, word: "m", dependents: [] } ]
           }

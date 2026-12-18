@@ -1,17 +1,7 @@
--- | A phrase whose first adverb no offset can hang (review round 4, F1).
--- | All words advance 10 units, ascent 1 and descent 0, with both line
--- | widths 150 and both gaps 76. The synthetic divider lengths are
--- | fixed so varying the tall letter isolates the adverb's start.
--- |
--- | "In" runs past the junction to the leg of "also". Moving "only"
--- | across the slant extends its connector but does not change the
--- | normal gap of 76 or the word's position down its own slant.
--- | Its possible starts project to 133 and 198, successive points
--- | with 56x - 33y = 65 × 76. At a tall letter of 165 the nearest
--- | point is 133, leaving 58 past the connector's half-width of 75
--- | for a clearance of 102. At 166, the nearest is 198, leaving 123.
--- | The first case refuses the phrase by name and prints the reason
--- | for its alternative. The second draws without a clearance fault.
+-- | At T=165, 0.3 T rounds to 66 units (a tie upward). The upright's
+-- | half width is 75, so it crosses the object's line at its corner
+-- | whatever the depth. At T=1120 the offset is 330 and the figure draws.
+-- | Both fixtures keep the review's metric, stroke and gap settings.
 module Test.Features.LayoutPhraseUnplaceable
   ( layoutPhraseUnplaceableSpec
   ) where
@@ -26,11 +16,12 @@ import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Data.Variant (Variant, inj)
 import Domain.FontInstance (defaultInstance)
-import Domain.Geometry (fromInt)
+import Domain.Geometry (Units, fromInt)
 import Domain.Grammar (Analysis)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (MeasureErrors, TextMetrics, mkLength, noLength)
 import Features.Layout (layout)
+import Features.Layout.AdverbDepth (searchDepth)
 import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Settings (MarkLength(..))
 import Features.Layout.Style
@@ -42,7 +33,7 @@ import Features.Layout.Style
   )
 import Features.Notation (diagrams)
 import Features.Validate (ValidAnalysis)
-import Program.Render (documentsFor)
+import Program.Render (checkedAnalysis, documentsFor)
 import Test.AnalysisEncoding (encodedAnalysis)
 import Test.Analyses
   ( adverbPhrase
@@ -72,14 +63,41 @@ layoutPhraseUnplaceableSpec =
     it "gives the refusal as the renderer's line for its alternative"
       $ deferred \_ →
           map renderedWith (styledWith 165) `shouldEqual` Right (Left [ line ])
-    it "draws it with tall letter 166, leaving 123 after the connector"
+    it "draws it with the reference tall letter"
       $ deferred \_ → do
-          map (faultsIn 166) (styledWith 166) `shouldEqual` Right (Just [])
+          map (faultsIn 1120) (styledWith 1120) `shouldEqual` Right (Just [])
+    it "includes the last permitted lattice step"
+      $ deferred \_ → searchDepth "refused" (fromInt 5) [] (clearFrom 5)
+          `shouldEqual` Right (fromInt 5)
+    it "refuses when the first clear step is beyond the inclusive bound"
+      $ deferred \_ → searchDepth "refused" (fromInt 5) [] (clearFrom 6)
+          `shouldEqual` Left "refused"
+    it "takes the least clear step outside a shelf's forbidden interval"
+      $ deferred \_ →
+          searchDepth "refused" (fromInt 5)
+            [ { after: fromInt 1, before: fromInt 3 } ]
+            (clearFrom 2)
+            `shouldEqual` Right (fromInt 3)
+    it "accepts multiple adverbs of the preposition alone"
+      $ deferred \_ →
+          map (const true)
+            (checkedAnalysis (encodedAnalysis (twoAdverbs false)))
+            `shouldEqual` Right true
+    it "refuses two whole-phrase adverbs in a later alternative"
+      $ deferred \_ →
+          checkedAnalysis (encodedAnalysis (twoAdverbs true)) `shouldEqual` Left
+            [ "alternatives[1].predicate.verb.modifiers[0].phrase: "
+                <> "the print draws one adverb of a whole phrase and no more"
+            ]
   where
   unhung = inj (Proxy ∷ Proxy "unplaceable")
     { phrase: "in pond", adverb: "only" }
   line = "alternatives[0]: no offset hangs \"only\" clear of the lines "
     <> "of the phrase \"in pond\""
+
+clearFrom ∷ Int → Units → Either String (Maybe Units)
+clearFrom minimum step = Right
+  (if step >= fromInt minimum then Just step else Nothing)
 
 -- | The reviewer's settings, with explicit divider lengths.
 settingsWith ∷ Unit → Settings
@@ -101,7 +119,7 @@ settingsWith _ = reference
 styledWith ∷ Int → Either String Styled
 styledWith tall = do
   style ← lmap show (mkStyle (metricsOf tall) (settingsWith unit) ∷ Refused)
-  decoded ← lmap show (decodedAnalysis (encodedAnalysis onlyAlsoIn))
+  decoded ← lmap show (decodedAnalysis (encodedAnalysis onlyIn))
   valid ← lmap show (validated decoded)
   pure { style, valid }
 
@@ -141,15 +159,29 @@ renderedWith styled =
     , embeddedFont: Nothing
     }
 
--- | "Birds fly only also in pond.": "only" and "also" modify the whole
+-- | "Birds fly only in pond.": "only" modifies the whole
 -- | phrase "in pond" on the verb.
-onlyAlsoIn ∷ Analysis
-onlyAlsoIn = analysisOf "Birds fly only also in pond." [] clause
+onlyIn ∷ Analysis
+onlyIn = analysisOf "Birds fly only in pond." [] clause
   where
   clause = clauseOf (phrase "Birds" []) (verb "fly" []) Nothing [ inPond ]
   inPond = onVerb (prepPhraseWith words (phrase "pond" []))
   words =
     { preposition: "in"
     , ofPreposition: []
-    , ofPhrase: [ adverbPhrase "only" [], adverbPhrase "also" [] ]
+    , ofPhrase: [ adverbPhrase "only" [] ]
     }
+
+twoAdverbs ∷ Boolean → Analysis
+twoAdverbs later = analysisOf "Birds fly only also in pond." alternatives
+  (clause false)
+  where
+  alternatives = if later then [ clause true ] else []
+  clause whole = clauseOf (phrase "Birds" []) (verb "fly" []) Nothing
+    [ onVerb (prepPhraseWith (words whole) (phrase "pond" [])) ]
+  words whole =
+    { preposition: "in"
+    , ofPreposition: if whole then [] else adverbs
+    , ofPhrase: if whole then adverbs else []
+    }
+  adverbs = [ adverbPhrase "only" [], adverbPhrase "also" [] ]

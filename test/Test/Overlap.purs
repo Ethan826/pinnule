@@ -1,6 +1,6 @@
 -- | Exact overlap of convex polygons for the clearance tests. One unit
--- | has 9490 parts, twice the LCM of 5, 65 and 73. Half a stroke width
--- | along any of the three print slopes has whole coordinates at this scale,
+-- | has 275210 parts, twice the LCM of 5, 65, 73 and 29. Half a stroke width
+-- | along any of the four print slopes has whole coordinates at this scale,
 -- | never rounded (T03 F3). The decision is the separating axis test
 -- | (de Berg et al., Computational Geometry, 3rd ed., 2008; Gottschalk,
 -- | Lin and Manocha, "OBBTree", SIGGRAPH 1996): two convex polygons are
@@ -37,6 +37,7 @@ import Domain.Primitive
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.OverlapDirections (exactLength)
 
 type Vertex = { x ∷ BigInt, y ∷ BigInt }
 
@@ -162,9 +163,9 @@ inParts ∷ Point → Vertex
 inParts (Point point) =
   { x: partsPerUnit * toBigInt point.x, y: partsPerUnit * toBigInt point.y }
 
--- | Twice the least common multiple of the three print slope lengths.
+-- | Twice the least common multiple of the four print slope lengths.
 partsPerUnit ∷ BigInt
-partsPerUnit = BigInt.fromInt 9490
+partsPerUnit = BigInt.fromInt 275210
 
 halfParts ∷ BigInt
 halfParts = partsPerUnit / (one + one)
@@ -189,40 +190,6 @@ sideOffset width along = exactLength along >>= offsetOver
         Just (dividedBy length)
     | otherwise = Nothing
   dividedBy length = { x: x / length, y: y / length }
-
-exactLength ∷ Vertex → Maybe BigInt
-exactLength vector
-  | vector.x == zero && vector.y == zero = Nothing
-  | vector.x == zero = absoluteLength vector.y
-  | vector.y == zero = absoluteLength vector.x
-  | otherwise = slopedLength vector
-
-slopedLength ∷ Vertex → Maybe BigInt
-slopedLength vector = Array.head
-  (Array.mapMaybe (lengthAlong vector) directions)
-
-absoluteLength ∷ BigInt → Maybe BigInt
-absoluteLength length = Just (abs length)
-
-directions ∷ Array { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt }
-directions = Array.concatMap withPerpendicular
-  [ direction 3 4 5, direction 33 56 65, direction 48 55 73 ]
-  where
-  direction x y length =
-    { x: BigInt.fromInt x, y: BigInt.fromInt y, length: BigInt.fromInt length }
-  withPerpendicular slope = [ slope, slope { x = slope.y, y = slope.x } ]
-
-lengthAlong
-  ∷ Vertex → { x ∷ BigInt, y ∷ BigInt, length ∷ BigInt } → Maybe BigInt
-lengthAlong vector direction = withOffsets (abs vector.x) (abs vector.y)
-  where
-  withOffsets run fall
-    | run * direction.y == fall * direction.x = projectedLength run
-    | otherwise = Nothing
-  projectedLength run = Just (direction.length * run / direction.x)
-
-abs ∷ BigInt → BigInt
-abs value = if value < zero then negate value else value
 
 shift ∷ Vertex → Vertex → Vertex
 shift point offset = { x: point.x + offset.x, y: point.y + offset.y }

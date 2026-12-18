@@ -176,4 +176,4 @@ five ∷ BigInt
 five = BigInt.fromInt 65
 
 ten ∷ BigInt
-ten = BigInt.fromInt 9490
+ten = BigInt.fromInt 275210 -- twice LCM(5, 65, 73, 29), G4a R12

@@ -10,6 +10,7 @@ import Domain.Extent
   , bandExtent
   , bandsOf
   , extentOf
+  , rectangleExtent
   , fit
   , merge
   , noExtent
@@ -67,6 +68,10 @@ extentSpec = describe "Domain.Extent, Kennedy's fit and merge" do
       [ entry (-1) (-1) 0, entry 0 (-1) 2, entry 1 (-1) 3 ]
   it "occupies nothing for a band height of zero" do
     extentOf (fromInt 0) triangle `shouldEqual` noExtent
+  it "clips a tall upright rectangle to the same exact bands" do
+    rectangleExtent (fromInt 20) (point (-15) (-200)) (point 24 601)
+      `shouldEqual` extentOf (fromInt 20)
+        [ point (-15) (-200), point 24 (-200), point 24 601, point (-15) 601 ]
   where
   left = bands
     [ { band: 0, left: 0, right: 30 }
@@ -85,7 +90,8 @@ extentSpec = describe "Domain.Extent, Kennedy's fit and merge" do
   disjoint = bands [ { band: 5, left: 0, right: 10 } ]
   triangle = [ point 0 0, point 300 400, point 0 400 ]
   thin = [ point (-5) 0, point 28 400, point (-5) 400 ]
-  point x y = { x: BigInt.fromInt (949 * x), y: BigInt.fromInt (949 * y) }
+  -- One tenth is 275210 / 10 = 27521 corner parts (G4a R12).
+  point x y = { x: BigInt.fromInt (27521 * x), y: BigInt.fromInt (27521 * y) }
 
 -- | The bands of `left` above, listed.
 leftBands ∷ Array BandEntry
