@@ -19,7 +19,8 @@
 -- | (`Features.Layout.PhraseParts`), so in every band of the object's
 -- | extent so moved the phrase's extent reaches at least as far right.
 -- | The measurings are the cache's own, the ones hanging the phrase there
--- | would make.
+-- | would make. G2c first uses the minimum line and word extent at the
+-- | same step. This bound can pass a step without measuring the object.
 module Features.Layout.PhraseBound
   ( objectWithin
   ) where
@@ -27,18 +28,22 @@ module Features.Layout.PhraseBound
 import Prelude
 
 import Data.Either (Either(..))
+import Data.Foldable (foldl)
 import Data.Maybe (Maybe(..))
-import Domain.Extent (Extent, noExtent)
-import Domain.Geometry (Offset(..), Units)
+import Domain.Extent (Extent, extentOf, merge, noExtent)
+import Domain.Geometry (Offset(..), Units, displace, negateUnits, times)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Junction (takesStep)
 import Features.Layout.Lowering (Contained, Lowering(..))
 import Features.Layout.ObjectCache (Kept, Objects, Shifted)
+import Features.Layout.ObjectInset (objectInset)
 import Features.Layout.PhraseFound (Search)
+import Features.Layout.PhraseLine (lineFragments, stepsFrom, tailSteps)
 import Features.Layout.PhraseParts (leastObjectShift)
 import Features.Layout.PhraseSearch (flooredFor)
 import Features.Layout.Precision (Precision(..))
-import Features.Layout.Style (Style)
+import Features.Layout.Style (Style, settingsOf, textGapFor)
+import Features.Layout.TextBox (levelTextPolygon)
 
 -- | What a phrase drawn at the precision, its object rising the height
 -- | given if that is known, with no adverb of its own if `plain`, its
@@ -49,18 +54,60 @@ objectWithin
   ∷ Style
   → Precision
   → Maybe Units
-  → { plain ∷ Boolean, word ∷ Extent }
+  → { plain ∷ Boolean, centered ∷ Boolean, word ∷ Extent }
   → Search
+  → (Contained → Boolean)
   → Units
   → Objects
   → Either LayoutFailure (Kept (Maybe Contained))
-objectWithin style precision rise phrase search steps objects = case rise of
-  Just height | phrase.plain && takenAt height →
-    objectWithWord style precision phrase.word search steps objects
-  _ → unknown objects
+objectWithin style precision rise phrase search rulesOut steps objects =
+  case rise of
+    Just height | phrase.plain && takenAt height → knownLine steps
+    _ → unknown objects
   where
   takenAt height = takesStep style (floored height).input steps
   floored = flooredFor style (Just (FromStep steps)) search
+  knownLine step = withKnownLine
+    (merge phrase.word (leastLines style search phrase.centered step))
+  withKnownLine extent
+    | rulesOut (fixedPart extent) = ruled extent
+    | otherwise = objectWithWord style precision extent search steps objects
+  ruled extent = pure { value: Just (fixedPart extent), objects }
+
+-- | This prefix of the line follows from the step and the minimum word
+-- | inset. If it already rules out the step, the object's nested
+-- | branches do not need to be measured.
+leastLines ∷ Style → Search → Boolean → Units → Extent
+leastLines style search centered steps = foldl merge words
+  (map _.extent lines)
+  where
+  input = search.input
+  junction = stepsFrom input.attachment steps
+  reach = if centered then centeredReach style search else mempty
+  end = displace junction (Offset { x: reach, y: mempty })
+  wordStart = displace junction
+    ( Offset
+        { x: objectInset style input.role
+        , y: negateUnits (textGapFor style input.role)
+        }
+    )
+  words = if centered then minimumWords input.object else noExtent
+  minimumWords size = extentOf (settingsOf style).bandHeight
+    (levelTextPolygon size wordStart)
+  lines = lineFragments style input.role
+    { attachment: input.attachment
+    , junction
+    , slantEnd: stepsFrom input.attachment (steps <> tailSteps style)
+    , end
+    }
+
+centeredReach ∷ Style → Search → Units
+centeredReach style search = times 2 inset <> search.input.object.advance
+  where
+  inset = objectInset style search.input.role
+
+fixedPart ∷ Extent → Contained
+fixedPart fixed = { extent: noExtent, bands: zero, along: mempty, fixed }
 
 -- | The object the search draws at the step, with the preposition's
 -- | word's extent as its fixed part.

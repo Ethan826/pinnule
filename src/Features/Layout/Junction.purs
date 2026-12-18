@@ -4,8 +4,8 @@
 -- | (G2b ruling 6), and at which (review round 3, F1),
 -- |
 -- | - the preposition's text box clears the horizontal, and the mitered
--- |   corner where the slant, ending at the junction, turns into it
--- |   (owner ruling R6), by an em / 16 plus the box's angle allowance;
+-- |   corner where the slant ends at the junction (a whole-phrase
+-- |   adverb, G2c ruling 3), by an em / 16 plus the box's angle allowance;
 -- | - it clears the object's words by the same;
 -- | - the slant as drawn, from its attachment to its end, clears the
 -- |   words by an em / 16, the hair text keeps from a stroke (T04b ruling 1);

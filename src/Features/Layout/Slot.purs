@@ -16,7 +16,8 @@
 -- | says (P2-T05 ruling 4). The stretch is long enough for the words and
 -- | for every attachment point, with the padding at each end. The slot's
 -- | extent is that of its words and branches; its stretch is drawn by
--- | whoever holds the line and occupies nothing here.
+-- | whoever holds the line and occupies nothing here. ObjectCenter centers
+-- | plain phrase objects without whole-phrase adverbs (G2c R18).
 -- |
 -- | A slot with no appositive builds no group and fits nothing (P2-T05
 -- | review F7). A relative adverb's slant comes before its words

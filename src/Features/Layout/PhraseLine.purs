@@ -5,15 +5,16 @@
 -- | stub and no notch (`Domain.Primitive`, `Corner`), and its extent is
 -- | that of the slant's stroke, the horizontal's and the mitered join
 -- | between them (`Features.Layout.StrokePolygon`, `levelJoinPolygon`).
--- | Where the slant runs on past the junction, to the leg of a second
--- | adverb of the whole phrase (R2 b), the horizontal leaves it as a
--- | stroke of its own, its left end inside the slant's stroke.
+-- | Where the slant runs on past the junction, the horizontal leaves it
+-- | as a stroke of its own, its left end inside the slant's stroke.
 module Features.Layout.PhraseLine
   ( Line
   , lineFragments
   , slantExtent
+  , slantShapes
   , stepsFrom
   , stepsPast
+  , tailSteps
   ) where
 
 import Prelude
@@ -21,7 +22,7 @@ import Prelude
 import Domain.Slope (modifierDimensions)
 
 import Domain.Diagram (Role)
-import Domain.Extent (Extent, CornerPoint, extentOf)
+import Domain.Extent (CornerPoint, Extent, extentOf)
 import Domain.Fragment (Anchors, Fragment, extentOfShapes, unconnected)
 import Domain.Geometry
   ( Offset(..)
@@ -38,13 +39,26 @@ import Features.Layout.StrokePolygon
   ( levelPolygon
   , slantPolygon
   )
-import Features.Layout.Style (Style, extensionOf, settingsOf, strokeFor)
+import Features.Layout.Style
+  ( MarkLength(..)
+  , Style
+  , extensionOf
+  , hundredths
+  , markLength
+  , settingsOf
+  , strokeFor
+  , tallLetterOf
+  )
 
 -- | Where the slant attaches, where the horizontal leaves it, where the
 -- | slant ends, the same point unless it runs on, and where the
 -- | horizontal ends.
 type Line =
   { attachment ∷ Point, junction ∷ Point, slantEnd ∷ Point, end ∷ Point }
+
+-- | Upright depth past the center of the object's line (G2c ruling 1).
+tailDepth ∷ MarkLength
+tailDepth = HundredthsOfTallLetter 65
 
 -- | The slant turning into the horizontal at the junction, or, when the
 -- | slant runs on, the slant and the horizontal leaving it, in the role
@@ -78,6 +92,12 @@ stepsPast ∷ Style → Units → Units
 stepsPast style steps = divideRoundingUp
   (pastLeg (extensionOf style) steps)
   modifierDimensions.length
+
+-- | The least number of whole steps reaching the specified upright depth.
+tailSteps ∷ Style → Units
+tailSteps style = divideRoundingUp
+  (markLength (tallLetterOf style) tailDepth)
+  (hundredths * modifierDimensions.fall)
 
 -- | The slant's stroke, with the join at the junction when the slant
 -- | turns there.

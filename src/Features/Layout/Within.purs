@@ -15,10 +15,9 @@ module Features.Layout.Within
   , sharesOf
   ) where
 
-import Data.Maybe (Maybe(..))
 import Domain.Diagram (CoordinationBranch, Role(..))
-import Domain.Geometry (Units)
 import Features.Layout.Coordination (DepthRule(..))
+import Features.Layout.PortFloor (PortRequest, initialRequest)
 import Features.Layout.Precision
   ( Precision(..)
   , branchPrecisions
@@ -29,14 +28,13 @@ import Features.Layout.Precision
 import Features.Layout.Style (Style)
 
 -- | The coordinations' depth rule where a branch stands, the precision
--- | it is measured at, the style, and the depth the phrase holding its
--- | clause's port hangs beneath, if it is asked to hang lower
--- | (`Features.Layout.PortFloor`).
+-- | it is measured at, the style, and the requested depth and width of
+-- | the phrase holding its clause's port (`Features.Layout.PortFloor`).
 type Within =
   { rule ∷ DepthRule
   , precision ∷ Precision
   , style ∷ Style
-  , portFloor ∷ Maybe Units
+  , portRequest ∷ PortRequest
   , lineRole ∷ Role
   }
 
@@ -47,7 +45,12 @@ topOf = atTop (Exact [])
 -- | Measured at the precision where coordinations scan.
 atTop ∷ Precision → Style → Within
 atTop precision style =
-  { rule: LeastClear, precision, style, portFloor: Nothing, lineRole: Primary }
+  { rule: LeastClear
+  , precision
+  , style
+  , portRequest: initialRequest
+  , lineRole: Primary
+  }
 
 -- | Measured at the precision inside a phrase's object, where every
 -- | coordination hangs its phrases below all to their right.

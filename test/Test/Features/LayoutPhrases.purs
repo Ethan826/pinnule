@@ -15,12 +15,17 @@
 -- | - The band fit separates "only" and "the" under "atmosphere" by
 -- |   ceil((65 × 1600 + 33 × 400) / 56) + 100, plus one for the band
 -- |   intervals' outward rounding, or 2194. The object's baseline is
--- |   188 above its line, which ends after 2194 + 9600 + 400.
+-- |   188 above its line, which ends after 2194 + 9600 + 400 (R18).
+-- |   The first modifier attaches at 2194, the second another 2194
+-- |   units on by the same band fit between "the" and "of".
 -- | - "just" leaves "below" on the leg at step 13, as in the worked leg
 -- |   example. The leg reaches from (429,728) to (-1545,728). The word
 -- |   takes the same offset and tail as "only" from that corner.
--- |   "Falls" takes the usual padding of 400, advance 4800 and end
--- |   padding 400. C05 in EB Garamond is in LayoutJunctions.
+-- |   The tail adds 13 steps, or (429,728). In the band from y = 7200
+-- |   to 7600 its right edge is at 299 units from the junction, rounded
+-- |   up. At the initial attachment x = 400 the left edge of "the"'s
+-- |   slant is at 375, rounded down. The 100-unit gap adds 24, so
+-- |   "Falls" starts at 424 and its line is 4800 + 2 × 424 = 5648 long.
 module Test.Features.LayoutPhrases (layoutPhrasesSpec) where
 
 import Prelude
@@ -66,6 +71,8 @@ drawsOnlyParallel _ =
       map (present drawing) (workedFrom drawing "in" (onlyWorked strokes))
         `shouldEqual` Array.replicate 4 true
       horizontalStart drawing "in" `shouldEqual` from drawing "in" 2772 4704
+      map (attachmentOf drawing) [ "the", "of" ] `shouldEqual`
+        [ from drawing "in" 4966 4704, from drawing "in" 7160 4704 ]
       hangsFromJunction drawing "only" "in" `shouldEqual` true
       connectorsOf drawing `shouldEqual` []
       hangsByLeg settings.textGap drawing "only" "in"
@@ -74,12 +81,19 @@ drawsOnlyParallel _ =
   where
   settings = referenceSettings unit
 
+attachmentOf ∷ Drawing → String → Maybe Point
+attachmentOf drawing text = _.from <$> slant
+  where
+  slant = labelNamed text drawing >>= ownSlant
+    (referenceSettings unit).textGap
+    drawing
+
 drawsJustOnALeg ∷ Unit → Aff Unit
 drawsJustOnALeg _ =
   case drawn settings justBelowTheFalls, withStrokes identity of
     Right [ drawing ], Right strokes → do
       map (present drawing) (workedFrom drawing "below" (justWorked strokes))
-        `shouldEqual` Array.replicate 5 true
+        `shouldEqual` Array.replicate 6 true
       horizontalStart drawing "below"
         `shouldEqual` from drawing "below" 4224 7168
       hangsByLeg settings.textGap drawing "just" "below"
@@ -174,12 +188,12 @@ onlyWorked { light } at =
 
 justWorked ∷ Strokes → (Int → Int → Point) → Array Primitive
 justWorked { light } at =
-  [ CornerPrimitive
-      { from: at 0 0, corner: at 4224 7168, to: at 9824 7168, stroke: light }
+  [ segment (at 0 0) (at 4653 7896)
+  , segment (at 4224 7168) (at 9872 7168)
   , segment (at 429 728) (at (-1545) 728)
   , segment (at (-1545) 728) (at 1260 5488)
   , slantedLabel "just" (at (-820) 1588)
-  , levelLabel "Falls" (at 4624 6980)
+  , levelLabel "Falls" (at 4648 6980)
   ]
   where
   segment start end = SegmentPrimitive { from: start, to: end, stroke: light }

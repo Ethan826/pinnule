@@ -37,7 +37,7 @@ import Domain.Diagram
   )
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), divideRoundingDown, fromInt)
-import Domain.Primitive (Primitive(..))
+import Domain.Primitive (Primitive(..), Segment)
 import Domain.Shear (Heading(..), Ray, rayFrom)
 import Features.Layout.Branch (measuresOf)
 import Features.Layout.Failure (LayoutFailure, reservedCrossed)
@@ -155,15 +155,20 @@ withRay rayed ray measures = measures { hang = hang }
   isSlantOf (Slant hung) = hung.word == rayed
   isSlantOf _ = false
 
--- | A unit above the middle of the horizontal, where the slant turns
--- | into it at its corner.
+-- | A unit above the middle of the phrase's horizontal.
 aboveHorizontal ∷ Fragment → Maybe Point
-aboveHorizontal fragment = midway <$> Array.head
-  (Array.mapMaybe cornerOf fragment.primitives)
+aboveHorizontal fragment = midway <$> Array.find level
+  (Array.mapMaybe lineOf fragment.primitives)
   where
-  cornerOf primitive = case primitive of
-    CornerPrimitive corner → Just corner
+  lineOf primitive = case primitive of
+    SegmentPrimitive segment → Just segment
+    CornerPrimitive corner → Just (cornerLine corner)
     _ → Nothing
-  midway corner = above corner.corner corner.to
+  cornerLine corner =
+    { from: corner.corner, to: corner.to, stroke: corner.stroke }
+
+  level ∷ Segment → Boolean
+  level { from: Point from, to: Point to } = from.y == to.y && from.x < to.x
+  midway segment = above segment.from segment.to
   above (Point from) (Point to) = Point
     { x: divideRoundingDown (from.x <> to.x) 2, y: from.y <> fromInt (-1) }

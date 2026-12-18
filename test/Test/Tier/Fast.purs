@@ -85,6 +85,8 @@ import Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec)
 import Test.Features.LayoutPhraseInset (layoutPhraseInsetSpec)
 import Test.Features.LayoutPhraseOffset (layoutPhraseOffsetSpec)
 import Test.Features.LayoutPhrasePacking (layoutPhrasePackingSpec)
+import Test.Features.LayoutPhrasePrint (layoutPhrasePrintSpec)
+import Test.Features.LayoutPrintObjects (layoutPrintObjectsSpec)
 import Test.Features.LayoutPhraseTiming (layoutPhraseTimingSpec)
 import Test.Features.LayoutPhraseUnplaceable (layoutPhraseUnplaceableSpec)
 import Test.Features.LayoutPhraseWidened (layoutPhraseWidenedSpec)
@@ -195,6 +197,8 @@ fastSpec = do
   layoutPhrasePackingSpec
   layoutPhraseAdverbsSpec
   layoutPhraseInsetSpec
+  layoutPhrasePrintSpec
+  layoutPrintObjectsSpec
   layoutPhraseOffsetSpec
   layoutPhraseWidenedSpec
   layoutPhraseUnplaceableSpec

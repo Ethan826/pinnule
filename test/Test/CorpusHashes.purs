@@ -6,7 +6,7 @@
 -- | gaps. The drawings go to
 -- | `.build/corpus/hashed/<metric>/<ID>.svg` and the hashes, one line
 -- | each as `<metric> <ID> <hash>`, to `.build/corpus/hashed/hashes.txt`,
--- | and the hashes must match G2a's drawings.
+-- | and the hashes must match the drawings pinned after G2c.
 module Test.CorpusHashes
   ( corpusHashesSpec
   , fixedOf
@@ -79,42 +79,42 @@ corpusHashesSpec = describe "P3-T02b's corpus rows, hashed" do
           )
         (garamondLines <> fixedLines) `shouldEqual` baseHashes
 
--- | Each row's hash line after G2a's change of unit.
+-- | Each row's hash line after G2c.
 baseHashes ∷ Array String
 baseHashes = Array.zipWith (lineOf "garamond") hashedRows garamondHashes
   <> Array.zipWith (lineOf "fixed") hashedRows fixedHashes
   where
   lineOf metric id hash = joinWith " " [ metric, id, hash ]
 
--- | G2a's EB Garamond hashes, in `hashedRows`'s order.
+-- | EB Garamond hashes, in `hashedRows`'s order.
 garamondHashes ∷ Array String
 garamondHashes =
   [ "df2bef0bc0326b5dc7646b3f5e2bef667bb60cd3022b9a9e9ff168512576e78d"
-  , "1027fd80cd8bd830cdcd246958f2cfc38b9e18c29cf1d91f45f26db347b0f04b"
-  , "0f044dde5f2362c2c8858ce22575d0cb865272d96382c712b3c3ee72c64fc343"
-  , "d9fca13bd884a92658fbbe49596dd193e98bb2ea6b12b4e15f7e0168c4a99a53"
-  , "f6907085ec280611436585d1a991f1900236e7f50b401fb3eaebc7953d3179b4"
+  , "89eb9493dcdd947086aa10fdc76f0e2a03616eaa37e93abea1d9a43f13fb9795"
+  , "06e1207c6d2c0b2f02c6c432329a4469e15f6c48a558a71cf87f9a0230362be6"
+  , "7124c3c1065194be020573d5c605ba28495af50d6e9cf2c0b2408b103fa633f8"
+  , "6dfdc6c26eee60f0459dce69f4d6a9a95c6ebb75f5d7a6f2e2d082d84bd5a581"
   , "cc009790d74b077ccc7f8b6d374252fbb4fbe457d8357bc7c28622cd587e82be"
   , "5e41158c9726d0543f2944476d75feec4e05a989f5a2c1db08669746464c7747"
   , "ec9d31629d18710c1a53dc904674dbb6ee385d68722a21d5f9a04cf9b84a8251"
   , "0413b6ff6094a90f54623c27e22ec3a1f9cb5109b96ef79a8f2c7a1d2314d6b0"
-  , "f3dedbd5fec2ce717f8ae3ce709d67fded1a50ad7b019c53281dc974844e0826"
+  , "25b5b9c5d975d12e998004823061a0bfbef718ec1c1e9f1aa9d0a8bbf2653cb3"
   , "68f4aa3561d59ddf5aa7856fdd96179baf5e20d84654024ea1d2734daacdf71d"
   ]
 
--- | G2a's fixed-metric hashes, in `hashedRows`'s order.
+-- | Fixed-metric hashes, in `hashedRows`'s order.
 fixedHashes ∷ Array String
 fixedHashes =
   [ "04a21af61c23a0d4caa89de149f4e919f7ece7549370a4468e321e52f121415d"
-  , "de613df6fe4bfc278682e0d1ed58ec7f6b1a0f6d7e701649d7d5f2eb4c81175e"
-  , "48cb0234adb2ffc1e1aba6d6f413bc6372c7b89470a1560fa3ad508282e76625"
-  , "730797186a0fba9b29d2d021c3a7daf95942e221467b389ed1c3ee7f71a93669"
-  , "c8e0560dd5ece7343c90b27cdf1cc335728c57e96124f041c4011d49e7323a6a"
+  , "c1104992135b976f1a170b3f50625be0e23f0872c2a495b9ed44c02d15ae507c"
+  , "d3cc7efdc5e9823cfad09b8d6de2d6e32ed1080be76355c877182ed10fbf7112"
+  , "73cd548a0bf8358d36ae457b4b6a4904f2894b1c0663b05a7b9651148003a8c3"
+  , "dbf09e639aeadf8c14c210089c7928cbf915aeec4d0d39a82fd173beda43a221"
   , "d1aa9f19598cc296a0da9a6ff53005a971ce34abe6fb1a2dd07604179f469a33"
   , "6c041edf7271dc96148e5e4611310b6538a78170b1939031f6929923209ab1ae"
   , "7359a6167f08d39c849f10005ef939bcb7b1f0d9d214812a236980fb0938864b"
   , "26720ff293bbc13e9193a41f434c81544b71c97e5bc2876f873b807185dc5dab"
-  , "140f2914b354d64926255813ab34684975f3440e047179465f703a1a2b05c9db"
+  , "4632763a672763678e7c8fa638ea80b473469e064348193bd60ef75826b92796"
   , "b44a5dfcaf923b23877be083c8e4c18097e4bb63579117af58666430baf78f5f"
   ]
 

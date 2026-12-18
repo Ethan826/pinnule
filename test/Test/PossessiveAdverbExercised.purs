@@ -106,25 +106,21 @@ slantAfter drawing footed = Array.any after (solidSegments drawing)
 
 -- | Both an adverb's slant and a phrase's leaving the clause's line right
 -- | of the foot (correction 4, F4): an adverb's is a stroke of its own,
--- | down along (33, 56); a phrase's turns level at its corner, onto its
--- | object's line. One slant alone, of either kind, does not show it.
+-- | down along (33, 56); a phrase's horizontal starts on its slant.
+-- | One slant alone, of either kind, does not show it.
 adverbAndPhraseAfter ∷ Drawing → Footed → Boolean
 adverbAndPhraseAfter drawing footed =
-  Array.any adverb drawing.primitives && Array.any phrase drawing.primitives
+  Array.any (not <<< hasHorizontal) slants && Array.any hasHorizontal slants
   where
+  strokes = solidSegments drawing
+  slants = Array.filter leavesSlanted strokes
   leaves from = y from == y footed.foot && x from > x footed.foot
-  adverb primitive = case primitive of
-    SegmentPrimitive segment → adverbSlant segment
-    _ → false
-  phrase primitive = case primitive of
-    CornerPrimitive corner → phraseCorner corner
-    _ → false
-  adverbSlant segment = leaves segment.from && alongSlant segment
-    && strokePattern segment.stroke == Solid
-  phraseCorner corner = leaves corner.from
-    && slantBetween corner.from corner.corner
-    && y corner.to == y corner.corner
-    && x corner.to > x corner.corner
+  leavesSlanted segment = leaves segment.from && alongSlant segment
+  hasHorizontal slant = Array.any (joins slant) strokes
+  joins slant line = isLevel line
+    && slantBetween slant.from line.from
+    && y line.from <= y slant.to
+    && x line.to > x line.from
 
 -- | A fork's upper tine meeting the clause's line left of the foot.
 tineBefore ∷ Drawing → Footed → Boolean

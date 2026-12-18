@@ -17,6 +17,8 @@ module Features.Layout.PortFloor
   , lowestMet
   , deeperFloor
   , clausePort
+  , PortRequest
+  , initialRequest
   ) where
 
 import Prelude
@@ -40,6 +42,12 @@ import Domain.Extent (CornerPoint)
 import Domain.Geometry (Units, fromBigInt)
 import Features.Layout.Lowering (Lowering(..))
 import JS.BigInt as BigInt
+
+-- | The depth and width requested when a relative clause is measured.
+type PortRequest = { floor ∷ Maybe Units, width ∷ Units }
+
+initialRequest ∷ PortRequest
+initialRequest = { floor: Nothing, width: mempty }
 
 -- | The lowering a phrase is hung with: beneath the floor, if one is set
 -- | and the phrase's object holds its clause's port; as asked otherwise.

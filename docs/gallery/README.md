@@ -87,10 +87,9 @@ from its slant the same way. Analysis:
 the Saracens." (*Higher Lessons*, Lesson 17, sentence 12; corpus C09.) The
 phrase *in Europe* describes the noun *observatory*: the preposition *in*
 is written on a slant under it, like any modifier's word, and the object
-*Europe* stands on a horizontal line that leaves the slant at its foot
-and runs right. The slant stops there and turns into the horizontal in
-one clean corner. *at Seville* and *by the Saracens* hang under the verb
-the same way.
+*Europe* stands centered on a horizontal line leaving the slant to the
+right. The slant continues a short distance below the horizontal.
+*at Seville* and *by the Saracens* hang under the verb the same way.
 Analysis: [phrase-on-noun.json](phrase-on-noun.json).
 
 ![observatory and was erected on the baseline; The, first, astronomical and the slant of in under observatory, Europe on in's horizontal; at and by on slants under was erected, Seville and Saracens on their horizontals](phrase-on-noun-panel.svg)
@@ -121,11 +120,12 @@ horizontal as *upon* hangs from the verb's line: phrases nest. Analysis:
 (*Higher Lessons*, Lesson 17, sentence 8; corpus C07.) *only* modifies
 the whole phrase *in the atmosphere of freedom*: it hangs from the point
 where *in*'s slant ends and turns into the horizontal, on a slant parallel
-to *in*'s, set off from it only as far as its word needs. Here its word
-needs no room, so its slant runs on in line with *in*'s. Analysis:
+to *in*'s, set off from it only as far as its word needs. The object and
+its modifiers keep their original placement pending the print's corner
+figure (G2c R18). Analysis:
 [adverb-of-phrase.json](adverb-of-phrase.json).
 
-![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere, with the and of freedom under it; only on a slant running on from that corner in line with in's](adverb-of-phrase-panel.svg)
+![Genius and can breathe on the baseline; freely and in under the verb; in's slant turning at a corner into the horizontal that carries atmosphere, with the and of freedom under it; only on a parallel slant joined to that corner by a short stroke](adverb-of-phrase-panel.svg)
 
 ## Adverb of a preposition
 
@@ -208,8 +208,8 @@ Analysis: [compound-object.json](compound-object.json).
 *Graded Lessons*, Lesson 46; corpus S02.) The phrase's object has three
 parts, the last the name *United States*, one label like any name. The
 fork opens from the phrase's horizontal, a short stretch after
-the corner where the slant turns, and stands wholly below the line the
-phrase hangs from. Analysis:
+the junction where the horizontal leaves the slant, and stands wholly
+below the line the phrase hangs from. Analysis:
 [compound-phrase-object.json](compound-phrase-object.json).
 
 ![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and United States, the under United States; (and) and and written down the dashed line](compound-phrase-object-panel.svg)

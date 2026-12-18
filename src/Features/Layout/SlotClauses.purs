@@ -12,7 +12,12 @@
 -- | of that ray by the line's fit, which keeps every shape out of a ray
 -- | (`Domain.Reserve`), so the line is lengthened where the ray needs it.
 -- | These are the design's rules, with no published source of their own.
-module Features.Layout.SlotClauses (connectedSlot) where
+module Features.Layout.SlotClauses
+  ( connectedSlot
+  , connectPending
+  , portedAtEnd
+  , portedAtMiddle
+  ) where
 
 import Prelude
 
@@ -87,6 +92,16 @@ portedAtEnd style parts = parts
     <> (clearing style).margin
     <> strokeWidth (heaviestStroke style)
 
+-- | A previously measured clause pending at the least clear anchor from
+-- | the start of the antecedent's words.
+connectPending
+  ∷ Style → Point → Fragment → Fragment → Either LayoutFailure Fragment
+connectPending style start level clause =
+  connected (withPending style anchor clause (reaching anchor level))
+  where
+  anchor = anchorToClearRay (clearing style) { port: start, lines: [] }
+    level.shapes
+
 -- | The fragment with the point the last of what stands on its line.
 marking ∷ Point → Fragment → Fragment
 marking last fragment = fragment
@@ -104,13 +119,10 @@ pendingOn
   → Either LayoutFailure Parts
 pendingOn clauseOf style line parts baseline = do
   clause ← clauseOf baseline
-  fragment ← connected
-    (withPending style anchor clause (reaching anchor parts.fragment))
+  fragment ← connectPending style start parts.fragment clause
   pure parts { fragment = fragment }
   where
   start = Point { x: (settingsOf style).wordPadding, y: line }
-  anchor = anchorToClearRay (clearing style) { port: start, lines: [] }
-    parts.fragment.shapes
 
 -- | The fragment's stretch reaching the point on its line, which then
 -- | stands on the line as its words do.

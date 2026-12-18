@@ -343,11 +343,15 @@ made up of a slanting line standing for the introductory word, and a
 horizontal line representing the principal word. Under the latter are
 drawn the lines which represent the modifiers of the principal word." The
 preposition is written along the slant; the slant descends from the
-modified word's line; the horizontal leaves the slant's lower end and
-runs to the right; on the scans the slant continues a little below the
-horizontal. Phrases nest: "of vibration" hangs from "rapidity".
+modified word's line and continues a little below the horizontal leaving
+it to the right. The object words and the group of modifier attachments
+are centered on the horizontal (Key pp. 42–44, G2c). When a whole-phrase
+adverb hangs at the corner, Pinnule retains the previous object placement
+and the corner without a tail until it draws the print's figure (G2c R18,
+Key p. 43 s. 8, p. 49 s. 12; HL p. 33). Phrases nest:
+"of vibration" hangs from "rapidity".
 
-Compound objects of one preposition fork from the end of the slant (HL
+Compound objects of one preposition fork from its horizontal (HL
 Lesson 22 model, "to Jew or Greek, male or female, friend or foe", ASCII;
 GL Lesson 46 "in Egypt, India, and the United States", ASCII). Compound
 phrases are two slants joined by a dotted line carrying the conjunction

@@ -80,9 +80,9 @@ type Settled r =
 type MeasuredObject = { steps ∷ Units, parts ∷ SlotParts }
 
 -- | What decides the junction's step; it lies past the slant extension
--- | below the last leg of the preposition's adverbs, so that the slant
--- | ends there, and below all they hang when the whole phrase has adverbs
--- | (R2 a).
+-- | below the last leg of the preposition's adverbs, and below all they
+-- | hang when the whole phrase has adverbs (R2 a). The G2c tail extends
+-- | below that junction when no adverb of the whole phrase hangs there.
 junctionOf ∷ ∀ r. Style → Settled r → TextSize → JunctionInput
 junctionOf style settled objectSize =
   { attachment: hanging.attachment

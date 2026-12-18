@@ -24,7 +24,7 @@ import Data.Either (Either, note)
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Modifier as Modifier
-import Domain.Primitive (Corner, Curve, Drawing)
+import Domain.Primitive (Curve, Drawing)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Analyses (analysisOf, clauseOf, phrase, verb)
@@ -36,14 +36,15 @@ import Test.CompoundAppositiveReading
   , curvesIn
   , levelPiecesAt
   , openingApexAt
-  , phraseCornerFrom
   , rightmostStrokeEnd
   )
 import Test.Compounds (conjunction)
 import Test.Deferred (deferred)
 import Test.ForkReading (crossingUprights, xOf, yOf)
 import Test.LayoutFixtures (drawn, fixtureSettings)
+import Test.LayoutLegChecks (labelNamed)
 import Test.PhraseAnalyses (onVerb, prepPhrase)
+import Test.PhraseChecks (horizontalOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -146,14 +147,11 @@ betweenApexes drawing opening closing =
 
 -- | Whether the phrase's horizontal ends at the opening apex on it.
 horizontalEnd ∷ Drawing → Boolean
-horizontalEnd drawing = maybe false (endsAtApex drawing)
-  (phraseCornerFrom zero drawing)
-
-endsAtApex ∷ Drawing → Corner → Boolean
-endsAtApex drawing corner =
-  openingApexAt (yOf corner.corner) drawing
-    == Just (xOf corner.to)
-    && yOf corner.to == yOf corner.corner
+horizontalEnd drawing = maybe false endsAtApex horizontal
+  where
+  horizontal = labelNamed "in" drawing
+    >>= horizontalOf fixtureSettings.textGap drawing
+  endsAtApex line = openingApexAt (yOf line.from) drawing == Just (xOf line.to)
 
 -- | For each of the drawing's curves, whether it is as ruling 3 computes
 -- | it from the conjunct lines read from the drawing, "(" first.

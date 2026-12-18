@@ -35,20 +35,23 @@ import Prelude
 
 import Data.Array as Array
 import Data.Either (Either)
-import Data.Maybe (Maybe)
-import Domain.Diagram (Part, PhraseBranch, Role)
-import Domain.Extent (Extent)
+import Data.Maybe (Maybe, isJust, isNothing)
+import Domain.Diagram (Part(..), PhraseBranch, Role)
+import Domain.Diagram.Appositive (compoundOf)
+import Domain.Extent (CornerPoint, Extent)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Point, Units)
+import Domain.Geometry (Point(..), Units)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.Hanging
   ( HangBranch
   , Hanging
+  , Hung
   , Principal
   , dependentsFrom
   , principalOf
   )
 import Features.Layout.Lowering (Lowerable, Lowering)
+import Features.Layout.LineDescenders (boxesOnLine)
 import Features.Layout.ObjectCache
   ( Kept
   , keptObject
@@ -56,6 +59,7 @@ import Features.Layout.ObjectCache
   , noObjects
   )
 import Features.Layout.ObjectMeasure (ObjectMeasure, objectMeasure)
+import Features.Layout.ObjectCenter (centerableSlot)
 import Features.Layout.PhraseAdverbs (phraseAdverbs)
 import Features.Layout.PhraseBound (objectWithin)
 import Features.Layout.PhraseFound (Search)
@@ -94,6 +98,7 @@ type Measures =
   , slotAt ∷ Precision → Role → Point → Part → Either LayoutFailure SlotParts
   , precision ∷ Precision
   , below ∷ Maybe Lowering
+  , portWidth ∷ Units
   }
 
 -- | The parts that are the same whatever the junction's step, the object
@@ -102,7 +107,7 @@ type Fixed = Settled (object ∷ MeasuredObject)
 
 -- | Whether the phrase has no adverb of its own, and what its
 -- | preposition's word occupies wherever its junction is.
-type Known = { plain ∷ Boolean, word ∷ Extent }
+type Known = { plain ∷ Boolean, centered ∷ Boolean, word ∷ Extent }
 
 -- | The phrase, in the role it hangs in, or the first failure in tree
 -- | order to lay it out.
@@ -140,7 +145,10 @@ preparedPhrase measures style hanging phrase = do
 -- | no adverb of its own, and what its preposition's word occupies.
 knownOf ∷ Style → Hanging → PhraseBranch → TextSize → Known
 knownOf style hanging phrase size =
-  { plain: Array.null phrase.phraseDependents, word: word.extent }
+  { plain: Array.null phrase.phraseDependents
+  , centered: isJust (centerableSlot phrase)
+  , word: word.extent
+  }
   where
   word = slantWord style hanging phrase.preposition size
 
@@ -196,27 +204,42 @@ measuredAt
   → Fixed
   → Units
   → Either LayoutFailure Parts
-measuredAt measures style principal fixed steps =
-  partsWith <$> phraseAdverbs measures.hang style principal junction
+measuredAt measures style principal fixed steps = do
+  descenders ← objectDescenders style fixed object
+  let partsWith = partsFor fixed steps object descenders measures.portWidth
+  partsWith <$> phraseAdverbs measures.hang style principal
+    (junction partsWith)
     fixed.phrase.phraseDependents
   where
   object = objectAt style fixed.object steps
-  partsWith ofPhrase =
-    { hanging: fixed.hanging
-    , phrase: fixed.phrase
-    , size: fixed.size
-    , steps
-    , ofPreposition: fixed.ofPreposition
-    , ofPhrase
-    , object
-    }
-  lineFor hung = lineEnds style (partsWith hung)
-  objectFor hung = (objectDrawn style (partsWith hung)).primitives
-  junction =
+  junction partsWith =
     { steps
-    , lineFor
+    , lineFor: lineEnds style <<< partsWith
     , phrase: phraseName fixed.phrase
-    , objectFor
+    , objectFor: _.primitives <<< objectDrawn style <<< partsWith
     , objectStill: objectStaysPut object
     , besideShelf: Array.concatMap _.shelf fixed.ofPreposition.fragments
     }
+
+partsFor
+  ∷ Fixed → Units → SlotParts → Array (Array CornerPoint) → Units → Hung → Parts
+partsFor fixed steps object descenders portWidth ofPhrase =
+  { hanging: fixed.hanging
+  , phrase: fixed.phrase
+  , size: fixed.size
+  , steps
+  , ofPreposition: fixed.ofPreposition
+  , ofPhrase
+  , object
+  , descenders
+  , portWidth
+  }
+
+objectDescenders
+  ∷ Style → Fixed → SlotParts → Either LayoutFailure (Array (Array CornerPoint))
+objectDescenders style fixed object = case fixed.phrase.object of
+  Plain slot | isNothing (compoundOf slot) → boxes
+  _ → pure []
+  where
+  Point at = object.fragment.anchors.left
+  boxes = boxesOnLine style fixed.hanging.role at.y object.words.primitives

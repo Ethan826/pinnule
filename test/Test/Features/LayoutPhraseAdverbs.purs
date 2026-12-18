@@ -9,8 +9,8 @@
 -- |   included, takes the role of the preposition's slant (ruling 3).
 -- | - When the object's branches would reach what hangs from the slant,
 -- |   the object moves right by the least amount that leaves an em / 16
--- |   between their extents in every band they share (R2 c): the nearest
--- |   band's gap is exactly 100, so one unit less fails.
+-- |   between their extents in every band they share (R2 c, G2c R18).
+-- |   The nearest band's gap is exactly 100, so one unit less fails.
 module Test.Features.LayoutPhraseAdverbs (layoutPhraseAdverbsSpec) where
 
 import Prelude

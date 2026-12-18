@@ -1,5 +1,4 @@
--- | The G2b proportions, read from primitives at production precision.
--- | The projections here use the independent print directions.
+-- | Read the G2b print marks from primitives at production precision.
 module Test.Features.LayoutMarks (layoutMarksSpec) where
 
 import Prelude
@@ -51,13 +50,13 @@ layoutMarksSpec = describe "G2b print marks at 16000 units per em" do
         readSlant drawing "bright" (checkEnd metric 11200)
   it "places an ordinary preposition and joins its object at the first step"
     $ deferred \_ → withMarks metric (sentence Primary [ phrase ]) \drawing →
-        readSlant drawing "on" \reading → do
-          checkPhrase (whole 750) 11200 reading
-          either fail (joins reading) (objectLine drawing)
+        readSlant drawing "on" \reading →
+          either fail (atJunction reading (whole 750) 11200)
+            (objectLine drawing)
   it "measures the joined preposition from the lower edge of the dash"
     $ deferred \_ → withMarks metric joined \drawing →
         readSlant drawing "on" \reading →
-          either fail (fromDash reading 11200) (findDash drawing)
+          either fail (fromDash drawing reading 11200) (findDash drawing)
   it "takes the first step clearing a deeper descent" $ deferred \_ →
     withMarks deep (modified Primary) \drawing →
       readSlant drawing "bright" (clearsAtFirst 11200 (24000 - 2250 + 1000))
@@ -75,7 +74,7 @@ layoutMarksSpec = describe "G2b print marks at 16000 units per em" do
             checkEnd taller 14000 reading
         withMarks taller joined \drawing →
           readSlant drawing "on" \reading →
-            either fail (fromDash reading 14000) (findDash drawing)
+            either fail (fromDash drawing reading 14000) (findDash drawing)
   where
   metric = fixedMetrics 16000
   taller = metric { tallLetter = lengthAt 14000 }
@@ -88,13 +87,19 @@ layoutMarksSpec = describe "G2b print marks at 16000 units per em" do
     , modifier "bright" []
     ]
   nested = sentence Primary [ modifier "bright" [ modifier "very" [] ] ]
-  fromDash reading tall dash = do
-    checkPhrase (yOf dash.from + whole 375 - yOf reading.carrier.from)
-      tall
-      reading
+  fromDash drawing reading tall dash = do
+    let edge = yOf dash.from + whole 375 - yOf reading.carrier.from
+    either fail (atJunction reading edge tall) (objectLine drawing)
     strokePattern dash.stroke `shouldEqual` Dashed
       { on: fromInt (58 * tall / 100), off: fromInt (27 * tall / 100) }
-  joins reading line = reading.carrier.to `shouldEqual` line.from
+  atJunction reading edge tall line = do
+    checkPhrase edge tall reading line.from
+    let run = xOf line.from - xOf reading.carrier.from
+    let fall = yOf line.from - yOf reading.carrier.from
+    ( whole 56 * run == whole 33 * fall && yOf line.from < yOf
+        reading.carrier.to
+    )
+      `shouldEqual` true
 
 sentence ∷ Role → Array Branch → Diagram
 sentence role branches = ClauseDiagram
@@ -203,13 +208,12 @@ checkEnd metric tall reading = either fail check
     (tail >= zero && tail < whole 100 * step) `shouldEqual` true
   end = alongAt reading.carrier.from reading.carrier.to
 
-checkPhrase ∷ BigInt → Int → Reading → Aff Unit
-checkPhrase edge tall reading = do
+checkPhrase ∷ BigInt → Int → Reading → Point → Aff Unit
+checkPhrase edge tall reading junction = do
   nearest edge (17 * tall / 10) reading `shouldEqual` true
   (left >= zero && left < whole 56 * step) `shouldEqual` true
   where
-  end = alongAt reading.carrier.from reading.carrier.to
-  -- "on" advances 19200. The object's half-width is 375.
+  end = alongAt reading.carrier.from junction
   margin = 19200 + 13 * tall / 10
   left = whole 56 * (end - reading.along - whole (65 * margin))
     - step * whole 375

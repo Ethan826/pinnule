@@ -114,25 +114,21 @@ slantedLabels drawing = Array.filter slanted labels
     LabelPrimitive label → [ label ]
     _ → []
 
--- | For each phrase, whether its slant ends where its horizontal starts
--- | and the two are drawn as one corner, from the slant's start through
--- | the junction to the horizontal's end, in the slant's stroke.
+-- | For each phrase, whether its horizontal joins the slant before its end
+-- | and uses the same stroke.
 turnsAtJunctions ∷ Drawing → Array Boolean
 turnsAtJunctions drawing = Array.mapMaybe turns (slantedLabels drawing)
   where
   turns label = do
     horizontal ← horizontalOf (garamondSettings unit).textGap drawing label
     slant ← ownSlant (garamondSettings unit).textGap drawing label
+    let run = xOf horizontal.from - xOf slant.from
+    let fall = yOf horizontal.from - yOf slant.from
     pure
-      ( slant.to == horizontal.from
-          && Array.elem (cornerOf slant horizontal) drawing.primitives
+      ( run > zero && BigInt.fromInt 56 * run == BigInt.fromInt 33 * fall
+          && yOf horizontal.from < yOf slant.to
+          && horizontal.stroke == slant.stroke
       )
-  cornerOf slant horizontal = CornerPrimitive
-    { from: slant.from
-    , corner: slant.to
-    , to: horizontal.to
-    , stroke: slant.stroke
-    }
 
 -- | Every stroke along (33, 56) that starts at a phrase's junction: a slant
 -- | running on past it.
@@ -221,8 +217,7 @@ junctionMargins metrics drawing preposition = do
   gap = (garamondSettings unit).textGap
 
 -- | Whether the margins hold with the horizontal, the object and the
--- | slant's end moved `steps` steps along the slant: the whole slant as
--- | drawn, which ends at the junction.
+-- | slant's end moved `steps` steps along the slant, including the tail.
 marginsAt ∷ JunctionParts → Int → Maybe Boolean
 marginsAt parts steps = ado
   line ← strokeRectangle (movedSegment offset parts.horizontal)
@@ -231,10 +226,11 @@ marginsAt parts steps = ado
   advance ← advanceIn parts.metrics parts.preposition.text
   in
     allClear parts { line, words, slant }
-      && carriesPreposition parts.metrics parts.preposition advance drawnSlant
+      && carriesPreposition parts.metrics parts.preposition advance toJunction
   where
   offset = stepsAlong steps
   drawnSlant = parts.slant { to = displace parts.slant.to offset }
+  toJunction = parts.slant { to = displace parts.horizontal.from offset }
 
 -- | The preposition's box from the line and the words by em / 16 plus its
 -- | angle allowance, and the slant from the words by em / 16.

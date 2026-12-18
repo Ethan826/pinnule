@@ -38,6 +38,7 @@ import Features.Layout.Parts as Parts
 import Features.Layout.Hanging (Hanging, branchRole, hungSlant)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.ClauseLevel (dependentClause)
+import Features.Layout.CenteredPort (hasCenteredPort)
 import Features.Layout.Line (Measured, lineOf)
 import Features.Layout.Lowering
   ( HangConjunct
@@ -107,16 +108,14 @@ nestedCoordination precision style hanging coordination =
 conjunctPrepared ∷ Precision → Style → PrepareConjunct
 conjunctPrepared precision style = preparedIn (atTop precision style) []
 
--- | How a phrase measures its parts: its adverbs with no steps given,
--- | its object's branches in the phrase's role, lowered as asked, if it
--- | is; a coordination in its object, at any depth, hung below all to
--- | its right (owner ruling R1 of the P2-T04b continuation).
+-- | A phrase's parts measured with its role and the port's request.
 measuresOf ∷ Within → Maybe Lowering → Measures
 measuresOf within below =
   { hang: hangBelow Nothing unhinted
   , slotAt: objectAt
   , precision: within.precision
   , below
+  , portWidth: within.portRequest.width
   }
   where
   unhinted = atPrecision within (withoutSteps within.precision)
@@ -205,16 +204,18 @@ slotAt within roleOf (Point point) slot =
 -- | own level by its port's kind (`Features.Layout.ClauseLevel`).
 relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
 relativeClauseAt style baseline =
-  dependentClause style baseline.role (clausePort baseline) beneath
+  dependentClause style baseline.role (clausePort baseline)
+    (hasCenteredPort baseline)
+    beneath
   where
   beneath floor = lineOf style baseline.role
     (const (partMeasured (within floor) branchRole))
     baseline.first
     baseline.rest
-  within floor = (topOf style) { portFloor = floor, lineRole = baseline.role }
+  within request = (topOf style)
+    { portRequest = request, lineRole = baseline.role }
 
--- | A branch at the top of a slot, under the slot's words, in the role
--- | the function gives it.
+-- | A branch under a slot's words, in the supplied role.
 branchAt
   ∷ Within → (Branch → Role) → Point → Branch → Either LayoutFailure Fragment
 branchAt within roleOf attachment branch =
@@ -237,7 +238,7 @@ hangBelow below within hanging branch = case branch of
   where
   unhinted = atPrecision within (withoutSteps within.precision)
   phraseMeasures phrase =
-    measuresOf within (portBelow within.portFloor phrase below)
+    measuresOf within (portBelow within.portRequest.floor phrase below)
 
 -- | A coordination hung as told, each conjunct made ready with its share
 -- | of the steps.

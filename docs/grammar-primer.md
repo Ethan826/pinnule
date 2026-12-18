@@ -18,8 +18,12 @@ vertical line that stands on the baseline without crossing it comes before
 a direct object. Words that describe another word hang below it on
 slanted lines; a word that describes one of those hangs on a parallel
 slant below and to its left, joined to it by a short level leg. A
-prepositional phrase hangs on a slant like any modifier, its object on a
-horizontal line of its own. The heavy lines are the baseline and its
+prepositional phrase hangs on a slant like any modifier. A simple object
+stands centered on its own horizontal, with its modifiers grouped under
+it. The slant usually runs a short distance below the horizontal. When an
+adverb of the whole phrase hangs at the corner, the object and its
+modifiers keep their original placement clear of that adverb. The
+heavy lines are the baseline and its
 dividers; the light lines are the slants, legs and horizontals.
 
 ## Sentence
@@ -612,14 +616,16 @@ as an adjective does (*the pitch of the note*: which pitch?), or the verb,
 as an adverb does (*died into silent noon*: died where?). Reed and Kellogg
 write the preposition on a slant under the word the phrase modifies, and
 the object on a horizontal line that leaves the slant near its foot and
-runs right. In the printed diagrams the slant runs on a little below that
-line. Pinnule instead ends the slant where the horizontal leaves it and
-turns one into the other in a clean corner, with nothing past it,
-unless a second word modifying the whole phrase hangs below the junction:
-then the slant runs on to carry it. The slant is always long enough to
-carry the whole preposition first. The
-point where they meet is the junction. The object's own modifiers hang
-under the horizontal as they would under any noun. In Pinnule's format a phrase is
+runs right. The slant runs on a little below that line. When an adverb of
+the whole phrase hangs from the junction, the slant turns into the
+horizontal in a corner. Further adverbs of the whole phrase hang from
+the slant below it. The slant is always long enough to carry the whole
+preposition first. The point where the horizontal leaves it is the
+junction. A simple object's words stand centered on its horizontal, with
+its modifiers grouped under it. When an adverb of the whole phrase hangs
+at the corner, Pinnule keeps the object and its modifiers at their original
+positions, pending the drawing of the print's corner figure (G2c R18).
+In Pinnule's format a phrase is
 written among the modifiers of the word it describes, as `{ "phrase": {
 "preposition", "object" } }`.
 

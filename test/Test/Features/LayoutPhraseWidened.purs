@@ -7,10 +7,14 @@
 -- | requires q ≥ 1984 + 10,000 + 1456 + 38 × 65 / 56, so the first
 -- | legal junction is at step 208, or (6864,11648).
 -- |
--- | The wider pond uses a tall letter of 350 and ascent 800 so the box
--- | clearance governs. The horizontal extends past the bare 12 units.
--- | The independent polygon oracle checks it and the corner, at the
--- | step drawn and one before.
+-- | The wider pond uses a tall letter of 350 and ascent 800. The start
+-- | (726,517) projects to 52910 / 65 = 814. The advance and the gap to
+-- | the upper edge require another 10000 + 455 + 38 × 65 / 56 units.
+-- | The first junction that carries this is step 175. The modifier
+-- | spacing is ceil((130 × 1163 + 65 × 75)/112) = 1394. In the band
+-- | ending at y = 10000 the tail's right edge is at 162 and the first
+-- | slant's initial left edge at -32. The gap of 100 moves the first
+-- | attachment to 295. Centering takes 2 × 295 + 1394 = 1984 units.
 module Test.Features.LayoutPhraseWidened
   ( layoutPhraseWidenedSpec
   , narrowMetrics
@@ -39,11 +43,12 @@ import Test.DrawingChecks (clearanceFaults)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
-import Test.Metrics (noDescenders)
+import Test.Metrics (advanceIn, noDescenders)
 import Test.Overlap (Polygon, miterJoin, strokeRectangle)
 import Test.PhraseAnalyses (birdsAlongsideBarePond, birdsAlongsidePond)
 import Test.PhraseChecks
   ( angleAllowanceOf
+  , carriesPreposition
   , clearBy
   , horizontalOf
   , movedLabel
@@ -76,6 +81,8 @@ layoutPhraseWidenedSpec =
             `shouldEqual` []
           horizontalClear wideMetrics drawing `shouldEqual` pure [ true, true ]
           junctionMargins wideMetrics drawing [ 0, -1 ] `shouldEqual` pure
+            [ true, true ]
+          carriesAt wideMetrics drawing [ 0, -1 ] `shouldEqual` pure
             [ true, false ]
         outcome → fail (show outcome)
     it "turns a short slot's slant only past the whole of alongside"
@@ -137,15 +144,15 @@ throughFormat analysis = case decodedAnalysis (encodedAnalysis analysis) of
   where
   changedBy outcome = "format v2 changed the analysis: " <> show outcome
 
--- | Whether the horizontal drawn is longer than the object's word and
--- | its padding, and whether it lies an em / 16 plus the angle allowance
+-- | Whether the horizontal has the worked minimum length of 1984 units,
+-- | and whether it lies an em / 16 plus the angle allowance
 -- | from the text box of "alongside".
 horizontalClear ∷ TextMetrics → Drawing → Maybe (Array Boolean)
 horizontalClear metrics drawing = do
   parts ← partsOf metrics drawing
   line ← strokeRectangle parts.horizontal
   pure
-    [ xOf parts.horizontal.to - xOf parts.horizontal.from > BigInt.fromInt 12
+    [ xOf parts.horizontal.to - xOf parts.horizontal.from == BigInt.fromInt 1984
     , clearBy parts.margin parts.box line
     ]
 
@@ -173,6 +180,16 @@ carriesWord drawing steps = do
       >= reach
     junctionAt step = displace parts.horizontal.from (stepsAlong step)
   pure (map (carried <<< junctionAt) steps)
+
+carriesAt ∷ TextMetrics → Drawing → Array Int → Maybe (Array Boolean)
+carriesAt metrics drawing steps = do
+  parts ← partsOf metrics drawing
+  label ← labelNamed "alongside" drawing
+  advance ← advanceIn metrics label.text
+  let
+    at step = parts.slant
+      { to = displace parts.horizontal.from (stepsAlong step) }
+  pure (map (carriesPreposition metrics label advance <<< at) steps)
 
 -- | Sixty-five times the length along the slant from one point to another.
 alongFrom ∷ Point → Point → BigInt.BigInt
@@ -207,7 +224,7 @@ marginsAt ∷ TextMetrics → Parts → Int → Maybe Boolean
 marginsAt metrics parts steps = ado
   line ← strokeRectangle horizontal
   words ← textPolygon metrics (movedLabel offset parts.object)
-  slant ← strokeRectangle (parts.slant { to = horizontal.from })
+  slant ← strokeRectangle (parts.slant { to = displace parts.slant.to offset })
   join ← miterJoin corner
   in allClear parts { line, join, words, slant }
   where

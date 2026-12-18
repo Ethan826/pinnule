@@ -43,7 +43,11 @@ data Lowering = FromStep Units | Beneath Units
 -- | continuation, `Features.Layout.CoordinationDepth`).
 type Lowerable =
   { hang ∷ Maybe Lowering → Objects → Either LayoutFailure (Kept Fragment)
-  , within ∷ Units → Objects → Either LayoutFailure (Kept (Maybe Contained))
+  , within ∷
+      (Contained → Boolean)
+      → Units
+      → Objects
+      → Either LayoutFailure (Kept (Maybe Contained))
   }
 
 -- | A part of what a conjunct draws: an extent moved a whole number of
@@ -90,5 +94,9 @@ loweredFloor style attachment rise floor lowering = max floor asked
     Beneath depth → stepsBeneath style attachment rise depth
 
 -- | Nothing known of what a conjunct draws without hanging it.
-unknown ∷ Units → Objects → Either LayoutFailure (Kept (Maybe Contained))
-unknown _ objects = pure { value: Nothing, objects }
+unknown
+  ∷ (Contained → Boolean)
+  → Units
+  → Objects
+  → Either LayoutFailure (Kept (Maybe Contained))
+unknown _ _ objects = pure { value: Nothing, objects }

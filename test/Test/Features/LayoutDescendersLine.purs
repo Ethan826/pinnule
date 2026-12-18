@@ -52,15 +52,15 @@ layoutDescendersLineSpec =
           map (map _.end <<< horizontalOf) (drawnWith gInk within)
             `shouldEqual` map (map _.end <<< horizontalOf)
               (drawnWith [] within)
-    it "grows a phrase's horizontal by the padding past a slant moved beyond"
+    it "grows a phrase's horizontal past a slant moved beyond"
       $ deferred \_ → do
           -- g's ink runs 1000 before its origin to 2000 past it, under
           -- "m", which moves past the end of "xg" and its padding: the
-          -- horizontal ends the padding of 400 past it.
+          -- horizontal ends ceil(0.64 × 1120) = 717 units past it.
           faultsOf wide (phraseWith "xg" [ "m" ] []) `shouldEqual` Right []
           map (map grownBy <<< horizontalOf)
             (drawnWith wide (phraseWith "xg" [ "m" ] []))
-            `shouldEqual` Right (Just (Just (whole 400)))
+            `shouldEqual` Right (Just (Just (whole 717)))
           map (map _.end <<< horizontalOf)
             (drawnWith [] (phraseWith "xg" [ "m" ] []))
             `shouldNotEqual` map (map _.end <<< horizontalOf)

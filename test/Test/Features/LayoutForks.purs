@@ -1,7 +1,4 @@
--- | Forks worked on the corpus rows (P2-T04 ruling 4), with the fixed
--- | metric at the reference settings: where each fork's apexes, arms,
--- | joiner and labels stand relative to the dividers, read from the
--- | drawing's primitives alone.
+-- | Corpus forks, with the fixed reference metric (P2-T04 ruling 4).
 -- |
 -- | - C17: the subject closes into the divider; the predicate opens after
 -- |   it and closes before the object divider; the object opens after
@@ -11,10 +8,8 @@
 -- |   at the joiner; "Every" and "Anxious" hang between the subject's apex
 -- |   and the divider, and C19's phrase between the object divider and the
 -- |   object's apex.
--- | - C11: "Both" reads down the page on the apex side of "and", joined to
--- |   it by a dashed level line.
--- | - S02: a compound object of a preposition stands wholly below the line
--- |   the phrase hangs from.
+-- | - C11: "Both" reads down the page on the apex side of "and".
+-- | - S02: a compound object stands wholly below the line it hangs from.
 module Test.Features.LayoutForks (layoutForksSpec) where
 
 import Prelude
@@ -42,7 +37,6 @@ import Test.Deferred (deferred)
 import Test.ForkReading
   ( armRuns
   , closingCorners
-  , cornersOf
   , crossingUprights
   , dashedLevels
   , joinersOf
@@ -56,7 +50,9 @@ import Test.ForkReading
   , yOf
   )
 import Test.LayoutFixtures (drawn)
+import Test.LayoutLegChecks (ownSlant)
 import Test.Metrics (referenceMetrics)
+import Test.PhraseChecks (horizontalOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -180,11 +176,16 @@ phraseOnObjectSegment drawing = maybe false hasPhrase do
     (Array.sort (map (xOf <<< _.from) (upperOpeningCorners drawing)))
   pure { divider, apex }
   where
-  hasPhrase found = Array.any (leavesBetween found) (cornersOf drawing)
-  leavesBetween found corner = yOf corner.from == zero
-    && found.divider < xOf corner.from
-    && xOf corner.from < found.apex
-    && yOf corner.corner > zero
+  hasPhrase found = maybe false (leavesBetween found) do
+    label ← labelNamed "beyond" drawing
+    slant ← ownSlant gap drawing label
+    horizontal ← horizontalOf gap drawing label
+    pure { slant, horizontal }
+  gap = (settingsAt (fromInt 1600)).textGap
+  leavesBetween found phrase = yOf phrase.slant.from == zero
+    && found.divider < xOf phrase.slant.from
+    && xOf phrase.slant.from < found.apex
+    && yOf phrase.horizontal.from > zero
 
 correlativeFacts
   ∷ Drawing

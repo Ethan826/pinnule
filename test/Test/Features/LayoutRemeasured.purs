@@ -106,6 +106,7 @@ tagging style =
   , slotAt: taggedSlot style
   , precision: Exact [ fromInt 0 ]
   , below: Nothing
+  , portWidth: mempty
   }
 
 -- | A branch hung as layout hangs it at the origin, wherever it is told.

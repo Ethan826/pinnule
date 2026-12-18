@@ -147,9 +147,10 @@ stepped scanning scan
 -- | taken first.
 steppedAt ∷ Scanning → Scan → Stepped
 steppedAt scanning scan = either failed (screened scanning scan)
-  (scanning.lowerable.within scan.step scan.objects)
+  (scanning.lowerable.within rulesOut scan.step scan.objects)
   where
   failed failure = Ended (Left failure)
+  rulesOut part = scanning.gaps.atLeast part > soughtWidth scanning scan
 
 -- | The step passed unhung if the part known rules it out, otherwise the
 -- | phrase hung there: a step whose gap is wider than the least, and,
