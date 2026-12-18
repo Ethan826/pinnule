@@ -138,6 +138,12 @@ height:
   divider to the next word 0.37 and 1.11 (n = 1721); line start to first word
   0.23 and 1.29, last word to line end 0.65 and 1.23 (n = 2700). Pinnule
   leaves 0.36.
+- The figure for an adverb of a whole phrase, read off the scans 2026-12-18
+  (Key p. 43 s. 8, p. 49 s. 12; HL p. 33), in tall letters: the lines meet
+  2.0, 1.7 and 1.5 below the object's line, 0.3, 0.3 and 0.0 left of the
+  corner; the first line nearly upright, leaning either way; the second meets
+  the object's line 1.6, 1.7 and 1.1 right of the corner at 45, 40 and 53
+  degrees; the preposition's tail 0.45, 0.58 and 0.7.
 
 ## Not yet done
 
