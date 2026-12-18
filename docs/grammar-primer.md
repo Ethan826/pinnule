@@ -615,15 +615,14 @@ as an adjective does (*the pitch of the note*: which pitch?), or the verb,
 as an adverb does (*died into silent noon*: died where?). Reed and Kellogg
 write the preposition on a slant under the word the phrase modifies, and
 the object on a horizontal line that leaves the slant near its foot and
-runs right. The slant runs on a little below that line. An adverb of
-the whole phrase hangs from two strokes that meet below the junction.
-The print draws one such adverb per phrase. The slant is long enough to carry the whole
-preposition first. The point where the horizontal leaves it is the
-junction. A simple object's words stand centered on its horizontal, with
-its modifiers grouped under it, including when the phrase has an adverb.
-In Pinnule's format a phrase is
-written among the modifiers of the word it describes, as `{ "phrase": {
-"preposition", "object" } }`.
+runs right. The slant runs on a little below that line. An adverb of the
+whole phrase hangs from two strokes that meet below the junction. The
+print draws one such adverb per phrase. The slant is long enough to carry
+the whole preposition first. The point where the horizontal leaves it is
+the junction. A simple object's words stand centered on its horizontal,
+with its modifiers grouped under it, including when the phrase has an
+adverb. In Pinnule's format a phrase is written among the modifiers of the
+word it describes, as `{ "phrase": { "preposition", "object" } }`.
 
 In "The first astronomical observatory in Europe was erected at Seville by
 the Saracens.", *in Europe* describes the noun *observatory*.
