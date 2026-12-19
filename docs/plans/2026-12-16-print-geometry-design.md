@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) and G4a, the figure for an adverb of the whole phrase (`37f4ee5`); G2d is next.
+Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), and G2d (`5695d71`); G2e and G3 are next.
 
 ## Intent
 
