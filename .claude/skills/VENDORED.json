@@ -1,10 +1,10 @@
 {
   "source": "https://github.com/Ethan826/skills",
-  "commit": "c9a758b95f3a7f5c5e48cbd594796cbd7638bb4a",
+  "commit": "b2de7fbf1ca97975361b148814604c1d75eb8ee2",
   "path": "skills/",
   "files": {
     "compose-published-primitives/SKILL.md": "7deae38af0c6f066e78d120a06b6f476551df339a408c2d1ce01dc420d6165e2",
-    "decision-core-architecture/SKILL.md": "91000c4762bf60ae7c03778334a3ce90ff9f155a1fdd4b56d19e2d33b685a66e",
+    "decision-core-architecture/SKILL.md": "4d43d1430573549cdf16c658fc40def96b7818c509538fe5ba1fa38ed6d4adf3",
     "decision-core-architecture/diagram/onion.svg": "edbeb815fbb8486a3f76a43df9e19f201f7e348ce07829dd3bc940d564a764c7",
     "decision-core-architecture/diagram/onion.ts": "a1521687711810980746c47d6d612546eaa44111b7205804df8f9e8e12049445",
     "decision-core-architecture/prose.keep.json": "116e60fe540cba94eaa7e69edba3d4de6ee81cb9dfda0be11e820b41146a5bc3",
@@ -15,7 +15,7 @@
     "purescript-gotchas/SKILL.md": "3b21bfb350fc2bc4f52879dbb9ed5d828340c7d1c4428c6a96cf3a293b82a159",
     "purescript-rows-and-newtypes/SKILL.md": "ea11b777e42c987188772792f95b6a50b29f13ecbd6e29a1739f841b4e27b6a3",
     "purescript-rows-and-newtypes/prose.keep.json": "06bc5c6ff4ea1e7a72a1b8321f1068659b3cccfac4e266d3b5caca007d99d625",
-    "readable-functional-code/SKILL.md": "eced1abf51ea9311ac26232a48c8cc7b40fb5d1dcffbec5b4d2ba555b1847a9a",
+    "readable-functional-code/SKILL.md": "32121b3414ad8386b5d4fcddb34890d0bc0deb9050f16533d3b3651a07c15a22",
     "readable-functional-code/tsdoc/tsdoc-gate.ts": "23f0f556fdea7a31790cf52d5fc51beeaf0b04f5f34e8861f2535ae92e8e32f1",
     "readable-functional-code/typescript.md": "ac356f4ee50a470a0b23a60549d89b7884fe2e09f71a613253f8840cbe4363a2",
     "test-first/NOTICE.md": "410372b1976cef0adf485b0fb71770156b8a82ee66f2c600e9efd8f181038b18",
