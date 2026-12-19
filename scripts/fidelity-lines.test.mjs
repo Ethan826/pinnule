@@ -15,8 +15,8 @@ const rise = { fact: "F3", measure: "rise above the line",
 const drop = { fact: "F3", measure: "drop below the line",
   part: "2: subject divider" }
 const tickEnd = 'x2="120.00" y2="-9.42"'
-const theSlant = '<line x1="8.00" y1="0.00" x2="28.84" y2="36.10"'
-const theText = 'x="15.47" y="9.19" transform="rotate(60.00 15.47 9.19)"'
+const theSlant = '<line x1="30.00" y1="0.00" x2="50.84" y2="36.10"'
+const theText = 'x="37.47" y="9.19" transform="rotate(60.00 37.47 9.19)"'
 const theAt = (x, y) => `x="${x}" y="${y}" transform="rotate(60.00 ${x} ${y})"`
 const slantTo = (x1, x2, y2) =>
   `<line x1="${x1}" y1="0.00" x2="${x2}" y2="${y2}"`
@@ -125,31 +125,31 @@ describe("fidelity F6: the slant left after a modifier's word", () => {
   })
   it("departs on a slant ending too far past the word", () => {
     const found = expectMeasure(measureTwin("simple", [[theSlant,
-      slantTo("8.00", "31.88", "41.36")]]), left, "departure")
+      slantTo("30.00", "53.88", "41.36")]]), left, "departure")
     assert.ok(found.value > 0.95 && found.value < 1.05, String(found.value))
   })
   it("departs on a slant ending before the word ends", () => {
     const found = expectMeasure(measureTwin("simple", [[theSlant,
-      slantTo("8.00", "25.12", "29.66")]]), left, "departure")
+      slantTo("30.00", "47.12", "29.66")]]), left, "departure")
     assert.ok(found.value < -0.15 && found.value > -0.25, String(found.value))
   })
 })
 
 describe("fidelity F7: a preposition's tail past its object's line", () => {
   const tail = { fact: "F7", part: "6: preposition in" }
-  const end = 'x2="96.55" y2="37.32"'
+  const end = 'x2="111.55" y2="37.32"'
   const to = (x, y) => measureTwin("simple", [[end, `x2="${x}" y2="${y}"`]])
   it("passes at 0.65 tall letters", () => {
     expectMeasure(measureTwin("simple"), tail, "pass", 0.6499)
   })
   it("departs with no tail", () => {
-    expectMeasure(to("92.32", "30.00"), tail, "departure", 0)
+    expectMeasure(to("107.32", "30.00"), tail, "departure", 0)
   })
   it("departs with too long a tail", () => {
-    expectMeasure(to("98.82", "41.26"), tail, "departure", 0.9996)
+    expectMeasure(to("113.82", "41.26"), tail, "departure", 0.9996)
   })
   it("departs 0.42 deep, though 0.485 along the slant (G0-R17)", () => {
-    const found = expectMeasure(to("95.05", "34.73"), tail, "departure",
+    const found = expectMeasure(to("110.05", "34.73"), tail, "departure",
       0.4199)
     const along = found.value / Math.sin(Math.PI / 3)
     assert.ok(along > 0.48 && along < 0.49, String(along))
@@ -168,7 +168,7 @@ describe("fidelity F17: the gap from the line's edge to the letters", () => {
       mainLine.replace("1.50", "2.00")]]), dog, "departure", 0.078125)
   })
   it("departs when a slanted word stands too near its slant", () => {
-    expectMeasure(measureTwin("simple", [[theText, theAt("15.04", "9.44")]]),
+    expectMeasure(measureTwin("simple", [[theText, theAt("37.04", "9.44")]]),
       { fact: "F17", ...the }, "departure", 0.0625)
   })
 })

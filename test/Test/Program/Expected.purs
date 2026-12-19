@@ -57,7 +57,6 @@ settings =
       <> "\"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif"
   , textGap: fromInt 2250
   , hangGap: fromInt 6750
-  , slotGap: fromInt 8000
   , wordPadding: fromInt 4000
   , subjectDividerRise: HundredthsOfTallLetter 65
   , subjectDividerDrop: HundredthsOfTallLetter 65

@@ -2,9 +2,8 @@
 -- | F3), for `Test.Features.LayoutForkWorked`, with the fixed metric at
 -- | the reference settings: at 1600 a code point advances 960, the ascent
 -- | is 1280 and the descent 320; a word's line is its advance and 400 of
--- | padding at each end; the hair is an em / 16, 100; a Primary line is
--- | 150 wide, half 75, and a Connector 75, half 38 rounded up; the slot
--- | gap is 800.
+-- | half a tall letter (560) at each end; the hair is an em / 16, 100;
+-- | a Primary line is 150 wide, half 75, and a Connector 75, half 38.
 -- |
 -- | "James and John study and recite grammar and arithmetic." Each fork
 -- | has two conjuncts and the label "and", 2880 long, between them.
@@ -24,10 +23,12 @@
 -- |   arm meet its line outside the joiner (`Features.Layout.ForkLabels`,
 -- |   `apexBound`); the predicate's closing side, with no joiner, an
 -- |   arm's run past its far edge.
--- | - Along the clause, each divider and each opening apex stands the
--- |   slot gap after what is before it (Kennedy's fit): an arm's butt end
+-- | - Along the clause, each fork preserves its 800-unit empty merged
+-- |   segment and stands at least 560 from a preceding divider. An arm's
+-- |   butt end
 -- |   reaches 4 / 5 of half its width, 60, past its apex, and a divider's
--- |   stroke half its width, 75, either side.
+-- |   stroke half its width, 75, either side. Their clearance of 100
+-- |   needs 235, within the empty segment or stub where present.
 module Test.ForkWorking (C17, c17Worked) where
 
 import Prelude
@@ -52,14 +53,14 @@ type C17 =
 -- | C17's parts worked from the rules.
 c17Worked ∷ C17
 c17Worked =
-  { subjectApex: big subject.apex
+  { subjectApex: zero
   , subjectDivider: big subjectDivider
   , predicateOpening: big predicateOpening
   , predicateClosing: big (predicateAt predicate.closing)
   , objectDivider: big objectDivider
   , objectOpening: big objectOpening
   , joiners:
-      [ joinerAt subject.joiner
+      [ joinerAt (subject.joiner - subject.apex)
       , joinerAt (predicateAt predicate.joiner)
       , joinerAt (objectOpening + object.joiner - object.apex)
       ]
@@ -68,20 +69,20 @@ c17Worked =
   subject = closingFork [ "James", "John" ]
   predicate = withClosing [ "study", "recite" ]
   object = openingFork [ "grammar", "arithmetic" ]
-  subjectDivider = afterApex subject.apex
+  subjectDivider = mergedLength
   predicateOpening = beforeApex subjectDivider
   predicateAt x = predicateOpening + x - predicate.apex
   objectDivider = afterApex (predicateAt predicate.closing)
   objectOpening = beforeApex objectDivider
   joinerAt x = { x: big x, top: big (negate up), bottom: big (depth - up) }
 
--- | A divider the slot gap after an apex's arms, and an opening apex's
--- | arms the slot gap after a divider.
+-- | A divider an em / 16 after a closing apex's arms.
 afterApex ∷ Int → Int
-afterApex apex = apex + armReach + slotGap + halfLine
+afterApex apex = apex + armReach + hair + halfLine
 
+-- | The preceding stub and the fork's own merged segment.
 beforeApex ∷ Int → Int
-beforeApex divider = divider + halfLine + slotGap + armReach
+beforeApex divider = divider + padding + mergedLength
 
 -- | A fork's apex, joiner and closing apex, its lines starting at x = 0.
 type Worked = { apex ∷ Int, joiner ∷ Int, closing ∷ Int }
@@ -172,7 +173,7 @@ descent ∷ Int
 descent = 320
 
 padding ∷ Int
-padding = 400
+padding = 560
 
 hair ∷ Int
 hair = 100
@@ -183,8 +184,8 @@ halfLine = 75
 halfJoiner ∷ Int
 halfJoiner = 38
 
-slotGap ∷ Int
-slotGap = 800
+mergedLength ∷ Int
+mergedLength = 800
 
 lattice ∷ Int
 lattice = 4

@@ -2,7 +2,8 @@
 -- | fixed metric: no bounds, clearance or connector fault, one connector,
 -- | and each fact `Test.PossessiveDrawn` reads, the leg meeting the slant
 -- | at its middle (R4); the leg's least length, an em and a half, binds
--- | in D12, and the port's clearance where no least is set, and past the
+-- | for a short subject, and D12's centered subject makes clearance
+-- | bind even with that minimum (G2d). The port can also reach past the
 -- | least under a subject whose word descends from its start, which
 -- | moves the slant right of the line's start (P2-T04d).
 module Test.PossessiveGeometry (possessiveGeometrySpec) where
@@ -51,17 +52,28 @@ possessiveGeometrySpec = describe "Features.Layout, \"whose\" drawn" do
         (garamondSettings unit).textGap
   it "draws D12 with the fixed metric: port, leg and foot, faultless"
     $ deferred \_ → fixedFaults fixtureSettings
-  it "lets the leg's least, an em and a half, bind D12's port (R4)"
+  it "lets the leg's least, an em and a half, bind a short subject's port"
     $ deferred \_ → do
-        lengths ← legLengths fixtureSettings
+        -- With a two-letter subject, shorter divider and finer bands,
+        -- the centered slant needs less room on the left. The 2400
+        -- least leg binds; the zero-minimum test below checks the ray.
+        fixedFaultsFor shortPossessive shortSettings
+        lengths ← legLengthsFor shortPossessive shortSettings
         lengths `shouldEqual` [ toBigInt fixtureSettings.possessiveLeg ]
-  it "lets the clearance bind the port where the least leg is shorter"
+  it "lets the clearance bind D12's centered subject's port"
     $ deferred \_ → do
         -- With no least leg the port stands where its ray just clears
         -- the clause: `whoseFaults` fails a port that could stand a unit
         -- further right unless the leg is at its least.
         fixedFaults noLeastLeg
         lengths ← legLengths noLeastLeg
+        map (_ > toBigInt fixtureSettings.possessiveLeg) lengths
+          `shouldEqual` [ true ]
+        legLengths fixtureSettings >>= (_ `shouldEqual` lengths)
+  it "lets clearance bind a short subject's port when its least is zero"
+    $ deferred \_ → do
+        fixedFaultsFor shortPossessive shortNoLeast
+        lengths ← legLengthsFor shortPossessive shortNoLeast
         map (between zero (toBigInt fixtureSettings.possessiveLeg)) lengths
           `shouldEqual` [ true ]
   it "keeps the leg's least an em and a half, its own setting (R4)"
@@ -86,23 +98,43 @@ possessiveGeometrySpec = describe "Features.Layout, \"whose\" drawn" do
             `shouldEqual` [ true ]
   where
   noLeastLeg = fixtureSettings { possessiveLeg = mempty }
+  shortNoLeast = shortSettings { possessiveLeg = mempty }
   between low high length = length > low && length < high
 
 fixedFaults ∷ Settings → Aff Unit
-fixedFaults settings = either fail checked (checkedStyle settings)
+fixedFaults = fixedFaultsFor unhappyIsTheMan
+
+fixedFaultsFor ∷ Analysis → Settings → Aff Unit
+fixedFaultsFor analysis settings = either fail checked (checkedStyle settings)
   where
-  checked style = faultsOf (drawn settings unhappyIsTheMan)
+  checked style = faultsOf (drawn settings analysis)
     (ruleOf referenceMetrics style)
     referenceMetrics
     settings.textGap
 
 -- | The length of each leg D12's drawings draw with the fixed metric.
 legLengths ∷ Settings → Aff (Array BigInt)
-legLengths settings = either failed pure do
-  drawings ← drawn settings unhappyIsTheMan
+legLengths = legLengthsFor unhappyIsTheMan
+
+legLengthsFor ∷ Analysis → Settings → Aff (Array BigInt)
+legLengthsFor analysis settings = either failed pure do
+  drawings ← drawn settings analysis
   pure (Array.concatMap legLengthsIn drawings)
   where
   failed reason = fail reason $> []
+
+shortPossessive ∷ Analysis
+shortPossessive = analysisOf "The man whose ox escaped ran."
+  ( clauseOf (single (Noun "man") [ Article "The", clauseOn whoseOx ])
+      (partOf [ "ran" ] [] Nothing Nothing)
+  )
+  where
+  whoseOx = clauseOf (single (Noun "ox") [ whoseOn "whose" ])
+    (partOf [ "escaped" ] [] Nothing Nothing)
+
+shortSettings ∷ Settings
+shortSettings = fixtureSettings
+  { subjectDividerDrop = FixedLength (fromInt 150), bandHeight = fromInt 200 }
 
 -- | The length of each leg the drawing draws.
 legLengthsIn ∷ Drawing → Array BigInt

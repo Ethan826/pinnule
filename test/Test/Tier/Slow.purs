@@ -21,6 +21,8 @@ import Test.Domain.PrimitiveProperties
 import Test.Domain.CurveProperties (curveProperties)
 import Test.Domain.ShearProperties (shearProperties)
 import Test.Domain.SlopeShearProperties (slopeShearProperties)
+import Test.Domain.SimplexVertices (simplexVertices)
+import Test.Domain.LineBrute (lineBrute)
 import Test.Features.LayoutAppositivesGenerated
   ( layoutAppositivesGenerated
   )
@@ -75,6 +77,8 @@ groups =
   , pointProperties
   , boxProperties
   , arithmeticProperties
+  , simplexVertices
+  , lineBrute
   , directionProperties
   , segmentProperties
   , curveProperties

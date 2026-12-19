@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 240 100">
-<line x1="0.00" y1="0.00" x2="200.00" y2="0.00" stroke="black" stroke-width="1.50"/>
-<text x="45.90" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">dogs</text>
+<line x1="19.43" y1="0.00" x2="200.00" y2="0.00" stroke="black" stroke-width="1.50"/>
+<text x="55.62" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">dogs</text>
 <line x1="30.00" y1="0.00" x2="40.19" y2="17.65" stroke="black" stroke-width="0.75"/>
 <line x1="40.19" y1="17.65" x2="57.99" y2="48.48" stroke="black" stroke-width="0.75"/>
 <text x="47.42" y="26.42" transform="rotate(60.00 47.42 26.42)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">big</text>

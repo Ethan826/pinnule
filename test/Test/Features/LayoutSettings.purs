@@ -16,16 +16,16 @@ layoutSettingsSpec = describe "Features.Layout.Settings" do
     $ deferred \_ → do
         -- Half 150 plus 150 gives 225. The hang gap is 75 + 600.
         lengthsOf (scaled 1600) `shouldEqual` map fromInt
-          [ 1600, 225, 675, 800, 400, 800, 2400, 400, 1000 ]
+          [ 1600, 225, 675, 400, 800, 2400, 400, 1000 ]
   it "rounds 3/32 em and 3/8 em up at 1000" $ deferred \_ → do
     -- Half 94 plus ceil(93.75) gives 141. The hang gap is 47 + 375.
     lengthsOf (scaled 1000) `shouldEqual` map fromInt
-      [ 1000, 141, 422, 500, 250, 500, 1500, 250, 625 ]
+      [ 1000, 141, 422, 250, 500, 1500, 250, 625 ]
   it "rounds every fraction of 1001 up" $ deferred \_ → do
     -- The text gap is 47 + ceil(93.84375), the hang gap 47 + ceil(375.375).
     -- The half and quarter are 501 and 251, 3/2 is 1502 and 5/8 is 626.
     lengthsOf (scaled 1001) `shouldEqual` map fromInt
-      [ 1001, 141, 423, 501, 251, 501, 1502, 251, 626 ]
+      [ 1001, 141, 423, 251, 501, 1502, 251, 626 ]
   it "rounds both stroke widths up at 1000 and at 1001" $ deferred \_ → do
     linesOf (scaled 1000) `shouldEqual` roundedLines
     linesOf (scaled 1001) `shouldEqual` roundedLines
@@ -47,7 +47,7 @@ layoutSettingsSpec = describe "Features.Layout.Settings" do
         ] `shouldEqual` map HundredthsOfTallLetter [ 65, 65, 77, 84, 46 ]
   it "keeps the fixtures' explicit clearances" $ deferred \_ →
     lengthsOf fixtureSettings `shouldEqual` map fromInt
-      [ 1600, 400, 400, 800, 400, 800, 2400, 400, 1000 ]
+      [ 1600, 400, 400, 400, 800, 2400, 400, 1000 ]
   where
   scaled size = settingsAt (fromInt size)
   roundedLines = [ "(Units 94) false", "(Units 47) false", "(Units 47) true" ]
@@ -58,7 +58,6 @@ lengthsOf settings =
   [ settings.fontSize
   , settings.textGap
   , settings.hangGap
-  , settings.slotGap
   , settings.wordPadding
   , settings.attachmentGap
   , settings.possessiveLeg

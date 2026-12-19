@@ -1,31 +1,13 @@
--- | One slot measured as a fragment (T03 ruling 6), its origin at the
--- | left end of its stretch of line, which lies at the height given: the
--- | clause's baseline, or a phrase's horizontal lowered to its junction
--- | (P2-T03 ruling 5), so that every shape is measured in the bands it
--- | occupies where it is drawn. The words, joined by spaces, sit on the
--- | line, their baseline the text gap above its center so their
--- | descenders cross it (T04b ruling 1), after the word padding. The
--- | branches hang in the order given, measured by the function the caller
--- | passes, each in the role the caller gives it (its own under a
--- | baseline, the phrase's under a phrase's horizontal, P2-T03 ruling 3),
--- | the first under the start of the words and each next one
--- | `attachmentSpacing` further on, or, once a branch that reaches below
--- | and to the side has come, as far on as their extents need
--- | (`placedBranches`). An appositive follows the words on the same line,
--- | its labels and its branches placed as `Features.Layout.SlotAppositive`
--- | says (P2-T05 ruling 4). The stretch is long enough for the words and
--- | for every attachment point, with the padding at each end. The slot's
--- | extent is that of its words and branches; its stretch is drawn by
--- | whoever holds the line and occupies nothing here. ObjectCenter centers
--- | plain phrase objects (G2c and G4a ruling 5).
--- |
--- | A slot with no appositive builds no group and fits nothing (P2-T05
--- | review F7). A relative adverb's slant comes before its words
--- | (`Features.Layout.SlotRaised`); its port and pending clauses last.
+-- | Measure a slot at its line's height. Words and branches are initially
+-- | arranged with word padding (T03 ruling 6), in order, with appositives
+-- | placed by SlotAppositive. On clause and conjunct lines SlotCenter
+-- | aligns plain groups with their words (G2d rulings 2 and 5, R15).
+-- | Line places that arrangement between its dividers. Phrase objects
+-- | keep their own G2c centering through ObjectCenter.
 module Features.Layout.Slot
   ( module Exports
-  , SlotParts
   , slotFragmentWith
+  , centeredSlotFragmentWith
   , branchesExtent
   , movedSlot
   , slotText
@@ -58,6 +40,9 @@ import Features.Layout.Reserved (overlayClear)
 import Features.Layout.SlotAppositive (Appositive, placedAppositive)
 import Features.Layout.SlotClauses (connectedSlot)
 import Features.Layout.SlotRaised (raisedFor)
+import Features.Layout.SlotCenter (centerGroup)
+import Features.Layout.SlotParts (SlotParts)
+import Features.Layout.SlotParts (SlotParts) as Exports
 import Features.Layout.SlotGroup
   ( Group
   , SlotBranches
@@ -71,11 +56,6 @@ import Features.Layout.SlotGroup (MeasureBranch, SlotBranches) as Exports
 import Features.Layout.Style (Style, descendersOf, settingsOf, sizeOf)
 import Features.Layout.TextBox (TextSize)
 
--- | The slot, and its words and its branches alone, each where it is
--- | drawn.
-type SlotParts =
-  { fragment ∷ Fragment, words ∷ Fragment, branches ∷ Array Fragment }
-
 -- | What a refusal names when the stretch, words and branches of a slot
 -- | are drawn together (`overlayClear`) and a shape of one meets a ray
 -- | of another (P3-T02a ruling 3; review 2, N2): the branches were
@@ -87,14 +67,17 @@ slotWords = "a slot's words and branches"
 -- | tree order, to lay out its words or a branch.
 slotFragmentWith
   ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
-slotFragmentWith branches style line slot = measuredSlot
-  >>= raisedFor style line slot.port
-  >>= connectedSlot branches.clause style line slot
-  where
-  measuredSlot = case slot.appositive of
-    Just (SimpleApposition appositive) →
-      appositiveSlot appositive branches style line slot
-    _ → plainSlot branches style line slot
+slotFragmentWith = slotFragmentUsing (const pure)
+
+-- | A slot on a line solved by G2d. The group is aligned before
+-- | connecting the slot, so the anchor and port follow its content.
+centeredSlotFragmentWith
+  ∷ SlotBranches → Style → Units → Slot → Either LayoutFailure SlotParts
+centeredSlotFragmentWith branches style line = slotFragmentUsing
+  (centerGroup style branches.lineRole line)
+  branches
+  style
+  line
 
 -- | The merged extent of the slot's branches alone.
 branchesExtent ∷ SlotParts → Extent
@@ -119,6 +102,23 @@ movedSlot style (Offset offset) parts =
 -- | The words of a slot as one text.
 slotText ∷ Slot → String
 slotText slot = joinWith " " (NonEmptyArray.toArray slot.words)
+
+slotFragmentUsing
+  ∷ (Slot → SlotParts → Either LayoutFailure SlotParts)
+  → SlotBranches
+  → Style
+  → Units
+  → Slot
+  → Either LayoutFailure SlotParts
+slotFragmentUsing align branches style line slot = measuredSlot
+  >>= align slot
+  >>= raisedFor style line slot.port
+  >>= connectedSlot branches.clause style line slot
+  where
+  measuredSlot = case slot.appositive of
+    Just (SimpleApposition appositive) →
+      appositiveSlot appositive branches style line slot
+    _ → plainSlot branches style line slot
 
 -- | A slot with no appositive: its words and the branches placed under
 -- | them.

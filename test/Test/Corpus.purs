@@ -7,7 +7,7 @@
 -- | for the sentence the table gives, validates, and is drawn in EB
 -- | Garamond with no bounds or clearance fault; its drawing is written to
 -- | `.build/corpus/` for the owner, as `pinnule render` writes it. The
--- | kept drawings of P2-T02 and P2-T03 pin the bytes after G2a.
+-- | kept drawings of P2-T02 and P2-T03 pin the bytes after G2d.
 module Test.Corpus (corpusSpec, drawnAsKept, supersededRows) where
 
 import Prelude
@@ -119,11 +119,11 @@ corpusSpec = describe "the Phase 2 corpus" do
   it "writes each drawing to .build/corpus as pinnule render draws it" do
     liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
     for_ references writeDrawings
-  it "matches C01 to C03 byte for byte on the G2a grid" do
+  it "matches C01 to C03 byte for byte on the G2d grid" do
     for_ earlierRows (drawnAsKept earlierDrawings)
-  it "matches C06, C07 and C09 byte for byte on the G2a grid" do
+  it "matches C06, C07 and C09 byte for byte on the G2d grid" do
     for_ phraseRows (drawnAsKept phraseDrawings)
-  it "matches C04, C05 and C08 byte for byte on the G2a grid" do
+  it "matches C04, C05 and C08 byte for byte on the G2d grid" do
     for_ descenderRows \kept → drawnAsKept kept.directory kept.row
   where
   perms = mkPerms all all all

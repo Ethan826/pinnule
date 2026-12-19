@@ -4,7 +4,7 @@
 -- | reference settings and the font embedded, for the owner to judge by
 -- | eye. The directory is ignored by git. Each must be the committed
 -- | `docs/previews/<name>.svg`, byte for byte (P2-T04c ruling 3), and
--- | drawn without the font each must be what the base of P2-T04c drew,
+-- | drawn without the font each must match its G2d geometry,
 -- | kept in `test/fixtures/p2-t04c-plain/previews/`. The drawings are
 -- | also checked for faults under EB Garamond's metrics. `npm run
 -- | gallery` (scripts/gallery-write.mjs) writes both from `previews`.
@@ -101,7 +101,7 @@ previewsSpec = describe "previews for the owner" do
     font ← embeddedGaramond
     every ← everyPreview
     either fail (for_ every <<< matchesCommitted) font
-  it "draws each without the font as before P2-T04c, byte for byte" do
+  it "draws each without the font at G2d geometry, byte for byte" do
     font ← embeddedGaramond
     every ← everyPreview
     either fail (for_ every <<< matchesPlainBefore) font
@@ -167,7 +167,7 @@ matchesPlainBefore font preview = do
   drawn = plainDocumentOf font preview
   beforePath = plainBeforeDirectory <> "/" <> preview.name <> ".svg"
 
--- | Where the previews drawn before P2-T04c are kept.
+-- | Where the plain previews are kept.
 plainBeforeDirectory ∷ String
 plainBeforeDirectory = "test/fixtures/p2-t04c-plain/previews"
 

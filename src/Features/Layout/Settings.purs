@@ -38,7 +38,9 @@ import Domain.Slope (tickDimensions)
 -- | The constants of layout. `textGap` is the space from a Primary line's
 -- | center to the text baseline. Other strokes keep the same edge gap.
 -- | `hangGap` sets the minimum drop for legs and joined modifiers' labels;
--- | `wordPadding` lies at each end of a slot's words; `attachmentGap` is
+-- | `wordPadding` sets the initial arrangement of a slot's words;
+-- | solved line stretches use half a tall letter (G2d ruling 1).
+-- | `attachmentGap` is
 -- | the least distance between two slants' attachment points;
 -- | `slantExtension` is how far a slant runs past the end of its word;
 -- | `possessiveLeg` is the least length of the level leg from a relative
@@ -51,7 +53,6 @@ type Settings =
   , fontFamily ∷ String
   , textGap ∷ Units
   , hangGap ∷ Units
-  , slotGap ∷ Units
   , wordPadding ∷ Units
   , subjectDividerRise ∷ MarkLength
   , subjectDividerDrop ∷ MarkLength
@@ -185,7 +186,6 @@ settingsAt fontSize =
   , fontFamily: serifStack
   , textGap: halfRoundedUp primaryWidth <> ofEm textEdgeGap
   , hangGap: halfRoundedUp primaryWidth <> ofEm threeEighths
-  , slotGap: ofEm half
   , wordPadding: ofEm quarter
   , subjectDividerRise: subjectHeight
   , subjectDividerDrop: subjectHeight

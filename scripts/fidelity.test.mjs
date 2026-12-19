@@ -1,15 +1,13 @@
 // The fidelity gate's own tests (skill gate-integrity's standard block):
-// input it cannot read or must refuse, parts missing or left over, the
-// inputs' inventory, the ledger's failures, and departures-start.json
-// pinned by its size and SHA-256. The broken copies of the checker are in
-// scripts/fidelity-mutants.test.mjs.
+// unreadable input, missing parts, inventory and the pinned ledger. Mutants
+// are in scripts/fidelity-mutants.test.mjs.
 
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { describe, it } from "node:test"
 import { drawingOf } from "./fidelity-drawing.mjs"
 import { checkFontBytes, sha256Of } from "./fidelity-glyphs.mjs"
-import { inputErrors, measureDrawing, paths, sentenceIds, verdictOf }
+import { inputErrors, knownOf, measureDrawing, paths, sentenceIds, verdictOf }
   from "./fidelity.mjs"
 import { entriesOf, keyOf, ledgerFindings } from "./fidelity-ledger.mjs"
 import { departuresOf, drawingNamed, fixtureParts, fontAttributes, glyphs,
@@ -40,8 +38,8 @@ describe("fidelity gate: input it refuses", () => {
     /line 12 from \(210, 50\) to \(220, 50\) fits no role/)
   })
   it("errs on a slant or connector 1 unit off its line (R24)", () => {
-    assert.throws(simpleWith([['<line x1="8.00" y1="0.00"',
-      '<line x1="8.00" y1="1.00"']]),
+    assert.throws(simpleWith([['<line x1="30.00" y1="0.00"',
+      '<line x1="30.00" y1="1.00"']]),
     /text "[^"]+" at \([^)]+\) hangs from nothing/)
     assert.throws(() => measureTwin("relative", [['x1="146.84" y1="0.00"',
       'x1="146.84" y1="1.00"']]), /part 6: connector is not drawn/)
@@ -67,8 +65,8 @@ describe("fidelity gate: input it refuses", () => {
       "none")]]), /<line> has stroke="none", not "black"/)
     assert.throws(simpleWith([[mainLine, 'x2="200.00" y2="0.00"']]),
       /<line> lacks stroke/)
-    assert.throws(simpleWith([['stroke-width="0.75"/>\n<text x="81.43"',
-      'stroke-width="0.00"/>\n<text x="81.43"']]), /draws nothing/)
+    assert.throws(simpleWith([['stroke-width="0.75"/>\n<text x="96.43"',
+      'stroke-width="0.00"/>\n<text x="96.43"']]), /draws nothing/)
   })
   it("errs on a text in another font or shaped otherwise (R12)", () => {
     const first = '"EB Garamond" style="font-kerning: none; ' +
@@ -198,6 +196,22 @@ describe("fidelity gate: the ledger", () => {
     const moved = { ...entry, reason: "G5 unrelated" }
     assert.match(findings([departure], [moved], [entry]).join(),
       /not in departures-start.json, reason included/)
+  })
+  it("allows precisely the A11 departures approved for G2d", () => {
+    const allowed = { sentence: "C22", fact: "A11", at: null,
+      measure: "modifier group center minus the stretch center",
+      part: "5: level word lay",
+      reason: "moved right to clear a descender (G2c ruling 4)" }
+    const actual = knownOf(targets, readJson(paths.parts).sentences)
+    const findingsFor = (entry) => ledgerFindings({ departures: [entry],
+      ledger: [entry], start: [], known: actual })
+    const apposition = { ...allowed, part: "0: level word John",
+      reason: "an appositive's modifiers hang under it (Key p. 57 s. 14)" }
+    assert.deepEqual([allowed, apposition].flatMap(findingsFor), [])
+    for (const entry of [{ ...apposition, part: allowed.part },
+      { ...allowed, part: apposition.part },
+      { ...allowed, reason: "lengthened after the solve: G2e" }])
+      assert.match(findingsFor(entry).join(), /not in departures-start.json/)
   })
   it("fails on a measurement made twice (R13)", () => {
     const run = verdictOf({ errors: [], measurements: [{ ...departure,

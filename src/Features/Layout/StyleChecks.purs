@@ -43,7 +43,6 @@ lengthFailures tallLetter settings = Array.catMaybes
   [ positive "fontSize" settings.fontSize
   , notNegative "textGap" settings.textGap
   , notNegative "hangGap" settings.hangGap
-  , notNegative "slotGap" settings.slotGap
   , positive "wordPadding" settings.wordPadding
   , positive "subjectDividerRise" (resolve settings.subjectDividerRise)
   , positive "subjectDividerDrop" (resolve settings.subjectDividerDrop)

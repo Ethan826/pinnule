@@ -70,9 +70,11 @@ layoutAppositiveParenthesesSpec =
               `shouldEqual` Right (Array.replicate 2 gAttachment)
     it "keeps \")\" a word space after words that cover the modifiers"
       $ deferred \_ →
-          -- "( cd" at 3280 ends at 7120; "x" attaches at 5200.
+          -- Relative to the noun, "( cd" starts at 2880 and ends at
+          -- 6720. A space puts ")" at 7680; "cd" starts 1920 into
+          -- the opening label, so its sole attachment is at 4800.
           map closingAndLast (drawnWith [] (subjectOf (apposed [ "x" ])))
-            `shouldEqual` Right { closing: [ whole 8080 ], last: whole 5200 }
+            `shouldEqual` Right { closing: [ whole 7680 ], last: whole 4800 }
     it "sets \")\" the padding after the last attachment beyond the words"
       $ deferred \_ →
           map closingAfterLast (drawnWith [] (subjectOf (apposed many)))
@@ -169,29 +171,34 @@ parenthesized metrics drawing =
   closing = startOf ")" drawing
   after = Array.filter (_ > opening) (hangingXs drawing)
 
--- | Where ")" starts, and the last slant's attachment.
+-- | Where ")" starts and the last slant attaches, relative to the noun.
 closingAndLast ∷ Drawing → { closing ∷ Array BigInt, last ∷ BigInt }
 closingAndLast drawing =
-  { closing: map (xOf <<< _.start)
+  { closing: map (relative <<< xOf <<< _.start)
       (Array.filter (_.text >>> eq ")") (labelsOf drawing))
-  , last: lastAttachment drawing
+  , last: relative (lastAttachment drawing)
   }
+  where
+  relative x = x - startOf "ab" drawing
 
--- | Whether the last attachment lies beyond a word space after "( cd",
--- | 8080 less the padding, and whether ")" stands the padding after it.
+-- | "( cd" advances 3840 and the space adds 960. The attachment plus
+-- | padding must pass that floor, relative to the opening label, and
+-- | the closing parenthesis must stand exactly at the padded attachment.
 closingAfterLast ∷ Drawing → { beyond ∷ Boolean, padded ∷ Boolean }
 closingAfterLast drawing =
-  { beyond: lastAttachment drawing + whole 400 > whole 8080
+  { beyond: lastAttachment drawing + whole 400 > startOf "( cd" drawing
+      + whole (3840 + 960)
   , padded: startOf ")" drawing == lastAttachment drawing + whole 400
   }
 
 lastAttachment ∷ Drawing → BigInt
 lastAttachment drawing = fromMaybe (whole 0) (Array.last (hangingXs drawing))
 
--- | How far "( cd" starts after "ab" ends: the label's start, less the
--- | padding and the 2 code points of "ab" at 960 each.
+-- | How far "( cd" starts after "ab" ends: the two labels' starts,
+-- | less the 2 code points of "ab" at 960 each. G2d can move both.
 openingGap ∷ Drawing → BigInt
-openingGap drawing = startOf "( cd" drawing - whole (400 + 2 * 960)
+openingGap drawing = startOf "( cd" drawing - startOf "ab" drawing
+  - whole (2 * 960)
 
 -- | Where the label with the text starts, or 0 when there is none.
 startOf ∷ String → Drawing → BigInt

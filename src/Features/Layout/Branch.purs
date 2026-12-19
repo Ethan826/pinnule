@@ -26,10 +26,10 @@ import Domain.Diagram
   , Role
   , Slot
   )
-import Domain.Diagram.Appositive (slotBranches)
-import Domain.Fragment (Fragment, shift)
+import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, fromInt)
 import Features.Layout.Apposed (SlotMeasures)
+import Features.Layout.BranchSlot (SlotMeasure, slotAt)
 import Features.Layout.Coordination (DepthRule(..), hungCoordination)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Fork (ForkParts)
@@ -50,11 +50,13 @@ import Features.Layout.Phrase (Measures, hungPhrase, preparedPhrase)
 import Features.Layout.PortFloor (clausePort, portBelow)
 import Features.Layout.Precision
   ( Precision
-  , branchPrecisions
-  , precisionAt
   , withoutSteps
   )
-import Features.Layout.Slot (SlotParts, slotFragmentWith)
+import Features.Layout.Slot
+  ( SlotParts
+  , centeredSlotFragmentWith
+  , slotFragmentWith
+  )
 import Features.Layout.Style (Style)
 import Features.Layout.Within
   ( Within
@@ -139,25 +141,28 @@ preparedIn within shares index hanging branch = case branch of
 partMeasured
   ∷ Within → (Branch → Role) → Part → Either LayoutFailure Measured
 partMeasured within roleOf part =
-  Parts.partMeasured (slotMeasures within roleOf) part
+  Parts.partMeasured (slotMeasures centeredSlotFragmentWith within roleOf) part
 
 -- | A part on a line at the height given from x = 0.
 partMeasuredAt
   ∷ Within → (Branch → Role) → Units → Part → Either LayoutFailure Measured
 partMeasuredAt within roleOf height part =
-  Parts.partMeasuredAt (slotMeasures within roleOf) height part
+  Parts.partMeasuredAt (slotMeasures centeredSlotFragmentWith within roleOf)
+    height
+    part
 
 -- | A part whose line's left end is the point, as a slot's parts.
 partAt
   ∷ Within → (Branch → Role) → Point → Part → Either LayoutFailure SlotParts
-partAt within roleOf at part = Parts.partAt (slotMeasures within roleOf) at
-  part
+partAt within roleOf at part =
+  Parts.partAt (slotMeasures slotFragmentWith within roleOf) at part
 
+-- | The caller supplies the slot's centering procedure.
 -- | How a slot's noun and a fork are measured, each branch in the role
 -- | the function gives it.
-slotMeasures ∷ Within → (Branch → Role) → SlotMeasures
-slotMeasures within roleOf =
-  { noun: slotAt within roleOf
+slotMeasures ∷ SlotMeasure → Within → (Branch → Role) → SlotMeasures
+slotMeasures measureSlot within roleOf =
+  { noun: slotAt measureSlot { branchAt, relativeClauseAt } within roleOf
   , fork: forkThere
   , precision: within.precision
   , style: within.style
@@ -177,28 +182,6 @@ forkAt within roleOf height fork =
   part precision = partMeasured (onFork precision) roleOf
   partThere precision = partMeasuredAt (onFork precision) roleOf
   branch precision = branchAt (onFork precision) roleOf
-
--- | A slot measured at its line's height, then moved along x.
-slotAt
-  ∷ Within → (Branch → Role) → Point → Slot → Either LayoutFailure SlotParts
-slotAt within roleOf (Point point) slot =
-  moved <$> slotFragmentWith branches within.style point.y slot
-  where
-  precisions = branchPrecisions within.precision (slotBranches slot)
-  measure attachment index =
-    branchAt (atPrecision within (precisionAt precisions index)) roleOf
-      attachment
-  branches =
-    { measure
-    , roleOf
-    , lineRole: within.lineRole
-    , clause: relativeClauseAt within.style
-    }
-  moved parts =
-    { fragment: shift point.x parts.fragment
-    , words: shift point.x parts.words
-    , branches: map (shift point.x) parts.branches
-    }
 
 -- | A relative clause measured as the sentence's clause is, then made its
 -- | own level by its port's kind (`Features.Layout.ClauseLevel`).

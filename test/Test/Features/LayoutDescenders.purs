@@ -21,7 +21,7 @@ import Test.Deferred (deferred)
 import Test.DescendersLayout
   ( drawnWith
   , faultsOf
-  , hangingXs
+  , relativeXs
   , ink
   , predicateOf
   , stretchOf
@@ -87,29 +87,37 @@ slotSpec ∷ Spec Unit
 slotSpec = describe "within a slot" do
   it "leaves a slant in place when the box lies wholly beyond it"
     $ deferred \_ →
-        -- d's box, 3280 to 4240, lies far across the slant at 400.
-        map hangingXs (drawnWith [ ink "d" 0 960 ] (subjectOf "xxxd" [ "m" ]))
-          `shouldEqual` Right [ whole 400 ]
+        -- d's box lies 2880 to 3840 after the word's start, so the
+        -- centered slant at 1920 clears without a displacement.
+        map (relativeXs "xxxd")
+          (drawnWith [ ink "d" 0 960 ] (subjectOf "xxxd" [ "m" ]))
+          `shouldEqual` Right (Just [ whole 1920 ])
   it "moves the second slant, not only the first, past a g under it"
     $ deferred \_ →
-        -- The words start at the padding, 400, so g's box runs 2320 to
-        -- 3280: the slant at 400 is clear, the one at 2258 moves to 3280
-        -- + 133 = 3413.
-        map hangingXs (drawnWith gInk (subjectOf "xxg" two))
-          `shouldEqual` Right [ whole 400, whole 3413 ]
+        -- Relative to the word, g's box ends at 2880. The second slant
+        -- must stand at 3013. Centering the group would put it 66 left,
+        -- so clearing the descender restores the original relative gap.
+        map (relativeXs "xxg") (drawnWith gInk (subjectOf "xxg" two))
+          `shouldEqual` Right (Just [ whole 0, whole 3013 ])
   it "clears ink right of a glyph's advance, as Q's" $ deferred \_ →
     -- a's advance runs 3280 to 4240, and its ink 1500 on, to 4780. The
     -- third slant would move to 4240 + 133 to clear only the advance.
     -- The ink makes it move to 4780 + 133 = 4913.
-    map hangingXs (drawnWith [ ink "a" 0 1500 ] (subjectOf "xxxa" three))
-      `shouldEqual` Right [ whole 400, whole 2258, whole 4913 ]
+    -- Subtract the initial 400 padding. Centering would move the last
+    -- left of the least clear 4513; ruling 5 moves it back.
+    map (relativeXs "xxxa")
+      (drawnWith [ ink "a" 0 1500 ] (subjectOf "xxxa" three))
+      `shouldEqual` Right (Just [ whole 0, whole 1858, whole 4513 ])
   it "clears ink left of a glyph's origin, as j's" $ deferred \_ →
     -- a's advance runs 1360 to 2320, which the slant at 400 clears across
     -- itself; its ink starts 900 before its origin, at 460, which the
     -- slant does not clear. It moves to 1760 + 133 = 1893, and the next
     -- follows 1858 on.
-    map hangingXs (drawnWith [ ink "a" (-900) 400 ] (subjectOf "xa" two))
-      `shouldEqual` Right [ whole 1893, whole 3751 ]
+    -- Centering takes the first to 31; that cap is too near the ink
+    -- whose left edge is at 60. The least clear position is 1493.
+    map (relativeXs "xa")
+      (drawnWith [ ink "a" (-900) 400 ] (subjectOf "xa" two))
+      `shouldEqual` Right (Just [ whole 1493, whole 3351 ])
   it "draws each case with no fault" $ deferred \_ → do
     faultsOf gInk (subjectOf "xxg" two) `shouldEqual` Right []
     faultsOf [ ink "a" 0 1500 ] (subjectOf "xxxa" three)
@@ -118,19 +126,24 @@ slotSpec = describe "within a slot" do
       `shouldEqual` Right []
   it "keeps the stretch when the moved slant stays within it"
     $ deferred \_ →
-        -- "xxgx" and its padding run to 4640; the slant moved to 3413 and
-        -- its padding end at 3813.
+        -- "xxgx" advances 3840. Its second slant after centering is
+        -- 3427 after the word's start and clears the ink. Its right
+        -- inset needs 4144 from the word's start, less than 4400,
+        -- so the usual half-letter padding gives width 4960.
         map (stretchOf "xxgx") (drawnWith gInk (predicateOf "xxgx" two))
-          `shouldEqual` Right (Just (whole 4640))
+          `shouldEqual` Right (Just (whole 4960))
   it "grows the stretch by the padding past a slant moved beyond it"
     $ deferred \_ → do
         -- g's ink runs from 360 to 3360 under "xg", whose stretch ends at
         -- 2720: the slant at 400 moves to 3493, and the stretch ends at
-        -- 3493 + 400 = 3893.
+        -- 3493 in the initial coordinates, 3093 from the word start.
+        -- Centering would move into the ink; after ruling 5 the
+        -- right side needs 3093 + 717 = 3810 and the least width is
+        -- 2 × 3810 - 1920 - 1 = 5699.
         map (stretchOf "xg") (drawnWith wide (predicateOf "xg" [ "m" ]))
-          `shouldEqual` Right (Just (whole 3893))
+          `shouldEqual` Right (Just (whole 5699))
         map (stretchOf "xg") (drawnWith [] (predicateOf "xg" [ "m" ]))
-          `shouldEqual` Right (Just (whole 2720))
+          `shouldEqual` Right (Just (whole 3040))
         faultsOf wide (predicateOf "xg" [ "m" ]) `shouldEqual` Right []
   it "keeps a shallow box an em / 16 below the slant's top, and no more"
     $ deferred \_ → do
@@ -139,10 +152,12 @@ slotSpec = describe "within a slot" do
         -- box ends at -119, so the stroke advances until its cap is
         -- 100 down the slant from (1360, -119). This takes
         -- ceil((33 × 1360 + 56 × (-119) + 65 × 100) / 33) = 1356.
-        map hangingXs (drawnWith [ shallow 105 ] (subjectOf "a" [ "m" ]))
-          `shouldEqual` Right [ whole 400 ]
-        map hangingXs (drawnWith [ shallow 106 ] (subjectOf "a" [ "m" ]))
-          `shouldEqual` Right [ whole 1356 ]
+        -- Relative to the word's start, the first case is centered at
+        -- 480. The second clears at 1356 - 400 = 956.
+        map (relativeXs "a") (drawnWith [ shallow 105 ] (subjectOf "a" [ "m" ]))
+          `shouldEqual` Right (Just [ whole 480 ])
+        map (relativeXs "a") (drawnWith [ shallow 106 ] (subjectOf "a" [ "m" ]))
+          `shouldEqual` Right (Just [ whole 956 ])
   where
   gInk = [ ink "g" 0 960 ]
   wide = [ ink "g" (-1000) 2000 ]

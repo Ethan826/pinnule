@@ -7,18 +7,11 @@
 -- | its whole extent and placed like any slot (P2-T04 ruling 6,
 -- | `Features.Layout.Fork`).
 -- |
--- | The clause joins the slots on one baseline by Kennedy's algorithm for
--- | extents ("Drawing Trees", Journal of Functional Programming 6(3),
--- | 1996): each divider, then each slot, is placed at the least offset at
--- | which it starts the slot gap after everything before it ends, in
--- | every band both occupy (Kennedy's fit), and the extents are then
--- | joined band by band (Kennedy's merge; `Features.Layout.Line`). So a
--- | subject's slants may run under the predicate's line when nothing of
--- | the predicate's is below there, and a divider stands as close after
--- | the previous slot's words as its own extent allows. Within a band the
--- | occupancy is a rectangle, as in Knuth's boxes and glue (The TeXbook,
--- | 1984, chapters 11 and 12): fixed glue that neither stretches nor
--- | shrinks.
+-- | Kennedy's band fits ("Drawing Trees", 1996) supply the pairwise
+-- | clearance bounds for the exact shortest line (G2d ruling 4).
+-- | Each stretch's words and attachments are centered between its
+-- | dividers or endpoints. A subject's slants may run below the
+-- | predicate wherever their occupied bands permit.
 module Features.Layout (Crossed, layout, layoutCrossings) where
 
 import Prelude

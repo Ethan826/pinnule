@@ -17,7 +17,7 @@ import { departuresOf, drawingNamed, measureTwin, textAt, withMutant }
 import { paths } from "./fidelity.mjs"
 
 const before = (markup) => [["</svg>", `${markup}\n</svg>`]]
-const theSlant = '<line x1="8.00" y1="0.00" x2="28.84" y2="36.10" ' +
+const theSlant = '<line x1="30.00" y1="0.00" x2="50.84" y2="36.10" ' +
   'stroke="black" stroke-width="0.75"/>'
 const divider = '<line x1="60.00" y1="-8.07" x2="60.00" y2="8.07" ' +
   'stroke="black" stroke-width="1.50"/>'
@@ -25,7 +25,7 @@ const divider = '<line x1="60.00" y1="-8.07" x2="60.00" y2="8.07" ' +
 describe("fidelity gate: a stroke drawn twice or along another", () => {
   it("errs on a slant drawn twice (G0-R27)", () => {
     assert.throws(() => measureTwin("simple", before(theSlant)),
-      /line 2 from \(8, 0\) to \(28.84, 36.1\) lies along line 12/)
+      /line 2 from \(30, 0\) to \(50.84, 36.1\) lies along line 12/)
   })
   it("errs on a divider drawn twice, the second reversed", () => {
     assert.throws(() => measureTwin("simple", before('<line x1="60.00" ' +
@@ -38,6 +38,8 @@ describe("fidelity gate: a stroke drawn twice or along another", () => {
       'stroke-width="1.50"/>')), /line 0 from .* lies along line 12/)
   })
   it("reads strokes meeting end to end as they are", () => {
+    // Joined attachments at 30 and 109.43 are equally inset by 10.57
+    // from the new start at 19.43 and the unchanged divider at 120.
     assert.deepEqual(departuresOf(measureTwin("joined")), [])
   })
 })
@@ -49,7 +51,11 @@ const apposed = (markup = curves) => () => measureTwin("forks",
   before(markup.join("\n")), "apposed")
 const named = (texts) => () => measureTwin("simple", [["</svg>",
   `${texts.join("\n")}\n</svg>`], ['x="18.18" y="-2.25"',
-  'x="4.00" y="-2.25"']], "named")
+  'x="4.00" y="-2.25"'],
+  [theSlant, theSlant.replace('x1="30.00"', 'x1="8.00"')
+    .replace('x2="50.84"', 'x2="28.84"')],
+  ['x="37.47" y="9.19" transform="rotate(60.00 37.47 9.19)"',
+    'x="15.47" y="9.19" transform="rotate(60.00 15.47 9.19)"']], "named")
 const bob = textAt("30.00", "-2.25", "( Bob")
 const close = textAt("52.00", "-2.25", ")")
 

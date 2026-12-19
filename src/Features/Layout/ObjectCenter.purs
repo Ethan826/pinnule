@@ -8,6 +8,7 @@ module Features.Layout.ObjectCenter
   , wordsBegin
   , centeredObject
   , movedPosition
+  , relativeGroupShift
   ) where
 
 import Prelude
@@ -35,7 +36,7 @@ import Domain.Geometry
   )
 import Domain.Translation (translatePrimitive)
 import Features.Layout.Descenders (clearShift)
-import Features.Layout.Slot (SlotParts)
+import Features.Layout.SlotParts (SlotParts)
 import Features.Layout.Style
   ( Style
   , hundredths
@@ -137,6 +138,14 @@ centeredObject object position = assembled
       if Array.elem primitive object.words.primitives then
         position.words
       else position.branches
+
+-- | G2d ruling 5 uses the same alignment and descender clearance as
+-- | G2c, before any port or pending anchor is added to the slot.
+relativeGroupShift ∷ Style → SlotParts → Array (Array CornerPoint) → Units
+relativeGroupShift style object boxes =
+  maybe mempty shifted (attachmentsOf object)
+  where
+  shifted span = relativeShift style object (twiceWordCenter object) span boxes
 
 -- | Move the modifier group as one. The relative position is independent
 -- | of the final midpoint, since both the words and the slants move

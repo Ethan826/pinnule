@@ -1,4 +1,6 @@
--- | The descenders of a line's words across its parts (P2-T04d ruling 4):
+-- | The descenders of an apposition's words across its groups (P2-T04d
+-- | ruling 4). G2d fits the descenders on lines with dividers in occupied
+-- | bands instead (`Features.Layout.LineStretch`). Within an apposition,
 -- | a slant hanging from the line must clear the descenders of every word
 -- | on it, a neighboring part's included, whose ink may overhang that
 -- | part's padding. Each part's own slants already clear its own words
@@ -9,8 +11,8 @@
 -- | The words on the line are found where they are drawn: level labels
 -- | whose baseline stands the text gap above the line's center.
 -- |
--- | A fork's arms are not modifier slants and are never moved for
--- | descenders (owner ruling R2). An opening apex is where the line stops
+-- | A fork's arms are not modifier slants in this search (owner ruling
+-- | R2). An opening apex is where the line stops
 -- | being drawn, the start of one of its part's gaps
 -- | (`Features.Layout.Fork`), and the arms that leave the line there are
 -- | left out; a closing fork's arms rise into its apex and never hang.

@@ -26,6 +26,7 @@ import Domain.Primitive
   , mkStroke
   )
 import Effect.Aff (Aff)
+import JS.BigInt as BigInt
 import Test.Analyses (adjective, analysisOf, clauseOf, phrase, verb)
 import Test.Compounds (conjunction, understood)
 import Test.CoordinatedAnalyses
@@ -41,6 +42,7 @@ import Test.CoordinatedDrawings
   )
 import Test.CoordinationChecks (dashedLines)
 import Test.Deferred (deferred)
+import Test.DescendersLayout (hangingXs)
 import Test.Generators (at)
 import Test.LayoutFixtures (drawn, fixtureSettings, level, line, slanted)
 import Test.PhraseAnalyses (onVerb, prepPhrase)
@@ -74,9 +76,13 @@ layoutCoordinatedSpec = describe "Features.Layout, coordinated modifiers" do
       map (present drawing)
         [ slanted "mental" (p + 2178) 2981
         , line strokes.light (p + 1287) 2184 (p + 5016) 8512
-        , slanted "The" 1324 853
         ]
-        `shouldEqual` [ true, true, true ]
+        `shouldEqual` [ true, true ]
+      -- The first attachment moves with the group; the word still
+      -- starts (924, 853) from its slant's attachment.
+      let article = Array.head (hangingXs drawing) >>= BigInt.toInt
+      map (\start → present drawing (slanted "The" (start + 924) 853))
+        article `shouldEqual` Just true
   it "draws C14's phrases side by side, \"land\" clear below \"of\"" do
     withDrawing heroOfTheBook \_ drawing →
       phrasesOf drawing `shouldEqual` Just

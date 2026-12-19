@@ -10,7 +10,7 @@
 -- |   "bells" at x=204.95.
 -- | - D12 to D14 as the owner approved them (correction 5's tree).
 -- |
--- | The hashes pin the drawings after G2c. The drawings go to
+-- | The hashes pin the proposed G2d geometry. The drawings go to
 -- | `.build/kept/<metric>/<ID>.svg`.
 module Test.KeptDrawings (keptDrawingsSpec) where
 
@@ -37,9 +37,9 @@ type Drawn = { id ∷ String, text ∷ String }
 keptDrawingsSpec ∷ Spec Unit
 keptDrawingsSpec = describe "drawings correction 6 keeps" do
   it
-    "keeps G2b's object, phrase and subject relatives on fork conjuncts"
+    "pins the object, phrase and subject relatives on fork conjuncts"
     $ deferred \_ → hashesOf forkRows >>= (_ `shouldEqual` forkHashes)
-  it "draws D12 to D14 as approved"
+  it "pins D12 to D14 after the G2d solve"
     $ deferred \_ → do
         rows ← liftEffect (for [ "D12", "D13", "D14" ] corpusRow)
         hashesOf rows >>= (_ `shouldEqual` corpusHashes)
@@ -84,29 +84,29 @@ forkRows =
 -- | The hash lines for `forkRows`.
 forkHashes ∷ Array String
 forkHashes = linesOf (map _.id forkRows)
-  [ "4334a2cdec4db76e94a0673e97fcf6ec97104d4523083430843c205bf85b150b"
-  , "698559c535eb2ae58dafe893e83b82b353ae880e368334be294172f72d40f011"
-  , "479a38939d8b9b4c63e1d5fe35c52b3404272e181949cd1591aa556fa4e3aed9"
-  , "d5ba9983ae8b48c18d28f55a2a286cbc1554395c2e9754500397677f4f8f407c"
-  , "0f3f7a81e86beebd80910a906a6a63fe837552ed0f50b06a6160c15285acfb70"
+  [ "b359853f658a74121e629ed2c557f67f7c2af3439fceeba0c6f61e10b95a9eb4"
+  , "34309de204e1ad35a2854d7c3a96f93bb931c22a247f5246ac3508ec995d7c2a"
+  , "73074eaa460ce3d9816799654b090259f09f522cdd2a911feb60bb9ebc5a8862"
+  , "32ae846cbec6ad259a47d520fcb55b694cc054f6c14c2f8fca38c7fb16168f6d"
+  , "b13d650fc0d57133627dc1ad131b655ad1dadbca99d6cc7bf11f7e16d9ad8fc7"
   ]
-  [ "a2e7feaad51cce1e9c0efec677d7b82f532d26637eca3f37d124232fefc4fc1a"
-  , "6b829a60a3225502e336abbdd1e07b8a63052d9732ead1ea3d0ecd7bf67b4dba"
-  , "4a4ee39d33f419649e8946e75e0c9056958a24af61fa376fea1735a3fffb81b9"
-  , "90633af280d7ea4cb3243e00f3df5e79c8cfabd218850b57d2588f58bbf0626f"
-  , "7f0f0466d451a699901196d2d0712f88140678119e0fd282f6186a0fb8e92458"
+  [ "6c90b293cb717533ca7a481b5c667913a6b0db1ba1678859ffeacedba8577f1d"
+  , "6c7c3ed3467da199c08e393e9a853df31fabfdbbbf32b6db1fd61ae35716d15f"
+  , "40ed953cda5f9538f10483cfc410e22000eb532a4ca72906e8f301958d2c0dc3"
+  , "fdd640b67ba381c3870c689572b9c3230e8119d4d65333c20d86bc2027dd37c6"
+  , "df57da504362dc8680b0f21b1b794d4a5980bf5768bb99efa42c5813d5e13b14"
   ]
 
 -- | The hash lines of D12 to D14.
 corpusHashes ∷ Array String
 corpusHashes = linesOf [ "D12", "D13", "D14" ]
-  [ "f25df2ec8bebceb0c1fc99a1c9cb8542f0d2f4ef832de898b4ba2d5df9780af8"
-  , "740a0ba8564e94d6301006791830b7e51a699010f3d534b961074ae1eefcfc05"
-  , "f682f311ffc8309da38546fd48bab8554ec9fa4067f8d750c68c4a81d6f37147"
+  [ "0968efcfc28d75dccdc586c72abcc09349a983eea8f79d5501fe238957e74b89"
+  , "e0893727fcafc48bff1d64397e0e16cd109e17051edd796ffd7708f20e3811b9"
+  , "52d563f9d072633ed2bf0a87649c40ed7528d31ec19e0843232d0c7600c75994"
   ]
-  [ "09ba11f0cbd7c7a5c98ce8d267eae0f861fed4b550fb644a19a016859cc20ea8"
-  , "1f31e7af1a27d919323c352bd51afe778eac6006d51e3e757b52ce24a0e19ba4"
-  , "fb2a5ec494291b3869a61098cbbe4d429c8f2bc7b528b5fa7cc826e270d00901"
+  [ "48d9d85febf3f3038f74fa95016441afbe560dd9479cb174741a500f1a735bce"
+  , "4b5e9efa29618d89b01c436ff80d7fa18eb6aed6c9a30f76195402fe0754e8ca"
+  , "79d92cc436c25ad4a45f6c410b41ff64f7be73ec45e1d027e3371610bb9e105a"
   ]
 
 -- | The hash lines of the rows named, given their EB Garamond hashes and

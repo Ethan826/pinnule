@@ -17,9 +17,10 @@ const forkDash = ' stroke-dasharray="4.00 2.00"'
 const forkDashed = '<line x1="60.00" y1="-25.00" x2="60.00" y2="25.00"'
 const subjectAnd = 'x="60.80" y="-11.74" ' +
   'transform="rotate(90.00 60.80 -11.74)"'
-const lateBig = [[slantTo("114.00", "132.14", "31.41"),
+// The centered slant moved 41 right; the crossing twin stays in place.
+const lateBig = [[slantTo("155.00", "173.14", "31.41"),
   slantTo("136.00", "154.14", "31.41")],
-[turned("121.56", "9.35"), turned("149.19", "19.11")]]
+[turned("162.56", "9.35"), turned("149.19", "19.11")]]
 const complementTop = 'x2="81.43" y2="-10.21"'
 const swapped = [['x="12.35" y="-2.25"', 'x="57.35" y="-2.25"'],
   ['x="65.52" y="-2.25"', 'x="20.52" y="-2.25"']]
@@ -73,8 +74,8 @@ const tall = "3: modifier tall"
 
 /** Each case by the label the mutants name it by. */
 export const cases = {
-  "F1 slant": one(twinOf("relative", [['x2="132.14" y2="31.41"',
-    'x2="128.75" y2="33.14"']]), query("F1", big), "departure"),
+  "F1 slant": one(twinOf("relative", [['x2="173.14" y2="31.41"',
+    'x2="169.75" y2="33.14"']]), query("F1", big), "departure"),
   "F1 connector": one(twinOf("relative", [[connectorFrom,
     connectorFrom.replace("146.84", "136.48")]]), query("F1", "6: connector"),
   "departure"),
@@ -91,14 +92,14 @@ export const cases = {
       'x2="125.00"']]), query("F4", "3: level word chased"), "departure"),
   "F4 role": one(twinOf("complement", swapped),
     query("F4", "2: level word is"), "departure"),
-  F5: one(twinOf("simple", [[slantTo("8.00", "28.84", "36.10"),
-    slantTo("8.00", "34.47", "45.85")], [turned("15.47", "9.19"),
+  F5: one(twinOf("simple", [[slantTo("30.00", "50.84", "36.10"),
+    slantTo("8.00", "34.47", "45.85")], [turned("37.47", "9.19"),
     turned("21.10", "18.95")]]), query("F5", the), "departure"),
   "F5 solid": one(twinOf("relative", [...lateBig, [relativeDash, ""]]),
     query("F5", big), "departure"),
   F6: one(twinOf("simple", []), query("F6", the), "pass"),
-  F7: one(twinOf("simple", [['x2="96.55" y2="37.32"',
-    'x2="95.05" y2="34.73"']]), query("F7", "6: preposition in"),
+  F7: one(twinOf("simple", [['x2="111.55" y2="37.32"',
+    'x2="110.05" y2="34.73"']]), query("F7", "6: preposition in"),
   "departure"),
   F8: one(twinOf("forks", [[forkDashed, forkDashed.replace('y1="-25.00"',
     'y1="-24.97"')]]), query("F8", fork, { at: "top end" }), "departure"),
@@ -202,8 +203,8 @@ export const cases = {
     subjectConjunction, { measure: inside }), "departure"),
   "F16 upright": one(twinOf("phrase", [[figureLeft, side("73.94", "24.15",
     "73.94", "53.09")]]), query("F16", only), "pass"),
-  "F17 under the slant": one(twinOf("simple", [[turned("15.47", "9.19"),
-    turned("12.48", "9.77")]]), query("F17", the), "departure"),
+  "F17 under the slant": one(twinOf("simple", [[turned("37.47", "9.19"),
+    turned("34.48", "9.77")]]), query("F17", the), "departure"),
   "F8 first dash": one(sourceOf(drawingNamed("forks").replaceAll(forkDash,
     ' stroke-dasharray="1000.00 2.00"'), fixtureParts.forks),
   query("F8", fork, { at: "top end" }), "departure"),

@@ -182,11 +182,23 @@ the clause they modify (HL Lesson 59).
 
 Later sources: same (Moutoux sentence images; Florey).
 
-Recommend: a baseline is a horizontal segment whose length is set by the
-words on it and by what hangs below it. HL Lesson 17's ASCII and the
-p. 32 scan show the predicate line extended to the right far enough to
-carry the slants that hang from it; that extension is a layout result,
-not notation.
+The *Key* p. 75, sentence 6, centers the subject and verb in their
+respective stretches, and centers the clause's words between its
+dividers (A5). Modifier attachments are also centered as a group (A11,
+[print proportions](2026-12-16-print-proportions.md)). G2d uses the
+shortest line that clears all occupied bands and reservations by
+1/16 em, with at least half a tall letter beside each word and
+attachment insets of at least 0.7 and 0.64 tall letters. A modifier
+group moves right as far as needed to clear its words' descenders.
+The *Key* p. 57, sentence 14, hangs a simple appositive's modifiers
+under its own word inside the parentheses. The complete sequence of
+words and parentheses is centered, preserving each modifier's place
+under its word (G2d R15). A level word also clears the leaning divider's
+stroke in their shared bands by half a tall letter (*Key* p. 51,
+sentence 7).
+Conjunct lines use the same placement. A line subsequently extended
+to a connector port or closing joiner retains its initial word
+positions until G2e.
 
 ### 2.2 Subject–predicate divider
 

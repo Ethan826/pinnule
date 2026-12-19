@@ -10,6 +10,7 @@ module Test.DescendersLayout
   , drawnWith
   , faultsOf
   , hangingXs
+  , relativeXs
   , stretchOf
   , horizontalOf
   , figureDepth
@@ -79,14 +80,25 @@ hangingXs drawing = Array.sort
   fromBaseline segment = yOf segment.from == zero && yOf segment.to > zero
     && xOf segment.to > xOf segment.from
 
--- | How far the baseline runs past the start of the last slot's stretch,
--- | which lies the padding of 400 before its words.
+-- | Attachment positions relative to the named level word.
+relativeXs ∷ String → Drawing → Maybe (Array BigInt)
+relativeXs word drawing = do
+  label ← Array.find ((_ == word) <<< _.text) (labelsOf drawing)
+  pure (map (_ - xOf label.start) (hangingXs drawing))
+
+-- | The last slot's stretch from the subject divider to the line end.
 stretchOf ∷ String → Drawing → Maybe BigInt
-stretchOf word drawing = ado
+stretchOf word drawing = do
   end ← maximum (map rightEnd (Array.filter onBaseline (segmentsOf drawing)))
   start ← Array.find (_.text >>> eq word) (labelsOf drawing)
-  in end - (xOf start.start - whole 400)
+  divider ← maximum
+    (map rightEnd (Array.filter (before start) (segmentsOf drawing)))
+  pure (end - divider)
   where
+  before label segment = xOf segment.from == xOf segment.to
+    && yOf segment.from < zero
+    && yOf segment.to > zero
+    && xOf segment.from < xOf label.start
   onBaseline segment = isLevel segment && yOf segment.from == zero
   rightEnd segment = max (xOf segment.from) (xOf segment.to)
 

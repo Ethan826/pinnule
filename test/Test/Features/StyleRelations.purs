@@ -100,10 +100,11 @@ styleRelationsSpec = describe "Features.Layout.Style, a drawable style" do
       `shouldEqual` refused (NotPositive "wordPadding") []
   it "draws a baseline of positive length when no word has an advance"
     $ deferred \_ → do
-        -- One slot, no slants: padding, no advance, padding, so 1 + 0 + 1.
+        -- One slot, no slants: half a tall letter on either side of
+        -- zero advance, so 560 + 0 + 560 (G2d ruling 1).
         map baselineLengths
           (zeroAdvanceDrawing (fixtureSettings { wordPadding = fromInt 1 }))
-          `shouldEqual` Right [ fromInt 2 ]
+          `shouldEqual` Right [ fromInt 1120 ]
   it "names the configured font first, then the serif stack" $ deferred \_ → do
     fontFamilyFor "EB Garamond" `shouldEqual` ("\"EB Garamond\", " <> stack)
   it "escapes a quotation mark and a backslash in the family" $ deferred \_ → do

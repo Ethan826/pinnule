@@ -20,6 +20,10 @@ const known = { sentences: new Set(["S1"]),
   facts: new Map([["F2", new Set(["rise above the line"])]]),
   parts: new Map([["S1", new Set(["4: object tick", "5: level word x"])]]) }
 const sentences = readJson(checker.paths.parts).sentences
+const corpusKnown = checker.knownOf(targets, sentences)
+const unapprovedInset = { sentence: "C22", fact: "A11", at: null,
+  measure: "first attachment inset", part: "5: level word lay",
+  reason: "moved right to clear a descender (G2c ruling 4)" }
 
 /** What a run says: its findings, or the error it raises. */
 const saidBy = (run) => {
@@ -71,9 +75,9 @@ const mutants = [
       '"font-kerning: normal", which changes its ink'],
   ["a stroke drawn twice accepted (G0-R27)", "fidelity-scene.mjs",
     'if (overlaps.length > 0) fail(overlaps.join("; "))', "", main,
-    refusalOf(before('<line x1="8.00" y1="0.00" x2="28.84" y2="36.10" ' +
-      'stroke="black" stroke-width="0.75"/>')), "error: line 2 from (8, 0) " +
-      "to (28.84, 36.1) lies along line 12"],
+    refusalOf(before('<line x1="30.00" y1="0.00" x2="50.84" y2="36.10" ' +
+      'stroke="black" stroke-width="0.75"/>')), "error: line 2 from (30, 0) " +
+      "to (50.84, 36.1) lies along line 12"],
   ["a parenthesis anywhere beside its fork (G0-R28)",
     "fidelity-appositives.mjs", "off <= tall &&", "", main,
     refusalOf(before([curve("170.00", "154.00"), curve("294.00", "310.00")]
@@ -168,6 +172,12 @@ const mutants = [
     "export const wholeKeyOf = (entry) => keyOf(entry)", led,
     findingsOf([departure], [odd("reason", "G5 unrelated")], [entry]),
     `not in departures-start.json, reason included: ${ledger.shown(entry)}`],
+  ["an unapproved A11 inset passes", led,
+    "approvedA11.has(wholeKeyOf(entry))", 'entry.fact === "A11"', led,
+    (module) => module.ledgerFindings({ departures: [unapprovedInset],
+      ledger: [unapprovedInset], start: [], known: corpusKnown }),
+    "not in departures-start.json, reason included: " +
+      ledger.shown(unapprovedInset)],
 ]
 
 describe("fidelity gate: a broken checker, each finding", () => {

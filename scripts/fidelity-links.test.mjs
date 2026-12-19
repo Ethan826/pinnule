@@ -16,10 +16,16 @@ const connectorFrom = '<line x1="146.84" y1="0.00" x2="181.48" y2="60.00"'
 const dash = ' stroke-dasharray="6.53 3.04"'
 
 describe("fidelity: the relative and the phrase written to the print", () => {
-  it("depart nowhere", () => {
-    for (const name of ["relative", "phrase"]) {
-      assert.deepEqual(departuresOf(measureTwin(name)), [], name)
-    }
+  it("departs nowhere on the relative", () => {
+    // The dogs stretch is [110, 200], so the single slant belongs at
+    // 155. Move the slant and its word 41 right, keeping the link fixed.
+    assert.deepEqual(departuresOf(measureTwin("relative")), [])
+  })
+  it("departs nowhere on the phrase", () => {
+    // The ran stretch is [50, 220], centered at 135. The first phrase
+    // attaches at 60, so the second belongs at 210, 60 units farther
+    // right than before. Both insets are 10 and the figure stays fixed.
+    assert.deepEqual(departuresOf(measureTwin("phrase")), [])
   })
 })
 
@@ -36,7 +42,7 @@ describe("fidelity F1: the angle of slants and connectors", () => {
   })
   it("departs on a bad slant beside a good connector", () => {
     const measurements = measureTwin("relative",
-      [['x2="132.14" y2="31.41"', 'x2="128.75" y2="33.14"']])
+      [['x2="173.14" y2="31.41"', 'x2="169.75" y2="33.14"']])
     expectMeasure(measurements, slant, "departure")
     expectMeasure(measurements, link, "pass")
     assert.ok(Math.abs(pick(measurements, slant).value - 66) < 0.05)
@@ -110,9 +116,9 @@ describe("fidelity F12 and F13: where a connector lands", () => {
 
 describe("fidelity F5: only a dashed line excuses a late word", () => {
   const start = { fact: "F5", part: big }
-  const late = [['<line x1="114.00" y1="0.00" x2="132.14" y2="31.41"',
+  const late = [['<line x1="155.00" y1="0.00" x2="173.14" y2="31.41"',
     '<line x1="136.00" y1="0.00" x2="154.14" y2="31.41"'],
-  ['x="121.56" y="9.35" transform="rotate(60.00 121.56 9.35)"',
+  ['x="162.56" y="9.35" transform="rotate(60.00 162.56 9.35)"',
     'x="149.19" y="19.11" transform="rotate(60.00 149.19 19.11)"']]
   it("passes 2.0 along beside the dashed connector", () => {
     const found = expectMeasure(measureTwin("relative", late), start, "pass")

@@ -3,7 +3,7 @@
 -- | check, and each clause is found as `Test.RelativeRuns` finds it.
 -- |
 -- | - DS04 (owner ruling R3): the subject divider's foot, at its stroke's
--- |   left edge, stands in u at least the reach and the slot gap after
+-- |   left edge, stands in u at least the reach and an em/16 after
 -- |   the anchor's, and less than a unit more: the line's fit
 -- |   (`Domain.Reserve`) put it there.
 -- | - DS05: the anchor lies on a conjunct's line, not the sentence's, and
@@ -48,7 +48,7 @@ import Test.RelativeDrops (polygonsOf)
 import Test.RelativeRuns (Relatives, runsOf)
 
 -- | The divider right of the anchor stands, at its foot's left edge, in
--- | u the reach and the slot gap after it, and less than a unit more.
+-- | u the reach and an em/16 after it, and less than a unit more.
 dividerClearance ∷ TextMetrics → Style → Drawing → Array String
 dividerClearance _ style drawing = withOne clearOf drawing
   where
@@ -57,7 +57,7 @@ dividerClearance _ style drawing = withOne clearOf drawing
     (dividerAfter connector.from)
   shearedUnit = BigInt.fromInt 15411760
   reach = toShearedParts (connectorReach (connectorWidth style))
-  gap = shearedUnit * toBigInt (settingsOf style).slotGap
+  gap = shearedUnit * toBigInt (sixteenthOfEm (settingsOf style))
   clearance anchor divider
     | footU divider < uOf anchor + reach + gap = [ "the divider meets the ray" ]
     | footU divider - shearedUnit >= uOf anchor + reach + gap =

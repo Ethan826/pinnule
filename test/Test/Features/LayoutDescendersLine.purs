@@ -22,7 +22,7 @@ import Test.DescendersLayout
   , drawnWith
   , faultsOf
   , figureDepth
-  , hangingXs
+  , relativeXs
   , horizontalOf
   , ink
   , whole
@@ -117,18 +117,24 @@ layoutDescendersLineSpec =
             `shouldEqual` Right (Just (whole 928))
     it "spaces a coordination's slants 4143 apart, with no descenders"
       $ deferred \_ →
-          map hangingXs (drawnWith [] (subjectWith coordinated))
-            `shouldEqual` Right [ whole 400, whole 4543, whole 8711 ]
+          -- The word advances 10560 and the group spans 8311, so
+          -- its first attachment is ceil((10560 - 8311)/2) = 1125.
+          map (relativeXs "xxxxgxxxxxg")
+            (drawnWith [] (subjectWith coordinated))
+            `shouldEqual` Right (Just [ whole 1125, whole 5268, whole 9436 ])
     it "moves a coordination whole when only its second slant meets a g"
       $ deferred \_ → do
           -- The fifth x is a g, its box from 4240 to 5200, under the
           -- second slant at 4543 alone. The coordination moves whole until
           -- that slant stands at 5200 + 133 = 5333, the first at 1190. The
-          -- last g, from 10000 to 10960, lies where the fit puts "o",
-          -- which must clear it too.
-          map (Array.take 2 <<< hangingXs)
+          -- The last g lies 9600 to 10560 relative to the word. The
+          -- centered group places o at 9436, over that g's slant cap,
+          -- so the whole group moves by (10560 + 133) − 9436 = 1257.
+          -- Its first two slants are then 1125 + 1257 = 2382 and
+          -- 5268 + 1257 = 6525, with their spacing intact.
+          map (map (Array.take 2) <<< relativeXs "xxxxgxxxxxg")
             (drawnWith gInk (subjectWith coordinated))
-            `shouldEqual` Right [ whole 1190, whole 5333 ]
+            `shouldEqual` Right (Just [ whole 2382, whole 6525 ])
           faultsOf gInk (subjectWith coordinated) `shouldEqual` Right []
     it "clears a deep g with a coordination's slants below its dashed line"
       $ deferred \_ →

@@ -2,9 +2,8 @@
 -- | F3), with the fixed metric at 1600 and the reference settings, as in
 -- | `Test.Features.LayoutDescenders`:
 -- |
--- | - a fork's arms are not modifier slants and are never moved for
--- |   descenders (owner ruling R2), though a neighboring slot's ink lies
--- |   over them;
+-- | - a fork's shape stays fixed and moves as a whole past a neighboring
+-- |   stretch's overhanging descender ink (G2d ruling 9);
 -- | - a whole-phrase figure clears a descender 100000 deep, with the
 -- |   centered object's words moving as the receiving line grows.
 -- |   The search skips steps at which the upright still meets the ink.
@@ -88,14 +87,18 @@ mostRatio = 6.0
 layoutDescendersBoundsSpec ∷ Spec Unit
 layoutDescendersBoundsSpec =
   describe "Features.Layout, where descender clearance stops" do
-    it "leaves an opening fork's apex in place under a subject's ink"
-      $ deferred \_ →
-          -- g's ink runs 5000 on from its origin, past the divider and
-          -- over the predicate fork's lower arm, which starts at the
-          -- apex on the baseline: the arm does not move, so neither
-          -- does the apex.
+    it "moves an opening fork's apex beyond neighboring descender ink"
+      $ deferred \_ → do
+          -- g advances 960, its ink reaches 5000 from its start in
+          -- the divider's bands. The right side needs 5000 + 175 =
+          -- 5175, so the centered least width is 9389. The fork's
+          -- stub of 560 and its own empty merged segment of 800
+          -- give the apex at 10749. Without ink, the subject's own
+          -- width is 2080 and the apex is at 3440.
           map hangingXs (drawnWith [ ink "g" 0 5000 ] gThenFork)
-            `shouldEqual` map hangingXs (drawnWith [] gThenFork)
+            `shouldEqual` Right [ whole 10749 ]
+          map hangingXs (drawnWith [] gThenFork)
+            `shouldEqual` Right [ whole 3440 ]
     it "sets a phrase's adverb off a deep descender within 6 references"
       $ deferred \_ → do
           -- R12: at landing L the deep rectangle must move until its left

@@ -21,7 +21,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Tuple (Tuple)
 import Domain.Diagram (Apposition(..), Branch(..), Diagram, Role(..))
 import Domain.Geometry (Point(..), Units, fromInt, toBigInt)
@@ -68,13 +68,15 @@ layoutAppositivePlacesSpec =
       $ deferred \_ → clearsInk [ ink "(" 0 2500 ] (appositiveOn "cd")
     it "moves \")\" on clear of the appositive's slant under its ink"
       $ deferred \_ → do
-          -- ")" stands at 8080, a space after "( cd"; ink reaching 3500
-          -- back from it lies over "m"'s slant at 5200, so it moves on.
+          -- Relative to the noun, ")" starts at 7680, a space after
+          -- "( cd". Ink reaching 3500 back lies over the original
+          -- attachment at 4800, so the parenthesis moves on before
+          -- the groups are centered in their stretch.
           faultsOf closingInk (appositiveOn "cd") `shouldEqual` Right []
           map closingX (drawnWith closingInk (appositiveOn "cd"))
             `shouldNotEqual` map closingX (drawnWith [] (appositiveOn "cd"))
           map closingX (drawnWith [] (appositiveOn "cd"))
-            `shouldEqual` Right [ whole 8080 ]
+            `shouldEqual` Right [ whole 7680 ]
     it "hangs a possessive's possessive and article by legs" $ deferred \_ → do
       legsIn johnTheDisciple "his" "Master's" `shouldEqual` Right [ true ]
       legsIn aFoolsBolt "A" "fool's" `shouldEqual` Right [ true ]
@@ -95,10 +97,14 @@ closingInk = [ ink ")" (-3500) 0 ]
 xOf ∷ Point → BigInt
 xOf (Point point) = toBigInt point.x
 
--- | Where each ")" written on the line starts.
+-- | Where each ")" starts relative to the noun's start.
 closingX ∷ Drawing → Array BigInt
-closingX drawing = map (xOf <<< _.start)
+closingX drawing = map relative
   (Array.filter (_.text >>> eq ")") (labelsOf drawing))
+  where
+  noun = Array.head (Array.filter (_.text >>> eq "ab") (labelsOf drawing))
+  start = fromMaybe zero (map (xOf <<< _.start) noun)
+  relative label = xOf label.start - start
 
 -- | Whether "old" hangs by a leg from "man's", and "very" from "old".
 grandchildLegs ∷ Units → Drawing → { old ∷ Boolean, very ∷ Boolean }

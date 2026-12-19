@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 260 100">
 <line x1="0.00" y1="0.00" x2="200.00" y2="0.00" stroke="black" stroke-width="1.50"/>
 <text x="18.18" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">dog</text>
-<line x1="8.00" y1="0.00" x2="28.84" y2="36.10" stroke="black" stroke-width="0.75"/>
-<text x="15.47" y="9.19" transform="rotate(60.00 15.47 9.19)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">The</text>
+<line x1="30.00" y1="0.00" x2="50.84" y2="36.10" stroke="black" stroke-width="0.75"/>
+<text x="37.47" y="9.19" transform="rotate(60.00 37.47 9.19)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">The</text>
 <line x1="60.00" y1="-8.07" x2="60.00" y2="8.07" stroke="black" stroke-width="1.50"/>
 <text x="69.42" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">chased</text>
 <line x1="120.00" y1="0.00" x2="120.00" y2="-9.42" stroke="black" stroke-width="1.50"/>
 <text x="148.43" y="-2.25" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">cats</text>
-<line x1="75.00" y1="0.00" x2="96.55" y2="37.32" stroke="black" stroke-width="0.75"/>
-<text x="81.43" y="7.39" transform="rotate(60.00 81.43 7.39)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">in</text>
-<line x1="92.32" y1="30.00" x2="152.32" y2="30.00" stroke="black" stroke-width="0.75"/>
-<text x="106.07" y="28.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">parks</text>
+<line x1="90.00" y1="0.00" x2="111.55" y2="37.32" stroke="black" stroke-width="0.75"/>
+<text x="96.43" y="7.39" transform="rotate(60.00 96.43 7.39)" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">in</text>
+<line x1="107.32" y1="30.00" x2="167.32" y2="30.00" stroke="black" stroke-width="0.75"/>
+<text x="121.07" y="28.13" font-size="16.00" font-family="EB Garamond" style="font-kerning: none; font-variant-ligatures: none">parks</text>
 </svg>

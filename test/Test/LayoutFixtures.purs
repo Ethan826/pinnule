@@ -88,7 +88,6 @@ fixtureSettings =
   , fontFamily: serifStack
   , textGap: fromInt 400
   , hangGap: fromInt 400
-  , slotGap: fromInt 800
   , wordPadding: fromInt 400
   , subjectDividerRise: FixedLength (fromInt 1325)
   , subjectDividerDrop: FixedLength (fromInt 1325)

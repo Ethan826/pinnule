@@ -1,7 +1,5 @@
--- | The fast tier (P2-T04e ruling 1), `npm run test`: unit tests, the
--- | corpus, the gallery and previews, golden and worked cases, and
--- | generated properties at their small sample sizes. Run it while
--- | iterating and for each mutant.
+-- | The fast tier (P2-T04e ruling 1). Run while iterating and for each
+-- | mutant, including generated properties at their small sample sizes.
 module Test.Tier.Fast (fastSpec) where
 
 import Prelude
@@ -29,6 +27,7 @@ import Test.Features.LayoutClosingParenthesis
   ( layoutClosingParenthesisSpec
   )
 import Test.Features.LayoutComposition (layoutCompositionSpec)
+import Test.Features.LayoutCenteredLine (layoutCenteredLineSpec)
 import Test.Features.LayoutSlotFragment (layoutSlotFragmentSpec)
 import Test.Features.LayoutCompoundAppositivePlaces
   ( layoutCompoundAppositivePlacesSpec
@@ -166,6 +165,7 @@ fastSpec = do
   layoutSpec
   layoutRulesSpec
   layoutCompositionSpec
+  layoutCenteredLineSpec
   layoutPropertiesSpec
   fontSpec
   jsonSpec

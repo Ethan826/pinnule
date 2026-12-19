@@ -81,9 +81,9 @@ layoutStyleSpec = describe "Features.Layout.Style" do
       )
       `shouldEqual` refused (NotPositive "secondary") []
   it "refuses a negative length and accepts zero" $ deferred \_ → do
-    strokeSummary (fixtureSettings { slotGap = fromInt (-1) })
-      `shouldEqual` refused (Negative "slotGap") []
-    accepted (fixtureSettings { slotGap = zero }) `shouldEqual` true
+    strokeSummary (fixtureSettings { attachmentGap = fromInt (-1) })
+      `shouldEqual` refused (Negative "attachmentGap") []
+    accepted (fixtureSettings { attachmentGap = zero }) `shouldEqual` true
   it "hangs a word of no advance down and to the right" $ deferred \_ → do
     -- From the lower edge of the heavy line the target is 1120 more.
     -- The nearest point with a normal gap of 363 projects to 1204.

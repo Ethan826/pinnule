@@ -27,7 +27,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Either (Either)
-import Data.Maybe (fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Domain.Diagram (Branch, Conjunct, Fork, Part(..), Role)
 import Domain.Fragment (Fragment, lower)
 import Domain.Geometry
@@ -221,10 +221,12 @@ sharedWhereDrawn recursion style base precision attachment branch =
   down = Offset { x: fromInt 0, y: base }
 
 plainMeasured ∷ SlotParts → Measured
-plainMeasured parts = { fragment: parts.fragment, gaps: [] }
+plainMeasured parts =
+  { fragment: parts.fragment, gaps: [], words: Just parts.words.bounds }
 
 forkMeasured ∷ ForkParts → Measured
-forkMeasured found = { fragment: found.parts.fragment, gaps: found.gaps }
+forkMeasured found =
+  { fragment: found.parts.fragment, gaps: found.gaps, words: Nothing }
 
 -- | The fragment lowered by the distance, its extent built anew there.
 lowered ∷ Style → Units → Fragment → Fragment

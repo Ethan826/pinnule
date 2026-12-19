@@ -37,7 +37,7 @@ import Domain.Primitive (Drawing, Segment, rightward)
 import Effect.Aff (Aff)
 import JS.BigInt (BigInt)
 import Test.Deferred (deferred)
-import Test.DescendersLayout (drawnWith, faultsOf, hangingXs, whole)
+import Test.DescendersLayout (drawnWith, faultsOf, hangingXs, relativeXs, whole)
 import Test.DrawingShapes (labelOf, placedStroke, placedText, segmentsOf)
 import Test.LayoutDiagrams (clause, isLevel, isUpright, labelsOf, slotOf)
 import Test.Metrics (referenceMetrics)
@@ -49,26 +49,28 @@ layoutAppositivesSpec ∷ Spec Unit
 layoutAppositivesSpec = describe "Features.Layout, appositives" do
   it "writes the noun, a word space, \"( cd\" and \")\" on the same baseline"
     $ deferred \_ →
-        -- "ab" at the padding, 400, ends at 2320; a space of 960, then
-        -- "( cd" at 3280, ending at 7120; a space, then ")" at 8080,
-        -- where it stood in one label "( cd )": "x" at 5200 and "y" an
-        -- attachment spacing on lie under the words.
-        map (Array.take 3 <<< levelLabels) (drawnWith [] (subjectOf beside))
-          `shouldEqual` Right
-            [ { text: "ab", x: whole 400 }
-            , { text: "( cd", x: whole 3280 }
-            , { text: ")", x: whole 8080 }
-            ]
+        -- Relative to the noun, "ab" advances 1920, a space adds 960,
+        -- "( cd" starts at 2880 and advances 3840; another space puts
+        -- ")" at 7680. G2d moves this whole sequence with its stretch.
+        map (relativeLabels <<< Array.take 3 <<< levelLabels)
+          (drawnWith [] (subjectOf beside)) `shouldEqual` Right
+          ( Just
+              [ { text: "ab", x: zero }
+              , { text: "( cd", x: whole 2880 }
+              , { text: ")", x: whole 7680 }
+              ]
+          )
   it "hangs each group's branches under its own words" $ deferred \_ →
-    -- "m" at the padding under "ab"; "x" under "cd", after "( ", 1920
-    -- past the label's start at 3280.
-    map (Array.take 2 <<< hangingXs) (drawnWith [] (subjectOf beside))
-      `shouldEqual` Right [ whole 400, whole 5200 ]
+    -- The noun's attachment is at its start. The opening label starts
+    -- at 2880 and "cd" starts 1920 into it. The attachments under
+    -- "cd" are 4800 and 4800 + 1858. R15 moves the groups rigidly.
+    map (relativeXs "ab") (drawnWith [] (subjectOf beside))
+      `shouldEqual` Right (Just (map whole [ 0, 4800, 6658 ]))
   it "draws the line under both as one stroke, on past \")\" and the padding"
     $ deferred \_ →
         -- With the appositive on the last slot, where nothing follows to
         -- carry the line on: one stroke from 0, ending no sooner than
-        -- the padding, 400, past the end of ")", which advances 960.
+        -- half a tall letter, 560, past the end of ")", which advances 960.
         map oneStrokePast (drawnWith [] (clause (slotOf "s" []) beside []))
           `shouldEqual` Right { strokes: 1, from: whole 0, past: true }
   it "draws a noun and an appositive with no fault" $ deferred \_ →
@@ -91,21 +93,23 @@ layoutAppositivesSpec = describe "Features.Layout, appositives" do
     , phraseDependents: []
     }
 
--- | The label starts after a word space and more, its first branch under
--- | its first word; the appositive's shapes fit after the noun's an
+-- | The label starts after a word space and more, its branch under its
+-- | words. The appositive's shapes fit after the noun's by an
 -- | em / 16 apart, 100, in every band of 400 both occupy, and one unit
 -- | further left they would not: Kennedy's fit, recomputed here from the
 -- | drawing's own shapes (`Test.DrawingShapes`).
 pushedJustFar ∷ Drawing → Aff Unit
-pushedJustFar drawing = case labelStart of
-  Nothing → fail "no appositive label"
-  Just start → do
-    (start > whole 3280) `shouldEqual` true
-    Just (start + whole 1920) `shouldEqual`
-      minimum (Array.filter (_ > whole 400) (hangingXs drawing))
+pushedJustFar drawing = case nounStart, labelStart of
+  Just noun, Just start → do
+    (start - noun > whole 2880) `shouldEqual` true
+    -- The noun's branch starts with the noun; "cd" starts 1920 into
+    -- the opening label. The rigid translation preserves both offsets.
+    hangingXs drawing `shouldEqual` [ noun, start + whole 1920 ]
     fitAfter (groupsOf start drawing) 0 `shouldEqual` Just (fromInt 0)
     fitAfter (groupsOf start drawing) (-1) `shouldEqual` Just (fromInt 1)
+  _, _ → fail "no noun or appositive label"
   where
+  nounStart = _.x <$> Array.find (_.text >>> eq "ab") (levelLabels drawing)
   labelStart = _.x <$> Array.find (_.text >>> eq "( cd")
     (levelLabels drawing)
   fitAfter groups moved = fit (fromInt 100) groups.noun
@@ -149,6 +153,14 @@ levelLabels drawing = map placed (Array.filter onBaseline (labelsOf drawing))
     && yOf label.start > whole (-400)
   placed label = { text: label.text, x: xOf label.start }
 
+relativeLabels
+  ∷ Array { text ∷ String, x ∷ BigInt }
+  → Maybe (Array { text ∷ String, x ∷ BigInt })
+relativeLabels labels = map relative (Array.head labels)
+  where
+  relative first = map (moved first.x) labels
+  moved start label = label { x = label.x - start }
+
 -- | How many strokes the baseline has, where the first starts, and
 -- | whether the last ends at or past the end of ")" and the padding.
 oneStrokePast
@@ -162,7 +174,7 @@ oneStrokePast drawing =
   strokes = baselineStrokes drawing
   leftEnd segment = min (xOf segment.from) (xOf segment.to)
   rightEnd segment = max (xOf segment.from) (xOf segment.to)
-  closingEnd = maybe (whole 0) (_ + whole (960 + 400))
+  closingEnd = maybe (whole 0) (_ + whole (960 + 560))
     (_.x <$> Array.find (_.text >>> eq ")") (levelLabels drawing))
 
 baselineStrokes ∷ Drawing → Array Segment

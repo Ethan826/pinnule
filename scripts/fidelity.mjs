@@ -3,7 +3,7 @@
 // sentences the *Key* prints, it draws the sentence fresh
 // (`node bin/pinnule.mjs render <analysis> --font eb-garamond`, its
 // standard output, never a kept SVG), reads the SVG alone, and measures it
-// as the scans were measured: facts F1 to F21 of
+// as the scans were measured: facts F1 to F21 and A11 of
 // docs/corpus/print/targets.json, in tall letters (the height of "d" in
 // the font's outline), with words measured by their ink from
 // docs/corpus/print/glyphs.json, whose font file's hash it verifies. Each
@@ -34,7 +34,8 @@
 //                                       then the ledger's verdict
 //
 // Blind spots: beauty and overall balance; any relation between parts
-// that F1 to F21 do not name; sentences other than these fourteen; blocked
+// that F1 to F21 and A11 do not name; sentences other than these fourteen;
+// blocked
 // connectors (A9), which none of them has; shapes Pinnule does not write
 // today (F16's figure, R26, is read as the strokes that fit no other role
 // joined to the adverb's slant, an upright one only where it runs from
@@ -57,6 +58,8 @@ import { targetOf } from "./fidelity-measure.mjs"
 import { lineFacts, lineTargets } from "./fidelity-facts-lines.mjs"
 import { shapeFacts, shapeTargets } from "./fidelity-facts-shapes.mjs"
 import { wordFacts, wordTargets } from "./fidelity-facts-words.mjs"
+import { attachmentFacts, attachmentTargets }
+  from "./fidelity-facts-attachments.mjs"
 import { entriesOf, keyOf, ledgerFindings } from "./fidelity-ledger.mjs"
 
 const printDirectory = "docs/corpus/print"
@@ -73,7 +76,8 @@ export const sentenceIds = ["C02", "C06", "C07", "C08", "C09", "C12", "C13",
   "C14", "C16", "C19", "C22", "C23", "D02", "D09"]
 
 /** Every target any fact reads. */
-export const allTargets = [...shapeTargets, ...lineTargets, ...wordTargets]
+export const allTargets = [...shapeTargets, ...lineTargets, ...wordTargets,
+  ...attachmentTargets]
 
 /** Every measurement of one drawing, or an error naming what is wrong. */
 export const measureDrawing = (source, parts, glyphs, targets) => {
@@ -85,7 +89,7 @@ export const measureDrawing = (source, parts, glyphs, targets) => {
   for (const text of drawing.texts) checkTextFont(family, text)
   const context = { ...matched(sceneOf(drawing, glyphs), parts), targets }
   return [...shapeFacts(context), ...lineFacts(context),
-    ...wordFacts(context)]
+    ...wordFacts(context), ...attachmentFacts(context)]
 }
 
 /** Errors in the supplied files before any drawing is read. */

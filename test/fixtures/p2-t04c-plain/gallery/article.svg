@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.750 -28.362 102.086 75.361">
-<line x1="0.000" y1="0.000" x2="80.586" y2="0.000" stroke="black" stroke-width="1.500"/>
-<text x="4.000" y="-2.250" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">bell</text>
-<line x1="4.000" y1="0.000" x2="25.582" y2="36.624" stroke="black" stroke-width="0.750"/>
-<text x="11.761" y="9.477" transform="rotate(59.49 11.761 9.477)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">The</text>
-<line x1="40.700" y1="-8.072" x2="40.700" y2="8.072" stroke="black" stroke-width="1.500"/>
-<text x="49.450" y="-2.250" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">rang</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.750 -28.362 119.299 75.361">
+<line x1="0.000" y1="0.000" x2="97.799" y2="0.000" stroke="black" stroke-width="1.500"/>
+<text x="18.619" y="-2.250" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">bell</text>
+<line x1="29.699" y1="0.000" x2="51.281" y2="36.624" stroke="black" stroke-width="0.750"/>
+<text x="37.460" y="9.477" transform="rotate(59.49 37.460 9.477)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">The</text>
+<line x1="59.399" y1="-8.072" x2="59.399" y2="8.072" stroke="black" stroke-width="1.500"/>
+<text x="65.031" y="-2.250" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">rang</text>
 </svg>

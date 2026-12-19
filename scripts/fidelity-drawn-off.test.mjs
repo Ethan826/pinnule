@@ -82,19 +82,19 @@ describe("fidelity F8: a fork of three or four lines, its dashed line " +
 describe("fidelity F17: a slanted word at or below its slant (G0-R38)",
   () => {
     const gap = { fact: "F17", part: "1: modifier The" }
-    const theAt = (x, y) => [['x="15.47" y="9.19" transform="rotate(60.00 ' +
-      '15.47 9.19)"', `x="${x}" y="${y}" transform="rotate(60.00 ${x} ${y})"`]]
+    const theAt = (x, y) => [['x="37.47" y="9.19" transform="rotate(60.00 ' +
+      '37.47 9.19)"', `x="${x}" y="${y}" transform="rotate(60.00 ${x} ${y})"`]]
     it("departs with its base under the slant's center", () => {
-      expectMeasure(measureTwin("simple", theAt("12.48", "9.77")), gap,
+      expectMeasure(measureTwin("simple", theAt("34.48", "9.77")), gap,
         "departure", -0.0862)
     })
     it("departs with its base on the slant's center", () => {
-      expectMeasure(measureTwin("simple", theAt("13.35", "9.27")), gap,
+      expectMeasure(measureTwin("simple", theAt("35.35", "9.27")), gap,
         "departure", -0.375 / 16)
     })
     it("errs on a word more than a tall letter under its slant", () => {
-      assert.throws(() => measureTwin("simple", theAt("2.96", "15.27")),
-        /text "The" at \(2.96, 15.27\) on no slant/)
+      assert.throws(() => measureTwin("simple", theAt("24.96", "15.27")),
+        /text "The" at \(24.96, 15.27\) on no slant/)
     })
   })
 
@@ -134,9 +134,9 @@ describe("fidelity: a dash pattern that paints a solid line (G0-R31)", () => {
   it("departs on a connector (F11), which excuses no late word (F5)", () => {
     expectMeasure(measured("relative", "6.53 3.04"), { fact: "F11",
       measure: "dash", part: "6: connector" }, "departure", null)
-    const late = [['<line x1="114.00" y1="0.00" x2="132.14" y2="31.41"',
+    const late = [['<line x1="155.00" y1="0.00" x2="173.14" y2="31.41"',
       '<line x1="136.00" y1="0.00" x2="154.14" y2="31.41"'],
-    ['x="121.56" y="9.35" transform="rotate(60.00 121.56 9.35)"',
+    ['x="162.56" y="9.35" transform="rotate(60.00 162.56 9.35)"',
       'x="149.19" y="19.11" transform="rotate(60.00 149.19 19.11)"'],
     ['stroke-dasharray="6.53 3.04"', 'stroke-dasharray="6.53 0.00"']]
     const found = expectMeasure(measureTwin("relative", late),

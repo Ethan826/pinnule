@@ -56,15 +56,16 @@ fontFileSpec = do
           "; font-variation-settings: &quot;opsz&quot; 10.5"
       )
   it "expects Love conquers at the coordinates worked by hand" do
-    -- "Love" advances 30512 and "conquers" 56416. Padding is 4000
-    -- at each word's edge and the slot gap is 8000, so the divider is
-    -- at 43262 and the baseline ends at 112428.
+    -- "Love" advances 30512 and "conquers" 56416. Half of the tall
+    -- letter is 704 × 16 / 2 = 5632, greater than the divider edge
+    -- plus 1/16 em. Each stretch adds 11264 to its advance, so the
+    -- divider is at 41776 and the baseline ends at 109456.
     svg ← expectedLoveConquers
     placedLines svg `shouldEqual`
-      [ "<line x1=\"0.000\" y1=\"0.000\" x2=\"112.428\" y2=\"0.000\""
-      , "<text x=\"4.000\" y=\"-2.250\""
-      , "<line x1=\"43.262\" y1=\"-8.072\" x2=\"43.262\" y2=\"8.072\""
-      , "<text x=\"52.012\" y=\"-2.250\""
+      [ "<line x1=\"0.000\" y1=\"0.000\" x2=\"109.456\" y2=\"0.000\""
+      , "<text x=\"5.632\" y=\"-2.250\""
+      , "<line x1=\"41.776\" y1=\"-8.072\" x2=\"41.776\" y2=\"8.072\""
+      , "<text x=\"47.408\" y=\"-2.250\""
       ]
   it "refuses a font with an ascender of zero as broken, exit 2"
     $ deferred \_ → do
@@ -226,7 +227,7 @@ startsWith ∷ String → String → Boolean
 startsWith start line = take (length start) line == start
 
 -- | "Love", the first label of "Love conquers.", at the weight: it starts
--- | a word padding (400) along the baseline, at y 0, and sits the text gap
+-- | half a tall letter (5632) along the baseline, and sits the text gap
 -- | (150 / 2 + 1600 / 16 = 175, T04b ruling 1) above it.
 loveText ∷ String → String
 loveText weight = loveTextWith weight ""
@@ -234,7 +235,7 @@ loveText weight = loveTextWith weight ""
 -- | "Love" at the weight, with the variation settings written after the
 -- | rest of its inline style.
 loveTextWith ∷ String → String → String
-loveTextWith weight variations = "<text x=\"4.000\" y=\"-2.250\""
+loveTextWith weight variations = "<text x=\"5.632\" y=\"-2.250\""
   <> " font-family=\"&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;,"
   <> " &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;,"
   <> " Georgia, serif\" font-size=\"16.000\" font-weight=\""

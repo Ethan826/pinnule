@@ -121,6 +121,45 @@
       ]
     },
     {
+      "id": "A11",
+      "fact": "A stretch's modifiers hang centered as a group between its ends",
+      "measures": [
+        {
+          "measure": "first attachment inset",
+          "min": 0.7,
+          "max": null,
+          "unit": "tall letters",
+          "source": {
+            "kind": "owner",
+            "record": "docs/plans/2026-12-18-g2d-centered-stretches-task.md",
+            "ruling": 11
+          }
+        },
+        {
+          "measure": "last attachment inset",
+          "min": 0.64,
+          "max": null,
+          "unit": "tall letters",
+          "source": {
+            "kind": "owner",
+            "record": "docs/plans/2026-12-18-g2d-centered-stretches-task.md",
+            "ruling": 11
+          }
+        },
+        {
+          "measure": "modifier group center minus the stretch center",
+          "min": -0.4,
+          "max": 0.4,
+          "unit": "tall letters",
+          "source": {
+            "kind": "owner",
+            "record": "docs/plans/2026-12-18-g2d-centered-stretches-task.md",
+            "ruling": 11
+          }
+        }
+      ]
+    },
+    {
       "id": "F5",
       "fact": "A modifier's word starts along its slant (not a preposition's, and not a joined modifier's, which is F21)",
       "measures": [

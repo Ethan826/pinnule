@@ -1,10 +1,11 @@
 // The ledger of known departures for the fidelity check
 // (scripts/fidelity.mjs): docs/corpus/print/departures.json lists every
 // departure today's drawings make, and departures-start.json keeps the
-// first such list, which no later task edits. Entries are only removed:
-// every entry must be in the start list, whole, its reason and task
-// included, so a departure cannot be traded for another nor moved to
-// another task. The start list itself is pinned by its size and SHA-256
+// first such list, which no later task edits. G2d ruling 15 and R15(1)
+// authorize the two additional A11 departures recorded below. The
+// membership comparison covers the entire entry, including its reason.
+// Every entry must be in the start list or that record, whole, its
+// reason and task included. The start list is pinned by size and SHA-256
 // in scripts/fidelity.test.mjs. Each finding below fails the check.
 
 /** The file's groups as one entry per part. A group names a sentence,
@@ -27,7 +28,23 @@ export const keyOf = (entry) => [entry.sentence, entry.fact, entry.measure,
  * is in the start list only if this is (G0-R14). */
 export const wholeKeyOf = (entry) => `${keyOf(entry)} | ${entry.reason}`
 
-/** A ledger entry's reason must name the task that removes it. */
+// G2d ruling 15: the verb "lay" has a descender over the phrase's
+// centered slant. R15(1) preserves the appositive's own attachments.
+const approvedA11 = new Set([wholeKeyOf({
+  sentence: "C22", fact: "A11", at: null,
+  measure: "modifier group center minus the stretch center",
+  part: "5: level word lay",
+  reason: "moved right to clear a descender (G2c ruling 4)",
+}), wholeKeyOf({
+  sentence: "C22", fact: "A11", at: null,
+  measure: "modifier group center minus the stretch center",
+  part: "0: level word John",
+  reason: "an appositive's modifiers hang under it (Key p. 57 s. 14)",
+})])
+const authorizedA11 = (entry) => approvedA11.has(wholeKeyOf(entry))
+
+/** A start-list entry's reason must name the task that removes it.
+ * The two G2d additions use their exact, approved reasons instead. */
 export const reasonPattern = /\bG[2-5]\b/
 
 const entryFields = ["sentence", "fact", "measure", "part", "reason"]
@@ -59,7 +76,7 @@ const unknownIn = (entry, known) => {
         : !measures.has(entry.measure) ? [`unknown measure: ${shown(entry)}`]
           : !known.parts.get(entry.sentence).has(entry.part)
             ? [`unknown part: ${shown(entry)}`]
-            : !reasonPattern.test(entry.reason)
+            : !reasonPattern.test(entry.reason) && !authorizedA11(entry)
               ? [`reason names no task G2 to G5: ${shown(entry)}`] : []
 }
 
@@ -77,7 +94,8 @@ export const ledgerFindings = ({ departures, ledger, start, known }) => {
     ...repeated(ledger, "departures.json"),
     ...repeated(start, "departures-start.json"),
     ...ledger.flatMap((entry) => unknownIn(entry, known)),
-    ...ledger.filter((entry) => !startKeys.has(wholeKeyOf(entry)))
+    ...ledger.filter((entry) => !startKeys.has(wholeKeyOf(entry)) &&
+      !authorizedA11(entry))
       .map((entry) => "not in departures-start.json, reason included: " +
         shown(entry)),
     ...departures.filter((entry) => !ledgerKeys.has(keyOf(entry)))

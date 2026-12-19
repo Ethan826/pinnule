@@ -1,19 +1,9 @@
--- | A line of slots: the first part, then each later one behind its
--- | divider, joined by Kennedy's fit and merge ("Drawing Trees", Journal
--- | of Functional Programming 6(3), 1996), as the clause's baseline is
--- | (T03) and as each conjunct's line of a fork is (P2-T04 ruling 6). Each
--- | divider is placed at the least offset at which it starts the slot gap
--- | after everything before it ends, in every band both occupy, and no
--- | earlier than the last of the words and attachments before it; then
--- | the next part, its first word or attachment no earlier than the
--- | divider. The line itself is drawn by whoever holds it, from the
--- | line's left end to its right, except across its gaps: between the
--- | apexes of a fork that opens and closes again (`Features.Layout.Fork`).
--- | Each divider's shape is `Features.Layout.Dividers`'.
+-- | Solve a clause or conjunct line as a whole (G2d rulings 1 to 7).
+-- | The stretches and dividers are measured first, then their occupied
+-- | bands and reservations give the rows of the exact integer program.
+-- | The line itself is drawn by whoever holds it, less its fork gaps.
 module Features.Layout.Line
-  ( Measured
-  , Gap
-  , MeasurePart
+  ( module Measure
   , lineOf
   , lineAt
   , linePieces
@@ -23,28 +13,28 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either)
+import Data.Either (Either(..))
 import Data.Foldable (foldl)
-import Data.Maybe (maybe)
-import Data.FoldableWithIndex (foldWithIndexM)
+import Data.Maybe (Maybe(..), maybe)
+import Data.TraversableWithIndex (traverseWithIndex)
+import Data.Tuple (Tuple(..))
 import Domain.Diagram (Continuation, Part, Role)
-import Domain.Fragment (Anchors, Fragment, overlayAll, placement, shift)
-import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
-import Features.Layout.Dividers (Standing, dividerFragment)
-import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.LineDescenders (clearAcross)
-import Features.Layout.RaisedFloor (raisedFloor)
-import Features.Layout.Style (Style, settingsOf)
-
--- | A part measured on its line: its fragment, and the stretches of the
--- | line, from one x to a greater, that are not drawn.
-type Measured = { fragment ∷ Fragment, gaps ∷ Array Gap }
-
-type Gap = { from ∷ Units, to ∷ Units }
-
--- | How a part is measured, given its place along the line from 0, its
--- | line's left end at x = 0 on the line's height.
-type MeasurePart = Int → Part → Either LayoutFailure Measured
+import Domain.Fragment (Fragment, overlayAll, shift)
+import Domain.Geometry (Units, fromBigInt, fromInt)
+import Domain.Optimization.LineWidths (Placement, shortest)
+import Features.Layout.Dividers (dividerFragment)
+import Features.Layout.Failure (LayoutFailure, reservedCrossed)
+import Features.Layout.LineMeasure (Gap, MeasurePart, Measured) as Measure
+import Features.Layout.LineMeasure (Gap, MeasurePart, Measured)
+import Features.Layout.LineStretch
+  ( StretchContent
+  , DividerContent
+  , contentOf
+  , clearances
+  , placedContent
+  )
+import Features.Layout.Style (Style)
+import JS.BigInt (BigInt)
 
 -- | The line's parts side by side and the dividers between them, the
 -- | line at y = 0, or the first failure in the line's order.
@@ -71,10 +61,19 @@ lineAt
   → Array Continuation
   → Either LayoutFailure Measured
 lineAt style lineRole height measure first rest = do
-  measuredFirst ← measure 0 first
-  foldWithIndexM appendAt measuredFirst rest
+  measured ← traverseWithIndex measure allParts
+  contents ← traverseWithIndex (contentOf style lineRole height)
+    (terminalMarks measured)
+  maybe (Left impossible) Right (solvedLine style contents dividers)
   where
-  appendAt index = appendPart style lineRole height (measure (index + 1))
+  allParts = Array.cons first (map _.slot rest)
+  dividers = map standing rest
+  standing continuation =
+    { divider: continuation.divider
+    , fragment: dividerFragment style
+        { divider: continuation.divider, height, lineRole }
+    }
+  impossible = reservedCrossed { placement: "a centered line" }
 
 -- | The line from the left end to the right, less its gaps, in order,
 -- | each gap clipped to the line's ends; a piece of no length is not
@@ -94,90 +93,61 @@ linePieces left right gaps =
     (Array.snoc cut.pieces { from: cut.from, to: right })
   hasLength piece = piece.from < piece.to
 
--- | The divider fitted after the line so far, then the next part fitted
--- | after both (`placedAfter`), its gaps moved with it.
-appendPart
-  ∷ Style
-  → Role
-  → Units
-  → (Part → Either LayoutFailure Measured)
-  → Measured
-  → Continuation
-  → Either LayoutFailure Measured
-appendPart style lineRole height measure soFar continuation =
-  measure continuation.slot >>= joined
+solvedLine
+  ∷ Style → Array StretchContent → Array DividerContent → Maybe Measured
+solvedLine style contents dividers = do
+  solution ← shortest (map _.stretch contents)
+    (clearances style contents dividers)
+  let ends = Array.scanl (+) zero (map _.width solution)
+  let parts = placedParts solution contents ends
+  let pieces = Array.concat (Array.mapWithIndex (withDivider ends) parts)
+  assemble parts <$> NonEmptyArray.fromArray pieces
   where
-  joined next = placedAfter style soFar
-    { divider: continuation.divider, height, lineRole }
-    next
+  withDivider ends index part = Array.cons part.fragment
+    (Array.fromFoldable (movedDivider ends index dividers))
 
--- | The divider fitted after the line so far, no earlier than the last of
--- | its words and attachments; then the next part fitted after both, its
--- | first word or attachment no earlier than the divider, and moved on
--- | until its slants and the line so far's clear each other's descenders
--- | (`Features.Layout.LineDescenders`). Neither floor counts the empty
--- | padding of a stretch, which occupies no band.
-placedAfter
-  ∷ Style → Measured → Standing → Measured → Either LayoutFailure Measured
-placedAfter style soFar divider next = joinedAt <$> clearAcross style
-  divider.lineRole
-  divider.height
-  soFar
-  next
-  fitted
+placedParts
+  ∷ Array Placement → Array StretchContent → Array BigInt → Array Measured
+placedParts solution contents ends = Array.zipWith placed positioned contents
   where
-  before = soFar.fragment
-  measured = next.fragment
-  gap = (settingsOf style).slotGap
-  placed = dividerAfter style before divider
-  slotFloor = placed.at <> negateUnits (xOf measured.anchors.marked.first)
-  fitted = maybe identity max
-    (raisedFloor style placed.fragment measured)
-    (placement gap slotFloor placed.fragment measured)
-  joinedAt distance = joinedParts soFar placed.fragment
-    { distance, part: shift distance measured, gaps: next.gaps }
+  positioned = Array.zip (Array.cons zero ends) solution
+  placed (Tuple start placement) = placedContent start placement
 
--- | The line so far with its divider, then the part moved along it, its
--- | gaps moved with it.
-joinedParts
-  ∷ Measured
-  → Fragment
-  → { distance ∷ Units, part ∷ Fragment, gaps ∷ Array Gap }
-  → Measured
-joinedParts soFar withDivider next =
-  { fragment: overlayAll
-      (joinedAnchors soFar.fragment.anchors next.part.anchors)
-      (NonEmptyArray.cons' withDivider [ next.part ])
-  , gaps: soFar.gaps <> map (movedGap next.distance) next.gaps
-  }
+-- | SlotClauses marks beyond a line-end port for the ray's clearance
+-- | from a following divider. The terminal stretch has no such
+-- | divider: its own right floor is the port itself, as it was before
+-- | G2d. The solve moves that port with the content (ruling 12).
+terminalMarks ∷ Array Measured → Array Measured
+terminalMarks parts = maybe parts identity
+  (Array.modifyAt (Array.length parts - 1) trim parts)
+  where
+  trim part
+    | Array.elem part.fragment.anchors.right part.fragment.ports = atEnd part
+    | otherwise = part
+  atEnd part = part { fragment = part.fragment { anchors = anchors } }
+    where
+    original = part.fragment.anchors
+    anchors = original { marked = original.marked { last = original.right } }
 
--- | The divider fitted after the line so far, no earlier than the last of
--- | its words and attachments: where it stands, and the line with it.
-dividerAfter
-  ∷ Style → Fragment → Standing → { at ∷ Units, fragment ∷ Fragment }
-dividerAfter style before divider =
-  { at: dividerAt
-  , fragment: overlayAll before.anchors
-      (NonEmptyArray.cons' before [ shift dividerAt standing ])
+movedDivider ∷ Array BigInt → Int → Array DividerContent → Maybe Fragment
+movedDivider ends index dividers = ado
+  end ← Array.index ends index
+  divider ← Array.index dividers index
+  in shift (fromBigInt end) divider.fragment
+
+assemble ∷ Array Measured → NonEmptyArray.NonEmptyArray Fragment → Measured
+assemble parts pieces =
+  { fragment: overlayAll anchors pieces
+  , gaps: Array.concatMap _.gaps parts
+  , words: Nothing
   }
   where
-  standing = dividerFragment style divider
-  dividerFloor = xOf before.anchors.marked.last
-  dividerAt = placement (settingsOf style).slotGap dividerFloor before standing
-
--- | The gap moved along the line.
-movedGap ∷ Units → Gap → Gap
-movedGap distance gap = { from: gap.from <> distance, to: gap.to <> distance }
-
--- | The anchors of the line so far and of the part placed after it: from
--- | the first's left end to the second's right end.
-joinedAnchors ∷ Anchors → Anchors → Anchors
-joinedAnchors before after =
-  { left: before.left
-  , right: after.right
-  , attachments: before.attachments <> after.attachments
-  , marked: { first: before.marked.first, last: after.marked.last }
-  }
-
-xOf ∷ Point → Units
-xOf (Point point) = point.x
+  first = (NonEmptyArray.head pieces).anchors
+  last = (NonEmptyArray.last pieces).anchors
+  anchors =
+    { left: first.left
+    , right: last.right
+    , attachments: Array.concatMap (_.attachments <<< _.anchors <<< _.fragment)
+        parts
+    , marked: { first: first.marked.first, last: last.marked.last }
+    }

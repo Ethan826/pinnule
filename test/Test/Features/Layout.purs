@@ -4,17 +4,12 @@
 -- | 1280, descent 320). Shared arithmetic:
 -- |
 -- | - Bands: band j holds 400 j < y ≤ 400 (j + 1), so y = 0 is in band -1.
--- | - A slot's words start at (400, -400) from its left end: padding 400,
--- |   text gap 400. Their box runs from y = -1680 to -80: bands -5 to -1.
--- |   The stretch is 400 + max(advance, (n - 1) × spacing) + 400 for n
--- |   slants.
+-- | - A stretch's words are centered with half the tall letter, 560,
+-- |   beside them. Their box runs from y = -1680 to -80: bands -5 to -1.
 -- | - A divider at x occupies x - 75 to x + 75 (Primary, 150). The
 -- |   subject divider runs from y = -1400 to 1400 (bands -4 to 3), the
--- |   object divider from 0 to -1400 (bands -4 to -1). Each is fitted
--- |   800 after what is before it in every band both occupy, and no
--- |   earlier than the previous slot's last word end or attachment; the
--- |   next slot is fitted 800 after both, its first word or attachment
--- |   no earlier than the divider. Padding never sets a floor.
+-- |   object divider from 0 to -1400 (bands -4 to -1). Each keeps 100
+-- |   units (1/16 em) of clearance in every shared band (G2d).
 -- | - Bounds: T01's segment bounds grow a segment's box by half its width
 -- |   rounded up, 75 (heavy) or 38 (light), on every side.
 -- | - The light center gap is 400 - 75 + 38 = 363. The modifier's
@@ -64,85 +59,78 @@ layoutSpec = describe "Features.Layout, the reference sentences" do
       `shouldEqual` (pure <$> withStrokes coldRainPredicate)
 
 -- | "Love" (4 code points, 3840) and "conquers" (8, 7680).
--- | Slot 1 at 0: words at (400, -400), box x 400 to 4240 in bands -5 to
--- | -1; stretch 400 + 3840 + 400 = 4640.
--- | Divider: bands -4 to -1 need x - 75 ≥ 4240 + 800, so x = 5115 (above
--- | the floor 4240, the end of "Love"); it occupies 5040 to 5190.
--- | Slot 2 (words at 400 in its own coordinates): band -5 needs
--- | 4240 + 800 - 400 = 4640, bands -4 to -1 need 5190 + 800 - 400 = 5590,
--- | so it starts at 5590; words at (5990, -400); stretch 8480, ending at
--- | 14070.
--- | Bounds: x from -75 (baseline) to 14070 + 75 = 14145; y from -1680
+-- | The own widths are 3840 + 1120 = 4960 and 7680 + 1120 = 8800.
+-- | Their half-letter padding exceeds the divider's half-width plus
+-- | the margin (175), so both own widths simultaneously clear and are
+-- | the least. Words start at 560 and 4960 + 560 = 5520.
+-- | Bounds: x from -75 (baseline) to 13760 + 75 = 13835; y from -1680
 -- | (words) to 1400 + 75 = 1475 (divider).
 loveConquersDrawing ∷ Strokes → Drawing
 loveConquersDrawing { heavy } =
-  { bounds: box (-75) (-1680) 14145 1475
+  { bounds: box (-75) (-1680) 13835 1475
   , primitives:
-      [ line heavy 0 0 14070 0
-      , level "Love" 400 (-400)
-      , line heavy 5115 (-1400) 5115 1400
-      , level "conquers" 5990 (-400)
+      [ line heavy 0 0 13760 0
+      , level "Love" 560 (-400)
+      , line heavy 4960 (-1400) 4960 1400
+      , level "conquers" 5520 (-400)
       ]
   }
 
 -- | "thinking" 7680, "Clear" and "clear" 4800, "makes" 4800, "writing"
 -- | 6720.
--- | Slot 1 at 0: words at (400, -400), box x 400 to 8080; one slant at
--- | 400; stretch 400 + 7680 + 400 = 8480. Slant span 1204 + 4800 + 400 =
--- | 6404, k = 99: (3267, 5544), so it ends at (3667, 5544). The
--- | label starts at (1324, 853), and reaches only x = 3250 at y = 1600.
--- | Subject divider: bands -4 to -1 need 8080 + 875 = 8955; bands 0 to 3
--- | at most 3250 + 875; so x = 8955, occupying 8880 to 9030.
--- | Slot 2: band -5 needs 8080 + 400 = 8480, bands -4 to -1 need
--- | 9030 + 400 = 9430: at 9430, words at (9830, -400), box to 14630;
--- | stretch 5600, ending at 15030.
--- | Object divider: bands -4 to -1 need 14630 + 875 = 15505, above the
--- | floor 14630, the end of "makes"; it occupies 15430 to 15580.
--- | Slot 3: words and the slant's cap start at 400 in bands -5 to -1, so
--- | band -5 needs 14630 + 400 = 15030 and bands -4 to -1 need
--- | 15580 + 400 = 15980; in band 0 its slant starts at 367, after the
--- | subject divider's 9030 + 800 - 367 = 9463. At 15980: words at
--- | (16380, -400); slant to (19647, 5544), label at (17304, 853).
--- | The stretch is 7520, ending at 23500.
--- | Bounds: x from -75 to 23500 + 75 = 23575; y from -1680 (words) to
+-- | The own widths are 8800, 5920 and 7840: dividers at 8800 and
+-- | 14720, line end 22560. The words start at 560, 9360 and 15280.
+-- | The single attachments stand at the centers, 4400 and 18640.
+-- | Each slant takes 99 steps (3267, 5544); its rightmost reach in
+-- | the divider's last lower band is 2850 beyond its attachment.
+-- | All shared bands clear at the own widths, including the two
+-- | slants whose attachments are 14240 apart.
+-- | The last slanted label reaches 19564 + (4800 × 33 + 1280 × 56)
+-- | / 65, rounded up and given the 2-unit angle allowance: 23106.
+-- | Bounds: x from -75 to 23106; y from -1680 (words) to
 -- | 5544 + 38 = 5582 (slants). The labels' boxes fit inside that box.
 clearThinkingDrawing ∷ Strokes → Drawing
 clearThinkingDrawing { heavy, light } =
-  { bounds: box (-75) (-1680) 23575 5582
+  { bounds: box (-75) (-1680) 23106 5582
   , primitives:
-      [ line heavy 0 0 23500 0
-      , level "thinking" 400 (-400)
-      , line light 400 0 3667 5544
-      , slanted "Clear" 1324 853
-      , line heavy 8955 (-1400) 8955 1400
-      , level "makes" 9830 (-400)
-      , line heavy 15505 0 15505 (-1400)
-      , level "writing" 16380 (-400)
-      , line light 16380 0 19647 5544
-      , slanted "clear" 17304 853
+      [ line heavy 0 0 22560 0
+      , level "thinking" 560 (-400)
+      , line light 4400 0 7667 5544
+      , slanted "Clear" 5324 853
+      , line heavy 8800 (-1400) 8800 1400
+      , level "makes" 9360 (-400)
+      , line heavy 14720 0 14720 (-1400)
+      , level "writing" 15280 (-400)
+      , line light 18640 0 21907 5544
+      , slanted "clear" 19564 853
       ]
   }
 
--- | Attachments are 400, 2351 and 4302. The advances 2880, 3840 and
--- | 7680 give spans of 4484, 5444 and 9284, so the slants take 69, 84
+-- | Attachments are 3024, 4975 and 6926 (derived below).
+-- | The advances 2880, 3840 and 7680 give spans 4484, 5444 and 9284,
+-- | so the slants take 69, 84
 -- | and 143 steps. Add (924, 853) to each attachment for the label.
 coldRainSlants ∷ Strokes → Array Primitive
 coldRainSlants { light } =
-  [ line light 400 0 2677 3864
-  , slanted "The" 1324 853
-  , line light 2351 0 5123 4704
-  , slanted "cold" 3275 853
-  , line light 4302 0 9021 8008
-  , slanted "November" 5226 853
+  [ line light 3024 0 5301 3864
+  , slanted "The" 3948 853
+  , line light 4975 0 7747 4704
+  , slanted "cold" 5899 853
+  , line light 6926 0 11645 8008
+  , slanted "November" 7850 853
   ]
 
--- | The divider fits after "rain" and the rightmost slanted label. In
--- | band 3, that label's top edge reaches x = 4302 + 159595/56, rounded
--- | up to 7152. The divider stands at 7152 + 800 + 75 = 8027.
--- | The predicate's first word starts another 800 + 75 right, at 8902.
+-- | Rain advances 3840. The three attachments span 3902, so the first
+-- | is 31 before the word and the last 3871 after its start. In band 3
+-- | the last slanted label reaches another ceil(159595/56) = 2850.
+-- | The right side needs 3871 + 2850 + 175 = 6896 units from the words'
+-- | start. The least width is 2 × 6896 - 3840 - 1 = 9951, giving
+-- | word start floor((9951 - 3840)/2) = 3055 and first attachment 3024.
+-- | The predicate's own width suffices, starting its word 560 after
+-- | the divider at 10511.
 coldRainPredicate ∷ Strokes → Array Primitive
 coldRainPredicate { heavy } =
-  [ line heavy 8027 (-1400) 8027 1400, level "is falling" 8902 (-400) ]
+  [ line heavy 9951 (-1400) 9951 1400, level "is falling" 10511 (-400) ]
 
 -- | The slanted segments and labels, in order.
 slantsOf ∷ Drawing → Array Primitive

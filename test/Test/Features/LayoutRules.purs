@@ -56,9 +56,9 @@ layoutRulesSpec = describe "Features.Layout, rules" do
   it "the subject divider crosses the baseline; the object one rises"
     $ deferred \_ → do
         -- From the hand-worked "Clear thinking" drawing: the subject
-        -- divider at 8955 runs from 1400 above the line to 1400 below;
-        -- the object divider at 15505 from the line to 1400 above, and no
-        -- lower.
+        -- divider at 7680 + 1120 = 8800 runs 1400 above and below;
+        -- the object divider at 8800 + 4800 + 1120 = 14720 rises 1400
+        -- from the line.
         (map uprights <$> drawn fixtureSettings clearThinking)
           `shouldEqual` (pure <$> withStrokes dividers)
   it "draws baselines and dividers at 150 and slants at 75" $ deferred \_ →
@@ -71,10 +71,11 @@ layoutRulesSpec = describe "Features.Layout, rules" do
         ]
   it "takes the Primary stroke from the style, and fits dividers to it"
     $ deferred \_ → do
-        -- Primary at 100: the divider occupies x - 50 to x + 50, so it
-        -- stands at 4240 + 800 + 50 = 5090; "conquers" starts at
-        -- 5140 + 800 - 400 = 5540, its words at 5940, its stretch ending
-        -- at 5540 + 8480 = 14020. Bounds: x from -50 to 14070, y from
+        -- Primary at 100: the divider occupies x - 50 to x + 50. The
+        -- 560 word padding on each side exceeds 100 + 50, so Love's
+        -- stretch is 3840 + 1120 = 4960, conquers starts at 5520 and
+        -- its stretch adds 7680 + 1120 = 8800, total 13760. Bounds:
+        -- x from -50 to 13810, y from
         -- -1680 to 1425. The divider rises and drops 1325 + 50 = 1375.
         drawn narrowPrimary loveConquers `shouldEqual` narrowLove
   it "preserves the edge gap when Primary changes" $ deferred \_ → do
@@ -89,7 +90,7 @@ layoutRulesSpec = describe "Features.Layout, rules" do
         { meetsDivider: false, meetsWords: false, runsPast: true }
   where
   dividers { heavy } =
-    [ line heavy 8955 (-1400) 8955 1400, line heavy 15505 0 15505 (-1400) ]
+    [ line heavy 8800 (-1400) 8800 1400, line heavy 14720 0 14720 (-1400) ]
 
 narrowPrimary ∷ Settings
 narrowPrimary = fixtureSettings
@@ -101,12 +102,12 @@ narrowLove = maybe (Left "a 100 stroke was refused") Right narrow
   where
   narrow = drawingWith <$> mkStroke (fromInt 100) Solid
   drawingWith thin =
-    [ { bounds: box (-50) (-1680) 14070 1425
+    [ { bounds: box (-50) (-1680) 13810 1425
       , primitives:
-          [ line thin 0 0 14020 0
-          , level "Love" 400 (-400)
-          , line thin 5090 (-1375) 5090 1375
-          , level "conquers" 5940 (-400)
+          [ line thin 0 0 13760 0
+          , level "Love" 560 (-400)
+          , line thin 4960 (-1375) 4960 1375
+          , level "conquers" 5520 (-400)
           ]
       }
     ]

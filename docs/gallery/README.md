@@ -11,6 +11,15 @@ stay transparent. A test, `scripts/gallery.test.mjs`, renders every
 analysis again and fails if any file here differs. The
 [grammar primer](../grammar-primer.md) explains the terms.
 
+On each clause and conjunct line, Pinnule centers the words and their
+modifier attachments between dividers or endpoints. It places the
+dividers to give the shortest line that satisfies the clearances in
+the print geometry rules (G2d). The words of a simple apposition are
+centered together, and its modifiers retain their places under their
+own words. Words beside a leaning complement divider clear its stroke
+by half a tall letter. Later extensions to ports and closing
+forks retain the original placement until G2e.
+
 ## Noun as subject
 
 "Love conquers." A noun, *Love*, is the subject; the verb is one word, and

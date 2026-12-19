@@ -5,8 +5,9 @@
 -- | - every attachment of the appositive, shared or on a conjunct, lies
 -- |   strictly between the chords, a shared phrase with a deep object
 -- |   among them, whose words hang below the curves;
--- | - after a narrow and a wide noun branch, the noun stays put and the
--- |   appositive moves right by what Kennedy's fit needs: its shapes fit
+-- | - after a narrow and a wide noun branch, the attachment stays
+-- |   centered under the noun and the appositive moves right relative
+-- |   to that noun by what Kennedy's fit needs: its shapes fit
 -- |   after the noun's an em / 16 apart in every band both occupy, and
 -- |   one unit further left they would not, recomputed from the drawing's
 -- |   own shapes.
@@ -27,6 +28,7 @@ import Domain.Grammar.Modifier as Modifier
 import Domain.Geometry (Units, fromInt)
 import Domain.Primitive (Curve, Drawing, Pattern(..), strokePattern)
 import JS.BigInt (BigInt)
+import JS.BigInt as BigInt
 import Test.Analyses (adjective, analysisOf, clauseOf, phrase, verb)
 import Test.AppositiveAnalyses (bare, compoundOf, withCompound)
 import Test.CompoundAppositiveReading
@@ -68,7 +70,7 @@ layoutCompoundAppositivePlacesSpec =
               <*> firstDrawing (beside "xxxxxxxxxx")
           )
           `shouldEqual` pure
-            { nounStays: true
+            { nounCentered: true
             , movedRight: true
             , tight: [ Just zero', Just one' ]
             }
@@ -134,21 +136,32 @@ enclosedBy drawing opening closing lines =
   strictlyBetween x = chordX opening < x && x < chordX closing
   below label = yOf label.start > yOf opening.to
 
--- | Whether the noun's word stands where it did, whether "(" moved right
--- | past the wide branch, and Kennedy's fit of the wide drawing's
+-- | Whether the noun's attachment stays at the center of its 960-unit
+-- | word, whether "(" moved right relative to the noun past the wide
+-- | branch, and Kennedy's fit of the wide drawing's
 -- | appositive after its noun where it stands and one unit left.
 placedPair
   ∷ { narrow ∷ Drawing, wide ∷ Drawing }
-  → { nounStays ∷ Boolean, movedRight ∷ Boolean, tight ∷ Array (Maybe Units) }
+  → { nounCentered ∷ Boolean
+    , movedRight ∷ Boolean
+    , tight ∷ Array (Maybe Units)
+    }
 placedPair pair =
-  { nounStays: map startOf (labelNamed "n" pair.narrow)
-      == map startOf (labelNamed "n" pair.wide)
+  { nounCentered: centered pair.narrow == Just (BigInt.fromInt 480)
+      && centered pair.wide == Just (BigInt.fromInt 480)
   , movedRight: openingOf pair.wide > openingOf pair.narrow
   , tight: map (fitMoved (groupsOf pair.wide)) [ 0, -1 ]
   }
   where
   startOf label = xOf label.start
-  openingOf drawing = map chordX (Array.head (curvesIn drawing))
+  nounStart drawing = startOf <$> labelNamed "n" drawing
+  openingOf drawing = sub <$> map chordX (Array.head (curvesIn drawing))
+    <*> nounStart drawing
+  centered drawing = sub <$> Array.head (nounAttachments drawing)
+    <*> nounStart drawing
+  nounAttachments drawing = attachmentsAt (fromInt 75) [ zero ]
+    (Array.fromFoldable (openingApexAt zero drawing))
+    drawing
   fitMoved groups moved = fit (fromInt 100) groups.noun
     (shiftExtent (fromInt moved) groups.appositive)
 

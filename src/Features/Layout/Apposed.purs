@@ -100,7 +100,11 @@ apposedLine
   ∷ Either LayoutFailure ApposedParts → Either LayoutFailure Measured
 apposedLine found = lineOf <$> found
   where
-  lineOf apposed = { fragment: apposed.parts.fragment, gaps: apposed.gaps }
+  lineOf apposed =
+    { fragment: apposed.parts.fragment
+    , gaps: apposed.gaps
+    , words: Just apposed.parts.words.bounds
+    }
 
 -- | The noun, then the appositive's fork in its parentheses, on the same
 -- | line, the fork's merged segment starting at x = 0 where it was

@@ -6,7 +6,7 @@
 -- | gaps. The drawings go to
 -- | `.build/corpus/hashed/<metric>/<ID>.svg` and the hashes, one line
 -- | each as `<metric> <ID> <hash>`, to `.build/corpus/hashed/hashes.txt`,
--- | and the hashes must match the drawings pinned after G2c.
+-- | and the hashes must match the drawings pinned after G2d.
 module Test.CorpusHashes
   ( corpusHashesSpec
   , fixedOf
@@ -79,7 +79,7 @@ corpusHashesSpec = describe "P3-T02b's corpus rows, hashed" do
           )
         (garamondLines <> fixedLines) `shouldEqual` baseHashes
 
--- | Each row's hash line after G2c.
+-- | Each row's hash line after G2d.
 baseHashes ∷ Array String
 baseHashes = Array.zipWith (lineOf "garamond") hashedRows garamondHashes
   <> Array.zipWith (lineOf "fixed") hashedRows fixedHashes
@@ -89,33 +89,33 @@ baseHashes = Array.zipWith (lineOf "garamond") hashedRows garamondHashes
 -- | EB Garamond hashes, in `hashedRows`'s order.
 garamondHashes ∷ Array String
 garamondHashes =
-  [ "df2bef0bc0326b5dc7646b3f5e2bef667bb60cd3022b9a9e9ff168512576e78d"
-  , "89eb9493dcdd947086aa10fdc76f0e2a03616eaa37e93abea1d9a43f13fb9795"
-  , "06e1207c6d2c0b2f02c6c432329a4469e15f6c48a558a71cf87f9a0230362be6"
-  , "7124c3c1065194be020573d5c605ba28495af50d6e9cf2c0b2408b103fa633f8"
-  , "6dfdc6c26eee60f0459dce69f4d6a9a95c6ebb75f5d7a6f2e2d082d84bd5a581"
-  , "cc009790d74b077ccc7f8b6d374252fbb4fbe457d8357bc7c28622cd587e82be"
-  , "5e41158c9726d0543f2944476d75feec4e05a989f5a2c1db08669746464c7747"
-  , "ec9d31629d18710c1a53dc904674dbb6ee385d68722a21d5f9a04cf9b84a8251"
-  , "0413b6ff6094a90f54623c27e22ec3a1f9cb5109b96ef79a8f2c7a1d2314d6b0"
-  , "25b5b9c5d975d12e998004823061a0bfbef718ec1c1e9f1aa9d0a8bbf2653cb3"
-  , "68f4aa3561d59ddf5aa7856fdd96179baf5e20d84654024ea1d2734daacdf71d"
+  [ "9e59351f36da2a3e28e6a4ceeafa122f7e22740aed6e49a6cccad046e106a653"
+  , "ab5368075e6fe47340cd1886d43488e3448b5bdecc337774efba458d060a3a7f"
+  , "0bc36e49563f77a8f45a5123a7327eb37f5d8db4672dd1831edd1d23aad4ae23"
+  , "84bf195ba06cbc5108578144f4f7a6bdb252d5ce2711df82a1f90532b76c41a6"
+  , "f22c6ec284635154031788e58df6a28352268c7d70e15aecbde3108120fc3ebc"
+  , "72bbc57e15cdbf0cbd7bddf8acd427b5184baa88b4a866d79f9ffda8506daadd"
+  , "e8f6851879edbe00a4dc7ff20ccf2ff5d0df4588af76bef0c06e2599a0277fac"
+  , "a94ce32a10f7821d9361635e1d63dd9b98e51b1b16a9dea3f79bd86c26093924"
+  , "35007d86dae619c6f32c0d98632dd1d71d97136cad1e12c2fbaa28cd8601e44c"
+  , "f10294e7d3103fe968e25cebbad1d5f69da69d15e26c83bf1c915a183301e5f3"
+  , "e3467399cf9dcdbbca136e25e1ac7b08ce13d0fb8f8a8a67a6269d1b62b76344"
   ]
 
 -- | Fixed-metric hashes, in `hashedRows`'s order.
 fixedHashes ∷ Array String
 fixedHashes =
-  [ "04a21af61c23a0d4caa89de149f4e919f7ece7549370a4468e321e52f121415d"
-  , "c1104992135b976f1a170b3f50625be0e23f0872c2a495b9ed44c02d15ae507c"
-  , "d3cc7efdc5e9823cfad09b8d6de2d6e32ed1080be76355c877182ed10fbf7112"
-  , "73cd548a0bf8358d36ae457b4b6a4904f2894b1c0663b05a7b9651148003a8c3"
-  , "dbf09e639aeadf8c14c210089c7928cbf915aeec4d0d39a82fd173beda43a221"
-  , "d1aa9f19598cc296a0da9a6ff53005a971ce34abe6fb1a2dd07604179f469a33"
-  , "6c041edf7271dc96148e5e4611310b6538a78170b1939031f6929923209ab1ae"
-  , "7359a6167f08d39c849f10005ef939bcb7b1f0d9d214812a236980fb0938864b"
-  , "26720ff293bbc13e9193a41f434c81544b71c97e5bc2876f873b807185dc5dab"
-  , "4632763a672763678e7c8fa638ea80b473469e064348193bd60ef75826b92796"
-  , "b44a5dfcaf923b23877be083c8e4c18097e4bb63579117af58666430baf78f5f"
+  [ "7ad8a6e6252f16fe4b8712ca7c4ca587f94183f99161ffd9fdd676c2646efad4"
+  , "36c9ace01c90400ff0aac355c7ac390ad9217760917ebe728679cab1aab4d839"
+  , "2096fd7a43429a4467f802b6d07757737462ca739cdd13d02fc6d43922d345d5"
+  , "051dec8afa00b3f2a4532a5ffc40b55043b53c9742901294a4da935a3c7cf620"
+  , "e58d62b340eb338d9a8a5c5aa6ce49e4fea06f8abbcbafcfb1b1b70987d1c11f"
+  , "e46093f321bfe30c4e0ac353c53d981a6af2b51e8ace40897e894178a9ea9dac"
+  , "25b1b1abcba83424ceedd51959dce73dfa3b13f87a770add0fbeeebbdb04f2ca"
+  , "6c597d638768296ace9eabc7d3326adbd82f00836cf3d20ccd8f552e9c692ace"
+  , "ccd5bc1c719917236c6d75d843cf2153436a7b58e1a5c1ff82e57113f46eb289"
+  , "373ada230c8e4a1169df58535ee6292982724b8be721db4e2cc14fb0dd20de40"
+  , "af8c5585328529e721035f1f33467bb715de6302edbc6d5a2aacb41803b427cc"
   ]
 
 -- | The row's first document, drawn by the drawer given, written under

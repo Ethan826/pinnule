@@ -1,9 +1,7 @@
--- | P2-T04's corpus rows drawn without `--embed-font`, byte for byte as
--- | the base of P2-T04c drew them (P2-T04c round 1, F3): the option
--- | leaves the plain output as it was. C01 to C09 are kept already, by
+-- | P2-T04's corpus rows drawn without `--embed-font`, byte for byte at
+-- | the G2d geometry (P2-T04c round 1, F3). C01 to C09 are kept by
 -- | P2-T02 and P2-T03 (`Test.Corpus`); these are the rest drawn so far,
--- | kept in `test/fixtures/p2-t04c-plain/corpus/`, copied from drawings
--- | of that revision checked against it before the change. `npm run
+-- | kept in `test/fixtures/p2-t04c-plain/corpus/`. `npm run
 -- | gallery` (scripts/gallery-write.mjs) writes them from `compoundRows`.
 module Test.CorpusPlain (compoundRows, plainBefore, corpusPlainSpec) where
 
@@ -25,5 +23,5 @@ compoundRows =
 
 corpusPlainSpec ∷ Spec Unit
 corpusPlainSpec = describe "the Phase 2 corpus, without the font" do
-  it "draws C11, C16 to C19 and S01 to S04 as before P2-T04c" do
+  it "draws C11, C16 to C19 and S01 to S04 at G2d geometry" do
     for_ compoundRows (drawnAsKept plainBefore)

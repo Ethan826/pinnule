@@ -22,7 +22,11 @@ const tallText =
   'x="120.65" y="15.68" transform="rotate(60.00 120.65 15.68)"'
 
 describe("fidelity: the joined modifiers drawn as printed", () => {
-  it("depart nowhere", () => {
+  // Keep F14's last slant at 109.43 beside the divider at 120.
+  // With the first at 30, start the line at 30 - (120 - 109.43)
+  // = 19.43. Both insets are 10.57, and the word moves right by
+  // half of 19.43 (9.715), from 45.90 to 55.62 at two decimal places.
+  it("departs nowhere", () => {
     assert.deepEqual(departuresOf(measureTwin("joined")), [])
   })
 })

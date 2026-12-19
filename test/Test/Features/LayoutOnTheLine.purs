@@ -104,29 +104,30 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
             `shouldEqual` Right []
           map (slantedTops metrics) (drawnWith style clearThinkingAlone)
             `shouldEqual` Right [ BigInt.fromInt 42272256 ]
-  -- "Love" advances ceil(1907 × 1.6) = 3052 from x = 400, and its
-  -- box from y = -1837 to 252 shares bands with the divider, whose
-  -- top and bottom are 75 + ceil(0.65 × 1127) = 808 from center.
-  -- The divider stands at x = 3452 + 800 + 75 = 4327, and "conquers"
-  -- starts at x = 4327 + 75 + 800 = 5202.
-  it "stands the subject divider the slot gap from Love and conquers"
+  -- "Love" advances ceil(1907 × 1.6) = 3052. The half tall-letter
+  -- padding is ceil(1127/2) = 564, exceeding the divider half-width
+  -- plus the em/16 margin (175). The least stretch is 4180 wide.
+  -- "conquers" starts another 564 after the divider.
+  it "centers Love and conquers with half a tall letter on either side"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \_ style →
           map (map dividerAndWords) (drawnAll style loveConquers)
-            `shouldEqual` Right (whole [ [ 4327, 400, 5202 ] ])
-  -- The slants attach at 400, then every ceil(65 × 2089 / 56) = 2425,
-  -- enough for both parallel ascent boxes and the stroke. "November"
-  -- hangs from x = 5250. Its upper-left ascent corner is (2179.8, 153.6)
+            `shouldEqual` Right (whole [ [ 4180, 564, 4744 ] ])
+  -- The slants attach every ceil(65 × 2089 / 56) = 2425.
+  -- Their span is 4850; "rain" advances ceil(1506 × 1.6) = 2410.
+  -- The last attachment stands 3630 after the word's start.
+  -- Its upper-left ascent corner is (2179.8, 153.6)
   -- from that attachment. The last band of the divider ends at y = 1200,
   -- where the long upper edge reaches 2179.8 + (1200 - 153.6) × 33 / 56
   -- = 2796.43, rounded up to 2797. The slant and earlier words lie left.
-  -- The divider stands at 5250 + 2797 + 800 + 75 = 8922, followed by
-  -- "is falling" at x = 8922 + 75 + 800 = 9797.
+  -- The right side needs 3630 + 2797 + 175 = 6602 from the word's
+  -- start. The least width is 2 × 6602 - 2410 - 1 = 10793, and the
+  -- word starts at 4191. "is falling" starts at 10793 + 564 = 11357.
   it "fits the cold rain's subject divider to its lowered slanted words"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \_ style →
           map (map dividerAndWords) (drawnAll style coldRain)
-            `shouldEqual` Right (whole [ [ 8922, 400, 9797 ] ])
+            `shouldEqual` Right (whole [ [ 10793, 4191, 11357 ] ])
   where
   references = [ loveConquers, clearThinking, coldRain ]
   leastHang _ = (garamondSettings unit) { hangGap = fromInt 76 }
