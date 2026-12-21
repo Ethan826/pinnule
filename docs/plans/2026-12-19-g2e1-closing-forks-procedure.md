@@ -661,8 +661,9 @@ Revision 6 with these changes. Model: `forkmodel7.py`, `forkruns7.py`.
   distance. The held line's polygon is not content: the fork draws the
   line.
 - **Step 6, where a label stands.** Its baseline stands half the joiner's
-  stroke, a hair and its ink's descent past the joiner (0 for "and", 214
-  thousandths of an em for "(and)"), in place of the font's whole descent.
+  stroke, a hair and its ink's descent past the joiner (19 thousandths
+  of an em for "and", through its "d", as Codex's task review found, F2;
+  214 thousandths of an em for "(and)"), in place of the font's whole descent.
   The correlative stands the same way past its link.
 - **Step 6, the floors.** For each box of the first gap (the conjunction,
   and the correlative with its link), and for the last gap's conjunction:

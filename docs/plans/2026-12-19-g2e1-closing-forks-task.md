@@ -95,12 +95,18 @@ Checked against `c794b32`:
    `apexBound`'s push and `lineOf`'s `apex - armRun` go for the closing
    side. A fork that only opens, and the opening side of one that opens
    and closes, labels included, are unchanged (G3).
-5. (Owner, 2026-12-19, as corrected the same day) A closing fork's labels
-   stay at body size, and each label's room is its ink: from its baseline
-   to the tallest of its letters (T, conservatively), and down to its
-   deepest descender (`descenders.json`) where it has one. Its baseline
-   stands half the joiner's stroke, a hair and its ink's descent past the
-   joiner, in place of the font's whole descent.
+5. (Owner, 2026-12-19, as corrected the same day; coordinator on task
+   review F2) A closing fork's labels stay at body size, and each label's
+   room is its ink: from its baseline up to T (the font's `tallLetter`),
+   and down to the deepest descender of its letters in the font's
+   `descenders.json` (19 thousandths of an em for "and", through its "d";
+   214 for "(and)"). Its baseline stands half the joiner's stroke, a hair
+   and that ink descent past the joiner, in place of the font's whole
+   descent. Letters may stand above T by at most 2 thousandths of an em in
+   EB Garamond (`docs/corpus/print/glyphs.json`: "f" 706, "(" 705, T 704),
+   an accepted tolerance on the hair in ruling 6. In the fixed test metric,
+   which has no descender table, a label's descent is 0 unless a test
+   supplies a metric with one.
 6. (Coordinator, revision 7) The labels' room comes from the stacking,
    by two floors on rows that join `gapRooms`. For each box of the first
    gap (the conjunction) and of the last gap (its conjunction), the gap is
@@ -122,17 +128,43 @@ Checked against `c794b32`:
    and its joiner stands a hair and half its stroke past E (today's
    `edgesOf` spacing, with E in place of the greatest extent), the outer
    lines running on from E to their arms.
-9. (Coordinator) No x of a conjunct depends on the stacking. The apex, the
+9. (Coordinator, task review F3) Two things are kept apart. A conjunct's
+   *span* is the solved line from the fork's common start S to E: it is
+   flush, and its words are centered on it. A conjunct's *drawn line* is
+   the span plus the frame's extensions, which this task keeps only where
+   ruling 4 or 8 says so: on a correlative fork, the outer lines run on
+   from E to their arms and the inner lines end at the joiner, a hair and
+   half its stroke past E; on a fork that opens and closes, the outer
+   lines start at the opening arms (`lineOf`'s `outerFrom`) and the inner
+   ones at the opening joiner, as today. On every other closing fork the
+   drawn line is the span.
+10. (Coordinator) No x of a conjunct depends on the stacking. The apex, the
    merged segment and what hangs from it depend on it, as today.
    `ForkHeights`' rounds solve again each round, and its bound adds the
    new rooms.
-10. (Coordinator) Nothing else moves: opening forks, ports and their runs
+11. (Coordinator) Nothing else moves: opening forks, ports and their runs
     (G2e2), the arms' angle (G3), a phrase's object's line.
-11. (Coordinator) The fidelity check is not changed. Its ledger loses the
-    entries that now pass: C16's F4 and F8, C19's F4 parts "stalk", "bud"
-    and "seed" and its F8 parts at "0: fork". It gains nothing. Any other
-    measurement that changes is listed in the handoff with its reason and
-    shown to the owner.
+12. (Coordinator) The fidelity check is not changed, and its handwritten
+    fixtures and their mutant expectations
+    (`scripts/fidelity-forks.test.mjs`) stay as they are (task review F8).
+    Its ledger loses the entries that now pass: C16's F4 and F8, C19's F4
+    parts "stalk", "bud" and "seed" and its F8 parts at "0: fork". It gains
+    nothing. Any other measurement that changes is listed in the handoff
+    with its reason and shown to the owner, among them an F9 whose key
+    changes because a fork crosses 7 T: the arm's angle is unchanged, and
+    the handoff names the old and the new key (as G2d ruling 16).
+13. (Coordinator, task review F1) The drawings' independent collision
+    oracle (`Test.DrawingChecks`, `Test.DrawingShapes`, `Test.Metrics`)
+    measures a closing fork's labels by ruling 5's ink box, computed in the
+    test from the metric's `tallLetter` and descender table independently
+    of the layout's code, and every other text by the font box as today.
+    It keeps every pair it checks and every clearance it requires.
+14. (Coordinator, task review F4) A conjunct's pending clause is placed
+    least at the conjunct's own widths (ruling 2) and may stand lower than
+    least once its stretch re-centers. `Test.RelativeDrops` and
+    `Test.RelativeGeometry` check, for a clause inside a closing fork's
+    conjunct, least depth at that first placement and clearance in the
+    final drawing; elsewhere they check as today.
 
 ## Input domain
 
@@ -145,17 +177,24 @@ Red first.
 
 | Fact | Must also fail on |
 |---|---|
-| Every conjunct line of a closing fork starts at the common start and ends at E, flush | each line its own length (ragged); today's joiner past all content |
+| Every conjunct's span (ruling 9) on a closing fork runs from S to E, with E computed in the test from the witnesses' solved lengths; each drawn line is its span plus exactly the extensions ruling 9 lists, a three-conjunct correlative's inner line included | each line its own length (ragged); today's joiner past all content; an extension where ruling 9 has none |
 | Each word on a closing fork's line is centered on it within half a unit, the shorter lines' included | words where the solve left them on a shorter line (G2d ruling 8) |
 | Rows: an upper conjunct's deep phrase stays half the joiner's stroke and 1/16 em inside E; the last conjunct's runs past it (C16, "of hinges") | the last conjunct walled; no wall; walling only below the line, or only above |
 | A lower conjunct's content above its line stays inside the joiner; the first conjunct's above its line does not count | walling the first conjunct above its line |
 | The joiner on the corners: every line, inner and outer, ends at E; the dashed line's ends are on the corners (F8 0) | the joiner a hair past E; outer lines to `apex - armRun` |
-| The labels' floors: the first and last gaps' labels keep a hair beyond the arm's stroke at right angles, for "and", "or", "(and)" (with its descender) | a floor from the conjunction's length for every box; a horizontal margin from a zero-width arm; a label baseline the font's whole descent past the joiner |
+| The labels' floors: the first and last gaps' labels keep a hair beyond the arm's stroke at right angles, for "and", "or", "(and)" (with its descender) | a horizontal margin from a zero-width arm |
 | The apex on the lattice, halfway: both arms have the same run | the last line an odd number of steps down |
 | A correlative fork (C11) keeps today's frame, its lines flush and centered | the corners' frame for it |
 | A fork that opens and closes: lines flush from the opening joiner's side to E, content inside both, closing arms from the corners | content left of the line's start; the closing apex past content |
 | A conjunct with a pending clause (DS05, "The man who knows and the woman agreed"): the clause inside the joiner, the upper line lengthened for it | the clause placed after the solve, crossing the joiner |
 | No conjunct x depends on the stacking: one fork with its rooms forced to two depths gives the same x for every conjunct shape | any x read from the offsets |
+| Extension (F5): an upper conjunct of two stretches whose span is shorter than E: only its last stretch grows, its first keeps its solved width, its last stretch's words and modifiers move right by half the extra (rounded down) together, and a last stretch that is a fork slot keeps its offset and gaps | the extra spread over every stretch; the lexicographically least widths at E; the words moved and the modifiers left; a fork slot re-centered |
+| A word group re-centers as one: a conjunct whose last stretch holds a noun with a simple appositive (G2d ruling 13) | the noun alone centered |
+| Label floors (F6), with mixed labels ("or" in the first gap, "(and)" in the last of three): each floor binding, the first gap set by its own label and the last by its own; a label's baseline at exactly half the joiner, a hair and its ink descent past the joiner, asserted from the metric in the test; "(and)"'s descender in EB Garamond or in a test metric with a descender table | a floor from the wrong gap's label; a baseline the font's whole descent past the joiner; a descent of 0 for a descending label |
+| The last line's search (F6): a fork whose first even candidate meets a ray from above, and whose next odd candidate would clear it, takes the next even one | stepping by one lattice step; stopping at the first candidate |
+| The least even depth: a fork whose floors give an odd number of steps takes the next even one, and no less | rounding down; rounding two steps up |
+| A clause moves with its stretch (F7): a conjunct whose stretch re-centers by a known distance moves its clause's shapes, connector ray, shelf, reservations and ports by exactly that distance; and the held line's polygon does not change the solved width (the same conjunct with and without it solves alike) | moving the shapes alone; the held polygon counted as content |
+| `ForkHeights` settles (F7): a closing fork holding coordinated modifiers settles, with its rounds counted and the count asserted | an unbounded loop; a count not asserted |
 | Witnesses (solver terms: margin 1, half the joiner 1, so the end row's bound is the content's right + 2; certified by brute force) | the bare G2d solve |
 
 **Witnesses.** Bands as in G2d's witnesses (0 the line's band, positive
@@ -171,9 +210,14 @@ below):
   keeps its least width, and the second grows.
 
 **Existing tests.** Tests that pin a closing fork's lines, joiner, apex or
-labels (`Test.Features.Layout*` fork tests, the corpus and kept drawings'
-hashes, `scripts/fidelity-forks.test.mjs`) describe what rulings 1 to 8
-change. Update each expected value by working it out in the test's
+labels describe what rulings 1 to 8 change: the `Test.Features.Layout*`
+fork tests, `Test.Features.LayoutCenteredExtensions` (it requires today's
+uncentered short conjunct), `Test.ForkWorking` (C17's worked coordinates,
+with one depth rule for opening and closing forks: split it), the
+`Test.Features.LayoutForkStackLeast` oracle (keep its four-unit steps for
+opening forks and add the closing fork's even steps), the oracles of
+rulings 13 and 14, and the corpus and kept drawings' hashes.
+`scripts/fidelity-forks.test.mjs` is not among them (ruling 12). Update each expected value by working it out in the test's
 comment, never by copying output, and say in the handoff which tests
 changed and why. No margin, property size, time limit or word count is
 loosened.
@@ -181,7 +225,7 @@ loosened.
 ## The drawings
 
 1. `node scripts/fidelity.mjs --raw --table` at the base and now: C16 and
-   C19's entries in ruling 11 pass; no departure that passes today; every
+   C19's entries in ruling 12 pass; no departure that passes today; every
    measurement made at the base is made now.
 2. Before any tracked drawing changes, compare the base and the new
    source on every format-2 JSON analysis under `docs/corpus/`,
@@ -194,7 +238,7 @@ loosened.
 3. Then run `npm run gallery`, copy the kept corpus drawings `gallery` does
    not write under the procedure on `Test.Corpus.supersededRows` (adding
    no row), update the pinned hashes keeping every path, and remove the
-   ledger entries of ruling 11.
+   ledger entries of ruling 12.
 4. The supervising session shows the owner the originals beside the old
    and new drawings. Nothing is committed before the owner approves them.
 
@@ -225,3 +269,12 @@ loosened.
   changed with their forks' depths, those that grew, the tests changed with
   reasons, the mutants run for the tests table with the assertion each
   failed, and the ledger entries removed.
+
+## Task review
+
+Codex, 2026-12-21 (`mxxgw0qj-mn1d3m`, at `365d539`): eight findings, all
+accepted by the coordinator; none reopens an owner decision. F1: ruling
+13. F2: ruling 5 (the descent from the font's table; the overshoot above T
+an accepted tolerance, the coordinator's call). F3: ruling 9 and the
+spans test. F4: ruling 14. F5 to F7: the tests table. F8: ruling 12 and
+the existing tests.
