@@ -17,8 +17,11 @@ dividers to give the shortest line that satisfies the clearances in
 the print geometry rules (G2d). The words of a simple apposition are
 centered together, and its modifiers retain their places under their
 own words. Words beside a leaning complement divider clear its stroke
-by half a tall letter. Later extensions to ports and closing
-forks retain the original placement until G2e.
+by half a tall letter. Closing forks give each conjunct the same span,
+with the final stretch recentered to take any surplus width. Their
+joiner meets the corners and the arms meet halfway down the stack.
+Correlative forks retain the frame of *Higher Lessons* p. 39. Later
+extensions to ports retain the original placement until G2e2.
 
 ## Noun as subject
 

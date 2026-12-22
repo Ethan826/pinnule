@@ -39,6 +39,7 @@ module Features.Layout.Connector
   , withPending
   , withPendingOn
   , placePending
+  , placedClauseParts
   , latticeDropWith
   ) where
 
@@ -169,14 +170,17 @@ latticeDropWith table found = found >>= allowed
         Just drop
     | otherwise = Nothing
 
--- | One clause placed under the level, with its connector.
-placedClause
+-- | A placed clause and connector, with the consumed reservation
+-- | removed from the stopping level. G2e1 keeps these pieces so the
+-- | stretch owning the anchor can carry them through its width solve.
+placedClauseParts
   ∷ ∀ r
   . Style
   → Fragment
   → Pending
-  → Either (Variant (ConnectorErrors r)) Fragment
-placedClause style level (Pending pending) = do
+  → Either (Variant (ConnectorErrors r))
+      { without ∷ Fragment, clause ∷ Fragment, connector ∷ Fragment }
+placedClauseParts style level (Pending pending) = do
   port ← portOf pending.anchor pending.clause
   let
     without = pendingRemoved pending.anchor level
@@ -198,7 +202,17 @@ placedClause style level (Pending pending) = do
       , port: supportAt Upward ends.port hung
       }
   strokeClear style ends { level: without, clause, connector, lines }
-  pure (hungWith without clause connector)
+  pure { without, clause: clause { ports = [] }, connector }
+
+placedClause
+  ∷ ∀ r
+  . Style
+  → Fragment
+  → Pending
+  → Either (Variant (ConnectorErrors r)) Fragment
+placedClause style level pending = do
+  parts ← placedClauseParts style level pending
+  pure (hungWith parts.without parts.clause parts.connector)
 
 -- | The level with the clause, its port consumed, and its connector
 -- | drawn after it. The drop has cleared the clause of the level's rays,

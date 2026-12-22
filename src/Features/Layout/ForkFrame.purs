@@ -1,19 +1,10 @@
--- | Where a fork's lines, joiner, labels and apexes stand (P2-T04 ruling
--- | 4), its conjuncts' lines starting at x = 0 and its apex at y = 0.
--- |
--- | The conjuncts' common edges are the least and greatest x any of them
--- | occupies, its line from 0 to its end included. The joiner stands on
--- | the opening side when the fork opens, otherwise on the closing side,
--- | its stroke a hair beyond that edge (`edgesOf`). Each conjunct's line
--- | is reserved before stacking as a strip: from the joiner to its own
--- | end on an opening fork, from 0 to the joiner on a closing one, and
--- | from the joiner to the far edge on a fork with both sides (`stripOf`).
--- | The apex is level with the middle of the stack, halfway between the
--- | first and last lines rounded down onto the fork-arm lattice. Only the
--- | outer lines have arms, along (3, ±4), to the apex; each inner line
--- | ends at the joiner, or on a closing side with no joiner at the far
--- | edge. A closing side with no joiner has its apex the deeper arm's run
--- | beyond the far edge, so that no arm starts inside it.
+-- | A fork's frame (P2-T04 ruling 4, G2e1 rulings 4, 7 to 9). Closing
+-- | conjuncts have a common solved span. The joiner and outer corners
+-- | stand at its end, and the closing apex lies halfway down the stack.
+-- | A correlative closing fork keeps the extended frame of HL p. 39.
+-- | An opening side keeps its joiner before its edge and its arms
+-- | pushed clear of the label boxes. Lines are reserved as strips
+-- | before stacking.
 module Features.Layout.ForkFrame
   ( Span
   , Edges
@@ -32,7 +23,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.FunctorWithIndex (mapWithIndex)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
 import Domain.Diagram (Sides(..), closes, opens)
 import Domain.Geometry (Units, fromInt, negateUnits)
 import Features.Layout.ForkLabels
@@ -49,6 +40,7 @@ import Features.Layout.ForkLabels
   , linkBox
   , linkOf
   , roomFor
+  , closingRoom
   )
 import Features.Layout.ForkStack (apexDepth, lineHeights)
 
@@ -84,19 +76,25 @@ type Frame =
   , link ∷ Maybe Link
   }
 
--- | The common edges, and the joiner a hair beyond the one on its side.
-edgesOf ∷ Spacing → Sides → NonEmptyArray Span → Edges
-edgesOf spacing sides spans = { low, high, joiner }
+-- | The common edges. A closing joiner meets the span's end, apart
+-- | from a correlative's extended frame (G2e1 rulings 4 and 8).
+edgesOf ∷ Spacing → Sides → Boolean → NonEmptyArray Span → Edges
+edgesOf spacing sides correlative spans = { low, high, joiner }
   where
-  low = NonEmptyArray.foldl1 min (map lowOf spans)
-  high = NonEmptyArray.foldl1 max (map highOf spans)
+  low =
+    if closes sides then fromInt 0
+    else NonEmptyArray.foldl1 min (map lowOf spans)
+  high =
+    if closes sides then end else NonEmptyArray.foldl1 max (map highOf spans)
+  end = NonEmptyArray.foldl1 max (map _.end spans)
   lowOf span = min (fromInt 0) span.low
   highOf span = max span.end span.high
   apart = spacing.hair <> spacing.halfJoiner
   beforeLow = low <> negateUnits apart
   joiner
     | opens sides = beforeLow
-    | otherwise = high <> apart
+    | correlative = high <> apart
+    | otherwise = high
 
 -- | The conjunct's line reserved to the fork's edges before stacking.
 stripOf ∷ Sides → Edges → Span → Strip
@@ -105,12 +103,16 @@ stripOf sides edges span = case sides of
   Closing → { from: fromInt 0, to: edges.joiner }
   OpeningAndClosing → { from: edges.joiner, to: edges.high }
 
--- | The least depth of each gap: room for its label, and in the first
--- | for the correlative too.
-gapRooms ∷ Spacing → Array Label → Maybe Label → Array Units
-gapRooms spacing joiners correlative = mapWithIndex roomAt joiners
+-- | The least depth of each gap, including the two closing arm floors
+-- | or the opening and correlative frames' label rooms (G2e1 ruling 6).
+gapRooms ∷ Spacing → Sides → Array Label → Maybe Label → Array Units
+gapRooms spacing sides joiners correlative = mapWithIndex roomAt joiners
   where
-  roomAt index label = roomFor spacing (advanceAt index label)
+  roomAt index label
+    | sides == Closing && not (isJust correlative) && outerGap index =
+        closingRoom spacing label
+    | otherwise = roomFor spacing (advanceAt index label)
+  outerGap index = index == 0 || index == Array.length joiners - 1
   advanceAt index label
     | index == 0 = maybe label.size.advance (widerOf label) correlative
     | otherwise = label.size.advance
@@ -140,7 +142,8 @@ frameOf spacing sides edges spans offsets written =
   firstLine = negateUnits up
   lastLine = depth <> negateUnits up
   labels = placedLabels spacing (opens sides) edges.joiner heights written
-  apexes = apexesOf spacing sides edges up (depth <> negateUnits up)
+  apexes = apexesOf spacing sides (isJust written.correlative) edges up
+    (depth <> negateUnits up)
     (boxesOf spacing labels)
 
 -- | The boxes the apex keeps clear of: each label's, and the stroke of
@@ -175,24 +178,25 @@ placedLabels spacing opening joiner heights written =
     below ← Array.index heights 1
     pure (correlativeLabel spacing opening first above below label)
 
--- | The apexes: on the joiner's side as near as its labels and the
--- | correlative's line allow, and on a closing side with no joiner the
--- | deeper arm's run past the far edge.
+-- | Opening and correlative apexes clear their label boxes. An ordinary
+-- | closing apex stands one arm's run after the common span.
 apexesOf
   ∷ Spacing
   → Sides
+  → Boolean
   → Edges
   → Units
   → Units
   → Array Box
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
-apexesOf spacing sides edges up down boxes = case sides of
+apexesOf spacing sides correlative edges up down boxes = case sides of
   Opening → { opening: Just labeled, closing: Nothing }
-  Closing → { opening: Nothing, closing: Just labeled }
+  Closing → { opening: Nothing, closing: closing }
   OpeningAndClosing → { opening: Just labeled, closing: beyondEdge }
   where
   labeled = apexBound spacing (opens sides) edges.joiner up down boxes
   beyondEdge = Just (edges.high <> armRun (max up down))
+  closing = if correlative then Just labeled else beyondEdge
 
 -- | Each conjunct's line: an outer one from its arm, an inner one from
 -- | the joiner or the far edge, as the sides give.
@@ -228,7 +232,8 @@ lineOf sides edges apexes line =
   outerFrom = maybe innerFrom (_ <> run) apexes.opening
   outerTo = maybe innerTo (_ <> negateUnits run) apexes.closing
   from = if line.outer then outerFrom else innerFrom
-  to = if line.outer && closes sides then outerTo else innerTo
+  to = if line.outer && extendedClosing then outerTo else innerTo
+  extendedClosing = sides == Closing && edges.joiner > edges.high
 
 -- | Where an inner line ends: its own end on an opening fork, the joiner
 -- | on a closing one, the far edge on one with both sides.

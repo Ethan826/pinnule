@@ -13,7 +13,9 @@
 -- | - the correlative's box lies the dashed line, half an em long (owner
 -- |   ruling R2 (b)), and a hair at each end of it, beyond the
 -- |   conjunction's box;
--- | - the apex stands as near the joiner as lets every label's box, and
+-- | - for a closing fork without a correlative, the box is the ink and
+-- |   the first and last gaps keep it clear of the arms (G2e1 R5, R6);
+-- | - otherwise the apex stands as near the joiner as lets every box, and
 -- |   the stroke of the correlative's line, lie a hair beyond each arm's
 -- |   stroke, measured at right angles to the arm's line, and each arm
 -- |   meet its line no further in than the joiner (`apexBound`).
@@ -24,6 +26,7 @@ module Features.Layout.ForkLabels
   , Link
   , Box
   , roomFor
+  , closingRoom
   , gapLabel
   , correlativeLabel
   , linkOf
@@ -85,6 +88,18 @@ apexScale = 2 * forkDimensions.fall
 roomFor ∷ Spacing → Units → Units
 roomFor spacing advance =
   advance <> times 2 (spacing.hair <> spacing.halfLine)
+
+-- | G2e1 ruling 6. Twice the depth at which the arm clears the
+-- | label's far edge, plus the advance centered in that gap.
+closingRoom ∷ Spacing → Label → Units
+closingRoom spacing label = max ordinary (label.size.advance <> times 2 depth)
+  where
+  ordinary = roomFor spacing label.size.advance
+  far = spacing.halfJoiner <> spacing.hair <> widthOf label.size
+  margin = times (2 * forkDimensions.length) spacing.hair
+    <> times forkDimensions.length spacing.lineWidth
+  depth = divideRoundingUp (times apexScale far <> margin)
+    (2 * forkDimensions.run)
 
 -- | The gap's label, centered between the lines at the heights given,
 -- | beside the joiner at x on the apex's side, which `opening` says is

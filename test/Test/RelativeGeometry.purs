@@ -31,6 +31,7 @@ import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.RelativeConnectors (connectorFaultsOf, connectorsOf)
 import Test.RelativeDrawn (anchorLine, movedLeft, portLine, rayClears)
 import Test.RelativeDrops (droppedLeast)
+import Test.RelativeInitial (initialFaults)
 import Test.RelativeLevels
   ( dividerClearance
   , hungAtConjunct
@@ -38,7 +39,7 @@ import Test.RelativeLevels
   , shelfClearance
   )
 import Test.RelativePorts (portFactsOf)
-import Test.RelativeRows (rows, sideBySide)
+import Test.RelativeRows (DrawnRow, rows, sideBySide)
 import Test.RelativeRuns (Relatives, runsOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -54,8 +55,11 @@ relativeGeometrySpec = describe "Features.Layout, relative clauses drawn" do
     $ deferred \_ → faultsIn everyRow portFactsIn
   it "ends each port where its ray clears the clause; a unit left, not"
     $ deferred \_ → faultsIn everyRow portFaults
-  it "drops each clause the least: a lattice step higher comes too near"
+  it "clears each clause and drops clauses outside closing forks the least"
     $ deferred \_ → faultsIn everyRow droppedLeast
+  it "places every closing conjunct's clause least at its own widths"
+    $ deferred \_ → withGaramond (garamondSettings unit) \metrics style →
+        Array.concatMap (initialRowFaults metrics style) rows `shouldEqual` []
   it "stands DS04's divider clear of the anchor's ray by the least amount"
     $ deferred \_ → faultsIn [ "DS04" ] (alone dividerClearance)
   it "hangs DS05's clause at its conjunct, the lower conjunct below it"
@@ -71,6 +75,10 @@ relativeGeometrySpec = describe "Features.Layout, relative clauses drawn" do
 
 everyRow ∷ Array String
 everyRow = map _.id rows
+
+initialRowFaults ∷ TextMetrics → Style → DrawnRow → Array String
+initialRowFaults metrics style row = map ((row.id <> ": ") <> _)
+  (initialFaults metrics style row)
 
 -- | The rule, which needs no clauses named.
 alone ∷ (TextMetrics → Style → Drawing → Array String) → Rule

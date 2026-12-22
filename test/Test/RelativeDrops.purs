@@ -6,6 +6,8 @@
 -- | is drawn and not a lattice step, 4 units, higher; a clause one step
 -- | down, the least drop there is, has no higher place to try.
 -- |
+-- | G2e1 ruling 14 checks a closing conjunct's least drop at its initial
+-- | placement, and clearance after the stretch has been recentered.
 -- | The columns are bands on a grid fixed at u = 0, so the drop is found
 -- | where layout found it, in its level's own frame, the level's line
 -- | from the origin: the sentence's, as drawn; a relative clause's, its
@@ -15,7 +17,7 @@
 -- | conjunct's clauses, though the fork draws it later (DS05). There the
 -- | level read is what was drawn before the clause, the sentence's line
 -- | to the fork's right among it, which stands nowhere near the clause.
-module Test.RelativeDrops (droppedLeast, polygonsOf) where
+module Test.RelativeDrops (droppedLeast, polygonsOf, closingRuns) where
 
 import Prelude
 
@@ -32,13 +34,14 @@ import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingShapes (labelOf, placedStroke, placedText, segmentsOf)
+import Test.ForkReading (joinersOf)
 import Test.Overlap (Polygon)
 import Test.RelativeDrawn (x, y)
 import Test.RelativeRuns (Relatives, Run, holds, runsOf)
 
 -- | Where a level's frame stands in the drawing, and the line it holds
 -- | that the drawing draws only later.
-type Frame = { x ∷ BigInt, y ∷ BigInt, held ∷ Array Segment }
+type Frame = { x ∷ BigInt, y ∷ BigInt, held ∷ Array Segment, closing ∷ Boolean }
 
 -- | Every clause of the row drawn as low as the drop rule needs, and no
 -- | lower; each fault named by the clause's verb.
@@ -46,6 +49,11 @@ droppedLeast ∷ TextMetrics → Style → Relatives → Drawing → Array Strin
 droppedLeast metrics style relatives drawing = either pure
   (Array.concatMap (leastFaults metrics style drawing))
   (runsOf drawing relatives.clauses)
+
+-- | Every run whose final drawing is exempt from the least-depth check
+-- | must be accounted for by the initial-placement check.
+closingRuns ∷ Drawing → Array Run → Array Run
+closingRuns drawing = Array.filter (_.closing <<< frameOf drawing)
 
 -- | The faults of one clause's drop.
 leastFaults ∷ TextMetrics → Style → Drawing → Run → Array String
@@ -55,7 +63,7 @@ leastFaults metrics style drawing run = maybe [ named "no drop clears it" ]
   where
   rangeFaults range
     | toShearedParts range.least > zero = [ named "drawn too high" ]
-    | toShearedParts range.least <= step && not oneStep =
+    | toShearedParts range.least <= step && not oneStep && not frame.closing =
         [ named "a step higher still clears" ]
     | otherwise = []
   frame = frameOf drawing run
@@ -84,12 +92,49 @@ frameOf drawing run = framed unit
   heldConjunct = maybe sentence conjunct
     (Array.find (holds run.connector.from) (levelStrokes all))
   all = drawing.primitives
-  sentence = { x: zero, y: zero, held: [] }
+  sentence = { x: zero, y: zero, held: [], closing: false }
   drawnBefore = Array.any (holds run.connector.from)
     (levelStrokes (Array.slice 0 run.start all))
-  fromLine line = { x: leftOf line, y: y line.from, held: [] }
-  conjunct line = (fromLine line) { held = [ line ] }
+  fromLine line = { x: leftOf line, y: y line.from, held: [], closing: false }
+  conjunct line = (fromLine line)
+    { held = [ line ], closing = closingLine drawing line }
   leftOf line = min (x line.from) (x line.to)
+
+-- | A closing conjunct is either an outer corner's horizontal or an
+-- | inner line ending at that fork's joiner. The classification uses
+-- | the drawn frame, independently of the layout's fork representation.
+closingLine ∷ Drawing → Segment → Boolean
+closingLine drawing line = Array.any within closingPairs
+  where
+  arms = Array.filter rightArm (Array.concatMap segmentsOf drawing.primitives)
+  closingPairs = do
+    upper ← arms
+    lower ← arms
+    Array.filter
+      ( const
+          ( upper.to == lower.to && y upper.from < y upper.to
+              && y lower.from > y lower.to
+          )
+      )
+      [ { upper, lower } ]
+  joiners = joinersOf drawing
+  within { upper, lower } = line.to == upper.from || line.to == lower.from
+    ||
+      ( y upper.from < y line.from && y lower.from > y line.from
+          &&
+            ( x line.to == x upper.from || Array.any
+                (matchingJoiner upper lower)
+                joiners
+            )
+      )
+  matchingJoiner upper lower joiner = x joiner.from == x line.to
+    && y joiner.from == y upper.from
+    && y joiner.to == y lower.from
+  rightArm segment = across > zero && down /= zero
+    && BigInt.fromInt 4 * across == BigInt.fromInt 3 * max down (negate down)
+    where
+    across = x segment.to - x segment.from
+    down = y segment.to - y segment.from
 
 -- | Every level stroke the primitives draw, in their order.
 levelStrokes ∷ Array Primitive → Array Segment

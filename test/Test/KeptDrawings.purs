@@ -10,7 +10,7 @@
 -- |   "bells" at x=204.95.
 -- | - D12 to D14 as the owner approved them (correction 5's tree).
 -- |
--- | The hashes pin the proposed G2d geometry. The drawings go to
+-- | The hashes pin the G2e1 geometry. The drawings go to
 -- | `.build/kept/<metric>/<ID>.svg`.
 module Test.KeptDrawings (keptDrawingsSpec) where
 
@@ -86,13 +86,13 @@ forkHashes ∷ Array String
 forkHashes = linesOf (map _.id forkRows)
   [ "b359853f658a74121e629ed2c557f67f7c2af3439fceeba0c6f61e10b95a9eb4"
   , "34309de204e1ad35a2854d7c3a96f93bb931c22a247f5246ac3508ec995d7c2a"
-  , "73074eaa460ce3d9816799654b090259f09f522cdd2a911feb60bb9ebc5a8862"
+  , "ad6a51adb6e40d69e83377bb10d572c66bd957b6af748f89c19d225b57c6e9d5"
   , "32ae846cbec6ad259a47d520fcb55b694cc054f6c14c2f8fca38c7fb16168f6d"
   , "b13d650fc0d57133627dc1ad131b655ad1dadbca99d6cc7bf11f7e16d9ad8fc7"
   ]
   [ "6c90b293cb717533ca7a481b5c667913a6b0db1ba1678859ffeacedba8577f1d"
   , "6c7c3ed3467da199c08e393e9a853df31fabfdbbbf32b6db1fd61ae35716d15f"
-  , "40ed953cda5f9538f10483cfc410e22000eb532a4ca72906e8f301958d2c0dc3"
+  , "6df2a6c4ec4c715dc71d57063243f8acb7714abcaaf7d0ae304ad7a7bfcb84fa"
   , "fdd640b67ba381c3870c689572b9c3230e8119d4d65333c20d86bc2027dd37c6"
   , "df57da504362dc8680b0f21b1b794d4a5980bf5768bb99efa42c5813d5e13b14"
   ]

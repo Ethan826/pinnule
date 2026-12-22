@@ -8,12 +8,17 @@
 -- | "James and John study and recite grammar and arithmetic." Each fork
 -- | has two conjuncts and the label "and", 2880 long, between them.
 -- |
--- | - The gap needs the label and a hair and half a line above and below
--- |   it, 3230; the words need the descent, a hair and the ascent, 1700;
+-- | - The opening gaps need the label, a hair and half a line above and
+-- |   below it, 3230. The words need the descent, a hair and ascent, 1700.
 -- |   the last line stands the greater, rounded up onto the 4-unit
 -- |   lattice, 3232 below the first, and the apex half that, rounded down
 -- |   onto the lattice, 1616, below the first.
--- | - The label is centered in its gap. Its box is its advance long and
+-- | - The closing subject's label ink has height T = 1120 and descent
+-- |   zero. Its far edge is 138 + 1120 from the joiner. The arm's normal
+-- |   clearance gives d = ceil((8 × 1258 + 1750) / 6) = 1969. The
+-- |   gap needs 2880 + 2 × 1969 = 6818, rounded up to 6824 on the
+-- |   even lattice. Each arm runs 3 × 3412 / 4 = 2559 from the corners.
+-- | - The opening label is centered in its gap. Its box is its advance long and
 -- |   its ascent and descent wide, a hair and half the joiner from the
 -- |   joiner's center, which stands a hair and half the joiner beyond the
 -- |   conjuncts' common edge: the longest line on a closing side, x = 0
@@ -33,7 +38,7 @@ module Test.ForkWorking (C17, c17Worked) where
 
 import Prelude
 
-import Data.Foldable (foldl, maximum, minimum)
+import Data.Foldable (foldl, minimum)
 import Data.Maybe (fromMaybe)
 import Data.String as String
 import JS.BigInt (BigInt)
@@ -60,9 +65,9 @@ c17Worked =
   , objectDivider: big objectDivider
   , objectOpening: big objectOpening
   , joiners:
-      [ joinerAt (subject.joiner - subject.apex)
-      , joinerAt (predicateAt predicate.joiner)
-      , joinerAt (objectOpening + object.joiner - object.apex)
+      [ joinerAt subject (subject.joiner - subject.apex)
+      , joinerAt predicate (predicateAt predicate.joiner)
+      , joinerAt object (objectOpening + object.joiner - object.apex)
       ]
   }
   where
@@ -74,7 +79,8 @@ c17Worked =
   predicateAt x = predicateOpening + x - predicate.apex
   objectDivider = afterApex (predicateAt predicate.closing)
   objectOpening = beforeApex objectDivider
-  joinerAt x = { x: big x, top: big (negate up), bottom: big (depth - up) }
+  joinerAt fork x =
+    { x: big x, top: big (negate fork.up), bottom: big (fork.depth - fork.up) }
 
 -- | A divider an em / 16 after a closing apex's arms.
 afterApex ∷ Int → Int
@@ -85,17 +91,22 @@ beforeApex ∷ Int → Int
 beforeApex divider = divider + padding + mergedLength
 
 -- | A fork's apex, joiner and closing apex, its lines starting at x = 0.
-type Worked = { apex ∷ Int, joiner ∷ Int, closing ∷ Int }
+type Worked = { apex ∷ Int, joiner ∷ Int, closing ∷ Int, depth ∷ Int, up ∷ Int }
 
 closingFork ∷ Array String → Worked
-closingFork words = { apex, joiner, closing: apex }
+closingFork words =
+  { apex, joiner, closing: apex, depth: closingDepth, up: closingDepth / 2 }
   where
-  joiner = farEdge words + apart
-  boxRight = joiner + apart + labelWidth
-  apex = max (joiner + armRun) (rightBound boxRight)
+  joiner = farEdge words
+  apex = joiner + 3 * (closingDepth / 8)
+
+closingDepth ∷ Int
+closingDepth = 8 * ceilingOver 8 (advance + 2 * cornerClearance)
+  where
+  cornerClearance = ceilingOver 6 (8 * (apart + 2 * padding) + apexMargin)
 
 openingFork ∷ Array String → Worked
-openingFork _ = { apex, joiner, closing: apex }
+openingFork _ = { apex, joiner, closing: apex, depth, up }
   where
   joiner = negate apart
   boxLeft = joiner - apart - labelWidth
@@ -109,15 +120,6 @@ farEdge ∷ Array String → Int
 farEdge words = foldl max 0 (map lineOf words)
   where
   lineOf word = 2 * padding + codePoint * String.length word
-
--- | 8 x ≥ 8 e − 6 h + margin, the apex right of a box with right edge e,
--- | for each of the box's top and bottom heights h from the apex, signed
--- | toward the arm.
-rightBound ∷ Int → Int
-rightBound edge = fromMaybe edge (maximum (map boundAt labelHeights))
-  where
-  boundAt height = ceilingOver eighths
-    (eighths * edge - 6 * height + apexMargin)
 
 -- | 8 x ≤ 8 e + 6 h − margin, the apex left of a box with left edge e.
 leftBound ∷ Int → Int

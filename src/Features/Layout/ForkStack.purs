@@ -13,9 +13,9 @@
 -- | - each lies no higher than the one before, and further below it than
 -- |   the room the joiner's label in the gap between them needs (the
 -- |   ordering floor);
--- | - the last lies a whole number of arm steps below the first, so both
--- |   outer lines can meet the apex at whole points. Inner lines can be
--- |   off that lattice.
+-- | - the last lies a whole number of arm steps below the first, an
+-- |   even number for a closing fork (G2e1 ruling 7). The search uses
+-- |   that same step. Inner lines can be off the lattice.
 -- | - the last lies at least two lattice steps below the first, so that
 -- |   the apex, halfway between them rounded down onto the lattice, lies
 -- |   at least one step from each, and both outer lines have an arm to
@@ -39,6 +39,7 @@ module Features.Layout.ForkStack
   , StackedClear
   , stackedOffsets
   , stackedClear
+  , stackedClosing
   , onLattice
   , latticeStep
   , apexDepth
@@ -120,11 +121,12 @@ stackedOffsets gap conjuncts = stackedClear gap (map unreserved conjuncts)
 -- | given between each and everything above it, and between the rays of
 -- | each and the shapes of the others.
 stackedClear ∷ Units → Array StackedClear → Array Units
-stackedClear gap conjuncts =
-  (foldlWithIndex (placeNext gap lastIndex) start conjuncts).offsets
-  where
-  lastIndex = Array.length conjuncts - 1
-  start = { above: noExtent, floor: fromInt 0, offsets: [], reserved: [] }
+stackedClear = stackedWith false
+
+-- | G2e1 ruling 7: the last line of a closing fork lies an even
+-- | number of lattice steps below the first, including the ray search.
+stackedClosing ∷ Units → Array StackedClear → Array Units
+stackedClosing = stackedWith true
 
 -- | How far below the first line the apex stands, given the conjuncts'
 -- | offsets below the first: halfway to the last, rounded down onto the
@@ -144,11 +146,18 @@ lineHeights offsets = map (_ <> negateUnits (apexDepth offsets)) offsets
 onLattice ∷ Units → Units
 onLattice length = times latticeStep (divideRoundingUp length latticeStep)
 
+stackedWith ∷ Boolean → Units → Array StackedClear → Array Units
+stackedWith even gap conjuncts =
+  (foldlWithIndex (placeNext gap even lastIndex) start conjuncts).offsets
+  where
+  lastIndex = Array.length conjuncts - 1
+  start = { above: noExtent, floor: fromInt 0, offsets: [], reserved: [] }
+
 -- | The next conjunct placed below the merge of all before it, no higher
 -- | than the floor the one before leaves, the last on the lattice, and
 -- | clear of the rays of all before it, as they of its.
-placeNext ∷ Units → Int → Int → Stack → StackedClear → Stack
-placeNext gap lastIndex index placed conjunct =
+placeNext ∷ Units → Boolean → Int → Int → Stack → StackedClear → Stack
+placeNext gap even lastIndex index placed conjunct =
   { above: merge placed.above (shiftExtent offset conjunct.columns)
   , floor: offset <> conjunct.room
   , offsets: Array.snoc placed.offsets offset
@@ -159,11 +168,25 @@ placeNext gap lastIndex index placed conjunct =
   fitted = fitBelow gap placed.floor placed.above conjunct.columns
   offset = droppedClear { gap, step: stepAt index } placed.reserved
     conjunct.reserved
-    (max conjunct.least (stackedAt index))
+    (stackedAt index)
   stackedAt at
-    | at == 0 = fromInt 0
-    | at == lastIndex = max (onLattice fitted) leastDepth
-    | otherwise = fitted
+    | at == 0 = conjunct.least
+    | at == lastIndex = lastDepth even fitted conjunct.least
+    | otherwise = max fitted conjunct.least
   stepAt at
-    | at == lastIndex = latticeStepping
+    | at == lastIndex = closingStep even
     | otherwise = unitStep
+
+closingStep ∷ Boolean → Step
+closingStep even = if even then doubled else latticeStepping
+  where
+  doubled = latticeStepping <> latticeStepping
+
+lastDepth ∷ Boolean → Units → Units → Units
+lastDepth even fitted floor =
+  if even then max leastDepth rounded
+  else openingDepth
+  where
+  step = 2 * latticeStep
+  rounded = times step (divideRoundingUp (max fitted floor) step)
+  openingDepth = max floor (max leastDepth (onLattice fitted))

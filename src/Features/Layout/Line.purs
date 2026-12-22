@@ -6,35 +6,43 @@ module Features.Layout.Line
   ( module Measure
   , lineOf
   , lineAt
+  , LinePlan
+  , linePlanAt
   , linePieces
   ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Foldable (foldl)
-import Data.Maybe (Maybe(..), maybe)
+import Data.Foldable (foldl, sum)
+import Data.Maybe (Maybe, maybe)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Data.Tuple (Tuple(..))
 import Domain.Diagram (Continuation, Part, Role)
-import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry (Units, fromBigInt, fromInt)
-import Domain.Optimization.LineWidths (Placement, shortest)
+import Domain.Optimization.LineWidths (Clearance, shortest)
 import Features.Layout.Dividers (dividerFragment)
 import Features.Layout.Failure (LayoutFailure, reservedCrossed)
 import Features.Layout.LineMeasure (Gap, MeasurePart, Measured) as Measure
 import Features.Layout.LineMeasure (Gap, MeasurePart, Measured)
+import Features.Layout.LinePlacement
+  ( Prepared
+  , extendedSolution
+  , renderedLine
+  , withClauses
+  )
+import Features.Layout.LineClauses (prepareClauses)
 import Features.Layout.LineStretch
   ( StretchContent
   , DividerContent
   , contentOf
   , clearances
-  , placedContent
   )
 import Features.Layout.Style (Style)
-import JS.BigInt (BigInt)
+
+-- | A solved line and its placement when the final stretch takes any
+-- | surplus width (G2e1 ruling 1).
+type LinePlan = { width ∷ Units, atWidth ∷ Units → Measured }
 
 -- | The line's parts side by side and the dividers between them, the
 -- | line at y = 0, or the first failure in the line's order.
@@ -60,11 +68,30 @@ lineAt
   → Part
   → Array Continuation
   → Either LayoutFailure Measured
-lineAt style lineRole height measure first rest = do
+lineAt style lineRole height measure first rest = ownWidth <$> plan
+  where
+  plan = linePlanAt style lineRole height false (const []) measure first rest
+  ownWidth found = found.atWidth found.width
+
+-- | Solve with additional rows supplied by the enclosing frame.
+linePlanAt
+  ∷ Style
+  → Role
+  → Units
+  → Boolean
+  → (Array StretchContent → Array Clearance)
+  → MeasurePart
+  → Part
+  → Array Continuation
+  → Either LayoutFailure LinePlan
+linePlanAt style lineRole height holdClauses rows measure first rest = do
   measured ← traverseWithIndex measure allParts
   contents ← traverseWithIndex (contentOf style lineRole height)
     (terminalMarks measured)
-  maybe (Left impossible) Right (solvedLine style contents dividers)
+  prepared ←
+    if holdClauses then prepareClauses style lineRole height contents dividers
+    else unheld contents
+  maybe (Left impossible) Right (solvedLine style rows prepared dividers)
   where
   allParts = Array.cons first (map _.slot rest)
   dividers = map standing rest
@@ -74,6 +101,7 @@ lineAt style lineRole height measure first rest = do
         { divider: continuation.divider, height, lineRole }
     }
   impossible = reservedCrossed { placement: "a centered line" }
+  unheld contents = pure { contents, clauses: [] }
 
 -- | The line from the left end to the right, less its gaps, in order,
 -- | each gap clipped to the line's ends; a piece of no length is not
@@ -94,24 +122,26 @@ linePieces left right gaps =
   hasLength piece = piece.from < piece.to
 
 solvedLine
-  ∷ Style → Array StretchContent → Array DividerContent → Maybe Measured
-solvedLine style contents dividers = do
+  ∷ Style
+  → (Array StretchContent → Array Clearance)
+  → Prepared
+  → Array DividerContent
+  → Maybe LinePlan
+solvedLine style rows prepared dividers = do
+  let contents = withClauses prepared
   solution ← shortest (map _.stretch contents)
-    (clearances style contents dividers)
-  let ends = Array.scanl (+) zero (map _.width solution)
-  let parts = placedParts solution contents ends
-  let pieces = Array.concat (Array.mapWithIndex (withDivider ends) parts)
-  assemble parts <$> NonEmptyArray.fromArray pieces
+    (clearances style contents dividers <> rows contents)
+  let width = fromBigInt (sum (map _.width solution))
+  own ← renderedLine prepared dividers solution
+  pure { width, atWidth: extended width own solution }
   where
-  withDivider ends index part = Array.cons part.fragment
-    (Array.fromFoldable (movedDivider ends index dividers))
-
-placedParts
-  ∷ Array Placement → Array StretchContent → Array BigInt → Array Measured
-placedParts solution contents ends = Array.zipWith placed positioned contents
-  where
-  positioned = Array.zip (Array.cons zero ends) solution
-  placed (Tuple start placement) = placedContent start placement
+  extended width own solution requested
+    | requested <= width = own
+    | otherwise = atExtendedWidth width own solution requested
+  atExtendedWidth width own solution requested = maybe own identity
+    ( renderedLine prepared dividers
+        (extendedSolution prepared.contents solution requested width)
+    )
 
 -- | SlotClauses marks beyond a line-end port for the ray's clearance
 -- | from a following divider. The terminal stretch has no such
@@ -128,26 +158,3 @@ terminalMarks parts = maybe parts identity
     where
     original = part.fragment.anchors
     anchors = original { marked = original.marked { last = original.right } }
-
-movedDivider ∷ Array BigInt → Int → Array DividerContent → Maybe Fragment
-movedDivider ends index dividers = ado
-  end ← Array.index ends index
-  divider ← Array.index dividers index
-  in shift (fromBigInt end) divider.fragment
-
-assemble ∷ Array Measured → NonEmptyArray.NonEmptyArray Fragment → Measured
-assemble parts pieces =
-  { fragment: overlayAll anchors pieces
-  , gaps: Array.concatMap _.gaps parts
-  , words: Nothing
-  }
-  where
-  first = (NonEmptyArray.head pieces).anchors
-  last = (NonEmptyArray.last pieces).anchors
-  anchors =
-    { left: first.left
-    , right: last.right
-    , attachments: Array.concatMap (_.attachments <<< _.anchors <<< _.fragment)
-        parts
-    , marked: { first: first.marked.first, last: last.marked.last }
-    }

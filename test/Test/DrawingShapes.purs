@@ -13,6 +13,7 @@ module Test.DrawingShapes
   , placedJoin
   , placedCurve
   , placedText
+  , metricsFor
   , bodyOf
   , unplacedFault
   , meetFault
@@ -27,14 +28,17 @@ import Domain.Geometry (toBigInt)
 import Domain.Primitive
   ( Corner
   , Curve
+  , Drawing
   , Label
   , Primitive(..)
   , Segment
   , cornerSegments
+  , downward
   )
 import Domain.TextMetrics (TextMetrics, lengthUnits)
 import Test.CurveShapes (curveEnvelope)
-import Test.Metrics (advanceIn)
+import Test.Metrics (advanceIn, inkMetrics)
+import Test.ForkReading (closingCorners, joinersOf, dashedLevels, xOf, yOf)
 import Test.Overlap
   ( Polygon
   , interiorsMeet
@@ -112,6 +116,29 @@ placedText metrics label =
     , above: toBigInt (lengthUnits metrics.ascent)
     , below: toBigInt (lengthUnits metrics.descent)
     }
+
+-- | Only labels inside a closing fork whose joiner joins the corners
+-- | and has no correlative link use its ink box (G2e1 ruling 13).
+-- | Read the frame from the drawn strokes, independently of layout.
+metricsFor ∷ TextMetrics → Drawing → Label → TextMetrics
+metricsFor metrics drawing label =
+  if label.direction == downward && Array.any inside (joinersOf drawing) then
+    inkMetrics metrics label.text
+  else metrics
+  where
+  corners = closingCorners drawing
+  inside joiner = fromMaybe false do
+    upper ← Array.find ((_ == joiner.from) <<< _.corner) corners
+    lower ← Array.find ((_ == joiner.to) <<< _.corner) corners
+    pure
+      ( upper.to == lower.to && between joiner upper.to label.start
+          && not (Array.any (linked joiner upper.to) (dashedLevels drawing))
+      )
+  between joiner apex point = xOf point > xOf joiner.from
+    && xOf point < xOf apex
+    && yOf point > yOf joiner.from
+    && yOf point < yOf joiner.to
+  linked joiner apex segment = between joiner apex segment.from
 
 -- | The part of a label's text box above its baseline.
 bodyOf ∷ TextMetrics → Label → Maybe Polygon

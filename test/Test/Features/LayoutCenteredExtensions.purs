@@ -27,8 +27,13 @@ import Features.Layout.PortRun (runOnTo)
 import JS.BigInt as BigInt
 import JS.BigInt (BigInt)
 import Test.Deferred (deferred)
+import Test.Features.LayoutClosingRows (closingRowsSpec)
+import Test.Features.LayoutClosingLabels (closingLabelsSpec)
+import Test.Features.LayoutClosingPlacement (closingPlacementSpec)
+import Test.Features.LayoutClosingHeights (closingHeightsSpec)
+import Test.CompoundAnalyses (formsAndKinds)
 import Test.DrawingShapes (labelOf)
-import Test.ForkReading (xOf, yOf)
+import Test.ForkReading (closingCorners, joinersOf, xOf, yOf)
 import Test.LayoutDiagrams
   ( clause
   , slotOf
@@ -37,19 +42,45 @@ import Test.LayoutDiagrams
   , segmentsOf
   , labelsOf
   )
-import Test.LayoutFixtures (checkedStyle, drawnDiagram, fixtureSettings)
+import Test.LayoutFixtures (checkedStyle, drawn, drawnDiagram, fixtureSettings)
+import Test.RelativeAnalyses (manWhoKnowsAndWoman)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 centeredExtensionsSpec ∷ Spec Unit
 centeredExtensionsSpec = describe "G2d long and extended stretches" do
+  closingRowsSpec
+  closingLabelsSpec
+  closingPlacementSpec
+  closingHeightsSpec
   it "grows the verb stretch when a deep subject phrase reaches the object"
     $ deferred \_ → do
         map deepWidths (drawnDiagram fixtureSettings deepPhraseLine)
           `shouldEqual` pure (Just (map BigInt.fromInt [ 6049, 9121, 4000 ]))
-  it "keeps the solved short conjunct's word when carried to its joiner"
+  it "centers the short conjunct's word on the common closing span"
     $ deferred \_ → do
         map heldShort (drawnDiagram fixtureSettings closingForkLine)
+          `shouldEqual` pure (Just true)
+  it "puts the closing joiner on the common span's corners"
+    $ deferred \_ → do
+        map closingSpans (drawnDiagram fixtureSettings closingForkLine)
+          `shouldEqual` pure (Just true)
+  it "uses equal arm runs from the closing span"
+    $ deferred \_ → do
+        map equalRuns (drawnDiagram fixtureSettings closingForkLine)
+          `shouldEqual` pure (Just true)
+  it "places the conjunction's ink a hair beyond the joiner's stroke"
+    $ deferred \_ → do
+        map inkInset (drawnDiagram fixtureSettings closingForkLine)
+          `shouldEqual` pure (Just (BigInt.fromInt 138))
+  it "keeps the upper phrase inside the joiner and lets the last run on"
+    $ deferred \_ → do
+        map (Array.head >=> phraseWalls) (drawn fixtureSettings formsAndKinds)
+          `shouldEqual` pure (Just true)
+  it "keeps the upper conjunct's placed clause inside the joiner"
+    $ deferred \_ → do
+        map (Array.head >=> clauseWall)
+          (drawn fixtureSettings manWhoKnowsAndWoman)
           `shouldEqual` pure (Just true)
   it "keeps the solved line's words when its terminal port runs farther"
     $ deferred \_ → portExtended unit `shouldEqual` pure true
@@ -147,20 +178,67 @@ closingForkLine = ClauseDiagram
     }
   conjunct word = { first: slotOf word [], rest: [] }
 
--- | The inner line originally needs 3840 + 1120. Its right end goes
--- | further to the closing joiner. The original 560 leading inset
--- | therefore remains smaller than the trailing inset (G2d R8).
+-- | The inner line's word advances 3840. G2e1 ruling 1 gives the
+-- | extra width to its last stretch, centering the word to within
+-- | half a unit. The two insets therefore differ by at most one unit.
 heldShort ∷ Drawing → Maybe Boolean
 heldShort drawing = do
   label ← Array.find ((_ == "cats") <<< _.text) (labelsOf drawing)
   let height = yOf label.start + BigInt.fromInt 400
   let start = xOf label.start
   line ← Array.find (under height start) (segmentsOf drawing)
-  pure
-    ( start - xOf line.from == BigInt.fromInt 560
-        && xOf line.to - start - BigInt.fromInt 3840 > BigInt.fromInt 560
-    )
+  let
+    difference = start - xOf line.from -
+      (xOf line.to - start - BigInt.fromInt 3840)
+  pure (max difference (negate difference) <= one)
   where
   under height start line = isLevel line && yOf line.from == height
     && xOf line.from <= start
     && start <= xOf line.to
+
+-- | Elephants advances 8640, with 560 padding on each side. The
+-- | other conjuncts have shorter advances and no further content.
+closingSpans ∷ Drawing → Maybe Boolean
+closingSpans drawing = do
+  joiner ← Array.head (joinersOf drawing)
+  let corners = closingCorners drawing
+  pure (Array.length corners == 2 && Array.all (flush joiner) corners)
+  where
+  flush joiner corner = xOf corner.corner == xOf joiner.from
+    && xOf corner.corner - xOf corner.from == BigInt.fromInt 9760
+
+equalRuns ∷ Drawing → Maybe Boolean
+equalRuns drawing = case closingCorners drawing of
+  [ first, last ] → compared first last
+  _ → Nothing
+  where
+  run corner = xOf corner.to - xOf corner.corner
+  compared first last = Just (run first == run last)
+
+-- | The fixed metric has no descenders. The inset is a hair of 100
+-- | plus half the joiner's 75-unit stroke, rounded up to 38.
+inkInset ∷ Drawing → Maybe BigInt
+inkInset drawing = do
+  joiner ← Array.head (joinersOf drawing)
+  label ← Array.find ((_ == "and") <<< _.text) (labelsOf drawing)
+  pure (xOf label.start - xOf joiner.from)
+
+phraseWalls ∷ Drawing → Maybe Boolean
+phraseWalls drawing = do
+  joiner ← Array.head (joinersOf drawing)
+  lever ← Array.find ((_ == "lever") <<< _.text) (labelsOf drawing)
+  hinges ← Array.find ((_ == "hinges") <<< _.text) (labelsOf drawing)
+  let end = xOf joiner.from
+  pure
+    ( xOf lever.start + BigInt.fromInt 4800 + BigInt.fromInt 138 <= end
+        && xOf hinges.start + BigInt.fromInt 5760 > end
+    )
+
+clauseWall ∷ Drawing → Maybe Boolean
+clauseWall drawing = do
+  joiner ← Array.head (joinersOf drawing)
+  label ← Array.find ((_ == "knows") <<< _.text) (labelsOf drawing)
+  pure
+    ( xOf label.start + BigInt.fromInt 4800 + BigInt.fromInt 138 <= xOf
+        joiner.from
+    )

@@ -69,6 +69,7 @@ import Test.DrawingShapes
   , curveOf
   , labelOf
   , meetFault
+  , metricsFor
   , placedCurve
   , placedJoin
   , placedStroke
@@ -95,12 +96,15 @@ boundsFaults metrics drawing = unplaced <> outside
   segments = Array.concatMap segmentsOf drawing.primitives
   joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
   unplaced = Array.mapMaybe unplacedFault
-    (map (placedText metrics) labels <> joins)
+    (map textOf labels <> joins)
+  textOf label = placedText (metricsFor metrics drawing label) label
   required = map segmentRequirement segments
     <> Array.mapMaybe joinRequirement joins
-    <> Array.mapMaybe (labelRequirement metrics) labels
+    <> Array.mapMaybe requiredLabel labels
     <> map curveRequirement (Array.mapMaybe curveOf drawing.primitives)
   outside = Array.mapMaybe (outsideFault drawing.bounds) required
+  requiredLabel label = labelRequirement (metricsFor metrics drawing label)
+    label
 
 -- | Strokes crossing text boxes, and text boxes overlapping, in a drawing
 -- | laid out with the given text gap.
@@ -111,12 +115,16 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
   labels = Array.mapMaybe labelOf drawing.primitives
   strokes = map placedStroke segments
   joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
-  texts = map (placedText metrics) labels
+  texts = map textOf labels
+  textOf label = placedText (metricsAt label) label
+  metricsAt = metricsFor metrics drawing
   unplaced = Array.mapMaybe unplacedFault (strokes <> joins <> texts)
   curves = map placedCurve (Array.mapMaybe curveOf drawing.primitives)
   crossings = Array.concatMap labelCrossings labels <> joinCrossings
     <> curveCrossings
-  labelCrossings = crossingsOf metrics (toBigInt textGap) segments
+  labelCrossings label = crossingsOf (metricsAt label) (toBigInt textGap)
+    segments
+    label
   joinCrossings = do
     join ← joins
     text ← texts
@@ -125,7 +133,7 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
     curve ← curves
     text ← texts
     meetFault " crosses " curve text
-  overlaps = wordOverlaps metrics (toBigInt textGap) segments labels
+  overlaps = wordOverlaps metricsAt (toBigInt textGap) segments labels
 
 -- | Each stroke crossing the label: its own line and the slants hanging
 -- | from it are checked against the body, every other stroke against the

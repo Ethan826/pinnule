@@ -12,7 +12,8 @@
 -- | Each conjunct after the first lies the gap below every earlier one in
 -- | every column both occupy and no higher than the one before plus that
 -- | one's room; the last lies on the 4-unit lattice and at least 8 below
--- | the first. Each one unit higher, the last one lattice step, 4, breaks
+-- | the first. Closing forks use an 8-unit lattice (G2e1 ruling 7).
+-- | Each one unit higher, the last one lattice step, breaks
 -- | one of these. The evidence is bounded by the grammar. Its path is the
 -- | describe within `Test.Features.LayoutForkSpacing`'s, where the fast
 -- | tier runs it; the slow tier runs it under both.
@@ -27,7 +28,8 @@ import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Extent (Extent, bandExtent, merge, noExtent)
 import Domain.Geometry (Units, fromInt, toBigInt)
-import Features.Layout.ForkStack (stackedOffsets)
+import Domain.ReserveBelow (nothingReserved)
+import Features.Layout.ForkStack (stackedClosing, stackedOffsets)
 import JS.BigInt as BigInt
 import Test.QuickCheck (Result, (<?>))
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, suchThat, vectorOf)
@@ -53,34 +55,51 @@ layoutForkStackLeast =
   , checks:
       [ property stackSizes
           "stacks each conjunct at the least offset its margins allow"
-          (leastStack <$> genStack)
+          (leastStack false <$> genStack)
+      , property stackSizes
+          "stacks closing conjuncts at the least even lattice depth"
+          (leastStack true <$> genStack)
       ]
   }
 
 -- | Whether every margin holds at the offsets found, and each conjunct
 -- | after the first, one unit higher, or the last one lattice step
 -- | higher, breaks one.
-leastStack ∷ Array Stackable → Result
-leastStack stack = (Array.all holdsAt later && Array.all leastAt later)
+leastStack ∷ Boolean → Array Stackable → Result
+leastStack closing stack = (Array.all holdsAt later && Array.all leastAt later)
   <?> show { stack, offsets }
   where
-  offsets = map intOf (stackedOffsets (fromInt stackGap) (map stacked stack))
+  offsets = map intOf (offsetsOf closing stack)
   lastIndex = Array.length stack - 1
   later = Array.drop 1 (Array.mapWithIndex indexOf stack)
   indexOf k _ = k
   offsetAt k = fromMaybe 0 (Array.index offsets k)
-  stepAt k = if k == lastIndex then 4 else 1
-  holdsAt k = meets stack offsets k (offsetAt k)
-  leastAt k = not (meets stack offsets k (offsetAt k - stepAt k))
+  stride = if closing then 8 else 4
+  stepAt k = if k == lastIndex then stride else 1
+  holdsAt k = meets stride stack offsets k (offsetAt k)
+  leastAt k = not (meets stride stack offsets k (offsetAt k - stepAt k))
+
+offsetsOf ∷ Boolean → Array Stackable → Array Units
+offsetsOf closing stack =
+  if closing then closingOffsets else openingOffsets
+  where
+  closingOffsets = stackedClosing (fromInt stackGap) (map reserved stack)
+  openingOffsets = stackedOffsets (fromInt stackGap) (map stacked stack)
+  reserved conjunct =
+    { columns: columnsOf conjunct.cells
+    , room: fromInt conjunct.room
+    , least: fromInt 0
+    , reserved: nothingReserved
+    }
 
 -- | Whether conjunct k at offset o meets its margins against those before
 -- | it at their offsets: the gap in every column both occupy, the floor
 -- | of the one before and its room, and, for the last, the lattice and
 -- | the least depth.
-meets ∷ Array Stackable → Array Int → Int → Int → Boolean
-meets stack offsets k o = Array.all (clearOf conjunct o) earlier
+meets ∷ Int → Array Stackable → Array Int → Int → Int → Boolean
+meets stride stack offsets k o = Array.all (clearOf conjunct o) earlier
   && maybe true (floorHeld o) (Array.last earlier)
-  && (k /= lastIndex || (o `mod` 4 == 0 && o >= 8))
+  && (k /= lastIndex || (o `mod` stride == 0 && o >= 8))
   where
   lastIndex = Array.length stack - 1
   conjunct = fromMaybe { cells: [], room: 0 } (Array.index stack k)

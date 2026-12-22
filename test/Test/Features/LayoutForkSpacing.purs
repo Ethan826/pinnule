@@ -61,7 +61,7 @@ layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
   it "makes a gap just deep enough for its label, and no shallower"
     $ deferred \_ →
         map gapClear [ 0, 1 ] `shouldEqual` [ true, false ]
-  it "sets the joiner a hair beyond the common edge on either side"
+  it "sets the correlative and opening joiners a hair beyond their spans"
     $ deferred \_ →
         joinerMargins unit `shouldEqual` { closing: hair, opening: hair }
   it "sets a label, the dashed line and Both each a hair apart"
@@ -93,8 +93,8 @@ joinerMargins _ = { closing: pastHigh, opening: beforeLow }
   pastHigh = units closing.joiner - halfJoiner - units closing.high
   beforeLow = units opening.low - (units opening.joiner + halfJoiner)
   spans = NonEmptyArray.cons' (spanOf 3000 0 3500) [ spanOf 2000 (-200) 2500 ]
-  closing = edgesOf spacing Closing spans
-  opening = edgesOf spacing Opening spans
+  closing = edgesOf spacing Closing true spans
+  opening = edgesOf spacing Opening false spans
 
 -- | How far "and"'s box lies past the joiner's stroke on a closing fork,
 -- | the dashed line from "and"'s box and to "Both"'s, and its length.

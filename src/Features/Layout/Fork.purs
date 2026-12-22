@@ -1,35 +1,15 @@
--- | A fork measured as one fragment with its whole extent (P2-T04 rulings
--- | 4 to 6; the design's "Fork", notation reference 2.13 and 2.14). Its
--- | conjuncts are measured as lines (`Features.Layout.Line`) by the
--- | caller, which knows every kind of part (`Features.Layout.Branch`),
--- | each with its line at y = 0 from x = 0, then stacked
--- | (`Features.Layout.ForkStack`) with their lines reserved as strips to
--- | the fork's edges (`Features.Layout.ForkFrame`), and drawn with their
--- | arms, joiner and labels (`Features.Layout.ForkDraw`). A fork that
--- | holds coordinated modifiers has each conjunct measured with its line
--- | where it is drawn, stacked again until the stacking puts every line
--- | where it was measured (`Features.Layout.ForkHeights`, P2-T04b review
--- | round 4, F2).
--- |
--- | The merged segment that stands for the whole compound lies between
--- | the apex and the line it meets: before an opening apex, after a
--- | closing one. It is as long as a slot's stretch with no words, the
--- | padding at each end and every attachment point between (T03 ruling
--- | 6), and the shared modifiers hang from it as from a slot
--- | (`Features.Layout.Attachments`); the body is then placed by Kennedy's
--- | fit ("Drawing Trees", 1996) after their extent, or they after the
--- | body's, an em / 16 apart, so that the segment is long enough for
--- | what hangs from it, the rays and shelf of each side kept clear of
--- | the other (`Domain.Reserve`, `fitClear`; P3-T02a ruling 3). A fork
--- | leaves the line it meets undrawn across its body: between its apexes
--- | when it has both sides, and from its opening apex to its body's far
--- | end when it only opens, which matters only
--- | where something would run the line on past it, as a closing fork's
--- | conjunct line runs on to its arm. It records its phrases' junction
--- | steps in tree order, conjuncts' then shared modifiers', for the exact
--- | pass (`Features.Layout.Precision`, review round 1, F1).
+-- | A fork measured as one fragment (P2-T04 rulings 4 to 6). Closing
+-- | conjuncts are solved to a common span before stacking (G2e1 R1).
+-- | The caller measures each part. ForkHeights remeasures in place when
+-- | the fork holds coordinated modifiers (P2-T04b review 4, F2).
+-- | The merged segment lies before an opening apex or after a closing
+-- | one. Shared modifiers hang from it as from an empty slot, fitted by
+-- | Kennedy's fit with the body's rays and shelf clear (P3-T02a R3).
+-- | The fork records its undrawn gaps and its junction steps in tree
+-- | order for the exact pass (Features.Layout.Precision, review 1 F1).
 module Features.Layout.Fork
   ( ForkMeasures
+  , ConjunctPlan
   , ForkParts
   , forkParts
   ) where
@@ -41,10 +21,10 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either)
 import Data.Foldable (foldl, maximum)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
 import Data.Traversable (traverse)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Branch, Conjunct, Fork, Role)
+import Domain.Diagram (Branch, Conjunct, Fork, Role, Sides(..), closes)
 import Domain.Extent (Extent, bandsOf)
 import Domain.Fragment (Fragment, shift)
 import Domain.Reserve (Reserving, fitClear, sideOf)
@@ -80,10 +60,12 @@ import Features.Layout.Line (Gap, Measured)
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style
   ( Style
+  , descendersOf
   , settingsOf
   , sixteenthOfEm
   , sizeOf
   , strokeFor
+  , tallLetterOf
   )
 
 -- | How the caller measures a conjunct's line, given its place from 0
@@ -93,11 +75,16 @@ import Features.Layout.Style
 -- | coordinated modifiers is (`Features.Layout.ForkHeights`, P2-T04b
 -- | review round 4, F2).
 type ForkMeasures =
-  { conjunct ∷ Int → Units → Conjunct → Either LayoutFailure Measured
+  { conjunct ∷ Int → Units → Conjunct → Either LayoutFailure ConjunctPlan
   , shared ∷ Point → Int → Branch → Either LayoutFailure Fragment
   , roleOf ∷ Branch → Role
   , inPlace ∷ Boolean
   }
+
+-- | A conjunct at its least width, with its final stretch extendable
+-- | to the common width of a closing fork (G2e1 ruling 1).
+type ConjunctPlan =
+  { width ∷ Units, atWidth ∷ Units → Either LayoutFailure Measured }
 
 -- | The fork as a slot's parts, its shared modifiers and its body as its
 -- | branches, the stretches of its line not drawn, and its outline
@@ -120,8 +107,8 @@ forkParts
 forkParts measures style fork = do
   first ← measuredAt []
   hung ← traverseWithIndex (measures.shared origin) fork.shared
-  joiners ← traverse (labelOf style) (map _.joiner fork.rest)
-  correlative ← traverse (labelOf style) fork.correlative
+  joiners ← traverse (labelOf style ink) (map _.joiner fork.rest)
+  correlative ← traverse (labelOf style false) fork.correlative
   let
     stacking =
       { style
@@ -133,8 +120,13 @@ forkParts measures style fork = do
   assembled stacking settled (mergedOf style measures.roleOf fork.shared hung)
   where
   origin = Point { x: fromInt 0, y: fromInt 0 }
-  measuredAt heights = traverseWithIndex (measuredLine heights)
-    (conjunctsOf fork)
+  ink = fork.sides == Closing && isNothing fork.correlative
+  measuredAt heights = do
+    plans ← traverseWithIndex (measuredLine heights) (conjunctsOf fork)
+    traverse (atCommonWidth plans) plans
+  atCommonWidth plans plan = plan.atWidth
+    (if closes fork.sides then commonWidth plans else plan.width)
+  commonWidth plans = NonEmptyArray.foldl1 max (map _.width plans)
   measuredLine heights index = measures.conjunct index
     (fromMaybe (fromInt 0) (Array.index heights index))
 
@@ -244,5 +236,13 @@ conjunctsOf ∷ Fork → NonEmptyArray Conjunct
 conjunctsOf fork = NonEmptyArray.cons fork.first (map _.conjunct fork.rest)
 
 -- | A label's text and size, or the character the font cannot measure.
-labelOf ∷ Style → String → Either LayoutFailure Label
-labelOf style text = { text, size: _ } <$> measured (sizeOf style text)
+labelOf ∷ Style → Boolean → String → Either LayoutFailure Label
+labelOf style ink text = do
+  size ← measured (sizeOf style text)
+  boxes ← if ink then measured (descendersOf style text) else pure []
+  pure { text, size: if ink then inkSize size boxes else size }
+  where
+  inkSize size boxes = size
+    { ascent = tallLetterOf style
+    , descent = foldl max mempty (map _.depth boxes)
+    }

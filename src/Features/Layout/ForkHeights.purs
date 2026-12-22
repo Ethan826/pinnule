@@ -15,7 +15,8 @@
 -- | apex's height, stacked, measured again with each line where that
 -- | stacking put it, and stacked again with no line higher than before,
 -- | until a stacking puts every line where it was measured: a fixed
--- | point, the drawing then measured where it is drawn.
+-- | point. Each round solves the closing spans before stacking, and
+-- | the constant label rooms include the arm clearances (G2e1 R10).
 -- |
 -- | Bound: no offset decreases from one round to the next, and every
 -- | round but the last raises one by a unit at least. A conjunct measured
@@ -43,8 +44,8 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Foldable (foldl, maximum, minimum)
-import Data.Maybe (Maybe, fromMaybe)
-import Domain.Diagram (Fork)
+import Data.Maybe (Maybe, fromMaybe, isJust)
+import Domain.Diagram (Fork, closes)
 import Domain.Extent (CornerPoint, bandsOf, columnsOf, merge, noExtent)
 import Domain.Geometry (Point(..), Units, fromInt)
 import Features.Layout.Failure (LayoutFailure)
@@ -58,7 +59,12 @@ import Features.Layout.ForkFrame
   , stripOf
   )
 import Features.Layout.ForkLabels (Label, Spacing)
-import Features.Layout.ForkStack (StackedClear, lineHeights, stackedClear)
+import Features.Layout.ForkStack
+  ( StackedClear
+  , lineHeights
+  , stackedClear
+  , stackedClosing
+  )
 import Features.Layout.Line (Measured)
 import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
@@ -73,7 +79,8 @@ type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
 
 -- | The conjuncts as measured, and the least offset each line may take,
 -- | at which the stacking puts it.
-type Settled = { floors ∷ Array Units, conjuncts ∷ NonEmptyArray Measured }
+type Settled =
+  { floors ∷ Array Units, conjuncts ∷ NonEmptyArray Measured, rounds ∷ Int }
 
 -- | Every conjunct measured with its line at the height given for it
 -- | from the apex, each fragment then given with its line at y = 0.
@@ -90,8 +97,8 @@ settledConjuncts
   → NonEmptyArray Measured
   → Either LayoutFailure Settled
 settledConjuncts stacking inPlace measureAt measured =
-  if inPlace then settledFrom stacking measureAt level measured
-  else settledAt level measured
+  if inPlace then settledFrom stacking measureAt 1 level measured
+  else settledAt 1 level measured
   where
   level = map (const (fromInt 0)) (NonEmptyArray.toArray measured)
 
@@ -103,7 +110,9 @@ stackedFrame stacking settled =
     stacking.written
   where
   spans = map spanOf settled.conjuncts
-  edges = edgesOf stacking.spacing stacking.fork.sides spans
+  edges = edgesOf stacking.spacing stacking.fork.sides
+    (isJust stacking.written.correlative)
+    spans
 
 -- | A conjunct across: its line's end, the least and greatest x its
 -- | extent occupies, its line's ends where it occupies nothing, and the
@@ -130,36 +139,43 @@ spanOf conjunct =
 settledFrom
   ∷ Stacking
   → MeasureAt
+  → Int
   → Array Units
   → NonEmptyArray Measured
   → Either LayoutFailure Settled
-settledFrom stacking measureAt floors measured =
-  if offsets == floors then settledAt floors measured
-  else measuredAgain stacking measureAt offsets
+settledFrom stacking measureAt rounds floors measured =
+  if offsets == floors then settledAt rounds floors measured
+  else measuredAgain stacking measureAt next offsets
   where
   offsets = offsetsOf stacking floors measured
+  next = rounds + 1
 
 -- | The conjuncts measured where the offsets put their lines, and settled
 -- | from there.
 measuredAgain
-  ∷ Stacking → MeasureAt → Array Units → Either LayoutFailure Settled
-measuredAgain stacking measureAt offsets = measureAt (lineHeights offsets)
-  >>= settledFrom stacking measureAt offsets
+  ∷ Stacking → MeasureAt → Int → Array Units → Either LayoutFailure Settled
+measuredAgain stacking measureAt rounds offsets =
+  measureAt (lineHeights offsets)
+    >>= settledFrom stacking measureAt rounds offsets
 
 -- | The conjuncts settled with their lines at the floors.
-settledAt ∷ Array Units → NonEmptyArray Measured → Either LayoutFailure Settled
-settledAt floors measured = Right { floors, conjuncts: measured }
+settledAt
+  ∷ Int → Array Units → NonEmptyArray Measured → Either LayoutFailure Settled
+settledAt rounds floors measured = Right { floors, conjuncts: measured, rounds }
 
 -- | Each conjunct's offset below the first, stacked no higher than its
 -- | floor.
 offsetsOf ∷ Stacking → Array Units → NonEmptyArray Measured → Array Units
-offsetsOf stacking floors conjuncts = stackedClear spacing.hair
+offsetsOf stacking floors conjuncts = stack spacing.hair
   (Array.mapWithIndex stackable (NonEmptyArray.toArray conjuncts))
   where
   spacing = stacking.spacing
   written = stacking.written
-  edges = edgesOf spacing stacking.fork.sides (map spanOf conjuncts)
-  rooms = gapRooms spacing written.joiners written.correlative
+  sides = stacking.fork.sides
+  stack = if closes sides then stackedClosing else stackedClear
+  edges = edgesOf spacing sides (isJust written.correlative)
+    (map spanOf conjuncts)
+  rooms = gapRooms spacing sides written.joiners written.correlative
   stackable index conjunct =
     stackableWith stacking edges conjunct (atIndex rooms index)
       (atIndex floors index)

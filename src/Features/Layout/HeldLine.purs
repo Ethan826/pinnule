@@ -16,7 +16,7 @@
 -- | F1); otherwise the second does, clear of the line as the fork draws
 -- | it. These are the design's rules, with no published source of their
 -- | own.
-module Features.Layout.HeldLine (heldPlacement) where
+module Features.Layout.HeldLine (heldPlacement, heldPlacementWith) where
 
 import Prelude
 
@@ -56,7 +56,21 @@ heldPlacement
   → (Fragment → Either e Fragment)
   → Fragment
   → Either e Fragment
-heldPlacement style role place fragment = placedUnder
+heldPlacement style role = heldPlacementWith style role identity
+
+-- | G2e1 ruling 2: retain each placed clause separately while choosing
+-- | its placement by the same held-line rule. The caller uses only the
+-- | placed clause pieces as content of the stretch, leaving the held
+-- | polygon out of its width solve.
+heldPlacementWith
+  ∷ ∀ e a
+  . Style
+  → Role
+  → (a → Fragment)
+  → (Fragment → Either e a)
+  → Fragment
+  → Either e a
+heldPlacementWith style role drawn place fragment = placedUnder
   { from: fragment.anchors.left, to: fragment.anchors.right }
   { from: heldFrom band fragment, to: heldTo band fragment }
   where
@@ -65,14 +79,14 @@ heldPlacement style role place fragment = placedUnder
   placedUnder anchored further
     | further == anchored = lined anchored
     | otherwise = placedTwice anchored further
-  placedTwice anchored further = chosen (lined anchored) (lined further)
+  placedTwice anchored further = chosen drawn (lined anchored) (lined further)
 
 -- | The placement under the anchors' line where the further line's draws
 -- | the same or fails; the further line's otherwise.
-chosen ∷ ∀ e. Either e Fragment → Either e Fragment → Either e Fragment
-chosen anchored further = case anchored, further of
+chosen ∷ ∀ e a. (a → Fragment) → Either e a → Either e a → Either e a
+chosen drawn anchored further = case anchored, further of
   Right first, Right second
-    | first.primitives == second.primitives → anchored
+    | (drawn first).primitives == (drawn second).primitives → anchored
   _, Left _ → anchored
   _, _ → further
 

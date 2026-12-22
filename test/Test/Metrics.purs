@@ -14,13 +14,14 @@ module Test.Metrics
   , noDescenders
   , descendingMetrics
   , Ink
+  , inkMetrics
   ) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (Either(..), hush)
-import Data.Foldable (lookup)
+import Data.Foldable (lookup, maximum)
 import Data.Maybe (Maybe, fromMaybe)
 import Data.String as String
 import Data.Tuple (Tuple)
@@ -108,6 +109,15 @@ referenceAdvance = 960
 advanceIn ∷ TextMetrics → String → Maybe BigInt
 advanceIn metrics text =
   toBigInt <<< lengthUnits <$> hush (metrics.advance text)
+
+-- | G2e1 ruling 5, independently from the layout's label measurement.
+-- | The ink rises one tall letter and falls to the deepest glyph.
+inkMetrics ∷ TextMetrics → String → TextMetrics
+inkMetrics metrics text = metrics
+  { ascent = metrics.tallLetter, descent = inkDepth }
+  where
+  deepest = hush (metrics.descenders text) >>= maximum <<< map _.depth
+  inkDepth = fromMaybe noLength (deepest >>= mkLength)
 
 tenthsRoundedUp ∷ Units → Length
 tenthsRoundedUp length = fromMaybe noLength

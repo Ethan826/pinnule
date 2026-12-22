@@ -196,9 +196,10 @@ words and parentheses is centered, preserving each modifier's place
 under its word (G2d R15). A level word also clears the leaning divider's
 stroke in their shared bands by half a tall letter (*Key* p. 51,
 sentence 7).
-Conjunct lines use the same placement. A line subsequently extended
-to a connector port or closing joiner retains its initial word
-positions until G2e.
+Conjunct lines use the same placement. A closing fork gives its lines
+the longest of their solved spans, recentering each shorter line's last
+stretch (G2e1). A line subsequently extended to a connector port retains
+its initial word positions until G2e2.
 
 ### 2.2 Subject–predicate divider
 
@@ -499,12 +500,24 @@ diagram about, and the connected horizontal lines will stand for the
 parts of a compound predicate."
 
 Geometry on the scan: each conjunct has its own short horizontal, stacked
-vertically. From the right end of each, a line slants to a single point
+vertically. From the right ends of the outer lines, arms meet at a point
 on the shared baseline, which then continues to the subject–predicate
 divider (a fork that closes rightward, like `>`). A dotted vertical line
-joins the conjunct lines near their right ends; the conjunction is
+joins the conjunct lines at their right ends. The conjunction is
 written beside it (rotated, reading downward); "x" marks a gap with no
 conjunction. Shared modifiers hang from the single merged segment.
+
+The 28 measured closing forks in the *Key* have flush conjunct lines
+and a joiner meeting the corners (G2e1, revision 7). In "Time / tide"
+and "Washington / Lafayette" each word is centered on its line.
+The common span is the least span that holds the longest conjunct.
+The first conjunct may reach above the stack and the last may run on past
+the closing joiner, under the lower arm, as "of hinges" does in C16.
+A closing fork's labels occupy their body-size ink boxes, and the first and
+last gaps give the labels clearance from the arms at right angles. The apex
+stands halfway between the outer lines, on the arm lattice. A fork
+that opens and closes keeps its opening frame and closes from the
+common span's corners.
 
 For predicates the fork opens rightward from a point just after the
 divider (GL Lesson 35 prose: "The short line following the subject line
@@ -547,6 +560,10 @@ nearer the point where the branches meet, on a short dotted line. The
 ASCII renders this as `'and.... Both >`. HL Lesson 76, sentence 9
 ("Either Hamlet was mad, or he feigned madness admirably") refers back
 to this diagram for clauses.
+
+G2e1 keeps this correlative frame: the joiner stands inside the
+corners, a hair and half its stroke past the common span; the outer
+lines extend to the arms. The words are centered on the common span.
 
 Later sources: I did not find a correlative diagram in the Moutoux pages
 I read, and Florey has none.
