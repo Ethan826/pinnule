@@ -17,6 +17,7 @@ import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Reserve (raysMet)
 import Domain.ReserveBelow (nothingReserved)
 import Domain.Shear (Heading(..), rayFrom)
+import Domain.Slope (threeFour)
 import Features.Layout.Branch (measuresOf)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkHeights (Settled, settledConjuncts)
@@ -39,7 +40,7 @@ import Test.Spec.Assertions (shouldEqual)
 closingHeightsSpec ∷ Spec Unit
 closingHeightsSpec = describe "G2e1 closing stack" do
   it "rounds the least odd depth of twelve up to sixteen" $ deferred \_ → do
-    stackedClosing (fromInt 1) [ empty 12, empty 0 ]
+    stackedClosing threeFour (fromInt 1) [ empty 12, empty 0 ]
       `shouldEqual` map fromInt [ 0, 16 ]
   it "searches even candidates when eight meets a ray and twelve clears"
     $ deferred \_ → raySteps unit `shouldEqual` Right
@@ -69,7 +70,8 @@ raySteps _ = do
     meets depth = raysMet mempty [ above, below (fromInt depth) ]
     piece room reserved =
       { columns: noExtent, room: fromInt room, least: mempty, reserved }
-    offsets = stackedClosing mempty [ piece 8 above, piece 0 (below mempty) ]
+    offsets = stackedClosing threeFour mempty
+      [ piece 8 above, piece 0 (below mempty) ]
   pure
     { first: meets 8
     , odd: meets 12
@@ -91,6 +93,7 @@ settled advance = do
   let
     stacking =
       { style
+      , slope: threeFour
       , fork
       , spacing:
           { hair: fromInt 100

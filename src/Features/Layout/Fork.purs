@@ -33,12 +33,10 @@ import Domain.Geometry
   , Point(..)
   , Units
   , fromInt
-  , halfRoundedUp
   , negateUnits
-  , times
   )
-import Domain.Primitive (strokeWidth)
-import Features.Layout.Failure (LayoutFailure, measured)
+import Domain.Slope (forkArm)
+import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkDraw (bodyOf)
 import Features.Layout.ForkFrame (Frame)
 import Features.Layout.ForkOutline (Outline, movedOutline)
@@ -48,7 +46,6 @@ import Features.Layout.ForkHeights
   , settledConjuncts
   , stackedFrame
   )
-import Features.Layout.ForkLabels (Label, Spacing)
 import Features.Layout.ForkMerged
   ( Merged
   , anchorsOf
@@ -56,17 +53,10 @@ import Features.Layout.ForkMerged
   , mergedOf
   , partsOf
   )
+import Features.Layout.ForkWritten (labelOf, spacingOf)
 import Features.Layout.Line (Gap, Measured)
 import Features.Layout.Slot (SlotParts)
-import Features.Layout.Style
-  ( Style
-  , descendersOf
-  , settingsOf
-  , sixteenthOfEm
-  , sizeOf
-  , strokeFor
-  , tallLetterOf
-  )
+import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 
 -- | How the caller measures a conjunct's line, given its place from 0
 -- | and the height of its line from the apex, given its line at y = 0,
@@ -95,11 +85,6 @@ type ForkParts = { parts ∷ SlotParts, gaps ∷ Array Gap, outline ∷ Outline 
 -- | The body drawn, and its outline on its own axes.
 type Body = { fragment ∷ Fragment, outline ∷ Outline }
 
--- | A correlative's dashed line in sixteenths of an em: half an em
--- | (owner ruling R2 (b)). The print shows several dots (HL p. 39).
-linkSixteenths ∷ Int
-linkSixteenths = 8
-
 -- | The fork, its merged segment's left end at the origin on y = 0, or
 -- | the first failure in tree order to measure it.
 forkParts
@@ -112,6 +97,7 @@ forkParts measures style fork = do
   let
     stacking =
       { style
+      , slope: forkArm
       , spacing: spacingOf style fork
       , fork
       , written: { joiners: NonEmptyArray.toArray joiners, correlative }
@@ -218,31 +204,6 @@ sharedSide shared = sideOf shared.extent shared.fragments
 sharedJunctions ∷ Merged → Array Units
 sharedJunctions shared = Array.concatMap _.junctions shared.fragments
 
--- | The margins the fork keeps (`Features.Layout.ForkLabels`).
-spacingOf ∷ Style → Fork → Spacing
-spacingOf style fork =
-  { hair: sixteenthOfEm settings
-  , halfLine: halfRoundedUp lineWidth
-  , halfJoiner: halfRoundedUp (strokeWidth (strokeFor style fork.joinerRole))
-  , lineWidth
-  , link: times linkSixteenths (sixteenthOfEm settings)
-  }
-  where
-  settings = settingsOf style
-  lineWidth = strokeWidth (strokeFor style fork.role)
-
 -- | Each conjunct in source order.
 conjunctsOf ∷ Fork → NonEmptyArray Conjunct
 conjunctsOf fork = NonEmptyArray.cons fork.first (map _.conjunct fork.rest)
-
--- | A label's text and size, or the character the font cannot measure.
-labelOf ∷ Style → Boolean → String → Either LayoutFailure Label
-labelOf style ink text = do
-  size ← measured (sizeOf style text)
-  boxes ← if ink then measured (descendersOf style text) else pure []
-  pure { text, size: if ink then inkSize size boxes else size }
-  where
-  inkSize size boxes = size
-    { ascent = tallLetterOf style
-    , descent = foldl max mempty (map _.depth boxes)
-    }

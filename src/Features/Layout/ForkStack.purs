@@ -15,7 +15,8 @@
 -- |   ordering floor);
 -- | - the last lies a whole number of arm steps below the first, an
 -- |   even number for a closing fork (G2e1 ruling 7). The search uses
--- |   that same step. Inner lines can be off the lattice.
+-- |   that same step. Inner lines can be off the lattice. Opening stacks
+-- |   also preserve an off-lattice floor supplied for the last line.
 -- | - the last lies at least two lattice steps below the first, so that
 -- |   the apex, halfway between them rounded down onto the lattice, lies
 -- |   at least one step from each, and both outer lines have an arm to
@@ -48,8 +49,6 @@ module Features.Layout.ForkStack
 
 import Prelude
 
-import Domain.Slope (forkDimensions)
-
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.FoldableWithIndex (foldlWithIndex)
@@ -72,6 +71,7 @@ import Domain.ReserveBelow
   , unitStep
   )
 import Domain.ReserveBelow as ReserveBelow
+import Domain.Slope (Slope, dimensions)
 
 -- | A conjunct to stack: its extent in columns, its strip included, the
 -- | least distance the next line must lie below its own, and the least
@@ -93,22 +93,14 @@ type Stack =
   }
 
 -- | The vertical lattice for whole points along a fork arm.
-latticeStep ∷ Int
-latticeStep = forkDimensions.fall
-
--- | The least depth of the last line below the first: two lattice steps,
--- | one above the apex and one below it.
-leastDepth ∷ Units
-leastDepth = fromInt (2 * latticeStep)
-
--- | A lattice step as a step of the search: `latticeStep` units.
-latticeStepping ∷ Step
-latticeStepping = fold1 (NonEmptyArray.replicate latticeStep unitStep)
+latticeStep ∷ Slope → Int
+latticeStep slope = (dimensions slope).fall
 
 -- | Each conjunct's offset below the first, the first's 0, with the gap
 -- | given between each and everything above it.
-stackedOffsets ∷ Units → Array Stacked → Array Units
-stackedOffsets gap conjuncts = stackedClear gap (map unreserved conjuncts)
+stackedOffsets ∷ Slope → Units → Array Stacked → Array Units
+stackedOffsets slope gap conjuncts = stackedClear slope gap
+  (map unreserved conjuncts)
   where
   unreserved conjunct =
     { columns: conjunct.columns
@@ -120,35 +112,48 @@ stackedOffsets gap conjuncts = stackedClear gap (map unreserved conjuncts)
 -- | Each conjunct's offset below the first, the first's 0, with the gap
 -- | given between each and everything above it, and between the rays of
 -- | each and the shapes of the others.
-stackedClear ∷ Units → Array StackedClear → Array Units
-stackedClear = stackedWith false
+stackedClear ∷ Slope → Units → Array StackedClear → Array Units
+stackedClear slope = stackedWith slope false
 
 -- | G2e1 ruling 7: the last line of a closing fork lies an even
 -- | number of lattice steps below the first, including the ray search.
-stackedClosing ∷ Units → Array StackedClear → Array Units
-stackedClosing = stackedWith true
+stackedClosing ∷ Slope → Units → Array StackedClear → Array Units
+stackedClosing slope = stackedWith slope true
 
 -- | How far below the first line the apex stands, given the conjuncts'
 -- | offsets below the first: halfway to the last, rounded down onto the
 -- | lattice.
-apexDepth ∷ Array Units → Units
-apexDepth offsets = times latticeStep
-  (divideRoundingDown depth (2 * latticeStep))
+apexDepth ∷ Slope → Array Units → Units
+apexDepth slope offsets = times fall (divideRoundingDown depth (2 * fall))
   where
+  fall = latticeStep slope
   depth = fromMaybe (fromInt 0) (Array.last offsets)
 
 -- | Each conjunct's line's height from the apex, given the conjuncts'
 -- | offsets below the first.
-lineHeights ∷ Array Units → Array Units
-lineHeights offsets = map (_ <> negateUnits (apexDepth offsets)) offsets
+lineHeights ∷ Slope → Array Units → Array Units
+lineHeights slope offsets =
+  map (_ <> negateUnits (apexDepth slope offsets)) offsets
 
 -- | The length rounded up to the lattice.
-onLattice ∷ Units → Units
-onLattice length = times latticeStep (divideRoundingUp length latticeStep)
+onLattice ∷ Slope → Units → Units
+onLattice slope length = times fall (divideRoundingUp length fall)
+  where
+  fall = latticeStep slope
 
-stackedWith ∷ Boolean → Units → Array StackedClear → Array Units
-stackedWith even gap conjuncts =
-  (foldlWithIndex (placeNext gap even lastIndex) start conjuncts).offsets
+-- | The least depth of the last line below the first: two lattice steps,
+-- | one above the apex and one below it.
+leastDepth ∷ Slope → Units
+leastDepth slope = fromInt (2 * latticeStep slope)
+
+-- | A lattice step as a step of the search: `latticeStep` units.
+latticeStepping ∷ Slope → Step
+latticeStepping slope =
+  fold1 (NonEmptyArray.replicate (latticeStep slope) unitStep)
+
+stackedWith ∷ Slope → Boolean → Units → Array StackedClear → Array Units
+stackedWith slope even gap conjuncts =
+  (foldlWithIndex (placeNext slope gap even lastIndex) start conjuncts).offsets
   where
   lastIndex = Array.length conjuncts - 1
   start = { above: noExtent, floor: fromInt 0, offsets: [], reserved: [] }
@@ -156,8 +161,8 @@ stackedWith even gap conjuncts =
 -- | The next conjunct placed below the merge of all before it, no higher
 -- | than the floor the one before leaves, the last on the lattice, and
 -- | clear of the rays of all before it, as they of its.
-placeNext ∷ Units → Boolean → Int → Int → Stack → StackedClear → Stack
-placeNext gap even lastIndex index placed conjunct =
+placeNext ∷ Slope → Units → Boolean → Int → Int → Stack → StackedClear → Stack
+placeNext slope gap even lastIndex index placed conjunct =
   { above: merge placed.above (shiftExtent offset conjunct.columns)
   , floor: offset <> conjunct.room
   , offsets: Array.snoc placed.offsets offset
@@ -171,22 +176,23 @@ placeNext gap even lastIndex index placed conjunct =
     (stackedAt index)
   stackedAt at
     | at == 0 = conjunct.least
-    | at == lastIndex = lastDepth even fitted conjunct.least
+    | at == lastIndex = lastDepth slope even fitted conjunct.least
     | otherwise = max fitted conjunct.least
   stepAt at
-    | at == lastIndex = closingStep even
+    | at == lastIndex = closingStep slope even
     | otherwise = unitStep
 
-closingStep ∷ Boolean → Step
-closingStep even = if even then doubled else latticeStepping
+closingStep ∷ Slope → Boolean → Step
+closingStep slope even = if even then doubled else step
   where
-  doubled = latticeStepping <> latticeStepping
+  step = latticeStepping slope
+  doubled = step <> step
 
-lastDepth ∷ Boolean → Units → Units → Units
-lastDepth even fitted floor =
-  if even then max leastDepth rounded
+lastDepth ∷ Slope → Boolean → Units → Units → Units
+lastDepth slope even fitted floor =
+  if even then max (leastDepth slope) rounded
   else openingDepth
   where
-  step = 2 * latticeStep
+  step = 2 * latticeStep slope
   rounded = times step (divideRoundingUp (max fitted floor) step)
-  openingDepth = max floor (max leastDepth (onLattice fitted))
+  openingDepth = max floor (max (leastDepth slope) (onLattice slope fitted))

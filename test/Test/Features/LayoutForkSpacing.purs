@@ -23,13 +23,13 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Domain.Diagram (Sides(..))
 import Domain.Geometry (Point(..), Units, fromInt, toBigInt)
+import Domain.Slope (threeFour)
+import Features.Layout.ForkApex (apexBound, armRun)
 import Features.Layout.ForkFrame (Span, edgesOf)
 import Features.Layout.ForkLabels
   ( Label
   , PlacedLabel
   , Spacing
-  , apexBound
-  , armRun
   , correlativeLabel
   , gapLabel
   , labelBox
@@ -39,6 +39,10 @@ import Features.Layout.ForkLabels
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
+import Test.Features.LayoutForkSlopeDraw (forkSlopeDrawSpec)
+import Test.Features.LayoutForkSlopeFlow (forkSlopeFlowSpec)
+import Test.Features.LayoutForkSlopeLabels (forkSlopeLabelsSpec)
+import Test.Features.LayoutForkSlopeStack (forkSlopeStackSpec)
 import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
 import Test.Spec (Spec, describe, it)
 import Test.Tier.FastSampled (smallGroup)
@@ -58,6 +62,10 @@ spacing =
 layoutForkSpacingSpec ∷ Spec Unit
 layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
   smallGroup layoutForkStackLeast
+  forkSlopeStackSpec
+  forkSlopeLabelsSpec
+  forkSlopeDrawSpec
+  forkSlopeFlowSpec
   it "makes a gap just deep enough for its label, and no shallower"
     $ deferred \_ →
         map gapClear [ 0, 1 ] `shouldEqual` [ true, false ]
@@ -128,8 +136,8 @@ apexLeast opening =
     (labelOf "and" 2200)
   labels = [ label ]
   boxes = map labelBox labels
-  x = units (apexBound spacing opening (fromInt 0) depth depth boxes)
-  run = units (armRun depth)
+  x = units (apexBound threeFour spacing opening (fromInt 0) depth depth boxes)
+  run = units (armRun threeFour depth)
   allHold at = reaches opening run at && Array.all (armsClear opening at)
     labels
 

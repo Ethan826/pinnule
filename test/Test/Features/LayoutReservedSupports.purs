@@ -42,6 +42,7 @@ import Domain.Shear
   , rayOn
   , shearPoint
   )
+import Domain.Slope (threeFour)
 import Domain.Translation (translateCornerPoint)
 import Features.Layout.Branch (measuresOf)
 import Features.Layout.Failure (LayoutFailure)
@@ -121,7 +122,8 @@ forkOnLine supported = do
 
 closingFrame ∷ Frame
 closingFrame =
-  { lines: [ lineAt (-400), lineAt 400 ]
+  { slope: threeFour
+  , lines: [ lineAt (-400), lineAt 400 ]
   , joiner: { x: fromInt 2800, top: fromInt (-400), bottom: fromInt 400 }
   , opening: Nothing
   , closing: Just (fromInt 2300)

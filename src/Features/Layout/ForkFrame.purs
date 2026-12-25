@@ -6,10 +6,7 @@
 -- | pushed clear of the label boxes. Lines are reserved as strips
 -- | before stacking.
 module Features.Layout.ForkFrame
-  ( Span
-  , Edges
-  , Strip
-  , Line
+  ( module ForkLines
   , Frame
   , edgesOf
   , stripOf
@@ -26,14 +23,14 @@ import Data.FunctorWithIndex (mapWithIndex)
 import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
 import Domain.Diagram (Sides(..), closes, opens)
 import Domain.Geometry (Units, fromInt, negateUnits)
+import Domain.Slope (Slope)
+import Features.Layout.ForkApex (apexBound, armRun)
 import Features.Layout.ForkLabels
   ( Box
   , Label
   , Link
   , PlacedLabel
   , Spacing
-  , apexBound
-  , armRun
   , correlativeLabel
   , gapLabel
   , labelBox
@@ -42,33 +39,14 @@ import Features.Layout.ForkLabels
   , roomFor
   , closingRoom
   )
+import Features.Layout.ForkLines (Edges, Line, Span, Strip) as ForkLines
+import Features.Layout.ForkLines (Edges, Line, Span, Strip, linesOf)
 import Features.Layout.ForkStack (apexDepth, lineHeights)
-
--- | A conjunct across: where its own line ends, the least and greatest x
--- | it occupies, and the stretches of its line it leaves undrawn.
-type Span =
-  { end ∷ Units, low ∷ Units, high ∷ Units, gaps ∷ Array Strip }
-
--- | The conjuncts' common edges and the joiner's x.
-type Edges = { low ∷ Units, high ∷ Units, joiner ∷ Units }
-
--- | A stretch of a line, from one x to a greater.
-type Strip = { from ∷ Units, to ∷ Units }
-
--- | A conjunct's line: its height, its ends, the stretches between them
--- | left undrawn, and whether it is outer, the first or the last, and so
--- | has arms.
-type Line =
-  { y ∷ Units
-  , from ∷ Units
-  , to ∷ Units
-  , gaps ∷ Array Strip
-  , outer ∷ Boolean
-  }
 
 -- | Everything a fork places besides its conjuncts.
 type Frame =
-  { lines ∷ Array Line
+  { slope ∷ Slope
+  , lines ∷ Array Line
   , joiner ∷ { x ∷ Units, top ∷ Units, bottom ∷ Units }
   , opening ∷ Maybe Units
   , closing ∷ Maybe Units
@@ -105,12 +83,12 @@ stripOf sides edges span = case sides of
 
 -- | The least depth of each gap, including the two closing arm floors
 -- | or the opening and correlative frames' label rooms (G2e1 ruling 6).
-gapRooms ∷ Spacing → Sides → Array Label → Maybe Label → Array Units
-gapRooms spacing sides joiners correlative = mapWithIndex roomAt joiners
+gapRooms ∷ Slope → Spacing → Sides → Array Label → Maybe Label → Array Units
+gapRooms slope spacing sides joiners correlative = mapWithIndex roomAt joiners
   where
   roomAt index label
     | sides == Closing && not (isJust correlative) && outerGap index =
-        closingRoom spacing label
+        closingRoom slope spacing label
     | otherwise = roomFor spacing (advanceAt index label)
   outerGap index = index == 0 || index == Array.length joiners - 1
   advanceAt index label
@@ -120,15 +98,17 @@ gapRooms spacing sides joiners correlative = mapWithIndex roomAt joiners
 
 -- | The frame, from the conjuncts' offsets below the first.
 frameOf
-  ∷ Spacing
+  ∷ Slope
+  → Spacing
   → Sides
   → Edges
   → NonEmptyArray Span
   → Array Units
   → { joiners ∷ Array Label, correlative ∷ Maybe Label }
   → Frame
-frameOf spacing sides edges spans offsets written =
-  { lines: linesOf sides edges spans heights apexes
+frameOf slope spacing sides edges spans offsets written =
+  { slope
+  , lines: linesOf slope sides edges spans heights apexes
   , joiner: { x: edges.joiner, top: firstLine, bottom: lastLine }
   , opening: apexes.opening
   , closing: apexes.closing
@@ -137,12 +117,12 @@ frameOf spacing sides edges spans offsets written =
   }
   where
   depth = fromMaybe (fromInt 0) (Array.last offsets)
-  up = apexDepth offsets
-  heights = lineHeights offsets
+  up = apexDepth slope offsets
+  heights = lineHeights slope offsets
   firstLine = negateUnits up
   lastLine = depth <> negateUnits up
   labels = placedLabels spacing (opens sides) edges.joiner heights written
-  apexes = apexesOf spacing sides (isJust written.correlative) edges up
+  apexes = apexesOf slope spacing sides (isJust written.correlative) edges up
     (depth <> negateUnits up)
     (boxesOf spacing labels)
 
@@ -181,7 +161,8 @@ placedLabels spacing opening joiner heights written =
 -- | Opening and correlative apexes clear their label boxes. An ordinary
 -- | closing apex stands one arm's run after the common span.
 apexesOf
-  ∷ Spacing
+  ∷ Slope
+  → Spacing
   → Sides
   → Boolean
   → Edges
@@ -189,56 +170,11 @@ apexesOf
   → Units
   → Array Box
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
-apexesOf spacing sides correlative edges up down boxes = case sides of
+apexesOf slope spacing sides correlative edges up down boxes = case sides of
   Opening → { opening: Just labeled, closing: Nothing }
   Closing → { opening: Nothing, closing: closing }
   OpeningAndClosing → { opening: Just labeled, closing: beyondEdge }
   where
-  labeled = apexBound spacing (opens sides) edges.joiner up down boxes
-  beyondEdge = Just (edges.high <> armRun (max up down))
+  labeled = apexBound slope spacing (opens sides) edges.joiner up down boxes
+  beyondEdge = Just (edges.high <> armRun slope (max up down))
   closing = if correlative then Just labeled else beyondEdge
-
--- | Each conjunct's line: an outer one from its arm, an inner one from
--- | the joiner or the far edge, as the sides give.
-linesOf
-  ∷ Sides
-  → Edges
-  → NonEmptyArray Span
-  → Array Units
-  → { opening ∷ Maybe Units, closing ∷ Maybe Units }
-  → Array Line
-linesOf sides edges spans heights apexes =
-  Array.zipWith lineAt (NonEmptyArray.toArray (mapWithIndex indexed spans))
-    heights
-  where
-  lastIndex = NonEmptyArray.length spans - 1
-  indexed index span = { index, span }
-  lineAt { index, span } y = lineOf sides edges apexes
-    { y, outer: index == 0 || index == lastIndex, span }
-
--- | One line's ends.
-lineOf
-  ∷ Sides
-  → Edges
-  → { opening ∷ Maybe Units, closing ∷ Maybe Units }
-  → { y ∷ Units, outer ∷ Boolean, span ∷ Span }
-  → Line
-lineOf sides edges apexes line =
-  { y: line.y, from, to, gaps: line.span.gaps, outer: line.outer }
-  where
-  run = armRun (if line.y < fromInt 0 then negateUnits line.y else line.y)
-  innerFrom = if opens sides then edges.joiner else fromInt 0
-  innerTo = innerEnd sides edges line.span
-  outerFrom = maybe innerFrom (_ <> run) apexes.opening
-  outerTo = maybe innerTo (_ <> negateUnits run) apexes.closing
-  from = if line.outer then outerFrom else innerFrom
-  to = if line.outer && extendedClosing then outerTo else innerTo
-  extendedClosing = sides == Closing && edges.joiner > edges.high
-
--- | Where an inner line ends: its own end on an opening fork, the joiner
--- | on a closing one, the far edge on one with both sides.
-innerEnd ∷ Sides → Edges → Span → Units
-innerEnd sides edges span = case sides of
-  Opening → span.end
-  Closing → edges.joiner
-  OpeningAndClosing → edges.high

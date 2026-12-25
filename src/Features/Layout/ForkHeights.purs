@@ -48,6 +48,7 @@ import Data.Maybe (Maybe, fromMaybe, isJust)
 import Domain.Diagram (Fork, closes)
 import Domain.Extent (CornerPoint, bandsOf, columnsOf, merge, noExtent)
 import Domain.Geometry (Point(..), Units, fromInt)
+import Domain.Slope (Slope)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkFrame
   ( Edges
@@ -70,9 +71,14 @@ import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 
 -- | What the stacking works with: the style, the fork's margins, the
--- | fork, and its gaps' labels.
+-- | fork, its arm slope, and its gaps' labels.
 type Stacking =
-  { style ∷ Style, spacing ∷ Spacing, fork ∷ Fork, written ∷ Written }
+  { style ∷ Style
+  , slope ∷ Slope
+  , spacing ∷ Spacing
+  , fork ∷ Fork
+  , written ∷ Written
+  }
 
 -- | What the gaps are labeled with.
 type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
@@ -105,7 +111,7 @@ settledConjuncts stacking inPlace measureAt measured =
 -- | The frame of the settled conjuncts.
 stackedFrame ∷ Stacking → Settled → Frame
 stackedFrame stacking settled =
-  frameOf stacking.spacing stacking.fork.sides edges spans
+  frameOf stacking.slope stacking.spacing stacking.fork.sides edges spans
     (offsetsOf stacking settled.floors settled.conjuncts)
     stacking.written
   where
@@ -155,7 +161,7 @@ settledFrom stacking measureAt rounds floors measured =
 measuredAgain
   ∷ Stacking → MeasureAt → Int → Array Units → Either LayoutFailure Settled
 measuredAgain stacking measureAt rounds offsets =
-  measureAt (lineHeights offsets)
+  measureAt (lineHeights stacking.slope offsets)
     >>= settledFrom stacking measureAt rounds offsets
 
 -- | The conjuncts settled with their lines at the floors.
@@ -166,7 +172,7 @@ settledAt rounds floors measured = Right { floors, conjuncts: measured, rounds }
 -- | Each conjunct's offset below the first, stacked no higher than its
 -- | floor.
 offsetsOf ∷ Stacking → Array Units → NonEmptyArray Measured → Array Units
-offsetsOf stacking floors conjuncts = stack spacing.hair
+offsetsOf stacking floors conjuncts = stack stacking.slope spacing.hair
   (Array.mapWithIndex stackable (NonEmptyArray.toArray conjuncts))
   where
   spacing = stacking.spacing
@@ -175,7 +181,8 @@ offsetsOf stacking floors conjuncts = stack spacing.hair
   stack = if closes sides then stackedClosing else stackedClear
   edges = edgesOf spacing sides (isJust written.correlative)
     (map spanOf conjuncts)
-  rooms = gapRooms spacing sides written.joiners written.correlative
+  rooms = gapRooms stacking.slope spacing sides written.joiners
+    written.correlative
   stackable index conjunct =
     stackableWith stacking edges conjunct (atIndex rooms index)
       (atIndex floors index)

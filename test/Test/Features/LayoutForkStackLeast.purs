@@ -29,6 +29,7 @@ import Data.Tuple (Tuple(..))
 import Domain.Extent (Extent, bandExtent, merge, noExtent)
 import Domain.Geometry (Units, fromInt, toBigInt)
 import Domain.ReserveBelow (nothingReserved)
+import Domain.Slope (threeFour)
 import Features.Layout.ForkStack (stackedClosing, stackedOffsets)
 import JS.BigInt as BigInt
 import Test.QuickCheck (Result, (<?>))
@@ -83,8 +84,10 @@ offsetsOf ∷ Boolean → Array Stackable → Array Units
 offsetsOf closing stack =
   if closing then closingOffsets else openingOffsets
   where
-  closingOffsets = stackedClosing (fromInt stackGap) (map reserved stack)
-  openingOffsets = stackedOffsets (fromInt stackGap) (map stacked stack)
+  closingOffsets = stackedClosing threeFour (fromInt stackGap)
+    (map reserved stack)
+  openingOffsets = stackedOffsets threeFour (fromInt stackGap)
+    (map stacked stack)
   reserved conjunct =
     { columns: columnsOf conjunct.cells
     , room: fromInt conjunct.room

@@ -20,7 +20,6 @@ module Domain.Slope
   , phraseFigure
   , modifierDimensions
   , connectorDimensions
-  , forkDimensions
   , tickDimensions
   , cornerScale
   , cornerScaleFor
@@ -99,9 +98,6 @@ modifierDimensions = dimensions modifierSlant
 
 connectorDimensions ∷ Dimensions
 connectorDimensions = dimensions connector
-
-forkDimensions ∷ Dimensions
-forkDimensions = dimensions forkArm
 
 tickDimensions ∷ Dimensions
 tickDimensions = dimensions complementTick

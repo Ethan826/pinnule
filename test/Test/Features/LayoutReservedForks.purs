@@ -33,6 +33,7 @@ import Domain.Extent (columnsOf, merge, noExtent)
 import Domain.Fragment (Fragment, lower)
 import Domain.Geometry (Offset(..), Point(..), Units, displace, fromInt)
 import Domain.Shear (Heading(..), Ray, rayFrom)
+import Domain.Slope (threeFour)
 import Features.Layout.Apposed (ApposedParts, apposedParts)
 import Features.Layout.CoordinationRow (gapAtLeast, gapUsed, startedWith)
 import Features.Layout.Failure (LayoutFailure, reservedCrossed)
@@ -108,7 +109,8 @@ armAcross _ = do
 
 closingFrame ∷ Frame
 closingFrame =
-  { lines: [ lineAt (-400), lineAt 400 ]
+  { slope: threeFour
+  , lines: [ lineAt (-400), lineAt 400 ]
   , joiner: { x: fromInt 2800, top: fromInt (-400), bottom: fromInt 400 }
   , opening: Nothing
   , closing: Just (fromInt 2300)
@@ -135,7 +137,8 @@ stackCrossings _ = do
       , least: fromInt 0
       , reserved: { shapes: box.shapes, rays, shelf: [] }
       }
-    offsets = stackedClear (fromInt 62) [ stackable [ ray ], stackable [] ]
+    offsets = stackedClear threeFour (fromInt 62)
+      [ stackable [ ray ], stackable [] ]
     depth = fromMaybe (fromInt 0) (Array.index offsets 1)
     second = lower height depth box
   pure (crossingsOf (probeAt style rayStart) second.shapes)

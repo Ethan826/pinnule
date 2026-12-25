@@ -18,7 +18,7 @@
 -- | - otherwise the apex stands as near the joiner as lets every box, and
 -- |   the stroke of the correlative's line, lie a hair beyond each arm's
 -- |   stroke, measured at right angles to the arm's line, and each arm
--- |   meet its line no further in than the joiner (`apexBound`).
+-- |   meet its line no further in than the joiner (`Features.Layout.ForkApex`).
 module Features.Layout.ForkLabels
   ( Spacing
   , Label
@@ -32,15 +32,11 @@ module Features.Layout.ForkLabels
   , linkOf
   , labelBox
   , linkBox
-  , apexBound
-  , armRun
+  , armMargin
   ) where
 
 import Prelude
 
-import Domain.Slope (forkDimensions)
-
-import Data.Foldable (foldl)
 import Domain.Geometry
   ( Point(..)
   , Units
@@ -51,6 +47,7 @@ import Domain.Geometry
   , negateUnits
   , times
   )
+import Domain.Slope (Slope, dimensions)
 import Features.Layout.TextBox
   ( TextSize
   , uprightTextBox
@@ -78,11 +75,6 @@ type Link = { y ∷ Units, from ∷ Units, to ∷ Units }
 -- | A box by its least and greatest corners.
 type Box = { least ∷ Point, greatest ∷ Point }
 
--- | Twice a step's fall, 8: the arm constraints are taken in eighths so
--- | that half a width and run / fall of a height can be compared exactly.
-apexScale ∷ Int
-apexScale = 2 * forkDimensions.fall
-
 -- | How deep a gap must be for a label of the advance given between its
 -- | lines: the advance, a hair and half a line above and below it.
 roomFor ∷ Spacing → Units → Units
@@ -91,15 +83,23 @@ roomFor spacing advance =
 
 -- | G2e1 ruling 6. Twice the depth at which the arm clears the
 -- | label's far edge, plus the advance centered in that gap.
-closingRoom ∷ Spacing → Label → Units
-closingRoom spacing label = max ordinary (label.size.advance <> times 2 depth)
+closingRoom ∷ Slope → Spacing → Label → Units
+closingRoom slope spacing label = max ordinary
+  (label.size.advance <> times 2 depth)
   where
   ordinary = roomFor spacing label.size.advance
   far = spacing.halfJoiner <> spacing.hair <> widthOf label.size
-  margin = times (2 * forkDimensions.length) spacing.hair
-    <> times forkDimensions.length spacing.lineWidth
-  depth = divideRoundingUp (times apexScale far <> margin)
-    (2 * forkDimensions.run)
+  { fall, run } = dimensions slope
+  depth = divideRoundingUp (times (2 * fall) far <> armMargin slope spacing)
+    (2 * run)
+
+-- | Twice the perpendicular clearance from the arm's center, scaled by
+-- | its length. The clearance includes half the stroke width and a hair.
+armMargin ∷ Slope → Spacing → Units
+armMargin slope spacing =
+  times length (times 2 spacing.hair <> spacing.lineWidth)
+  where
+  length = (dimensions slope).length
 
 -- | The gap's label, centered between the lines at the heights given,
 -- | beside the joiner at x on the apex's side, which `opening` says is
@@ -157,60 +157,6 @@ linkBox spacing link =
   where
   top = link.y <> negateUnits spacing.halfJoiner
   bottom = link.y <> spacing.halfJoiner
-
--- | The apex's x on the joiner's side, its lines `up` above and `down`
--- | below it: the nearest the joiner at which each arm meets its line no
--- | further in than the joiner, and every box given, each label's and
--- | the correlative's line's, lies a hair beyond both arms' strokes. For a
--- | box with a near edge e (its left when the apex is to the left) and
--- | top t and bottom b, its heights from the apex, the upper arm's line
--- | along a fork arm through the apex must clear the hair plus half the
--- | stroke width at the label's nearest corner.
-apexBound ∷ Spacing → Boolean → Units → Units → Units → Array Box → Units
-apexBound spacing opening joiner up down boxes =
-  foldl nearer start (boxes >>= boxBounds spacing opening)
-  where
-  run = armRun (max up down)
-  before = joiner <> negateUnits run
-  after = joiner <> run
-  start = if opening then before else after
-  nearer bound next = if opening then min bound next else max bound next
-
--- | How far across an arm runs for a drop: 3 for each 4 down.
-armRun ∷ Units → Units
-armRun drop = times forkDimensions.run
-  (divideRoundingDown drop forkDimensions.fall)
-
--- | The two bounds a box sets the apex.
-boxBounds ∷ Spacing → Boolean → Box → Array Units
-boxBounds spacing opening box =
-  if opening then leftBounds else rightBounds
-  where
-  Point least = box.least
-  Point greatest = box.greatest
-  heights = [ least.y, negateUnits greatest.y ]
-  margin = times (2 * forkDimensions.length) spacing.hair
-    <> times forkDimensions.length spacing.lineWidth
-  leftBounds = map (leftBound margin least.x) heights
-  rightBounds = map (rightBound margin greatest.x) heights
-
--- | 8 x ≤ 8 e + 6 h - margin: the apex left of a box whose left edge is
--- | e, at a height h from the apex, signed toward the arm.
-leftBound ∷ Units → Units → Units → Units
-leftBound margin edge height = divideRoundingDown
-  ( times apexScale edge <> times (2 * forkDimensions.run) height <> negateUnits
-      margin
-  )
-  apexScale
-
--- | 8 x ≥ 8 e - 6 h + margin: the apex right of a box whose right edge is
--- | e.
-rightBound ∷ Units → Units → Units → Units
-rightBound margin edge height = divideRoundingUp
-  (times apexScale edge <> margin <> negateUnits rise)
-  apexScale
-  where
-  rise = times (2 * forkDimensions.run) height
 
 -- | Where the label's start goes across: its box a hair beyond the
 -- | joiner's stroke, on the apex's side.

@@ -31,7 +31,7 @@ import Domain.Primitive
   , downward
   , segmentBounds
   )
-import Domain.Slope (cornerPartsPerUnit, cornerScale, forkArm)
+import Domain.Slope (Slope, cornerPartsPerUnit, cornerScale)
 import Features.Layout.Failure (LayoutFailure, unsupportedArm)
 import Features.Layout.ForkFrame (Frame, Line)
 import Features.Layout.ForkLabels (Link, PlacedLabel)
@@ -80,7 +80,7 @@ pieces ∷ Style → Roles → Frame → Either LayoutFailure (Array Piece)
 pieces style roles frame = do
   stretches ← Array.concat <$> traverse line frame.lines
   joiner ← joinerPiece style roles.joinerRole frame
-  link ← traverse (linkPiece style roles.joinerRole) frame.link
+  link ← traverse (linkPiece frame.slope style roles.joinerRole) frame.link
   pure (stretches <> [ joiner ] <> labels <> maybe [] pure link)
   where
   line = lineStretches style roles.role frame
@@ -96,7 +96,7 @@ lineStretches style role frame line =
   where
   stretches = linePieces line.from line.to line.gaps
   lastIndex = Array.length stretches - 1
-  pieceAt index stretch = stretchPiece style role (apexesAt index)
+  pieceAt index stretch = stretchPiece frame.slope style role (apexesAt index)
     (pointsOf stretch)
   apexesAt index = { opening: openingAt index, closing: closingAt index }
   openingAt index
@@ -110,17 +110,18 @@ lineStretches style role frame line =
 
 -- | One stretch of a line, turning from or into the apexes given.
 stretchPiece
-  ∷ Style
+  ∷ Slope
+  → Style
   → Role
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
   → { from ∷ Point, to ∷ Point }
   → Either LayoutFailure Piece
-stretchPiece style role apexes stretch =
+stretchPiece slope style role apexes stretch =
   case apexes.opening, apexes.closing of
     Just opening, Nothing → cornered (apexAt opening) from to
     Nothing, Just closing → cornered from to (apexAt closing)
     Just opening, Just closing → bothArms opening closing
-    Nothing, Nothing → straight (level style role from to)
+    Nothing, Nothing → straight slope (level style role from to)
   where
   from = stretch.from
   to = stretch.to
@@ -130,9 +131,9 @@ stretchPiece style role apexes stretch =
     withArm piece (level style role to (apexAt closing))
   stroke = strokeFor style role
   cornered start at end =
-    cornerPiece { from: start, corner: at, to: end, stroke }
+    cornerPiece slope { from: start, corner: at, to: end, stroke }
   withArm piece segment = do
-    polygon ← strokePolygon segment
+    polygon ← strokePolygon slope segment
     pure
       ( piece
           { bounds = piece.bounds <> segmentBounds segment
@@ -143,7 +144,7 @@ stretchPiece style role apexes stretch =
 
 -- | The joiner, from the first line to the last.
 joinerPiece ∷ Style → Role → Frame → Either LayoutFailure Piece
-joinerPiece style role frame = straight
+joinerPiece style role frame = straight frame.slope
   { from: Point { x: frame.joiner.x, y: frame.joiner.top }
   , to: Point { x: frame.joiner.x, y: frame.joiner.bottom }
   , stroke: strokeFor style role
@@ -165,18 +166,18 @@ labelPiece style label =
   }
 
 -- | The correlative's dashed line.
-linkPiece ∷ Style → Role → Link → Either LayoutFailure Piece
-linkPiece style role link = straight (level style role from to)
+linkPiece ∷ Slope → Style → Role → Link → Either LayoutFailure Piece
+linkPiece slope style role link = straight slope (level style role from to)
   where
   from = Point { x: link.from, y: link.y }
   to = Point { x: link.to, y: link.y }
 
 -- | A corner, its two strokes and its mitered join.
-cornerPiece ∷ Corner → Either LayoutFailure Piece
-cornerPiece corner = do
-  first ← strokePolygon { from: corner.from, to: corner.corner, stroke }
-  second ← strokePolygon { from: corner.corner, to: corner.to, stroke }
-  miter ← lmap badRun (miterPolygonWith cornerScale forkArm corner)
+cornerPiece ∷ Slope → Corner → Either LayoutFailure Piece
+cornerPiece slope corner = do
+  first ← strokePolygon slope { from: corner.from, to: corner.corner, stroke }
+  second ← strokePolygon slope { from: corner.corner, to: corner.to, stroke }
+  miter ← lmap badRun (miterPolygonWith cornerScale slope corner)
   pure
     { bounds: cornerBounds corner
     , primitives: [ CornerPrimitive corner ]
@@ -185,17 +186,17 @@ cornerPiece corner = do
   where
   stroke = corner.stroke
 
-straight ∷ Segment → Either LayoutFailure Piece
-straight segment = do
-  polygon ← strokePolygon segment
+straight ∷ Slope → Segment → Either LayoutFailure Piece
+straight slope segment = do
+  polygon ← strokePolygon slope segment
   pure
     { bounds: segmentBounds segment
     , primitives: [ SegmentPrimitive segment ]
     , shapes: [ polygon ]
     }
 
-strokePolygon ∷ Segment → Either LayoutFailure (Array CornerPoint)
-strokePolygon = lmap badRun <<< strokePolygonWith cornerScale forkArm
+strokePolygon ∷ Slope → Segment → Either LayoutFailure (Array CornerPoint)
+strokePolygon slope = lmap badRun <<< strokePolygonWith cornerScale slope
 
 badRun ∷ CornerPoint → LayoutFailure
 badRun run = unsupportedArm { x: whole run.x, y: whole run.y }
