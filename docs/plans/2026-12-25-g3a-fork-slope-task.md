@@ -37,9 +37,14 @@ Checked against `1f60fab`.
   in the table. It already holds 5, 29 and 65 (`forkArm`, `phraseFigure`,
   `shared`), so all three fork slopes fit it.
 - Lines: `Fork` 248, `ForkLabels` 247, `ForkFrame` 244.
-- Tests that call these functions: `LayoutForkSpacing` (`apexBound`,
-  `armRun`), `LayoutForkStackLeast`, `LayoutClosingHeights` and
-  `LayoutReservedForks` (the stackings).
+- Tests that call these functions or build their records: `LayoutForkSpacing`
+  (`apexBound`, `armRun`); `LayoutForkStackLeast` and `LayoutClosingHeights`
+  (the stackings, and a literal `Stacking` in the second);
+  `LayoutReservedForks` (a stacking and a literal `Frame`); and
+  `LayoutReservedSupports` (a literal `Frame`).
+- `stackedOffsets` and `stackedClear` keep a last floor that is off the
+  lattice: at (3, 4), a floor of 9 gives 9. Only `ForkHeights` passes floors, and
+  its floors are earlier results, already on the lattice.
 
 ## Rulings
 
@@ -80,33 +85,50 @@ The new arguments take the slopes G3 will use: (3, 4, 5), (20, 21, 29) and
 
 ## Tests
 
-Red first for the new facts. The existing tests prove that nothing moved: they
-change only in imports and in a slope argument, `threeFour`, where a signature
-gained one. The handoff lists each such file.
+Red first for the new facts. A call with a new argument does not compile at
+first, and that is not the RED wanted. Add the argument, let the function ignore
+it and keep today's slope, and watch the test fail on its assertion at
+(20, 21, 29) or (33, 56, 65). Then use the argument.
 
-Each fact is tested for all three slopes in the input domain.
+The existing tests prove that nothing moved. They change only in imports, in a
+slope argument `threeFour` where a signature gained one, and in a field
+`slope: threeFour` where they build a `Stacking` or a `Frame`. The handoff lists
+each such file.
+
+`test/Test/Tier/Fast.purs` stands at 250 lines, so register new specs through a
+group it already runs, such as `LayoutForkSpacing`'s. A property that uses
+`Test.Sampled` is registered in the slow tier too.
+
+Each fact is tested for all three slopes in the input domain. R, F and L are a
+slope's run, fall and length.
 
 | Fact | Must also fail on |
 |---|---|
-| The last line of a closing stack lies an even number of the slope's falls below the first, and no less than the floors ask | the fall of (3, 4) left in; rounding down; rounding two pairs up |
-| The last line of an opening stack lies a whole number of falls below, at least two | the fall of (3, 4) left in; a least depth of one fall |
-| The apex lies on the slope's lattice, halfway or the step above halfway | rounding by another slope's fall |
-| An arm's run for a drop of n falls is n runs, exactly | the run of (3, 4) left in |
-| With the room `closingRoom` gives, a label centered in its gap keeps a hair beyond the arm's stroke at right angles, by a distance the test computes exactly from the corner and the apex; with a room 4 units smaller it does not | the length of (3, 4) left in; the margin measured across and not at right angles |
-| The apex `apexBound` gives keeps every box a hair beyond both arms' strokes at right angles, opening and closing; one unit nearer the joiner it does not, where a box sets the bound | the coefficients of (3, 4) left in; opening and closing exchanged |
-| A frame drawn with another slope has its arms' polygons along that slope | `ForkDraw` reading `forkArm` in place of the frame's slope |
+| The last line of a closing stack lies at the least whole number of 2 F that its floor and its fit allow. With empty extents and a floor of 4 F + 1 that is 6 F | the fall of (3, 4) left in; rounding down; rounding up to 8 F |
+| With floors on the lattice, the last line of an opening stack lies a whole number of falls below the first, and at least two: 2 F with empty extents and no floor. A fit of 2 F + 1 gives 3 F | the fall of (3, 4) left in; a least depth of one fall; no rounding up |
+| A last line that meets a ray at its first place takes the next step of its own slope that clears: 2 F more in a closing stack, F more in an opening one | the search's step left at (3, 4); an odd step in a closing stack |
+| The apex lies F times floor(depth / 2 F) below the first line. A depth of 3 F gives F, and 4 F gives 2 F | rounding to the deeper line of the lattice; another slope's fall |
+| An arm's run for a drop is R times floor(drop / F): n R for n F, and 0 for F - 1 | the run of (3, 4) left in; flooring after the multiplication |
+| `closingRoom` for a fork of two lines, where the arms set it: with a hair of 1, a line width of 2, half a joiner of 1, and a label 4 across with an advance of 2, the room is 26, 22 and 32 at the three slopes. The label's box, placed by `gapLabel`, then keeps a hair beyond both arms' strokes at right angles, by distances the test computes exactly from the corners and the apex. With the room 4 smaller it does not | the length of (3, 4) left in; the margin measured across |
+| `apexBound` keeps every box a hair beyond both arms' strokes at right angles, and one unit nearer the joiner it does not. Four fixtures that are not symmetric: the upper arm sets the bound, then the lower, each opening and closing | the coefficients of (3, 4) left in; one arm left out; opening and closing exchanged |
+| `bodyOf` draws a frame at the frame's slope: the arms' rectangles and the miters, on an opening fork, a closing one, and one with both whose line has no gap, so that its second arm is a stroke of its own | `forkArm` read again at the stroke; `forkArm` read again at the miter (two mutants) |
+| A slope set in `Stacking` reaches everything: from a `Stacking` at another slope, the label rooms, the heights at which a fork is measured again, the `Frame` and the drawing all follow it. The fork is measured at least twice | `forkArm` read again at each of the four in turn |
 
-The room is an upper bound rounded up, and the label's place in it is rounded
-down, so the fifth row's "4 units smaller" is a margin the test may tighten if
-the arithmetic allows it. It may not be loosened.
+The room's row tests today's formula. G3b gives taller forks another.
 
 ## The drawings
 
-1. Before changing any source, draw every analysis under `docs/corpus/`,
-   `docs/gallery/` and `test/fixtures/` that the command accepts, each
-   alternative, in EB Garamond into `$TMPDIR/before`. Draw them again at the end
-   into `$TMPDIR/after`, and compare the two with `diff -r`. The handoff gives
-   the count and the result.
+1. Before changing any source, run `npm run build`, so that the first drawings
+   come from this commit's source. Write a list, one path a line, of every JSON
+   analysis and every CoNLL-U file under `docs/corpus/`, `docs/gallery/` and
+   `test/fixtures/`. Run the command on each path in EB Garamond, and record for
+   each its exit status, its message if it is refused, the number of
+   alternatives drawn, and the bytes of every drawing. The command prints a
+   single alternative to stdout and writes several to `--out-dir`, so keep both
+   forms. Do the same at the end, from the same list, after a fresh build. Every
+   path has the same status, message, count and bytes both times. The handoff
+   gives the number of paths, of drawings and of refusals, and the result. The
+   list, the script and the drawings stay in `$TMPDIR`.
 2. Run `npm run gallery` once at the end. `git status` then shows no drawing. If
    it shows one, a drawing moved: find why.
 3. `node scripts/fidelity.mjs` passes with the ledger as it is.
@@ -140,3 +162,10 @@ the arithmetic allows it. It may not be loosened.
 - The handoff has the drawings' comparison, the tests changed with reasons, the
   mutants run for the tests table with the assertion each failed, and the line
   count of every fork module.
+
+## Task review
+
+Codex, 2026-12-25 (`my3f7t8u-gjgxyn`, at `57318c8`): eleven findings, all
+accepted by the coordinator. None touches an owner decision. F1: the drawings,
+step 1. F2 to F9: the tests table. F3 and F10: what exists today, and the edits
+allowed to existing tests. F11: where new specs are registered.
