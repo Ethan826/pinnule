@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), G2d (`5695d71`) and G2e1, closing forks (`3dfd41d`); G2e2 and G3 are next.
+Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), G2d (`5695d71`) and G2e1, closing forks (`3dfd41d`); G2e2, ports, was closed as not needed on 2026-12-21; G3 is next.
 
 ## Intent
 
@@ -123,7 +123,7 @@ be one of the listed ones, and is passed to whatever needs it.
 | G2d | At least 0.5 tall letters of line beside each word, the divider 1/16 em clear of the last modifier's word, and every other line's words and modifiers centered between its dividers (A5, A11); the fidelity check gains A11 | all change |
 | G3 | Forks | forks change |
 | G4 | Joined modifiers and the adverb of a whole phrase | those change |
-| G5 | Relative clauses: where connectors join, bent connectors, spread fork lines | those change |
+| G5 | Relative clauses: where connectors join, bent connectors, spread fork lines; the run of a line to its port without re-centering is removed, or refused by name (G2e2's closure) | those change |
 
 G1 to G5 will meet gates that pin today's drawings: the Phase 2 byte
 comparisons (`test/Test/Corpus.purs`, `CorpusPlain.purs`), D09's hash and

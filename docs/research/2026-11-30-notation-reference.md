@@ -198,8 +198,9 @@ stroke in their shared bands by half a tall letter (*Key* p. 51,
 sentence 7).
 Conjunct lines use the same placement. A closing fork gives its lines
 the longest of their solved spans, recentering each shorter line's last
-stretch (G2e1). A line subsequently extended to a connector port retains
-its initial word positions until G2e2.
+stretch (G2e1). A phrase object's line that runs on to a connector port
+re-centers its words (G2c). No other line was found to run on to a port
+(G2e2, closed 2026-12-21).
 
 ### 2.2 Subject–predicate divider
 
