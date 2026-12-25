@@ -249,4 +249,6 @@ its original is steep.
   (`2026-12-25-g3b-closing-forks-arms-task.md`).
 - G3c builds it for forks that open, and moves F9 to 7.4 T. The ledger check
   refuses an entry under a renamed measure, so the rename waits for the last F9
-  entry to go (coordinator, 2026-12-25).
+  entry to go (coordinator, 2026-12-25). It also gives "x" to the forks that
+  keep today's layout, and rounds a floor from the gentle lattice up to the
+  steep one, which an opening stack does not do today.
