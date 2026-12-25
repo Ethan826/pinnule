@@ -33,6 +33,10 @@ slopeSpec = describe "Domain.Slope" do
       ]
     dimensions slopes.phraseFigure `shouldEqual`
       { run: 20, fall: 21, length: 29 }
+    dimensions slopes.gentleForkArm `shouldEqual`
+      { run: 20, fall: 21, length: 29 }
+    dimensions slopes.steepForkArm `shouldEqual`
+      { run: 33, fall: 56, length: 65 }
   it "lists only right triangles" $ deferred \_ → do
     for_ (map dimensions allSlopes) checkTriangle
   it "runs more than half its fall on every slope" $ deferred \_ → do
@@ -69,7 +73,14 @@ checkTriangle { run, fall, length } =
 
 checkCorners ∷ SlopeTable → Aff Unit
 checkCorners table =
-  for_ [ table.shared, table.forkArm, table.complementTick, table.phraseFigure ]
+  for_
+    [ table.shared
+    , table.forkArm
+    , table.gentleForkArm
+    , table.steepForkArm
+    , table.complementTick
+    , table.phraseFigure
+    ]
     check
   where
   scale = cornerScaleFor table
@@ -93,6 +104,8 @@ swap ∷ SlopeTable
 swap =
   { shared: thirtyThreeFiftySix
   , forkArm: twentyTwentyOne
+  , gentleForkArm: twentyTwentyOne
+  , steepForkArm: twentyTwentyOne
   , complementTick: fortyEightFiftyFive
   , phraseFigure: twentyTwentyOne
   }

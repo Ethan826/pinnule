@@ -30,7 +30,11 @@ import Domain.Extent (Extent, bandExtent, merge, noExtent)
 import Domain.Geometry (Units, fromInt, toBigInt)
 import Domain.ReserveBelow (nothingReserved)
 import Domain.Slope (threeFour)
-import Features.Layout.ForkStack (stackedClosing, stackedOffsets)
+import Features.Layout.ForkStack
+  ( stackedClosing
+  , stackedEvenThree
+  , stackedOffsets
+  )
 import JS.BigInt as BigInt
 import Test.QuickCheck (Result, (<?>))
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, suchThat, vectorOf)
@@ -60,8 +64,66 @@ layoutForkStackLeast =
       , property stackSizes
           "stacks closing conjuncts at the least even lattice depth"
           (leastStack true <$> genStack)
+      , property stackSizes
+          "takes the first equal gap that clears all three pairs and floors"
+          (leastEven <$> genEven)
       ]
   }
+
+type EvenStack =
+  { first ∷ Stackable
+  , middle ∷ Stackable
+  , last ∷ Stackable
+  , middleFloor ∷ Int
+  , lastFloor ∷ Int
+  }
+
+-- | Test every candidate in ascending order using the cells directly.
+-- | Cell bounds are at most 12, rooms at most 9, and floors at most 24,
+-- | so a gap of 24 clears every constraint in this grammar.
+leastEven ∷ EvenStack → Result
+leastEven sample = (Just actual == (map offsets expected))
+  <?> show { sample, actual, expected }
+  where
+  candidates = [ 4, 8, 12, 16, 20, 24 ]
+  expected = Array.find fits candidates
+  offsets gap = [ 0, gap, 2 * gap ]
+  fits gap = gap >= sample.middleFloor && 2 * gap >= sample.lastFloor
+    && gap >= sample.first.room
+    && gap >= sample.middle.room
+    && clearOf sample.middle gap (Tuple sample.first 0)
+    && clearOf sample.last (2 * gap) (Tuple sample.first 0)
+    && clearOf sample.last (2 * gap) (Tuple sample.middle gap)
+  actual = map intOf
+    ( stackedEvenThree threeFour (fromInt stackGap)
+        (piece 0 sample.first)
+        (piece sample.middleFloor sample.middle)
+        (piece sample.lastFloor sample.last)
+    )
+  piece floor conjunct =
+    { columns: columnsOf conjunct.cells
+    , room: fromInt conjunct.room
+    , least: fromInt floor
+    , reserved: nothingReserved
+    }
+
+genEven ∷ Gen EvenStack
+genEven = do
+  columns ← chooseInt 1 3
+  height ← chooseInt 1 13
+  first ← genStackable columns height
+  middle ← genStackable columns height
+  last ← genStackable columns height
+  room ← chooseInt 0 9
+  middleFloor ← chooseInt 0 24
+  lastFloor ← chooseInt 0 24
+  pure
+    { first: first { room = room }
+    , middle: middle { room = room }
+    , last
+    , middleFloor
+    , lastFloor
+    }
 
 -- | Whether every margin holds at the offsets found, and each conjunct
 -- | after the first, one unit higher, or the last one lattice step

@@ -30,7 +30,14 @@ import Domain.Primitive
   , strokeWidth
   )
 import JS.BigInt (BigInt)
-import Test.ForkReading (cornersOf, segmentsOf, xOf, yOf)
+import Test.ForkReading
+  ( closingArms
+  , cornersOf
+  , risingSegments
+  , segmentsOf
+  , xOf
+  , yOf
+  )
 
 -- | A level stroke from one x to a greater.
 type Piece = { from ∷ BigInt, to ∷ BigInt }
@@ -55,15 +62,13 @@ openingApexAt height drawing = xOf <<< _.from <$> Array.find rising
   rising corner = yOf corner.from == height
     && yOf corner.corner < yOf corner.from
 
--- | The apex a closing arm meets, on the line at the height given: the end
--- | of a slanted stroke there.
+-- | The apex of a both-sided appositive at the height given, read from
+-- | its separate, rising closing arm.
 closingApexAt ∷ BigInt → Drawing → Maybe BigInt
 closingApexAt height drawing = xOf <<< _.to <$> Array.find meeting
-  (segmentsOf drawing)
+  (risingSegments drawing)
   where
   meeting segment = yOf segment.to == height
-    && yOf segment.from /= height
-    && xOf segment.from /= xOf segment.to
 
 -- | The level strokes on the line at the height given, each from its
 -- | lesser x to its greater.
@@ -101,8 +106,10 @@ attachmentsAt width heights apexes drawing = map xOf
   )
   where
   onAHeight point = Array.elem (yOf point) heights
+  arms = closingArms drawing
   slantFrom segment = onAHeight segment.from && slanted segment
     && strokeWidth segment.stroke == width
+    && not (Array.elem segment arms)
   phraseFrom corner = onAHeight corner.from
     && yOf corner.corner > yOf corner.from
     && not (Array.elem (xOf corner.from) apexes)

@@ -15,9 +15,9 @@
 -- |   onto the lattice, 1616, below the first.
 -- | - The closing subject's label ink has height T = 1120 and descent
 -- |   zero. Its far edge is 138 + 1120 from the joiner. The arm's normal
--- |   clearance gives d = ceil((8 × 1258 + 1750) / 6) = 1969. The
--- |   gap needs 2880 + 2 × 1969 = 6818, rounded up to 6824 on the
--- |   even lattice. Each arm runs 3 × 3412 / 4 = 2559 from the corners.
+-- |   clearance gives d = ceil((42 × 1258 + 29 × 275) / 40) = 1521.
+-- |   The gap needs 2880 + 2 × 1521 = 5922, on the even lattice and
+-- |   below 7.4 T. Each arm runs 20 × 2961 / 21 = 2820 from its corner.
 -- | - The opening label is centered in its gap. Its box is its advance long and
 -- |   its ascent and descent wide, a hair and half the joiner from the
 -- |   joiner's center, which stands a hair and half the joiner beyond the
@@ -98,12 +98,12 @@ closingFork words =
   { apex, joiner, closing: apex, depth: closingDepth, up: closingDepth / 2 }
   where
   joiner = farEdge words
-  apex = joiner + 3 * (closingDepth / 8)
+  apex = joiner + 20 * (closingDepth / 42)
 
 closingDepth ∷ Int
-closingDepth = 8 * ceilingOver 8 (advance + 2 * cornerClearance)
+closingDepth = 42 * ceilingOver 42 (advance + 2 * cornerClearance)
   where
-  cornerClearance = ceilingOver 6 (8 * (apart + 2 * padding) + apexMargin)
+  cornerClearance = ceilingOver 40 (42 * (apart + 2 * padding) + 29 * 275)
 
 openingFork ∷ Array String → Worked
 openingFork _ = { apex, joiner, closing: apex, depth, up }

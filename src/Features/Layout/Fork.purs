@@ -37,6 +37,7 @@ import Domain.Geometry
   )
 import Domain.Slope (forkArm)
 import Features.Layout.Failure (LayoutFailure)
+import Features.Layout.ForkArm (ArmLayout(..))
 import Features.Layout.ForkDraw (bodyOf)
 import Features.Layout.ForkFrame (Frame)
 import Features.Layout.ForkOutline (Outline, movedOutline)
@@ -97,7 +98,7 @@ forkParts measures style fork = do
   let
     stacking =
       { style
-      , slope: forkArm
+      , arms: if fork.sides == Closing then ClosingArms else CornerArms forkArm
       , spacing: spacingOf style fork
       , fork
       , written: { joiners: NonEmptyArray.toArray joiners, correlative }

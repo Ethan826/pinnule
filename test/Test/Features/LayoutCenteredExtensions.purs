@@ -33,7 +33,7 @@ import Test.Features.LayoutClosingPlacement (closingPlacementSpec)
 import Test.Features.LayoutClosingHeights (closingHeightsSpec)
 import Test.CompoundAnalyses (formsAndKinds)
 import Test.DrawingShapes (labelOf)
-import Test.ForkReading (closingCorners, joinersOf, xOf, yOf)
+import Test.ForkReading (closingArms, joinersOf, levelSolid, xOf, yOf)
 import Test.LayoutDiagrams
   ( clause
   , slotOf
@@ -201,18 +201,20 @@ heldShort drawing = do
 closingSpans ∷ Drawing → Maybe Boolean
 closingSpans drawing = do
   joiner ← Array.head (joinersOf drawing)
-  let corners = closingCorners drawing
-  pure (Array.length corners == 2 && Array.all (flush joiner) corners)
+  let arms = closingArms drawing
+  pure (Array.length arms == 2 && Array.all (flush joiner) arms)
   where
-  flush joiner corner = xOf corner.corner == xOf joiner.from
-    && xOf corner.corner - xOf corner.from == BigInt.fromInt 9760
+  flush joiner arm = xOf arm.from == xOf joiner.from
+    && Array.any (endsAt arm) (levelSolid drawing)
+  endsAt arm line = line.to == arm.from
+    && xOf line.to - xOf line.from == BigInt.fromInt 9760
 
 equalRuns ∷ Drawing → Maybe Boolean
-equalRuns drawing = case closingCorners drawing of
+equalRuns drawing = case closingArms drawing of
   [ first, last ] → compared first last
   _ → Nothing
   where
-  run corner = xOf corner.to - xOf corner.corner
+  run arm = xOf arm.to - xOf arm.from
   compared first last = Just (run first == run last)
 
 -- | The fixed metric has no descenders. The inset is a hair of 100

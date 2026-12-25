@@ -28,21 +28,21 @@ forkSlopes =
     , fall: 4
     , length: 5
     , room: 26
-    , settledDepth: 96
+    , settledDepth: 8
     }
   , { slope: twentyTwentyOne
     , run: 20
     , fall: 21
     , length: 29
     , room: 22
-    , settledDepth: 84
+    , settledDepth: 42
     }
   , { slope: thirtyThreeFiftySix
     , run: 33
     , fall: 56
     , length: 65
     , room: 32
-    , settledDepth: 224
+    , settledDepth: 112
     }
   ]
 

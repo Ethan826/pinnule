@@ -16,6 +16,8 @@ module Domain.Slope
   , modifierSlant
   , connector
   , forkArm
+  , gentleForkArm
+  , steepForkArm
   , complementTick
   , phraseFigure
   , modifierDimensions
@@ -45,6 +47,8 @@ type EuclideanStep = { remainder ∷ Int, x ∷ Int, y ∷ Int }
 type SlopeTable =
   { shared ∷ Slope
   , forkArm ∷ Slope
+  , gentleForkArm ∷ Slope
+  , steepForkArm ∷ Slope
   , complementTick ∷ Slope
   , phraseFigure ∷ Slope
   }
@@ -69,11 +73,13 @@ allSlopes =
   [ threeFour, thirtyThreeFiftySix, twentyTwentyOne, fortyEightFiftyFive ]
 
 -- | G2b ruling 1: modifier slants and connectors share their direction.
--- | Fork arms keep their direction until G3.
+-- | G3b ruling 2: closing forks use the gentle or steep direction.
 slopes ∷ SlopeTable
 slopes =
   { shared: thirtyThreeFiftySix
   , forkArm: threeFour
+  , gentleForkArm: twentyTwentyOne
+  , steepForkArm: thirtyThreeFiftySix
   , complementTick: fortyEightFiftyFive
   , phraseFigure: twentyTwentyOne -- G4a ruling 3
   }
@@ -86,6 +92,12 @@ connector = slopes.shared
 
 forkArm ∷ Slope
 forkArm = slopes.forkArm
+
+gentleForkArm ∷ Slope
+gentleForkArm = slopes.gentleForkArm
+
+steepForkArm ∷ Slope
+steepForkArm = slopes.steepForkArm
 
 complementTick ∷ Slope
 complementTick = slopes.complementTick
@@ -118,10 +130,12 @@ bezoutNormal (Slope slope) = slope.normal
 -- | Twice the LCM of the lengths holds half a width in every stroke's
 -- | unit normal exactly, including half units for level and upright lines.
 cornerScaleFor ∷ SlopeTable → Int
-cornerScaleFor table = 2 * lcm shared (lcm arm (lcm tick figure))
+cornerScaleFor table = 2 * lcm shared (lcm arms (lcm tick figure))
   where
   shared = (dimensions table.shared).length
-  arm = (dimensions table.forkArm).length
+  arms = lcm (lengthOf table.forkArm)
+    (lcm (lengthOf table.gentleForkArm) (lengthOf table.steepForkArm))
+  lengthOf = _.length <<< dimensions
   tick = (dimensions table.complementTick).length
   figure = (dimensions table.phraseFigure).length
 

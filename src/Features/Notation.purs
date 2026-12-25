@@ -139,7 +139,7 @@ partsFork role predicate parts = Forked
   , joinerRole: Connector
   , sides
   , first: partConjunct parts.first
-  , rest: map (gapWith partConjunct) parts.rest
+  , rest: map (gapWith sides partConjunct) parts.rest
   , correlative: parts.correlative
   , shared: verbModifierBranch <$> predicateShared predicate
   }
@@ -172,7 +172,7 @@ nominalFork role sides nominal phrases = Forked
   , joinerRole: Connector
   , sides
   , first: alone phrases.first
-  , rest: map (gapWith alone) phrases.rest
+  , rest: map (gapWith sides alone) phrases.rest
   , correlative: phrases.correlative
   , shared: nounModifierBranch <$> nominalShared nominal
   }

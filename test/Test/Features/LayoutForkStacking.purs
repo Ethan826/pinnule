@@ -10,8 +10,8 @@
 -- |   reserved strips, the long one's fork would rise into the columns the
 -- |   short one leaves open, and the short one's line, run on to the
 -- |   joiner, would cross it;
--- | - an outer line moved off the 4-unit lattice is refused by the
--- |   oracle's 3:4 check, since its arm is then no multiple of (3, 4); an
+-- | - an outer line moved off its 56-unit lattice is refused by the
+-- |   oracle's exact stroke check, since its arm is no longer steep; an
 -- |   inner line moved so is accepted, having no arm.
 module Test.Features.LayoutForkStacking (layoutForkStackingSpec) where
 
@@ -20,7 +20,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (either)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Domain.Diagram
   ( Port(..)
   , Branch(..)
@@ -32,12 +32,14 @@ import Domain.Diagram
   , Sides(..)
   , Slot
   )
-import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
-import Domain.Primitive (Drawing, Primitive(..))
+import Domain.Geometry (Point(..), Units, fromInt)
+import Domain.Primitive (Drawing, Primitive(..), downward)
 import Effect.Aff (Aff)
 import Features.Layout.Style (settingsAt)
 import Test.Deferred (deferred)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
+import Test.Features.LayoutClosingAngle (compoundRelative)
+import Test.ForkReading (armRuns, closingArms, joinersOf, labelNamed, threeFour)
 import Test.LayoutFixtures (drawnDiagram)
 import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
@@ -51,6 +53,10 @@ layoutForkStackingSpec = describe "Features.Layout, fork stacking" do
   it "keeps a long conjunct's rising fork below a short one's line"
     $ deferred \_ →
         withDrawn shortAboveLong \drawing → faultsOf drawing `shouldEqual` []
+  it "recognizes each fork's own arms in either nesting"
+    $ deferred \_ → do
+        withDrawn shortAboveLong checkNested
+        withDrawn openingOutside checkNested
   it "refuses an outer line off the lattice and accepts an inner one"
     $ deferred \_ →
         withDrawn threeSubjects \drawing →
@@ -58,6 +64,12 @@ layoutForkStackingSpec = describe "Features.Layout, fork stacking" do
           , inner: Array.null (faultsOf (innerMoved drawing))
           }
             `shouldEqual` { outer: false, inner: true }
+  where
+  checkNested drawing =
+    { light: Array.length (closingArms drawing)
+    , cornered: Array.length (Array.filter threeFour (armRuns drawing))
+    , faults: faultsOf drawing
+    } `shouldEqual` { light: 2, cornered: 2, faults: [] }
 
 withDrawn ∷ Diagram → (Drawing → Aff Unit) → Aff Unit
 withDrawn diagram use =
@@ -97,6 +109,19 @@ shortAboveLong = clauseWith
   )
   (Plain (word "v" []))
 
+openingOutside ∷ Diagram
+openingOutside = clauseWith (Plain (word "s" []))
+  ( fork Opening
+      { first: word "x" []
+      , rest:
+          [ { divider: DirectObject Primary
+            , slot: Plain ((word "man" []) { clauses = [ compoundRelative ] })
+            }
+          ]
+      }
+      [ line (word "v" []) ]
+  )
+
 -- | A closing subject fork of three one-word conjuncts.
 threeSubjects ∷ Diagram
 threeSubjects = clauseWith
@@ -108,32 +133,34 @@ threeSubjects = clauseWith
 -- | The drawing with the first outer line's corner moved down one unit.
 outerMoved ∷ Drawing → Drawing
 outerMoved drawing = drawing
-  { primitives = changedFirst movedCorner drawing.primitives }
+  { primitives = changedFirst movedArm drawing.primitives }
   where
-  movedCorner primitive = case primitive of
-    CornerPrimitive corner | levelFirst corner → Just (cornerDown corner)
+  arms = closingArms drawing
+  movedArm primitive = case primitive of
+    SegmentPrimitive arm | Array.elem arm arms → dropped arm
     _ → Nothing
-  levelFirst corner = yOf corner.from == yOf corner.corner
-  cornerDown corner = CornerPrimitive corner
-    { from = down corner.from, corner = down corner.corner }
+  dropped arm = Just (SegmentPrimitive arm { from = down arm.from })
 
--- | The drawing with the inner conjunct, a level stroke from x = 0 off
--- | the apex's height and the word standing on it, moved down one unit.
+-- | Move the middle subject's line and its own word down one unit.
 innerMoved ∷ Drawing → Drawing
-innerMoved drawing =
-  maybe drawing movedAll (Array.findMap innerLine drawing.primitives)
+innerMoved drawing = fromMaybe drawing do
+  label ← labelNamed "b" drawing
+  joiner ← Array.head (joinersOf drawing)
+  pure (movedAll label joiner.from)
   where
-  movedAll y = drawing { primitives = map (movedOn y) drawing.primitives }
-  innerLine primitive = case primitive of
-    SegmentPrimitive segment | isInner segment → Just (yOf segment.from)
-    _ → Nothing
-  isInner segment = yOf segment.from == yOf segment.to
-    && yOf segment.from /= fromInt 0
-    && xOf segment.from == fromInt 0
-  movedOn y primitive = case primitive of
-    SegmentPrimitive segment | isInner segment && yOf segment.from == y →
+  movedAll middle joiner = drawing
+    { primitives = map (movedOn middle joiner) drawing.primitives }
+  isInner start joiner segment = yOf segment.from == atHeight
+    && yOf segment.to == atHeight
+    && xOf segment.to == xOf joiner
+    && xOf segment.from <= xOf start
+    && xOf start <= xOf segment.to
+    where
+    atHeight = yOf start <> textGap
+  movedOn middle joiner primitive = case primitive of
+    SegmentPrimitive segment | isInner middle.start joiner segment →
       segmentDown segment
-    LabelPrimitive label | yOf label.start == y <> negateUnits textGap →
+    LabelPrimitive label | label == middle && label.direction /= downward →
       labelDown label
     _ → primitive
   segmentDown segment = SegmentPrimitive segment

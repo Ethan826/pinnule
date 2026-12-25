@@ -1,5 +1,5 @@
--- | Mixed labels bind the first and last gaps independently; the ink
--- | descender affects the baseline and the perpendicular arm clearance.
+-- | Mixed labels share an even gap. Ink depth can move an outer label
+-- | toward the middle line to clear its arm.
 module Test.Features.LayoutClosingLabels (closingLabelsSpec) where
 
 import Prelude
@@ -21,15 +21,17 @@ import Test.Deferred (deferred)
 import Test.ForkReading (joinersOf, labelNamed, xOf, yOf)
 import Test.LayoutDiagrams (isLevel, isSlanted, segmentsOf, slotOf)
 import Test.LayoutFixtures (drawnDiagram, fixtureSettings, laidOut)
+import Test.Features.LayoutClosingAngle (closingAngleSpec)
 import Test.Metrics (descendingMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 closingLabelsSpec ∷ Spec Unit
 closingLabelsSpec = describe "G2e1 mixed closing labels" do
-  it "binds both gap floors and uses each label's ink descent" $ deferred \_ →
-    do
-      map labelFacts (draw unit) `shouldEqual` Right (Just expected)
+  it "uses even gaps and slides the long label to the exact clearance"
+    $ deferred \_ →
+        map labelFacts (draw unit) `shouldEqual` Right (Just expected)
+  closingAngleSpec
   it "centers three correlative spans and draws exactly the frame extensions"
     $ deferred \_ → do
         map correlativeSpans
@@ -46,15 +48,18 @@ closingLabelsSpec = describe "G2e1 mixed closing labels" do
           (drawnDiagram fixtureSettings (diagram OpeningAndClosing Nothing))
           `shouldEqual` Right (Just true)
   where
-  -- First gap: advance 1920, far edge 1258, normal clearance gives
-  -- ceil((8 × 1258 + 1750) / 6) = 1969, so gap 5858. Last gap:
-  -- advance 4800, far edge 1558, d = 2369, gap 9538. The total
-  -- 15396 rounds up to 15400 on the 8-unit lattice.
+  -- The long label needs 6811 at the gentle slope, so two gaps
+  -- exceed 7.4 × 1120. With the steep arms its far edge of 1558
+  -- needs ceil((112 × 1558 + 65 × 275) / 66) = 2915 below the
+  -- corner. Its room is 4800 + 2915 + 175, rounded up to 7896
+  -- on the 56-unit lattice. The short label clears at the center.
   expected =
-    { firstGap: big 5858
-    , lastGap: big 9542
+    { firstGap: big 7896
+    , lastGap: big 7896
     , firstInset: big 138
     , lastInset: big 438
+    , firstDepth: big 2988
+    , lastDepth: big 2915
     , firstClear: true
     , lastClear: true
     }
@@ -92,6 +97,8 @@ type Facts =
   , lastGap ∷ BigInt
   , firstInset ∷ BigInt
   , lastInset ∷ BigInt
+  , firstDepth ∷ BigInt
+  , lastDepth ∷ BigInt
   , firstClear ∷ Boolean
   , lastClear ∷ Boolean
   }
@@ -111,22 +118,26 @@ labelFacts drawing = do
     , lastGap: bottom - middleY
     , firstInset: xOf first.start - x
     , lastInset: xOf last.start - x
+    , firstDepth: yOf first.start - top
+    , lastDepth: bottom - yOf last.start - big 4800
     , firstClear: clear (yOf first.start - top) (xOf first.start + big 1120 - x)
     , lastClear: clear (bottom - yOf last.start - big 4800)
         (xOf last.start + big 1120 - x)
     }
   where
-  -- Five times the perpendicular distance equals 3d − 4x, and
-  -- half the 150-unit arm stroke plus the hair is 175.
-  clear depth far = big 3 * depth - big 4 * far >= big 875
+  -- Twice the perpendicular distance scaled by 65 is 66d − 112x.
+  -- Twice the margin is two hairs plus the 75-unit arm stroke.
+  clear depth far = big 66 * depth - big 112 * far >= big 17875
 
 big ∷ Int → BigInt
 big = BigInt.fromInt
 
 -- | The common span is 8640 (elephants) plus two insets of 560.
 -- | The correlative's inner line reaches the joiner another 138 beyond
--- | the span. Each outer line ends at the closing apex less the arm's
--- | run: three quarters of its vertical distance from the apex.
+-- | the span. The rooms are 4190 and 5150, so the frame takes steep
+-- | arms. The 9340-unit depth rounds to 9408 on the even lattice, for
+-- | gaps of 4190 and 5218. The outer lines end 33/56 of their height
+-- | from the apex.
 correlativeSpans ∷ Drawing → Maybe Boolean
 correlativeSpans drawing = do
   joiner ← Array.head (joinersOf drawing)
@@ -135,11 +146,14 @@ correlativeSpans drawing = do
   let end = xOf joiner.from - big 138
   let start = end - big 9760
   pure
-    ( Array.all (centered start end) lines && Array.all
-        (extension apex.to start end)
-        lines
+    ( Array.all (centered start end) lines
+        && Array.all
+          (extension apex.to start end)
+          lines
+        && correlativeGaps lines
     )
   where
+  correlativeGaps lines = map _.height lines == map big [ -4704, -514, 4704 ]
   closingArm joiner segment = isSlanted segment
     && yOf segment.from == yOf joiner.from
     && xOf segment.to > xOf segment.from
@@ -148,7 +162,10 @@ correlativeSpans drawing = do
     else endsAtArm apex line
     where
     joiner = end + big 138
-  endsAtArm apex line = line.right == xOf apex - armRun (yOf apex) line
+  endsAtArm apex line = line.right == xOf apex - steepRun (yOf apex) line
+  steepRun apex line = big 33 * max distance (negate distance) / big 56
+    where
+    distance = line.height - apex
 
 -- | In a both-sided fork, the common start is 138 after its opening
 -- | joiner. The closing arms and every line end at S + 9760. The

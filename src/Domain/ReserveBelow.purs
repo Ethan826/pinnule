@@ -30,6 +30,7 @@ module Domain.ReserveBelow
   , nothingReserved
   , droppedClear
   , droppedClearGeneral
+  , evenGapClear
   ) where
 
 import Prelude
@@ -112,6 +113,26 @@ droppedClear spacing stacked piece from
 -- | does (the tests pin it).
 droppedClearGeneral ∷ Spacing → Array Stacked → Piece → Units → Units
 droppedClearGeneral = searched
+
+-- | The first gap where three pieces clear at depths 0, g and 2g.
+-- | Each pair has one or two gaps of separation. Once g reaches the
+-- | greatest of the three pair bounds, each lower piece is wholly left
+-- | of the upper in the shear, so all three pairs clear.
+evenGapClear ∷ Spacing → Piece → Piece → Piece → Units → Units
+evenGapClear spacing first middle last least =
+  if reservesNothing [ atZero first, atZero middle ] last then least
+  else firstClear least
+  where
+  bound = max (boundBetween first middle)
+    (max (boundBetween first last) (boundBetween middle last))
+  boundBetween above below = boundOf spacing.gap [ atZero above ] below
+  atZero piece = { piece, depth: mempty }
+  firstClear depth
+    | depth >= bound || clears depth = depth
+    | otherwise = firstClear (stepOn spacing depth)
+  clears depth = not (raysMet spacing.gap placed)
+    where
+    placed = [ first, lowered depth middle, lowered (depth <> depth) last ]
 
 -- | Whether neither the piece nor any stacked before it has a ray.
 reservesNothing ∷ Array Stacked → Piece → Boolean

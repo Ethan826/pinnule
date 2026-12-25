@@ -110,6 +110,7 @@ armAcross _ = do
 closingFrame ∷ Frame
 closingFrame =
   { slope: threeFour
+  , lightArm: Nothing
   , lines: [ lineAt (-400), lineAt 400 ]
   , joiner: { x: fromInt 2800, top: fromInt (-400), bottom: fromInt 400 }
   , opening: Nothing

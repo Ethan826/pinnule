@@ -89,7 +89,13 @@ reachMatchesPolygon x y width = map actual allSlopes === map expected allSlopes
 
 tableFor ∷ Slope → SlopeTable
 tableFor slope =
-  { shared: slope, forkArm: slope, complementTick: slope, phraseFigure: slope }
+  { shared: slope
+  , forkArm: slope
+  , gentleForkArm: slope
+  , steepForkArm: slope
+  , complementTick: slope
+  , phraseFigure: slope
+  }
 
 at ∷ Int → Int → Point
 at x y = Point { x: fromInt x, y: fromInt y }

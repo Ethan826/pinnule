@@ -39,6 +39,10 @@ import Features.Layout.ForkLabels
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
+import Test.Features.LayoutClosingGaps (closingGapsSpec)
+import Test.Features.LayoutClosingRooms (closingRoomsSpec)
+import Test.Features.LayoutClosingStack (closingStackSpec)
+import Test.Features.LayoutClosingSlope (closingSlopeSpec)
 import Test.Features.LayoutForkSlopeDraw (forkSlopeDrawSpec)
 import Test.Features.LayoutForkSlopeFlow (forkSlopeFlowSpec)
 import Test.Features.LayoutForkSlopeLabels (forkSlopeLabelsSpec)
@@ -62,6 +66,10 @@ spacing =
 layoutForkSpacingSpec ∷ Spec Unit
 layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
   smallGroup layoutForkStackLeast
+  closingStackSpec
+  closingSlopeSpec
+  closingRoomsSpec
+  closingGapsSpec
   forkSlopeStackSpec
   forkSlopeLabelsSpec
   forkSlopeDrawSpec

@@ -110,8 +110,8 @@ advanceIn ∷ TextMetrics → String → Maybe BigInt
 advanceIn metrics text =
   toBigInt <<< lengthUnits <$> hush (metrics.advance text)
 
--- | G2e1 ruling 5, independently from the layout's label measurement.
--- | The ink rises one tall letter and falls to the deepest glyph.
+-- | A closing-fork label's ink box rises one tall letter and falls
+-- | to the deepest glyph, independently of layout's label measurement.
 inkMetrics ∷ TextMetrics → String → TextMetrics
 inkMetrics metrics text = metrics
   { ascent = metrics.tallLetter, descent = inkDepth }

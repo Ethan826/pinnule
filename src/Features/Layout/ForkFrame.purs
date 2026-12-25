@@ -20,13 +20,16 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.FunctorWithIndex (mapWithIndex)
-import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing, maybe)
 import Domain.Diagram (Sides(..), closes, opens)
-import Domain.Geometry (Units, fromInt, negateUnits)
+import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
+import Domain.Primitive (Stroke, strokeWidth)
 import Domain.Slope (Slope)
 import Features.Layout.ForkApex (apexBound, armRun)
+import Features.Layout.ForkArm (StackedFork, stackDetails)
 import Features.Layout.ForkLabels
-  ( Box
+  ( ArmClearance(..)
+  , Box
   , Label
   , Link
   , PlacedLabel
@@ -37,7 +40,8 @@ import Features.Layout.ForkLabels
   , linkBox
   , linkOf
   , roomFor
-  , closingRoom
+  , armDepth
+  , closingRoomAt
   )
 import Features.Layout.ForkLines (Edges, Line, Span, Strip) as ForkLines
 import Features.Layout.ForkLines (Edges, Line, Span, Strip, linesOf)
@@ -46,6 +50,7 @@ import Features.Layout.ForkStack (apexDepth, lineHeights)
 -- | Everything a fork places besides its conjuncts.
 type Frame =
   { slope ∷ Slope
+  , lightArm ∷ Maybe Stroke
   , lines ∷ Array Line
   , joiner ∷ { x ∷ Units, top ∷ Units, bottom ∷ Units }
   , opening ∷ Maybe Units
@@ -53,6 +58,8 @@ type Frame =
   , labels ∷ Array PlacedLabel
   , link ∷ Maybe Link
   }
+
+type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
 
 -- | The common edges. A closing joiner meets the span's end, apart
 -- | from a correlative's extended frame (G2e1 rulings 4 and 8).
@@ -83,14 +90,19 @@ stripOf sides edges span = case sides of
 
 -- | The least depth of each gap, including the two closing arm floors
 -- | or the opening and correlative frames' label rooms (G2e1 ruling 6).
-gapRooms ∷ Slope → Spacing → Sides → Array Label → Maybe Label → Array Units
-gapRooms slope spacing sides joiners correlative = mapWithIndex roomAt joiners
+gapRooms ∷ Slope → Spacing → Maybe Stroke → Written → Array Units
+gapRooms slope spacing lightArm { joiners, correlative } =
+  mapWithIndex roomAt joiners
   where
   roomAt index label
-    | sides == Closing && not (isJust correlative) && outerGap index =
-        closingRoom slope spacing label
+    | isJust lightArm && isNothing correlative =
+        closingRoomAt (clearanceAt index) slope arms label
     | otherwise = roomFor spacing (advanceAt index label)
-  outerGap index = index == 0 || index == Array.length joiners - 1
+  arms = withArmWidth spacing lightArm
+  clearanceAt index
+    | Array.length joiners == 1 = BetweenArms
+    | index == 0 || index == Array.length joiners - 1 = BesideArm
+    | otherwise = BetweenLines
   advanceAt index label
     | index == 0 = maybe label.size.advance (widerOf label) correlative
     | otherwise = label.size.advance
@@ -98,33 +110,42 @@ gapRooms slope spacing sides joiners correlative = mapWithIndex roomAt joiners
 
 -- | The frame, from the conjuncts' offsets below the first.
 frameOf
-  ∷ Slope
+  ∷ StackedFork
+  → Maybe Stroke
   → Spacing
   → Sides
   → Edges
   → NonEmptyArray Span
-  → Array Units
-  → { joiners ∷ Array Label, correlative ∷ Maybe Label }
+  → Written
   → Frame
-frameOf slope spacing sides edges spans offsets written =
+frameOf stack lightArm spacing sides edges spans written =
   { slope
+  , lightArm
   , lines: linesOf slope sides edges spans heights apexes
-  , joiner: { x: edges.joiner, top: firstLine, bottom: lastLine }
+  , joiner: { x: edges.joiner, top: negateUnits up, bottom: lastLine }
   , opening: apexes.opening
   , closing: apexes.closing
   , labels: labels.all
   , link: labels.link
   }
   where
-  depth = fromMaybe (fromInt 0) (Array.last offsets)
+  { slope, offsets } = stackDetails stack
   up = apexDepth slope offsets
   heights = lineHeights slope offsets
-  firstLine = negateUnits up
-  lastLine = depth <> negateUnits up
-  labels = placedLabels spacing (opens sides) edges.joiner heights written
-  apexes = apexesOf slope spacing sides (isJust written.correlative) edges up
-    (depth <> negateUnits up)
+  lastLine = fromMaybe mempty (Array.last heights)
+  labels = placedLabels slope arms (opens sides) slide edges.joiner heights
+    written
+  arms = withArmWidth spacing lightArm
+  slide = isJust lightArm && isNothing written.correlative
+    && Array.length written.joiners > 1
+  apexes = apexesOf slope arms sides (isJust written.correlative) edges up
+    lastLine
     (boxesOf spacing labels)
+
+-- | The arm clearance uses the width of the stroke actually drawn.
+withArmWidth ∷ Spacing → Maybe Stroke → Spacing
+withArmWidth spacing arm =
+  spacing { lineWidth = maybe spacing.lineWidth strokeWidth arm }
 
 -- | The boxes the apex keeps clear of: each label's, and the stroke of
 -- | the correlative's line (P2-T04 review round 2, F2).
@@ -135,13 +156,15 @@ boxesOf spacing labels = map labelBox labels.all
 
 -- | The gaps' labels, the correlative and its line.
 placedLabels
-  ∷ Spacing
+  ∷ Slope
+  → Spacing
+  → Boolean
   → Boolean
   → Units
   → Array Units
-  → { joiners ∷ Array Label, correlative ∷ Maybe Label }
+  → Written
   → { all ∷ Array PlacedLabel, link ∷ Maybe Link }
-placedLabels spacing opening joiner heights written =
+placedLabels slope spacing opening slide joiner heights written =
   { all: gaps <> Array.fromFoldable correlative
   , link: linkOf spacing <$> correlative <*> Array.head gaps
   }
@@ -149,14 +172,40 @@ placedLabels spacing opening joiner heights written =
   gaps = Array.catMaybes (mapWithIndex gapAt written.joiners)
   gapAt index label = placedIn index label <$> Array.index heights index
     <*> Array.index heights (index + 1)
-  placedIn _ label above below =
-    gapLabel spacing opening joiner above below label
+  placedIn index label above below = if slide then slid else centered
+    where
+    centered = gapLabel spacing opening joiner above below label
+    slid = slidLabel slope spacing
+      { index, last: Array.length written.joiners - 1, above, below }
+      label
+      centered
   correlative = do
     first ← Array.head gaps
     label ← written.correlative
     above ← Array.index heights 0
     below ← Array.index heights 1
     pure (correlativeLabel spacing opening first above below label)
+
+-- | Tilted arms can force the outside labels closer to the inner lines.
+slidLabel
+  ∷ Slope
+  → Spacing
+  → { index ∷ Int, last ∷ Int, above ∷ Units, below ∷ Units }
+  → Label
+  → PlacedLabel
+  → PlacedLabel
+slidLabel slope spacing gap label centered =
+  centered { start = Point (start { y = y }) }
+  where
+  Point start = centered.start
+  depth = armDepth slope spacing label
+  y
+    | gap.index == 0 = fromUpper
+    | gap.index == gap.last = fromLower
+    | otherwise = start.y
+  fromUpper = max start.y (gap.above <> depth)
+  fromLower = min start.y
+    (gap.below <> negateUnits (label.size.advance <> depth))
 
 -- | Opening and correlative apexes clear their label boxes. An ordinary
 -- | closing apex stands one arm's run after the common span.

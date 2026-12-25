@@ -13,12 +13,15 @@ import Data.Either (either)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..))
 import Data.String (Pattern(..), split)
+import Domain.Diagram (Sides(..))
 import Domain.Diagram.Labels (diagramLabels)
 import Domain.Grammar (Analysis)
+import Domain.Grammar.Coordination (Joiner(..))
 import Domain.Primitive (Primitive(..))
 import Effect.Aff (Aff)
 import Features.Layout.Style (Style)
 import Features.Notation (diagrams)
+import Features.Notation.Slants (gapWith)
 import Test.Analyses (validated)
 import Test.CompoundAnalyses
   ( anxiousWives
@@ -39,6 +42,7 @@ import Test.CorpusAnalyses
   )
 import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnWith, garamondSettings, withGaramond)
+import Test.LayoutDiagrams (slotOf)
 import Test.NameAnalyses
   ( aFoolsBolt
   , bodyOfNapoleon
@@ -64,11 +68,17 @@ diagramLabelsSpec = describe "Domain.Diagram.Labels" do
     $ deferred \_ →
         withGaramond (garamondSettings unit) \_ style →
           for_ analyses (labeledAsDrawn style)
-  it "lists the understood joiner of S01 in its parentheses" $ deferred \_ →
+  it "lists the understood joiner of S01 as x" $ deferred \_ →
     either (fail <<< show) holdsUnderstood (validated anxiousWives)
+  it "keeps parentheses on forks with an opening side" $ deferred \_ →
+    map gapText [ Opening, OpeningAndClosing ] `shouldEqual`
+      [ "(and)", "(and)" ]
   where
+  gapText sides =
+    (gapWith sides conjunct { joiner: Understood "and", item: "John" }).joiner
+  conjunct word = { first: slotOf word [], rest: [] }
   holdsUnderstood valid =
-    Array.elem "(and)" (allLabels valid) `shouldEqual` true
+    Array.elem "x" (allLabels valid) `shouldEqual` true
   allLabels valid =
     Array.concatMap diagramLabels (NonEmptyArray.toArray (diagrams valid))
 

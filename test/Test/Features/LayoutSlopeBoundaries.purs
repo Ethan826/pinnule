@@ -76,6 +76,8 @@ boundarySpec slope = describe (show run <> "/" <> show fall) do
   table =
     { shared: slope
     , forkArm: slope
+    , gentleForkArm: slope
+    , steepForkArm: slope
     , complementTick: slope
     , phraseFigure: slope
     }

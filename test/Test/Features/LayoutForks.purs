@@ -1,9 +1,9 @@
 -- | Corpus forks, with the fixed reference metric (P2-T04 ruling 4).
--- |
 -- | - C17: the subject closes into the divider; the predicate opens after
 -- |   it and closes before the object divider; the object opens after
 -- |   that; one joiner per fork, the predicate's on its opening side, the
--- |   subject's on its closing side; every arm runs along (3, ±4).
+-- |   subject's on its closing side. The subject's arms are gentle and
+-- |   the arms of its two opening forks run along (3, ±4).
 -- | - C19 and S01: only the outer conjuncts have arms; an inner line ends
 -- |   at the joiner; "Every" and "Anxious" hang between the subject's apex
 -- |   and the divider, and C19's phrase between the object divider and the
@@ -36,7 +36,7 @@ import Test.CompoundAnalyses
 import Test.Deferred (deferred)
 import Test.ForkReading
   ( armRuns
-  , closingCorners
+  , closingArms
   , crossingUprights
   , dashedLevels
   , joinersOf
@@ -90,7 +90,7 @@ layoutForksSpec = describe "Features.Layout, forks worked" do
   bothSides = Just { subject: true, predicate: true }
   c11Link = { length: BigInt.fromInt 800, fromAnd: hair, toBoth: hair }
   correlated = { downward: true, apexSide: Just true, linked: true }
-  armCount drawing = Array.length (closingCorners drawing)
+  armCount drawing = Array.length (closingArms drawing)
   innerEndsAtJoiner drawing =
     map (endsAt drawing) (Array.head (joinersOf drawing))
   objectsBelow drawing = Array.mapMaybe (clearBelowLine drawing)
@@ -127,7 +127,7 @@ c17Facts drawing =
   , armsAlongThreeFour: all threeFour (armRuns drawing)
   }
   where
-  closingApexes = Array.nub (map (xOf <<< _.to) (closingCorners drawing))
+  closingApexes = Array.nub (map (xOf <<< _.to) (closingArms drawing))
   subjectDividers = map (xOf <<< _.from) (crossingUprights drawing)
   objectDividers = map (xOf <<< _.from) (standingUprights drawing)
   opening = Array.sort (map (xOf <<< _.from) (upperOpeningCorners drawing))
@@ -139,7 +139,7 @@ joinerSides ∷ Drawing → Maybe { subject ∷ Boolean, predicate ∷ Boolean }
 joinerSides drawing = do
   subjectJoiner ← Array.index joiners 0
   predicateJoiner ← Array.index joiners 1
-  subjectApex ← Array.head (map (xOf <<< _.to) (closingCorners drawing))
+  subjectApex ← Array.head (map (xOf <<< _.to) (closingArms drawing))
   opening ← Array.head opens
   closing ← Array.head (map (xOf <<< _.to) (risingSegments drawing))
   pure
@@ -161,7 +161,7 @@ endsAt drawing joiner = Array.any atJoiner (levelSolid drawing)
 sharedBetween ∷ String → Drawing → Boolean
 sharedBetween word drawing = maybe false within do
   label ← labelNamed word drawing
-  apex ← Array.head (map (xOf <<< _.to) (closingCorners drawing))
+  apex ← Array.head (map (xOf <<< _.to) (closingArms drawing))
   divider ← Array.head (map (xOf <<< _.from) (crossingUprights drawing))
   pure { x: xOf label.start, apex, divider }
   where

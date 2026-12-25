@@ -41,6 +41,7 @@ module Features.Layout.ForkStack
   , stackedOffsets
   , stackedClear
   , stackedClosing
+  , stackedEvenThree
   , onLattice
   , latticeStep
   , apexDepth
@@ -67,6 +68,7 @@ import Domain.ReserveBelow
   ( Piece
   , Step
   , droppedClear
+  , evenGapClear
   , nothingReserved
   , unitStep
   )
@@ -119,6 +121,28 @@ stackedClear slope = stackedWith slope false
 -- | number of lattice steps below the first, including the ray search.
 stackedClosing ∷ Slope → Units → Array StackedClear → Array Units
 stackedClosing slope = stackedWith slope true
+
+-- | G3b ruling 5: the least common gap in whole falls for three lines.
+-- | Both adjacent pairs must fit at one gap and the outer pair at two.
+stackedEvenThree
+  ∷ Slope
+  → Units
+  → StackedClear
+  → StackedClear
+  → StackedClear
+  → Array Units
+stackedEvenThree slope hair first middle last = [ mempty, gap, gap <> gap ]
+  where
+  gap = evenGapClear { gap: hair, step: latticeStepping slope }
+    first.reserved
+    middle.reserved
+    last.reserved
+    least
+  least = onLattice slope (max (fromInt (latticeStep slope)) needed)
+  needed = max adjacent remote
+  adjacent = max (pair first middle) (max (pair middle last) middle.least)
+  remote = divideRoundingUp (max (pair first last) last.least) 2
+  pair above below = fitBelow hair above.room above.columns below.columns
 
 -- | How far below the first line the apex stands, given the conjuncts'
 -- | offsets below the first: halfway to the last, rounded down onto the

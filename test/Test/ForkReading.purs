@@ -7,7 +7,10 @@ module Test.ForkReading
   , cornersOf
   , labelsIn
   , labelNamed
-  , closingCorners
+  , closingArms
+  , armsMeeting
+  , closingTriangle
+  , isPrintArm
   , upperOpeningCorners
   , risingSegments
   , crossingUprights
@@ -64,12 +67,35 @@ labelNamed word drawing = Array.find named (labelsIn drawing)
   where
   named label = label.text == word
 
--- | A closing fork's outer lines: level, then down or up to the apex.
-closingCorners ∷ Drawing → Array Corner
-closingCorners drawing = Array.filter closing (cornersOf drawing)
+-- | Standalone closing arms meet at a common right-hand point.
+closingArms ∷ Drawing → Array Segment
+closingArms drawing = Array.filter (armsMeeting strokes) strokes
   where
-  closing corner = yOf corner.from == yOf corner.corner
-    && yOf corner.corner /= yOf corner.to
+  strokes = segmentsOf drawing
+
+-- | Check an arm's exact direction and find its reflection in the apex.
+armsMeeting ∷ Array Segment → Segment → Boolean
+armsMeeting strokes arm = isPrintArm arm && Array.any reflected strokes
+  where
+  reflected other = solid other && arm.to == other.to
+    && xOf arm.from == xOf other.from
+    && yOf arm.from /= yOf other.from
+    && yOf arm.from + yOf other.from == yOf arm.to + yOf arm.to
+
+-- | Read an ordinary closing triangle from its dashed side and its arms.
+closingTriangle ∷ Array Segment → Segment → Maybe Point
+closingTriangle arms joiner = do
+  upper ← Array.find ((_ == joiner.from) <<< _.from) arms
+  lower ← Array.find ((_ == joiner.to) <<< _.from) arms
+  if upper.to == lower.to then Just upper.to else Nothing
+
+isPrintArm ∷ Segment → Boolean
+isPrintArm arm = solid arm && run.x > zero && fall > zero
+  && (run.x * big 21 == fall * big 20 || run.x * big 56 == fall * big 33)
+  where
+  run = runOf arm.from arm.to
+  fall = absolute run.y
+  big = BigInt.fromInt
 
 -- | An opening fork's upper arm: rising from the apex to its line.
 upperOpeningCorners ∷ Drawing → Array Corner
@@ -77,12 +103,13 @@ upperOpeningCorners drawing = Array.filter rising (cornersOf drawing)
   where
   rising corner = yOf corner.corner < yOf corner.from
 
--- | Solid strokes rising to the right: a fork's closing lower arm.
+-- | Separate rising strokes of forks that also open.
 risingSegments ∷ Drawing → Array Segment
 risingSegments drawing = Array.filter rising (segmentsOf drawing)
   where
   rising segment = solid segment && yOf segment.to < yOf segment.from
     && xOf segment.to > xOf segment.from
+    && threeFour (runOf segment.from segment.to)
 
 -- | Solid uprights crossing y = 0: subject dividers.
 crossingUprights ∷ Drawing → Array Segment

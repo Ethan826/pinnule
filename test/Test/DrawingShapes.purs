@@ -38,7 +38,14 @@ import Domain.Primitive
 import Domain.TextMetrics (TextMetrics, lengthUnits)
 import Test.CurveShapes (curveEnvelope)
 import Test.Metrics (advanceIn, inkMetrics)
-import Test.ForkReading (closingCorners, joinersOf, dashedLevels, xOf, yOf)
+import Test.ForkReading
+  ( closingArms
+  , closingTriangle
+  , joinersOf
+  , dashedLevels
+  , xOf
+  , yOf
+  )
 import Test.Overlap
   ( Polygon
   , interiorsMeet
@@ -126,13 +133,12 @@ metricsFor metrics drawing label =
     inkMetrics metrics label.text
   else metrics
   where
-  corners = closingCorners drawing
+  arms = closingArms drawing
   inside joiner = fromMaybe false do
-    upper ← Array.find ((_ == joiner.from) <<< _.corner) corners
-    lower ← Array.find ((_ == joiner.to) <<< _.corner) corners
+    apex ← closingTriangle arms joiner
     pure
-      ( upper.to == lower.to && between joiner upper.to label.start
-          && not (Array.any (linked joiner upper.to) (dashedLevels drawing))
+      ( between joiner apex label.start
+          && not (Array.any (linked joiner apex) (dashedLevels drawing))
       )
   between joiner apex point = xOf point > xOf joiner.from
     && xOf point < xOf apex

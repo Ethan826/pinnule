@@ -90,7 +90,7 @@ instance Show Part where
 -- | stand for by arms, with a dashed joiner carrying the conjunctions
 -- | (notation reference, sections 2.13 and 2.14).
 type Fork =
-  { -- | How heavy the conjunct lines and the arms are drawn: `Primary`
+  { -- | How heavy the conjunct lines are drawn: `Primary`
     -- | for "James" and "John" in "James and John study." (section 2,
     -- | "Line weight").
     role ∷ Role
@@ -102,11 +102,10 @@ type Fork =
     sides ∷ Sides
   , -- | The top conjunct: "James" in "James and John study." (2.13).
     first ∷ Conjunct
-  , -- | Each later conjunct with the label of the gap before it, a
-    -- | conjunction as written or an understood one in parentheses:
-    -- | "and" and "John" in the same sentence; "(and)" before "sisters"
-    -- | in "Anxious wives, sisters, and mothers wait." (2.13, owner
-    -- | decision 8).
+  , -- | Each later conjunct with the label of the gap before it:
+    -- | "and" before "John", or "x" before "sisters" in
+    -- | "Anxious wives, sisters, and mothers wait." On an opening
+    -- | fork an understood conjunction is written in parentheses.
     rest ∷ NonEmptyArray { joiner ∷ String, conjunct ∷ Conjunct }
   , -- | The correlative, if there is one: "Both" in "Both friend and foe
     -- | applauded." (section 2.14).

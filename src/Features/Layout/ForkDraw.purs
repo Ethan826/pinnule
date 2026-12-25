@@ -1,7 +1,6 @@
 -- | What a fork draws besides its merged segment (P2-T04 ruling 4), from
 -- | its frame (`Features.Layout.ForkFrame`): each conjunct lowered to its
--- | line, each line, each outer line turning into its arm at a mitered
--- | corner (`Domain.Primitive`, `Corner`), the dashed joiner, the labels
+-- | line, each line and arm, the dashed joiner, the labels
 -- | reading down the page and the correlative's dashed line. Every stroke
 -- | and label is a shape of the body's extent, so the clause's fit and the
 -- | clearance oracle see them as they see any other (ruling 4).
@@ -27,6 +26,7 @@ import Domain.Primitive
   ( Corner
   , Primitive(..)
   , Segment
+  , Stroke
   , cornerBounds
   , downward
   , segmentBounds
@@ -42,8 +42,8 @@ import Features.Layout.StrokePolygon (strokePolygonWith)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 import Features.Layout.TextBox (uprightBoundsBox, uprightTextPolygon)
 
--- | The roles of a fork's lines and arms, and of its joiner and a
--- | correlative's line.
+-- | The roles of the conjunct lines and of the joiner and correlative
+-- | link. An arm drawn separately takes its own stroke from the frame.
 type Roles = { role ∷ Role, joinerRole ∷ Role }
 
 -- | A drawn piece: its box, its primitives and its exact shapes.
@@ -86,19 +86,22 @@ pieces style roles frame = do
   line = lineStretches style roles.role frame
   labels = map (labelPiece style) frame.labels
 
--- | A line in its pieces, less its gaps: an inner line's each a level
--- | stroke; an outer line's first turning from the opening apex's arm and
--- | its last into the closing apex's arm, the second a stroke of its own
--- | when the line has both.
+-- | A line in its pieces, less its gaps. A light arm joins the square
+-- | end of an outer line. An opening fork turns its outer lines at the
+-- | opening arm and adds a closing arm when the frame has that side.
 lineStretches ∷ Style → Role → Frame → Line → Either LayoutFailure (Array Piece)
 lineStretches style role frame line =
   traverse (uncurry pieceAt) (Array.mapWithIndex Tuple stretches)
   where
   stretches = linePieces line.from line.to line.gaps
   lastIndex = Array.length stretches - 1
-  pieceAt index stretch = stretchPiece frame.slope style role (apexesAt index)
-    (pointsOf stretch)
-  apexesAt index = { opening: openingAt index, closing: closingAt index }
+  pieceAt index stretch =
+    stretchPiece frame.slope style role (apexesAt index) (pointsOf stretch)
+  apexesAt index =
+    { opening: openingAt index
+    , closing: closingAt index
+    , light: frame.lightArm
+    }
   openingAt index
     | line.outer && index == 0 = frame.opening
     | otherwise = Nothing
@@ -113,34 +116,41 @@ stretchPiece
   ∷ Slope
   → Style
   → Role
-  → { opening ∷ Maybe Units, closing ∷ Maybe Units }
+  → { opening ∷ Maybe Units, closing ∷ Maybe Units, light ∷ Maybe Stroke }
   → { from ∷ Point, to ∷ Point }
   → Either LayoutFailure Piece
 stretchPiece slope style role apexes stretch =
-  case apexes.opening, apexes.closing of
-    Just opening, Nothing → cornered (apexAt opening) from to
-    Nothing, Just closing → cornered from to (apexAt closing)
-    Just opening, Just closing → bothArms opening closing
-    Nothing, Nothing → straight slope (level style role from to)
+  case apexes.opening, apexes.closing, apexes.light of
+    Nothing, Just closing, Just light → lightArm closing light
+    Just opening, Nothing, _ → cornered (apexAt opening) from to
+    Nothing, Just closing, _ → cornered from to (apexAt closing)
+    Just opening, Just closing, _ → bothArms opening closing
+    Nothing, Nothing, _ → line
   where
   from = stretch.from
   to = stretch.to
   apexAt x = Point { x, y: fromInt 0 }
+  line = straight slope (level style role from to)
+  lightArm closing light = do
+    piece ← line
+    withArm slope piece { from: to, to: apexAt closing, stroke: light }
   bothArms opening closing = do
     piece ← cornered (apexAt opening) from to
-    withArm piece (level style role to (apexAt closing))
-  stroke = strokeFor style role
+    withArm slope piece (level style role to (apexAt closing))
   cornered start at end =
-    cornerPiece slope { from: start, corner: at, to: end, stroke }
-  withArm piece segment = do
-    polygon ← strokePolygon slope segment
-    pure
-      ( piece
-          { bounds = piece.bounds <> segmentBounds segment
-          , primitives = Array.snoc piece.primitives (SegmentPrimitive segment)
-          , shapes = Array.snoc piece.shapes polygon
-          }
-      )
+    cornerPiece slope
+      { from: start, corner: at, to: end, stroke: strokeFor style role }
+
+withArm ∷ Slope → Piece → Segment → Either LayoutFailure Piece
+withArm slope piece segment = do
+  polygon ← strokePolygon slope segment
+  pure
+    ( piece
+        { bounds = piece.bounds <> segmentBounds segment
+        , primitives = Array.snoc piece.primitives (SegmentPrimitive segment)
+        , shapes = Array.snoc piece.shapes polygon
+        }
+    )
 
 -- | The joiner, from the first line to the last.
 joinerPiece ∷ Style → Role → Frame → Either LayoutFailure Piece

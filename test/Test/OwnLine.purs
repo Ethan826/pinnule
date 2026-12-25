@@ -45,6 +45,7 @@ import Domain.Primitive
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
+import Test.ForkReading (armsMeeting)
 
 type Vector = { x ∷ BigInt, y ∷ BigInt }
 
@@ -100,7 +101,10 @@ continuingFrom segments hanging found frontier =
   seen position = Array.elem position hanging || Array.elem position found
   next = Array.catMaybes (Array.mapWithIndex runsOn segments)
   runsOn position segment =
-    guard (not (seen position) && runsOnFrom ends segment) $> position
+    guard
+      ( not (seen position) && runsOnFrom ends segment
+          && not (armsMeeting segments segment)
+      ) $> position
 
 -- | Whether the stroke runs down along (33, 56) from one of the points.
 runsOnFrom ∷ Array Point → Segment → Boolean
@@ -115,7 +119,10 @@ positionsHangingFrom segments own =
   Array.catMaybes (Array.mapWithIndex positionIfHanging segments)
   where
   positionIfHanging position segment =
-    guard (hangsFrom own segment || isWholePhraseSlant segments own segment)
+    guard
+      ( (hangsFrom own segment || isWholePhraseSlant segments own segment)
+          && not (armsMeeting segments segment)
+      )
       $> position
 
 -- | The rising side of the whole-phrase figure joins the object's line

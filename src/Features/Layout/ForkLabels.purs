@@ -1,5 +1,5 @@
 -- | A fork's joiner labels and its correlative (P2-T04 ruling 4): each
--- | gap's conjunction, or "(and)" for an understood one, written reading
+-- | gap's conjunction written reading
 -- | down the page, (0, 1), in its gap between the joiner and the apex;
 -- | the correlative written the same way on the apex side of the first
 -- | gap's conjunction, joined to it by a short dashed line at right
@@ -14,7 +14,8 @@
 -- |   ruling R2 (b)), and a hair at each end of it, beyond the
 -- |   conjunction's box;
 -- | - for a closing fork without a correlative, the box is the ink and
--- |   the first and last gaps keep it clear of the arms (G2e1 R5, R6);
+-- |   the first and last gaps keep it clear of the light arms, sliding
+-- |   labels inward in a fork of three or more (G3b rulings 4–7);
 -- | - otherwise the apex stands as near the joiner as lets every box, and
 -- |   the stroke of the correlative's line, lie a hair beyond each arm's
 -- |   stroke, measured at right angles to the arm's line, and each arm
@@ -27,6 +28,9 @@ module Features.Layout.ForkLabels
   , Box
   , roomFor
   , closingRoom
+  , closingRoomAt
+  , ArmClearance(..)
+  , armDepth
   , gapLabel
   , correlativeLabel
   , linkOf
@@ -75,6 +79,9 @@ type Link = { y ∷ Units, from ∷ Units, to ∷ Units }
 -- | A box by its least and greatest corners.
 type Box = { least ∷ Point, greatest ∷ Point }
 
+-- | The number of corners adjacent to a gap.
+data ArmClearance = BetweenArms | BesideArm | BetweenLines
+
 -- | How deep a gap must be for a label of the advance given between its
 -- | lines: the advance, a hair and half a line above and below it.
 roomFor ∷ Spacing → Units → Units
@@ -84,14 +91,32 @@ roomFor spacing advance =
 -- | G2e1 ruling 6. Twice the depth at which the arm clears the
 -- | label's far edge, plus the advance centered in that gap.
 closingRoom ∷ Slope → Spacing → Label → Units
-closingRoom slope spacing label = max ordinary
-  (label.size.advance <> times 2 depth)
+closingRoom = closingRoomAt BetweenArms
+
+-- | G3b ruling 4: one line margin for each side that has no arm.
+closingRoomAt ∷ ArmClearance → Slope → Spacing → Label → Units
+closingRoomAt clearance slope spacing label = max ordinary armed
   where
-  ordinary = roomFor spacing label.size.advance
+  advance = label.size.advance
+  ordinary = roomFor spacing advance
+  depth = armDepth slope spacing label
+  lineMargin = spacing.hair <> spacing.halfLine
+  armed = case clearance of
+    BetweenArms → betweenArms
+    BesideArm → besideArm
+    BetweenLines → ordinary
+  betweenArms = advance <> times 2 depth
+  besideArm = advance <> depth <> lineMargin
+
+-- | The distance from a corner that clears the far edge of the label.
+-- | The full normal-clearance inequality is rounded once (G3b ruling 4).
+armDepth ∷ Slope → Spacing → Label → Units
+armDepth slope spacing label =
+  divideRoundingUp (times (2 * fall) far <> armMargin slope spacing)
+    (2 * run)
+  where
   far = spacing.halfJoiner <> spacing.hair <> widthOf label.size
   { fall, run } = dimensions slope
-  depth = divideRoundingUp (times (2 * fall) far <> armMargin slope spacing)
-    (2 * run)
 
 -- | Twice the perpendicular clearance from the arm's center, scaled by
 -- | its length. The clearance includes half the stroke width and a hair.
