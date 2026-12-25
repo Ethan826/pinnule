@@ -46,7 +46,8 @@ commit, normally in CI.
 work on the owner's machine slows them and spoils the checks that read a
 clock. The coordinator pushes the commit to a `ci/` branch, waits for all
 three jobs to pass, then fast-forwards `main` to that same commit, without
-a merge commit. A red job is a failure to fix, never one to rerun until it
+a merge commit. A push to `main` starts no run, so nothing goes to `main`
+that has not passed on a `ci/` branch. A red job is a failure to fix, never one to rerun until it
 passes. The repository is public, so whatever a `ci/` branch holds is
 published. Agents in a tarlatan session never push; they run the tests
 below.

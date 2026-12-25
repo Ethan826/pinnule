@@ -4,7 +4,10 @@ name: ci
 # machine of its own, so that a busy laptop neither slows them nor spoils
 # the checks that read a clock (owner, 2026-12-25). Work is pushed to a
 # ci/ branch; once all three jobs pass on a commit, main fast-forwards to
-# that same commit (AGENTS.md, "Landing through CI").
+# that same commit (AGENTS.md, "Landing through CI"). A push to main runs
+# nothing, so that a commit is not tested twice (owner, 2026-12-25).
+#
+# Blind spot: a commit pushed straight to main is never tested here.
 #
 # Blind spot: `npm run denylist` cannot run here, because its list exists
 # only on the owner's machine. The git hooks run it there before anything
@@ -14,7 +17,7 @@ name: ci
 
 on:
   push:
-    branches: [main, "ci/**"]
+    branches: ["ci/**"]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +25,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   verify:

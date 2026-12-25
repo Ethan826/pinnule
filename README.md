@@ -175,7 +175,7 @@ npm run check    # strict build, formatting, layout, imports, negative
                  # cases, fonts, style, vendored skills
 npm run test     # PureScript specs, the fast tier, and the checks' own tests
 npm run test:slow  # the slow tier
-npm run verify   # all three; CI runs them on every push to main or ci/
+npm run verify   # all three; CI runs them on every push to a ci/ branch
 ```
 
 The architecture and the rules for contributors, people and agents alike,
