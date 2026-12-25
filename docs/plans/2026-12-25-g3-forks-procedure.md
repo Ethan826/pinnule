@@ -245,4 +245,8 @@ its original is steep.
 
 - G3a makes the fork modules take their arms' slope as an argument and
   splits the three that stand near the line limit. No drawing changes.
-- G3b builds this procedure.
+- G3b builds this procedure for forks that only close
+  (`2026-12-25-g3b-closing-forks-arms-task.md`).
+- G3c builds it for forks that open, and moves F9 to 7.4 T. The ledger check
+  refuses an entry under a renamed measure, so the rename waits for the last F9
+  entry to go (coordinator, 2026-12-25).
