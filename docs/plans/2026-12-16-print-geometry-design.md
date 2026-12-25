@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), G2d (`5695d71`) and G2e1, closing forks (`3dfd41d`); G2e2, ports, was closed as not needed on 2026-12-21; G3 is next.
+Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), G2d (`5695d71`) and G2e1, closing forks (`3dfd41d`); G2e2, ports, was closed as not needed on 2026-12-21; G3's procedure is approved (`2026-12-25-g3-forks-procedure.md`), and it moves the height at which arms turn steep, below, to 7.4 measured line to line.
 
 ## Intent
 
