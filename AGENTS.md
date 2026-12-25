@@ -35,7 +35,22 @@ for the geometry to be corrected to the print
 fidelity check against the print, has landed). The plan, each tranche's task file and the deferred work
 are in `docs/plans/2026-11-30-phase-1-plan.md`.
 
-Before any commit, `npm run verify` and `npm run denylist` must pass.
+Before any commit, `npm run denylist` must pass (the git hooks run it).
+Before anything lands on `main`, `npm run verify` must pass on that exact
+commit, normally in CI.
+
+### Landing through CI
+
+`.github/workflows/ci.yml` runs `verify`'s three parts, `check`, `test` and
+`test:slow`, on separate GitHub runners (owner, 2026-12-25), because other
+work on the owner's machine slows them and spoils the checks that read a
+clock. The coordinator pushes the commit to a `ci/` branch, waits for all
+three jobs to pass, then fast-forwards `main` to that same commit, without
+a merge commit. A red job is a failure to fix, never one to rerun until it
+passes. The repository is public, so whatever a `ci/` branch holds is
+published. Agents in a tarlatan session never push; they run the tests
+below.
+
 The tests have two tiers (P2-T04e): run `npm run test`, the fast tier,
 while iterating and once per mutant; run `npm run test:slow` once before
 a handoff and report its result. `verify` runs both.

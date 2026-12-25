@@ -1,0 +1,43 @@
+name: ci
+
+# Runs `npm run verify`'s three parts on GitHub's hosted runners, each on a
+# machine of its own, so that a busy laptop neither slows them nor spoils
+# the checks that read a clock (owner, 2026-12-25). Work is pushed to a
+# ci/ branch; once all three jobs pass on a commit, main fast-forwards to
+# that same commit (AGENTS.md, "Landing through CI").
+#
+# Blind spot: `npm run denylist` cannot run here, because its list exists
+# only on the owner's machine. The git hooks run it there before anything
+# can be pushed.
+#
+# No dependency cache: a fresh install is the check a cache would skip.
+
+on:
+  push:
+    branches: [main, "ci/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [check, test, "test:slow"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.6.0
+      # The versions package.json's "toolchain" names.
+      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
+      - run: npm run ${{ matrix.part }}
