@@ -178,7 +178,7 @@ protected path, or the purpose of a denied command such as git commit,
 push or config) is a stop, as the baseline below says (tarlatan owner's
 ruling, 2026-12-01).
 
-<!-- agent-baseline:start v3 -->
+<!-- agent-baseline:start v5 -->
 ## Agent baseline
 
 These rules hold in every session and every subagent. They live here
@@ -193,6 +193,10 @@ change that file and reinstall.
   of fixing it keeps the failure. Treat each check as a floor: never
   loosen a tolerance, weaken an assertion or delete a test to get green
   (root-cause-debugging).
+- When a check, a review or the user finds a defect, ask at once why it
+  got through: which rule, skill or gate should have caught it, and why
+  it did not. Say so in your report, and fix that cause as well as the
+  instance (root-cause-debugging).
 - Never use an escape hatch: no lint-disable or type-checker suppression
   comments, no casts or non-null assertions to silence the compiler, no
   skipped or focused tests, no new allowlist entries, and no edits to
@@ -204,6 +208,14 @@ change that file and reinstall.
   notice, go to the human.
 - Run the command that proves a claim before you make the claim
   (verify-before-claiming).
+- You must run the humanized-prose-review skill on any prose that other
+  people will read (a README, documentation, release notes, a pull request
+  description) before you show it, commit it or paste it into a task. Put
+  the summary line of its linter beside the text. Prose with no summary line
+  has not been reviewed. Running the examples on a page checks its facts,
+  and says nothing about whether a reader can follow it. For a commit
+  message, you must run the linter, with `--plain`. Where the skill is not
+  installed, say that the prose is unreviewed.
 - Stage explicit paths, never a directory. Leave the user's untracked
   files alone; they are the user's work in progress.
 - Never push, publish or file anything remotely without an explicit OK
