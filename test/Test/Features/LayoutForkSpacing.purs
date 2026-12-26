@@ -50,8 +50,10 @@ import Test.Features.LayoutForkSlopeLabels (forkSlopeLabelsSpec)
 import Test.Features.LayoutForkSlopeStack (forkSlopeStackSpec)
 import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
 import Test.Features.LayoutOpeningFork (openingForkSpec)
+import Test.Features.LayoutOpeningNests (openingNestsSpec)
 import Test.Features.LayoutOpeningAngle (openingAngleSpec)
 import Test.Features.LayoutOpeningSlants (openingSlantsSpec)
+import Test.Features.LayoutOpeningStack (openingStackSpec)
 import Test.Spec (Spec, describe, it)
 import Test.Tier.FastSampled (smallGroup)
 import Test.Spec.Assertions (shouldEqual)
@@ -79,8 +81,10 @@ layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
   forkSlopeDrawSpec
   forkSlopeFlowSpec
   openingForkSpec
+  openingNestsSpec
   openingAngleSpec
   openingSlantsSpec
+  openingStackSpec
   forkPendingSpec
   it "makes a gap just deep enough for its label, and no shallower"
     $ deferred \_ →

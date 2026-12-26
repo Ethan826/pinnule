@@ -22,7 +22,7 @@ import Features.Layout.Style (strokeFor)
 import Test.Deferred (deferred)
 import Test.Features.LayoutForkSlopeFixtures (ForkSlope, forkSlopes)
 import Test.Generators (at)
-import Test.LayoutFixtures (checkedStyle, fixtureSettings)
+import Test.LayoutFixtures (box, checkedStyle, fixtureSettings)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -42,6 +42,37 @@ drawSpec fixture = describe (show fixture.fall <> " units of fall") do
   it "draws a miter on each stretch of a light line with a gap"
     $ deferred \_ →
         splitCorners fixture `shouldEqual` Right true
+  it "includes both turns of each light polyline in its shapes and bounds"
+    $ deferred \_ →
+        polylineGeometry fixture `shouldEqual` Right
+          { shapes: true, bounds: true }
+
+polylineGeometry
+  ∷ ForkSlope → Either String { shapes ∷ Boolean, bounds ∷ Boolean }
+polylineGeometry fixture = do
+  style ← checkedStyle fixtureSettings
+  let
+    stroke = strokeFor style Secondary
+    frame = (frameOf fixture OpeningAndClosing) { lightArm = Just stroke }
+    corners y =
+      [ { from: at 0 0, corner: at run y, to: at end y, stroke }
+      , { from: at run y, corner: at end y, to: at (end + run) 0, stroke }
+      ]
+  drawn ← lmap show
+    (bodyOf style { role: Secondary, joinerRole: Connector } frame [])
+  miters ← lmap show
+    ( traverse (miterPolygonWith cornerScale fixture.slope)
+        (Array.concatMap corners [ negate fall, fall ])
+    )
+  pure
+    { shapes: Array.length drawn.shapes == 11
+        && Array.all (flip Array.elem drawn.shapes) miters
+    , bounds: drawn.bounds == box (run - 75) (negate fall - 75) (end + 75)
+        (fall + 75)
+    }
+  where
+  { fall, run } = fixture
+  end = 400
 
 splitCorners ∷ ForkSlope → Either String Boolean
 splitCorners fixture = do

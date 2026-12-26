@@ -9,19 +9,19 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (either)
+import Data.Either (Either(..), either)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..))
 import Data.String (Pattern(..), split)
 import Domain.Diagram.Labels (diagramLabels)
-import Domain.Grammar (Analysis)
+import Domain.Grammar (Analysis, Sentence(..))
 import Domain.Grammar.Coordination (Joiner(..))
 import Domain.Primitive (Primitive(..))
 import Effect.Aff (Aff)
 import Features.Layout.Style (Style)
 import Features.Notation (diagrams)
 import Features.Notation.Slants (gapWith)
-import Test.Analyses (validated)
+import Test.Analyses (analysisOf, phrase, validated)
 import Test.CompoundAnalyses
   ( anxiousWives
   , bothFriendAndFoe
@@ -39,9 +39,12 @@ import Test.CorpusAnalyses
   , veryKindly
   , veryQuietly
   )
+import Test.Compounds (coordinatedOf, partOf, predicateOf, single, understood)
+import Test.CoordinatedAnalyses (mentalMoralMuscular)
 import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnWith, garamondSettings, withGaramond)
 import Test.LayoutDiagrams (slotOf)
+import Test.LayoutFixtures (drawn, fixtureSettings)
 import Test.NameAnalyses
   ( aFoolsBolt
   , bodyOfNapoleon
@@ -71,6 +74,17 @@ diagramLabelsSpec = describe "Domain.Diagram.Labels" do
     either (fail <<< show) holdsUnderstood (validated anxiousWives)
   it "uses x for an understood conjunction in a fork gap" $ deferred \_ →
     gapText unit `shouldEqual` "x"
+  it "draws x on a fork that only closes" $ deferred \_ →
+    joinerMarks anxiousWives `shouldEqual` Right [ [ "x" ] ]
+  it "draws x on a fork that only opens" $ deferred \_ →
+    joinerMarks (joinedPredicates "James reads, recites." Nothing)
+      `shouldEqual` Right [ [ "x" ] ]
+  it "draws x on a fork that opens and closes" $ deferred \_ →
+    joinerMarks (joinedPredicates "James reads, recites poems." (Just "poems"))
+      `shouldEqual` Right [ [ "x" ] ]
+  it "writes the understood conjunction on joined modifiers in parentheses"
+    $ deferred \_ →
+        joinerMarks mentalMoralMuscular `shouldEqual` Right [ [ "(and)" ] ]
   where
   gapText _ =
     (gapWith conjunct { joiner: Understood "and", item: "John" }).joiner
@@ -79,6 +93,24 @@ diagramLabelsSpec = describe "Domain.Diagram.Labels" do
     Array.elem "x" (allLabels valid) `shouldEqual` true
   allLabels valid =
     Array.concatMap diagramLabels (NonEmptyArray.toArray (diagrams valid))
+
+joinerMarks ∷ Analysis → Either String (Array (Array String))
+joinerMarks analysis = map (map marks) (drawn fixtureSettings analysis)
+  where
+  marks drawing = Array.filter understoodMark
+    (Array.mapMaybe drawnText drawing.primitives)
+  understoodMark text = text == "x" || text == "(and)"
+
+joinedPredicates ∷ String → Maybe String → Analysis
+joinedPredicates sentence object = analysisOf sentence []
+  (SimpleSentence { subject: noun "James", predicate })
+  where
+  predicate = predicateOf conjuncts (map noun object) []
+  conjuncts = coordinatedOf Nothing (verb "reads")
+    (NonEmptyArray.singleton (understood "and" (verb "recites")))
+  verb word = partOf { words: NonEmptyArray.singleton word, modifiers: [] }
+    Nothing
+  noun word = single (phrase word [])
 
 -- | Every Phase 2 corpus analysis drawn so far.
 analyses ∷ Array Analysis

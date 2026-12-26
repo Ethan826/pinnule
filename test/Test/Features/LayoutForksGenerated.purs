@@ -30,7 +30,8 @@ import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutFixtures (drawn, fixtureSettings)
 import Test.Metrics (referenceMetrics)
-import Test.QuickCheck (Result, quickCheckGen', (===))
+import Test.QuickCheck (Result, mkSeed, quickCheckGen', (===))
+import Test.QuickCheck as QuickCheck
 import Test.QuickCheck.Gen (Gen, randomSample')
 import Test.Sampled (SampledGroup, Sizes, property, sampled)
 import Test.Spec.Assertions (shouldEqual)
@@ -46,6 +47,10 @@ pairSizes = { small: 5, full: 40 }
 reachSizes ∷ Sizes
 reachSizes = { small: 5, full: 20 }
 
+-- | A generated opening fork with a nested correlative link beside it.
+correlativeWitness ∷ Sizes
+correlativeWitness = { small: 1, full: 1 }
+
 -- | The fewest conjuncts every many-conjunct subject has.
 fewestMany ∷ Int
 fewestMany = 5
@@ -60,6 +65,9 @@ layoutForksGenerated =
           reachesMany
       , property pairSizes "bounds and clearance hold with the fixed metric"
           (fixedHolds <$> genPair)
+      , sampled correlativeWitness
+          "reads the opening joiner's x beside a nested correlative"
+          replayCorrelative
       , sampled pairSizes "bounds and clearance hold in EB Garamond"
           garamondProperty
       ]
@@ -71,6 +79,10 @@ layoutForksGenerated =
       `shouldEqual` Array.replicate size true
   garamondProperty runs = withGaramond (garamondSettings unit) \metrics style →
     liftEffect (quickCheckGen' runs (garamondHolds metrics style <$> genPair))
+  replayCorrelative runs = liftEffect
+    ( QuickCheck.quickCheckGenWithSeed (mkSeed 2112436243) runs
+        (fixedHolds <$> genPair)
+    )
 
 -- | A many-conjunct analysis and a random one, checked together.
 genPair ∷ Gen (Tuple Analysis Analysis)

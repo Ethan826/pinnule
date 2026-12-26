@@ -135,7 +135,9 @@ placedText metrics label =
 -- | A printed fork whose joiner meets its corners and has no
 -- | correlative link uses ink boxes for its conjunctions.
 -- | Read the frame from the drawn strokes, using the tine ends for both
--- | tucked arms and mitered corners.
+-- | tucked arms and mitered corners. The opening triangle reader only
+-- | recognizes the print angles. Nearby correlative links belong to
+-- | other frames, since a correlative opening fork uses the old angle.
 metricsFor ∷ TextMetrics → Drawing → Label → TextMetrics
 metricsFor metrics drawing label =
   if Array.any inside (joinersOf drawing) then
@@ -146,8 +148,10 @@ metricsFor metrics drawing label =
     apex ← triangle joiner
     pure
       ( between joiner apex label.start
-          && not (Array.any (linked joiner apex) (dashedLevels drawing))
+          && not (hasCorrelative joiner apex)
       )
+  hasCorrelative joiner apex = label.direction == downward
+    && Array.any (linked joiner apex) (dashedLevels drawing)
   triangle joiner
     | label.direction == upward = openingTriangle drawing joiner
     | label.direction == downward = closingTriangle (closingArms drawing) joiner
