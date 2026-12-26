@@ -40,7 +40,7 @@ module Features.Layout.ForkStack
   , StackedClear
   , stackedOffsets
   , stackedClear
-  , stackedClosing
+  , stackedEvenLast
   , stackedEvenThree
   , onLattice
   , latticeStep
@@ -117,10 +117,10 @@ stackedOffsets slope gap conjuncts = stackedClear slope gap
 stackedClear ∷ Slope → Units → Array StackedClear → Array Units
 stackedClear slope = stackedWith slope false
 
--- | G2e1 ruling 7: the last line of a closing fork lies an even
--- | number of lattice steps below the first, including the ray search.
-stackedClosing ∷ Slope → Units → Array StackedClear → Array Units
-stackedClosing slope = stackedWith slope true
+-- | Put the last line an even number of lattice steps below the first,
+-- | including when the ray search pushes it down.
+stackedEvenLast ∷ Slope → Units → Array StackedClear → Array Units
+stackedEvenLast slope = stackedWith slope true
 
 -- | The least equal gap in whole falls for three lines puts the middle
 -- | line at the apex. Adjacent pairs fit at one gap and the outer pair
@@ -204,11 +204,11 @@ placeNext slope gap even lastIndex index placed conjunct =
     | at == lastIndex = lastDepth slope even fitted conjunct.least
     | otherwise = max fitted conjunct.least
   stepAt at
-    | at == lastIndex = closingStep slope even
+    | at == lastIndex = lastStep slope even
     | otherwise = unitStep
 
-closingStep ∷ Slope → Boolean → Step
-closingStep slope even = if even then doubled else step
+lastStep ∷ Slope → Boolean → Step
+lastStep slope even = if even then doubled else step
   where
   step = latticeStepping slope
   doubled = step <> step

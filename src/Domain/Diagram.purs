@@ -104,8 +104,7 @@ type Fork =
     first ∷ Conjunct
   , -- | Each later conjunct with the label of the gap before it:
     -- | "and" before "John", or "x" before "sisters" in
-    -- | "Anxious wives, sisters, and mothers wait." On an opening
-    -- | fork an understood conjunction is written in parentheses.
+    -- | "Anxious wives, sisters, and mothers wait."
     rest ∷ NonEmptyArray { joiner ∷ String, conjunct ∷ Conjunct }
   , -- | The correlative, if there is one: "Both" in "Both friend and foe
     -- | applauded." (section 2.14).
@@ -239,8 +238,8 @@ type CoordinationBranch =
     joinerRole ∷ Role
   , -- | The first conjunct: "mental" in the same phrase (2.13).
     first ∷ Branch
-  , -- | Each later conjunct with the label of the gap before it, as a
-    -- | fork's: "(and)" and "moral", "and" and "muscular" (decision 8).
+  , -- | Each later conjunct with the label of the gap before it:
+    -- | "(and)" and "moral", "and" and "muscular" (decision 8).
     rest ∷ NonEmptyArray { joiner ∷ String, branch ∷ Branch }
   }
 

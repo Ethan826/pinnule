@@ -42,7 +42,7 @@ import Test.Compounds (conjunction)
 import Test.CurveShapes (curveEnvelope)
 import Test.Deferred (deferred)
 import Test.DrawingShapes
-  ( cornerOf
+  ( joinsOf
   , labelOf
   , placedJoin
   , placedStroke
@@ -184,7 +184,7 @@ groupsOf drawing =
   strokeShapes primitive = Array.mapMaybe (_.polygon <<< placedStroke)
     (Array.filter drawnOff (segmentsOf primitive))
   joinShapes primitive = Array.mapMaybe (_.polygon <<< placedJoin)
-    (Array.fromFoldable (cornerOf primitive))
+    (joinsOf primitive)
   drawnOff segment = not (yOf segment.from == zero && yOf segment.to == zero)
     && not (xOf segment.from == xOf segment.to && solid segment)
   solid segment = strokePattern segment.stroke == Solid

@@ -6,7 +6,7 @@ import Prelude
 import Data.Foldable (for_)
 import Domain.Geometry (Point(..), Units, fromBigInt, fromInt, toBigInt)
 import Features.Layout.ForkApex (apexBound, armRun)
-import Features.Layout.ForkLabels (Box, closingRoom, gapLabel, labelBox)
+import Features.Layout.ForkLabels (Box, armedRoom, gapLabel, labelBox)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.Features.LayoutForkSlopeFixtures
@@ -33,7 +33,7 @@ labelSpec fixture = describe (show fixture.fall <> " units of fall") do
       ]
       `shouldEqual` map fromInt [ 0, fixture.run, 3 * fixture.run ]
   it "gives the two-line closing label the required room" $ deferred \_ →
-    closingRoom fixture.slope spacing (labelOfWidth 4)
+    armedRoom fixture.slope spacing (labelOfWidth 4)
       `shouldEqual` fromInt fixture.room
   it "keeps the centered label clear of both closing arms by a hair"
     $ deferred \_ →
@@ -48,7 +48,7 @@ roomClear fixture reduction = upper >= required && lower >= required
   where
   label = labelOfWidth 4
   depth =
-    toBigInt (closingRoom fixture.slope spacing label) - BigInt.fromInt
+    toBigInt (armedRoom fixture.slope spacing label) - BigInt.fromInt
       reduction
   box = labelBox (gapLabel spacing false mempty mempty (fromBigInt depth) label)
   Point near = box.greatest

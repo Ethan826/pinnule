@@ -15,7 +15,13 @@ import Data.Array as Array
 import Data.Maybe (Maybe(..), maybe)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, displace, offsetBetween, toBigInt)
-import Domain.Primitive (Corner, Label, Primitive(..), Segment)
+import Domain.Primitive
+  ( Corner
+  , Label
+  , Primitive(..)
+  , Segment
+  , polylineSegments
+  )
 import Domain.Shear (Stroke)
 import Domain.Translation (translateCornerPoint)
 import Features.Layout.Style (Style, settingsOf)
@@ -67,6 +73,7 @@ partsOf ∷ Primitive → Array Segment
 partsOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → cornerParts corner
+  PolylinePrimitive path → polylineSegments path
   _ → []
 
 cornerParts ∷ Corner → Array Segment

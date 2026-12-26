@@ -112,6 +112,7 @@ cornersOf drawing = Array.mapMaybe cornerOf drawing.primitives
   where
   cornerOf primitive = case primitive of
     CornerPrimitive corner → Just corner
+    PolylinePrimitive _ → Nothing
     SegmentPrimitive _ → Nothing
     LabelPrimitive _ → Nothing
     CurvePrimitive _ → Nothing

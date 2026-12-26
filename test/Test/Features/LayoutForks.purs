@@ -1,15 +1,13 @@
--- | Corpus forks, with the fixed reference metric (P2-T04 ruling 4).
+-- | Corpus forks with the fixed metric.
 -- | - C17: the subject closes into the divider; the predicate opens after
 -- |   it and closes before the object divider; the object opens after
 -- |   that; one joiner per fork, the predicate's on its opening side, the
--- |   subject's on its closing side. The subject's arms are gentle and
--- |   the arms of its two opening forks run along (3, ±4).
+-- |   subject's on its closing side. Both sides of every fork use the
+-- |   gentle angle.
 -- | - C19 and S01: only the outer conjuncts have arms; an inner line ends
 -- |   at the joiner; "Every" and "Anxious" hang between the subject's apex
 -- |   and the divider, and C19's phrase between the object divider and the
 -- |   object's apex.
--- | - C11: "Both" reads down the page on the apex side of "and".
--- | - S02: a compound object stands wholly below the line it hangs from.
 module Test.Features.LayoutForks (layoutForksSpec) where
 
 import Prelude
@@ -35,23 +33,20 @@ import Test.CompoundAnalyses
   )
 import Test.Deferred (deferred)
 import Test.ForkReading
-  ( armRuns
-  , closingArms
+  ( closingArms
   , crossingUprights
   , dashedLevels
   , joinersOf
   , labelNamed
   , levelSolid
-  , risingSegments
   , standingUprights
-  , threeFour
-  , upperOpeningCorners
   , xOf
   , yOf
   )
 import Test.LayoutFixtures (drawn)
 import Test.LayoutLegChecks (ownSlant)
 import Test.Metrics (referenceMetrics)
+import Test.OpeningForkReading (openingApexes, openingArms)
 import Test.PhraseChecks (horizontalOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -85,7 +80,7 @@ layoutForksSpec = describe "Features.Layout, forks worked" do
     , predicateClosesBeforeObjectDivider: true
     , objectOpensAfterObjectDivider: true
     , joiners: 3
-    , armsAlongThreeFour: true
+    , gentleArms: 8
     }
   bothSides = Just { subject: true, predicate: true }
   c11Link = { length: BigInt.fromInt 800, fromAnd: hair, toBoth: hair }
@@ -96,7 +91,6 @@ layoutForksSpec = describe "Features.Layout, forks worked" do
   objectsBelow drawing = Array.mapMaybe (clearBelowLine drawing)
     [ "Egypt", "India", "United States" ]
 
--- | The fact read from the drawing is the one expected.
 shows ∷ ∀ a. Eq a ⇒ Show a ⇒ (Drawing → a) → a → Drawing → Aff Unit
 shows fact expected drawing = fact drawing `shouldEqual` expected
 
@@ -114,24 +108,31 @@ c17Facts
     , predicateClosesBeforeObjectDivider ∷ Boolean
     , objectOpensAfterObjectDivider ∷ Boolean
     , joiners ∷ Int
-    , armsAlongThreeFour ∷ Boolean
+    , gentleArms ∷ Int
     }
 c17Facts drawing =
-  { subjectClosesBeforeDivider: before closingApexes subjectDividers
+  { subjectClosesBeforeDivider: before (Array.take 1 closingApexes)
+      subjectDividers
   , predicateOpensAfterDivider: before subjectDividers (Array.take 1 opening)
   , predicateClosesBeforeObjectDivider:
-      before (Array.take 1 opening) risingEnds
-        && before risingEnds objectDividers
+      before (Array.take 1 opening) predicateClosing
+        && before predicateClosing objectDividers
   , objectOpensAfterObjectDivider: before objectDividers (Array.drop 1 opening)
   , joiners: Array.length (joinersOf drawing)
-  , armsAlongThreeFour: all threeFour (armRuns drawing)
+  , gentleArms: Array.length (Array.filter gentle arms)
   }
   where
-  closingApexes = Array.nub (map (xOf <<< _.to) (closingArms drawing))
+  closingApexes = Array.sort
+    (Array.nub (map (xOf <<< _.to) (closingArms drawing)))
   subjectDividers = map (xOf <<< _.from) (crossingUprights drawing)
   objectDividers = map (xOf <<< _.from) (standingUprights drawing)
-  opening = Array.sort (map (xOf <<< _.from) (upperOpeningCorners drawing))
-  risingEnds = Array.nub (map (xOf <<< _.to) (risingSegments drawing))
+  opening = Array.sort (map xOf (openingApexes drawing))
+  predicateClosing = Array.drop 1 closingApexes
+  arms = openingArms drawing <> closingArms drawing
+  gentle arm = BigInt.fromInt 21 * (xOf arm.to - xOf arm.from) ==
+    BigInt.fromInt 20 * max fall (negate fall)
+    where
+    fall = yOf arm.to - yOf arm.from
 
 -- | Whether the subject's joiner lies before its apex, and the
 -- | predicate's nearer its opening apex than its closing one.
@@ -139,16 +140,17 @@ joinerSides ∷ Drawing → Maybe { subject ∷ Boolean, predicate ∷ Boolean }
 joinerSides drawing = do
   subjectJoiner ← Array.index joiners 0
   predicateJoiner ← Array.index joiners 1
-  subjectApex ← Array.head (map (xOf <<< _.to) (closingArms drawing))
+  subjectApex ← Array.head closes
   opening ← Array.head opens
-  closing ← Array.head (map (xOf <<< _.to) (risingSegments drawing))
+  closing ← Array.index closes 1
   pure
     { subject: subjectJoiner < subjectApex
     , predicate: predicateJoiner - opening < closing - predicateJoiner
     }
   where
   joiners = Array.sort (map (xOf <<< _.from) (joinersOf drawing))
-  opens = Array.sort (map (xOf <<< _.from) (upperOpeningCorners drawing))
+  opens = Array.sort (map xOf (openingApexes drawing))
+  closes = Array.sort (Array.nub (map (xOf <<< _.to) (closingArms drawing)))
 
 -- | Whether some solid level line ends at the joiner's x.
 endsAt ∷ Drawing → Segment → Boolean
@@ -172,8 +174,7 @@ sharedBetween word drawing = maybe false within do
 phraseOnObjectSegment ∷ Drawing → Boolean
 phraseOnObjectSegment drawing = maybe false hasPhrase do
   divider ← Array.head (map (xOf <<< _.from) (standingUprights drawing))
-  apex ← Array.last
-    (Array.sort (map (xOf <<< _.from) (upperOpeningCorners drawing)))
+  apex ← Array.last (Array.sort (map xOf (openingApexes drawing)))
   pure { divider, apex }
   where
   hasPhrase found = maybe false (leavesBetween found) do
@@ -237,7 +238,6 @@ clearBelowLine drawing word = belowBy <$> labelNamed word drawing
   ascent = toBigInt (lengthUnits referenceMetrics.ascent)
   belowBy label = yOf label.start - ascent >= BigInt.fromInt 175
 
--- | The pair of labels as left and right.
 pairOf ∷ Label → Label → { left ∷ Label, right ∷ Label }
 pairOf left right = { left, right }
 

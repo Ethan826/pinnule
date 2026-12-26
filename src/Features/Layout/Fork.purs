@@ -24,7 +24,7 @@ import Data.Foldable (foldl, maximum)
 import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
 import Data.Traversable (traverse)
 import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Branch, Conjunct, Fork, Role, Sides(..), closes)
+import Domain.Diagram (Branch, Conjunct, Fork, Role, closes, opens)
 import Domain.Extent (Extent, bandsOf)
 import Domain.Fragment (Fragment, shift)
 import Domain.Reserve (Reserving, fitClear, sideOf)
@@ -36,11 +36,13 @@ import Domain.Geometry
   , negateUnits
   )
 import Domain.Slope (forkArm)
+import Domain.Primitive (Direction, downward, upward)
 import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.ForkArm (ArmLayout(..))
+import Features.Layout.ForkArm (ArmLayout(..), printArms)
 import Features.Layout.ForkDraw (bodyOf)
 import Features.Layout.ForkFrame (Frame)
 import Features.Layout.ForkOutline (Outline, movedOutline)
+import Features.Layout.ForkPending (conjunctsHoldClauses)
 import Features.Layout.ForkHeights
   ( Settled
   , Stacking
@@ -66,7 +68,8 @@ import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 -- | coordinated modifiers is (`Features.Layout.ForkHeights`, P2-T04b
 -- | review round 4, F2).
 type ForkMeasures =
-  { conjunct ∷ Int → Units → Conjunct → Either LayoutFailure ConjunctPlan
+  { conjunct ∷
+      ArmLayout → Int → Units → Conjunct → Either LayoutFailure ConjunctPlan
   , shared ∷ Point → Int → Branch → Either LayoutFailure Fragment
   , roleOf ∷ Branch → Role
   , inPlace ∷ Boolean
@@ -93,29 +96,53 @@ forkParts
 forkParts measures style fork = do
   first ← measuredAt []
   hung ← traverseWithIndex (measures.shared origin) fork.shared
-  joiners ← traverse (labelOf style ink) (map _.joiner fork.rest)
-  correlative ← traverse (labelOf style false) fork.correlative
-  let
-    stacking =
-      { style
-      , arms: if fork.sides == Closing then ClosingArms else CornerArms forkArm
-      , spacing: spacingOf style fork
-      , fork
-      , written: { joiners: NonEmptyArray.toArray joiners, correlative }
-      }
+  stacking ← stackingOf style arms fork
   settled ← settledConjuncts stacking measures.inPlace measuredAt first
   assembled stacking settled (mergedOf style measures.roleOf fork.shared hung)
   where
   origin = Point { x: fromInt 0, y: fromInt 0 }
-  ink = fork.sides == Closing && isNothing fork.correlative
+  arms = armsOf fork
   measuredAt heights = do
     plans ← traverseWithIndex (measuredLine heights) (conjunctsOf fork)
     traverse (atCommonWidth plans) plans
   atCommonWidth plans plan = plan.atWidth
     (if closes fork.sides then commonWidth plans else plan.width)
   commonWidth plans = NonEmptyArray.foldl1 max (map _.width plans)
-  measuredLine heights index = measures.conjunct index
+  measuredLine heights index = measures.conjunct arms index
     (fromMaybe (fromInt 0) (Array.index heights index))
+
+stackingOf ∷ Style → ArmLayout → Fork → Either LayoutFailure Stacking
+stackingOf style arms fork = do
+  joiners ← traverse (labelOf style ink) (map _.joiner fork.rest)
+  correlative ← traverse (labelOf style false) fork.correlative
+  pure
+    { style
+    , arms
+    , spacing: spacingOf style fork
+    , fork
+    , written:
+        { joiners: NonEmptyArray.toArray joiners
+        , correlative
+        , direction: joinerDirection fork arms
+        }
+    }
+  where
+  ink = printArms arms && isNothing fork.correlative
+
+joinerDirection ∷ Fork → ArmLayout → Direction
+joinerDirection fork arms = case arms of
+  CornerArms _ → downward
+  ClauseArms _ → upward
+  PrintArms → printed
+  where
+  printed = if opens fork.sides then upward else downward
+
+armsOf ∷ Fork → ArmLayout
+armsOf fork
+  | not (opens fork.sides) = PrintArms
+  | not (isNothing fork.correlative) = CornerArms forkArm
+  | conjunctsHoldClauses fork = ClauseArms forkArm
+  | otherwise = PrintArms
 
 -- | The body built and placed beside the merged segment, or refused if
 -- | what the frame draws meets a conjunct's ray (`bodyOf`).

@@ -39,6 +39,7 @@ import Domain.Primitive
   , Primitive(..)
   , Segment
   , cornerSegments
+  , polylineSegments
   , rightward
   , directionX
   , directionY
@@ -95,6 +96,7 @@ segmentsOf drawing = Array.concatMap segmentOf drawing.primitives
   segmentOf primitive = case primitive of
     SegmentPrimitive segment → [ segment ]
     CornerPrimitive corner → bothOf (cornerSegments corner)
+    PolylinePrimitive path → polylineSegments path
     LabelPrimitive _ → []
     CurvePrimitive _ → []
   bothOf parts = [ parts.first, parts.second ]
@@ -106,6 +108,7 @@ labelsOf drawing = Array.mapMaybe labelOf drawing.primitives
     LabelPrimitive label → Just label
     SegmentPrimitive _ → Nothing
     CornerPrimitive _ → Nothing
+    PolylinePrimitive _ → Nothing
     CurvePrimitive _ → Nothing
 
 isLevel ∷ Segment → Boolean

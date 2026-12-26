@@ -17,7 +17,7 @@ import Features.Layout.ForkStack
   ( StackedClear
   , apexDepth
   , stackedClear
-  , stackedClosing
+  , stackedEvenLast
   )
 import Test.Deferred (deferred)
 import Test.Features.LayoutForkSlopeFixtures (ForkSlope, forkSlopes)
@@ -35,7 +35,7 @@ stackSpec ∷ ForkSlope → Spec Unit
 stackSpec fixture = describe (show fixture.fall <> " units of fall") do
   it "rounds a closing floor just past four falls to six falls"
     $ deferred \_ →
-        stackedClosing slope gap [ empty, empty { least = depth 4 <> gap } ]
+        stackedEvenLast slope gap [ empty, empty { least = depth 4 <> gap } ]
           `shouldEqual` [ mempty, depth 6 ]
   it "gives an empty opening stack two falls" $ deferred \_ →
     stackedClear slope gap [ empty, empty ]
@@ -83,7 +83,7 @@ rayStep { slope, fall } closing = do
     , last: Array.last offsets
     }
   where
-  stack = if closing then stackedClosing else stackedClear
+  stack = if closing then stackedEvenLast else stackedClear
   first = 2 * fall
   band = fixtureSettings.bandHeight
   above = nothingReserved

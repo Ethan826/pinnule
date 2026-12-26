@@ -33,7 +33,7 @@ import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingShapes
   ( Shape
-  , cornerOf
+  , joinsOf
   , labelOf
   , placedJoin
   , placedStroke
@@ -58,7 +58,7 @@ dashedFaults metrics crossings drawing =
   Array.concat (Array.mapWithIndex faultsAt segments)
   where
   segments = segmentsIn drawing
-  corners = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
+  corners = map placedJoin (Array.concatMap joinsOf drawing.primitives)
   texts = map (placedText metrics)
     (Array.mapMaybe labelOf drawing.primitives)
   faultsAt index dashed

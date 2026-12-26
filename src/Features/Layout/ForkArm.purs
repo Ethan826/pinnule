@@ -5,6 +5,7 @@ module Features.Layout.ForkArm
   , stackDetails
   , stackArms
   , armStroke
+  , printArms
   , tuckedStart
   ) where
 
@@ -18,7 +19,7 @@ import Domain.Primitive (Pattern(..), Stroke, mkStroke, strokeWidth)
 import Domain.Slope (Slope, dimensions, gentleForkArm, steepForkArm)
 import Features.Layout.Style (Style, strokeFor, tallLetterOf)
 
-data ArmLayout = CornerArms Slope | ClosingArms
+data ArmLayout = CornerArms Slope | ClauseArms Slope | PrintArms
 
 -- | The arm slope and the offsets fitted on its lattice.
 newtype StackedFork = StackedFork { slope ∷ Slope, offsets ∷ Array Units }
@@ -30,6 +31,11 @@ tallLetterLimitNumerator = 37
 -- | G3b ruling 2: denominator of the 37/5 tall-letter depth limit.
 tallLetterLimitDenominator ∷ Int
 tallLetterLimitDenominator = 5
+
+-- | Whether the arm has its own light stroke and a slope set by depth.
+printArms ∷ ArmLayout → Boolean
+printArms PrintArms = true
+printArms _ = false
 
 stackDetails ∷ StackedFork → { slope ∷ Slope, offsets ∷ Array Units }
 stackDetails (StackedFork stack) = stack
@@ -44,10 +50,11 @@ stackArms
   → StackedFork
 stackArms style layout fit previous = case layout of
   CornerArms slope → fitted slope floors
-  ClosingArms → closing floors
+  ClauseArms slope → fitted slope floors
+  PrintArms → byDepth floors
   where
   floors = fromMaybe [] (map (_.offsets <<< stackDetails) previous)
-  closing minimums =
+  byDepth minimums =
     if maybe false steep previous then
       fitted steepForkArm minimums
     else raisedIfDeep (fitted gentleForkArm minimums)
@@ -60,20 +67,21 @@ stackArms style layout fit previous = case layout of
     offsets = (stackDetails gentle).offsets
   fitted slope minimums = StackedFork { slope, offsets: fit slope minimums }
 
--- | Closing-only arms are solid and as wide as a secondary line.
--- | Forks that open use the stroke of their conjunct lines.
+-- | The light arms of the printed frame have a solid secondary stroke.
+-- | Cornered arms use the stroke of their conjunct lines.
 armStroke ∷ Style → ArmLayout → Maybe Stroke
 armStroke _ (CornerArms _) = Nothing
-armStroke style ClosingArms = mkStroke width Solid
+armStroke _ (ClauseArms _) = Nothing
+armStroke style PrintArms = mkStroke width Solid
   where
   width = strokeWidth (strokeFor style Secondary)
 
--- | G3b R8: move the square cap behind the heavy line's end face.
+-- | Move the square cap behind the heavy line's end face.
 -- | The cap projects half the arm width times fall/length horizontally.
 -- | Take the least whole number of runs covering that projection.
 tuckedStart ∷ Slope → Stroke → Point → Point → Point
 tuckedStart slope stroke (Point corner) (Point apex) = Point
-  { x: corner.x <> back run
+  { x: corner.x <> back (if apex.x > corner.x then run else negate run)
   , y: corner.y <> back (if apex.y > corner.y then fall else negate fall)
   }
   where

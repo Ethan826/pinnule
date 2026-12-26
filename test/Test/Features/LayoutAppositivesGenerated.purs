@@ -38,7 +38,7 @@ import Domain.Grammar.Modifier
   )
 import Domain.Geometry (Units)
 import Domain.Grammar.VerbModifier as VerbModifier
-import Domain.Primitive (Drawing, Primitive(..))
+import Domain.Primitive (Drawing, Primitive(..), directionX)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
@@ -76,6 +76,9 @@ layoutAppositivesGenerated =
       , sampled sizes "counts a dropped joiner whose text another shares"
           \_ → shortfalls oneAnd [ "a", "and", "b", "and", "c" ]
             `shouldEqual` [ "1 labels \"and\", wanted 2" ]
+      , sampled sizes "does not use a level word to count a fork joiner"
+          \_ → shortfalls (forkLabels oneAnd) [ "and" ]
+            `shouldEqual` [ "0 labels \"and\", wanted 1" ]
       ]
   }
   where
@@ -122,8 +125,19 @@ problemsIn generated faults outcome = either pure (Array.concatMap ofDrawing)
   ofDrawing drawing = map named
     ( faults drawing
         <> shortfalls drawing (generated.conjuncts <> generated.joiners)
+        <> shortfalls (forkLabels drawing) generated.joiners
         <> curvesOtherThanTwo drawing
     )
+
+-- | Vertical labels are fork conjunctions. A noun may also spell "x".
+forkLabels ∷ Drawing → Drawing
+forkLabels drawing = drawing
+  { primitives = Array.filter isForkLabel drawing.primitives }
+  where
+  isForkLabel primitive = case primitive of
+    LabelPrimitive label → isVertical label
+    _ → false
+  isVertical label = directionX label.direction == 0
 
 -- | Each wanted text the drawing writes as a label fewer times than it
 -- | is wanted, so that a dropped conjunct or joiner is caught even when

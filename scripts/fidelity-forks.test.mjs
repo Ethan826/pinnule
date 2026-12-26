@@ -20,8 +20,8 @@ const conjunction = "1: fork conjunction and"
 const inside = "lies wholly between the arms and the dashed line"
 const reads = "reads upward where the fork opens, downward where it closes"
 const dash = ' stroke-dasharray="4.00 2.00"'
-const gentle = "angle of an arm, fork up to 7.0 tall letters high"
-const steep = "angle of an arm, fork above 7.0 tall letters high"
+const gentle = "angle of an arm, fork up to 7.4 tall letters high"
+const steep = "angle of an arm, fork above 7.4 tall letters high"
 const arm = (measure, at) => ({ fact: "F9", measure, part: fork, at })
 const end = (at) => ({ fact: "F8", part: fork, at })
 
@@ -109,22 +109,53 @@ describe("fidelity F8: a fork's dashed line ends on its corners", () => {
 })
 
 describe("fidelity F9: fork arms by the fork's height", () => {
-  it("departs at 47 degrees on a fork 7.2 high", () => {
-    expectMeasure(measureFork({ up: 40.55, down: 40.55, top: 47,
+  // At 25 units per em, d is 17.60 high. The cutoff is 130.24
+  // and two-decimal coordinates allow one more hundredth.
+  const boundary = (read) => {
+    const measure = (drawing, parts, outlines, limits) => read(
+      drawing.replaceAll('font-size="16.00"', 'font-size="25.00"')
+        .replace('viewBox="-20 -70 260 140"', 'viewBox="-20 -100 260 200"'),
+      parts, outlines, limits)
+    const verdicts = (down) => measurementsOf(
+      measureFork({ up: 65.12, down, top: 47, bottom: 47 }, measure),
+      "F9", fork).map(({ verdict }) => verdict)
+    assert.deepEqual(verdicts(65.12), ["pass", "pass"], "exact cutoff")
+    assert.deepEqual(verdicts(65.13), ["pass", "pass"], "one printed unit")
+    assert.deepEqual(verdicts(65.14), ["departure", "departure"],
+      "two printed units")
+  }
+  it("includes exactly 7.4 tall letters and one printed unit",
+    () => boundary(measureDrawing))
+  const defects = [
+    ["the old cutoff", "gentleForkHeight = 7.4", "gentleForkHeight = 7.0",
+      /exact cutoff/],
+    ["a strict cutoff", "height <=", "height <", /one printed unit/],
+    ["no printed-unit tolerance", "context.units.lastUnit", "0",
+      /one printed unit/],
+  ]
+  for (const [name, from, to, message] of defects) {
+    it(`detects ${name}`, async () => {
+      const mutant = await mutantOf({ module: "fidelity-facts-lines.mjs",
+        from, to })
+      assert.throws(() => boundary(mutant.measureDrawing), message)
+    })
+  }
+  it("departs at 47 degrees on a fork 7.6 high", () => {
+    expectMeasure(measureFork({ up: 42.80, down: 42.80, top: 47,
       bottom: 47 }), arm(steep, "arm 1"), "departure")
   })
-  it("departs at 60 degrees on a fork 6.8 high", () => {
-    expectMeasure(measureFork({ up: 38.3, down: 38.3, top: 60,
+  it("departs at 60 degrees on a fork 7.2 high", () => {
+    expectMeasure(measureFork({ up: 40.55, down: 40.55, top: 60,
       bottom: 60 }), arm(gentle, "arm 1"), "departure")
   })
-  it("passes at 47 degrees on a fork exactly 7.0 high, 78.85", () => {
-    const measurements = measureFork({ up: 39.42, down: 39.43, top: 47,
+  it("passes at 47 degrees at the printed cutoff, 83.36", () => {
+    const measurements = measureFork({ up: 41.68, down: 41.68, top: 47,
       bottom: 47 })
     expectMeasure(measurements, arm(gentle, "arm 1"), "pass")
     expectMeasure(measurements, arm(gentle, "arm 2"), "pass")
   })
-  it("departs at 47 degrees on a fork 78.86 high, just above (R19)", () => {
-    const measurements = measureFork({ up: 39.43, down: 39.43, top: 47,
+  it("departs at 47 degrees on a fork 83.37 high, just above (R19)", () => {
+    const measurements = measureFork({ up: 41.68, down: 41.69, top: 47,
       bottom: 47 })
     expectMeasure(measurements, arm(steep, "arm 1"), "departure")
     expectMeasure(measurements, arm(steep, "arm 2"), "departure")

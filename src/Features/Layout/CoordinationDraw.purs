@@ -40,6 +40,7 @@ import Domain.Primitive
   ( Primitive(..)
   , Segment
   , cornerSegments
+  , polylineSegments
   , rightward
   , segmentBounds
   )
@@ -151,6 +152,7 @@ straightOf ∷ Primitive → Array Segment
 straightOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → bothOf (cornerSegments corner)
+  PolylinePrimitive path → polylineSegments path
   LabelPrimitive _ → []
   CurvePrimitive _ → []
   where

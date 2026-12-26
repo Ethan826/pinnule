@@ -6,7 +6,7 @@
 module Test.DrawingShapes
   ( Shape
   , segmentsOf
-  , cornerOf
+  , joinsOf
   , labelOf
   , curveOf
   , placedStroke
@@ -34,6 +34,9 @@ import Domain.Primitive
   , Segment
   , cornerSegments
   , downward
+  , polylineCorners
+  , polylineSegments
+  , upward
   )
 import Domain.TextMetrics (TextMetrics, lengthUnits)
 import Test.CurveShapes (curveEnvelope)
@@ -53,6 +56,7 @@ import Test.Overlap
   , strokeRectangle
   , textQuadrilateral
   )
+import Test.OpeningForkReading (openingTriangle)
 
 -- | A shape, named for the report, and its exact polygon, `Nothing` when
 -- | it has none.
@@ -63,23 +67,26 @@ segmentsOf ∷ Primitive → Array Segment
 segmentsOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → bothOf (cornerSegments corner)
+  PolylinePrimitive path → polylineSegments path
   LabelPrimitive _ → []
   CurvePrimitive _ → []
   where
   bothOf parts = [ parts.first, parts.second ]
 
-cornerOf ∷ Primitive → Maybe Corner
-cornerOf primitive = case primitive of
-  CornerPrimitive corner → Just corner
-  SegmentPrimitive _ → Nothing
-  LabelPrimitive _ → Nothing
-  CurvePrimitive _ → Nothing
+joinsOf ∷ Primitive → Array Corner
+joinsOf primitive = case primitive of
+  CornerPrimitive corner → [ corner ]
+  PolylinePrimitive path → bothOf (polylineCorners path)
+  _ → []
+  where
+  bothOf corners = [ corners.first, corners.second ]
 
 labelOf ∷ Primitive → Maybe Label
 labelOf primitive = case primitive of
   LabelPrimitive label → Just label
   SegmentPrimitive _ → Nothing
   CornerPrimitive _ → Nothing
+  PolylinePrimitive _ → Nothing
   CurvePrimitive _ → Nothing
 
 curveOf ∷ Primitive → Maybe Curve
@@ -87,6 +94,7 @@ curveOf primitive = case primitive of
   CurvePrimitive curve → Just curve
   SegmentPrimitive _ → Nothing
   CornerPrimitive _ → Nothing
+  PolylinePrimitive _ → Nothing
   LabelPrimitive _ → Nothing
 
 -- | A curve's envelope (`Test.CurveShapes`), checked against every
@@ -124,25 +132,32 @@ placedText metrics label =
     , below: toBigInt (lengthUnits metrics.descent)
     }
 
--- | Only labels inside a closing fork whose joiner joins the corners
--- | and has no correlative link use its ink box (G2e1 ruling 13).
+-- | A printed fork whose joiner meets its corners and has no
+-- | correlative link uses ink boxes for its conjunctions.
 -- | Read the frame from the drawn strokes, using the tine ends for both
--- | tucked arms and mitered corners.
+-- | tucked arms and mitered corners. The opening triangle reader only
+-- | recognizes the print angles. Nearby correlative links belong to
+-- | other frames, since a correlative opening fork uses the old angle.
 metricsFor ∷ TextMetrics → Drawing → Label → TextMetrics
 metricsFor metrics drawing label =
-  if label.direction == downward && Array.any inside (joinersOf drawing) then
+  if Array.any inside (joinersOf drawing) then
     inkMetrics metrics label.text
   else metrics
   where
-  arms = closingArms drawing
   inside joiner = fromMaybe false do
-    apex ← closingTriangle arms joiner
+    apex ← triangle joiner
     pure
       ( between joiner apex label.start
-          && not (Array.any (linked joiner apex) (dashedLevels drawing))
+          && not (hasCorrelative joiner apex)
       )
-  between joiner apex point = xOf point > xOf joiner.from
-    && xOf point < xOf apex
+  hasCorrelative joiner apex = label.direction == downward
+    && Array.any (linked joiner apex) (dashedLevels drawing)
+  triangle joiner
+    | label.direction == upward = openingTriangle drawing joiner
+    | label.direction == downward = closingTriangle (closingArms drawing) joiner
+    | otherwise = Nothing
+  between joiner apex point = xOf point > min (xOf joiner.from) (xOf apex)
+    && xOf point < max (xOf joiner.from) (xOf apex)
     && yOf point > yOf joiner.from
     && yOf point < yOf joiner.to
   linked joiner apex segment = between joiner apex segment.from

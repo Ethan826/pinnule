@@ -185,6 +185,8 @@ lengthenedPrimitive ∷ Segment → Segment → Primitive → Maybe Primitive
 lengthenedPrimitive through longer primitive = case primitive of
   SegmentPrimitive segment → lengthenedSegment through longer segment
   CornerPrimitive corner → lengthenedCorner through longer corner
+  -- The level leg of a fork polyline joins two arms and has no free end.
+  PolylinePrimitive _ → Nothing
   _ → Nothing
 
 lengthenedSegment ∷ Segment → Segment → Segment → Maybe Primitive

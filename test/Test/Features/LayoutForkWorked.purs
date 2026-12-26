@@ -31,14 +31,13 @@ import Test.ForkReading
   , joinersOf
   , labelNamed
   , levelSolid
-  , risingSegments
   , standingUprights
-  , upperOpeningCorners
   , xOf
   , yOf
   )
 import Test.ForkWorking (C17, c17Worked)
 import Test.LayoutFixtures (drawn)
+import Test.OpeningForkReading (openingApexes, openingArms)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -65,16 +64,17 @@ withFirst analysis use =
 -- | opening apexes, in that order.
 c17Read ∷ Drawing → C17
 c17Read drawing =
-  { subjectApex: only (map (xOf <<< _.to) (closingArms drawing))
+  { subjectApex: only (Array.take 1 closing)
   , subjectDivider: only (map (xOf <<< _.from) (crossingUprights drawing))
   , predicateOpening: only (Array.take 1 opening)
-  , predicateClosing: only (map (xOf <<< _.to) (risingSegments drawing))
+  , predicateClosing: only (Array.drop 1 closing)
   , objectDivider: only (map (xOf <<< _.from) (standingUprights drawing))
   , objectOpening: only (Array.drop 1 opening)
   , joiners: Array.sortWith _.x (map joinerOf (joinersOf drawing))
   }
   where
-  opening = Array.sort (map (xOf <<< _.from) (upperOpeningCorners drawing))
+  opening = Array.sort (map xOf (openingApexes drawing))
+  closing = Array.sort (Array.nub (map (xOf <<< _.to) (closingArms drawing)))
   joinerOf segment =
     { x: xOf segment.from, top: yOf segment.from, bottom: yOf segment.to }
 
@@ -94,12 +94,11 @@ c19Expected =
   , inner "bud"
   , inner "flower"
   , closing "seed"
-  , outer "figure"
+  , closing "figure"
   , inner "proportion"
-  , outer "harmony"
+  , closing "harmony"
   ]
   where
-  outer word = { word, arms: 1, atJoiner: false }
   closing word = { word, arms: 1, atJoiner: true }
   inner word = { word, arms: 0, atJoiner: true }
 
@@ -127,10 +126,13 @@ lineFacts drawing atJoiner word =
     { word
     , arms: Array.length (Array.filter (armOn label) (cornersOf drawing))
         + Array.length (Array.filter (lightOn label) (closingArms drawing))
+        + Array.length (Array.filter (opensOn label) (openingArms drawing))
     , atJoiner: Array.any (atJoiner && under label) (levelSolid drawing)
     }
   lightOn label arm = Array.any (endsAtArm label arm) (levelSolid drawing)
   endsAtArm label arm segment = segment.to == arm.from && under label segment
+  opensOn label arm = Array.any (startsAtArm label arm) (levelSolid drawing)
+  startsAtArm label arm segment = segment.from == arm.to && under label segment
 
 -- | Whether the level segment is the line the label stands on.
 under ∷ Label → Segment → Boolean

@@ -46,11 +46,11 @@ joinerLabel joiner = case joiner of
   Conjunction word → word
   Understood word → "(" <> word <> ")"
 
--- | A fork that only closes marks an understood conjunction with x.
--- | A fork that opens writes the understood word in parentheses.
-forkJoinerLabel ∷ Sides → Joiner → String
-forkJoinerLabel Closing (Understood _) = "x"
-forkJoinerLabel _ joiner = joinerLabel joiner
+-- | Forks mark an understood conjunction with x, as in the *Key*,
+-- | p. 50 no. 12.
+forkJoinerLabel ∷ Joiner → String
+forkJoinerLabel (Understood _) = "x"
+forkJoinerLabel joiner = joinerLabel joiner
 
 -- | The appositive of a noun drawn in the role given, whose part meets
 -- | its line on the sides given, each modifier hung by the function
@@ -82,7 +82,9 @@ forkOf branchOf role sides compound =
   }
   where
   gapOf gap =
-    { joiner: joinerLabel gap.joiner, conjunct: conjunctOf branchOf gap.item }
+    { joiner: forkJoinerLabel gap.joiner
+    , conjunct: conjunctOf branchOf gap.item
+    }
 
 -- | A conjunct of one noun phrase: its head's label and its modifiers.
 conjunctOf ∷ (NounModifier → Branch) → AppositivePhrase → Conjunct

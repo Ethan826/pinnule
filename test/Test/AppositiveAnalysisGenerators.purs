@@ -163,8 +163,8 @@ clauseOf subject object modifiers =
 bare ∷ String → AppositivePhrase
 bare word = { head: Head.Noun word, modifiers: [] }
 
--- | A joiner's label as a fork writes it (owner decision 8).
+-- | A written joiner keeps its word. An understood one is marked x.
 labelOf ∷ Joiner → String
 labelOf joiner = case joiner of
   Conjunction word → word
-  Understood word → "(" <> word <> ")"
+  Understood _ → "x"

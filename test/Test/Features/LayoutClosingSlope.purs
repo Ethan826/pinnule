@@ -10,7 +10,7 @@ import Domain.Geometry (Units, fromInt)
 import Domain.ReserveBelow (nothingReserved)
 import Domain.Slope (Slope, dimensions)
 import Features.Layout.ForkArm (ArmLayout(..), stackArms, stackDetails)
-import Features.Layout.ForkStack (stackedClosing)
+import Features.Layout.ForkStack (stackedEvenLast)
 import Test.Deferred (deferred)
 import Test.LayoutFixtures (checkedStyle, fixtureSettings)
 import Test.Spec (Spec, describe, it)
@@ -39,9 +39,9 @@ closingSlopeSpec = describe "closing arm angle across stacks" do
   laterRound _ = do
     measured ← style unit
     first ← firstStack unit
-    pure (stackArms measured ClosingArms later (Just first))
-  firstAt measured = stackArms measured ClosingArms fit Nothing
-  laterAt measured = stackArms measured ClosingArms later Nothing
+    pure (stackArms measured PrintArms later (Just first))
+  firstAt measured = stackArms measured PrintArms fit Nothing
+  laterAt measured = stackArms measured PrintArms later Nothing
   readStack stack =
     { fall: (dimensions details.slope).fall, offsets: details.offsets }
     where
@@ -56,7 +56,7 @@ closingSlopeSpec = describe "closing arm angle across stacks" do
 -- | Use the real sequential stack with otherwise empty pieces.
 fitRooms ∷ Array Int → Slope → Array Units → Array Units
 fitRooms rooms slope floors =
-  stackedClosing slope mempty (Array.mapWithIndex piece rooms)
+  stackedEvenLast slope mempty (Array.mapWithIndex piece rooms)
   where
   piece index room =
     { columns: noExtent

@@ -10,10 +10,11 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe)
-import Domain.Diagram (Branch(..), Fork, Part(..), Role(..), Sides(..))
+import Domain.Diagram (Branch(..), Fork, Part(..), Role(..), Sides(..), closes)
 import Domain.Extent (noExtent)
 import Domain.Fragment (lower)
 import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
+import Domain.Primitive (downward)
 import Domain.Reserve (raysMet)
 import Domain.ReserveBelow (nothingReserved)
 import Domain.Shear (Heading(..), rayFrom)
@@ -25,8 +26,9 @@ import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkArm (ArmLayout(..), stackDetails)
 import Features.Layout.ForkHeights (MeasureAt, Settled, settledConjuncts)
 import Features.Layout.ForkPlaced (plainLine)
-import Features.Layout.ForkRows (wallRows)
-import Features.Layout.ForkStack (stackedClosing)
+import Features.Layout.ForkRows (printedWallRows)
+import Features.Layout.ForkStack (stackedEvenLast)
+import Features.Layout.ForkWritten (spacingOf)
 import Features.Layout.InPlace (forkHolds)
 import Features.Layout.Line (Measured, linePlanAt)
 import Features.Layout.Precision (Precision(..))
@@ -43,7 +45,7 @@ import Test.Spec.Assertions (shouldEqual)
 closingHeightsSpec ∷ Spec Unit
 closingHeightsSpec = describe "G2e1 closing stack" do
   it "rounds the least odd depth of twelve up to sixteen" $ deferred \_ → do
-    stackedClosing threeFour (fromInt 1) [ empty 12, empty 0 ]
+    stackedEvenLast threeFour (fromInt 1) [ empty 12, empty 0 ]
       `shouldEqual` map fromInt [ 0, 16 ]
   it "searches even candidates when eight meets a ray and twelve clears"
     $ deferred \_ → raySteps unit `shouldEqual` Right
@@ -55,18 +57,25 @@ closingHeightsSpec = describe "G2e1 closing stack" do
       -- One remeasurement after the initial measurement suffices.
       cap ← liftEffect (cappedRemeasurements 1)
       map angleAndRounds (settledThrough cap 10000) `shouldEqual`
-        Right { fall: 56, rounds: 2 }
+        Right { fall: 56, rounds: 2, offsets: map fromInt [ 0, 14896 ] }
+  it "remeasures an opening fork with coordinated modifiers once" do
+    -- 10000 + 2 × 2406 rounds up to 133 steps of 112.
+    cap ← liftEffect (oneRemeasurementAt (map fromInt [ -7448, 7448 ]))
+    map angleAndRounds (settledOn Opening cap 10000) `shouldEqual`
+      Right { fall: 56, rounds: 2, offsets: map fromInt [ 0, 14896 ] }
   it "keeps every conjunct's horizontal geometry when its room changes"
     $ deferred \_ → sameHorizontal unit `shouldEqual` Right true
-  it "widens only the second of four gaps for deep content"
+  it "widens only the second gap of a four-line fork for deep content"
     $ deferred \_ →
-        map offsetsOf (fourWithContent unit) `shouldEqual`
-          Right (map fromInt [ 0, 5461, 12636, 18144 ])
+        map (map offsetsOf <<< fourWithContent)
+          [ Closing, Opening, OpeningAndClosing ] `shouldEqual`
+          Array.replicate 3 (Right (map fromInt [ 0, 5461, 12636, 18144 ]))
   where
   offsetsOf settledFork = (stackDetails settledFork.stack).offsets
   angleAndRounds result =
     { fall: (dimensions (stackDetails result.stack).slope).fall
     , rounds: result.rounds
+    , offsets: offsetsOf result
     }
   empty room =
     { columns: noExtent
@@ -75,12 +84,10 @@ closingHeightsSpec = describe "G2e1 closing stack" do
     , reserved: nothingReserved
     }
 
--- | The first and last rooms are 2880 + 2406 + 175 = 5461.
--- | The rectangle under the second line reaches y = 7000, so the
--- | third needs 7000 + 75 + 100 = 7175. The fourth's 18097 rounds
--- | up to 18144 on the even steep lattice.
-fourWithContent ∷ Unit → Either String Settled
-fourWithContent _ = do
+-- | A 5461-unit room, with 7175 needed under the second line.
+-- | The fourth's 18097 rounds up to 18144.
+fourWithContent ∷ Sides → Either String Settled
+fourWithContent sides = do
   style ← checkedStyle fixtureSettings
   let
     measured bottom =
@@ -89,16 +96,14 @@ fourWithContent _ = do
       [ measured 7000, measured 1, measured 1 ]
     stacking =
       { style
-      , arms: ClosingArms
-      , fork
-      , spacing:
-          { hair: fromInt 100
-          , halfLine: fromInt 75
-          , halfJoiner: fromInt 38
-          , lineWidth: fromInt 150
-          , link: fromInt 800
+      , arms: PrintArms
+      , fork: fork { sides = sides }
+      , spacing: spacingOf style fork
+      , written:
+          { joiners: [ label, label, label ]
+          , correlative: Nothing
+          , direction: downward
           }
-      , written: { joiners: [ label, label, label ], correlative: Nothing }
       }
   lmap show (settledConjuncts stacking false (const (Right pieces)) pieces)
   where
@@ -120,7 +125,7 @@ raySteps _ = do
     meets depth = raysMet mempty [ above, below (fromInt depth) ]
     piece room reserved =
       { columns: noExtent, room: fromInt room, least: mempty, reserved }
-    offsets = stackedClosing threeFour mempty
+    offsets = stackedEvenLast threeFour mempty
       [ piece 8 above, piece 0 (below mempty) ]
   pure
     { first: meets 8
@@ -144,22 +149,21 @@ settled = settledThrough identity
 
 foreign import cappedRemeasurements ∷ Int → Effect (MeasureAt → MeasureAt)
 
+foreign import oneRemeasurementAt ∷ Array Units → Effect (MeasureAt → MeasureAt)
+
 settledThrough ∷ (MeasureAt → MeasureAt) → Int → Either String Settled
-settledThrough limit advance = do
+settledThrough = settledOn Closing
+
+settledOn ∷ Sides → (MeasureAt → MeasureAt) → Int → Either String Settled
+settledOn sides limit advance = do
   style ← checkedStyle fixtureSettings
-  first ← lmap show (measuredAt style [])
+  first ← lmap show (measuredAt sides style [])
   let
     stacking =
       { style
-      , arms: ClosingArms
-      , fork
-      , spacing:
-          { hair: fromInt 100
-          , halfLine: fromInt 75
-          , halfJoiner: fromInt 38
-          , lineWidth: fromInt 150
-          , link: fromInt 800
-          }
+      , arms: PrintArms
+      , fork: fork { sides = sides }
+      , spacing: spacingOf style fork
       , written:
           { joiners:
               [ { text: "and"
@@ -171,31 +175,36 @@ settledThrough limit advance = do
                 }
               ]
           , correlative: Nothing
+          , direction: downward
           }
       }
   lmap show
-    ( settledConjuncts stacking (forkHolds fork) (limit (measuredAt style))
+    ( settledConjuncts stacking (forkHolds fork)
+        (limit (measuredAt sides style))
         first
     )
 
--- | Measure the actual coordinated slot at its requested height, and
--- | solve its own bands before each stacking round.
-measuredAt ∷ Style → Array Units → Either LayoutFailure (NonEmptyArray Measured)
-measuredAt style heights = do
+measuredAt
+  ∷ Sides
+  → Style
+  → Array Units
+  → Either LayoutFailure (NonEmptyArray Measured)
+measuredAt sides style heights = do
   first ← measured 0 fork.first.first
   last ← measured 1 (NonEmptyArray.head fork.rest).conjunct.first
   let width = max first.width last.width
   pure
-    ( NonEmptyArray.cons' (onAxes 0 (first.atWidth width))
-        [ onAxes 1 (last.atWidth width) ]
+    ( NonEmptyArray.cons' (onAxes 0 (first.atWidth (atWidth width first)))
+        [ onAxes 1 (last.atWidth (atWidth width last)) ]
     )
   where
+  atWidth common plan = if closes sides then common else plan.width
   height index = fromMaybe mempty (Array.index heights index)
   band = (settingsOf style).bandHeight
   onAxes index line = line
     { fragment = lower band (negateUnits (height index)) line.fragment }
-  measured index slot = linePlanAt style Primary (height index) true
-    (wallRows (wall index))
+  measured index slot = linePlanAt style Primary (height index) (closes sides)
+    (printedWallRows (wall index))
     (const (partAt index))
     (Plain slot)
     []
@@ -205,7 +214,7 @@ measuredAt style heights = do
         part
     )
   wall index =
-    { sides: Closing
+    { sides
     , first: index == 0
     , last: index == 1
     , hair: fromInt 100

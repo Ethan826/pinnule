@@ -17,16 +17,17 @@ dividers to give the shortest line that satisfies the clearances in
 the print geometry rules (G2d). The words of a simple apposition are
 centered together, and its modifiers retain their places under their
 own words. Words beside a leaning complement divider clear its stroke
-by half a tall letter. On a fork that only closes, the conjunct lines all
-have the same length. Light arms join the ends of the first and last
-lines without a notch and meet halfway down. The
-arms are steeper on a fork deeper than 7.4 tall letters. Without a
-correlative, the dashed line joins the ends of the conjunct lines, and
-in a fork of three lines the middle one is level with the point where
-the arms meet. A closing fork with a correlative, such as *Both ... and*,
-follows *Higher Lessons* p. 39. Its dashed line stands inside the ends of
-the lines, and its arms are light too. Later extensions to ports retain
-the original placement until G2e2.
+by half a tall letter. Where a fork opens, its conjunct lines start at
+the dashed line and the conjunctions read upward. Where the fork closes,
+the line ends are flush. A fork that only closes has its dashed line
+at the right ends, with conjunctions reading downward. Light arms meet
+halfway down the fork and turn steeper above 7.4 tall letters. In a fork
+of three lines the middle line is level with the apex.
+
+A closing fork with a correlative, such as *Both ... and*, follows
+*Higher Lessons* p. 39. Its dashed line stands inside the ends of the
+lines. Opening forks with correlatives or with relative clauses pending
+on their conjuncts keep their earlier frame.
 
 ## Noun as subject
 
@@ -202,22 +203,22 @@ compound object stands after the closing point, behind the object
 divider, on a fork of its own. Analysis:
 [shared-object.json](shared-object.json).
 
-![James above John closing into the baseline before the divider; study above recite opening after it and closing again before the object divider; grammar above arithmetic opening after that; and written down a dashed line in each fork](shared-object-panel.svg)
+![James and John close into the baseline, with and reading downward. Study and recite open at the subject divider and close before the object divider. Grammar and arithmetic open after that divider. Both opening forks write and upward.](shared-object-panel.svg)
 
 ## Compound object
 
 "Every stalk, bud, flower, and seed displays a figure, a proportion, a
 harmony, beyond the reach of art." (*Higher Lessons*, 28.12, with the
 *Key*'s reading; corpus C19.) The direct object has three parts, joined
-by conjunctions the sentence leaves out, each written *(and)*. Only the
-first and last lines have arms; the middle line ends at the dashed line.
+by conjunctions the sentence leaves out, each written *x*. All three
+lines start at the dashed line. The first and last have arms.
 The phrase *beyond the reach of art*, which all three share, hangs from
 the stretch between the object divider and the point where the fork
 opens, as *Every* hangs between the subject's fork and the divider. The
 subject's two understood conjunctions are written *x*.
 Analysis: [compound-object.json](compound-object.json).
 
-![stalk, bud, flower and seed close into the baseline, with x, x and and on their dashed line and Every under the merged stretch; displays, then figure, proportion and harmony on an opening fork, with a under each word, (and) in both gaps and beyond the reach of art under the shared stretch](compound-object-panel.svg)
+![Stalk, bud, flower and seed close into the baseline, with x, x and and beside the dash and Every under the merged stretch. After displays, figure, proportion and harmony open with a under each word, x in both gaps and beyond the reach of art under the shared stretch.](compound-object-panel.svg)
 
 ## Compound object of a preposition
 
@@ -229,7 +230,7 @@ the junction where the horizontal leaves the slant, and stands wholly
 below the line the phrase hangs from. Analysis:
 [compound-phrase-object.json](compound-phrase-object.json).
 
-![Cotton and grows on the baseline; in on a slant under grows, its horizontal opening into a fork of Egypt, India and United States, the under United States; (and) and and written down the dashed line](compound-phrase-object-panel.svg)
+![Cotton and grows stand on the baseline. In slants under grows and opens into Egypt, India and the United States. The labels x and and read upward beside the dashed line.](compound-phrase-object-panel.svg)
 
 ## Shared modifier
 
@@ -338,13 +339,14 @@ appositive's modifiers reach past them. *The* and *beloved* hang under
 the wicks again: a compound appositive, drawn as a fork after *wicks*
 inside large parentheses, as the *Key* (p. 56) draws it. The object's
 line runs from *wicks* through "(" to the fork's point and ends there;
-the conjunct lines open to the right, the dashed line between them
-carries "(and)", for the conjunction the sentence leaves out, and "and";
-")" stands past the lines' right ends. The parentheses are curves the
+the conjunct lines start at the dashed line and open to the right.
+Beside the dash, "x" marks the conjunction the sentence leaves out.
+The written "and" reads upward. ")" stands past the lines' right ends.
+The parentheses are curves the
 height of the fork, drawn in the light stroke of a modifier's slant.
 Analysis: [compound-appositive.json](compound-appositive.json).
 
-![lamp and has on the baseline, wicks after the object divider with three on a slant under it; a large opening parenthesis, then a fork of brain, blood and breath with (and) and and on its dashed line, and a large closing parenthesis](compound-appositive-panel.svg)
+![Lamp and has stand on the baseline. Wicks follows the object divider with three on a slant under it. Large parentheses surround the fork of brain, blood and breath, with x and and beside its dash.](compound-appositive-panel.svg)
 
 ## Subjective complement
 

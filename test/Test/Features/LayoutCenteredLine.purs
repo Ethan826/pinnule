@@ -64,14 +64,12 @@ centeredLineSpec = describe "G2d centered line" do
     map (namedErrors 363 [ "who", "sang" ])
       (drawnDiagram fixtureSettings withClause)
       `shouldEqual` pure (Just true)
-  it "centers words on both conjuncts between their arms and dividers"
+  it "centers words on both conjuncts between the joiner and dividers"
     $ deferred \_ → do
         let drawn = drawnDiagram fixtureSettings withFork
-        map (namedErrors 400 [ "birds", "songs" ]) drawn
+        map (namedErrors 400 [ "see", "hear", "birds", "songs" ]) drawn
           `shouldEqual` pure (Just true)
-        -- ForkFrame adds the opening arm's run to the first stretch
-        -- after the solve. Its right inset at the divider still shows
-        -- the word's original 560-unit solved padding (G2d R8).
+        -- Each bare word keeps its half-tall-letter padding of 560.
         map firstInsets drawn `shouldEqual` pure
           (Just [ BigInt.fromInt 560, BigInt.fromInt 560 ])
   where

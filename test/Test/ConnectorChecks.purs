@@ -30,7 +30,7 @@ import Domain.Primitive (Primitive(..), Segment)
 import Domain.TextMetrics (TextMetrics)
 import Test.DrawingShapes
   ( Shape
-  , cornerOf
+  , joinsOf
   , labelOf
   , meetFault
   , placedJoin
@@ -114,7 +114,7 @@ crossingFaults metrics connector drawn = do
 crossable ∷ TextMetrics → Segment → Array Primitive → Array Shape
 crossable metrics connector drawn =
   map placedStroke (Array.filter (not <<< holdsAnEnd connector) segments)
-    <> map placedJoin (Array.mapMaybe cornerOf drawn)
+    <> map placedJoin (Array.concatMap joinsOf drawn)
     <> map (placedText metrics) (Array.mapMaybe labelOf drawn)
   where
   segments = Array.concatMap segmentsOf drawn
@@ -133,7 +133,7 @@ othersThan index items = Array.take index items <> Array.drop (index + 1) items
 shapesOf ∷ TextMetrics → Array Primitive → Array Shape
 shapesOf metrics primitives =
   map placedStroke (Array.concatMap segmentsOf primitives)
-    <> map placedJoin (Array.mapMaybe cornerOf primitives)
+    <> map placedJoin (Array.concatMap joinsOf primitives)
     <> map (placedText metrics) (Array.mapMaybe labelOf primitives)
 
 -- | Whether the segment is level and passes through an end of the

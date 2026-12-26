@@ -21,13 +21,14 @@ import Domain.Geometry
   , minCorner
   , toBigInt
   )
-import Domain.Primitive (Corner, Curve, Label, Primitive(..), Segment)
+import Domain.Primitive (Corner, Curve, Label, Polyline, Primitive(..), Segment)
 import JS.BigInt (BigInt)
 
 translatePrimitive ∷ Offset → Primitive → Primitive
 translatePrimitive offset primitive = case primitive of
   SegmentPrimitive segment → SegmentPrimitive (translateSegment offset segment)
   CornerPrimitive corner → CornerPrimitive (translateCorner offset corner)
+  PolylinePrimitive path → PolylinePrimitive (translatePolyline offset path)
   LabelPrimitive label → LabelPrimitive (translateLabel offset label)
   CurvePrimitive curve → CurvePrimitive (translateCurve offset curve)
 
@@ -59,6 +60,14 @@ translateCorner offset corner = corner
   { from = displace corner.from offset
   , corner = displace corner.corner offset
   , to = displace corner.to offset
+  }
+
+translatePolyline ∷ Offset → Polyline → Polyline
+translatePolyline offset path = path
+  { from = displace path.from offset
+  , firstCorner = displace path.firstCorner offset
+  , secondCorner = displace path.secondCorner offset
+  , to = displace path.to offset
   }
 
 translateLabel ∷ Offset → Label → Label

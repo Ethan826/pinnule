@@ -39,30 +39,32 @@ type Line =
 -- | the joiner or the far edge, as the sides give.
 linesOf
   ∷ Slope
+  → Boolean
   → Sides
   → Edges
   → NonEmptyArray Span
   → Array Units
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
   → Array Line
-linesOf slope sides edges spans heights apexes =
+linesOf slope printed sides edges spans heights apexes =
   Array.zipWith lineAt (NonEmptyArray.toArray (mapWithIndex indexed spans))
     heights
   where
   lastIndex = NonEmptyArray.length spans - 1
   indexed index span = { index, span }
-  lineAt { index, span } y = lineOf slope sides edges apexes
+  lineAt { index, span } y = lineOf slope printed sides edges apexes
     { y, outer: index == 0 || index == lastIndex, span }
 
 -- | One line's ends.
 lineOf
   ∷ Slope
+  → Boolean
   → Sides
   → Edges
   → { opening ∷ Maybe Units, closing ∷ Maybe Units }
   → { y ∷ Units, outer ∷ Boolean, span ∷ Span }
   → Line
-lineOf slope sides edges apexes line =
+lineOf slope printed sides edges apexes line =
   { y: line.y, from, to, gaps: line.span.gaps, outer: line.outer }
   where
   run = armRun slope (if line.y < fromInt 0 then negateUnits line.y else line.y)
@@ -70,7 +72,7 @@ lineOf slope sides edges apexes line =
   innerTo = innerEnd sides edges line.span
   outerFrom = maybe innerFrom (_ <> run) apexes.opening
   outerTo = maybe innerTo (_ <> negateUnits run) apexes.closing
-  from = if line.outer then outerFrom else innerFrom
+  from = if line.outer && not printed then outerFrom else innerFrom
   to = if line.outer && extendedClosing then outerTo else innerTo
   extendedClosing = sides == Closing && edges.joiner > edges.high
 

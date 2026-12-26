@@ -165,11 +165,11 @@ wordOn disk word = Map.insert "w.json" (loveConquersWith withWord) disk
     , subject = nounPhrase word "noun" []
     }
 
--- | The gallery's opening phrase-object fork with "日本" as its
+-- | The gallery's joined modifiers with "日本" as their
 -- | understood conjunction. The parenthesized word is drawn in full.
 understoodJoiner ∷ Aff String
 understoodJoiner = liftEffect do
-  text ← readTextFile UTF8 "docs/gallery/compound-phrase-object.json"
+  text ← readTextFile UTF8 "docs/gallery/coordinated-adjectives.json"
   pure (replace understood (Replacement "{ \"understood\": \"日本\" }") text)
   where
   understood = Pattern "{ \"understood\": \"and\" }"

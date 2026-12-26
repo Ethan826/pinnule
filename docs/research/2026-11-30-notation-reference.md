@@ -514,14 +514,17 @@ and "Washington / Lafayette" each word is centered on its line.
 The common span is the least span that holds the longest conjunct.
 The first conjunct may reach above the stack and the last may run on past
 the closing joiner, under the lower arm, as "of hinges" does in C16.
-In a fork that only closes, each light arm meets its line with no notch,
-as in the *Key*. At a heavy line the arm starts inside the stroke.
-A light line and its arm form a mitered corner. The apex is halfway
-between the outer lines. Following the measurements of 105 forks in the
-*Key*, Pinnule uses
-the gentle 20:21 slope through a depth of 7.4 tall letters and the steep
-33:56 slope above it. Depth runs from the first line's center to the
-last's (G3b).
+An opening fork's lines start at the dashed line and keep their own
+lengths. A fork that opens and closes ends flush, as in "took / held"
+(*Key* p. 49, no. 8), with one dashed line at the opening corners.
+Conjunctions read upward beside those corners, on the apex's side.
+
+Each light arm meets its line with no notch. At a heavy line the arm
+starts inside the stroke. A light line and its arm form a mitered
+corner. The apex is halfway between the outer lines. Following the
+measurements of 105 forks in the *Key*, Pinnule uses the gentle 20:21
+slope through a depth of 7.4 tall letters and the steep 33:56 slope
+above it. Depth runs from the first line's center to the last's.
 
 Without a correlative, the first and last gaps give each label's ink a
 hair of clearance from the arm, measured at right angles. Three lines
@@ -529,10 +532,14 @@ have equal gaps, with the middle line level with the apex. Larger forks
 have even gaps when their lines are bare. Content may deepen an
 individual gap in a stack of four or more. Labels beside an arm may
 slide toward the inner line to clear the stroke. An understood
-conjunction is written "x" on a fork that only closes, as the *Key*
-writes it in the subject of C19 (scan page n59). On a fork that opens,
-Pinnule still writes it in parentheses, "(and)".
-Forks that open use the 3:4 slope, with arms in the weight of their lines.
+conjunction is written "x", as the *Key* writes it in C19 (scan page
+n59). Joined modifiers still write an understood conjunction in
+parentheses, "(and)".
+
+An opening fork with a correlative or a relative clause pending on one
+of its lines keeps the earlier frame with heavy 3:4 arms. The
+conjunctions still read upward on a fork kept for a pending clause.
+A correlative and its conjunctions keep their downward direction.
 
 For predicates the fork opens rightward from a point just after the
 divider (GL Lesson 35 prose: "The short line following the subject line

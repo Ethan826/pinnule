@@ -1,13 +1,9 @@
--- | Where a fork's conjunct lines stand (P2-T04 ruling 4), stacked by
--- | `Features.Layout.ForkStack` with their lines reserved as strips to
--- | the fork's edges, each clear of the rays of the others, strips
--- | included (P3-T02a ruling 3), and, for a fork that holds coordinated
--- | modifiers,
--- | each conjunct measured with its line where it is drawn (P2-T04b
--- | review round 4, F2).
+-- | Stack a fork's conjuncts, reserving each line to the fork's edges
+-- | and clearing the other conjuncts' content and rays. If a conjunct
+-- | holds coordinated modifiers, measure it where it is drawn.
 -- |
 -- | A coordination of phrases chooses its depths by extents in bands
--- | fixed to the page (owner ruling R1), so it must be measured at the
+-- | fixed to the page, so it must be measured at the
 -- | height it is drawn. A conjunct's line is drawn at the height its
 -- | stacking gives it, which depends on what the conjunct hangs, which a
 -- | coordination in it decides. So a fork that holds one
@@ -15,10 +11,14 @@
 -- | apex's height, stacked, measured again with each line where that
 -- | stacking put it, and stacked again with no line higher than before,
 -- | until a stacking puts every line where it was measured: a fixed
--- | point. Each round solves the closing spans before stacking.
+-- | point. Each round solves the wall rows and conjunct spans before
+-- | stacking. Which bands face a wall depends on the conjunct's position
+-- | in the stack and on its height relative to the page bands.
 -- |
--- | Bound: measurements repeat at each residue of the band's height
--- | (P2-T04b review 4, R2). Over those residues and both slopes take
+-- | Bound: measurements repeat at each residue of the band's height.
+-- | A whole-band translation shifts the occupied
+-- | bands and the line's own band together, so the opening and closing
+-- | rows repeat too. Over those residues and both slopes take
 -- | the greatest pairwise column fit, room and ray bound. A sequential
 -- | stack takes at most that much more for every next line, plus less
 -- | than two falls for its last line. A three-line stack's gap takes at
@@ -29,12 +29,10 @@
 -- | Each unsettled round increases some offset, so the rounds end.
 module Features.Layout.ForkHeights
   ( Stacking
-  , Written
   , Settled
   , MeasureAt
   , settledConjuncts
   , stackedFrame
-  , spanOf
   ) where
 
 import Prelude
@@ -43,40 +41,40 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Foldable (foldl, maximum, minimum)
+import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
 import Domain.Diagram (Fork, closes)
-import Domain.Extent (CornerPoint, bandsOf, columnsOf, merge, noExtent)
-import Domain.Geometry (Point(..), Units, fromInt)
+import Domain.Geometry (Units, fromInt)
 import Domain.Slope (Slope)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkArm
-  ( ArmLayout(..)
+  ( ArmLayout
   , StackedFork
   , armStroke
+  , printArms
   , stackArms
   , stackDetails
   )
 import Features.Layout.ForkFrame
   ( Edges
   , Frame
-  , Span
+  , Written
   , edgesOf
   , frameOf
   , gapRooms
-  , stripOf
   )
-import Features.Layout.ForkLabels (Label, Spacing)
+import Features.Layout.ForkLabels (Spacing)
 import Features.Layout.ForkStack
   ( StackedClear
   , lineHeights
   , stackedClear
-  , stackedClosing
+  , stackedEvenLast
   , stackedEvenThree
   )
+import Features.Layout.ForkSpan (spanOf, stackableWith)
+import Features.Layout.ForkLines (Span)
 import Features.Layout.Line (Measured)
-import Features.Layout.StrokePolygon (levelPolygon)
-import Features.Layout.Style (Style, settingsOf, strokeFor)
+import Features.Layout.Style (Style)
 
 -- | What the stacking works with: the style, the fork's margins, the
 -- | fork, its arm layout, and its gaps' labels.
@@ -87,9 +85,6 @@ type Stacking =
   , fork ∷ Fork
   , written ∷ Written
   }
-
--- | What the gaps are labeled with.
-type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
 
 -- | The measured conjuncts, the last stacking's slope and offsets, and
 -- | the number of rounds so far. The offsets are floors for the next round.
@@ -127,26 +122,7 @@ stackedFrame stacking settled =
     stacking.written
   where
   spans = map spanOf settled.conjuncts
-  edges = edgesOf stacking.spacing stacking.fork.sides
-    (isJust stacking.written.correlative)
-    spans
-
--- | A conjunct across: its line's end, the least and greatest x its
--- | extent occupies, its line's ends where it occupies nothing, and the
--- | stretches of its line it leaves undrawn.
-spanOf ∷ Measured → Span
-spanOf conjunct =
-  { end
-  , low: fromMaybe (fromInt 0) (minimum lefts)
-  , high: fromMaybe end (maximum rights)
-  , gaps: conjunct.gaps
-  }
-  where
-  Point right = conjunct.fragment.anchors.right
-  end = right.x
-  bands = bandsOf conjunct.fragment.extent
-  lefts = map _.interval.left bands
-  rights = map _.interval.right bands
+  edges = stackEdges stacking spans
 
 -- | Remeasure at the fitted heights until no line moves.
 settledFrom
@@ -177,26 +153,26 @@ fittedAt stacking rounds previous conjuncts =
 -- | Each offset below the first, stacked no higher than its floor.
 offsetsOf
   ∷ Stacking → Slope → Array Units → NonEmptyArray Measured → Array Units
-offsetsOf stacking slope floors conjuncts =
-  offsetsFor stacking.arms (isNothing written.correlative) slope spacing.hair
-    (closes sides)
-    pieces
+offsetsOf stacking slope floors conjuncts = offsetsFor printed ordinary slope
+  stacking.spacing.hair
+  (printed || closes stacking.fork.sides)
+  pieces
   where
-  spacing = stacking.spacing
-  written = stacking.written
-  sides = stacking.fork.sides
-  edges = edgesOf spacing sides (isJust written.correlative)
-    (map spanOf conjuncts)
+  printed = printArms stacking.arms
+  ordinary = isNothing stacking.written.correlative
+  edges = stackEdges stacking (map spanOf conjuncts)
   rooms = roomsFor stacking slope
   pieces = Array.mapWithIndex stackable (NonEmptyArray.toArray conjuncts)
   stackable index conjunct =
-    stackableWith stacking edges conjunct (atIndex rooms index)
+    stackableWith stacking.style stacking.fork edges conjunct
+      (atIndex rooms index)
       (atIndex floors index)
 
 roomsFor ∷ Stacking → Slope → Array Units
-roomsFor stacking slope = case stacking.arms, stacking.written.correlative of
-  ClosingArms, Nothing → map (const largest) rooms
-  _, _ → rooms
+roomsFor stacking slope =
+  if printArms stacking.arms && isNothing stacking.written.correlative then
+    map (const largest) rooms
+  else rooms
   where
   rooms = gapRooms slope stacking.spacing lightArm stacking.written
   lightArm = armStroke stacking.style stacking.arms
@@ -206,42 +182,22 @@ atIndex ∷ Array Units → Int → Units
 atIndex items index = fromMaybe mempty (Array.index items index)
 
 offsetsFor
-  ∷ ArmLayout
+  ∷ Boolean
   → Boolean
   → Slope
   → Units
   → Boolean
   → Array StackedClear
   → Array Units
-offsetsFor layout ordinary slope hair closing pieces = case layout, pieces of
-  ClosingArms, [ first, middle, last ] | ordinary →
+offsetsFor printed ordinary slope hair even pieces = case pieces of
+  [ first, middle, last ] | printed && ordinary →
     stackedEvenThree slope hair first middle last
-  _, _ → sequential slope hair pieces
+  _ → sequential slope hair pieces
   where
-  sequential = if closing then stackedClosing else stackedClear
+  sequential = if even then stackedEvenLast else stackedClear
 
--- | A conjunct to stack: its shapes, its line reserved as a strip, in
--- | columns, the room below it, its floor, and what it reserves.
-stackableWith ∷ Stacking → Edges → Measured → Units → Units → StackedClear
-stackableWith stacking edges conjunct room least =
-  { columns: foldl merge noExtent (map (columnsOf height) shapes)
-  , room
-  , least
-  , reserved:
-      { shapes, rays: conjunct.fragment.rays, shelf: conjunct.fragment.shelf }
+stackEdges ∷ Stacking → NonEmptyArray Span → Edges
+stackEdges stacking = edgesOf stacking.spacing stacking.fork.sides
+  { printed: printArms stacking.arms
+  , correlative: isJust stacking.written.correlative
   }
-  where
-  height = (settingsOf stacking.style).bandHeight
-  shapes = shapesWith stacking.style stacking.fork edges conjunct
-
--- | A conjunct's shapes, its line reserved as a strip.
-shapesWith ∷ Style → Fork → Edges → Measured → Array (Array CornerPoint)
-shapesWith style fork edges conjunct = Array.snoc conjunct.fragment.shapes
-  ( levelPolygon
-      { from: Point { x: reserved.from, y: fromInt 0 }
-      , to: Point { x: reserved.to, y: fromInt 0 }
-      , stroke: strokeFor style fork.role
-      }
-  )
-  where
-  reserved = stripOf fork.sides edges (spanOf conjunct)
