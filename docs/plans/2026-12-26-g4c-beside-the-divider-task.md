@@ -24,7 +24,7 @@ always moves right. Let it move to the nearer side.
 
 `divider.py` (in `~/Desktop/pinnule-state/geometry-design/g4/`) measured the
 slant before each of 347 subject dividers in the *Key*. The coordinator viewed
-the 72 closest. The implementer needs no scan.
+72 of the closest. The implementer needs no scan.
 
 | Distance of the slant | Slants | Where its word starts, median (10th to 90th percentile) |
 |---|---|---|
@@ -41,37 +41,53 @@ Examples: *Key* p. 42 s. 5 "morning", s. 6 "timely", s. 11 "dangerous", s. 15
 
 ## The procedure
 
-1. **Today's line.** Solve the line as today.
+1. **The ordinary line.** Solve the line as today, with step 6's centering.
 2. **Where the close line applies.** The line's first part is a plain slot with
-   no appositive and at least one modifier, and a subject divider follows it.
-   Every other line keeps today's.
-3. **The close line.** Measure the first slot again with its last branch's word
-   starting no higher than a fixed point: 0.2 T past the divider's lower end,
-   taken for a slant 1.2 T away, which is about 1.4 T along. The ordinary start,
-   and every clearance that lowers it, still applies. If the last branch joins
-   several modifiers, this holds for its last conjunct.
-4. **The close bound.** Between the first slot and that divider, replace the fit
-   by bands with one exact bound. It is the least distance at which the last slant
-   stands at least 0.95 T before the divider, and every shape of the slot keeps
-   a hair from the divider's stroke (`Descenders.forbiddenShifts` and
-   `leastClear`). Every other bound stays. Solve the line again.
-5. **The choice.** Take the close line only if its last slant ends no more than
-   1.2 T from the divider and its line is shorter than today's.
-6. **The nearer side.** A group that cannot hang exactly centered takes the
-   nearest clear position on either side of center, the right one if both are
-   as near. This replaces `clearShift` in `ObjectCenter.relativeShift`.
+   at least one modifier, no appositive, and no relative clause anywhere in it,
+   and a subject divider follows it. Every other line is the ordinary one.
+3. **The lowered start.** Let d be the level distance from the last attachment to
+   the divider's center, both on the line's center. Let e be half the line's own
+   stroke, so e differs on a light line, and y = e + the settings' drop of the
+   subject divider. With the modifier slope's run r, fall f and length l, the
+   divider's lower end lies (r d + f y) / l - e l / f along the slant. The start is
+   that value at d = 1.2 T, plus 0.2 T, computed in one fraction and rounded up. It
+   is a floor for the word's advance origin, beside the ordinary start and the
+   descender clearances, which all still hold. Dependents' legs drop as they do
+   today. Measure the first slot again with this floor on its last branch alone.
+   A group of joined modifiers ignores the floor until G4b, since its words
+   already start lower.
+4. **The close bound.** For the first slot and that divider alone, replace the
+   occupied-band part of the bound (`fit`). Rays, shelves, the raised floor and
+   word padding keep their parts, and so does every other pair. The new part is
+   the least d of at least 0.95 T, rounded up, at which every shape of the slot
+   keeps a hair from the divider's stroke (`Descenders.forbiddenShifts` and
+   `leastClear`). Solve the line again. The other parts' measurements are reused.
+5. **The check and the choice.** The solver may move the divider past the least
+   clear distance and back into a forbidden interval. So take the close line only
+   if all of these hold, and the ordinary line otherwise:
+   - the slot's measurement and the solve succeeded;
+   - the solved d lies in none of step 4's forbidden intervals;
+   - d is at most 1.2 T, rounded down;
+   - the line is strictly shorter than the ordinary one.
+6. **The nearer side.** A group that cannot hang centered takes the nearest clear
+   whole position on either side, the right one if both are as near. Nearness is
+   measured in half units from the exact midpoint, before any rounding. This
+   replaces `clearShift` in `ObjectCenter.relativeShift`, for a line's slots and
+   for a phrase's object alike.
 
 ## Claims, and what backs them
 
 | Claim | Backing |
 |---|---|
 | At any distance from 0.95 to 1.2 T the lowered word clears the divider | Geometry: a nearer divider's end lies higher along the slant than the one at 1.2 T, for which the start leaves 0.2 T. A generated test must confirm it |
-| No limit in the fidelity check changes | The trial's run: no finding but the one below |
+| No limit or script in the fidelity check changes, and no measurement is lost | The trial's run: 816 measurements against 814. The two new ones are F14 on C08's "Suspension", and both pass (0.501 and 0.384). No finding but the one below |
 | C22's "lay" no longer needs its approved exception (A11) | The same run |
 | With G4b's trial on top, C12 has no departure left | A run of both trials together |
-| Solving twice ends and costs at most twice the time | By construction: there is no loop. Nested clauses double at each level, so the slow tier's time limits must still pass |
+| The second solve cannot multiply through nested clauses | By construction: a slot that holds a clause is never measured a second time, so each slot is measured at most twice for its own line. A test must count it |
 
-In the trial, 19 of 104 drawings change. The close line changes C04, C05, C08, C23,
+The trial lacks step 5's check on forbidden intervals and the exclusion of subjects
+with a clause. It rendered the 104 analyses that draw in `docs/corpus/phase-2`,
+`phase-3` and `held-out` and `docs/gallery`, and 19 drawings changed. The close line changes C04, C05, C08, C23,
 D14, H01, H03, H09, and in the gallery adverb-of-preposition, attributive-noun,
 compound-appositive and nested-phrase. The nearer side changes C10, C15, C22 and S03,
 part of C04, C05 and H09, and in the gallery appositive, nested-possessive and
@@ -79,34 +95,60 @@ shared-modifier. `g4c.png`, in the same folder as `divider.py`, sets nine of the
 beside today's, six with their originals. Any other changed drawing needs a reason in
 the handoff.
 
+## Task review
+
+Codex reviewed `d57c763` (2026-12-26, `F1` to `F11`, one blocker) and asked for
+changes. All are taken up in this revision. The coordinator holds the sheet of
+originals (F1) and sends it to the owner; the implementer does not need it.
+
 ## Restrictions
 
 | Restriction | Why |
 |---|---|
 | A slant between 1.2 T and about 2.6 T from the divider never occurs | The print has them. Allowing them needs a word start that depends on the solved line, or a fit by ink; F14's limits also stop at about 1.2 T |
-| Compound subjects and subjects with an appositive keep today's line | Not needed by any sentence here; the print has a few (*Key* p. 47) |
+| Compound subjects, and subjects with an appositive or a relative clause, keep the ordinary line | No sentence here needs them; the print has a few (*Key* p. 47). The clause is left out to bound the work |
 | Only the subject divider counts | F14 states no other |
 
 ## Rulings
 
-1. (Coordinator) The procedure above is what to build.
-2. (Coordinator) C22's ledger entry for "lay" goes. No entry is added and no
-   target changes.
-3. (Coordinator) `Support` gains the lowered start as a case of its own, so that
+1. (Owner to approve) The close line: 0.95 to 1.2 T, the fixed start, and the
+   subjects left out.
+2. (Owner to approve) A group moves to the nearer side. This supersedes G2c ruling
+   4 and G2d ruling 5, by which it always moved right.
+3. (Coordinator) C22's ledger entry for "lay" goes. No entry is added, and no
+   target or script changes.
+4. (Coordinator) C08 is F14's witness. The handoff compares the check's measurement
+   keys before and after; a key that disappears is a finding.
+5. (Coordinator) `Support` gains the lowered start as a case of its own, so that
    no caller passes a bare length.
+6. (Coordinator) C12's F14 departure stays until G4b.
 
 ## Tests
 
 | Fact | A counterexample the test must catch |
 |---|---|
-| A crowded subject takes the close line, at the exact distance and start | today's line |
-| An uncrowded one keeps today's line byte for byte | the close line taken always |
-| A close line whose slant ends past 1.2 T is refused | the limit left out |
-| The word's box keeps a hair from the divider at 0.95 T, 1.2 T and between, in generated lines | the lowered start left out |
-| A phrase as the last modifier keeps its object clear of the divider and of the next slot | the exact bound put in place of the other bounds too |
-| A subject inside a relative clause is treated the same, on its light line | the main line's edge used for every line |
-| The group moves left when left is nearer, right when right is nearer, and right when both are as near | today's shift; the tie reversed |
-| Nothing overlaps in generated lines, by the existing oracles unchanged | any one bound of step 4 left out |
+| A crowded subject takes the close line at the exact distance and start | today's line; either value one unit off |
+| Equal widths keep the ordinary line, on a fixture valid in every other way | `<` changed to `<=` |
+| The greatest whole d within 1.2 T is taken and the next is refused, on lines otherwise valid and shorter | the limit left out or moved by one unit |
+| A solved d inside a forbidden interval gives the ordinary line | step 5's check left out |
+| A close slot that fails to measure gives the ordinary line | the failure passed on |
+| The word's polygon keeps a hair from the divider at both ends of the window and between, by an independent polygon test, with two metrics and two line weights | a start or a clearance one unit short |
+| A last phrase's object clears the next slot | that pair's bound left out |
+| Rays, shelves and the raised floor still hold for the changed pair | each part left out in turn |
+| A subject inside a relative clause uses its light line's edge | the heavy line's edge |
+| A forked subject, an appositive, a subject with a clause and another divider keep the ordinary line | each exclusion left out in turn |
+| Only the last branch is lowered | every branch lowered |
+| The group moves to the nearer side for a slot and a phrase's object; it stays when centered and clear; ties go right; a half-unit midpoint picks the truly nearer side | always right; always left; one unit too far; ties left; the midpoint rounded first |
+| C08 has both F14 measurements and both pass | the close line switched off |
+| Slot measurements for a subject nested three deep stay within a fixed count | the exclusion of clauses left out |
+
+Existing tests known to pin what changes: `LayoutDescenders` ("xg", width 5699;
+check its other displacement cases), `Test.Corpus` (C04, C05, C08),
+`Test.CorpusPlain` (S03), `Test.KeptDrawings` (D14; work its fixed-metric result
+out independently), and the hashes in `test/fixtures/p2-t05-svg-baseline.json`,
+which the gallery writer does not refresh. Check `LayoutComposition`'s
+subject-slant and `LayoutCenteredExtensions`' deep-phrase widths. Update only the
+affected values. Keep every clearance assertion, path and count.
 
 List in the handoff each existing test that changes because it pins a drawing
 this alters, with its reason. Never loosen a bound or delete a case.
