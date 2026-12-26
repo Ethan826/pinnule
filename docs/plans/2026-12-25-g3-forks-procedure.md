@@ -125,7 +125,11 @@ that neither search lists were read off the scans (`n59`, C19's object;
 7. **Labels placed.** Each is centered in its gap. If an arm is too near, it
    slides toward the inner line until step 4's d is met.
 8. **Frame.** Arms run from the outer corners to an apex exactly halfway. Each
-   is a light stroke of its own that ends at the corner of its line.
+   is a light stroke of its own that ends at the corner of its line. Changed by
+   the owner, 2026-12-25: the arm meets the line with no notch. At a heavier
+   line it starts behind the line's end, on its own slope, by the fewest whole
+   lattice steps that hide its square end. At a line as light as the arm, the
+   two are one mitered corner.
 9. **Correlatives.** A fork that opens and has "both", "either" and the like is
    laid out as today. One that only closes keeps the frame of HL p. 39 (G2e1
    ruling 8) and takes step 6's angle and step 8's light arms.
@@ -220,7 +224,8 @@ its original is steep.
   `ForkReading`, `LayoutForks`, `LayoutForkMargins`, `LayoutClosingLabels` and
   `CompoundAppositiveReading`.
 - A light arm with a square end leaves a small notch at a heavy line's corner
-  (about 0.27/16 em by the review's arithmetic). Show it enlarged.
+  (about 0.27/16 em by the review's arithmetic). Show it enlarged. The owner saw
+  it on 2026-12-25 and had it removed (step 8).
 - Landed drawings change, 29 files: C16, C17, C18, C19, C23, S01 to S05, D03,
   D04, D05, D07, DS05, H08, H09, and in the gallery compound-appositive,
   -complement, -object, -phrase-object, -predicate and -subject,
@@ -246,7 +251,8 @@ its original is steep.
 - G3a makes the fork modules take their arms' slope as an argument and
   splits the three that stand near the line limit. No drawing changes.
 - G3b builds this procedure for forks that only close
-  (`2026-12-25-g3b-closing-forks-arms-task.md`).
+  (`2026-12-25-g3b-closing-forks-arms-task.md`). Landed on 2026-12-25
+  (`ead8744`).
 - G3c builds it for forks that open, and moves F9 to 7.4 T. The ledger check
   refuses an entry under a renamed measure, so the rename waits for the last F9
   entry to go (coordinator, 2026-12-25). It also gives "x" to the forks that
