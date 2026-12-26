@@ -1,6 +1,6 @@
 # G4c: a subject's last modifier beside the divider
 
-Draft, 2026-12-26, not yet approved by the owner. The owner chose on 2026-12-26
+Approved by the owner, 2026-12-26. The owner chose on 2026-12-26
 to do this before joined modifiers (G4b), which cannot land without it. It holds
 the procedure and the task. Roles, by the owner's word of the same day: Claude
 implements and makes the corrections; Codex reviews first and holds the gate.
@@ -111,9 +111,9 @@ originals (F1) and sends it to the owner; the implementer does not need it.
 
 ## Rulings
 
-1. (Owner to approve) The close line: 0.95 to 1.2 T, the fixed start, and the
+1. (Owner, 2026-12-26) The close line: 0.95 to 1.2 T, the fixed start, and the
    subjects left out.
-2. (Owner to approve) A group moves to the nearer side. This supersedes G2c ruling
+2. (Owner, 2026-12-26) A group moves to the nearer side. This supersedes G2c ruling
    4 and G2d ruling 5, by which it always moved right.
 3. (Coordinator) C22's ledger entry for "lay" goes. No entry is added, and no
    target or script changes.
