@@ -18,8 +18,8 @@ the print geometry rules (G2d). The words of a simple apposition are
 centered together, and its modifiers retain their places under their
 own words. Words beside a leaning complement divider clear its stroke
 by half a tall letter. On a fork that only closes, the conjunct lines all
-have the same length. A light arm runs from the end of the first line
-and another from the end of the last, and they meet halfway down. The
+have the same length. Light arms join the ends of the first and last
+lines without a notch and meet halfway down. The
 arms are steeper on a fork deeper than 7.4 tall letters. Without a
 correlative, the dashed line joins the ends of the conjunct lines, and
 in a fork of three lines the middle one is level with the point where

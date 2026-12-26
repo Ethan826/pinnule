@@ -514,9 +514,11 @@ and "Washington / Lafayette" each word is centered on its line.
 The common span is the least span that holds the longest conjunct.
 The first conjunct may reach above the stack and the last may run on past
 the closing joiner, under the lower arm, as "of hinges" does in C16.
-In a fork that only closes, each arm is a separate light stroke from the
-square end of its line to the apex. The apex is halfway between the outer
-lines. Following the measurements of 105 forks in the *Key*, Pinnule uses
+In a fork that only closes, each light arm meets its line with no notch,
+as in the *Key*. At a heavy line the arm starts inside the stroke.
+A light line and its arm form a mitered corner. The apex is halfway
+between the outer lines. Following the measurements of 105 forks in the
+*Key*, Pinnule uses
 the gentle 20:21 slope through a depth of 7.4 tall letters and the steep
 33:56 slope above it. Depth runs from the first line's center to the
 last's (G3b).

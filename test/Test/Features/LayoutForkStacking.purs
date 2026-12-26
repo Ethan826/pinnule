@@ -39,7 +39,14 @@ import Features.Layout.Style (settingsAt)
 import Test.Deferred (deferred)
 import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.Features.LayoutClosingAngle (compoundRelative)
-import Test.ForkReading (armRuns, closingArms, joinersOf, labelNamed, threeFour)
+import Test.ForkReading
+  ( armRuns
+  , closingArms
+  , joinersOf
+  , labelNamed
+  , separateClosingArms
+  , threeFour
+  )
 import Test.LayoutFixtures (drawnDiagram)
 import Test.Metrics (referenceMetrics)
 import Test.Spec (Spec, describe, it)
@@ -130,12 +137,12 @@ threeSubjects = clauseWith
   )
   (Plain (word "v" []))
 
--- | The drawing with the first outer line's corner moved down one unit.
+-- | The drawing with the first arm's square cap moved down one unit.
 outerMoved ∷ Drawing → Drawing
 outerMoved drawing = drawing
   { primitives = changedFirst movedArm drawing.primitives }
   where
-  arms = closingArms drawing
+  arms = separateClosingArms drawing
   movedArm primitive = case primitive of
     SegmentPrimitive arm | Array.elem arm arms → dropped arm
     _ → Nothing

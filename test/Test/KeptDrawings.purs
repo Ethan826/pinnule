@@ -11,7 +11,7 @@
 -- | - D12 to D14 as the owner approved them (correction 5's tree).
 -- |
 -- | The hashes pin the G2e1 geometry except for the closing subject
--- | redrawn with light arms. The drawings go to
+-- | drawn with light arms tucked into its lines. The drawings go to
 -- | `.build/kept/<metric>/<ID>.svg`.
 module Test.KeptDrawings (keptDrawingsSpec) where
 
@@ -87,13 +87,13 @@ forkHashes ∷ Array String
 forkHashes = linesOf (map _.id forkRows)
   [ "b359853f658a74121e629ed2c557f67f7c2af3439fceeba0c6f61e10b95a9eb4"
   , "34309de204e1ad35a2854d7c3a96f93bb931c22a247f5246ac3508ec995d7c2a"
-  , "81c8278bcbb2a7f7175f2e6a92526212d9ed947b3694fed0f7aa17c31bc80576"
+  , "9a0b9db9593b363ae6e2584b56f6005f88afe8538b29595bac432e956913dc57"
   , "32ae846cbec6ad259a47d520fcb55b694cc054f6c14c2f8fca38c7fb16168f6d"
   , "b13d650fc0d57133627dc1ad131b655ad1dadbca99d6cc7bf11f7e16d9ad8fc7"
   ]
   [ "6c90b293cb717533ca7a481b5c667913a6b0db1ba1678859ffeacedba8577f1d"
   , "6c7c3ed3467da199c08e393e9a853df31fabfdbbbf32b6db1fd61ae35716d15f"
-  , "5813bfa4c735a41f70f076f6a7913c80c26f3181722450e6fb659419149cf04a"
+  , "4991999d66669f310dfa80e7c3ad5ce506a17e238f99122c3ec903f44643f49a"
   , "fdd640b67ba381c3870c689572b9c3230e8119d4d65333c20d86bc2027dd37c6"
   , "df57da504362dc8680b0f21b1b794d4a5980bf5768bb99efa42c5813d5e13b14"
   ]

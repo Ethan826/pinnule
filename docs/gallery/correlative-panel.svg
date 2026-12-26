@@ -5,9 +5,9 @@
 <text x="-113.737" y="-19.302" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">friend</text>
 <text x="-104.793" y="14.802" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">foe</text>
 <line x1="-119.369" y1="-17.052" x2="-16.240" y2="-17.052" stroke="black" stroke-width="1.500"/>
-<line x1="-16.240" y1="-17.052" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
+<line x1="-16.520" y1="-17.346" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
 <line x1="-119.369" y1="17.052" x2="-16.240" y2="17.052" stroke="black" stroke-width="1.500"/>
-<line x1="-16.240" y1="17.052" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
+<line x1="-16.520" y1="17.346" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
 <line x1="-69.594" y1="-17.052" x2="-69.594" y2="17.052" stroke="black" stroke-width="0.750" stroke-dasharray="6.534 3.042"/>
 <text x="-63.451" y="-11.464" transform="rotate(90.00 -63.451 -11.464)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">and</text>
 <text x="-32.571" y="-15.288" transform="rotate(90.00 -32.571 -15.288)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">Both</text>

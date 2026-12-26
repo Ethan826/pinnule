@@ -126,7 +126,8 @@ placedText metrics label =
 
 -- | Only labels inside a closing fork whose joiner joins the corners
 -- | and has no correlative link use its ink box (G2e1 ruling 13).
--- | Read the frame from the drawn strokes, independently of layout.
+-- | Read the frame from the drawn strokes, using the tine ends for both
+-- | tucked arms and mitered corners.
 metricsFor ∷ TextMetrics → Drawing → Label → TextMetrics
 metricsFor metrics drawing label =
   if label.direction == downward && Array.any inside (joinersOf drawing) then

@@ -9,6 +9,8 @@
 -- | A steep closing arm shares that direction. Its reflected companion
 -- | ends at the same apex, so the pair identifies it at any line height,
 -- | including when a nested fork's first line lies on the line searched.
+-- | This also holds for arms tucked into heavy lines and arms read from
+-- | mitered light corners, since their stroke centers are still reflected.
 -- | Attachments and ObjectCenter search whole branches; LineDescenders
 -- | searches whole measured parts. Each search receives both arms.
 module Features.Layout.LineShapes

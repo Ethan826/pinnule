@@ -5,9 +5,9 @@
 <text x="-67.072" y="-29.298" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">James</text>
 <text x="-64.256" y="24.798" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">John</text>
 <line x1="-72.704" y1="-27.048" x2="-25.760" y2="-27.048" stroke="black" stroke-width="1.500"/>
-<line x1="-25.760" y1="-27.048" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
+<line x1="-26.040" y1="-27.342" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
 <line x1="-72.704" y1="27.048" x2="-25.760" y2="27.048" stroke="black" stroke-width="1.500"/>
-<line x1="-25.760" y1="27.048" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
+<line x1="-26.040" y1="27.342" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
 <line x1="-25.760" y1="-27.048" x2="-25.760" y2="27.048" stroke="black" stroke-width="0.750" stroke-dasharray="6.534 3.042"/>
 <text x="-24.081" y="-11.464" transform="rotate(90.00 -24.081 -11.464)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">and</text>
 <line x1="8.000" y1="-8.072" x2="8.000" y2="8.072" stroke="black" stroke-width="1.500"/>

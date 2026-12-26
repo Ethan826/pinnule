@@ -5,6 +5,7 @@ module Features.Layout.ForkArm
   , stackDetails
   , stackArms
   , armStroke
+  , tuckedStart
   ) where
 
 import Prelude
@@ -12,7 +13,7 @@ import Prelude
 import Data.Array as Array
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Diagram (Role(..))
-import Domain.Geometry (Units, times)
+import Domain.Geometry (Point(..), Units, divideRoundingUp, negateUnits, times)
 import Domain.Primitive (Pattern(..), Stroke, mkStroke, strokeWidth)
 import Domain.Slope (Slope, dimensions, gentleForkArm, steepForkArm)
 import Features.Layout.Style (Style, strokeFor, tallLetterOf)
@@ -22,12 +23,13 @@ data ArmLayout = CornerArms Slope | ClosingArms
 -- | The arm slope and the offsets fitted on its lattice.
 newtype StackedFork = StackedFork { slope ∷ Slope, offsets ∷ Array Units }
 
--- | G3b ruling 2: the limit is exactly 37/5 tall letters.
-depthFifths ∷ Int
-depthFifths = 5
+-- | G3b ruling 2: numerator of the 37/5 tall-letter depth limit.
+tallLetterLimitNumerator ∷ Int
+tallLetterLimitNumerator = 37
 
-tallLetterFifths ∷ Int
-tallLetterFifths = 37
+-- | G3b ruling 2: denominator of the 37/5 tall-letter depth limit.
+tallLetterLimitDenominator ∷ Int
+tallLetterLimitDenominator = 5
 
 stackDetails ∷ StackedFork → { slope ∷ Slope, offsets ∷ Array Units }
 stackDetails (StackedFork stack) = stack
@@ -58,16 +60,30 @@ stackArms style layout fit previous = case layout of
     offsets = (stackDetails gentle).offsets
   fitted slope minimums = StackedFork { slope, offsets: fit slope minimums }
 
--- | Separate arms are solid and as wide as a secondary line. Corner arms
--- | share the stroke of their conjunct lines.
+-- | Closing-only arms are solid and as wide as a secondary line.
+-- | Forks that open use the stroke of their conjunct lines.
 armStroke ∷ Style → ArmLayout → Maybe Stroke
 armStroke _ (CornerArms _) = Nothing
 armStroke style ClosingArms = mkStroke width Solid
   where
   width = strokeWidth (strokeFor style Secondary)
 
+-- | G3b R8: move the square cap behind the heavy line's end face.
+-- | The cap projects half the arm width times fall/length horizontally.
+-- | Take the least whole number of runs covering that projection.
+tuckedStart ∷ Slope → Stroke → Point → Point → Point
+tuckedStart slope stroke (Point corner) (Point apex) = Point
+  { x: corner.x <> back run
+  , y: corner.y <> back (if apex.y > corner.y then fall else negate fall)
+  }
+  where
+  { run, fall, length } = dimensions slope
+  steps = divideRoundingUp (times fall (strokeWidth stroke)) (2 * run * length)
+  back part = negateUnits (times part steps)
+
 tooDeep ∷ Style → Array Units → Boolean
 tooDeep style offsets =
-  times depthFifths depth > times tallLetterFifths (tallLetterOf style)
+  times tallLetterLimitDenominator depth
+    > times tallLetterLimitNumerator (tallLetterOf style)
   where
   depth = fromMaybe mempty (Array.last offsets)

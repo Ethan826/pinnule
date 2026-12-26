@@ -5,11 +5,11 @@
 <text x="-88.650" y="22.420" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">flower</text>
 <text x="-81.826" y="71.782" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">seed</text>
 <line x1="-94.282" y1="-74.032" x2="-43.626" y2="-74.032" stroke="black" stroke-width="1.500"/>
-<line x1="-43.626" y1="-74.032" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
+<line x1="-43.956" y1="-74.592" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
 <line x1="-94.282" y1="-24.681" x2="-43.626" y2="-24.681" stroke="black" stroke-width="1.500"/>
 <line x1="-94.282" y1="24.670" x2="-43.626" y2="24.670" stroke="black" stroke-width="1.500"/>
 <line x1="-94.282" y1="74.032" x2="-43.626" y2="74.032" stroke="black" stroke-width="1.500"/>
-<line x1="-43.626" y1="74.032" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
+<line x1="-43.956" y1="74.592" x2="0.000" y2="0.000" stroke="black" stroke-width="0.750"/>
 <line x1="-43.626" y1="-74.032" x2="-43.626" y2="74.032" stroke="black" stroke-width="0.750" stroke-dasharray="6.534 3.042"/>
 <text x="-42.187" y="-49.767" transform="rotate(90.00 -42.187 -49.767)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">x</text>
 <text x="-42.187" y="-3.446" transform="rotate(90.00 -42.187 -3.446)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">x</text>

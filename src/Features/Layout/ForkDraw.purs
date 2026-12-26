@@ -33,6 +33,7 @@ import Domain.Primitive
   )
 import Domain.Slope (Slope, cornerPartsPerUnit, cornerScale)
 import Features.Layout.Failure (LayoutFailure, unsupportedArm)
+import Features.Layout.ForkArm (tuckedStart)
 import Features.Layout.ForkFrame (Frame, Line)
 import Features.Layout.ForkLabels (Link, PlacedLabel)
 import Features.Layout.Line (linePieces)
@@ -86,9 +87,10 @@ pieces style roles frame = do
   line = lineStretches style roles.role frame
   labels = map (labelPiece style) frame.labels
 
--- | A line in its pieces, less its gaps. A light arm joins the square
--- | end of an outer line. An opening fork turns its outer lines at the
--- | opening arm and adds a closing arm when the frame has that side.
+-- | A line in its pieces, less its gaps. A closing-only arm joins a light
+-- | line as a miter, or starts inside the square end of a heavy line.
+-- | An opening fork turns its outer lines at the opening arm and adds a
+-- | closing arm when the frame has that side.
 lineStretches ∷ Style → Role → Frame → Line → Either LayoutFailure (Array Piece)
 lineStretches style role frame line =
   traverse (uncurry pieceAt) (Array.mapWithIndex Tuple stretches)
@@ -121,7 +123,7 @@ stretchPiece
   → Either LayoutFailure Piece
 stretchPiece slope style role apexes stretch =
   case apexes.opening, apexes.closing, apexes.light of
-    Nothing, Just closing, Just light → lightArm closing light
+    Nothing, Just closing, Just light → lightArm (apexAt closing) light
     Just opening, Nothing, _ → cornered (apexAt opening) from to
     Nothing, Just closing, _ → cornered from to (apexAt closing)
     Just opening, Just closing, _ → bothArms opening closing
@@ -131,9 +133,13 @@ stretchPiece slope style role apexes stretch =
   to = stretch.to
   apexAt x = Point { x, y: fromInt 0 }
   line = straight slope (level style role from to)
-  lightArm closing light = do
+  lightArm apex light
+    | light == strokeFor style role = cornered from to apex
+    | otherwise = tucked apex light
+  tucked apex light = do
     piece ← line
-    withArm slope piece { from: to, to: apexAt closing, stroke: light }
+    withArm slope piece
+      { from: tuckedStart slope light to apex, to: apex, stroke: light }
   bothArms opening closing = do
     piece ← cornered (apexAt opening) from to
     withArm slope piece (level style role to (apexAt closing))

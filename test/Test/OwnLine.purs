@@ -9,6 +9,8 @@
 -- | - each slant hanging from it: a stroke along a positive multiple of
 -- |   (33, 56), not collinear with the own line, that starts on the own
 -- |   line's center line, within its ends.
+-- |   Reflected closing arms are ordinary strokes, including the slanted
+-- |   part of a mitered corner.
 -- |
 -- | Apart from both it names the strokes that carry a hanging slant on
 -- | along (33, 56) from where it stops: each stroke starting at the lower

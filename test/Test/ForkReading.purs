@@ -8,6 +8,7 @@ module Test.ForkReading
   , labelsIn
   , labelNamed
   , closingArms
+  , separateClosingArms
   , armsMeeting
   , closingTriangle
   , isPrintArm
@@ -36,7 +37,9 @@ import Domain.Primitive
   , Pattern(..)
   , Primitive(..)
   , Segment
+  , cornerSegments
   , strokePattern
+  , strokeWidth
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -67,20 +70,49 @@ labelNamed word drawing = Array.find named (labelsIn drawing)
   where
   named label = label.text == word
 
--- | Standalone closing arms meet at a common right-hand point.
+-- | The sides of a closing fork's frame. Each begins at the end of its
+-- | tine, even when the drawn arm starts inside the heavier stroke.
 closingArms ∷ Drawing → Array Segment
-closingArms drawing = Array.filter (armsMeeting strokes) strokes
+closingArms drawing = Array.mapMaybe fromTine (separateClosingArms drawing)
+  <> Array.filter (armsMeeting cornerLines) turns
+  where
+  corners = map cornerSegments (cornersOf drawing)
+  turns = map _.second corners
+  cornerLines = map _.first corners <> turns
+  fromTine arm = map (atEnd arm)
+    (Array.find (joinsTine arm) (levelSolid drawing))
+  atEnd arm line = arm { from = line.to }
+
+-- | The drawn strokes of a closing pair with square caps.
+separateClosingArms ∷ Drawing → Array Segment
+separateClosingArms drawing = Array.filter (armsMeeting strokes) strokes
   where
   strokes = segmentsOf drawing
 
--- | Check an arm's exact direction and find its reflection in the apex.
-armsMeeting ∷ Array Segment → Segment → Boolean
-armsMeeting strokes arm = isPrintArm arm && Array.any reflected strokes
+-- | The arm passes through the line's right end. Its square cap starts
+-- | within the span and half-width of the stroke carrying that end.
+joinsTine ∷ Segment → Segment → Boolean
+joinsTine arm line =
+  solid line && level line && start.x <= zero
+    && xOf line.from <= xOf arm.from
+    && along.x > zero
+    && start.x * along.y == start.y * along.x
+    && absolute start.y + absolute start.y <= toBigInt (strokeWidth line.stroke)
   where
+  start = runOf line.to arm.from
+  along = runOf line.to arm.to
+
+-- | Check an arm's direction and tine and find its reflection in the apex.
+armsMeeting ∷ Array Segment → Segment → Boolean
+armsMeeting strokes arm = isPrintArm arm && hasTine arm
+  && Array.any reflected strokes
+  where
+  hasTine candidate = Array.any (joinsTine candidate) strokes
   reflected other = solid other && arm.to == other.to
     && xOf arm.from == xOf other.from
     && yOf arm.from /= yOf other.from
     && yOf arm.from + yOf other.from == yOf arm.to + yOf arm.to
+    && hasTine other
 
 -- | Read an ordinary closing triangle from its dashed side and its arms.
 closingTriangle ∷ Array Segment → Segment → Maybe Point

@@ -79,7 +79,7 @@ corpusHashesSpec = describe "P3-T02b's corpus rows, hashed" do
           )
         (garamondLines <> fixedLines) `shouldEqual` baseHashes
 
--- | The G2e1 hashes, with DS05 redrawn for its closing arm angle.
+-- | The kept drawings, including DS05's light arms tucked into its lines.
 baseHashes ∷ Array String
 baseHashes = Array.zipWith (lineOf "garamond") hashedRows garamondHashes
   <> Array.zipWith (lineOf "fixed") hashedRows fixedHashes
@@ -97,7 +97,7 @@ garamondHashes =
   , "72bbc57e15cdbf0cbd7bddf8acd427b5184baa88b4a866d79f9ffda8506daadd"
   , "e8f6851879edbe00a4dc7ff20ccf2ff5d0df4588af76bef0c06e2599a0277fac"
   , "a94ce32a10f7821d9361635e1d63dd9b98e51b1b16a9dea3f79bd86c26093924"
-  , "f09d1f2af5519ea7d925fb6b46bc816001ac50ee9f3b774bc20716dea5235904"
+  , "d8c0b3e17afa4a42f36fb29d7ce8eff9b210a17cd60b77ccad6d0659f16daa98"
   , "f10294e7d3103fe968e25cebbad1d5f69da69d15e26c83bf1c915a183301e5f3"
   , "e3467399cf9dcdbbca136e25e1ac7b08ce13d0fb8f8a8a67a6269d1b62b76344"
   ]
@@ -113,7 +113,7 @@ fixedHashes =
   , "e46093f321bfe30c4e0ac353c53d981a6af2b51e8ace40897e894178a9ea9dac"
   , "25b1b1abcba83424ceedd51959dce73dfa3b13f87a770add0fbeeebbdb04f2ca"
   , "6c597d638768296ace9eabc7d3326adbd82f00836cf3d20ccd8f552e9c692ace"
-  , "04be974768fa1c0080a998a717df0feb79ac05be8f8f7dc7692285fc33a07c0b"
+  , "4ddbd5dc70414679fc84406e71a9f5b938ffccceadcf0314fabd6ffc2d1c8ccc"
   , "373ada230c8e4a1169df58535ee6292982724b8be721db4e2cc14fb0dd20de40"
   , "af8c5585328529e721035f1f33467bb715de6302edbc6d5a2aacb41803b427cc"
   ]

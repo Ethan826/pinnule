@@ -18,7 +18,7 @@ import Features.Layout.Style (Style, StyleErrors, mkStyle)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
-import Test.ForkReading (joinersOf, labelNamed, xOf, yOf)
+import Test.ForkReading (closingArms, joinersOf, labelNamed, xOf, yOf)
 import Test.LayoutDiagrams (isLevel, isSlanted, segmentsOf, slotOf)
 import Test.LayoutFixtures (drawnDiagram, fixtureSettings, laidOut)
 import Test.Features.LayoutClosingAngle (closingAngleSpec)
@@ -142,7 +142,7 @@ correlativeSpans ∷ Drawing → Maybe Boolean
 correlativeSpans drawing = do
   joiner ← Array.head (joinersOf drawing)
   lines ← spans drawing
-  apex ← Array.find (closingArm joiner) (segmentsOf drawing)
+  apex ← Array.find (closingArm joiner) (closingArms drawing)
   let end = xOf joiner.from - big 138
   let start = end - big 9760
   pure
@@ -154,9 +154,7 @@ correlativeSpans drawing = do
     )
   where
   correlativeGaps lines = map _.height lines == map big [ -4704, -514, 4704 ]
-  closingArm joiner segment = isSlanted segment
-    && yOf segment.from == yOf joiner.from
-    && xOf segment.to > xOf segment.from
+  closingArm joiner arm = yOf arm.from == yOf joiner.from
   extension apex start end line = line.left == start &&
     if line.word == "cats" then line.right == joiner
     else endsAtArm apex line

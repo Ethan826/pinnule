@@ -10,7 +10,7 @@ import Prelude
 import Data.Array as Array
 import Data.Either (either)
 import Data.Maybe (Maybe, maybe)
-import Data.Traversable (sequence)
+import Data.Traversable (sequence, traverse)
 import Data.Tuple (Tuple(..))
 import Domain.Geometry (Point, Units, fromInt)
 import Domain.Primitive (Drawing, Pattern(..), Primitive(..), Segment, mkStroke)
@@ -58,6 +58,14 @@ drawingChecksDescendersSpec =
       deferred \_ →
         slantStarts (forkStrokes [ hanging 1116 ]) `shouldEqual`
           pure [ [ at 1116 0 ], [], [] ]
+    it "excludes tucked arms at their starts, tine heights and apex" $
+      deferred \_ →
+        map (startsAtHeights [ -56, 0, 560, 1120, 1176 ]) tuckedFork
+          `shouldEqual` pure [ [], [], [], [], [] ]
+    it "excludes mitered arms and still finds the hanging slant" $
+      deferred \_ →
+        map (startsAtHeights [ 0, 560, 1120 ]) (miteredFork (hanging 1116))
+          `shouldEqual` pure [ [ at 1116 0 ], [], [] ]
     it "moves the true slant a unit for a descender beside the steep arm" $
       deferred \_ →
         slantShift (forkStrokes [ hanging 1115 ]) `shouldEqual`
@@ -89,15 +97,40 @@ upperArm ∷ Stroke
 upperArm = stroke 1920 0 2250 560 75
 
 slantStarts ∷ Array Stroke → Maybe (Array (Array Point))
-slantStarts strokes = findAt <$> sequence (map primitiveOf strokes)
+slantStarts strokes = startsAtHeights [ 0, 560, 1120 ]
+  <$> traverse primitiveOf strokes
+
+startsAtHeights ∷ Array Int → Array Primitive → Array (Array Point)
+startsAtHeights heights primitives = map startsAt heights
   where
-  findAt ∷ Array Primitive → Array (Array Point)
-  findAt primitives = map (startsAt primitives) [ 0, 560, 1120 ]
-  startsAt primitives height = map startOf
+  startsAt height = map startOf
     (hangingSlants (fromInt height) primitives)
 
   startOf ∷ Segment → Point
   startOf = _.from
+
+-- | At 75 units of width, the steep cap needs one 33 by 56 step.
+tuckedFork ∷ Maybe (Array Primitive)
+tuckedFork = traverse primitiveOf
+  [ stroke (-1000) 0 1920 0 150
+  , stroke 1887 (-56) 2250 560 75
+  , stroke 1887 1176 2250 560 75
+  , stroke (-1000) 1120 1920 1120 150
+  , stroke 2250 560 5500 560 150
+  ]
+
+miteredFork ∷ Stroke → Maybe (Array Primitive)
+miteredFork slant = do
+  light ← mkStroke (fromInt 75) Solid
+  modifier ← primitiveOf slant
+  pure [ turn light 0, turn light 1120, modifier ]
+  where
+  turn light height = CornerPrimitive
+    { from: at (-1000) height
+    , corner: at 1920 height
+    , to: at 2250 560
+    , stroke: light
+    }
 
 -- | The slant's left edge at x = 1115 is x = 1059. One unit right
 -- | leaves the 100-unit margin from the descender ending at 960.
