@@ -9,8 +9,8 @@ import { inTall, measured } from "./fidelity-measure.mjs"
 /** The tallest fork, in tall letters, whose arms are the gentle kind. A
  * fork may exceed it by one unit of the last decimal printed, half a unit
  * for each of the two heights its own height is the difference of (R19):
- * at two decimals 78.85 user units is the gentle kind, 78.86 the steep. */
-export const gentleForkHeight = 7
+ * at 16 units per em and two decimals, 83.36 is gentle and 83.37 steep. */
+export const gentleForkHeight = 7.4
 
 const upperEdge = (line) => line.y - line.width / 2
 const lowerEdge = (line) => line.y + line.width / 2
@@ -28,8 +28,8 @@ const forkFacts = (context, item) => {
   const height = fork.tines.at(-1).y - fork.tines[0].y
   const gentle = height <= gentleForkHeight * context.units.tall +
     context.units.lastUnit
-  const kind = gentle ? "angle of an arm, fork up to 7.0 tall letters high"
-    : "angle of an arm, fork above 7.0 tall letters high"
+  const kind = gentle ? "angle of an arm, fork up to 7.4 tall letters high"
+    : "angle of an arm, fork above 7.4 tall letters high"
   const solid = solidNote(fork.dashed.stroke)
   return [
     measured(context, "F8", "distance from each end to its corner", item,
@@ -121,8 +121,8 @@ export const lineTargets = [
   ["F2", "rise above the line"], ["F3", "rise above the line"],
   ["F3", "drop below the line"],
   ["F8", "distance from each end to its corner"],
-  ["F9", "angle of an arm, fork up to 7.0 tall letters high"],
-  ["F9", "angle of an arm, fork above 7.0 tall letters high"],
+  ["F9", "angle of an arm, fork up to 7.4 tall letters high"],
+  ["F9", "angle of an arm, fork above 7.4 tall letters high"],
   ["F15", "depth below the main line's lower edge"],
   ["F18", "heavy line"], ["F18", "light line"],
   ["F19", "angle from the horizontal"], ["F19", "rise above the line"],

@@ -15,6 +15,7 @@ import Data.Maybe (Maybe(..))
 import Domain.Diagram (Fork, Role(..), Sides(..))
 import Domain.Extent (CornerPoint)
 import Domain.Geometry (Box, Point(..), Units, boxOf, fromInt, negateUnits)
+import Domain.Primitive (downward)
 import Domain.Slope (Dimensions, cornerScale, dimensions)
 import Features.Layout.ForkDraw (bodyOf)
 import Features.Layout.ForkArm (ArmLayout(..), stackDetails)
@@ -79,7 +80,11 @@ flow fixture = do
       , arms: CornerArms fixture.slope
       , fork
       , spacing
-      , written: { joiners: [ labelOfWidth 29 ], correlative: Nothing }
+      , written:
+          { joiners: [ labelOfWidth 29 ]
+          , correlative: Nothing
+          , direction: downward
+          }
       }
     measure = Right <<< measuredAt style
   settled ← lmap show

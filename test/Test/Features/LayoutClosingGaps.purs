@@ -5,6 +5,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Foldable (for_)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Domain.Diagram
@@ -35,11 +36,13 @@ import Test.ForkReading
 import Test.LayoutDiagrams (slotOf)
 import Test.LayoutFixtures (drawnDiagram, fixtureSettings)
 import Test.Metrics (referenceMetrics)
+import Test.OpeningForkReading (openingTriangle)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
 closingGapsSpec ∷ Spec Unit
 closingGapsSpec = describe "closing fork gaps in the drawing" do
+  for_ [ Opening, OpeningAndClosing ] openingGaps
   it "uses the largest room for four and five bare lines" $ deferred \_ → do
     -- The longest label has advance 2880, with d = 2406 and c = 175.
     -- The depth from 5461-unit gaps rounds up to 16464 or 21952.
@@ -68,6 +71,47 @@ closingGapsSpec = describe "closing fork gaps in the drawing" do
     (drawnDiagram fixtureSettings (forkOf "and" [ "or", "x", "x" ] Nothing))
   middleOnApex content = map meetsApex
     (drawnDiagram fixtureSettings (forkOf "x" [ "and" ] content))
+
+openingGaps ∷ Sides → Spec Unit
+openingGaps sides = describe (show sides <> " gaps") do
+  it "uses one room for four or five bare lines" $ deferred \_ → do
+    -- The steep room is 2880 + 2406 + 175. The even final depth
+    -- rounds up to 16464 or 21952.
+    bare [ "a", "b", "c", "d" ] [ "or", "x" ] `shouldEqual`
+      pure (Just (map big [ 5461, 5461, 5542 ]))
+    bare [ "a", "b", "c", "d", "e" ] [ "or", "x", "x" ] `shouldEqual`
+      pure (Just (map big [ 5461, 5461, 5461, 5569 ]))
+  it "keeps the middle line at the apex with content on each line"
+    $ deferred \_ →
+        map middle [ Nothing, Just 0, Just 1, Just 2 ] `shouldEqual`
+          Array.replicate 4 (pure (Just true))
+  it "slides the first and last labels to the exact arm clearance"
+    $ deferred \_ →
+        map openingClearances (draw "and" [ "x" ] Nothing) `shouldEqual`
+          pure (Just { first: big 2406, last: big 2406 })
+  where
+  draw first rest content = drawnDiagram fixtureSettings
+    (forkOn sides first rest content)
+  bare words rest = map (gapsOf words) (draw "and" rest Nothing)
+  middle content = map openingMiddle (draw "x" [ "and" ] content)
+  openingMiddle drawing = do
+    height ← heightOf drawing "b"
+    joiner ← Array.head (joinersOf drawing)
+    apex ← openingTriangle drawing joiner
+    pure
+      ( height == yOf apex
+          && big 2 * height == yOf joiner.from + yOf joiner.to
+      )
+
+openingClearances ∷ Drawing → Maybe { first ∷ BigInt, last ∷ BigInt }
+openingClearances drawing = do
+  joiner ← Array.head (joinersOf drawing)
+  first ← labelNamed "and" drawing
+  last ← labelNamed "x" drawing
+  pure
+    { first: yOf first.start - yOf joiner.from - big 2880
+    , last: yOf joiner.to - yOf last.start
+    }
 
 -- | At a steep common gap of 5488, the centered clearances are 1304
 -- | and 2264. Both labels need 2406: their far edge is 1258 from the
@@ -143,12 +187,15 @@ heightOf drawing word = do
     && xOf start <= xOf line.to
 
 forkOf ∷ String → Array String → Maybe Int → Diagram
-forkOf firstJoiner otherJoiners content = ClauseDiagram
+forkOf = forkOn Closing
+
+forkOn ∷ Sides → String → Array String → Maybe Int → Diagram
+forkOn sides firstJoiner otherJoiners content = ClauseDiagram
   { role: Primary
   , first: Forked
       { role: Primary
       , joinerRole: Connector
-      , sides: Closing
+      , sides
       , first: conjunct 0 "a"
       , rest: NonEmptyArray.cons' (joined 0 firstJoiner)
           (Array.mapWithIndex further otherJoiners)

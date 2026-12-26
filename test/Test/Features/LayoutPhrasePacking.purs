@@ -33,7 +33,6 @@ import Domain.Primitive
   , Label
   , Primitive(..)
   , Segment
-  , cornerSegments
   , rightward
   )
 import Features.Layout.Branch (branchFragment)
@@ -44,6 +43,7 @@ import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
+import Test.DrawingShapes (joinsOf, segmentsOf)
 import Test.LayoutFixtures (checkedStyle, drawnDiagram, fixtureSettings)
 import Test.LayoutLegChecks (attachmentsOf, labelNamed, ownSlant)
 import Test.CurveShapes (curveEnvelope)
@@ -208,19 +208,15 @@ drawnExtent primitives = foldl merge noExtent
 -- | mitered join.
 polygonsOf ∷ Primitive → Array Polygon
 polygonsOf primitive = case primitive of
-  SegmentPrimitive segment → [ segmentPolygon segment ]
-  CornerPrimitive corner → cornerPolygons corner
   LabelPrimitive label → [ labelPolygon label ]
   CurvePrimitive curve → [ curveEnvelope curve ]
-
-cornerPolygons ∷ Corner → Array Polygon
-cornerPolygons corner =
-  [ segmentPolygon parts.first
-  , segmentPolygon parts.second
-  , fromMaybe [] (miterJoin corner)
-  ]
+  _ → stroked
   where
-  parts = cornerSegments corner
+  stroked = map segmentPolygon (segmentsOf primitive)
+    <> map joinPolygon (joinsOf primitive)
+
+joinPolygon ∷ Corner → Polygon
+joinPolygon = fromMaybe [] <<< miterJoin
 
 -- | A stroke's rectangle, in any direction layout draws, from the
 -- | clearance oracle's own construction; none for any other.

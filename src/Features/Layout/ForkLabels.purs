@@ -1,5 +1,5 @@
--- | Each gap's conjunction reads down the page between the joiner and
--- | the apex. The correlative reads the same way on the apex side of
+-- | Each conjunction sits between the joiner and the apex and reads
+-- | along the joiner. The correlative sits on the apex side of
 -- | the first gap's conjunction. A short dashed line at right angles to
 -- | the joiner connects them (HL p. 39, *Key* p. 92).
 -- |
@@ -8,7 +8,7 @@
 -- |   the label's advance, two hairs and a line's width deep (`roomFor`);
 -- | - the correlative's box sits beyond the conjunction's box with room
 -- |   for a half-em dashed line and a hair at each end;
--- | - on a fork that only closes and has no correlative, the label's box
+-- | - in a printed frame without a correlative, the label's box
 -- |   follows its ink. The first and last gaps keep it clear of the light
 -- |   arms. On a fork of three or more lines, the labels may slide inward;
 -- | - otherwise the apex stands as near the joiner as lets every box, and
@@ -22,11 +22,12 @@ module Features.Layout.ForkLabels
   , Link
   , Box
   , roomFor
-  , closingRoom
-  , closingRoomAt
+  , armedRoom
+  , armedRoomAt
   , ArmClearance(..)
   , armDepth
   , gapLabel
+  , directedGapLabel
   , correlativeLabel
   , linkOf
   , labelBox
@@ -47,6 +48,7 @@ import Domain.Geometry
   , times
   )
 import Domain.Slope (Slope, dimensions)
+import Domain.Primitive (Direction, directionY, downward)
 import Features.Layout.TextBox
   ( TextSize
   , uprightTextBox
@@ -66,7 +68,8 @@ type Spacing =
 type Label = { text ∷ String, size ∷ TextSize }
 
 -- | A label and where its baseline starts.
-type PlacedLabel = { text ∷ String, size ∷ TextSize, start ∷ Point }
+type PlacedLabel =
+  { text ∷ String, size ∷ TextSize, start ∷ Point, direction ∷ Direction }
 
 -- | A correlative's dashed line, level, from one x to another.
 type Link = { y ∷ Units, from ∷ Units, to ∷ Units }
@@ -85,13 +88,13 @@ roomFor spacing advance =
 
 -- | Twice the depth at which the arm clears the
 -- | label's far edge, plus the advance centered in that gap.
-closingRoom ∷ Slope → Spacing → Label → Units
-closingRoom = closingRoomAt BetweenArms
+armedRoom ∷ Slope → Spacing → Label → Units
+armedRoom = armedRoomAt BetweenArms
 
 -- | Leave room for the label to clear the line on each side of the gap
 -- | and any arms that border it.
-closingRoomAt ∷ ArmClearance → Slope → Spacing → Label → Units
-closingRoomAt clearance slope spacing label = max ordinary armed
+armedRoomAt ∷ ArmClearance → Slope → Spacing → Label → Units
+armedRoomAt clearance slope spacing label = max ordinary armed
   where
   advance = label.size.advance
   ordinary = roomFor spacing advance
@@ -127,15 +130,24 @@ armMargin slope spacing =
 -- | the left.
 gapLabel
   ∷ Spacing → Boolean → Units → Units → Units → Label → PlacedLabel
-gapLabel spacing opening joiner above below label =
-  placedAt label (sideOf spacing opening joiner label.size)
-    (centeredBetween spacing above below label.size.advance)
+gapLabel = directedGapLabel downward
+
+-- | Center the label's box in the gap, with its reading direction
+-- | determining which corner of the box contains the baseline start.
+directedGapLabel
+  ∷ Direction → Spacing → Boolean → Units → Units → Units → Label → PlacedLabel
+directedGapLabel direction spacing opening joiner above below label =
+  placedAt direction label
+    (sideOf direction spacing opening joiner label.size)
+    (if directionY direction < 0 then top <> label.size.advance else top)
+  where
+  top = centeredBetween spacing above below label.size.advance
 
 -- | The correlative beside the first gap's label, on the apex's side.
 correlativeLabel
   ∷ Spacing → Boolean → PlacedLabel → Units → Units → Label → PlacedLabel
 correlativeLabel spacing opening beside above below label =
-  placedAt label (if opening then leftStart else rightStart) down
+  placedAt downward label (if opening then leftStart else rightStart) down
   where
   box = labelBox beside
   apart = times 2 spacing.hair <> spacing.link
@@ -161,11 +173,11 @@ linkOf spacing correlative conjunction =
   top = max (yOf first.least) (yOf second.least)
   bottom = min (yOf first.greatest) (yOf second.greatest)
 
--- | The exact box of a label reading down the page, by its corners.
+-- | The exact box of a vertical label, by its corners.
 labelBox ∷ PlacedLabel → Box
 labelBox label = { least: minCorner box, greatest: maxCorner box }
   where
-  box = uprightTextBox label.size label.start
+  box = uprightTextBox label.direction label.size label.start
 
 -- | The box a correlative's dashed line's stroke fills, its ends cut
 -- | square: half the joiner's width above and below it (P2-T04 review
@@ -181,13 +193,16 @@ linkBox spacing link =
 
 -- | Where the label's start goes across: its box a hair beyond the
 -- | joiner's stroke, on the apex's side.
-sideOf ∷ Spacing → Boolean → Units → TextSize → Units
-sideOf spacing opening joiner size =
+sideOf ∷ Direction → Spacing → Boolean → Units → TextSize → Units
+sideOf direction spacing opening joiner size =
   if opening then before else after
   where
   apart = spacing.halfJoiner <> spacing.hair
-  before = joiner <> negateUnits (apart <> size.ascent)
-  after = joiner <> apart <> size.descent
+  rises = directionY direction < 0
+  right = if rises then size.descent else size.ascent
+  left = if rises then size.ascent else size.descent
+  before = joiner <> negateUnits (apart <> right)
+  after = joiner <> apart <> left
 
 -- | Where a label of the advance starts down its gap: centered, a hair and
 -- | half a line inside each line.
@@ -199,9 +214,9 @@ centeredBetween spacing above below advance =
   inside = above <> margin
   slack = below <> negateUnits (inside <> advance <> margin)
 
-placedAt ∷ Label → Units → Units → PlacedLabel
-placedAt label x y =
-  { text: label.text, size: label.size, start: Point { x, y } }
+placedAt ∷ Direction → Label → Units → Units → PlacedLabel
+placedAt direction label x y =
+  { text: label.text, size: label.size, start: Point { x, y }, direction }
 
 -- | A label's box across: its ascent and its descent.
 widthOf ∷ TextSize → Units

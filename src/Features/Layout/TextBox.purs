@@ -44,6 +44,7 @@ import Domain.Geometry
   , toBigInt
   )
 import Domain.Slope (Slope, cornerScale, dimensions, modifierSlant)
+import Domain.Primitive (Direction, directionY)
 import Domain.TextMetrics (DescenderBox)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -103,24 +104,27 @@ angleAllowance size = fromInt 1 <> divideRoundingUp
   where
   farthest = size.advance <> max size.ascent size.descent
 
--- | The box of a label reading down the page from its start, (0, 1): its
--- | ascent to the right of the start and its descent to the left, its
--- | advance downward (P2-T04 ruling 4).
-uprightTextBox ∷ TextSize → Point → Box
-uprightTextBox size (Point start) = boxOf
-  (Point { x: start.x <> negateUnits size.descent, y: start.y })
-  (Point { x: start.x <> size.ascent, y: start.y <> size.advance })
+-- | A vertical label's ascent goes to the right when it reads down and
+-- | to the left when it reads up. Its advance follows the baseline.
+uprightTextBox ∷ Direction → TextSize → Point → Box
+uprightTextBox direction size (Point start) = boxOf
+  (Point { x: start.x <> times (negate sign) size.descent, y: start.y })
+  (Point { x: start.x <> times sign size.ascent, y: start.y <> along })
+  where
+  sign = directionY direction
+  along = times sign size.advance
 
 -- | That box grown by the allowance the bounds of any label that does not
 -- | read rightward are held to (T03 ruling 4).
-uprightBoundsBox ∷ TextSize → Point → Box
-uprightBoundsBox size start = grow (angleAllowance size)
-  (uprightTextBox size start)
+uprightBoundsBox ∷ Direction → TextSize → Point → Box
+uprightBoundsBox direction size start = grow (angleAllowance size)
+  (uprightTextBox direction size start)
 
--- | A downward label's exact box as a polygon in corner parts, around it in
+-- | A vertical label's exact box as a polygon in corner parts, around it in
 -- | order.
-uprightTextPolygon ∷ TextSize → Point → Array CornerPoint
-uprightTextPolygon size start = boxPolygon (uprightTextBox size start)
+uprightTextPolygon ∷ Direction → TextSize → Point → Array CornerPoint
+uprightTextPolygon direction size start =
+  boxPolygon (uprightTextBox direction size start)
 
 -- | A horizontal label's box as a polygon in corner parts, around it in order.
 levelTextPolygon ∷ TextSize → Point → Array CornerPoint

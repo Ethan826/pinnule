@@ -31,7 +31,7 @@ import Domain.Geometry (Units, fromInt, toBigInt)
 import Domain.ReserveBelow (nothingReserved)
 import Domain.Slope (threeFour)
 import Features.Layout.ForkStack
-  ( stackedClosing
+  ( stackedEvenLast
   , stackedEvenThree
   , stackedOffsets
   )
@@ -146,7 +146,7 @@ offsetsOf ∷ Boolean → Array Stackable → Array Units
 offsetsOf closing stack =
   if closing then closingOffsets else openingOffsets
   where
-  closingOffsets = stackedClosing threeFour (fromInt stackGap)
+  closingOffsets = stackedEvenLast threeFour (fromInt stackGap)
     (map reserved stack)
   openingOffsets = stackedOffsets threeFour (fromInt stackGap)
     (map stacked stack)

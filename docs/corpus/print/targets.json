@@ -249,7 +249,7 @@
       "fact": "Fork arms",
       "measures": [
         {
-          "measure": "angle of an arm, fork up to 7.0 tall letters high",
+          "measure": "angle of an arm, fork up to 7.4 tall letters high",
           "value": 47,
           "min": 41,
           "max": 53,
@@ -264,11 +264,11 @@
           },
           "forkHeight": {
             "above": null,
-            "upTo": 7
+            "upTo": 7.4
           }
         },
         {
-          "measure": "angle of an arm, fork above 7.0 tall letters high",
+          "measure": "angle of an arm, fork above 7.4 tall letters high",
           "value": null,
           "min": 59,
           "max": 64,
@@ -282,7 +282,7 @@
             "record": "docs/research/2026-12-16-print-proportions.md"
           },
           "forkHeight": {
-            "above": 7,
+            "above": 7.4,
             "upTo": null
           }
         }

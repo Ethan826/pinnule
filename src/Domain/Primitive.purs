@@ -6,6 +6,7 @@ module Domain.Primitive
   , Direction
   , Segment
   , Corner
+  , Polyline
   , Label
   , Curve
   , Primitive(..)
@@ -15,6 +16,7 @@ module Domain.Primitive
   , strokePattern
   , rightward
   , downward
+  , upward
   , slantDirection
   , directionOfSlope
   , mkDirection
@@ -23,6 +25,9 @@ module Domain.Primitive
   , segmentBounds
   , cornerBounds
   , cornerSegments
+  , polylineCorners
+  , polylineSegments
+  , polylineBounds
   ) where
 
 import Prelude
@@ -78,6 +83,16 @@ type Segment = { from ∷ Point, to ∷ Point, stroke ∷ Stroke }
 -- | corner never reaches further.
 type Corner = { from ∷ Point, corner ∷ Point, to ∷ Point, stroke ∷ Stroke }
 
+-- | Three strokes in one open path, with two mitered corners and
+-- | butt-capped ends, under the same miter limit as Corner.
+type Polyline =
+  { from ∷ Point
+  , firstCorner ∷ Point
+  , secondCorner ∷ Point
+  , to ∷ Point
+  , stroke ∷ Stroke
+  }
+
 -- | Text whose baseline starts at `start` and reads along `direction`.
 type Label =
   { text ∷ String, start ∷ Point, fontSize ∷ Units, direction ∷ Direction }
@@ -91,6 +106,7 @@ type Curve = { from ∷ Point, control ∷ Point, to ∷ Point, stroke ∷ Strok
 data Primitive
   = SegmentPrimitive Segment
   | CornerPrimitive Corner
+  | PolylinePrimitive Polyline
   | LabelPrimitive Label
   | CurvePrimitive Curve
 
@@ -100,6 +116,7 @@ instance Show Primitive where
   show primitive = case primitive of
     SegmentPrimitive segment → shownWith "SegmentPrimitive" (show segment)
     CornerPrimitive corner → shownWith "CornerPrimitive" (show corner)
+    PolylinePrimitive polyline → shownWith "PolylinePrimitive" (show polyline)
     LabelPrimitive label → shownWith "LabelPrimitive" (show label)
     CurvePrimitive curve → shownWith "CurvePrimitive" (show curve)
 
@@ -112,10 +129,13 @@ type Drawing = { bounds ∷ Box, primitives ∷ Array Primitive }
 rightward ∷ Direction
 rightward = directionOf 1 0
 
--- | The direction (0, 1), down the page, along which a fork's joiner
--- | labels read (P2-T04 ruling 4).
+-- | The direction (0, 1), down the page.
 downward ∷ Direction
 downward = directionOf 0 1
+
+-- | The direction (0, -1), up the page.
+upward ∷ Direction
+upward = directionOf 0 (negate 1)
 
 -- | The reading direction of a modifier's label.
 slantDirection ∷ Direction
@@ -176,6 +196,37 @@ cornerSegments corner =
   { first: { from: corner.from, to: corner.corner, stroke: corner.stroke }
   , second: { from: corner.corner, to: corner.to, stroke: corner.stroke }
   }
+
+-- | The two turns of the path, each including the common middle leg.
+polylineCorners ∷ Polyline → { first ∷ Corner, second ∷ Corner }
+polylineCorners path =
+  { first:
+      { from: path.from
+      , corner: path.firstCorner
+      , to: path.secondCorner
+      , stroke: path.stroke
+      }
+  , second:
+      { from: path.firstCorner
+      , corner: path.secondCorner
+      , to: path.to
+      , stroke: path.stroke
+      }
+  }
+
+-- | The path's three strokes, in order.
+polylineSegments ∷ Polyline → Array Segment
+polylineSegments path = [ first.first, first.second, second.second ]
+  where
+  corners = polylineCorners path
+  first = cornerSegments corners.first
+  second = cornerSegments corners.second
+
+-- | The stroke bounds including both miters.
+polylineBounds ∷ Polyline → Box
+polylineBounds path = cornerBounds corners.first <> cornerBounds corners.second
+  where
+  corners = polylineCorners path
 
 strokeOf ∷ Units → Pattern → Stroke
 strokeOf width pattern = Stroke { width, pattern }

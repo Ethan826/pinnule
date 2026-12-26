@@ -49,6 +49,7 @@ import Test.ForkReading
   )
 import Test.LayoutFixtures (drawnDiagram)
 import Test.Metrics (referenceMetrics)
+import Test.OpeningForkReading (openingArms)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -62,8 +63,8 @@ layoutForkStackingSpec = describe "Features.Layout, fork stacking" do
         withDrawn shortAboveLong \drawing → faultsOf drawing `shouldEqual` []
   it "recognizes each fork's own arms in either nesting"
     $ deferred \_ → do
-        withDrawn shortAboveLong checkNested
-        withDrawn openingOutside checkNested
+        withDrawn shortAboveLong (checkNested 2 0)
+        withDrawn openingOutside (checkNested 0 2)
   it "refuses an outer line off the lattice and accepts an inner one"
     $ deferred \_ →
         withDrawn threeSubjects \drawing →
@@ -72,11 +73,12 @@ layoutForkStackingSpec = describe "Features.Layout, fork stacking" do
           }
             `shouldEqual` { outer: false, inner: true }
   where
-  checkNested drawing =
-    { light: Array.length (closingArms drawing)
+  checkNested opening kept drawing =
+    { closing: Array.length (closingArms drawing)
+    , opening: Array.length (openingArms drawing)
     , cornered: Array.length (Array.filter threeFour (armRuns drawing))
     , faults: faultsOf drawing
-    } `shouldEqual` { light: 2, cornered: 2, faults: [] }
+    } `shouldEqual` { closing: 2, opening, cornered: kept, faults: [] }
 
 withDrawn ∷ Diagram → (Drawing → Aff Unit) → Aff Unit
 withDrawn diagram use =

@@ -28,11 +28,14 @@ import Domain.Geometry
   , fromInt
   , negateUnits
   )
+import Domain.Optimization.LineWidths (Clearance)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Fork (ConjunctPlan, ForkParts, forkParts)
-import Features.Layout.ForkRows (Wall, wallRows)
+import Features.Layout.ForkArm (ArmLayout, printArms)
+import Features.Layout.ForkRows (Wall, printedWallRows, wallRows)
 import Features.Layout.InPlace (forkHolds)
 import Features.Layout.Line (LinePlan, Measured, linePlanAt)
+import Features.Layout.LineStretch (StretchContent)
 import Features.Layout.Precision
   ( ForkPrecisions
   , Precision
@@ -119,8 +122,13 @@ forkLowered style height found = loweredLine <<< forkMeasured <$> found
 -- | A conjunct's line at its share of the steps, with its pending
 -- | clauses placed at this stopping level (P3-T02b ruling 5).
 conjunctLine
-  ∷ Placing → Int → Units → Conjunct → Either LayoutFailure ConjunctPlan
-conjunctLine placing index height conjunct =
+  ∷ Placing
+  → ArmLayout
+  → Int
+  → Units
+  → Conjunct
+  → Either LayoutFailure ConjunctPlan
+conjunctLine placing arms index height conjunct =
   finished <$> linePlanAt style placing.role base closing rows
     partAtShare
     (Plain conjunct.first)
@@ -129,11 +137,24 @@ conjunctLine placing index height conjunct =
   style = placing.style
   base = if placing.inPlace then placing.base <> height else mempty
   closing = closes placing.fork.sides
-  rows = if closing then wallRows (wallAt placing index base) else const []
+  rows = rowsAt placing arms index base
   partAtShare at = measure (precisionAt (lineShares placing index) at)
   measure = if placing.inPlace then atHeight else placing.recursion.part
   atHeight share = placing.recursion.partAt share base
   finished = planFor placing base
+
+rowsAt
+  ∷ Placing
+  → ArmLayout
+  → Int
+  → Units
+  → Array StretchContent
+  → Array Clearance
+rowsAt placing arms index base =
+  if printArms arms then printedWallRows wall else kept
+  where
+  wall = wallAt placing index base
+  kept = if closes wall.sides then wallRows wall else const []
 
 wallAt ∷ Placing → Int → Units → Wall
 wallAt placing index base =

@@ -19,10 +19,11 @@ import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.ForkReading (closingArms, joinersOf, labelNamed, xOf, yOf)
-import Test.LayoutDiagrams (isLevel, isSlanted, segmentsOf, slotOf)
+import Test.LayoutDiagrams (isLevel, segmentsOf, slotOf)
 import Test.LayoutFixtures (drawnDiagram, fixtureSettings, laidOut)
 import Test.Features.LayoutClosingAngle (closingAngleSpec)
 import Test.Metrics (descendingMetrics)
+import Test.OpeningForkReading (openingArms)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -165,32 +166,28 @@ correlativeSpans drawing = do
     where
     distance = line.height - apex
 
--- | In a both-sided fork, the common start is 138 after its opening
--- | joiner. The closing arms and every line end at S + 9760. The
--- | outer lines start at the opening apex plus their arm's run,
--- | three quarters of the vertical distance from the apex.
+-- | In a both-sided fork, each of the 9760-unit lines starts at the
+-- | joiner. The long label needs 4800 + 2406 + 175 = 7381 at the
+-- | steep angle, rounded to 7392. Each apex lies 33 × 132 = 4356
+-- | beyond its corners.
 bothSpans ∷ Drawing → Maybe Boolean
 bothSpans drawing = do
   joiner ← Array.head (joinersOf drawing)
   lines ← spans drawing
-  apex ← Array.find (openingArm joiner) (segmentsOf drawing)
-  let start = xOf joiner.from + big 138
+  opening ← Array.find ((_ == joiner.from) <<< _.to) (openingArms drawing)
+  closing ← Array.find (endsAt joiner) (closingArms drawing)
+  let start = xOf joiner.from
   let end = start + big 9760
   pure
-    ( Array.all (centered start end) lines && Array.all
-        (extension apex.from start end)
-        lines
+    ( Array.all (centered start end) lines
+        && Array.all (flush start end) lines
+        && map _.height lines == map big [ -7392, 0, 7392 ]
+        && xOf opening.from == start - big 4356
+        && xOf closing.to == end + big 4356
     )
   where
-  openingArm joiner segment = isSlanted segment
-    && yOf segment.to == yOf joiner.from
-    && xOf segment.to > xOf segment.from
-  extension apex start end line = line.right == end &&
-    if line.word == "cats" then line.left == joiner
-    else startsAtArm apex line
-    where
-    joiner = start - big 138
-  startsAtArm apex line = line.left == xOf apex + armRun (yOf apex) line
+  endsAt joiner segment = yOf segment.from == yOf joiner.from
+  flush start end line = line.left == start && line.right == end
 
 type Span =
   { word ∷ String
@@ -200,11 +197,6 @@ type Span =
   , advance ∷ BigInt
   , height ∷ BigInt
   }
-
-armRun ∷ BigInt → Span → BigInt
-armRun apex line = big 3 * max distance (negate distance) / big 4
-  where
-  distance = line.height - apex
 
 ordinarySpans ∷ Drawing → Maybe Boolean
 ordinarySpans drawing = do

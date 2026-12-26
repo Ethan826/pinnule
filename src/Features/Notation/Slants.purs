@@ -13,7 +13,7 @@ module Features.Notation.Slants
   , gapWith
   ) where
 
-import Domain.Diagram (Branch(..), Conjunct, Role(..), Sides)
+import Domain.Diagram (Branch(..), Conjunct, Role(..))
 import Domain.Grammar.Coordination (Coordinated, Joiner)
 import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier (AdjectivePhrase(..), AdverbPhrase(..))
@@ -69,9 +69,8 @@ coordinationBranch branchOf coordinated = Coordination
 -- | A gap's label and the conjunct after it.
 gapWith
   ∷ ∀ a
-  . Sides
-  → (a → Conjunct)
+  . (a → Conjunct)
   → { joiner ∷ Joiner, item ∷ a }
   → { joiner ∷ String, conjunct ∷ Conjunct }
-gapWith sides conjunctOf gap =
-  { joiner: forkJoinerLabel sides gap.joiner, conjunct: conjunctOf gap.item }
+gapWith conjunctOf gap =
+  { joiner: forkJoinerLabel gap.joiner, conjunct: conjunctOf gap.item }

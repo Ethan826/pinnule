@@ -43,11 +43,15 @@ import Test.Features.LayoutClosingGaps (closingGapsSpec)
 import Test.Features.LayoutClosingRooms (closingRoomsSpec)
 import Test.Features.LayoutClosingStack (closingStackSpec)
 import Test.Features.LayoutClosingSlope (closingSlopeSpec)
+import Test.Features.LayoutForkPending (forkPendingSpec)
 import Test.Features.LayoutForkSlopeDraw (forkSlopeDrawSpec)
 import Test.Features.LayoutForkSlopeFlow (forkSlopeFlowSpec)
 import Test.Features.LayoutForkSlopeLabels (forkSlopeLabelsSpec)
 import Test.Features.LayoutForkSlopeStack (forkSlopeStackSpec)
 import Test.Features.LayoutForkStackLeast (layoutForkStackLeast)
+import Test.Features.LayoutOpeningFork (openingForkSpec)
+import Test.Features.LayoutOpeningAngle (openingAngleSpec)
+import Test.Features.LayoutOpeningSlants (openingSlantsSpec)
 import Test.Spec (Spec, describe, it)
 import Test.Tier.FastSampled (smallGroup)
 import Test.Spec.Assertions (shouldEqual)
@@ -74,10 +78,14 @@ layoutForkSpacingSpec = describe "Features.Layout, a fork's spacings" do
   forkSlopeLabelsSpec
   forkSlopeDrawSpec
   forkSlopeFlowSpec
+  openingForkSpec
+  openingAngleSpec
+  openingSlantsSpec
+  forkPendingSpec
   it "makes a gap just deep enough for its label, and no shallower"
     $ deferred \_ →
         map gapClear [ 0, 1 ] `shouldEqual` [ true, false ]
-  it "sets the correlative and opening joiners a hair beyond their spans"
+  it "sets the correlative and kept opening joiners beyond their spans"
     $ deferred \_ →
         joinerMargins unit `shouldEqual` { closing: hair, opening: hair }
   it "sets a label, the dashed line and Both each a hair apart"
@@ -109,8 +117,8 @@ joinerMargins _ = { closing: pastHigh, opening: beforeLow }
   pastHigh = units closing.joiner - halfJoiner - units closing.high
   beforeLow = units opening.low - (units opening.joiner + halfJoiner)
   spans = NonEmptyArray.cons' (spanOf 3000 0 3500) [ spanOf 2000 (-200) 2500 ]
-  closing = edgesOf spacing Closing true spans
-  opening = edgesOf spacing Opening false spans
+  closing = edgesOf spacing Closing { printed: true, correlative: true } spans
+  opening = edgesOf spacing Opening { printed: false, correlative: false } spans
 
 -- | How far "and"'s box lies past the joiner's stroke on a closing fork,
 -- | the dashed line from "and"'s box and to "Both"'s, and its length.

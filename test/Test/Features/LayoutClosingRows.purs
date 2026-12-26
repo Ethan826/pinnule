@@ -15,7 +15,7 @@ import Domain.Optimization.LineWidths
   , Stretch(..)
   , shortest
   )
-import Features.Layout.ForkRows (Wall, wallRows)
+import Features.Layout.ForkRows (Wall, printedWallRows, wallRows)
 import Features.Layout.LineStretch (StretchContent)
 import Features.Layout.TextBox (boxPolygon)
 import JS.BigInt as BigInt
@@ -59,6 +59,25 @@ closingRowsSpec = describe "G2e1 joiner rows" do
         let wall = upper { sides = OpeningAndClosing }
         -- The centered offset must be 10, so width = 4 + 2 × 10.
         widths wall stretches [] `shouldEqual` Just [ big 24 ]
+  it "starts exactly a hair and half a dash beyond content in each wall band"
+    $ deferred \_ → do
+        -- A four-unit advance starts at floor((width − 4) / 2).
+        -- To clear x = −10 by two units requires width 28. Unwalled
+        -- bands keep the six-unit minimum width.
+        let first = upper { sides = Opening }
+        let last = lower { sides = Opening }
+        let stretchAt band = [ stretchFrom (-10) 4 6 [ { band, right: 4 } ] ]
+        map (printedWidth first <<< stretchAt) [ -2, 0, 2 ] `shouldEqual`
+          map (Just <<< big) [ 6, 28, 28 ]
+        map (printedWidth last <<< stretchAt) [ -2, 0, 2 ] `shouldEqual`
+          map (Just <<< big) [ 28, 28, 6 ]
+  it "keeps a hair at the end of a both-sided fork where the row binds"
+    $ deferred \_ → do
+        let wall = upper { sides = OpeningAndClosing }
+        let contents = [ stretch 4 6 [ { band: 2, right: 20 } ] ]
+        -- At width 37 the centered offset is 16. The content ends at
+        -- 36, so the margin is one. Width 36 has the same offset.
+        printedWidth wall contents `shouldEqual` Just (big 37)
   where
   w1 width = (width - 4) / 2 + 20 + 2 <= width
   w2 width = (width - 3) / 2 + 3 + 2 <= width
@@ -88,6 +107,11 @@ widths
   ∷ Wall → Array StretchContent → Array Clearance → Maybe (Array BigInt.BigInt)
 widths wall contents rows = map (map _.width)
   (shortest (map _.stretch contents) (rows <> wallRows wall contents))
+
+printedWidth ∷ Wall → Array StretchContent → Maybe BigInt.BigInt
+printedWidth wall contents = map _.width (Array.head =<< solution)
+  where
+  solution = shortest (map _.stretch contents) (printedWallRows wall contents)
 
 dividerRows ∷ Array Clearance
 dividerRows =

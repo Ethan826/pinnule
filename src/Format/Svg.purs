@@ -142,6 +142,7 @@ labelTexts primitives = Array.mapMaybe textOf primitives
     LabelPrimitive { text } → Just text
     SegmentPrimitive _ → Nothing
     CornerPrimitive _ → Nothing
+    PolylinePrimitive _ → Nothing
     CurvePrimitive _ → Nothing
 
 checkCharacters ∷ ∀ r. String → Either (Variant (SvgErrors r)) Unit

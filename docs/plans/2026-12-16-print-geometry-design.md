@@ -28,8 +28,8 @@ drawn by hand-written code to show the look; Pinnule did not lay them out.
 | Part | Rule | Print |
 |---|---|---|
 | Modifier slants and connectors | 59.49° | 60.0°, n = 2887 |
-| Fork arms, fork up to 7 tall letters high | 46.4° | 41° to 53°, median 47°, on all 64 such forks |
-| Fork arms, taller forks | 59.49° | 59° to 64° on all 14 |
+| Fork arms, fork up to 7.4 tall letters high | 46.4° | 41° to 53° on 74 of 85 forks, with 11 outside the range |
+| Fork arms, taller forks | 59.49° | 59° to 64° on 16 of 20 forks, with 4 outside the range |
 | Object tick | 0.77 tall letters | the same |
 | Subject divider | 0.65 up, 0.65 down | the same |
 | Complement tick | 48.9°, 0.84 high | 50°, 0.84 |
@@ -46,9 +46,10 @@ drawn by hand-written code to show the look; Pinnule did not lay them out.
 | A blocked connector | down, across, down | *Key* p. 94 s. 6, p. 97 |
 
 Lengths are in tall letters (the height of "d"; 0.704 em in EB Garamond).
-The height at which a fork's angle changes is the fork's height from
-its first line to its last: the tallest gentle fork found is 7.0, the
-shortest steep one 7.1.
+A fork's angle changes above 7.4 tall letters, measured from the center
+of its first line to the center of its last. The two angles overlap in
+the print. The steep forks measured go as low as 6.32 tall letters, and
+the gentle forks as high as 7.77.
 
 **One extension.** No original shows a relative clause under an item that
 is not the last of a fork that opens ("They rang bells that we saw and

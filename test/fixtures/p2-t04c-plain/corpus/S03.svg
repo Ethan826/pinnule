@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.750 -41.574 218.780 107.333">
-<line x1="0.000" y1="0.000" x2="110.223" y2="0.000" stroke="black" stroke-width="1.500"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.750 -55.410 239.133 121.169">
+<line x1="0.000" y1="0.000" x2="139.233" y2="0.000" stroke="black" stroke-width="1.500"/>
 <text x="13.999" y="-2.250" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">villagers</text>
 <line x1="47.003" y1="0.000" x2="65.714" y2="31.752" stroke="black" stroke-width="0.750"/>
 <text x="54.764" y="9.477" transform="rotate(59.49 54.764 9.477)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">the</text>
@@ -8,10 +8,12 @@
 <line x1="86.335" y1="0.000" x2="118.972" y2="55.384" stroke="black" stroke-width="0.750"/>
 <line x1="114.649" y1="48.048" x2="173.625" y2="48.048" stroke="black" stroke-width="0.750"/>
 <text x="118.649" y="46.173" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">Sundays</text>
-<text x="150.272" y="-15.462" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">rested</text>
-<text x="150.272" y="10.966" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">prayed</text>
-<polyline points="110.223,0.000 120.132,-13.212 192.016,-13.212" fill="none" stroke="black" stroke-width="1.500" stroke-linejoin="miter" stroke-miterlimit="2"/>
-<polyline points="110.223,0.000 120.135,13.216 197.280,13.216" fill="none" stroke="black" stroke-width="1.500" stroke-linejoin="miter" stroke-miterlimit="2"/>
-<line x1="143.265" y1="-13.212" x2="143.265" y2="13.216" stroke="black" stroke-width="0.750" stroke-dasharray="6.534 3.042"/>
-<text x="125.778" y="-11.462" transform="rotate(90.00 125.778 -11.462)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">and</text>
+<text x="170.625" y="-29.298" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">rested</text>
+<text x="170.625" y="24.798" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">prayed</text>
+<line x1="164.993" y1="-27.048" x2="212.369" y2="-27.048" stroke="black" stroke-width="1.500"/>
+<line x1="139.233" y1="0.000" x2="165.273" y2="-27.342" stroke="black" stroke-width="0.750"/>
+<line x1="164.993" y1="27.048" x2="217.633" y2="27.048" stroke="black" stroke-width="1.500"/>
+<line x1="139.233" y1="0.000" x2="165.273" y2="27.342" stroke="black" stroke-width="0.750"/>
+<line x1="164.993" y1="-27.048" x2="164.993" y2="27.048" stroke="black" stroke-width="0.750" stroke-dasharray="6.534 3.042"/>
+<text x="163.314" y="11.464" transform="rotate(-90.00 163.314 11.464)" font-family="&quot;EB Garamond&quot;, &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, &quot;Book Antiqua&quot;, Georgia, serif" font-size="16.000" font-weight="400" style="font-kerning: none; font-variant-ligatures: none; font-feature-settings: &quot;kern&quot; 0, &quot;liga&quot; 0, &quot;clig&quot; 0; font-optical-sizing: none">and</text>
 </svg>

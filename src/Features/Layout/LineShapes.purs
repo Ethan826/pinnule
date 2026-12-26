@@ -6,9 +6,9 @@
 -- | stroke that starts where a hanging segment ends and runs down along
 -- | the slant continues the same slant, as a coordination of modifiers
 -- | carries each conjunct's slant on below its dashed line.
--- | A steep closing arm shares that direction. Its reflected companion
--- | ends at the same apex, so the pair identifies it at any line height,
--- | including when a nested fork's first line lies on the line searched.
+-- | A steep fork arm can share that direction. Its reflected partner
+-- | shares its start or end at the apex, even when a nested fork's
+-- | apex or first line lies on the line being searched.
 -- | This also holds for arms tucked into heavy lines and arms read from
 -- | mitered light corners, since their stroke centers are still reflected.
 -- | Attachments and ObjectCenter search whole branches; LineDescenders
@@ -31,6 +31,7 @@ import Domain.Primitive
   , Primitive(..)
   , Segment
   , cornerSegments
+  , polylineSegments
   , strokePattern
   )
 import Domain.TextMetrics (DescenderBox)
@@ -70,19 +71,24 @@ modifierSlants apexes height primitives = slantsOnFrom slants hanging hanging
   strokes = Array.concatMap straightOf primitives
   rising = Array.filter risesRight strokes
   slants = Array.filter isSlant strokes
-  isSlant segment = runsDown segment && not (closingArm rising segment)
+  isSlant segment = runsDown segment && not (forkArm rising segment)
   hanging = Array.filter leavesTheLine slants
   leavesTheLine segment = startsAt (toBigInt height) segment
     && not (Array.elem (xOf segment.from) (map toBigInt apexes))
 
--- | The descending stroke of a pair that closes at their common endpoint.
-closingArm ∷ Array Segment → Segment → Boolean
-closingArm rising upper = strokePattern upper.stroke == Solid
+-- | An arm and its reflection share a start when opening, or an end
+-- | when closing. Tucking preserves the reflection.
+forkArm ∷ Array Segment → Segment → Boolean
+forkArm rising descending = strokePattern descending.stroke == Solid
   && Array.any opposite rising
   where
-  opposite lower = lower.to == upper.to && lower.stroke == upper.stroke
-    && xOf lower.from == xOf upper.from
-    && yOf lower.from + yOf upper.from == yOf upper.to + yOf upper.to
+  opposite other = other.stroke == descending.stroke &&
+    ( reflected other.to other.from descending.to descending.from
+        || reflected other.from other.to descending.from descending.to
+    )
+  reflected apex end otherApex otherEnd = apex == otherApex
+    && xOf end == xOf otherEnd
+    && yOf end + yOf otherEnd == yOf apex + yOf apex
 
 risesRight ∷ Segment → Boolean
 risesRight segment = xOf segment.to > xOf segment.from
@@ -107,6 +113,7 @@ straightOf ∷ Primitive → Array Segment
 straightOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → bothOf (cornerSegments corner)
+  PolylinePrimitive path → polylineSegments path
   LabelPrimitive _ → []
   CurvePrimitive _ → []
   where

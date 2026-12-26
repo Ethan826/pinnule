@@ -61,8 +61,9 @@ Scan checks done:
     inner conjunct's line ends at the joiner (HL 20.1 "sisters", *Key*
     28.12 "bud" and "flower", 28.14). The apex is level with the middle
     of the stack, and the clause's line runs on from it. Each gap's
-    conjunction is written rotated, reading downward, in that gap
-    between the joiner and the apex; "x" marks an understood one. A
+    conjunction is written between the joiner and the apex, reading
+    upward where the fork opens and downward where it closes. "x"
+    marks an understood one. A
     compound subject closes rightward; a compound predicate and a
     compound object open rightward after their dividers. A predicate
     with a shared object closes again before the object divider
@@ -236,8 +237,8 @@ list and the references on 2026-12-05.
 | Shared modifier on a compound predicate | S03 |
 | Shared modifier on a compound object | C19 |
 | Correlative | C11 |
-| Understood joiner, drawn "x" | C19 (subject), S01 |
-| Understood joiner, drawn "(and)" | C12, C19 (direct object), S02 |
+| Understood joiner, drawn "x" | C19 (subject and direct object), C23, S01, S02 |
+| Understood joiner, drawn "(and)" | C12 (joined modifiers) |
 | Appositive, simple | C20, C21, C22 |
 | Appositive, compound | C23, S05 |
 | Possessive, simple | C20, C23, C25 |

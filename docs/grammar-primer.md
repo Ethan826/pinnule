@@ -881,8 +881,9 @@ joined by a conjunction such as *and* or *or*: a compound subject
 object (*grammar and arithmetic*). Each joined item is a conjunct. The
 diagram draws a compound as a fork: each conjunct on its own line,
 stacked top to bottom, the outer lines joined by arms to the point where
-the fork meets the line it stands for. The conjunction is written down a
-dashed line between the conjuncts.
+the fork meets the line it stands for. The conjunction sits between the
+apex and the dashed line. It reads upward where the fork opens and
+downward where the fork only closes.
 
 In the JSON, a compound is written with `conjuncts`, the items in order,
 and `joiners`, one conjunction for each gap between them.
@@ -1197,11 +1198,10 @@ hangs from the stretch of line that stands for the whole predicate.
 
 "Anxious wives, sisters, and mothers wait for the news." No conjunction
 is written between *wives* and *sisters*, but *and* is understood there.
-The analysis names it with `understood`. On a compound subject like this
-one the diagram marks it with an *x*, as Reed and Kellogg do. On a fork
-that opens, such as a compound object, and on joined modifiers, it writes
-the word in parentheses, *(and)*. The word is not part of the sentence,
-so the check does not look for it there.
+The analysis names it with `understood`. The diagram marks it with an
+*x* on a fork, as Reed and Kellogg do here. On joined modifiers it
+writes the word in parentheses, *(and)*. The check skips the understood
+word when it compares the analysis with the sentence.
 
 <!-- example: understood-joiner -->
 ```json
@@ -1632,7 +1632,7 @@ wicks—brain, blood, and breath." Reed–Kellogg diagrams draw it as a fork
 after the noun, inside a large pair of parentheses: the line runs from
 the noun through "(" to the fork's point, each noun phrase stands on a
 line of its own, and a dashed line between them carries the
-conjunctions, "(and)" for one the sentence leaves out. Modifiers the
+conjunctions, "x" for one the sentence leaves out. Modifiers the
 noun phrases share hang from the line between "(" and the point. On a
 subject, the fork closes again and the line runs on through ")" to the
 verb's divider.
@@ -1686,7 +1686,7 @@ verb's divider.
 }
 ```
 
-![wicks on the baseline after has, three on a slant under it; then a large opening parenthesis, a fork of brain, blood and breath with (and) and and on its dashed line, and a large closing parenthesis](gallery/compound-appositive-panel.svg)
+![Wicks follows has on the baseline, with three on a slant under it. Large parentheses surround the fork of brain, blood and breath, with x and and beside its dash.](gallery/compound-appositive-panel.svg)
 
 ## Relative clause
 

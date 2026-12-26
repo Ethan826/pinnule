@@ -38,6 +38,7 @@ import Domain.Primitive
   , Primitive(..)
   , Segment
   , cornerSegments
+  , polylineCorners
   , strokePattern
   , strokeWidth
   )
@@ -52,11 +53,13 @@ segmentsOf drawing = Array.mapMaybe segmentOf drawing.primitives
     _ → Nothing
 
 cornersOf ∷ Drawing → Array Corner
-cornersOf drawing = Array.mapMaybe cornerOf drawing.primitives
+cornersOf drawing = Array.concatMap corners drawing.primitives
   where
-  cornerOf primitive = case primitive of
-    CornerPrimitive corner → Just corner
-    _ → Nothing
+  corners primitive = case primitive of
+    CornerPrimitive corner → [ corner ]
+    PolylinePrimitive path → bothOf (polylineCorners path)
+    _ → []
+  bothOf path = [ path.first, path.second ]
 
 labelsIn ∷ Drawing → Array Label
 labelsIn drawing = Array.mapMaybe labelOf drawing.primitives

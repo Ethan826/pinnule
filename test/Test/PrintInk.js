@@ -217,3 +217,11 @@ export const printInkImpl = (upper) => (lower) => () => {
   }
   return { separated, overlaps }
 }
+
+export const openingInkImpl = (text) => (start) => (direction) => (box) => () => {
+  const font = fontTables(readFileSync(path))
+  const glyphs = placedWord(font, text, start, direction)
+  return glyphs.length > 0 && glyphs.every((glyph) =>
+    glyph.left >= Number(box.left) && glyph.right <= Number(box.right) &&
+    glyph.top >= Number(box.top) && glyph.bottom <= Number(box.bottom))
+}

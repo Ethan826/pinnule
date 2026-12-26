@@ -18,7 +18,12 @@ import Prelude
 import Data.Array as Array
 import Domain.Fragment (Fragment, Pending(..))
 import Domain.Geometry (Point(..), Units)
-import Domain.Primitive (Primitive(..), Segment, cornerSegments)
+import Domain.Primitive
+  ( Primitive(..)
+  , Segment
+  , cornerSegments
+  , polylineSegments
+  )
 import Domain.Shear (Ray, Stroke, shearPoint)
 import Features.Layout.StrokePolygon (levelPolygon)
 
@@ -73,6 +78,7 @@ partsOf ∷ Primitive → Array Segment
 partsOf primitive = case primitive of
   SegmentPrimitive segment → [ segment ]
   CornerPrimitive corner → bothOf (cornerSegments corner)
+  PolylinePrimitive path → polylineSegments path
   _ → []
   where
   bothOf parts = [ parts.first, parts.second ]

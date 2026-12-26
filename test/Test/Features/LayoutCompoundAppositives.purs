@@ -97,14 +97,19 @@ firstDrawing analysis = drawn fixtureSettings analysis >>= firstOf
 -- | every straight stroke.
 endOfLine ∷ Drawing → { lineEnd ∷ Boolean, closingPast ∷ Boolean }
 endOfLine drawing =
-  { lineEnd: lastEnd == openingApexAt zero drawing
+  { lineEnd: lineEnd == Just true
   , closingPast: Just true == ado
       closing ← Array.last (curvesIn drawing)
       farthest ← rightmostStrokeEnd drawing
       in chordX closing > farthest
   }
   where
-  lastEnd = Array.last (Array.sort (map _.to (levelPiecesAt zero drawing)))
+  lineEnd = do
+    word ← labelNamed "wicks" drawing
+    carrier ← Array.find (under (xOf word.start)) (levelPiecesAt zero drawing)
+    apex ← openingApexAt zero drawing
+    pure (carrier.to == apex)
+  under x piece = piece.from <= x && x <= piece.to
 
 -- | The baseline's pieces between the apexes, whether one runs from the
 -- | closing apex through the divider, on into the predicate, and whether

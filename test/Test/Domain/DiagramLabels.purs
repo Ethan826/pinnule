@@ -13,7 +13,6 @@ import Data.Either (either)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..))
 import Data.String (Pattern(..), split)
-import Domain.Diagram (Sides(..))
 import Domain.Diagram.Labels (diagramLabels)
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Coordination (Joiner(..))
@@ -70,12 +69,11 @@ diagramLabelsSpec = describe "Domain.Diagram.Labels" do
           for_ analyses (labeledAsDrawn style)
   it "lists the understood joiner of S01 as x" $ deferred \_ →
     either (fail <<< show) holdsUnderstood (validated anxiousWives)
-  it "keeps parentheses on forks with an opening side" $ deferred \_ →
-    map gapText [ Opening, OpeningAndClosing ] `shouldEqual`
-      [ "(and)", "(and)" ]
+  it "uses x for an understood conjunction in a fork gap" $ deferred \_ →
+    gapText unit `shouldEqual` "x"
   where
-  gapText sides =
-    (gapWith sides conjunct { joiner: Understood "and", item: "John" }).joiner
+  gapText _ =
+    (gapWith conjunct { joiner: Understood "and", item: "John" }).joiner
   conjunct word = { first: slotOf word [], rest: [] }
   holdsUnderstood valid =
     Array.elem "x" (allLabels valid) `shouldEqual` true

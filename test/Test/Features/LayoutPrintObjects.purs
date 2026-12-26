@@ -6,7 +6,7 @@ import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Domain.Geometry (fromInt)
-import Domain.Primitive (Corner, Drawing, Segment)
+import Domain.Primitive (Drawing)
 import Features.Layout.Style (settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -15,17 +15,17 @@ import Test.CompoundAnalyses (cottonGrows)
 import Test.CoordinatedAnalyses (mentalMoralMuscular)
 import Test.Deferred (deferred)
 import Test.ForkReading
-  ( cornersOf
-  , crossingUprights
+  ( crossingUprights
   , dashedLevels
-  , upperOpeningCorners
+  , joinersOf
   )
 import Test.CompoundAppositiveReading (openingApexAt)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.LayoutFixtures (drawn)
-import Test.LayoutDiagrams (isSlanted, segmentsOf)
+import Test.LayoutDiagrams (isLevel, isSlanted, segmentsOf)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
 import Test.Metrics (advanceIn, referenceMetrics)
+import Test.OpeningForkReading (openingArms)
 import Test.PhraseChecks (horizontalOf, xOf, yOf)
 import Test.RelativeAnalyses (placeToWhichYouReferred)
 import Test.RelativePorts (portFactsOf)
@@ -96,21 +96,21 @@ layoutPrintObjectsSpec = describe "Features.Layout, printed phrase objects" do
     Just
       ( map whole
           [ 728
-          , 3087
-          , -4116
-          , 10952
-          , 3087
-          , 4116
-          , 18632
-          , 5592
-          , -4304
-          , 5592
-          , 772
-          , 5592
-          , 3928
-          , 4894
-          , -4116
-          , 4116
+          , 3201
+          , -5432
+          , 9121
+          , 3201
+          , 5432
+          , 16801
+          , 3761
+          , -5620
+          , 3761
+          , -188
+          , 3761
+          , 5244
+          , 3201
+          , -5432
+          , 5432
           ]
       )
   narrow _ = (settingsAt (fromInt 1600)) { wordPadding = fromInt 1 }
@@ -139,26 +139,30 @@ forkFacts drawing = do
   label ← labelNamed "in" drawing
   line ← horizontalOf gap drawing label
   slant ← ownSlant gap drawing label
-  upper ← Array.find (opensAt line) (upperOpeningCorners drawing)
-  lower ← Array.find (opensBelow line) (cornersOf drawing)
+  upper ← Array.find (opensAbove line) (openingArms drawing)
+  lower ← Array.find (opensBelow line) (openingArms drawing)
+  upperTine ← Array.find (startsAt upper.to) (segmentsOf drawing)
+  lowerTine ← Array.find (startsAt lower.to) (segmentsOf drawing)
   egypt ← labelNamed "Egypt" drawing
   india ← labelNamed "India" drawing
   states ← labelNamed "United States" drawing
-  dash ← Array.find (joinsFork upper lower) (segmentsOf drawing)
-  -- The upper arm of S02 on the base grid takes 1029 steps of (3,-4).
-  -- G2d's padding is 560 in place of 400. Each conjunct's line grows
-  -- by 2 × 160 and the word moves 160 from its old position, leaving
-  -- the arms, joiner and phrase's slant geometry as at b8adf21.
+  dash ← Array.find (joinsFork upper lower) (joinersOf drawing)
+  -- The longer label "and" needs 2880 + 1521 + 138 = 4539 at the
+  -- gentle angle. Two gaps already exceed 7.4 × 1120. The steep
+  -- gap needs 2880 + 2406 + 138 = 5424, then rounds to 97 falls
+  -- of 56, or 5432. The arms run 97 × 33 = 3201. Egypt and
+  -- United States advance 4800 and 12480, plus two insets of 560.
+  -- The text gap is 188.
   let across point = xOf point - xOf line.to
   let depth point = yOf point - yOf line.to
   pure
     [ yOf slant.to - yOf line.from
-    , across upper.corner
-    , depth upper.corner
     , across upper.to
-    , across lower.corner
-    , depth lower.corner
+    , depth upper.to
+    , across upperTine.to
     , across lower.to
+    , depth lower.to
+    , across lowerTine.to
     , across egypt.start
     , depth egypt.start
     , across india.start
@@ -172,13 +176,11 @@ forkFacts drawing = do
   where
   gap = (settingsAt (fromInt 1600)).textGap
 
-  opensAt ∷ Segment → Corner → Boolean
-  opensAt line upper = line.to == upper.from
-  opensBelow line lower = opensAt line lower
-    && yOf lower.corner > yOf lower.from
-  joinsFork upper lower segment = yOf segment.from == yOf upper.to
-    && yOf segment.to == yOf lower.to
-    && xOf segment.from == xOf segment.to
+  opensAbove line arm = line.to == arm.from && yOf arm.to < yOf arm.from
+  opensBelow line arm = line.to == arm.from && yOf arm.to > yOf arm.from
+  startsAt corner line = line.from == corner && isLevel line
+  joinsFork upper lower segment = segment.from == upper.to
+    && segment.to == lower.to
 
 mainFacts ∷ Drawing → Maybe { centered ∷ Boolean, distances ∷ Array BigInt }
 mainFacts drawing = do

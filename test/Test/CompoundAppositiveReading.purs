@@ -33,11 +33,11 @@ import JS.BigInt (BigInt)
 import Test.ForkReading
   ( closingArms
   , cornersOf
-  , risingSegments
   , segmentsOf
   , xOf
   , yOf
   )
+import Test.OpeningForkReading (openingApexes, openingArms)
 
 -- | A level stroke from one x to a greater.
 type Piece = { from ∷ BigInt, to ∷ BigInt }
@@ -56,17 +56,16 @@ chordX curve = xOf curve.from
 -- | The apex an opening fork's upper arm rises from, on the line at the
 -- | height given.
 openingApexAt ∷ BigInt → Drawing → Maybe BigInt
-openingApexAt height drawing = xOf <<< _.from <$> Array.find rising
-  (cornersOf drawing)
+openingApexAt height drawing = xOf <$> Array.find atHeight
+  (openingApexes drawing)
   where
-  rising corner = yOf corner.from == height
-    && yOf corner.corner < yOf corner.from
+  atHeight point = yOf point == height
 
 -- | The apex of a both-sided appositive at the height given, read from
--- | its separate, rising closing arm.
+-- | its closing arms.
 closingApexAt ∷ BigInt → Drawing → Maybe BigInt
 closingApexAt height drawing = xOf <<< _.to <$> Array.find meeting
-  (risingSegments drawing)
+  (closingArms drawing)
   where
   meeting segment = yOf segment.to == height
 
@@ -93,7 +92,9 @@ conjunctHeights height drawing = ado
   apex = openingApexAt height drawing
   fromApex corner = yOf corner.from == height
     && Just (xOf corner.from) == apex
-  ends = map (yOf <<< _.corner) (Array.filter fromApex (cornersOf drawing))
+  armFromApex arm = yOf arm.from == height && Just (xOf arm.from) == apex
+  ends = map (yOf <<< _.to) (Array.filter armFromApex (openingArms drawing))
+    <> map (yOf <<< _.corner) (Array.filter fromApex (cornersOf drawing))
 
 -- | Where each slant of the width given and each phrase hangs from a line
 -- | at one of the heights given, apart from a fork's arms leaving an apex
@@ -110,6 +111,7 @@ attachmentsAt width heights apexes drawing = map xOf
   slantFrom segment = onAHeight segment.from && slanted segment
     && strokeWidth segment.stroke == width
     && not (Array.elem segment arms)
+    && not (Array.elem (xOf segment.from) apexes)
   phraseFrom corner = onAHeight corner.from
     && yOf corner.corner > yOf corner.from
     && not (Array.elem (xOf corner.from) apexes)

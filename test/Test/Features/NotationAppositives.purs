@@ -1,7 +1,7 @@
 -- | The notation rules for compound appositives (notation reference 2.17,
 -- | P2-T05b ruling 4): the appositive is its slot's compound appositive,
 -- | a fork in its slot's role with a `Connector` joiner, each conjunct a
--- | slot of its own, each gap labeled as a fork's is, "(and)" for an
+-- | slot of its own, each gap labeled as a fork's is, "x" for an
 -- | understood joiner (decision 8), and the modifiers the conjuncts share
 -- | hanging from its merged segment. It opens and closes again on a
 -- | subject, which the line runs on from to the divider, and only opens
@@ -49,7 +49,7 @@ notationAppositivesSpec =
             , sides: Opening
             , first: alone "brain"
             , rest: NonEmptyArray.cons'
-                { joiner: "(and)", conjunct: alone "blood" }
+                { joiner: "x", conjunct: alone "blood" }
                 [ { joiner: "and", conjunct: alone "breath" } ]
             , correlative: Nothing
             , shared: []

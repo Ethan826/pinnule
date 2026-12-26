@@ -61,8 +61,8 @@ const only = "5: adverb of a whole phrase only"
 
 const height = "height up the letter, from its base (0) to its x-height (1)"
 const past = "start of the word past the divider's lower end, along the slant"
-const gentle = "angle of an arm, fork up to 7.0 tall letters high"
-const steep = "angle of an arm, fork above 7.0 tall letters high"
+const gentle = "angle of an arm, fork up to 7.4 tall letters high"
+const steep = "angle of an arm, fork above 7.4 tall letters high"
 const reads = "reads upward where the fork opens, downward where it closes"
 const inside = "lies wholly between the arms and the dashed line"
 const threeDashed = '<line x1="225.98" y1="-45.00" x2="225.98" y2="45.00"'
@@ -111,11 +111,11 @@ export const cases = {
   "F8 fine": one(sourceOf(twin(fineForks, [[fineLine, fineLine.replace(
     'y1="-25.000"', 'y1="-24.997"')]]), fixtureParts.forks),
   query("F8", fork, { at: "top end" }), "departure"),
-  "F9 gentle": one(forkOf({ up: 38.3, down: 38.3, top: 60, bottom: 60 }),
+  "F9 gentle": one(forkOf({ up: 40.55, down: 40.55, top: 60, bottom: 60 }),
     query("F9", fork, { measure: gentle, at: "arm 1" }), "departure"),
-  "F9 steep": one(forkOf({ up: 40.55, down: 40.55, top: 47, bottom: 47 }),
+  "F9 steep": one(forkOf({ up: 42.80, down: 42.80, top: 47, bottom: 47 }),
     query("F9", fork, { measure: steep, at: "arm 1" }), "departure"),
-  "F9 cutoff": one(forkOf({ up: 39.43, down: 39.43, top: 47, bottom: 47 }),
+  "F9 cutoff": one(forkOf({ up: 41.68, down: 41.69, top: 47, bottom: 47 }),
     query("F9", fork, { measure: steep, at: "arm 1" }), "departure"),
   "F10 inside": one(twinOf("forks", [[subjectAnd,
     'x="62.00" y="-11.74" transform="rotate(90.00 62.00 -11.74)"']]),

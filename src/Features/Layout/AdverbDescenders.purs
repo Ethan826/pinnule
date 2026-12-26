@@ -18,7 +18,13 @@ import Domain.Contact (apartBy)
 import Domain.Extent (CornerPoint)
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Point(..), Units, fromBigInt)
-import Domain.Primitive (Label, Primitive(..), rightward, slantDirection)
+import Domain.Primitive
+  ( Label
+  , Primitive(..)
+  , directionY
+  , rightward
+  , slantDirection
+  )
 import Domain.Slope (cornerPartsPerUnit, modifierDimensions)
 import Features.Layout.Failure (LayoutFailure, measured)
 import Features.Layout.LineShapes (boxPolygon)
@@ -116,10 +122,16 @@ knownSize style label polygons = Array.find matches polygons >>= sizeFrom style
   font = fontOf style
   shape = polygonOf label
     { advance: mempty, ascent: font.ascent, descent: font.descent }
-  otherEnd = if isUpright label then 1 else lastCornerIndex
-  matches polygon = Array.head polygon == Array.head shape
-    && Array.index polygon otherEnd == Array.index shape otherEnd
-    && Array.length polygon == Array.length shape
+  startCorner = if rises then lastCornerIndex else 0
+  otherEnd
+    | rises = 2
+    | isUpright label = 1
+    | otherwise = lastCornerIndex
+  rises = directionY label.direction < 0
+  matches polygon =
+    Array.index polygon startCorner == Array.index shape startCorner
+      && Array.index polygon otherEnd == Array.index shape otherEnd
+      && Array.length polygon == Array.length shape
 
 sizeFrom ∷ Style → Label → Array CornerPoint → Maybe TextSize
 sizeFrom style label polygon = do
@@ -158,4 +170,4 @@ polygonOf ∷ Label → TextSize → Array CornerPoint
 polygonOf label size
   | label.direction == rightward = levelTextPolygon size label.start
   | label.direction == slantDirection = slantedTextPolygon size label.start
-  | otherwise = uprightTextPolygon size label.start
+  | otherwise = uprightTextPolygon label.direction size label.start

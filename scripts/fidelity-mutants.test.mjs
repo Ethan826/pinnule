@@ -62,7 +62,7 @@ const mutants = [
     "degreesFromLevel(minus(arm.corner, fork.point)),", "47,", "F9 gentle"],
   ["the fork's kinds swapped", lines, "const kind = gentle ?",
     "const kind = !gentle ?", "F9 steep"],
-  ["the 7.0 cutoff allows 0.04 (R15, R19)", lines,
+  ["the 7.4 cutoff allows 0.04 (R15, R19)", lines,
     "context.units.lastUnit", "context.units.rounding * 2", "F9 cutoff"],
   ["a conjunction inside wherever it stands", shapes,
     "item, insideFork(item.fork, item.frame)),", "item, true),",

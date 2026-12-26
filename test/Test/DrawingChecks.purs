@@ -65,7 +65,7 @@ import Test.DescenderChecks (legsNearDescenders, nearDescenders)
 import Test.DrawingShapes
   ( Shape
   , bodyOf
-  , cornerOf
+  , joinsOf
   , curveOf
   , labelOf
   , meetFault
@@ -94,7 +94,7 @@ boundsFaults metrics drawing = unplaced <> outside
   where
   labels = Array.mapMaybe labelOf drawing.primitives
   segments = Array.concatMap segmentsOf drawing.primitives
-  joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
+  joins = map placedJoin (Array.concatMap joinsOf drawing.primitives)
   unplaced = Array.mapMaybe unplacedFault
     (map textOf labels <> joins)
   textOf label = placedText (metricsFor metrics drawing label) label
@@ -114,7 +114,7 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
   segments = Array.concatMap segmentsOf drawing.primitives
   labels = Array.mapMaybe labelOf drawing.primitives
   strokes = map placedStroke segments
-  joins = map placedJoin (Array.mapMaybe cornerOf drawing.primitives)
+  joins = map placedJoin (Array.concatMap joinsOf drawing.primitives)
   texts = map textOf labels
   textOf label = placedText (metricsAt label) label
   metricsAt = metricsFor metrics drawing

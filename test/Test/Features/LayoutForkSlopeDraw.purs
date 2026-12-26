@@ -12,7 +12,7 @@ import Data.Traversable (traverse)
 import Domain.Diagram (Role(..), Sides(..), closes, opens)
 import Domain.Extent (CornerPoint)
 import Domain.Geometry (fromInt)
-import Domain.Primitive (Corner, Segment)
+import Domain.Primitive (Corner, Primitive(..), Segment)
 import Domain.Slope (Slope, cornerScale)
 import Features.Layout.ForkDraw (bodyOf)
 import Features.Layout.ForkFrame (Frame)
@@ -39,6 +39,33 @@ drawSpec fixture = describe (show fixture.fall <> " units of fall") do
   it "draws the second arms as separate strokes on unbroken lines"
     $ deferred \_ →
         matchesShapes fixture OpeningAndClosing `shouldEqual` Right true
+  it "draws a miter on each stretch of a light line with a gap"
+    $ deferred \_ →
+        splitCorners fixture `shouldEqual` Right true
+
+splitCorners ∷ ForkSlope → Either String Boolean
+splitCorners fixture = do
+  style ← checkedStyle fixtureSettings
+  let
+    stroke = strokeFor style Secondary
+    frame = frameOf fixture OpeningAndClosing
+    split = frame { lightArm = Just stroke, lines = map withGap frame.lines }
+    wanted = Array.concatMap (atHeight stroke) [ negate fall, fall ]
+  drawn ← lmap show
+    ( bodyOf style { role: Secondary, joinerRole: Connector }
+        split
+        []
+    )
+  pure (Array.dropEnd 1 drawn.primitives == wanted)
+  where
+  { fall, run } = fixture
+  withGap line = line { gaps = [ { from: fromInt 160, to: fromInt 240 } ] }
+  atHeight stroke y =
+    [ CornerPrimitive
+        { from: at 0 0, corner: at run y, to: at 160 y, stroke }
+    , CornerPrimitive
+        { from: at 240 y, corner: at 400 y, to: at (400 + run) 0, stroke }
+    ]
 
 matchesShapes ∷ ForkSlope → Sides → Either String Boolean
 matchesShapes fixture sides = do

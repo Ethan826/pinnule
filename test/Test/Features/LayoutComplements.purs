@@ -28,16 +28,16 @@ import Test.ComplementAnalyses
   )
 import Test.Deferred (deferred)
 import Test.ForkReading
-  ( crossingUprights
+  ( closingArms
+  , crossingUprights
   , labelNamed
-  , risingSegments
   , segmentsOf
   , standingUprights
-  , upperOpeningCorners
   , xOf
   , yOf
   )
 import Test.LayoutFixtures (drawn)
+import Test.OpeningForkReading (openingApexes)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -78,7 +78,7 @@ layoutComplementsSpec = describe "Features.Layout, complements" do
   it "closes D05's predicate fork before the divider and delicious"
     $ withDrawing reference tastesAndSmells \drawing →
         inOrder
-          [ Array.head (map (xOf <<< _.to) (risingSegments drawing))
+          [ Array.head (map (xOf <<< _.to) (closingArms drawing))
           , Array.head (map (xOf <<< _.from) (leaningDividers drawing))
           , startOf "delicious" drawing
           ]
@@ -92,7 +92,7 @@ layoutComplementsSpec = describe "Features.Layout, complements" do
   opensAfter analysis = withDrawing reference analysis \drawing →
     inOrder
       [ Array.head (map (xOf <<< _.from) (leaningDividers drawing))
-      , Array.head (map (xOf <<< _.from) (upperOpeningCorners drawing))
+      , Array.head (map xOf (openingApexes drawing))
       ]
       `shouldEqual` true
 
