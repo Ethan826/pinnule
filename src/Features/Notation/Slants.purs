@@ -13,12 +13,12 @@ module Features.Notation.Slants
   , gapWith
   ) where
 
-import Domain.Diagram (Branch(..), Conjunct, Role(..))
+import Domain.Diagram (Branch(..), Conjunct, Role(..), Sides)
 import Domain.Grammar.Coordination (Coordinated, Joiner)
 import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier (AdjectivePhrase(..), AdverbPhrase(..))
 import Domain.Grammar.Possessive (Possessive(..), PossessiveModifier(..))
-import Features.Notation.Appositives (joinerLabel)
+import Features.Notation.Appositives (forkJoinerLabel, joinerLabel)
 import Prelude (map, (<$>))
 
 -- | A possessive on a `Secondary` slant, as an adjective is, each of its
@@ -69,8 +69,9 @@ coordinationBranch branchOf coordinated = Coordination
 -- | A gap's label and the conjunct after it.
 gapWith
   ∷ ∀ a
-  . (a → Conjunct)
+  . Sides
+  → (a → Conjunct)
   → { joiner ∷ Joiner, item ∷ a }
   → { joiner ∷ String, conjunct ∷ Conjunct }
-gapWith conjunctOf gap =
-  { joiner: joinerLabel gap.joiner, conjunct: conjunctOf gap.item }
+gapWith sides conjunctOf gap =
+  { joiner: forkJoinerLabel sides gap.joiner, conjunct: conjunctOf gap.item }

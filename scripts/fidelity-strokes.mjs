@@ -1,6 +1,7 @@
 // Strokes into shapes, for the fidelity check (scripts/fidelity.mjs):
 // straight segments with their orientation, fork arms (two slanted
-// segments meeting at a point, each ending on a level line), closed
+// segments meeting at a point, each joining the end of a level line,
+// possibly through it from inside the stroke), closed
 // triangles, and chains (collinear slanted segments end to end, such as a
 // joined modifier's slant cut by the dashed line, or a preposition's slant
 // with its tail). Two segments that each carry a word are never one chain.
@@ -109,26 +110,34 @@ export const trianglesOf = (segments) => {
   return found
 }
 
-/** Fork arms grouped by the point where they meet: two or more slanted
- * segments, not parallel, meeting at one end, each other end joined to an
- * end of a level segment (its tine). */
+const startsInside = (arm, start, line, end) =>
+  distanceToSegment(end, arm) <= joinTolerance &&
+  distanceToSegment(start, line) <= line.stroke.width / 2
+
+const cornerOn = (arm, start, tine) => ends(tine).find((end) =>
+  joined(end, start) || startsInside(arm, start, tine, end))
+
+/** Fork arms grouped by the point where they meet. Each arm joins a
+ * level tine at its end or passes through that end from inside its stroke.
+ * The tine's end is the corner. This reads contact within the printed
+ * tolerance and cannot establish the exact coverage of a square cap. */
 export const forkPointsOf = (segments) => {
   const slanted = segments.filter((segment) =>
     segment.orientation === "slanted")
   const level = segments.filter((segment) => segment.orientation === "level")
-  const tineOf = (arm, point) => level.find((line) =>
-    ends(line).some((end) => joined(end, otherEnd(arm, point))))
   const groups = []
   for (const arm of slanted) {
     for (const point of ends(arm)) {
       const partners = slanted.filter((other) => other !== arm &&
         !parallel(arm, other) && ends(other).some((end) => joined(end, point)))
-      const tine = tineOf(arm, point)
+      const start = otherEnd(arm, point)
+      const tine = level.find((line) =>
+        cornerOn(arm, start, line) !== undefined)
       if (partners.length === 0 || tine === undefined) continue
       const group = groups.find((known) => joined(known.point, point)) ??
         groups[groups.push({ point, arms: [] }) - 1]
       if (!group.arms.some((known) => known.arm === arm)) {
-        group.arms.push({ arm, corner: otherEnd(arm, point), tine })
+        group.arms.push({ arm, corner: cornerOn(arm, start, tine), tine })
       }
     }
   }

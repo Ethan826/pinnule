@@ -6,7 +6,7 @@
 -- | gaps. The drawings go to
 -- | `.build/corpus/hashed/<metric>/<ID>.svg` and the hashes, one line
 -- | each as `<metric> <ID> <hash>`, to `.build/corpus/hashed/hashes.txt`,
--- | and the hashes must match the drawings pinned after G2e1.
+-- | and the hashes must match the pinned drawings for each row.
 module Test.CorpusHashes
   ( corpusHashesSpec
   , fixedOf
@@ -79,7 +79,7 @@ corpusHashesSpec = describe "P3-T02b's corpus rows, hashed" do
           )
         (garamondLines <> fixedLines) `shouldEqual` baseHashes
 
--- | Each row's hash line after G2e1.
+-- | The kept drawings, including DS05's light arms tucked into its lines.
 baseHashes ∷ Array String
 baseHashes = Array.zipWith (lineOf "garamond") hashedRows garamondHashes
   <> Array.zipWith (lineOf "fixed") hashedRows fixedHashes
@@ -97,7 +97,7 @@ garamondHashes =
   , "72bbc57e15cdbf0cbd7bddf8acd427b5184baa88b4a866d79f9ffda8506daadd"
   , "e8f6851879edbe00a4dc7ff20ccf2ff5d0df4588af76bef0c06e2599a0277fac"
   , "a94ce32a10f7821d9361635e1d63dd9b98e51b1b16a9dea3f79bd86c26093924"
-  , "9404e6be73ddb50397be4583e5653f10371fe91ffceb0df89b40fbbcc5969385"
+  , "d8c0b3e17afa4a42f36fb29d7ce8eff9b210a17cd60b77ccad6d0659f16daa98"
   , "f10294e7d3103fe968e25cebbad1d5f69da69d15e26c83bf1c915a183301e5f3"
   , "e3467399cf9dcdbbca136e25e1ac7b08ce13d0fb8f8a8a67a6269d1b62b76344"
   ]
@@ -113,7 +113,7 @@ fixedHashes =
   , "e46093f321bfe30c4e0ac353c53d981a6af2b51e8ace40897e894178a9ea9dac"
   , "25b1b1abcba83424ceedd51959dce73dfa3b13f87a770add0fbeeebbdb04f2ca"
   , "6c597d638768296ace9eabc7d3326adbd82f00836cf3d20ccd8f552e9c692ace"
-  , "2dda5a83a4bb0e34d761eae9753db57f956f23984ad3d0b5c39eb6622185a4d2"
+  , "4ddbd5dc70414679fc84406e71a9f5b938ffccceadcf0314fabd6ffc2d1c8ccc"
   , "373ada230c8e4a1169df58535ee6292982724b8be721db4e2cc14fb0dd20de40"
   , "af8c5585328529e721035f1f33467bb715de6302edbc6d5a2aacb41803b427cc"
   ]

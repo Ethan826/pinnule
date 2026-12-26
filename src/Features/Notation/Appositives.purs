@@ -11,6 +11,7 @@
 -- | at the end of its line, it only opens.
 module Features.Notation.Appositives
   ( joinerLabel
+  , forkJoinerLabel
   , appositionOf
   ) where
 
@@ -44,6 +45,12 @@ joinerLabel ∷ Joiner → String
 joinerLabel joiner = case joiner of
   Conjunction word → word
   Understood word → "(" <> word <> ")"
+
+-- | A fork that only closes marks an understood conjunction with x.
+-- | A fork that opens writes the understood word in parentheses.
+forkJoinerLabel ∷ Sides → Joiner → String
+forkJoinerLabel Closing (Understood _) = "x"
+forkJoinerLabel _ joiner = joinerLabel joiner
 
 -- | The appositive of a noun drawn in the role given, whose part meets
 -- | its line on the sides given, each modifier hung by the function

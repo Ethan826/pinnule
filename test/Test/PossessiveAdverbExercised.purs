@@ -25,6 +25,7 @@ import Domain.Geometry (Point)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.DrawingShapes (segmentsOf)
+import Test.ForkReading (closingArms)
 import Test.PossessiveDrawn (legOf, slantOf)
 import Test.RelativeConnectors (connectorsOf)
 import Test.RelativeDrawn (x, y)
@@ -86,6 +87,7 @@ anchoredBelowAnother drawing footed = Array.any below (connectorsOf drawing)
 -- | The connector's anchor on a fork conjunct's level stroke.
 onConjunct ∷ Drawing → Footed → Boolean
 onConjunct drawing footed = Array.any holding drawing.primitives
+  || Array.any underArm (closingArms drawing)
   where
   anchor = footed.connector.from
   holding primitive = case primitive of
@@ -94,6 +96,10 @@ onConjunct drawing footed = Array.any holding drawing.primitives
   holds corner = y corner.from == y corner.corner
     && y anchor == y corner.from
     && within (x corner.from) (x corner.corner) (x anchor)
+  underArm arm = Array.any (onLine arm) (solidSegments drawing)
+  onLine arm segment = isLevel segment && segment.to == arm.from
+    && y anchor == y segment.from
+    && within (x segment.from) (x segment.to) (x anchor)
 
 -- | A slant leaving the clause's line, down along (33, 56), right of the
 -- | foot: an adverb's or a phrase's on the verb.
@@ -125,6 +131,7 @@ adverbAndPhraseAfter drawing footed =
 -- | A fork's upper tine meeting the clause's line left of the foot.
 tineBefore ∷ Drawing → Footed → Boolean
 tineBefore drawing footed = Array.any tine drawing.primitives
+  || Array.any lightArmBefore (closingArms drawing)
   where
   tine primitive = case primitive of
     CornerPrimitive corner → meetsBefore corner
@@ -132,6 +139,9 @@ tineBefore drawing footed = Array.any tine drawing.primitives
   meetsBefore corner = y corner.corner < y footed.foot
     && y corner.to == y footed.foot
     && x corner.to < x footed.foot
+  lightArmBefore arm = y arm.from < y footed.foot
+    && y arm.to == y footed.foot
+    && x arm.to < x footed.foot
 
 -- | A divider of the kind given standing on the clause's line right of
 -- | the foot, rising from it.

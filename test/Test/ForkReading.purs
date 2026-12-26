@@ -7,7 +7,11 @@ module Test.ForkReading
   , cornersOf
   , labelsIn
   , labelNamed
-  , closingCorners
+  , closingArms
+  , separateClosingArms
+  , armsMeeting
+  , closingTriangle
+  , isPrintArm
   , upperOpeningCorners
   , risingSegments
   , crossingUprights
@@ -33,7 +37,9 @@ import Domain.Primitive
   , Pattern(..)
   , Primitive(..)
   , Segment
+  , cornerSegments
   , strokePattern
+  , strokeWidth
   )
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
@@ -64,12 +70,64 @@ labelNamed word drawing = Array.find named (labelsIn drawing)
   where
   named label = label.text == word
 
--- | A closing fork's outer lines: level, then down or up to the apex.
-closingCorners ∷ Drawing → Array Corner
-closingCorners drawing = Array.filter closing (cornersOf drawing)
+-- | The sides of a closing fork's frame. Each begins at the end of its
+-- | tine, even when the drawn arm starts inside the heavier stroke.
+closingArms ∷ Drawing → Array Segment
+closingArms drawing = Array.mapMaybe fromTine (separateClosingArms drawing)
+  <> Array.filter (armsMeeting cornerLines) turns
   where
-  closing corner = yOf corner.from == yOf corner.corner
-    && yOf corner.corner /= yOf corner.to
+  corners = map cornerSegments (cornersOf drawing)
+  turns = map _.second corners
+  cornerLines = map _.first corners <> turns
+  fromTine arm = map (atEnd arm)
+    (Array.find (joinsTine arm) (levelSolid drawing))
+  atEnd arm line = arm { from = line.to }
+
+-- | The drawn strokes of a closing pair with square caps.
+separateClosingArms ∷ Drawing → Array Segment
+separateClosingArms drawing = Array.filter (armsMeeting strokes) strokes
+  where
+  strokes = segmentsOf drawing
+
+-- | The arm passes through the line's right end. Its square cap starts
+-- | within the span and half-width of the stroke carrying that end.
+joinsTine ∷ Segment → Segment → Boolean
+joinsTine arm line =
+  solid line && level line && start.x <= zero
+    && xOf line.from <= xOf arm.from
+    && along.x > zero
+    && start.x * along.y == start.y * along.x
+    && absolute start.y + absolute start.y <= toBigInt (strokeWidth line.stroke)
+  where
+  start = runOf line.to arm.from
+  along = runOf line.to arm.to
+
+-- | Check an arm's direction and tine and find its reflection in the apex.
+armsMeeting ∷ Array Segment → Segment → Boolean
+armsMeeting strokes arm = isPrintArm arm && hasTine arm
+  && Array.any reflected strokes
+  where
+  hasTine candidate = Array.any (joinsTine candidate) strokes
+  reflected other = solid other && arm.to == other.to
+    && xOf arm.from == xOf other.from
+    && yOf arm.from /= yOf other.from
+    && yOf arm.from + yOf other.from == yOf arm.to + yOf arm.to
+    && hasTine other
+
+-- | Read an ordinary closing triangle from its dashed side and its arms.
+closingTriangle ∷ Array Segment → Segment → Maybe Point
+closingTriangle arms joiner = do
+  upper ← Array.find ((_ == joiner.from) <<< _.from) arms
+  lower ← Array.find ((_ == joiner.to) <<< _.from) arms
+  if upper.to == lower.to then Just upper.to else Nothing
+
+isPrintArm ∷ Segment → Boolean
+isPrintArm arm = solid arm && run.x > zero && fall > zero
+  && (run.x * big 21 == fall * big 20 || run.x * big 56 == fall * big 33)
+  where
+  run = runOf arm.from arm.to
+  fall = absolute run.y
+  big = BigInt.fromInt
 
 -- | An opening fork's upper arm: rising from the apex to its line.
 upperOpeningCorners ∷ Drawing → Array Corner
@@ -77,12 +135,13 @@ upperOpeningCorners drawing = Array.filter rising (cornersOf drawing)
   where
   rising corner = yOf corner.corner < yOf corner.from
 
--- | Solid strokes rising to the right: a fork's closing lower arm.
+-- | Separate rising strokes of forks that also open.
 risingSegments ∷ Drawing → Array Segment
 risingSegments drawing = Array.filter rising (segmentsOf drawing)
   where
   rising segment = solid segment && yOf segment.to < yOf segment.from
     && xOf segment.to > xOf segment.from
+    && threeFour (runOf segment.from segment.to)
 
 -- | Solid uprights crossing y = 0: subject dividers.
 crossingUprights ∷ Drawing → Array Segment

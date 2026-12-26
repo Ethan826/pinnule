@@ -17,10 +17,13 @@ import Domain.Geometry (Point(..), Units, fromInt, negateUnits)
 import Domain.Reserve (raysMet)
 import Domain.ReserveBelow (nothingReserved)
 import Domain.Shear (Heading(..), rayFrom)
-import Domain.Slope (threeFour)
+import Domain.Slope (dimensions, threeFour)
+import Effect (Effect)
+import Effect.Class (liftEffect)
 import Features.Layout.Branch (measuresOf)
 import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.ForkHeights (Settled, settledConjuncts)
+import Features.Layout.ForkArm (ArmLayout(..), stackDetails)
+import Features.Layout.ForkHeights (MeasureAt, Settled, settledConjuncts)
 import Features.Layout.ForkPlaced (plainLine)
 import Features.Layout.ForkRows (wallRows)
 import Features.Layout.ForkStack (stackedClosing)
@@ -47,14 +50,61 @@ closingHeightsSpec = describe "G2e1 closing stack" do
         { first: true, odd: false, depth: fromInt 16 }
   it "settles a closing fork with coordinated modifiers in two rounds"
     $ deferred \_ → map _.rounds (settled 2880) `shouldEqual` Right 2
+  it "settles with the steep angle when the label alone exceeds 7.4 T"
+    do
+      -- One remeasurement after the initial measurement suffices.
+      cap ← liftEffect (cappedRemeasurements 1)
+      map angleAndRounds (settledThrough cap 10000) `shouldEqual`
+        Right { fall: 56, rounds: 2 }
   it "keeps every conjunct's horizontal geometry when its room changes"
     $ deferred \_ → sameHorizontal unit `shouldEqual` Right true
+  it "widens only the second of four gaps for deep content"
+    $ deferred \_ →
+        map offsetsOf (fourWithContent unit) `shouldEqual`
+          Right (map fromInt [ 0, 5461, 12636, 18144 ])
   where
+  offsetsOf settledFork = (stackDetails settledFork.stack).offsets
+  angleAndRounds result =
+    { fall: (dimensions (stackDetails result.stack).slope).fall
+    , rounds: result.rounds
+    }
   empty room =
     { columns: noExtent
     , room: fromInt room
     , least: mempty
     , reserved: nothingReserved
+    }
+
+-- | The first and last rooms are 2880 + 2406 + 175 = 5461.
+-- | The rectangle under the second line reaches y = 7000, so the
+-- | third needs 7000 + 75 + 100 = 7175. The fourth's 18097 rounds
+-- | up to 18144 on the even steep lattice.
+fourWithContent ∷ Unit → Either String Settled
+fourWithContent _ = do
+  style ← checkedStyle fixtureSettings
+  let
+    measured bottom =
+      { fragment: boxFragment style 0 0 400 bottom, gaps: [], words: Nothing }
+    pieces = NonEmptyArray.cons' (measured 1)
+      [ measured 7000, measured 1, measured 1 ]
+    stacking =
+      { style
+      , arms: ClosingArms
+      , fork
+      , spacing:
+          { hair: fromInt 100
+          , halfLine: fromInt 75
+          , halfJoiner: fromInt 38
+          , lineWidth: fromInt 150
+          , link: fromInt 800
+          }
+      , written: { joiners: [ label, label, label ], correlative: Nothing }
+      }
+  lmap show (settledConjuncts stacking false (const (Right pieces)) pieces)
+  where
+  label =
+    { text: "and"
+    , size: { advance: fromInt 2880, ascent: fromInt 1120, descent: mempty }
     }
 
 raySteps
@@ -84,16 +134,24 @@ sameHorizontal _ = do
   -- The label is deliberately long enough to bind instead of the
   -- coordinated modifiers' depth.
   large ← settled 40000
-  pure (small.floors /= large.floors && small.conjuncts == large.conjuncts)
+  pure
+    ( (stackDetails small.stack).offsets /= (stackDetails large.stack).offsets
+        && small.conjuncts == large.conjuncts
+    )
 
 settled ∷ Int → Either String Settled
-settled advance = do
+settled = settledThrough identity
+
+foreign import cappedRemeasurements ∷ Int → Effect (MeasureAt → MeasureAt)
+
+settledThrough ∷ (MeasureAt → MeasureAt) → Int → Either String Settled
+settledThrough limit advance = do
   style ← checkedStyle fixtureSettings
   first ← lmap show (measuredAt style [])
   let
     stacking =
       { style
-      , slope: threeFour
+      , arms: ClosingArms
       , fork
       , spacing:
           { hair: fromInt 100
@@ -116,7 +174,9 @@ settled advance = do
           }
       }
   lmap show
-    (settledConjuncts stacking (forkHolds fork) (measuredAt style) first)
+    ( settledConjuncts stacking (forkHolds fork) (limit (measuredAt style))
+        first
+    )
 
 -- | Measure the actual coordinated slot at its requested height, and
 -- | solve its own bands before each stacking round.

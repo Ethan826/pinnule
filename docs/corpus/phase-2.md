@@ -236,7 +236,8 @@ list and the references on 2026-12-05.
 | Shared modifier on a compound predicate | S03 |
 | Shared modifier on a compound object | C19 |
 | Correlative | C11 |
-| Understood joiner, drawn "(and)" | C12, C19, S01, S02 |
+| Understood joiner, drawn "x" | C19 (subject), S01 |
+| Understood joiner, drawn "(and)" | C12, C19 (direct object), S02 |
 | Appositive, simple | C20, C21, C22 |
 | Appositive, compound | C23, S05 |
 | Possessive, simple | C20, C23, C25 |

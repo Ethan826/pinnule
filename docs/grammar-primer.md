@@ -1197,9 +1197,11 @@ hangs from the stretch of line that stands for the whole predicate.
 
 "Anxious wives, sisters, and mothers wait for the news." No conjunction
 is written between *wives* and *sisters*, but *and* is understood there.
-The analysis names it with `understood`; the diagram writes it in
-parentheses, *(and)*. It is not a word of the sentence, so the check does
-not look for it there.
+The analysis names it with `understood`. On a compound subject like this
+one the diagram marks it with an *x*, as Reed and Kellogg do. On a fork
+that opens, such as a compound object, and on joined modifiers, it writes
+the word in parentheses, *(and)*. The word is not part of the sentence,
+so the check does not look for it there.
 
 <!-- example: understood-joiner -->
 ```json
@@ -1238,7 +1240,7 @@ not look for it there.
 }
 ```
 
-![wives, sisters and mothers closing into the divider, (and) and and written down the dashed line, Anxious under the stretch before the divider](gallery/understood-joiner-panel.svg)
+![wives, sisters and mothers closing into the divider, x and and written down the dashed line, Anxious under the stretch before the divider](gallery/understood-joiner-panel.svg)
 
 ### Correlative
 

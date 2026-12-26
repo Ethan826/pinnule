@@ -15,13 +15,13 @@ import Data.Either (either)
 import Data.Foldable (all)
 import Data.Maybe (maybe)
 import Domain.Geometry (fromInt, halfRoundedUp, toBigInt)
-import Domain.Primitive (Corner, Drawing, Segment, strokeWidth)
+import Domain.Primitive (Drawing, Segment, strokeWidth)
 import Features.Layout.Style (MarkLength(..), Settings, sixteenthOfEm)
 import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
 import Test.CompoundAnalyses (bothFriendAndFoe)
 import Test.Deferred (deferred)
-import Test.ForkReading (closingCorners, dashedLevels, xOf, yOf)
+import Test.ForkReading (closingArms, dashedLevels, xOf, yOf)
+import Test.OverlapDirections (exactLength)
 import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -68,42 +68,35 @@ linkFacts drawing =
   , clear: all clearOfEvery links
   }
   where
-  arms = closingCorners drawing
+  arms = closingArms drawing
   links = dashedLevels drawing
   clearOfEvery link = all (clearOf link) arms
 
 -- | Whether each corner of the link's stroke, its ends cut square, lies
 -- | at least half the arm's width and a hair from the arm's center line,
--- | all on one side of it. Five times the distance from the line through
--- | the apex along (3, ±4) is 4 (x − ax) ∓ 3 (y − ay), an exact integer.
-clearOf ∷ Segment → Corner → Boolean
-clearOf link arm = all beyond distances || all (_ <= negate least) distances
+-- | all on one side of it. Twice the cross product divided by the arm's
+-- | length keeps the comparison exact even with an odd stroke width.
+clearOf ∷ Segment → Segment → Boolean
+clearOf link arm = maybe false holds (exactLength direction)
   where
   half = toBigInt (halfRoundedUp (strokeWidth link.stroke))
-  armHalf = toBigInt (halfRoundedUp (strokeWidth arm.stroke))
-  least = five * (armHalf + hairIn (garamondSettings unit))
-  beyond distance = distance >= least
+  holds length = all (_ >= least length) distances
+    || all (_ <= negate (least length)) distances
+  least length = length *
+    ( toBigInt (strokeWidth arm.stroke) + (one + one) * hairIn
+        (garamondSettings unit)
+    )
   apexX = xOf arm.to
   apexY = yOf arm.to
-  falling = yOf arm.corner < apexY
-  across x y = four * (x - apexX)
-    - (if falling then three else negate three) * (y - apexY)
+  direction = { x: apexX - xOf arm.from, y: apexY - yOf arm.from }
+  across x y = direction.y * (x - apexX) - direction.x * (y - apexY)
   corners = do
     x ← [ xOf link.from, xOf link.to ]
     y ← [ yOf link.from - half, yOf link.from + half ]
     pure { x, y }
-  distanceOf corner = across corner.x corner.y
+  distanceOf corner = (one + one) * across corner.x corner.y
   distances = map distanceOf corners
 
 -- | An em / 16 in the settings given, measured when a check runs.
 hairIn ∷ Settings → BigInt
 hairIn settings = toBigInt (sixteenthOfEm settings)
-
-three ∷ BigInt
-three = BigInt.fromInt 3
-
-four ∷ BigInt
-four = BigInt.fromInt 4
-
-five ∷ BigInt
-five = BigInt.fromInt 5

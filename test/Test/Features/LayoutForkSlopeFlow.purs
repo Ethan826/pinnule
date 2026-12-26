@@ -1,4 +1,6 @@
--- | A closing fork keeps one slope across stacking, remeasurement and drawing.
+-- | Each fixed-angle frame keeps its slope across stacking,
+-- | remeasurement and drawing. Its six-unit label room fits within
+-- | two falls of every test slope.
 module Test.Features.LayoutForkSlopeFlow (forkSlopeFlowSpec) where
 
 import Prelude
@@ -15,6 +17,7 @@ import Domain.Extent (CornerPoint)
 import Domain.Geometry (Box, Point(..), Units, boxOf, fromInt, negateUnits)
 import Domain.Slope (Dimensions, cornerScale, dimensions)
 import Features.Layout.ForkDraw (bodyOf)
+import Features.Layout.ForkArm (ArmLayout(..), stackDetails)
 import Features.Layout.ForkHeights (settledConjuncts, stackedFrame)
 import Features.Layout.Line (Measured)
 import Features.Layout.StrokePolygon (strokePolygonWith)
@@ -73,7 +76,7 @@ flow fixture = do
   let
     stacking =
       { style
-      , slope: fixture.slope
+      , arms: CornerArms fixture.slope
       , fork
       , spacing
       , written: { joiners: [ labelOfWidth 29 ], correlative: Nothing }
@@ -83,7 +86,7 @@ flow fixture = do
     (settledConjuncts stacking true measure (measuredAt style []))
   let frame = stackedFrame stacking settled
   pure
-    { floors: settled.floors
+    { floors: (stackDetails settled.stack).offsets
     , measured:
         { rounds: settled.rounds
         , words: map _.words (NonEmptyArray.toArray settled.conjuncts)

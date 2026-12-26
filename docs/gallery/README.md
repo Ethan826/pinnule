@@ -17,11 +17,16 @@ dividers to give the shortest line that satisfies the clearances in
 the print geometry rules (G2d). The words of a simple apposition are
 centered together, and its modifiers retain their places under their
 own words. Words beside a leaning complement divider clear its stroke
-by half a tall letter. Closing forks give each conjunct the same span,
-with the final stretch recentered to take any surplus width. Their
-joiner meets the corners and the arms meet halfway down the stack.
-Correlative forks retain the frame of *Higher Lessons* p. 39. Later
-extensions to ports retain the original placement until G2e2.
+by half a tall letter. On a fork that only closes, the conjunct lines all
+have the same length. Light arms join the ends of the first and last
+lines without a notch and meet halfway down. The
+arms are steeper on a fork deeper than 7.4 tall letters. Without a
+correlative, the dashed line joins the ends of the conjunct lines, and
+in a fork of three lines the middle one is level with the point where
+the arms meet. A closing fork with a correlative, such as *Both ... and*,
+follows *Higher Lessons* p. 39. Its dashed line stands inside the ends of
+the lines, and its arms are light too. Later extensions to ports retain
+the original placement until G2e2.
 
 ## Noun as subject
 
@@ -208,10 +213,11 @@ by conjunctions the sentence leaves out, each written *(and)*. Only the
 first and last lines have arms; the middle line ends at the dashed line.
 The phrase *beyond the reach of art*, which all three share, hangs from
 the stretch between the object divider and the point where the fork
-opens, as *Every* hangs between the subject's fork and the divider.
+opens, as *Every* hangs between the subject's fork and the divider. The
+subject's two understood conjunctions are written *x*.
 Analysis: [compound-object.json](compound-object.json).
 
-![stalk, bud, flower and seed stacked and closing into the baseline, Every under the stretch before the divider; displays; then figure, proportion and harmony stacked after the object divider, each with a, the phrase beyond the reach of art under the stretch before that fork opens; (and) and and written down the dashed lines](compound-object-panel.svg)
+![stalk, bud, flower and seed close into the baseline, with x, x and and on their dashed line and Every under the merged stretch; displays, then figure, proportion and harmony on an opening fork, with a under each word, (and) in both gaps and beyond the reach of art under the shared stretch](compound-object-panel.svg)
 
 ## Compound object of a preposition
 
@@ -240,11 +246,11 @@ point where the fork opens, not from either verb. Analysis:
 "Anxious wives, sisters, and mothers wait for the news." (*Higher
 Lessons*, 20.1, without its interjection; corpus S01.) The sentence
 writes no conjunction between *wives* and *sisters*; the analysis names
-the one understood, and it is drawn in parentheses, *(and)*. *Anxious*
+the one understood, and the drawing marks it with *x*. *Anxious*
 describes all three, so it hangs between the subject's fork and the
 divider. Analysis: [understood-joiner.json](understood-joiner.json).
 
-![wives, sisters and mothers stacked and closing into the baseline, (and) and and written down the dashed line, Anxious under the stretch before the divider; wait, with for the news under it](understood-joiner-panel.svg)
+![wives, sisters and mothers stacked and closing into the baseline, x and and written down the dashed line, Anxious under the stretch before the divider; wait, with for the news under it](understood-joiner-panel.svg)
 
 ## Correlative
 

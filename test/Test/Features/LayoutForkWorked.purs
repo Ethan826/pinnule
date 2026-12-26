@@ -25,7 +25,7 @@ import JS.BigInt as BigInt
 import Test.CompoundAnalyses (everyStalk, jamesAndJohn)
 import Test.Deferred (deferred)
 import Test.ForkReading
-  ( closingCorners
+  ( closingArms
   , cornersOf
   , crossingUprights
   , joinersOf
@@ -65,7 +65,7 @@ withFirst analysis use =
 -- | opening apexes, in that order.
 c17Read ∷ Drawing → C17
 c17Read drawing =
-  { subjectApex: only (map (xOf <<< _.to) (closingCorners drawing))
+  { subjectApex: only (map (xOf <<< _.to) (closingArms drawing))
   , subjectDivider: only (map (xOf <<< _.from) (crossingUprights drawing))
   , predicateOpening: only (Array.take 1 opening)
   , predicateClosing: only (map (xOf <<< _.to) (risingSegments drawing))
@@ -90,16 +90,17 @@ type ConjunctLine = { word ∷ String, arms ∷ Int, atJoiner ∷ Boolean }
 
 c19Expected ∷ Array ConjunctLine
 c19Expected =
-  [ outer "stalk"
+  [ closing "stalk"
   , inner "bud"
   , inner "flower"
-  , outer "seed"
+  , closing "seed"
   , outer "figure"
   , inner "proportion"
   , outer "harmony"
   ]
   where
   outer word = { word, arms: 1, atJoiner: false }
+  closing word = { word, arms: 1, atJoiner: true }
   inner word = { word, arms: 0, atJoiner: true }
 
 -- | The subject's lines end at its joiner on the right, the object's
@@ -125,8 +126,11 @@ lineFacts drawing atJoiner word =
   facts label =
     { word
     , arms: Array.length (Array.filter (armOn label) (cornersOf drawing))
+        + Array.length (Array.filter (lightOn label) (closingArms drawing))
     , atJoiner: Array.any (atJoiner && under label) (levelSolid drawing)
     }
+  lightOn label arm = Array.any (endsAtArm label arm) (levelSolid drawing)
+  endsAtArm label arm segment = segment.to == arm.from && under label segment
 
 -- | Whether the level segment is the line the label stands on.
 under ∷ Label → Segment → Boolean

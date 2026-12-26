@@ -7,8 +7,9 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { measureDrawing } from "./fidelity.mjs"
+import { forkPointsOf, segmentsOf } from "./fidelity-strokes.mjs"
 import { departuresOf, drawingNamed, expectMeasure, fixtureParts, glyphs,
-  measureFork, measureTwin, measurementsOf, targets, twin }
+  measureFork, measureTwin, measurementsOf, mutantOf, targets, twin }
   from "./fidelity-fixtures.mjs"
 
 const dashed = '<line x1="60.00" y1="-25.00" x2="60.00" y2="25.00"'
@@ -23,6 +24,42 @@ const gentle = "angle of an arm, fork up to 7.0 tall letters high"
 const steep = "angle of an arm, fork above 7.0 tall letters high"
 const arm = (measure, at) => ({ fact: "F9", measure, part: fork, at })
 const end = (at) => ({ fact: "F8", part: fork, at })
+
+describe("fidelity: closing arms that start behind the line end", () => {
+  const point = (x, y) => ({ x, y })
+  const corner = point(10, 0)
+  const apex = point(20, 10)
+  const forkWith = (start, read = forkPointsOf) => read(segmentsOf([
+    { width: 2, segments: [{ from: point(0, 0), to: corner }] },
+    { width: 2, segments: [{ from: point(0, 20), to: point(10, 20) }] },
+    { width: 1, segments: [{ from: start, to: apex }] },
+    { width: 1, segments: [{ from: point(10, 20), to: apex }] },
+  ].map((stroke, index) => ({ ...stroke, index }))))
+  const corners = (start, read) => forkWith(start, read).map((group) =>
+    group.arms.map((joint) => joint.corner))
+  const cases = [
+    ["measures the tine ends for an arm through its corner",
+      point(9.5, -0.5), [[corner, point(10, 20)]],
+      "joined(end, start) || startsInside(arm, start, tine, end)",
+      "joined(end, start)"],
+    ["rejects a start more than half the tine width from its center",
+      point(8.9, -1.1), [],
+      "distanceToSegment(start, line) <= line.stroke.width / 2", "true"],
+    ["rejects an arm inside the stroke that misses the end by over 0.25",
+      point(9.5, -0.1), [],
+      "distanceToSegment(end, arm) <= joinTolerance", "true"],
+  ]
+  for (const [name, start, expected, from, to] of cases) {
+    const check = (read) => assert.deepEqual(corners(start, read), expected)
+    it(name, () => check(forkPointsOf))
+    it(`detects a broken reader that no longer ${name}`, async () => {
+      const module = "fidelity-strokes.mjs"
+      const mutant = await mutantOf({ module, from, to }, module)
+      assert.throws(() => check(mutant.forkPointsOf),
+        { code: "ERR_ASSERTION" })
+    })
+  }
+})
 
 describe("fidelity: the forks drawn as printed", () => {
   it("depart nowhere", () => {

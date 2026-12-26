@@ -93,6 +93,7 @@ expectedAt slope sides pieces = case sides of
 frameOf ∷ ForkSlope → Sides → Frame
 frameOf { slope, run, fall } sides =
   { slope
+  , lightArm: Nothing
   , lines: map lineAt [ negate fall, fall ]
   , joiner: { x: joinerX, top: fromInt (negate fall), bottom: fromInt fall }
   , opening: if opens sides then Just mempty else Nothing

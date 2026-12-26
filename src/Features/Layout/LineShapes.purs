@@ -6,6 +6,13 @@
 -- | stroke that starts where a hanging segment ends and runs down along
 -- | the slant continues the same slant, as a coordination of modifiers
 -- | carries each conjunct's slant on below its dashed line.
+-- | A steep closing arm shares that direction. Its reflected companion
+-- | ends at the same apex, so the pair identifies it at any line height,
+-- | including when a nested fork's first line lies on the line searched.
+-- | This also holds for arms tucked into heavy lines and arms read from
+-- | mitered light corners, since their stroke centers are still reflected.
+-- | Attachments and ObjectCenter search whole branches; LineDescenders
+-- | searches whole measured parts. Each search receives both arms.
 module Features.Layout.LineShapes
   ( boxPolygon
   , hangingSlants
@@ -19,7 +26,13 @@ import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
 import Data.Array as Array
 import Domain.Extent (CornerPoint)
 import Domain.Geometry (Point(..), Units, toBigInt)
-import Domain.Primitive (Primitive(..), Segment, cornerSegments)
+import Domain.Primitive
+  ( Pattern(..)
+  , Primitive(..)
+  , Segment
+  , cornerSegments
+  , strokePattern
+  )
 import Domain.TextMetrics (DescenderBox)
 
 import JS.BigInt (BigInt)
@@ -54,10 +67,26 @@ hangingSlants = modifierSlants []
 modifierSlants ∷ Array Units → Units → Array Primitive → Array Segment
 modifierSlants apexes height primitives = slantsOnFrom slants hanging hanging
   where
-  slants = Array.filter runsDown (Array.concatMap straightOf primitives)
+  strokes = Array.concatMap straightOf primitives
+  rising = Array.filter risesRight strokes
+  slants = Array.filter isSlant strokes
+  isSlant segment = runsDown segment && not (closingArm rising segment)
   hanging = Array.filter leavesTheLine slants
   leavesTheLine segment = startsAt (toBigInt height) segment
     && not (Array.elem (xOf segment.from) (map toBigInt apexes))
+
+-- | The descending stroke of a pair that closes at their common endpoint.
+closingArm ∷ Array Segment → Segment → Boolean
+closingArm rising upper = strokePattern upper.stroke == Solid
+  && Array.any opposite rising
+  where
+  opposite lower = lower.to == upper.to && lower.stroke == upper.stroke
+    && xOf lower.from == xOf upper.from
+    && yOf lower.from + yOf upper.from == yOf upper.to + yOf upper.to
+
+risesRight ∷ Segment → Boolean
+risesRight segment = xOf segment.to > xOf segment.from
+  && yOf segment.to < yOf segment.from
 
 -- | The segments found so far, with each of the slants that starts where
 -- | a segment of the frontier ends, then on from those. Each round goes

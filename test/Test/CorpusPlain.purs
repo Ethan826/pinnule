@@ -23,5 +23,5 @@ compoundRows =
 
 corpusPlainSpec ∷ Spec Unit
 corpusPlainSpec = describe "the Phase 2 corpus, without the font" do
-  it "draws C11, C16 to C19 and S01 to S04 at G2e1 geometry" do
+  it "draws C11, C16 to C19 and S01 to S04 as kept" do
     for_ compoundRows (drawnAsKept plainBefore)

@@ -10,12 +10,15 @@ import Prelude
 import Data.Array as Array
 import Data.Either (either)
 import Data.Maybe (Maybe, maybe)
-import Data.Traversable (sequence)
+import Data.Traversable (sequence, traverse)
 import Data.Tuple (Tuple(..))
-import Domain.Geometry (Point, fromInt)
-import Domain.Primitive (Drawing, Pattern(..), Primitive(..), mkStroke)
+import Domain.Geometry (Point, Units, fromInt)
+import Domain.Primitive (Drawing, Pattern(..), Primitive(..), Segment, mkStroke)
 import Effect.Aff (Aff)
+import Features.Layout.Descenders (clearShift)
+import Features.Layout.LineShapes (boxPolygon, hangingSlants)
 import Test.DrawingChecks (clearanceFaults)
+import Test.Deferred (deferred)
 import Test.Fonts (ebGaramondMetrics)
 import Test.Generators (at)
 import Test.LayoutFixtures (box, level)
@@ -47,6 +50,26 @@ drawingChecksDescendersSpec =
         `shouldEqual` pure [ near (hanging 1115) "a" "ab" ]
     it "still lets the own line cross the descender zone" do
       fixedFaults [ ownLine ] `shouldEqual` pure []
+    it "checks the steep arm at the word's edge as an ordinary stroke" $
+      deferred \_ →
+        fixedFaults (forkStrokes [ hanging 1116 ]) `shouldEqual`
+          pure [ crossing upperArm "ab" ]
+    it "finds only the true slant at the lines and apex of a steep fork" $
+      deferred \_ →
+        slantStarts (forkStrokes [ hanging 1116 ]) `shouldEqual`
+          pure [ [ at 1116 0 ], [], [] ]
+    it "excludes tucked arms at their starts, tine heights and apex" $
+      deferred \_ →
+        map (startsAtHeights [ -56, 0, 560, 1120, 1176 ]) tuckedFork
+          `shouldEqual` pure [ [], [], [], [], [] ]
+    it "excludes mitered arms and still finds the hanging slant" $
+      deferred \_ →
+        map (startsAtHeights [ 0, 560, 1120 ]) (miteredFork (hanging 1116))
+          `shouldEqual` pure [ [ at 1116 0 ], [], [] ]
+    it "moves the true slant a unit for a descender beside the steep arm" $
+      deferred \_ →
+        slantShift (forkStrokes [ hanging 1115 ]) `shouldEqual`
+          pure (fromInt 1)
     it "reports a hanging slant's continuation near a descender" do
       -- b's box runs from 960 + 1000 to 960 + 1500 and 5000 below the
       -- baseline. The slant hanging at 0 stops at 560, clear of it; its
@@ -57,6 +80,81 @@ drawingChecksDescendersSpec =
   ownLine = stroke (-1000) 0 5000 0 150
   hanging x = stroke x 0 (x + 330) 560 130
   continuation = stroke 330 560 3300 5600 130
+
+-- | The upper line ends at the word's advance (1920). The upper arm
+-- | overlaps the empty descender zone by its butt cap. Its reflected
+-- | partner ends at the same apex, at y = 560.
+forkStrokes ∷ Array Stroke → Array Stroke
+forkStrokes slants =
+  [ stroke (-1000) 0 1920 0 150
+  , upperArm
+  , stroke 1920 1120 2250 560 75
+  , stroke (-1000) 1120 1920 1120 150
+  , stroke 2250 560 5500 560 150
+  ] <> slants
+
+upperArm ∷ Stroke
+upperArm = stroke 1920 0 2250 560 75
+
+slantStarts ∷ Array Stroke → Maybe (Array (Array Point))
+slantStarts strokes = startsAtHeights [ 0, 560, 1120 ]
+  <$> traverse primitiveOf strokes
+
+startsAtHeights ∷ Array Int → Array Primitive → Array (Array Point)
+startsAtHeights heights primitives = map startsAt heights
+  where
+  startsAt height = map startOf
+    (hangingSlants (fromInt height) primitives)
+
+  startOf ∷ Segment → Point
+  startOf = _.from
+
+-- | At 75 units of width, the steep cap needs one 33 by 56 step.
+tuckedFork ∷ Maybe (Array Primitive)
+tuckedFork = traverse primitiveOf
+  [ stroke (-1000) 0 1920 0 150
+  , stroke 1887 (-56) 2250 560 75
+  , stroke 1887 1176 2250 560 75
+  , stroke (-1000) 1120 1920 1120 150
+  , stroke 2250 560 5500 560 150
+  ]
+
+miteredFork ∷ Stroke → Maybe (Array Primitive)
+miteredFork slant = do
+  light ← mkStroke (fromInt 75) Solid
+  modifier ← primitiveOf slant
+  pure [ turn light 0, turn light 1120, modifier ]
+  where
+  turn light height = CornerPrimitive
+    { from: at (-1000) height
+    , corner: at 1920 height
+    , to: at 2250 560
+    , stroke: light
+    }
+
+-- | The slant's left edge at x = 1115 is x = 1059. One unit right
+-- | leaves the 100-unit margin from the descender ending at 960.
+slantShift ∷ Array Stroke → Maybe Units
+slantShift strokes = shiftOf <$> sequence (map primitiveOf strokes)
+  where
+  shiftOf primitives = clearShift clearance primitives mempty
+  clearance =
+    { height: mempty
+    , margin: fromInt 100
+    , boxes:
+        [ boxPolygon (at 0 (-175))
+            { left: mempty
+            , right: fromInt 960
+            , depth: fromInt 320
+            , character: "a"
+            }
+        ]
+    }
+
+crossing ∷ Stroke → String → String
+crossing mark text =
+  "stroke " <> show mark.from <> " " <> show mark.to <> " crosses label " <>
+    show text
 
 -- | The faults of the strokes and the label "ab" at (0, -175), in the
 -- | fixed metric where b descends from 1000 to 1500 and 5000 down.

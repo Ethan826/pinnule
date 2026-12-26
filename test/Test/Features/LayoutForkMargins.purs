@@ -46,8 +46,9 @@ import Features.Layout.Style
   )
 import Test.Deferred (deferred)
 import Test.DrawingChecks (clearanceFaults)
-import Test.ForkReading (armRuns, closingCorners, labelNamed, threeFour, yOf)
+import Test.ForkReading (closingArms, labelNamed, xOf, yOf)
 import Test.LayoutFixtures (laidOut)
+import JS.BigInt as BigInt
 import Test.Metrics (noDescenders, referenceMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -61,10 +62,10 @@ layoutForkMarginsSpec = describe "Features.Layout, a fork's margins" do
   where
   armOnEachLine _ =
     withDrawn tinyMetrics (tinySettings unit) twoSubjects \drawing →
-      { arms: Array.length (closingCorners drawing)
-      , alongThreeFour: all drawnArm (armRuns drawing)
+      { arms: Array.length (closingArms drawing)
+      , gentle: all drawnArm (closingArms drawing)
       }
-        `shouldEqual` { arms: 2, alongThreeFour: true }
+        `shouldEqual` { arms: 2, gentle: true }
   clearOfHeaviest _ =
     withDrawn referenceMetrics settings townsOfEgypt \drawing →
       { margin: marginBelowTowns drawing
@@ -73,7 +74,10 @@ layoutForkMarginsSpec = describe "Features.Layout, a fork's margins" do
         `shouldEqual` { margin: Just true, faults: [] }
     where
     settings = wideSecondary unit
-  drawnArm run = threeFour run && run.y /= zero
+  drawnArm arm = BigInt.fromInt 21 * (xOf arm.to - xOf arm.from)
+    == BigInt.fromInt 20 * max fall (negate fall)
+    where
+    fall = yOf arm.to - yOf arm.from
 
 -- | The diagram drawn with the metrics and settings, or the test failed.
 withDrawn
