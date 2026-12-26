@@ -26,8 +26,10 @@ of three lines the middle line is level with the apex.
 
 A closing fork with a correlative, such as *Both ... and*, follows
 *Higher Lessons* p. 39. Its dashed line stands inside the ends of the
-lines. Opening forks with correlatives or with relative clauses pending
-on their conjuncts keep their earlier frame.
+lines. A fork that opens is still drawn in an older way if it has a
+correlative, or if a relative clause hangs under one of its lines: its
+arms are heavy and always at one angle, and its dashed line stands
+inside them.
 
 ## Noun as subject
 
