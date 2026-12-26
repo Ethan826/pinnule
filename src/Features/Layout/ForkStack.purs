@@ -122,8 +122,9 @@ stackedClear slope = stackedWith slope false
 stackedClosing ∷ Slope → Units → Array StackedClear → Array Units
 stackedClosing slope = stackedWith slope true
 
--- | G3b ruling 5: the least common gap in whole falls for three lines.
--- | Both adjacent pairs must fit at one gap and the outer pair at two.
+-- | The least equal gap in whole falls for three lines puts the middle
+-- | line at the apex. Adjacent pairs fit at one gap and the outer pair
+-- | at two.
 stackedEvenThree
   ∷ Slope
   → Units

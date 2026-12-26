@@ -17,13 +17,16 @@ dividers to give the shortest line that satisfies the clearances in
 the print geometry rules (G2d). The words of a simple apposition are
 centered together, and its modifiers retain their places under their
 own words. Words beside a leaning complement divider clear its stroke
-by half a tall letter. Closing forks give each conjunct the same span,
-with the final stretch recentered to take any surplus width. Their
-joiner meets the corners, and separate light arms meet halfway down the
-stack. The arms steepen above 7.4 tall letters of depth. With three lines
-and no correlative, the middle line is level with the apex. Correlative
-forks retain the frame of *Higher Lessons* p. 39, with light closing arms. Later
-extensions to ports retain the original placement until G2e2.
+by half a tall letter. On a fork that only closes, the conjunct lines all
+have the same length. A light arm runs from the end of the first line
+and another from the end of the last, and they meet halfway down. The
+arms are steeper on a fork deeper than 7.4 tall letters. Without a
+correlative, the dashed line joins the ends of the conjunct lines, and
+in a fork of three lines the middle one is level with the point where
+the arms meet. A closing fork with a correlative, such as *Both ... and*,
+follows *Higher Lessons* p. 39. Its dashed line stands inside the ends of
+the lines, and its arms are light too. Later extensions to ports retain
+the original placement until G2e2.
 
 ## Noun as subject
 

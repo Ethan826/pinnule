@@ -1,21 +1,16 @@
--- | A fork's joiner labels and its correlative (P2-T04 ruling 4): each
--- | gap's conjunction written reading
--- | down the page, (0, 1), in its gap between the joiner and the apex;
--- | the correlative written the same way on the apex side of the first
--- | gap's conjunction, joined to it by a short dashed line at right
--- | angles to the joiner (HL p. 39, *Key* p. 92). Every distance is a
--- | margin layout already keeps (P2-T04 ruling 5):
+-- | Each gap's conjunction reads down the page between the joiner and
+-- | the apex. The correlative reads the same way on the apex side of
+-- | the first gap's conjunction. A short dashed line at right angles to
+-- | the joiner connects them (HL p. 39, *Key* p. 92).
 -- |
--- | - a label's box lies an em / 16, the hair text keeps from a stroke
--- |   (T04b ruling 1), beyond the joiner's stroke, and beyond each line's
--- |   stroke above and below it, centered in its gap; so a gap is at least
+-- | - a label's box lies a hair (an em / 16) beyond the joiner's stroke
+-- |   and the strokes of the lines above and below it. A gap is at least
 -- |   the label's advance, two hairs and a line's width deep (`roomFor`);
--- | - the correlative's box lies the dashed line, half an em long (owner
--- |   ruling R2 (b)), and a hair at each end of it, beyond the
--- |   conjunction's box;
--- | - for a closing fork without a correlative, the box is the ink and
--- |   the first and last gaps keep it clear of the light arms, sliding
--- |   labels inward in a fork of three or more (G3b rulings 4–7);
+-- | - the correlative's box sits beyond the conjunction's box with room
+-- |   for a half-em dashed line and a hair at each end;
+-- | - on a fork that only closes and has no correlative, the label's box
+-- |   follows its ink. The first and last gaps keep it clear of the light
+-- |   arms. On a fork of three or more lines, the labels may slide inward;
 -- | - otherwise the apex stands as near the joiner as lets every box, and
 -- |   the stroke of the correlative's line, lie a hair beyond each arm's
 -- |   stroke, measured at right angles to the arm's line, and each arm
@@ -88,12 +83,13 @@ roomFor ∷ Spacing → Units → Units
 roomFor spacing advance =
   advance <> times 2 (spacing.hair <> spacing.halfLine)
 
--- | G2e1 ruling 6. Twice the depth at which the arm clears the
+-- | Twice the depth at which the arm clears the
 -- | label's far edge, plus the advance centered in that gap.
 closingRoom ∷ Slope → Spacing → Label → Units
 closingRoom = closingRoomAt BetweenArms
 
--- | G3b ruling 4: one line margin for each side that has no arm.
+-- | Leave room for the label to clear the line on each side of the gap
+-- | and any arms that border it.
 closingRoomAt ∷ ArmClearance → Slope → Spacing → Label → Units
 closingRoomAt clearance slope spacing label = max ordinary armed
   where
@@ -109,7 +105,7 @@ closingRoomAt clearance slope spacing label = max ordinary armed
   besideArm = advance <> depth <> lineMargin
 
 -- | The distance from a corner that clears the far edge of the label.
--- | The full normal-clearance inequality is rounded once (G3b ruling 4).
+-- | Round up once after computing the full perpendicular clearance.
 armDepth ∷ Slope → Spacing → Label → Units
 armDepth slope spacing label =
   divideRoundingUp (times (2 * fall) far <> armMargin slope spacing)

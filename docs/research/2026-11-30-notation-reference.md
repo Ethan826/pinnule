@@ -526,9 +526,10 @@ hair of clearance from the arm, measured at right angles. Three lines
 have equal gaps, with the middle line level with the apex. Larger forks
 have even gaps when their lines are bare. Content may deepen an
 individual gap in a stack of four or more. Labels beside an arm may
-slide toward the inner line to clear the stroke. The *Key*, scan page
-n59, marks the subject's understood
-conjunctions with "x". Pinnule uses that spelling on forks that only close.
+slide toward the inner line to clear the stroke. An understood
+conjunction is written "x" on a fork that only closes, as the *Key*
+writes it in the subject of C19 (scan page n59). On a fork that opens,
+Pinnule still writes it in parentheses, "(and)".
 Forks that open use the 3:4 slope, with arms in the weight of their lines.
 
 For predicates the fork opens rightward from a point just after the

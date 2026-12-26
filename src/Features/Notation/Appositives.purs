@@ -46,7 +46,8 @@ joinerLabel joiner = case joiner of
   Conjunction word → word
   Understood word → "(" <> word <> ")"
 
--- | A closing fork marks an understood conjunction with x (G3b ruling 9).
+-- | A fork that only closes marks an understood conjunction with x.
+-- | A fork that opens writes the understood word in parentheses.
 forkJoinerLabel ∷ Sides → Joiner → String
 forkJoinerLabel Closing (Understood _) = "x"
 forkJoinerLabel _ joiner = joinerLabel joiner

@@ -91,8 +91,8 @@ type Stacking =
 -- | What the gaps are labeled with.
 type Written = { joiners ∷ Array Label, correlative ∷ Maybe Label }
 
--- | The conjuncts as measured, and the least offset each line may take,
--- | at which the stacking puts it.
+-- | The measured conjuncts, the last stacking's slope and offsets, and
+-- | the number of rounds so far. The offsets are floors for the next round.
 type Settled =
   { stack ∷ StackedFork, conjuncts ∷ NonEmptyArray Measured, rounds ∷ Int }
 

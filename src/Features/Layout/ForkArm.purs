@@ -32,8 +32,8 @@ tallLetterFifths = 37
 stackDetails ∷ StackedFork → { slope ∷ Slope, offsets ∷ Array Units }
 stackDetails (StackedFork stack) = stack
 
--- | Try the gentle angle first. The steep fit has every gentle offset
--- | as a floor, and later rounds retain the steep choice (G3b rulings 2–3).
+-- | Try the gentle angle first. If the fork is too deep, fit it at the
+-- | steep angle without raising any line. Later rounds retain that angle.
 stackArms
   ∷ Style
   → ArmLayout
@@ -58,7 +58,8 @@ stackArms style layout fit previous = case layout of
     offsets = (stackDetails gentle).offsets
   fitted slope minimums = StackedFork { slope, offsets: fit slope minimums }
 
--- | G3b ruling 7: a closing arm is solid and as wide as a secondary line.
+-- | Separate arms are solid and as wide as a secondary line. Corner arms
+-- | share the stroke of their conjunct lines.
 armStroke ∷ Style → ArmLayout → Maybe Stroke
 armStroke _ (CornerArms _) = Nothing
 armStroke style ClosingArms = mkStroke width Solid
