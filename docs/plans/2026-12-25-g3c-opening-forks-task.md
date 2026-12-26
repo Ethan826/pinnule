@@ -1,11 +1,11 @@
 # G3c: opening forks at the print's angles, their lines on the dashed line
 
 Approved by the owner, 2026-12-25. Last of three tasks for G3
-(`docs/plans/2026-12-25-g3-forks-procedure.md`, approved the same day). G3a (`aaed12d`) made the arms' slope an argument, and G3b
-(`ead8744`) built the procedure for forks that only close. This task builds it
-for forks that open. Roles, by the owner's word of 2026-12-25: Codex runs the
-task review, implements and makes every correction; Claude runs every review, the
-gate included.
+(`docs/plans/2026-12-25-g3-forks-procedure.md`, approved the same day). G3a
+(`aaed12d`) made the arms' slope an argument, and G3b (`ead8744`) built
+the procedure for forks that only close. This task builds it for forks that open.
+Roles, by the owner's word of 2026-12-25: Codex runs the task review, implements
+and makes every correction; Claude runs every review, the gate included.
 
 T is a tall letter (`Style.tallLetterOf`). A fork's depth runs from its first
 line to its last, center to center. R, F and L are a slope's run, fall and
@@ -78,14 +78,24 @@ Settled.
    on its line, and on the object of a phrase hung there at any depth; one inside
    an inner fork's conjunct does not count for the outer fork, and one on the
    inner fork's shared modifiers does; one on the fork's own shared modifiers
-   does not. Every other fork takes the new layout. `forkParts` makes the choice
+   does not. "Pending" means pending on the conjunct's parts as they are first
+   measured, before `LineClauses.prepareClauses` places any clause: on a
+   both-sided fork the solved line shows none. A kept fork places its clauses when
+   it does today, a both-sided one before its lines are solved. Every other fork
+   takes the new layout. `forkParts` makes the choice
    once, as the closed type it has now, and nothing downstream asks for it again.
 2. (Coordinator) The kept layout is unchanged in its slope of (3, 4), its heavy
    cornered arms, its edges, rooms, stacking and `apexBound`. Two things change:
    an understood conjunction is "x" (procedure, step 3), and in a fork kept for a
    clause the conjunctions read upward. A correlative fork's labels read as they
-   do today, since the owner kept its layout whole. Each label keeps the kind of
-   box it has today.
+   do today, since the owner kept its layout whole. "Kept" is of today's rules:
+   "x" is measured as any label is, so a kept fork that had "(and)" may be
+   shallower and its apex nearer. A kept fork with no understood conjunction has
+   every stroke and every word where it is today, and only its conjunctions turn,
+   each centered in the box it has now. This settles the procedure, whose step 1
+   changes the labels of these forks and whose note on tests keeps the "bells"
+   drawings byte for byte: step 1 holds, and in the "bells" drawings with a fork
+   that opens the conjunction alone changes.
 3. (Procedure, step 2) Lines on an opening side. The dashed line stands at x = 0,
    where every conjunct line starts. Content on a line, in the bands
    `ForkRows.inside` names, keeps a hair and half the joiner's stroke from it. A
@@ -103,7 +113,11 @@ Settled.
 5. (Coordinator) Labels on an opening side stand on the apex's side of the dashed
    line, inside the triangle, and read upward, (0, -1): the mirror image of a
    closing side's, with the letters' feet toward the dashed line as the print
-   has them. Rooms use ink, as on a closing side. Because the reading direction
+   has them. Rooms use the label box of a closing side (`ForkWritten.labelOf`): a
+   tall letter high, as deep as its deepest descender, as long as its advance. A
+   glyph that passes its own advance, as "f" does, can pass that box on either
+   side of a fork; the procedure leaves glyph shapes out, and this task does not
+   change it. Because the reading direction
    turns, the letters' ascent and descent change sides, and so do a label's start
    and end: every function that takes a box or a bound from a label takes its
    direction from the label and never assumes `downward`.
@@ -136,8 +150,13 @@ Settled.
     bounds kept: `targets.json` (`upTo`, `above` and the measures' names),
     `gentleForkHeight` and its comment, and the names and heights in
     `fidelity-forks.test.mjs`, `fidelity-mutant-cases.mjs` and
-    `fidelity-mutants.test.mjs`. The line in the print-geometry design that gives
-    the limit says so. Nothing else in the check changes.
+    `fidelity-mutants.test.mjs`; both names in `forkFacts` and in the list of
+    measures in `fidelity-facts-lines.mjs`. The print-geometry design's two rows
+    on fork arms and its paragraph on the limit take the procedure's numbers: 85
+    samples up to 7.4 T, of which 11 fall outside the bounds, and 20 above, of
+    which 4 do. Nothing else in the check changes. Its reader can give the one
+    dashed line of a both-sided fork to both apexes. None of its 14 sentences has
+    such a fork, so the PureScript oracles answer for both-sided forks.
     `departures-start.json` is pinned and stays as it is.
 12. (Coordinator) The ledger loses exactly the 23 parts marked G3: C19's twelve
     (F4, F8, F9, F10, F18 and F20, two each) and C23's eleven (the same facts,
@@ -155,41 +174,57 @@ Register new specs through a group the fast tier already runs.
 
 | Fact | Must also fail on |
 |---|---|
-| The walk of ruling 1 agrees with the pending clauses measured on every conjunct, over generated forks nested in forks, phrases and appositives. One case for each clause of the ruling | an inner conjunct's clause counted for the outer fork; the inner fork's shared modifiers missed; the fork's own shared modifiers counted; a clause two phrases down missed |
-| A fork kept for a clause has today's strokes and positions, and differs only in its labels. A correlative fork that opens differs only in "x" | the new layout chosen for either; "x" left out of either; a correlative's labels turned |
-| Every conjunct line of a new opening fork starts at the dashed line, and the dashed line runs from corner to corner | today's edges; an outer line started at its arm |
-| Content at each line's start keeps exactly the hair and half the joiner's stroke where the row binds, in the baseline band, in a band below a line that is not last and in one above a line that is not first | half the joiner's stroke left out; no start rows; a row for the last line's bands below |
-| A fork that only opens keeps its lines' own lengths; a both-sided one has equal lengths and no dashed line at its closing side | common lengths for both; ragged for both |
-| The angle, at depths of exactly 37 T / 5 and at the next even depth, on an opening and on a both-sided fork, with the same slope on both sides | a limit of 7.0; a slope chosen for each side |
-| Three lines, opening: the middle line is level with the apex, bare and with content on each line in turn | the opening stacking of today |
-| A fork measured in place that turns steep: its floors come from the gentle lattice, its last line is on the steep one at an even number of falls, and no line rose | a floor kept off the lattice; the slope chosen afresh each round |
-| Every label keeps a hair from the dashed line, both arms' strokes at right angles and both lines' strokes, by exact distances from its own ink. One slides in the first gap and one in the last | ascent and descent left on a downward label's sides; a slide the wrong way; the label outside the triangle |
-| A label on an opening side reads (0, -1), and its glyphs' ink, from the font's own outlines, lies in the box the layout reserved | the text drawn downward in the same box; the baseline at the box's other side |
-| Joints at a heavy line, at both slopes, on the first line and the last, on an opening side and on both sides of a both-sided fork: the arm's square end is at or behind the line's end face | an arm that starts at the corner; one step fewer; one more; `tuckedStart` not mirrored |
-| Joints at a light line: one mitered corner on a fork that only opens, and one polyline with two corners on a both-sided fork | a separate arm; two corners end to end |
-| "x" on every kind of fork; "(and)" on joined modifiers (C12) | the shared label function changed |
-| No search for slants returns an arm of a steep opening fork, at every height the callers search, with words with descenders on the merged line. A true slant beside it still moves for its descender | `modifierSlants` as it is |
-| An opening fork inside a conjunct of a closing one, the reverse, and a kept fork inside a new one and the reverse: the test finds each fork's arms and slope on its own and checks that all clear by the oracles | one layout read for both |
-| A shared modifier before an opening fork clears its arms, its labels and its lower lines' content | the apex set without the fit |
-| Rounds end on an opening fork that holds coordinated modifiers, with the count asserted | a round forced after the fixed point, under a cap the test sets |
-| The fidelity check at 7.4: gentle at exactly 7.4 T and one unit of the last decimal more, steep above | the limit left at 7.0; `<` for `<=` |
+| The walk of ruling 1 agrees with the clauses pending on every conjunct's parts before any is placed, over generated forks nested in forks, phrases and appositives. One case for each clause of the ruling, one on a direct object, one on a complement, one on a both-sided predicate whose own object has the clause, and one fork with both a clause and a correlative | an inner conjunct's clause counted for the outer fork; the inner fork's shared modifiers missed; the fork's own shared modifiers counted; a clause two phrases down missed; the clauses read off the solved line |
+| A fork kept for a clause, with a written conjunction: every stroke and word is where it is today, and only the conjunction's direction and start differ. A correlative fork that opens has the same drawing as today. With an understood conjunction, each kept fork has "x", in a case where today's "(and)" sets the room and the apex | the new layout chosen for either; "x" left out of either; a correlative's labels turned |
+| Every conjunct line of a new opening fork starts at the dashed line, found by its own end and not from the arm, and the dashed line runs from corner to corner | today's edges; an outer line started at its arm; a dash that stops short at one end |
+| Content at each line's start keeps exactly the hair and half the joiner's stroke where the row binds: in the baseline band, in a band below a line that is not last and in one above a line that is not first. Content above the first line and below the last crosses the dashed line's x where it can. On a both-sided fork a closing row binds in one case | half the joiner's stroke left out; no start rows; rows for the bands above the first line or below the last; no closing row |
+| A fork that only opens keeps each line's own length, each asserted. A both-sided one gives every line exactly the longest length, and draws one dashed line | common lengths for both; ragged for both; a length one unit more; a dash at the closing side |
+| The angle, in a metric where a lattice depth falls on exactly 37 T / 5 and at the next even depth, on an opening and on a both-sided fork | a limit of 7.0; `>=` for `>`; the closing side given the other slope |
+| Three lines, opening and both-sided: the middle line is level with the apex, bare and with content on each line in turn, and the gap is the least that clears | the opening stacking of today; one fall more |
+| Four and five bare lines whose labels need different rooms, opening and both-sided, through the whole layout: every gap is the largest room, the last more by less than 2 F. Content that widens one gap leaves the others | each gap sized by its own label; every gap widened with the one; every gap one unit more |
+| Rooms on an opening side at both slopes: a gap of a fork of two, an outer gap of three and an inner gap of four each follow G3b's formula | the two-line room for three lines; d rounded in parts; the line's stroke for the arm's in d |
+| A fork measured in place that turns steep: every offset is asserted, its last line is on the steep lattice at an even number of falls, and no line rose. One case has an inner floor that alone changes the result. In another the later round, stacked with no floors, would be gentle: the test shows that first | a floor kept off the lattice; the inner floor dropped; the slope chosen afresh each round |
+| Every label keeps a hair from the dashed line, both arms' strokes at right angles and both lines' strokes, by exact distances from the box of ruling 5. One in the first gap and one in the last slide to exactly d from their corners; one that clears stays centered | ascent and descent left on a downward label's sides; a slide the wrong way; one unit too far; a centered label moved |
+| A label on an opening side reads (0, -1). For "and", "or" and "x" the ink, from the font's own outlines, lies in the reserved box, feet toward the dashed line. "p" in a written joiner tells the two sides apart | the text drawn downward in the same box; the baseline at the box's other side |
+| Joints at a heavy line, at both slopes, on the first line and the last, on an opening side and on both sides of a both-sided fork: the arm's start is the exact least setback, and its square end is at or behind the line's end face | an arm that starts at the corner; one step fewer; one more; `tuckedStart` not mirrored across; not mirrored down |
+| Joints at a light line: one mitered corner on a fork that only opens; on a both-sided fork one polyline of four points with two mitered corners, in the drawing and in the SVG; and an outer line cut by an inner fork, whose two stretches each have one corner | a separate arm; two corners end to end; one miter left out of the bounds, or out of the shapes the clearances use |
+| "x" on every kind of fork, each case with an understood conjunction; "(and)" on joined modifiers (C12) | the shared label function changed; "x" left out of forks that only open, then of both-sided ones |
+| No search for slants returns an arm of a steep opening fork. One case through each caller, `Attachments`, `ObjectCenter` and `LineDescenders`, has words with descenders beside the arm, and one reaches the arm from the end of another stroke. A true slant beside it still moves for its descender | the exclusion of ruling 9 taken out, in a case that the apexes already left out by `modifierSlants` do not mask |
+| An opening fork inside a conjunct of a closing one, the reverse, and a kept fork inside a new one and the reverse: the test finds each fork's arms, lines, labels and slope on its own, asserts how many it found, and checks that all clear by the oracles. A drawing with one inner arm moved, and one with an inner label moved, are reported | one layout read for both; an inner fork passed over |
+| A shared modifier before an opening fork clears its arms, its labels and its lower lines' content. In three cases one of these alone sets the apex, and one unit nearer fails | the apex set without the fit |
+| Rounds end on an opening fork that holds coordinated modifiers, with the count, the heights measured at and the final offsets asserted | a round forced after the fixed point, under a cap the test sets; a stop one round early |
+| The fidelity check's limit is 7.4 T and one unit of the last decimal, both included. At 16 units to the em no printed depth falls on it, so one case uses a size where one does, or calls the function that decides | the limit left at 7.0; `<` for `<=`; the last unit left out |
 
 **Existing tests** that pin an opening fork's arms, edges, labels, depth or
 corners describe what these rulings change. Among them are `LayoutForks`,
 `LayoutForkWorked`, `LayoutForkSlopeFlow`, `LayoutForkSlopeDraw`,
 `LayoutForkStacking`, `LayoutForkStackLeast`, `LayoutComplements`,
 `LayoutPrintObjects`, `LayoutReservedForks`, `LayoutReservedSupports`,
-`ForkReading`, `CompoundAppositiveReading`, `DiagramLabels`, `EmbedFont` (its
-fixture needs a parenthesis that is still drawn) and the hashes. Update each by
+`LayoutClosingLabels` (both-sided starts and arms), `LayoutForkSpacing` (its
+joiner outside the span becomes a kept fork's), `LayoutCompoundAppositives`,
+`LayoutCompoundAppositivePlaces`, `ForkReading`, `CompoundAppositiveReading`,
+`DiagramLabels`, `EmbedFont` (its fixture needs a parenthesis that is still
+drawn), `KeptDrawings` in both metrics and the corpus hashes. Before a "bells"
+hash changes, show that the conjunction alone does. The new primitive reaches
+every module that matches on `Primitive`, `Domain.Translation` and `Format.Svg`
+among them, and `Test.DrawingChecks` checks both its corners. Update each by
 working out the value in the test's comment, and say in the handoff, module by
 module, what changed and why. No margin, property size, time limit or word count
 is loosened. The brute forces for the least stack cover opening forks too.
 
 ## The drawings
 
-1. The coordinator compares every analysis before and after with
-   `compare-all.py`. In the session, build first, keep every analysis's drawing
-   in a scratch directory, and compare at the end.
+1. Before changing any source, run `npm run build`. Write a list, one path a
+   line, of every analysis: the JSON files under `docs/corpus/`, `docs/gallery/`
+   and `test/fixtures/` that the command reads as an analysis, which leaves out
+   the fidelity check's own files in `docs/corpus/print/`, and every CoNLL-U file
+   there. Run the command on each in EB Garamond twice: without `--out-dir`, and
+   with it, into a new directory for each path. For each run keep the exit
+   status, both output streams and any files written, in the scratch directory.
+   Do the same at the end from the same list, after a fresh build. Status and
+   messages are the same for every path, and so is the number of drawings. Every
+   drawing without a fork that opens has the same bytes. The coordinator repeats
+   the comparison with a script of its own.
 2. These 22 drawings have a fork that opens and change: C17, C18, C19, C23, S02,
    S03, S04, S05, D03, D04, D05, D07, H08 and H09, and in the gallery
    compound-appositive, -complement, -object, -phrase-object and -predicate,
@@ -236,3 +271,11 @@ is loosened. The brute forces for the least stack cover opening forks too.
 - The handoff has the drawings' comparison and lists, one line for each test
   module changed, the mutants run for the tests table with the assertion each
   failed, and the ledger entries removed.
+
+## Task review
+
+Codex, 2026-12-25 (at `bba5ef1`): eleven findings, all accepted by the
+coordinator. None needs a new owner decision. F1: the drawings, step 1; the
+crops it asks for are in the sheet the owner saw. F2 and F3: rulings 1 and 2. F4:
+ruling 5 and the row on ink, narrowed to the approved label box. F5 and F11:
+ruling 11. F6 to F9: the tests table. F10: the existing tests.
