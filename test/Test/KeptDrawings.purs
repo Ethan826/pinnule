@@ -11,7 +11,12 @@
 -- | - D12 to D14 as the owner approved them (correction 5's tree).
 -- |
 -- | The hashes pin the G2e1 geometry except for the closing subject
--- | drawn with light arms tucked into its lines. The drawings go to
+-- | drawn with light arms tucked into its lines, and D14 in EB Garamond,
+-- | whose relative clause's subject "seeds" now stands its last modifier
+-- | close beside the divider (G4c). In the fixed metric the raised
+-- | "when" holds the predicate, and the divider with it, 1.62 tall
+-- | letters past that slant, beyond the close line's 1.2, so D14 keeps
+-- | its bytes there. The drawings go to
 -- | `.build/kept/<metric>/<ID>.svg`.
 module Test.KeptDrawings (keptDrawingsSpec) where
 
@@ -103,7 +108,7 @@ corpusHashes ∷ Array String
 corpusHashes = linesOf [ "D12", "D13", "D14" ]
   [ "0968efcfc28d75dccdc586c72abcc09349a983eea8f79d5501fe238957e74b89"
   , "e0893727fcafc48bff1d64397e0e16cd109e17051edd796ffd7708f20e3811b9"
-  , "52d563f9d072633ed2bf0a87649c40ed7528d31ec19e0843232d0c7600c75994"
+  , "c2db262274818174ac0b86dbeb0903bcc839bad6e2a0dba0d0c8400b0e63188c"
   ]
   [ "48d9d85febf3f3038f74fa95016441afbe560dd9479cb174741a500f1a735bce"
   , "4b5e9efa29618d89b01c436ff80d7fa18eb6aed6c9a30f76195402fe0754e8ca"

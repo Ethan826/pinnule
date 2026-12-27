@@ -1,6 +1,7 @@
 -- | What a branch is measured with as layout descends the tree
 -- | (`Features.Layout.Branch`): how the coordinations where it stands
--- | find their phrases' depths, the precision, and the style. A
+-- | find their phrases' depths, the precision, the style, and where the
+-- | word of the slot's last branch starts (G4c). A
 -- | coordination hanging from a clause's line or a slot at its top scans
 -- | for each phrase's least depth; within a phrase's object, at any
 -- | depth, it hangs each below all to its right (owner ruling R1 of the
@@ -17,6 +18,7 @@ module Features.Layout.Within
 
 import Domain.Diagram (CoordinationBranch, Role(..))
 import Features.Layout.Coordination (DepthRule(..))
+import Features.Layout.LineMeasure (WordStart(..))
 import Features.Layout.PortFloor (PortRequest, initialRequest)
 import Features.Layout.Precision
   ( Precision(..)
@@ -30,12 +32,17 @@ import Features.Layout.Style (Style)
 -- | The coordinations' depth rule where a branch stands, the precision
 -- | it is measured at, the style, and the requested depth and width of
 -- | the phrase holding its clause's port (`Features.Layout.PortFloor`).
+-- | `wordStart` is read only where a slot hangs its branches
+-- | (`Features.Layout.BranchSlot`) and where one is hung from its words
+-- | (`Features.Layout.Branch`); both pass it on as ordinary, so it never
+-- | reaches below the slot's last branch.
 type Within =
   { rule ∷ DepthRule
   , precision ∷ Precision
   , style ∷ Style
   , portRequest ∷ PortRequest
   , lineRole ∷ Role
+  , wordStart ∷ WordStart
   }
 
 -- | Measured exactly where coordinations scan.
@@ -50,6 +57,7 @@ atTop precision style =
   , style
   , portRequest: initialRequest
   , lineRole: Primary
+  , wordStart: OrdinaryStart
   }
 
 -- | Measured at the precision inside a phrase's object, where every

@@ -20,7 +20,7 @@ import Domain.Diagram
   )
 import Domain.Primitive (Drawing)
 import Domain.Geometry (Offset(..), displace, fromInt)
-import Features.Layout.Branch (partFragment)
+import Features.Layout.Branch (lineMeasure)
 import Features.Layout.ClauseLevel (clauseLevel)
 import Features.Layout.Line (lineOf)
 import Features.Layout.PortRun (runOnTo)
@@ -93,7 +93,7 @@ portExtended _ = do
   style ← checkedStyle fixtureSettings
   measured ← lmap show
     ( lineOf style Secondary
-        (const (partFragment style Secondary))
+        (lineMeasure style Secondary)
         (Plain (slotOf "s" []))
         rest
     )

@@ -69,6 +69,11 @@ layoutPhrasePrintSpec = describe "Features.Layout, print phrase geometry" do
   it "counts the second slant of a coordination in the modifier center"
     $ deferred \_ →
         coordinationCenter unit `shouldEqual` Right (Just true)
+  -- The group moves left, the nearer side (G4c ruling 2): its slant is
+  -- clear, and one unit right, toward the center, it is not. Relative
+  -- to "hills", i's ink runs 1460 to 1660 and 132 below the horizontal,
+  -- so "dark" clears it at 1460 - 238 = 1222 or 1660 + 133 = 1793; the
+  -- group's center, 1471, is 249 from the first and 322 from the second.
   it "moves the modifier group the least distance past a descender"
     $ deferred \_ → do
         descendantClearance unit `shouldEqual` Right (Just [ true, false ])
@@ -91,7 +96,7 @@ descendantClearance _ = readClearance <$> drawnAt 1600 descending [] []
     word ← labelNamed "hills" drawing
     modifier ← labelNamed "dark" drawing >>= ownSlant gap drawing
     stroke ← strokeRectangle modifier
-    earlier ← strokeRectangle (movedSegment (along (-1)) modifier)
+    nearer ← strokeRectangle (movedSegment (along 1) modifier)
     ink ← textQuadrilateral
       { start: displace word.start (along 1460)
       , direction: rightward
@@ -101,7 +106,7 @@ descendantClearance _ = readClearance <$> drawnAt 1600 descending [] []
       }
     pure
       [ clearBy (BigInt.fromInt 100) stroke ink
-      , clearBy (BigInt.fromInt 100) earlier ink
+      , clearBy (BigInt.fromInt 100) nearer ink
       ]
   along x = Offset { x: fromInt x, y: fromInt 0 }
   gap = (settingsAt (fromInt 1600)).textGap

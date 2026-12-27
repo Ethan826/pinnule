@@ -18,6 +18,7 @@ import Data.Tuple (Tuple(..))
 import Domain.Geometry (fromInt)
 import Features.Layout.Descenders (Forbidden, leastClear)
 import Test.Deferred (deferred)
+import Test.Features.LayoutNearerSide (layoutNearerSideSpec)
 import Test.DescendersLayout
   ( drawnWith
   , faultsOf
@@ -35,6 +36,7 @@ layoutDescendersSpec ∷ Spec Unit
 layoutDescendersSpec = describe "Features.Layout, slants clear descenders" do
   searchSpec
   slotSpec
+  layoutNearerSideSpec
 
 searchSpec ∷ Spec Unit
 searchSpec = describe "the least clear position" do
@@ -104,7 +106,8 @@ slotSpec = describe "within a slot" do
     -- third slant would move to 4240 + 133 to clear only the advance.
     -- The ink makes it move to 4780 + 133 = 4913.
     -- Subtract the initial 400 padding. Centering would move the last
-    -- left of the least clear 4513; ruling 5 moves it back.
+    -- 336.5 left of the least clear 4513, which is nearer than the left
+    -- side, where it would stand at 2664 and the group 1849 further left.
     map (relativeXs "xxxa")
       (drawnWith [ ink "a" 0 1500 ] (subjectOf "xxxa" three))
       `shouldEqual` Right (Just [ whole 0, whole 1858, whole 4513 ])
@@ -113,11 +116,15 @@ slotSpec = describe "within a slot" do
     -- itself; its ink starts 900 before its origin, at 460, which the
     -- slant does not clear. It moves to 1760 + 133 = 1893, and the next
     -- follows 1858 on.
-    -- Centering takes the first to 31; that cap is too near the ink
-    -- whose left edge is at 60. The least clear position is 1493.
+    -- Centering would take the first to 31, too near the ink whose left
+    -- edge is at 60 relative to the word. A slant clears that edge on its
+    -- left when 56 (60 - x) - 33 × 95 >= 65 × 137.5, so at -156 at most;
+    -- the second then stands at 1702, past the ink's right end plus 133,
+    -- 1493. That is 187 from the exact midpoint, -1462, against 1462 to
+    -- the right, so the group moves left (G4c ruling 2).
     map (relativeXs "xa")
       (drawnWith [ ink "a" (-900) 400 ] (subjectOf "xa" two))
-      `shouldEqual` Right (Just [ whole 1493, whole 3351 ])
+      `shouldEqual` Right (Just [ whole (-156), whole 1702 ])
   it "draws each case with no fault" $ deferred \_ → do
     faultsOf gInk (subjectOf "xxg" two) `shouldEqual` Right []
     faultsOf [ ink "a" 0 1500 ] (subjectOf "xxxa" three)
@@ -132,16 +139,18 @@ slotSpec = describe "within a slot" do
         -- so the usual half-letter padding gives width 4960.
         map (stretchOf "xxgx") (drawnWith gInk (predicateOf "xxgx" two))
           `shouldEqual` Right (Just (whole 4960))
-  it "grows the stretch by the padding past a slant moved beyond it"
+  it "grows the stretch by the inset past a slant moved beyond it"
     $ deferred \_ → do
         -- g's ink runs from 360 to 3360 under "xg", whose stretch ends at
-        -- 2720: the slant at 400 moves to 3493, and the stretch ends at
-        -- 3493 in the initial coordinates, 3093 from the word start.
-        -- Centering would move into the ink; after ruling 5 the
-        -- right side needs 3093 + 717 = 3810 and the least width is
-        -- 2 × 3810 - 1920 - 1 = 5699.
+        -- 2720: the slant at 400 moves to 3493. Centering would put it at
+        -- 1360, in the ink. From the word's start the ink runs -40 to
+        -- 2960: the slant clears it at 3093 on the right, 2133 from the
+        -- center at 960, or at -40 - 216 = -256 on the left, 1216 from
+        -- it, so it moves left (G4c ruling 2). The left then needs the
+        -- leading inset, 784, past the slant: 1040 beside the word, so
+        -- the least width is 1920 + 2 × 1040 = 4000.
         map (stretchOf "xg") (drawnWith wide (predicateOf "xg" [ "m" ]))
-          `shouldEqual` Right (Just (whole 5699))
+          `shouldEqual` Right (Just (whole 4000))
         map (stretchOf "xg") (drawnWith [] (predicateOf "xg" [ "m" ]))
           `shouldEqual` Right (Just (whole 3040))
         faultsOf wide (predicateOf "xg" [ "m" ]) `shouldEqual` Right []

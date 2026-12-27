@@ -28,6 +28,7 @@ module Features.Layout.Descenders
   , Clearance
   , leastClear
   , clearShift
+  , forbiddenBy
   , forbiddenShifts
   , forbiddenAlong
   , module Features.Layout.LineShapes

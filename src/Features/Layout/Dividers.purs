@@ -33,6 +33,7 @@ import Domain.Geometry
   )
 import Domain.Primitive (Segment, segmentBounds)
 import Domain.Primitive (Primitive(..)) as Primitive
+import Features.Layout.DividerStart (subjectDividerDepth)
 import Features.Layout.StrokePolygon (slantPolygonWith, uprightPolygon)
 import Features.Layout.Settings (hundredths, markLength, tickRise)
 import Features.Layout.Style
@@ -60,7 +61,7 @@ dividerFragment style standing = case standing.divider of
   fromEdge length = edge <> divideRoundingUp (markLength tallLetter length)
     hundredths
   subjectTop = negateUnits (fromEdge settings.subjectDividerRise)
-  subjectBottom = fromEdge settings.subjectDividerDrop
+  subjectBottom = subjectDividerDepth style standing.lineRole
   objectTop = negateUnits (fromEdge settings.objectDividerRise)
   upright role fromY toY = uprightFragment style role standing.height
     { from: fromY, to: toY }

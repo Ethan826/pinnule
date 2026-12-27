@@ -7,6 +7,7 @@ module Features.Layout.Branch
   ( branchFragment
   , slotFragment
   , partFragment
+  , lineMeasure
   , conjunctHang
   , conjunctPrepared
   , nestedCoordination
@@ -37,9 +38,10 @@ import Features.Layout.ForkPlaced as ForkPlaced
 import Features.Layout.Parts as Parts
 import Features.Layout.Hanging (Hanging, branchRole, hungSlant)
 import Features.Layout.Leg (Support(..))
+import Features.Layout.Style (Style)
 import Features.Layout.ClauseLevel (dependentClause)
 import Features.Layout.CenteredPort (hasCenteredPort)
-import Features.Layout.Line (Measured, lineOf)
+import Features.Layout.Line (Measured, MeasurePart, WordStart(..), lineOf)
 import Features.Layout.Lowering
   ( HangConjunct
   , Lowering
@@ -57,7 +59,6 @@ import Features.Layout.Slot
   , centeredSlotFragmentWith
   , slotFragmentWith
   )
-import Features.Layout.Style (Style)
 import Features.Layout.Within
   ( Within
   , atPrecision
@@ -86,7 +87,14 @@ slotFragment style slot = _.fragment <$> partMeasured (topOf style) branchRole
 -- | each branch in its own role, drawn exactly, with the stretches of the
 -- | line it leaves undrawn.
 partFragment ∷ Style → Role → Part → Either LayoutFailure Measured
-partFragment style role = partMeasured ((topOf style) { lineRole = role })
+partFragment style role = lineMeasure style role OrdinaryStart 0
+
+-- | How a clause's line in the role given measures its parts, each on
+-- | the line at y = 0 from the origin, its last branch's word starting
+-- | as the line asks (G4c).
+lineMeasure ∷ Style → Role → MeasurePart
+lineMeasure style role start _ = partMeasured
+  ((topOf style) { lineRole = role, wordStart = start })
   branchRole
 
 -- | A conjunct hung afresh for the exact scan (owner ruling R2).
@@ -178,9 +186,12 @@ forkAt within roleOf height fork =
   ForkPlaced.forkAt recursion within.precision within.style height fork
   where
   recursion = { part, partAt: partThere, branch, roleOf }
-  onFork precision = (atPrecision within precision) { lineRole = fork.role }
-  part precision = partMeasured (onFork precision) roleOf
-  partThere precision = partMeasuredAt (onFork precision) roleOf
+  onFork precision = (atPrecision within precision)
+    { lineRole = fork.role, wordStart = OrdinaryStart }
+  startingAs start precision = (onFork precision) { wordStart = start }
+  part start precision = partMeasured (startingAs start precision) roleOf
+  partThere start precision =
+    partMeasuredAt (startingAs start precision) roleOf
   branch precision = branchAt (onFork precision) roleOf
 
 -- | A relative clause measured as the sentence's clause is, then made its
@@ -191,21 +202,25 @@ relativeClauseAt style baseline =
     (hasCenteredPort baseline)
     beneath
   where
-  beneath floor = lineOf style baseline.role
-    (const (partMeasured (within floor) branchRole))
+  beneath floor = lineOf style baseline.role (measuredBeneath floor)
     baseline.first
     baseline.rest
-  within request = (topOf style)
-    { portRequest = request, lineRole = baseline.role }
+  measuredBeneath floor start _ = partMeasured (within floor start) branchRole
+  within request start = (topOf style)
+    { portRequest = request, lineRole = baseline.role, wordStart = start }
 
--- | A branch under a slot's words, in the supplied role.
+-- | A branch under a slot's words, in the supplied role, its word
+-- | starting as the slot asks (G4c); what hangs from it measured as
+-- | usual.
 branchAt
   ∷ Within → (Branch → Role) → Point → Branch → Either LayoutFailure Fragment
 branchAt within roleOf attachment branch =
-  hangBelow Nothing within hanging branch
+  hangBelow Nothing (within { wordStart = OrdinaryStart }) hanging branch
   where
-  hanging =
-    { attachment, role: roleOf branch, support: UnderWords within.lineRole }
+  hanging = { attachment, role: roleOf branch, support }
+  support = case within.wordStart of
+    OrdinaryStart → UnderWords within.lineRole
+    LoweredStart → BesideDivider within.lineRole
 
 -- | Any branch, hung as told, a phrase's object lowered as a coordination
 -- | asks, if it does (P2-T04b ruling 4, R1), or beneath its clause's port

@@ -83,7 +83,14 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
   -- whole point is (791, 972), whose along projection is 1239.
   -- The ascent box starts at y = 972 - 33 × 1612 / 65 = 153.6,
   -- 153.6 × 275210 = 42272256 corner parts, above the tall-letter
-  -- box's top and below the bottom stroke edge.
+  -- box's top and below the bottom stroke edge. "November", the cold
+  -- rain's last modifier, stands close beside the divider (G4c): the
+  -- divider ends 75 + ceil(0.65 × 1127) = 808 below the line, so the
+  -- lowered start is (56 (12 × 33 × 1127 + 10 × 56 × 808) - 10 × 75 ×
+  -- 65² + 2 × 1127 × 65 × 56) / 36400, 1521.1, rounded up to 1522, or
+  -- 1609.1 from the slant's top. The first point past it is 6 steps on,
+  -- (989, 1308), projecting to 1629, whose box starts at y = 489.6:
+  -- 134742816 corner parts.
   it "hangs each full ascent box clear of the stroke below its carrier"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \metrics style →
@@ -93,7 +100,7 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
               ( whole
                   [ []
                   , [ 42272256, 42272256 ]
-                  , [ 42272256, 42272256, 42272256 ]
+                  , [ 42272256, 42272256, 134742816 ]
                   ]
               )
   it "keeps that start when the leg and joiner hang gap changes"
@@ -115,19 +122,18 @@ layoutOnTheLineSpec = describe "Features.Layout, words on the line" do
             `shouldEqual` Right (whole [ [ 4180, 564, 4744 ] ])
   -- The slants attach every ceil(65 × 2089 / 56) = 2425.
   -- Their span is 4850; "rain" advances ceil(1506 × 1.6) = 2410.
-  -- The last attachment stands 3630 after the word's start.
-  -- Its upper-left ascent corner is (2179.8, 153.6)
-  -- from that attachment. The last band of the divider ends at y = 1200,
-  -- where the long upper edge reaches 2179.8 + (1200 - 153.6) × 33 / 56
-  -- = 2796.43, rounded up to 2797. The slant and earlier words lie left.
-  -- The right side needs 3630 + 2797 + 175 = 6602 from the word's
-  -- start. The least width is 2 × 6602 - 2410 - 1 = 10793, and the
-  -- word starts at 4191. "is falling" starts at 10793 + 564 = 11357.
+  -- The last attachment stands 3630 after the word's start. Before G4c
+  -- the divider stood past "November" in every band they share, at
+  -- 10793. It now stands close beside that slant (G4c), ceil(0.95 ×
+  -- 1127) = 1071 past it, its word lowered past the divider's end: the
+  -- right side needs 3630 + 1071 = 4701 from the word's start, so the
+  -- least width is 2 × 4701 - 2410 - 1 = 6991 and the word starts at
+  -- 2290. "is falling" starts at 6991 + 564 = 7555.
   it "fits the cold rain's subject divider to its lowered slanted words"
     $ deferred \_ →
         withGaramond (garamondSettings unit) \_ style →
           map (map dividerAndWords) (drawnAll style coldRain)
-            `shouldEqual` Right (whole [ [ 10793, 4191, 11357 ] ])
+            `shouldEqual` Right (whole [ [ 6991, 2290, 7555 ] ])
   where
   references = [ loveConquers, clearThinking, coldRain ]
   leastHang _ = (garamondSettings unit) { hangGap = fromInt 76 }

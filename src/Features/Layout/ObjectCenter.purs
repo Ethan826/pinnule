@@ -1,6 +1,7 @@
 -- | Center a phrase object's words and its group of modifier attachments
--- | on the horizontal leaving the preposition (G2c rulings 2 and 4).
--- | Whole-phrase adverbs use the same centering (G4a ruling 5).
+-- | on the horizontal leaving the preposition (G2c ruling 2). A group
+-- | that must move to clear a descender moves to the nearer side (G4c
+-- | ruling 2). Whole-phrase adverbs use the same centering (G4a ruling 5).
 module Features.Layout.ObjectCenter
   ( Position
   , centerableSlot
@@ -35,7 +36,7 @@ import Domain.Geometry
   , times
   )
 import Domain.Translation (translatePrimitive)
-import Features.Layout.Descenders (clearShift)
+import Features.Layout.NearerSide (nearestShift)
 import Features.Layout.SlotParts (SlotParts)
 import Features.Layout.Style
   ( Style
@@ -67,7 +68,8 @@ centerableSlot phrase = case phrase.object of
 
 -- | The least stretch that centers both advances and attachments given
 -- | the floor from fitting beside the slant. With whole-unit moves the
--- | group's midpoint can differ by half a unit before descender clearance.
+-- | group's midpoint can differ by half a unit before descender clearance;
+-- | a tie goes right.
 positionOn
   ∷ Style
   → Units
@@ -147,17 +149,16 @@ relativeGroupShift style object boxes =
   where
   shifted span = relativeShift style object (twiceWordCenter object) span boxes
 
--- | Move the modifier group as one. The relative position is independent
--- | of the final midpoint, since both the words and the slants move
--- | together when the horizontal grows.
+-- | Move the modifier group as one, to the clear whole position nearest
+-- | the words' center on either side (G4c ruling 2). The relative
+-- | position is independent of the final midpoint, since both the words
+-- | and the slants move together when the horizontal grows.
 relativeShift
   ∷ Style → SlotParts → Units → Stretch → Array (Array CornerPoint) → Units
 relativeShift style object midpointTwice span boxes =
-  clearShift clearance primitives aligned
+  nearestShift clearance primitives aligned
   where
-  aligned = divideRoundingUp
-    (midpointTwice <> negateUnits (span.first <> span.last))
-    2
+  aligned = midpointTwice <> negateUnits (span.first <> span.last)
   clearance =
     { height: yOf object.fragment.anchors.left
     , margin: sixteenthOfEm (settingsOf style)

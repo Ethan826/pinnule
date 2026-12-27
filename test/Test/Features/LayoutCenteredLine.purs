@@ -24,6 +24,7 @@ import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.Features.LayoutCenteredExtensions (centeredExtensionsSpec)
+import Test.Features.LayoutCloseSpecs (layoutCloseSpecs)
 import Test.LayoutDiagrams
   ( clause
   , slotOf
@@ -42,6 +43,7 @@ layoutCenteredLineSpec ∷ Spec Unit
 layoutCenteredLineSpec = do
   centeredLineSpec
   centeredExtensionsSpec
+  layoutCloseSpecs
 
 centeredLineSpec ∷ Spec Unit
 centeredLineSpec = describe "G2d centered line" do

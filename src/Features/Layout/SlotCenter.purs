@@ -1,5 +1,7 @@
 -- | Align a plain stretch's attachments with its words before adding
--- | a relative port or compound appositive (G2d rulings 2 and 5).
+-- | a relative port or compound appositive (G2d ruling 2). A group that
+-- | must move to clear a descender moves to the nearer side (G4c ruling
+-- | 2, which supersedes G2d ruling 5).
 -- | Simple appositions keep their groups' relative positions (R15).
 module Features.Layout.SlotCenter
   ( centerGroup

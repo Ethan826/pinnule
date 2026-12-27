@@ -205,7 +205,7 @@ measuredAt sides style heights = do
     { fragment = lower band (negateUnits (height index)) line.fragment }
   measured index slot = linePlanAt style Primary (height index) (closes sides)
     (printedWallRows (wall index))
-    (const (partAt index))
+    (const (const (partAt index)))
     (Plain slot)
     []
   partAt index part = plainLine

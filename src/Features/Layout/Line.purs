@@ -2,6 +2,8 @@
 -- | The stretches and dividers are measured first, then their occupied
 -- | bands and reservations give the rows of the exact integer program.
 -- | The line itself is drawn by whoever holds it, less its fork gaps.
+-- | Where a subject's last modifier may stand close beside the divider,
+-- | the shorter of the two lines is drawn (G4c, `Features.Layout.CloseLine`).
 module Features.Layout.Line
   ( module Measure
   , lineOf
@@ -14,22 +16,34 @@ module Features.Layout.Line
 import Prelude
 
 import Data.Array as Array
-import Data.Either (Either(..))
-import Data.Foldable (foldl, sum)
+import Data.Either (Either, note)
+import Data.Foldable (foldl)
 import Data.Maybe (Maybe, maybe)
 import Data.TraversableWithIndex (traverseWithIndex)
 import Domain.Diagram (Continuation, Part, Role)
-import Domain.Geometry (Units, fromBigInt, fromInt)
-import Domain.Optimization.LineWidths (Clearance, shortest)
+import Domain.Geometry (Units, fromInt)
+import Domain.Optimization.LineWidths (Clearance)
+import Features.Layout.CloseLine (closerLine)
 import Features.Layout.Dividers (dividerFragment)
 import Features.Layout.Failure (LayoutFailure, reservedCrossed)
-import Features.Layout.LineMeasure (Gap, MeasurePart, Measured) as Measure
-import Features.Layout.LineMeasure (Gap, MeasurePart, Measured)
+import Features.Layout.LineMeasure
+  ( Gap
+  , MeasurePart
+  , Measured
+  , WordStart(..)
+  ) as Measure
+import Features.Layout.LineMeasure
+  ( Gap
+  , MeasurePart
+  , Measured
+  , WordStart(..)
+  )
 import Features.Layout.LinePlacement
-  ( Prepared
+  ( Solved
   , extendedSolution
   , renderedLine
-  , withClauses
+  , solvedWidth
+  , solvedWith
   )
 import Features.Layout.LineClauses (prepareClauses)
 import Features.Layout.LineStretch
@@ -73,7 +87,9 @@ lineAt style lineRole height measure first rest = ownWidth <$> plan
   plan = linePlanAt style lineRole height false (const []) measure first rest
   ownWidth found = found.atWidth found.width
 
--- | Solve with additional rows supplied by the enclosing frame.
+-- | Solve with additional rows supplied by the enclosing frame: the
+-- | ordinary line, or the close line where it applies and is shorter
+-- | (`Features.Layout.CloseLine`, G4c).
 linePlanAt
   ∷ Style
   → Role
@@ -85,14 +101,18 @@ linePlanAt
   → Array Continuation
   → Either LayoutFailure LinePlan
 linePlanAt style lineRole height holdClauses rows measure first rest = do
-  measured ← traverseWithIndex measure allParts
+  measured ← traverseWithIndex (measure OrdinaryStart) allParts
   contents ← traverseWithIndex (contentOf style lineRole height)
     (terminalMarks measured)
   prepared ←
     if holdClauses then prepareClauses style lineRole height contents dividers
     else unheld contents
-  maybe (Left impossible) Right (solvedLine style rows prepared dividers)
+  ordinary ← note impossible (solvedWith ordinaryRows prepared)
+  note impossible (planOf dividers (closerLine line ordinary))
   where
+  line = { style, lineRole, height, rows, measure, first, dividers }
+  ordinaryRows contents = clearances style contents dividers
+    <> rows contents
   allParts = Array.cons first (map _.slot rest)
   dividers = map standing rest
   standing continuation =
@@ -121,26 +141,20 @@ linePieces left right gaps =
     (Array.snoc cut.pieces { from: cut.from, to: right })
   hasLength piece = piece.from < piece.to
 
-solvedLine
-  ∷ Style
-  → (Array StretchContent → Array Clearance)
-  → Prepared
-  → Array DividerContent
-  → Maybe LinePlan
-solvedLine style rows prepared dividers = do
-  let contents = withClauses prepared
-  solution ← shortest (map _.stretch contents)
-    (clearances style contents dividers <> rows contents)
-  let width = fromBigInt (sum (map _.width solution))
-  own ← renderedLine prepared dividers solution
-  pure { width, atWidth: extended width own solution }
+-- | The solved line drawn, at its own width or wider.
+planOf ∷ Array DividerContent → Solved → Maybe LinePlan
+planOf dividers solved = do
+  own ← renderedLine prepared dividers solved.solution
+  pure { width, atWidth: extended own }
   where
-  extended width own solution requested
+  prepared = solved.prepared
+  width = solvedWidth solved
+  extended own requested
     | requested <= width = own
-    | otherwise = atExtendedWidth width own solution requested
-  atExtendedWidth width own solution requested = maybe own identity
+    | otherwise = atExtendedWidth own requested
+  atExtendedWidth own requested = maybe own identity
     ( renderedLine prepared dividers
-        (extendedSolution prepared.contents solution requested width)
+        (extendedSolution prepared.contents solved.solution requested width)
     )
 
 -- | SlotClauses marks beyond a line-end port for the ray's clearance

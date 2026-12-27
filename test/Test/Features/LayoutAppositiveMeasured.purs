@@ -1,9 +1,11 @@
 -- | How often a slot with an appositive measures its noun's group (P2-T05
 -- | review round 2, F1): the path is chosen before anything is measured,
 -- | so the noun's words, its modifiers and a phrase under it are each
--- | measured as often with the appositive as without it, and a slot with
--- | none runs the base path alone. Drawn with the fixed metric, each text
--- | its advance is asked for recorded.
+-- | measured no more often with the appositive than without it, and a
+-- | slot with none runs the base path alone. Without it, the subject is
+-- | measured once more for the close line beside its divider (G4c),
+-- | which a slot with an appositive never takes. Drawn with the fixed
+-- | metric, each text its advance is asked for recorded.
 module Test.Features.LayoutAppositiveMeasured
   ( layoutAppositiveMeasuredSpec
   , recorded
@@ -53,20 +55,27 @@ layoutAppositiveMeasuredSpec ∷ Spec Unit
 layoutAppositiveMeasuredSpec =
   describe "Features.Layout, a noun's group measured beside an appositive"
     do
-      it "measures \"Old John\" as often with \"teacher\" as without" do
-        counted ← liftEffect (traverse countsOf [ oldJohn, oldJohnTeacher ])
-        sameAndDrawn counted `shouldEqual` { same: true, drawn: true }
-        map _.counts counted `shouldEqual` [ [ 1, 1, 1 ], [ 1, 1, 1 ] ]
-      it "lays out the phrase of \"John of Rome\" as often with \"teacher\""
+      -- Without the appositive, the subject is measured a second time
+      -- for the close line beside the divider (G4c); with it, the close
+      -- line does not apply and the noun's group is measured once.
+      it "measures \"Old John\" no more often with \"teacher\" than without"
+        do
+          counted ← liftEffect
+            (traverse countsOf [ oldJohn, oldJohnTeacher ])
+          sameAndDrawn counted `shouldEqual` { same: false, drawn: true }
+          map _.counts counted `shouldEqual` [ [ 2, 2, 1 ], [ 1, 1, 1 ] ]
+      it
+        "lays out the phrase of \"John of Rome\" no more often with \"teacher\""
         do
           counted ← liftEffect
             (traverse countsOf [ johnOfRome, johnOfRomeTeacher ])
-          sameAndDrawn counted `shouldEqual` { same: true, drawn: true }
-          -- "Rome", the phrase's object, is measured three times either
-          -- way; before the fix, the phrase was laid out twice with
-          -- "teacher".
+          sameAndDrawn counted `shouldEqual` { same: false, drawn: true }
+          -- "Rome", the phrase's object, is measured three times with
+          -- "teacher"; before the fix, the phrase was laid out twice with
+          -- "teacher". Without it the close line measures the subject
+          -- again.
           map _.counts counted
-            `shouldEqual` [ [ 1, 1, 3, 1 ], [ 1, 1, 3, 1 ] ]
+            `shouldEqual` [ [ 2, 2, 6, 1 ], [ 1, 1, 3, 1 ] ]
   where
   nounWords = [ "Old", "John", "ran" ]
   phraseWords = [ "John", "of", "Rome", "ran" ]

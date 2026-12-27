@@ -3,7 +3,8 @@
 -- | where it ends, a phrase's adverbs against its object's descenders as
 -- | drawn, coordinated or not, and a coordination of modifiers moved
 -- | whole. The fixed metric at 1600 and the reference settings, as in
--- | `Test.Features.LayoutDescenders`.
+-- | `Test.Features.LayoutDescenders`. A phrase's slant beside wide ink is
+-- | in `Test.Features.LayoutDescendersWide`, run here.
 module Test.Features.LayoutDescendersLine (layoutDescendersLineSpec) where
 
 import Prelude
@@ -12,7 +13,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
-import Domain.Diagram (Branch(..), Diagram, Part(..), Port(..), Role(..))
+import Domain.Diagram (Branch(..), Diagram, Port(..), Role(..))
 import Program.Render (checkedAnalysis)
 import Test.AnalysisJson (loveConquersWith)
 import Test.Deferred (deferred)
@@ -25,15 +26,22 @@ import Test.DescendersLayout
   , relativeXs
   , horizontalOf
   , ink
+  , phraseWith
   , whole
   , wordFromLanding
   )
+import Test.Features.LayoutDescendersWide (layoutDescendersWideSpec)
 import Test.LayoutDiagrams (clause, slotOf)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual, shouldNotEqual)
 
 layoutDescendersLineSpec ∷ Spec Unit
-layoutDescendersLineSpec =
+layoutDescendersLineSpec = do
+  alongTheLineSpec
+  layoutDescendersWideSpec
+
+alongTheLineSpec ∷ Spec Unit
+alongTheLineSpec =
   describe "Features.Layout, slants clear descenders along the line" do
     it "moves the next slot's slant past ink overhanging this one's padding"
       $ deferred \_ →
@@ -57,19 +65,6 @@ layoutDescendersLineSpec =
           map (map _.end <<< horizontalOf) (drawnWith gInk within)
             `shouldEqual` map (map _.end <<< horizontalOf)
               (drawnWith [] within)
-    it "grows a phrase's horizontal past a slant moved beyond"
-      $ deferred \_ → do
-          -- g's ink runs 1000 before its origin to 2000 past it, under
-          -- "m", which moves past the end of "xg" and its padding: the
-          -- horizontal ends ceil(0.64 × 1120) = 717 units past it.
-          faultsOf wide (phraseWith "xg" [ "m" ] []) `shouldEqual` Right []
-          map (map grownBy <<< horizontalOf)
-            (drawnWith wide (phraseWith "xg" [ "m" ] []))
-            `shouldEqual` Right (Just (Just (whole 717)))
-          map (map _.end <<< horizontalOf)
-            (drawnWith [] (phraseWith "xg" [ "m" ] []))
-            `shouldNotEqual` map (map _.end <<< horizontalOf)
-              (drawnWith wide (phraseWith "xg" [ "m" ] []))
     it "sets a phrase's adverb off the object's descenders where drawn"
       $ deferred \_ →
           -- The object's modifier "n" moves the object right of the
@@ -122,19 +117,19 @@ layoutDescendersLineSpec =
           map (relativeXs "xxxxgxxxxxg")
             (drawnWith [] (subjectWith coordinated))
             `shouldEqual` Right (Just [ whole 1125, whole 5268, whole 9436 ])
-    it "moves a coordination whole when only its second slant meets a g"
+    it "moves a coordination whole when only its last slant meets a g"
       $ deferred \_ → do
-          -- The fifth x is a g, its box from 4240 to 5200, under the
-          -- second slant at 4543 alone. The coordination moves whole until
-          -- that slant stands at 5200 + 133 = 5333, the first at 1190. The
-          -- The last g lies 9600 to 10560 relative to the word. The
-          -- centered group places o at 9436, over that g's slant cap,
-          -- so the whole group moves by (10560 + 133) − 9436 = 1257.
-          -- Its first two slants are then 1125 + 1257 = 2382 and
-          -- 5268 + 1257 = 6525, with their spacing intact.
+          -- Relative to the word, the first g lies 3840 to 4800, which
+          -- the centered slant at 5268 clears (from 4800 + 133 = 4933).
+          -- The last g lies 9600 to 10560, and the centered o at 9436
+          -- stands over its ink. o clears it at 9600 - 216 = 9384 or at
+          -- 10560 + 133 = 10693, so the whole group moves 52 left, the
+          -- nearer side (G4c ruling 2), while the second stays at or past
+          -- 4933. Its first two slants are then 1125 - 52 = 1073 and
+          -- 5268 - 52 = 5216, with their spacing intact.
           map (map (Array.take 2) <<< relativeXs "xxxxgxxxxxg")
             (drawnWith gInk (subjectWith coordinated))
-            `shouldEqual` Right (Just [ whole 2382, whole 6525 ])
+            `shouldEqual` Right (Just [ whole 1073, whole 5216 ])
           faultsOf gInk (subjectWith coordinated) `shouldEqual` Right []
     it "clears a deep g with a coordination's slants below its dashed line"
       $ deferred \_ →
@@ -155,9 +150,7 @@ layoutDescendersLineSpec =
             `shouldEqual` Right []
   where
   gInk = [ ink "g" 0 960 ]
-  wide = [ ink "g" (-1000) 2000 ]
   within = phraseWith "xxgx" [ "m", "n" ] []
-  grownBy line = map (line.end - _) (Array.last line.slants)
 
 coordinatedPhraseJson ∷ String
 coordinatedPhraseJson = loveConquersWith _
@@ -177,26 +170,6 @@ phraseOnVerb = phraseWith "xxg" [ "m", "n" ] []
 withModifiedObject ∷ Diagram
 withModifiedObject = phraseWith "ab" [ "n" ]
   [ Slant { role: Secondary, word: "m", dependents: [] } ]
-
--- | "v" with "in" and the object given hanging from it, the object with
--- | the modifiers given and the whole phrase with the adverbs given.
-phraseWith ∷ String → Array String → Array Branch → Diagram
-phraseWith object modifiers adverbs = clause (slotOf "s" [])
-  { words: NonEmptyArray.singleton "v"
-  , branches:
-      [ Phrase
-          { role: Secondary
-          , preposition: "in"
-          , dependents: []
-          , object: Plain (slotOf object modifiers)
-          , phraseDependents: adverbs
-          }
-      ]
-  , appositive: Nothing
-  , clauses: []
-  , port: NoPort
-  }
-  []
 
 -- | Two plain slants coordinated by "and".
 coordinationOf ∷ String → String → Branch

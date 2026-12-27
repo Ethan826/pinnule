@@ -6,8 +6,11 @@
 module Features.Layout.LineStretch
   ( StretchContent
   , DividerContent
+  , FitPart
   , contentOf
   , clearances
+  , clearancesWith
+  , ordinaryFit
   , placedContent
   , movedGap
   ) where
@@ -57,6 +60,10 @@ type StretchContent = { part ∷ Measured, stretch ∷ Stretch }
 
 type DividerContent = { divider ∷ Divider, fragment ∷ Fragment }
 
+-- | The least distance a pair's fit and reservations need between the
+-- | first and the last, given where each stands on the line, or none.
+type FitPart = Location → Location → Fragment → Fragment → Maybe Units
+
 type Side =
   { location ∷ Location
   , fragment ∷ Fragment
@@ -85,7 +92,23 @@ contentOf style role height index measured = do
 -- | each give a translation-invariant lower bound on the same distance.
 clearances
   ∷ Style → Array StretchContent → Array DividerContent → Array Clearance
-clearances style contents dividers = Array.concatMap fromSide indexed
+clearances style = clearancesWith (ordinaryFit style) style
+
+-- | Kennedy's fit of the pair's occupied bands, with their rays and
+-- | shelves (`Domain.Reserve`), an em / 16 apart.
+ordinaryFit ∷ Style → FitPart
+ordinaryFit style _ _ = fitClear (sixteenthOfEm (settingsOf style))
+
+-- | `clearances`, with the fit and reservations of each pair given by
+-- | the function, beside the raised floor and the word padding.
+clearancesWith
+  ∷ FitPart
+  → Style
+  → Array StretchContent
+  → Array DividerContent
+  → Array Clearance
+clearancesWith fitPart style contents dividers =
+  Array.concatMap fromSide indexed
   where
   contentSides = Array.mapWithIndex contentSide contents
   dividerSides = Array.mapWithIndex dividerSide dividers
@@ -93,7 +116,8 @@ clearances style contents dividers = Array.concatMap fromSide indexed
   indexed = Array.mapWithIndex Tuple sides
   interleaved index side = Array.cons side
     (Array.fromFoldable (Array.index dividerSides index))
-  fromSide (Tuple index side) = Array.mapMaybe (clearanceBetween style side)
+  fromSide (Tuple index side) = Array.mapMaybe
+    (clearanceBetween style fitPart side)
     (Array.drop (index + 1) sides)
 
 -- | Move the shape, its gaps, ports and pending anchors by its one
@@ -170,10 +194,11 @@ dividerSide index content =
       _ → false
   }
 
-clearanceBetween ∷ Style → Side → Side → Maybe Clearance
-clearanceBetween style first last = row <$> max fitted (max raised padded)
+clearanceBetween ∷ Style → FitPart → Side → Side → Maybe Clearance
+clearanceBetween style fitPart first last =
+  row <$> max fitted (max raised padded)
   where
-  fitted = fitClear (sixteenthOfEm (settingsOf style)) first.fragment
+  fitted = fitPart first.location last.location first.fragment
     last.fragment
   raised = raisedFloor style first.fragment last.fragment
   padded = wordClearance style first last

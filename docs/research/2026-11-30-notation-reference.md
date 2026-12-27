@@ -189,7 +189,16 @@ dividers (A5). Modifier attachments are also centered as a group (A11,
 shortest line that clears all occupied bands and reservations by
 1/16 em, with at least half a tall letter beside each word and
 attachment insets of at least 0.7 and 0.64 tall letters. A modifier
-group moves right as far as needed to clear its words' descenders.
+group that cannot hang centered clear of its words' descenders moves to
+the nearest clear position on either side, the right one when both are
+as near (G4c). Where a subject's last modifier would otherwise keep its
+whole word left of the divider, the print tucks the slant close beside
+the subject divider and starts its word just past the divider's lower
+end (*Key* p. 42 s. 5, 6, 11 and 15; p. 44 s. 11). Pinnule draws that
+line where it is shorter: the divider stands 0.95 to 1.2 tall letters
+from the slant, and the word starts past the divider's lower end at
+1.2 tall letters, plus 0.2. A compound subject and a subject with an
+appositive or a relative clause keep the ordinary line (G4c).
 The *Key* p. 57, sentence 14, hangs a simple appositive's modifiers
 under its own word inside the parentheses. The complete sequence of
 words and parentheses is centered, preserving each modifier's place
@@ -359,7 +368,8 @@ drawn the lines which represent the modifiers of the principal word." The
 preposition is written along the slant; the slant descends from the
 modified word's line and continues a little below the horizontal leaving
 it to the right. The object words and the group of modifier attachments
-are centered on the horizontal (Key pp. 42–44, G2c). One adverb of the
+are centered on the horizontal (Key pp. 42–44, G2c); a group that must
+move to clear a descender moves to the nearer side (G4c). One adverb of the
 whole phrase hangs from two light solid strokes meeting below and to
 the left of the corner, one upright from the preposition's slant and one
 rising right to the center of the object's line (G4a, Key p. 43 s. 8,

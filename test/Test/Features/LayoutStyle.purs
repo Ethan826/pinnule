@@ -87,9 +87,16 @@ layoutStyleSpec = describe "Features.Layout.Style" do
   it "hangs a word of no advance down and to the right" $ deferred \_ → do
     -- From the lower edge of the heavy line the target is 1120 more.
     -- The nearest point with a normal gap of 363 projects to 1204.
-    -- ceil((1204 + 400) / 65) = 25 steps of (33, 56).
+    -- "The" is the subject's last modifier, so the divider stands close
+    -- beside it and the word is lowered (G4c): with the fixture's
+    -- divider ending 75 + 1325 = 1400 below the line, the lowered start
+    -- is (56 (12 × 33 × 1120 + 10 × 56 × 1400) - 10 × 75 × 65² + 2 × 1120
+    -- × 65 × 56) / 36400, 2025.4, rounded up to 2026 from the edge, or
+    -- 2026 + 75 × 65 / 56 = 2113.1 from the slant's top. The first point
+    -- past it projects to 1204 + 14 × 65 = 2114, and the slant runs on
+    -- ceil((2114 + 400) / 65) = 39 steps of (33, 56).
     map slantOffsets (zeroAdvanceDrawing "dog" [ "The" ] "barks")
-      `shouldEqual` Right [ Offset { x: fromInt 825, y: fromInt 1400 } ]
+      `shouldEqual` Right [ Offset { x: fromInt 1287, y: fromInt 2184 } ]
   it "keeps a letter's body off its line: 2 × textGap > Primary width"
     $ deferred \_ → do
         -- T04b ruling 4. At width 150, a gap of 75 puts the baseline on

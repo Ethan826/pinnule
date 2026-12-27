@@ -25,7 +25,7 @@ import Domain.Optimization.LineWidths (Location(..))
 import Domain.Primitive (Pattern(..), Primitive(..), strokePattern)
 import Domain.Shear (Heading(..), connectorReach, fromUnits, rayFrom)
 import Domain.Translation (translatePrimitive)
-import Features.Layout.Branch (partFragment)
+import Features.Layout.Branch (lineMeasure, partFragment)
 import Features.Layout.ForkRows (wallRows)
 import Features.Layout.Line (LinePlan, linePlanAt)
 import Features.Layout.LinePlacement (renderedLine)
@@ -80,7 +80,7 @@ threeStretches _ = do
   style ← checkedStyle fixtureSettings
   lmap show
     ( linePlanAt style Primary mempty true (const rows)
-        (const (partFragment style Primary))
+        (lineMeasure style Primary)
         (word "a")
         [ next "b", next "c" ]
     )
@@ -105,7 +105,7 @@ planned first rest = do
   style ← checkedStyle fixtureSettings
   lmap show
     ( linePlanAt style Primary mempty true (const [])
-        (const (partFragment style Primary))
+        (lineMeasure style Primary)
         first
         rest
     )
@@ -115,7 +115,7 @@ wallPlan first = do
   style ← checkedStyle fixtureSettings
   lmap show
     ( linePlanAt style Primary mempty true (wallRows wall)
-        (const (partFragment style Primary))
+        (lineMeasure style Primary)
         first
         []
     )

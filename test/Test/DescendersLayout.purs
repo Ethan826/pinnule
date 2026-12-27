@@ -7,12 +7,14 @@ module Test.DescendersLayout
   , deepInk
   , subjectOf
   , predicateOf
+  , phraseWith
   , drawnWith
   , faultsOf
   , hangingXs
   , relativeXs
   , stretchOf
   , horizontalOf
+  , objectSlants
   , figureDepth
   , wordFromLanding
   , centeredReceiving
@@ -23,13 +25,14 @@ module Test.DescendersLayout
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either)
 import Data.Foldable (maximum)
-import Data.Maybe (Maybe)
+import Data.Maybe (Maybe(..))
 import Data.Tuple (Tuple(..))
 import Data.Variant (Variant)
-import Domain.Diagram (Diagram)
+import Domain.Diagram (Branch(..), Diagram, Part(..), Port(..), Role(..))
 import Domain.Geometry (Point(..), fromInt, toBigInt)
 import Domain.Primitive (Drawing, Segment)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
@@ -61,6 +64,26 @@ subjectOf word modifiers = clause (slotOf word modifiers) (slotOf "v" []) []
 -- | modifiers given.
 predicateOf ∷ String → Array String → Diagram
 predicateOf word modifiers = clause (slotOf "s" []) (slotOf word modifiers) []
+
+-- | "v" with "in" and the object given hanging from it, the object with
+-- | the modifiers given and the whole phrase with the adverbs given.
+phraseWith ∷ String → Array String → Array Branch → Diagram
+phraseWith object modifiers adverbs = clause (slotOf "s" [])
+  { words: NonEmptyArray.singleton "v"
+  , branches:
+      [ Phrase
+          { role: Secondary
+          , preposition: "in"
+          , dependents: []
+          , object: Plain (slotOf object modifiers)
+          , phraseDependents: adverbs
+          }
+      ]
+  , appositive: Nothing
+  , clauses: []
+  , port: NoPort
+  }
+  []
 
 drawnWith ∷ Array (Tuple String Ink) → Diagram → Either String Drawing
 drawnWith inks diagram = styleWith inks >>= drawn
@@ -119,6 +142,14 @@ horizontalOf drawing = do
   hangsFrom height segment = yOf segment.from == height
     && yOf segment.to > height
     && xOf segment.to > xOf segment.from
+
+-- | Where each slant hangs from the phrase's horizontal, relative to the
+-- | start of the object's word given.
+objectSlants ∷ String → Drawing → Maybe (Array BigInt)
+objectSlants word drawing = do
+  line ← horizontalOf drawing
+  label ← Array.find ((_ == word) <<< _.text) (labelsOf drawing)
+  pure (map (_ - xOf label.start) line.slants)
 
 figureDepth ∷ Drawing → Maybe BigInt
 figureDepth drawing = map riseOf (Array.find rising (segmentsOf drawing))

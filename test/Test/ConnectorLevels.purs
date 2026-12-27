@@ -57,7 +57,7 @@ import Domain.TextMetrics (TextMetrics)
 import Features.Layout.Branch (partFragment)
 import Features.Layout.Connector (ConnectorErrors, withPendingOn)
 import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.Line (Measured, lineOf)
+import Features.Layout.Line (Measured, WordStart, lineOf)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 import Features.Layout.StrokePolygon (levelPolygon)
 import JS.BigInt as BigInt
@@ -121,8 +121,13 @@ after plans = Array.mapWithIndex continuation plans
 
 -- | Each slot as measured beforehand, with its pending clause.
 measureFrom
-  ∷ Style → Array Measured → Int → Part → Either LayoutFailure Measured
-measureFrom style parts index part =
+  ∷ Style
+  → Array Measured
+  → WordStart
+  → Int
+  → Part
+  → Either LayoutFailure Measured
+measureFrom style parts _ index part =
   maybe (partFragment style Primary part) Right (Array.index parts index)
 
 -- | The slot measured, with its clause pending at its anchor if it has

@@ -3,7 +3,10 @@
 -- | and follow the line's other primitives in placement order (G2e1 R2).
 module Features.Layout.LinePlacement
   ( Prepared
+  , Solved
   , ClausePiece
+  , solvedWith
+  , solvedWidth
   , renderedLine
   , placedParts
   , withClauses
@@ -19,7 +22,12 @@ import Data.Maybe (Maybe(..), maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Fragment (Fragment, overlayAll, shift)
 import Domain.Geometry (Units, fromBigInt, negateUnits, toBigInt)
-import Domain.Optimization.LineWidths (Placement, Stretch(..))
+import Domain.Optimization.LineWidths
+  ( Clearance
+  , Placement
+  , Stretch(..)
+  , shortest
+  )
 import Features.Layout.LineMeasure (Measured)
 import Features.Layout.LineStretch
   ( StretchContent
@@ -32,6 +40,24 @@ import JS.BigInt as BigInt
 type ClausePiece = { index ∷ Int, fragment ∷ Fragment }
 
 type Prepared = { contents ∷ Array StretchContent, clauses ∷ Array ClausePiece }
+
+-- | A line's prepared contents and the solve's placement of each.
+type Solved = { prepared ∷ Prepared, solution ∷ Array Placement }
+
+-- | The shortest placement of the prepared contents, with their placed
+-- | clauses, under the rows the function gives for them; `Nothing` when
+-- | no placement meets the rows.
+solvedWith
+  ∷ (Array StretchContent → Array Clearance) → Prepared → Maybe Solved
+solvedWith rowsOf prepared =
+  { prepared, solution: _ } <$> shortest (map _.stretch contents)
+    (rowsOf contents)
+  where
+  contents = withClauses prepared
+
+-- | The solved line's whole width.
+solvedWidth ∷ Solved → Units
+solvedWidth solved = fromBigInt (sum (map _.width solved.solution))
 
 -- | Content for the solver includes each placed clause, but the held
 -- | baseline never becomes part of it (G2e1 ruling 2).

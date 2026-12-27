@@ -106,31 +106,38 @@ clearThinkingDrawing { heavy, light } =
       ]
   }
 
--- | Attachments are 3024, 4975 and 6926 (derived below).
--- | The advances 2880, 3840 and 7680 give spans 4484, 5444 and 9284,
--- | so the slants take 69, 84
--- | and 143 steps. Add (924, 853) to each attachment for the label.
+-- | Attachments are 1063, 3014 and 4965 (derived below).
+-- | The advances 2880 and 3840 give spans 4484 and 5444, so the first
+-- | two slants take 69 and 84 steps. Add (924, 853) to each attachment
+-- | for the label. "November" is the subject's last modifier and stands
+-- | close beside the divider (G4c): the divider ends 75 + 1325 = 1400
+-- | below the line, so its word starts no nearer than (56 (12 × 33 ×
+-- | 1120 + 10 × 56 × 1400) - 10 × 75 × 65² + 2 × 1120 × 65 × 56) /
+-- | 36400, rounded up to 2026, from the line's edge, 2113.1 from the
+-- | slant's top. The first point past it is 14 steps on, (1386, 1637),
+-- | projecting to 2114, and the slant takes ceil((2114 + 7680 + 400) /
+-- | 65) = 157 steps.
 coldRainSlants ∷ Strokes → Array Primitive
 coldRainSlants { light } =
-  [ line light 3024 0 5301 3864
-  , slanted "The" 3948 853
-  , line light 4975 0 7747 4704
-  , slanted "cold" 5899 853
-  , line light 6926 0 11645 8008
-  , slanted "November" 7850 853
+  [ line light 1063 0 3340 3864
+  , slanted "The" 1987 853
+  , line light 3014 0 5786 4704
+  , slanted "cold" 3938 853
+  , line light 4965 0 10146 8792
+  , slanted "November" 6351 1637
   ]
 
 -- | Rain advances 3840. The three attachments span 3902, so the first
--- | is 31 before the word and the last 3871 after its start. In band 3
--- | the last slanted label reaches another ceil(159595/56) = 2850.
--- | The right side needs 3871 + 2850 + 175 = 6896 units from the words'
--- | start. The least width is 2 × 6896 - 3840 - 1 = 9951, giving
--- | word start floor((9951 - 3840)/2) = 3055 and first attachment 3024.
--- | The predicate's own width suffices, starting its word 560 after
--- | the divider at 10511.
+-- | is 31 before the word and the last 3871 after its start. The
+-- | divider stands ceil(0.95 × 1120) = 1064 past the last (G4c), so the
+-- | right side needs 3871 + 1064 = 4935 units from the words' start. The
+-- | least width is 2 × 4935 - 3840 - 1 = 6029, giving word start
+-- | floor((6029 - 3840)/2) = 1094 and first attachment 1063. The
+-- | predicate's own width suffices, starting its word 560 after the
+-- | divider at 6589.
 coldRainPredicate ∷ Strokes → Array Primitive
 coldRainPredicate { heavy } =
-  [ line heavy 9951 (-1400) 9951 1400, level "is falling" 10511 (-400) ]
+  [ line heavy 6029 (-1400) 6029 1400, level "is falling" 6589 (-400) ]
 
 -- | The slanted segments and labels, in order.
 slantsOf ∷ Drawing → Array Primitive

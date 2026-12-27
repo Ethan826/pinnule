@@ -165,6 +165,7 @@ legFragment style role departure end = unconnected
 -- | the hang gap alone under a leg (P2-T02, review round 2, F2).
 dropBelow ∷ Style → Support → Units
 dropBelow style (UnderWords role) = dropBelowLine style role
+dropBelow style (BesideDivider role) = dropBelowLine style role
 dropBelow style UnderLeg = (settingsOf style).hangGap
 dropBelow style (UnderDash _) = (settingsOf style).hangGap
 

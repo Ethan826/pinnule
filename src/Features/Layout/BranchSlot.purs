@@ -8,12 +8,14 @@ module Features.Layout.BranchSlot
 
 import Prelude
 
+import Data.Array as Array
 import Data.Either (Either)
 import Domain.Diagram (Baseline, Branch, Role, Slot)
 import Domain.Diagram.Appositive (slotBranches)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Point(..), Units)
 import Features.Layout.Failure (LayoutFailure)
+import Features.Layout.LineMeasure (WordStart(..))
 import Features.Layout.Precision (branchPrecisions, precisionAt)
 import Features.Layout.Slot (SlotBranches, SlotParts)
 import Features.Layout.Style (Style)
@@ -30,7 +32,9 @@ type SlotRecursion =
   , relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
   }
 
--- | A slot measured at its line's height, then moved along x.
+-- | A slot measured at its line's height, then moved along x. Its last
+-- | branch's word starts where the measuring asks (G4c), every other
+-- | branch's as usual.
 slotAt
   ∷ SlotMeasure
   → SlotRecursion
@@ -44,9 +48,14 @@ slotAt measureSlot recursion within roleOf (Point point) slot =
   where
   precisions = branchPrecisions within.precision (slotBranches slot)
   measure attachment index =
-    recursion.branchAt (atPrecision within (precisionAt precisions index))
+    recursion.branchAt (startingAt index (precisionAt precisions index))
       roleOf
       attachment
+  startingAt index precision = (atPrecision within precision)
+    { wordStart = startOf index }
+  startOf index
+    | index == Array.length slot.branches - 1 = within.wordStart
+    | otherwise = OrdinaryStart
   branches =
     { measure
     , roleOf

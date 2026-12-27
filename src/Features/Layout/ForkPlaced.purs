@@ -34,7 +34,7 @@ import Features.Layout.Fork (ConjunctPlan, ForkParts, forkParts)
 import Features.Layout.ForkArm (ArmLayout, printArms)
 import Features.Layout.ForkRows (Wall, printedWallRows, wallRows)
 import Features.Layout.InPlace (forkHolds)
-import Features.Layout.Line (LinePlan, Measured, linePlanAt)
+import Features.Layout.Line (LinePlan, Measured, WordStart, linePlanAt)
 import Features.Layout.LineStretch (StretchContent)
 import Features.Layout.Precision
   ( ForkPrecisions
@@ -50,8 +50,9 @@ import Features.Layout.Style (Style, halfStroke, settingsOf, sixteenthOfEm)
 -- | given, and hangs a branch from a point, each at a precision, and the
 -- | role each branch is drawn in.
 type Recursion =
-  { part ∷ Precision → Part → Either LayoutFailure Measured
-  , partAt ∷ Precision → Units → Part → Either LayoutFailure Measured
+  { part ∷ WordStart → Precision → Part → Either LayoutFailure Measured
+  , partAt ∷
+      WordStart → Precision → Units → Part → Either LayoutFailure Measured
   , branch ∷ Precision → Point → Branch → Either LayoutFailure Fragment
   , roleOf ∷ Branch → Role
   }
@@ -138,9 +139,11 @@ conjunctLine placing arms index height conjunct =
   base = if placing.inPlace then placing.base <> height else mempty
   closing = closes placing.fork.sides
   rows = rowsAt placing arms index base
-  partAtShare at = measure (precisionAt (lineShares placing index) at)
-  measure = if placing.inPlace then atHeight else placing.recursion.part
-  atHeight share = placing.recursion.partAt share base
+  partAtShare start at =
+    measure start (precisionAt (lineShares placing index) at)
+  measure start =
+    if placing.inPlace then atHeight start else placing.recursion.part start
+  atHeight start share = placing.recursion.partAt start share base
   finished = planFor placing base
 
 rowsAt

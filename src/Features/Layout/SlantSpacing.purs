@@ -34,6 +34,7 @@ import Domain.Slope
   , modifierDimensions
   , modifierSlant
   )
+import Features.Layout.DividerStart (loweredSteps)
 import Features.Layout.Settings (hundredths, markLength)
 import Features.Layout.Style
   ( Style
@@ -48,7 +49,14 @@ import Features.Layout.Style
 
 -- | What a slant hangs from. A dash's lower edge may lie at a different
 -- | height from the lattice point where the conjunct's lower slant starts.
-data Support = UnderWords Role | UnderLeg | UnderDash Units
+-- | `BesideDivider` is a line of words whose subject divider may stand
+-- | close beside the slant: its word starts no nearer the line than
+-- | `Features.Layout.DividerStart` allows (G4c).
+data Support
+  = UnderWords Role
+  | BesideDivider Role
+  | UnderLeg
+  | UnderDash Units
 
 data SlantWord = ModifierWord | PrepositionWord
 
@@ -73,8 +81,12 @@ wordOffset = wordOffsetWith modifierSlant
 -- | Place a word on the lattice of the supplied slope.
 wordOffsetWith ∷ Slope → Style → Role → Support → SlantWord → Offset
 wordOffsetWith slope style role support word =
-  advanceFrom triangle base (max nearest clears)
+  advanceFrom triangle base (lowered (max nearest clears))
   where
+  lowered steps = case support of
+    BesideDivider lineRole →
+      max steps (loweredSteps triangle style lineRole base)
+    _ → steps
   triangle = dimensions slope
   base = normalBase slope (textGapFor style role)
   nearest = nearestStep triangle base (edgeOf style support)
@@ -194,6 +206,7 @@ endProjection offset advance = projection offset
 
 edgeOf ∷ Style → Support → Units
 edgeOf style (UnderWords role) = halfStroke style role
+edgeOf style (BesideDivider role) = halfStroke style role
 edgeOf _ (UnderDash edge) = edge
 edgeOf _ UnderLeg = mempty
 
@@ -215,9 +228,17 @@ strokeEdge style UnderLeg role = halfStroke style role
 strokeEdge style support _ = edgeOf style support
 
 descenderFloor ∷ Dimensions → Style → Support → Units → Units
-descenderFloor { run, length } style (UnderWords role) _ =
+descenderFloor triangle style (UnderWords role) _ =
+  wordsFloor triangle style role
+descenderFloor triangle style (BesideDivider role) _ =
+  wordsFloor triangle style role
+descenderFloor _ _ _ stroke = stroke
+
+-- | Under a line of words, the descenders' depth below the line and a
+-- | tall letter's box beside the slant.
+wordsFloor ∷ Dimensions → Style → Role → Units
+wordsFloor { run, length } style role =
   times length descent <> times run (tallLetterOf style)
   where
   descent = (fontOf style).descent <> negateUnits (textGapFor style role)
     <> sixteenthOfEm (settingsOf style)
-descenderFloor _ _ _ stroke = stroke

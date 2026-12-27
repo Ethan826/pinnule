@@ -1,6 +1,6 @@
 {
  "format": 2,
- "about": "Ledger of the fidelity check (scripts/fidelity.mjs): every departure from the print that today's drawings make. Each group names a sentence, a fact, a measure and its reason, and lists its parts by their place in parts.json, role and word, with the place on the part where one part is measured more than once. Entries from G0 are only removed; each must be in departures-start.json, reason and task included. G2d ruling 15 and owner ruling R15(1) approved two additional A11 center departures on C22: lay (moved right to clear a descender (G2c ruling 4)) and John (an appositive's modifiers hang under it (Key p. 57 s. 14)). The ledger gate accepts exactly these two additional entries, with their recorded reasons, and refuses any other addition. G5 empties this file and deletes it with departures-start.json. \"format\": 2 is there because every JSON file under docs/ must carry it (scripts/format-version.test.mjs).",
+ "about": "Ledger of the fidelity check (scripts/fidelity.mjs): every departure from the print that today's drawings make. Each group names a sentence, a fact, a measure and its reason, and lists its parts by their place in parts.json, role and word, with the place on the part where one part is measured more than once. Entries from G0 are only removed; each must be in departures-start.json, reason and task included. G2d ruling 15 and owner ruling R15(1) approved two additional A11 center departures on C22: lay (moved right to clear a descender (G2c ruling 4)) and John (an appositive's modifiers hang under it (Key p. 57 s. 14)). The ledger gate accepts exactly these two additional entries, with their recorded reasons, and refuses any other addition. G4c removed the entry for lay: its modifier group now moves to the nearer side and is no longer a departure. G5 empties this file and deletes it with departures-start.json. \"format\": 2 is there because every JSON file under docs/ must carry it (scripts/format-version.test.mjs).",
  "entries": [
   { "sentence": "C12", "fact": "F20", "measure": "is the single letter x", "reason": "understood conjunction drawn (and); G4",
     "parts": ["5: joined modifiers conjunction and"] },
@@ -26,8 +26,6 @@
     "parts": ["18: joined modifiers dashed line"] },
   { "sentence": "C14", "fact": "F17", "measure": "gap from the line's edge to the letters' base", "reason": "conjunction 0.361 em above the dashed line's edge, not 3/32; G4",
     "parts": ["17: joined modifiers conjunction and"] },
-  { "sentence": "C22", "fact": "A11", "measure": "modifier group center minus the stretch center", "reason": "moved right to clear a descender (G2c ruling 4)",
-    "parts": ["5: level word lay"] },
   { "sentence": "C22", "fact": "A11", "measure": "modifier group center minus the stretch center", "reason": "an appositive's modifiers hang under it (Key p. 57 s. 14)",
     "parts": ["0: level word John"] },
   { "sentence": "D09", "fact": "F12", "measure": "landing point after the tick", "reason": "connector lands 5.40 tall letters past the tick, past the relative's first ink; G5",

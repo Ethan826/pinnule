@@ -23,7 +23,7 @@ import Domain.Diagram (Baseline, Diagram(..))
 import Domain.Fragment (Crossing, Fragment)
 import Domain.Primitive (Drawing)
 import Domain.TextMetrics (MeasureErrors)
-import Features.Layout.Branch (partFragment)
+import Features.Layout.Branch (lineMeasure)
 import Features.Layout.ClauseLevel (clauseLevel)
 import Features.Layout.Failure (LayoutFailure, PlacementErrors)
 import Features.Layout.Line (lineOf)
@@ -67,7 +67,7 @@ layoutCrossings style (ClauseDiagram baseline) =
 -- | (`Features.Layout.ClauseLevel`, P3-T02b).
 clauseOf ∷ Style → Baseline → Either LayoutFailure Fragment
 clauseOf style baseline =
-  lineOf style baseline.role (const (partFragment style baseline.role))
+  lineOf style baseline.role (lineMeasure style baseline.role)
     baseline.first
     baseline.rest >>= clauseLevel style baseline.role
 

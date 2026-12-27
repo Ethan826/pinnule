@@ -27,7 +27,7 @@ import Domain.Fragment (Fragment, Pending(..), overlayAll)
 import Domain.Geometry (Point)
 import Domain.Grammar (Analysis)
 import Domain.TextMetrics (TextMetrics)
-import Features.Layout.Branch (partFragment)
+import Features.Layout.Branch (lineMeasure)
 import Features.Layout.Line (lineOf)
 import Features.Layout.PortRun (segmentFragment)
 import Features.Layout.Style (Style, strokeFor)
@@ -98,7 +98,7 @@ baselineOf analysis = do
 levelOf ∷ Style → Baseline → Either String Fragment
 levelOf style baseline = do
   measured ← lmap show
-    ( lineOf style baseline.role (const (partFragment style baseline.role))
+    ( lineOf style baseline.role (lineMeasure style baseline.role)
         baseline.first
         baseline.rest
     )
