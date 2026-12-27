@@ -1,6 +1,6 @@
 # Geometry from the print: design
 
-Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), G2d (`5695d71`) and G2e1, closing forks (`3dfd41d`); G2e2, ports, was closed as not needed on 2026-12-21; G3's procedure is approved (`2026-12-25-g3-forks-procedure.md`), G3 has landed in three parts, G3a (`aaed12d`), G3b for forks that only close (`ead8744`) and G3c for forks that open (`f24d95b`), and it moves the height at which arms turn steep, below, to 7.4 measured line to line.
+Approved by the owner, 2026-12-16. G0 has landed (`3eb6b2a`), G1 (`3a727fd`), G2a (`52328b1`), G2b (`98dce6c`), G2c (`ceef53e`) G4a, the figure for an adverb of the whole phrase (`37f4ee5`), G2d (`5695d71`) and G2e1, closing forks (`3dfd41d`); G2e2, ports, was closed as not needed on 2026-12-21; G3's procedure is approved (`2026-12-25-g3-forks-procedure.md`), G3 has landed in three parts, G3a (`aaed12d`), G3b for forks that only close (`ead8744`) and G3c for forks that open (`f24d95b`), and it moves the height at which arms turn steep, below, to 7.4 measured line to line. G4 is split further: G4c, a last modifier close beside the subject divider (`5f587f1`), has landed, G4b, joined modifiers, is next, and G4d, an earlier phrase passing under a later one, follows it.
 
 ## Intent
 
@@ -123,7 +123,10 @@ be one of the listed ones, and is passed to whatever needs it.
 | G2c | A preposition's tail past its object's line (A6), and the object's words and modifiers centered on that line (A5, A11) | those with a phrase change |
 | G2d | At least 0.5 tall letters of line beside each word, the divider 1/16 em clear of the last modifier's word, and every other line's words and modifiers centered between its dividers (A5, A11); the fidelity check gains A11 | all change |
 | G3 | Forks | forks change |
-| G4 | Joined modifiers and the adverb of a whole phrase | those change |
+| G4a | The figure for an adverb of a whole phrase | those change |
+| G4c | A subject's last modifier close beside the divider (F14); a group off center moves to the nearer side | those change |
+| G4b | Joined modifiers | those change |
+| G4d | An earlier phrase passing under a later one | those change |
 | G5 | Relative clauses: where connectors join, bent connectors, spread fork lines; the run of a line to its port without re-centering is removed, or refused by name (G2e2's closure) | those change |
 
 G1 to G5 will meet gates that pin today's drawings: the Phase 2 byte
