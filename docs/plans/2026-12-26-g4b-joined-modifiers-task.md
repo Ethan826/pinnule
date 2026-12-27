@@ -1,7 +1,7 @@
 # G4b: joined modifiers as the print draws them
 
-Draft, 2026-12-26, not yet approved by the owner. It holds the procedure and
-the task. Roles, by the owner's word of 2026-12-26: Claude implements and
+Draft of 2026-12-26, revised 2026-12-27 after its task review and G4c's landing.
+Not yet approved by the owner. It holds the procedure and the task. Roles, by the owner's word of 2026-12-26: Claude implements and
 makes the corrections; Codex reviews first and holds the gate.
 
 T is a tall letter (`Style.tallLetterOf`), an em is the font size, and a hair is
@@ -16,22 +16,26 @@ line, the last one too, though the dashed line ends at the last slant and
 nothing is in that word's way. An understood conjunction is "(and)" where the
 print has "x". Draw them as the *Key* does.
 
-G4 has three more parts, which this task leaves alone:
+Two parts of G4 stay out of this task:
 
-- G4c: a last modifier close beside the subject divider, its word under the
-  divider's end (F14).
 - G4d: an earlier phrase passing under a later one, so that the main line need
   not grow (C14, C15, H10).
 - A correlative on joined modifiers. The decoder refuses it because "no printed
   diagram shows" one. *Key* p. 104 prints "both great and small".
 
+G4c has landed (`5f587f1`). A subject's last modifier may stand close beside the
+divider, but a joined group ignores that until this task.
+
 ## The originals
 
-The design cites five diagrams. A search of the 112 scanned pages of the *Key*
+The design names four sentences and the research adds *Key* p. 44 s. 4. A search of the 112 scanned pages of the *Key*
 for level dashed lines, each hit viewed by eye, found 44 joined groups on
 pp. 10, 17, 22 to 24, 26, 33, 37, 38, 44 to 47, 53, 57 to 60, 62, 66, 67, 71, 74,
 83, 85 to 88, 94, 102, 104 and 112. A group whose dashes the scan breaks up could
-have been missed. The implementer needs no scan.
+have been missed. The implementer needs no scan. The coordinator holds the sheet
+of six originals beside today's drawings and the trial's (`g4b-proposed.png` in
+`~/Desktop/pinnule-state/geometry-design/g4/`), and shows it to the owner. The
+measurements are in `joined-measured.json` there.
 
 | Fact | Evidence |
 |---|---|
@@ -39,58 +43,85 @@ have been missed. The implementer needs no scan.
 | It stands about 1.5 T under the line's lower edge | 39 measured: median 1.53, 10th to 90th percentile 1.24 to 1.74 |
 | Each conjunction stands on the dashed line, in its own gap | all but p. 66 ("to go", "to throw", "to drown"), which has none |
 | An understood conjunction is "x" | pp. 33, 38, 44, 46, 60, 62, 71 |
-| Gaps in a group are about equal, whatever the conjunction | four groups with two measured gaps: 3.25 and 3.13, 3.13 and 3.48, 2.87 and 3.19, 3.32 and 3.25 T |
-| Slants stand about 3.25 T apart | 23 gaps: 2.87 to 4.26. A few groups of phrases are wider |
+| Gaps in a group are about equal, whatever the conjunction | the five groups with two measured gaps: 3.25 and 3.13 T (p. 33), 3.13 and 3.48 (p. 38), 2.87 and 3.19 (p. 44), 3.32 and 3.25 (p. 45), 3.15 and 3.00 (p. 87) |
+| Slants stand about 3.25 T apart. This describes the print and is not a target | 2.87 to 4.26 T, but for one group of phrases at 5.73 (p. 45) |
 | Every word but the last starts below the dashed line | all 44 |
 | The last word starts where it would if it were not joined | 43 of 44 by eye (p. 71's last slant holds an understood "x" far down it); ordinary words mostly 0.8 to 1.5 T along the slant, about 2.0 to 2.3 beside a divider, prepositions mostly 1.7 to 2.6 |
 
 ## The procedure
 
-1. **Depth.** The dashed line's center lies 1.5 T below the lower edge of the
-   line the group hangs from, rounded up. It lies lower only if a tall letter
-   standing on it would come within a hair of the descenders of the words on the
-   line above.
-2. **Labels.** Each conjunction stands on the dashed line with the gap every
-   level word keeps (3/32 em above the stroke's edge). It is measured by its
-   ink, as a fork's label is (`ForkWritten.labelOf`): a tall letter up, its own
-   descenders down. An understood conjunction is "x".
-3. **Gaps.** A gap's room is the greatest of three widths:
-   - what lets the label's ink keep a hair from both slants' strokes;
-   - what lets the label's ink keep a hair from the descenders of the next
-     conjunct's word, which reach back across that conjunct's slant;
-   - `spacingBetween`, the least distance between two neighboring slants.
+e is half the stroke of the line the group hangs from, taken from that line's
+own role, so it differs between a heavy and a light line. A leg has the branch's
+role, as `SlantSpacing.strokeEdge` has it today. g is the text gap of the dashed
+line's role (`textGapFor`), from the line's center to the letters' base.
 
-   Every gap of a group gets the largest room any of its gaps needs. Kennedy's
+1. **Depth.** The dashed line's center lies below the center of the line the
+   group hangs from by the greater of two depths:
+   - e + 1.5 T, the product rounded up;
+   - D + a hair + T + g, where D is how far the font's descent reaches below that
+     line's center: the descent less the line's text gap, and at least e. Under a
+     leg, which has no words, D is e.
+
+   D comes from the font and not from the words present, so the depth is the
+   same for every sentence. In EB Garamond the first depth is the greater.
+2. **Labels.** Each conjunction's base lies g above the dashed line's center. Its
+   box is as wide as its advance, a tall letter high, and as deep as the deepest
+   descender of its own text (`ForkWritten.labelOf` with ink). A descender
+   crosses the dashed line, as words cross the line they stand on. An understood
+   conjunction is "x".
+3. **The last conjunct is hung first**, from the line itself, exactly as it would
+   be if it were not joined, with the support it is given. So a lowered start
+   (`BesideDivider`) reaches a group that is a subject's last modifier. Its slant
+   is one stroke through the dashed line. A phrase keeps its ordinary junction
+   and tail. If a plain slant would end above the dashed line's lower edge, it is
+   lengthened to the first lattice step at or below that edge.
+4. **Gaps.** A gap's room is the greatest of:
+   - a: the left clearance, the label's advance and the right clearance, by which
+     the label's box keeps a hair from the strokes of both slants;
+   - b, for the last gap alone: the left clearance and the least distance past
+     every forbidden interval at which the label's box keeps a hair from every
+     shape and descender box of the last conjunct (`Descenders.forbiddenShifts`).
+     Every other conjunct's word and dependents lie below the dashed line;
+   - c: `spacingBetween`, the least distance between two neighboring slants.
+
+   Every gap of the group gets the largest room any of its gaps needs. Kennedy's
    fit may still widen one gap, as today, where the conjuncts' own content needs
-   it.
-4. **Conjuncts.** Each but the last hangs as today from the point where its
-   slant meets the lattice at or below the dashed line. The last hangs from the
-   line itself, exactly as it would unjoined. Its slant is one stroke.
-5. **The rest is today's.** Conjuncts are placed from the last to the first, and
+   it. In a gap wider than a and b ask for, half the extra room, rounded down,
+   goes to the left of the label.
+5. **The other conjuncts** hang as today, from the point where the slant meets
+   the lattice at or below the dashed line, with that line's lower edge as their
+   support.
+6. **The rest is today's.** Conjuncts are placed from the last to the first, and
    a phrase hangs as high as it stands clear (`CoordinationDepth`). The dashed
-   line is recorded as crossing its own conjuncts' slants alone.
+   line runs from the first slant to the last. It is recorded as crossing its own
+   conjuncts' slants alone, the last one as a single stroke.
 
 ## Claims, and what backs them
 
 | Claim | Backing |
 |---|---|
-| The drawing matches the print's arrangement | A trial build of steps 1, 2 and 4 and most of 3, beside six originals (`~/Desktop/pinnule-state/geometry-design/g4/trial.png`) |
-| All 14 ledger entries go: C12 (F14, F15, F17, F20, F21), C13 and C14 | `scripts/fidelity.mjs` on the trial |
-| C12's F14 entry goes without being fixed | The last slant stands 2.6 T before the divider, so the check makes no F14 measurement. G4c owes the fix |
-| The middle rule of step 3 is needed | In the trial, which lacks it, the "j" of "The young yet jaded jury slept" comes close to "yet" |
+| The drawing matches the print's arrangement | The sheet of six originals. It shows a trial on the landed G4c that has the procedure without b, without the lengthened slant, and with labels boxed to the base line only |
+| The 14 ledger entries for C12, C13 and C14 go, and two stay | `scripts/fidelity.mjs` on that trial with a trial reading of unbroken slants |
+| Five measurements disappear, 816 to 811 | The same run. Three are the weight (F18) of a last slant's second stroke, which no longer exists. Two are C12's F14 |
+| C12's F14 entry goes because nothing measures it any more | See ruling 4 |
+| Nine analyses change: C12 to C15, H06, H10 and the three coordinated gallery examples | All 104 rendered before and after. Ruling 2 changes none of them |
+| A joined group takes G4c's close line | In the trial, C12 with "nerves" or "men" for "powers" has its divider 0.95 T from the last slant |
+| Width b is needed | In an earlier trial without it, the "j" of "The young yet jaded jury slept" came close to "yet" |
+| No other conjunct reaches above the dashed line | Argument: its word starts below that line, and its descenders and dependents lie lower still. The generated tests must confirm it |
+| A last slant seldom needs lengthening | The dashed line crosses at about 1.74 T along the slant, and an ordinary word starts at about 1 T. Even "a" beside a divider passes it by 6 px |
 | Nothing overlaps | Unproved. The generated tests must show it |
 
 ## Restrictions
 
 | Restriction | Why thought harmless |
 |---|---|
-| All gaps of a group are equal before the fit | The four groups measured differ by at most 0.35 T |
+| All gaps of a group are equal before the fit | The five groups measured differ by at most 0.35 T |
 | A long conjunction widens every gap | No original has one |
 | The room for descenders above is taken from the font, whatever the words are | It keeps the depth the same for every sentence, and in EB Garamond 1.5 T already covers it |
 
 ## What exists today
 
-Checked against `a23c8e5`.
+Checked against `5f587f1`.
 
 - `CoordinationSpacing` derives every depth from `labelTop`, the drop of an
   ordinary slant's word, and from the font's full ascent and descent.
@@ -101,55 +132,108 @@ Checked against `a23c8e5`.
   and so does `Complements.attributesFork`: "The road was long, dry, and dusty"
   still prints "(and)", against the owner's ruling of 2026-12-16 that every fork
   uses "x". G3c missed that caller.
-- `scripts/fidelity-attach.mjs` counts a slant as joined only if one of its
-  strokes ends where the dashed line is. An unbroken last slant fails this.
+- The fidelity check reads a joined slant from its joint, where its two strokes
+  meet. Three places use it: `sceneOf` finds a dashed line by two joints on it
+  (`fidelity-scene.mjs`), `attached` marks a slant as joined
+  (`fidelity-attach.mjs`), and `matchJoined` finds a group's members and counts
+  its gaps (`fidelity-match.mjs`). An unbroken last slant has no joint, so a group
+  of two is lost entirely.
+- `CoordinationChecks.dashedFaults` compares the dashed line with each label's
+  full font box. A label standing on the line at the usual gap would fail.
 
 ## Rulings
 
-1. (Coordinator) The procedure above is what to build.
+1. (Coordinator) The procedure above is what to build. Three of its choices have no
+   measurement behind them, and the owner approves them with the task: equal gaps
+   when a conjunction is long, a depth that allows for the font's descent, and a
+   slant lengthened to reach the dashed line.
 2. (Owner, 2026-12-16) An understood conjunction is "x", on complements' forks
-   too. One function writes it for every caller.
-3. (Owner to approve: it changes a gate) In the fidelity check a slant is also
-   joined if an end of the dashed line lies on it within `touchTolerance`. The
-   recognition by a break stays. No target, bound or tolerance changes.
-4. (Coordinator) No F14 target changes. The C12 F14 entry is removed because the
-   check asks for it, and G4c's task will add a sentence where F14 is measured.
-5. (Coordinator) Drawings without joined modifiers or a compound complement with
-   an understood conjunction stay byte for byte.
+   too. One function writes it for every caller. The appositives' own "(" stays.
+3. (Owner to approve: it changes a gate) The fidelity check reads a slant as joined
+   to a level stroke if the slant has a joint on it, as today, or if an end of
+   the stroke lies on the slant within `touchTolerance`, below the slant's top. One
+   function returns the slants joined to a stroke, each once. All three places
+   named above use it. A stroke that meets two or
+   more slants this way is a dashed line only if at least one of them has a joint
+   on it, so a leg between two slants is not taken for one. A join line drawn
+   solid is still found, so that F15 reports it. No target, bound or tolerance
+   changes.
+4. (Owner to approve: a measurement is lost) C12's F14 is no longer measured. The
+   "p" of "powers" moves its group 0.37 T to the left. The first slant then stands
+   at its least distance from the line's end, 0.70 T, and the last one 1.45 T from
+   the divider, past the 1.2 T that G4c allows and F14 can read. A move to the
+   right would put the group 0.45 T off center, over A11's limit of 0.4. C08 keeps
+   both F14 measurements.
+5. (Owner to approve: it changes a test's oracle) `dashedFaults` compares a dashed
+   line with its own conjunctions by their letters' boxes, a tall letter up from
+   the base and no descent. A line owns a conjunction if its base lies exactly the
+   text gap above that line and its advance lies between the line's ends. The
+   general clearance oracle compares those conjunctions with everything else by
+   their ink (`Test.Metrics.inkMetrics`). Every other label keeps its full box, and
+   every other stroke is compared as today.
+6. (Coordinator) Drawings without joined modifiers or a compound complement with
+   an understood conjunction stay byte for byte. The gallery's compound
+   complement has a written "and" and is the control for ruling 2.
+7. (Coordinator) `test/fixtures/p2-t05-svg-baseline.json` holds SHA-256 hashes that
+   the sandbox may not be able to compute. If so, list the stale entries in the
+   handoff. The coordinator refreshes them, and the step still counts as complete.
+
+## Task review
+
+Codex reviewed `8204861` (2026-12-26, `my4r723u-eehehg`, F1 to F8) and asked for
+changes. All are taken up: F1 in ruling 3, F2 in step 3, F3 in ruling 5, F4 in
+ruling 4, F5 in steps 1, 2 and 4, F6 in the tests, F7 under the originals, and F8
+in the lists of tests and documents.
 
 ## Tests
 
+Use an odd T somewhere, so that rounding shows. "Exactly" means one unit either way
+fails.
+
 | Fact | A counterexample the test must catch |
 |---|---|
-| The dashed line's center is 1.5 T under the line's lower edge, on a heavy and on a light line | today's depth; 1.5 T from the line's center |
-| It moves down when the font's descenders need it, and by no more | a font record with deep descenders and the depth fixed at 1.5 T |
-| The last conjunct's word, slant and object stand where they would unjoined | the last conjunct hung under the dash |
-| Each other word clears the dashed line's stroke | a word started as an ordinary one |
-| All gaps are equal for "x" and "and" with short words | each gap by its own label |
-| A label keeps a hair from the next word's descenders ("yet", "jaded") | the second width of step 3 left out |
-| Labels, slants, words and the dashed line stay clear in generated groups of 2 to 4 conjuncts, with phrases, nested groups and descending conjunctions | step 3 with any one of its widths left out |
-| An understood conjunction is "x" on joined modifiers and on a compound complement | "(and)" |
-| The check reads an unbroken last slant as joined | the reading of today |
-| The check does not read a slant as joined when the dashed line stops short of it by more than the tolerance | a reading by nearness alone |
+| The dashed line's center lies exactly e + 1.5 T down, on a heavy and on a light line, with a slant of another weight | today's depth; e taken from the slant's or the heaviest stroke; the product rounded down |
+| With deep descenders it lies exactly at the second depth, for words with and without descenders | the first depth kept; one unit more; a depth that depends on the words |
+| A label's base lies exactly g above the dashed line's center, and its box is its ink | the font's full ascent or descent |
+| The last conjunct's word, slant and object stand where they would unjoined, for a word and for a phrase, measured from its attachment | the last conjunct hung under the dashed line; its slant split there |
+| A last slant too short to reach the dashed line ends at the first step at or below its lower edge; a longer one is unchanged | no lengthening; one step more; every last slant lengthened |
+| A group that is a subject's last modifier takes the close line, its last word at the lowered start and its other words where they were | the start not passed on; every conjunct lowered |
+| Each earlier word starts exactly where today's rule puts it under the new dashed line | one lattice step lower |
+| All gaps equal the largest room, exactly, with "x" and "and" | each gap by its own label; any extra width |
+| Each of the widths a, b and c decides the gap in a fixed case of its own | each left out in turn |
+| "yet" keeps a hair from the "j" of "jaded", measured between their placed boxes | width b left out, shown to leave less than a hair |
+| A dependent of the last conjunct keeps a hair from the label | b measured against the word alone |
+| A label in a gap the fit widens is centered in the extra room, and clear | the label left at its least distance |
+| Labels, slants, words and the dashed line stay clear in generated groups of 2 to 4 conjuncts, with phrases, nested groups and descending words and conjunctions, in both metrics; the case of five conjuncts stays | step 4 with any one of its widths left out |
+| An understood conjunction is "x" on joined modifiers and, separately, on a compound complement ("The road was long, dry, and dusty"); a written one keeps its text | "(and)" from either caller; "x" for every conjunction |
+| The check measures a group of two and one of three with an unbroken last slant, gaps included, and one with every slant split | the reading of today; a slant with a joint and an end counted twice |
+| A dashed line whose end lies just inside the tolerance of the last slant is read, and just outside is not; nor is one that meets only the slant's extension | nearness to the endless line; a changed tolerance |
+| A leg between two slants is not a dashed line, and a solid join line is still reported by F15 | ruling 3 without its condition on joints; only dashed strokes looked at |
+| The oracle passes a conjunction on its own line, and reports one a unit too low, another group's conjunction, a level word that is no conjunction, and a planted stroke | every label exempt; every label on the line's height exempt |
 
 Existing tests that must change, because they pin today's drawing:
-`LayoutCoordinatedSpacing`; the oracles in `CoordinatedNested`,
-`CoordinatedContext`, `LayoutCoordinatedDepth` and `LayoutCoordinatedOracles`
-that hang every conjunct under the dash; `NotationCoordinated`; and the kept
-drawings, hashes and gallery files of C12 to C15, H06, H10 and the three
-coordinated gallery examples. List any other in the handoff with its reason.
-Never loosen a bound or delete a case.
+`LayoutCoordinated`, `LayoutCoordinatedSpacing`, `LayoutCoordinatedCrossings` (six
+split strokes become five), `LayoutPrintObjects` (C12's distances),
+`CoordinatedDrawings` (it finds the first conjunct by its upper stroke's size); the
+oracles in `CoordinatedNested`, `CoordinatedContext`, `LayoutCoordinatedDepth` and
+`LayoutCoordinatedOracles` that hang every conjunct under the dashed line;
+`NotationCoordinated` and `Domain.DiagramLabels` ("(and)"); and the kept drawings,
+hashes and gallery files of the nine analyses above. The generator's alphabet
+(`LayoutGenerators`) has no descenders and must gain some. List any other in the
+handoff with its reason. Never loosen a bound or delete a case.
 
 ## Steps
 
 1. Load `test-first`, `purescript-gotchas`, `purescript-rows-and-newtypes` and
    `readable-functional-code`. Load `gate-integrity` before ruling 3.
-2. Do ruling 3 first, with its two cases and its mutant.
+2. Do ruling 3 first, with its cases and mutants, then ruling 5.
 3. Do ruling 2.
-4. Build the spacing, then the hanging, then the drawing.
+4. Build the spacing, then the hanging, then the drawing, then the lengthened
+   slant.
 5. Remove the 14 ledger entries. `departures-start.json` stays as it is.
-6. Correct the notation reference and the module headers this makes stale. Run
-   `npm run gallery` and `npm run format`.
+6. Correct the notation reference, the grammar primer (its text and the alt text of
+   the coordinated adjectives), the gallery README and the module headers this
+   makes stale. Run `npm run gallery` and `npm run format`.
 
 ## Rules
 
@@ -163,7 +247,8 @@ Never loosen a bound or delete a case.
 
 - `npm run format` leaves nothing to change, `npm run check` and `npm run test`
   pass, and `npm run test:slow` passes, run once before the handoff.
-- `fidelity` reports no finding for C12, C13 or C14.
+- `fidelity` reports no finding, and the handoff compares its measurement keys
+  before and after. Only the five named above may disappear.
 - The handoff lists every changed drawing, each mutant with the assertion that
   caught it, and anything left undone. A step that stops early says so.
 
