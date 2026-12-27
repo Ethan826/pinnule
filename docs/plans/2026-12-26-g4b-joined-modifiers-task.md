@@ -1,7 +1,6 @@
 # G4b: joined modifiers as the print draws them
 
-Draft of 2026-12-26, revised 2026-12-27 after its task review and G4c's landing.
-Not yet approved by the owner. It holds the procedure and the task. Roles, by the
+Approved by the owner, 2026-12-27, after two task reviews and G4c's landing. It holds the procedure and the task. Roles, by the
 owner's word of 2026-12-26: Claude implements and
 makes the corrections; Codex reviews first and holds the gate.
 
@@ -152,12 +151,12 @@ Checked against `5f587f1`.
 ## Rulings
 
 1. (Coordinator) The procedure above is what to build. Three of its choices have no
-   measurement behind them, and the owner approves them with the task: equal gaps
+   measurement behind them, and the owner approved them on 2026-12-27: equal gaps
    when a conjunction is long or descends, a depth that allows for the font's
    descent, and a slant lengthened to reach the dashed line.
 2. (Owner, 2026-12-16) An understood conjunction is "x", on complements' forks
    too. One function writes it for every caller. The appositives' own "(" stays.
-3. (Owner to approve: it changes a gate) The fidelity check reads a slant as joined
+3. (Owner, 2026-12-27; it changes a gate) The fidelity check reads a slant as joined
    to a level stroke if the slant has a joint on it, as today, or if an end of
    the stroke lies on the slant within `touchTolerance`, below the slant's top. One
    function returns the slants joined to a stroke, each once. All three places
@@ -166,7 +165,7 @@ Checked against `5f587f1`.
    on it, so a leg between two slants is not taken for one. A join line drawn
    solid is still found, so that F15 reports it. No target, bound or tolerance
    changes.
-4. (Owner to approve: a measurement is lost) C12's F14 is no longer measured. The
+4. (Owner, 2026-12-27; a measurement is lost) C12's F14 is no longer measured. The
    "p" of "powers" moves its group 0.36 T to the left. The first slant then stands
    at its least distance from the line's end, 0.70 T, and the last one 1.41 T from
    the divider. That is past the 1.2 T that G4c allows, so the ordinary line
@@ -174,7 +173,7 @@ Checked against `5f587f1`.
    is what F14 needs. In an earlier trial a move to the right put the group 0.45 T
    off center, over A11's limit of 0.4. Both F14 measurements of C08 must stay and
    pass.
-5. (Owner to approve: it changes a test's oracle) `Crossing` gains the conjunctions
+5. (Owner, 2026-12-27; it changes a test's oracle) `Crossing` gains the conjunctions
    layout stands on its line, as it has the slants of its line today. For the
    dashed line and in the bounds and general clearance oracles, a recorded
    conjunction is compared by its ink (`Test.Metrics.inkMetrics`), and with its own
