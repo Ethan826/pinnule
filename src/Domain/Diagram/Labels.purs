@@ -1,9 +1,9 @@
 -- | Every word a diagram writes, which is every label layout measures:
 -- | the words on each stretch of line, each modifier's and preposition's
--- | word, each fork's joiners, an understood one in its parentheses, and
--- | its correlative, and each coordinated modifiers' joiners the same
--- | way. Layout measures a stretch's words joined by spaces;
--- | this lists them one by one.
+-- | word, each fork's joiners, an understood one as "x", and its
+-- | correlative, and each coordinated modifiers' joiners the same way.
+-- | Layout measures a stretch's words joined by spaces; this lists them
+-- | one by one.
 module Domain.Diagram.Labels (diagramLabels) where
 
 import Prelude

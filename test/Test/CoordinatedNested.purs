@@ -192,4 +192,3 @@ innerAttachments drawn = Array.findMap nestedEnds drawn.crossings
     Just first, Just last | Just first /= outerStart → endsOf first last
     _, _ → Nothing
   endsOf first last = Just { first, last }
-
