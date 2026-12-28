@@ -28,7 +28,7 @@ import Domain.Diagram
 import Domain.Diagram.Appositive (closingLabel, openingLabel)
 
 -- | Every label of the diagram, in the order its structure gives them:
--- | "(and)" in "Anxious wives, sisters, and mothers wait." as well as
+-- | "x" in "Anxious wives, sisters, and mothers wait." as well as
 -- | "wives" and "Anxious" (P2-T04c finding F4).
 diagramLabels ∷ Diagram → Array String
 diagramLabels (ClauseDiagram baseline) = baselineLabels baseline

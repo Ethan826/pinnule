@@ -10,12 +10,15 @@
 -- | - "She spoke beneath Oz and softly": nothing to the right
 -- |   crosses "Oz"'s object, so the phrase hangs at its own step, exactly
 -- |   as when no lowering is ever asked;
--- | - C14 and C15: the first phrase is lowered, and its conjunct drawn
--- |   with its junction forced to the step chosen is the same drawing,
--- |   while one step higher (4 units up) the stated margin fails: its
--- |   extent no longer ends an em / 16 before the next conjunct's in
--- |   every band at the gap's least width, so Kennedy's fit moves it
--- |   left and the dashed line grows.
+-- | - the corridor and "I sat for apples and beside me."
+-- |   (`Test.CoordinatedScanAnalyses`): the first phrase is lowered, and
+-- |   its conjunct drawn with its junction forced to the step chosen is
+-- |   the same drawing, while one step higher the stated margin fails:
+-- |   its extent no longer ends an em / 16 before the next conjunct's in
+-- |   every band at the gap's least width, so Kennedy's fit moves it left
+-- |   and the dashed line grows. C14's and C15's first phrases, which
+-- |   these cases stood for before G4b, now clear at their own step: the
+-- |   last phrase hangs from the line, above their objects.
 module Test.Features.LayoutCoordinatedDepth
   ( layoutCoordinatedDepthSpec
   ) where
@@ -58,11 +61,8 @@ import Features.Notation (diagrams)
 import JS.BigInt (BigInt)
 import Test.Analyses (adverb, analysisOf, clauseOf, phrase, validated, verb)
 import Test.Compounds (conjunction)
-import Test.CoordinatedAnalyses
-  ( heroOfTheBook
-  , sortOfGunpowder
-  , verbsCoordinated
-  )
+import Test.CoordinatedAnalyses (verbsCoordinated)
+import Test.CoordinatedScanAnalyses (corridor, smallCases)
 import Test.Deferred (deferred)
 import Test.DrawingShapes (segmentsOf)
 import Test.GaramondLayout (garamondSettings, withGaramond)
@@ -82,11 +82,14 @@ layoutCoordinatedDepthSpec =
       withFixed \style → unlowered style inOz
     it "hangs \"beneath Oz\" at its own step in EB Garamond" $ deferred \_ →
       withGaramond (garamondSettings unit) \_ style → unlowered style inOz
-    it "lowers C14's and C15's first phrase no further than it must" do
-      withFixed \style → for_ [ heroOfTheBook, sortOfGunpowder ] (least style)
+    it "lowers the corridor's and a small case's first phrase no further"
+      do
+        withFixed \style → for_ lowered (least style)
     it "lowers them no further than they must in EB Garamond" $ deferred \_ →
       withGaramond (garamondSettings unit) \_ style →
-        for_ [ heroOfTheBook, sortOfGunpowder ] (least style)
+        for_ lowered (least style)
+  where
+  lowered = [ corridor ] <> Array.take 1 smallCases
 
 -- | The fixed metric's style, or a failure, the check run when the test
 -- | runs.

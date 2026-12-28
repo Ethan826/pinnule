@@ -18,7 +18,7 @@ import Domain.Grammar.Coordination (Coordinated, Joiner)
 import Domain.Grammar.Head (headLabel)
 import Domain.Grammar.Modifier (AdjectivePhrase(..), AdverbPhrase(..))
 import Domain.Grammar.Possessive (Possessive(..), PossessiveModifier(..))
-import Features.Notation.Appositives (forkJoinerLabel, joinerLabel)
+import Features.Notation.Appositives (joinerLabel)
 import Prelude (map, (<$>))
 
 -- | A possessive on a `Secondary` slant, as an adjective is, each of its
@@ -73,4 +73,4 @@ gapWith
   → { joiner ∷ Joiner, item ∷ a }
   → { joiner ∷ String, conjunct ∷ Conjunct }
 gapWith conjunctOf gap =
-  { joiner: forkJoinerLabel gap.joiner, conjunct: conjunctOf gap.item }
+  { joiner: joinerLabel gap.joiner, conjunct: conjunctOf gap.item }

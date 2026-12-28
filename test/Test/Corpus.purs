@@ -18,7 +18,6 @@ import Data.Foldable (for_)
 import Data.FoldableWithIndex (forWithIndex_)
 import Data.Maybe (Maybe(..), maybe)
 import Data.String (Pattern(..), stripSuffix)
-import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
@@ -35,8 +34,9 @@ import Test.CorpusFiles
 import Test.CorpusReferences (Reference, references)
 import Test.CorpusTable (TableRow)
 import Test.Deferred (deferred)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
-import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
+import Test.CoordinationChecks (drawingFaults)
+import Test.CoordinationLayout (Checked, checkedAll)
+import Test.GaramondLayout (garamondSettings, withGaramond)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 
@@ -115,7 +115,7 @@ corpusSpec = describe "the Phase 2 corpus" do
         withGaramond (garamondSettings unit) \metrics style →
           for_ references \reference →
             either (failedFor reference) (faultless metrics reference)
-              (drawnAll style reference.analysis)
+              (checkedAll style reference.analysis)
   it "writes each drawing to .build/corpus as pinnule render draws it" do
     liftEffect (mkdir' drawingDirectory { recursive: true, mode: perms })
     for_ references writeDrawings
@@ -135,14 +135,14 @@ drawnAsKept directory id = do
   kept ← readText (directory <> "/" <> id <> ".svg")
   { id, drawn } `shouldEqual` { id, drawn: Right [ kept ] }
 
--- | Every drawing of the reference has no bounds or clearance fault.
-faultless ∷ TextMetrics → Reference → Array Drawing → Aff Unit
+-- | Every drawing of the reference has no bounds, clearance or dashed-line
+-- | fault, each oracle told the crossings layout recorded.
+faultless ∷ TextMetrics → Reference → Array Checked → Aff Unit
 faultless metrics reference drawings =
   { id: reference.id, faults: Array.concatMap faultsOf drawings }
     `shouldEqual` { id: reference.id, faults: [] }
   where
-  faultsOf drawing = boundsFaults metrics drawing
-    <> clearanceFaults metrics (garamondSettings unit).textGap drawing
+  faultsOf = drawingFaults metrics (garamondSettings unit).textGap
 
 failedFor ∷ Reference → String → Aff Unit
 failedFor reference reason = fail (reference.id <> ": " <> reason)

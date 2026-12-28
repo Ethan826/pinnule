@@ -7,6 +7,7 @@ module Test.CoordinationLayout
   ( Checked
   , checkedAll
   , checkedFixed
+  , checkedOf
   ) where
 
 import Prelude

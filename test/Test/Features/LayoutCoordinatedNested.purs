@@ -22,10 +22,9 @@ import Domain.Grammar (Analysis)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Aff (Aff)
 import Test.CoordinatedNested (nested, nestedInCompound)
-import Test.CoordinationChecks (dashedFaults)
+import Test.CoordinationChecks (coordinatedFaults)
 import Test.CoordinationLayout (Checked, checkedAll, checkedFixed)
 import Test.Deferred (deferred)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
 import Test.GaramondLayout (garamondSettings, withGaramond)
 import Test.LayoutFixtures (fixtureSettings)
 import Test.Metrics (referenceMetrics)
@@ -62,6 +61,4 @@ faultless analysis faults = either fail found
 -- | Bounds, clearance and dashed-line faults, under the metrics and the
 -- | text gap.
 faultsOf ∷ TextMetrics → Units → Checked → Array String
-faultsOf metrics textGap checked = boundsFaults metrics checked.drawing
-  <> clearanceFaults metrics textGap checked.drawing
-  <> dashedFaults metrics checked.crossings checked.drawing
+faultsOf = coordinatedFaults

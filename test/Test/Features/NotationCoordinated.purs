@@ -2,8 +2,8 @@
 -- | 2): validation counts a written joiner and not an understood one, and
 -- | notation hangs a coordination as one `Coordination` branch among the
 -- | word's other modifiers, each conjunct the branch it would be alone, an
--- | understood joiner labeled "(and)", and every word in the diagram's
--- | labels.
+-- | understood joiner labeled "x" (owner, 2026-12-16), and every word in
+-- | the diagram's labels.
 module Test.Features.NotationCoordinated (notationCoordinatedSpec) where
 
 import Prelude
@@ -55,7 +55,7 @@ notationCoordinatedSpec = describe "coordinated modifiers, notation" do
               , joinerRole: Connector
               , first: slant "mental"
               , rest: NonEmptyArray.cons'
-                  { joiner: "(and)", branch: slant "moral" }
+                  { joiner: "x", branch: slant "moral" }
                   [ { joiner: "and", branch: slant "muscular" } ]
               }
           ]
@@ -69,13 +69,13 @@ notationCoordinatedSpec = describe "coordinated modifiers, notation" do
               { joiner: "and", branch: slant "presumptuously" }
           }
       ]
-  it "labels every word of C12 and its joiners, \"(and)\" included"
+  it "labels every word of C12 and its joiners, the understood one as x"
     $ deferred \_ →
         labelsOf mentalMoralMuscular `shouldEqual` Right
           [ "powers"
           , "The"
           , "mental"
-          , "(and)"
+          , "x"
           , "moral"
           , "and"
           , "muscular"

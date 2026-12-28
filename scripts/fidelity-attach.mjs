@@ -11,6 +11,7 @@ import { degreesFromLevel, distance, distanceToSegment, isNear,
 import { nameOfText } from "./fidelity-frames.mjs"
 import { nameOfSegment, onChain, onLine } from "./fidelity-strokes.mjs"
 import { figuresOf, uprightSides } from "./fidelity-figures.mjs"
+import { slantsJoinedTo } from "./fidelity-joins.mjs"
 
 const near = (a, b) => isNear(a, b, touchTolerance)
 const leftEnd = (line) => ({ x: line.left, y: line.y })
@@ -218,8 +219,8 @@ export const attached = (scene) => {
   for (const chain of wordChains) {
     chain.hang = hangOf(chain, { triangles: scene.triangles, figures, lines,
       legs })
-    chain.joined = chain.joints.some((joint) => scene.joinedDashed.some(
-      (dashed) => distanceToSegment(joint, dashed.segment) <= touchTolerance))
+    chain.joined = scene.joinedDashed.some((dashed) =>
+      slantsJoinedTo(dashed.segment, [chain]).length > 0)
     if (chain.hang === null) {
       errors.push(`${nameOfText(chain.words[0])} hangs from nothing`)
     }

@@ -38,7 +38,9 @@ import Domain.Primitive (Drawing, Segment)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
-import Test.DrawingChecks (clearanceFaults)
+import Test.CoordinationChecks (dashedFaults)
+import Test.CoordinationLayout (checkedOf)
+import Test.DrawingChecks (clearanceFaultsWith)
 import Test.LayoutDiagrams (clause, isLevel, labelsOf, segmentsOf, slotOf)
 import Test.LayoutFixtures (laidOut)
 import Test.LayoutLegChecks (labelNamed, ownSlant)
@@ -90,10 +92,17 @@ drawnWith inks diagram = styleWith inks >>= drawn
   where
   drawn style = laidOut style diagram
 
+-- | The clearance and dashed-line faults of the diagram drawn with the
+-- | inks, each oracle told the crossings layout recorded.
 faultsOf ∷ Array (Tuple String Ink) → Diagram → Either String (Array String)
-faultsOf inks diagram =
-  clearanceFaults (descendingMetrics inks) (fromInt 225) <$> drawnWith inks
-    diagram
+faultsOf inks diagram = faultsIn <$> (styleWith inks >>= crossed)
+  where
+  metrics = descendingMetrics inks
+  crossed style = checkedOf style diagram
+  faultsIn checked =
+    clearanceFaultsWith checked.crossings metrics (fromInt 225)
+      checked.drawing
+      <> dashedFaults metrics (fromInt 225) checked.crossings checked.drawing
 
 -- | Where each slant hanging from the baseline attaches, left to right.
 hangingXs ∷ Drawing → Array BigInt

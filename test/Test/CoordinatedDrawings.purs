@@ -33,7 +33,7 @@ type Phrases =
   }
 
 -- | C14: how many slants the dashed line joins from the line, how far
--- | apart they stand (the least gap for "and", 1672 + 2880 - 128, so the
+-- | apart they stand (the least gap for "and", 980 + 2880 + 0, so the
 -- | first object passes under the second slant rather than pushing the
 -- | slants apart); whether "land"'s horizontal clears every stroke on the
 -- | right slant's line, and lies below that slant's foot and below
@@ -70,14 +70,15 @@ reachOf word drawing = do
   where
   leavingFrom leaving = Array.filter leaving (segmentsIn drawing)
 
--- | The x of the first slant whose upper stretch runs 535 steps down to
--- | the dashed line, (1605, 2140), from the line at 0.
+-- | The x of the first slant whose upper stretch runs 32 steps down from
+-- | the line at 0 to the lattice point at or below the dashed line's
+-- | center, 1755 down: (32 × 33, 32 × 56).
 firstConjunct ∷ Drawing → Int
 firstConjunct drawing = fromMaybe 0 (minimum (map startOf uppers))
   where
   uppers = Array.filter isUpper (segmentsIn drawing)
   isUpper segment = startsOnLine segment && runOf segment == upperRun
-  upperRun = { x: 1287, y: 2184 }
+  upperRun = { x: 1056, y: 1792 }
   startOf segment = whole (xOf segment.from)
 
 -- | The x of the first upright stroke that crosses the line at 0: the

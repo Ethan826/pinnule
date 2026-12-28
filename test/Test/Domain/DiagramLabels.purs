@@ -15,7 +15,9 @@ import Data.Maybe (Maybe(..))
 import Data.String (Pattern(..), split)
 import Domain.Diagram.Labels (diagramLabels)
 import Domain.Grammar (Analysis, Sentence(..))
-import Domain.Grammar.Coordination (Joiner(..))
+import Domain.Grammar.Complement (Complement(..))
+import Domain.Grammar.Coordination (Compound(..), Joiner(..))
+import Domain.Grammar.Modifier (NounModifier(..))
 import Domain.Primitive (Primitive(..))
 import Effect.Aff (Aff)
 import Features.Layout.Style (Style)
@@ -39,7 +41,21 @@ import Test.CorpusAnalyses
   , veryKindly
   , veryQuietly
   )
-import Test.Compounds (coordinatedOf, partOf, predicateOf, single, understood)
+import Test.ComplementAnalyses
+  ( adjectiveOf
+  , complementedOf
+  , oneClause
+  , partWith
+  )
+import Test.ComplementGallery (roadLongAndDusty)
+import Test.Compounds
+  ( conjunction
+  , coordinatedOf
+  , partOf
+  , predicateOf
+  , single
+  , understood
+  )
 import Test.CoordinatedAnalyses (mentalMoralMuscular)
 import Test.Deferred (deferred)
 import Test.GaramondLayout (drawnWith, garamondSettings, withGaramond)
@@ -82,9 +98,16 @@ diagramLabelsSpec = describe "Domain.Diagram.Labels" do
   it "draws x on a fork that opens and closes" $ deferred \_ →
     joinerMarks (joinedPredicates "James reads, recites poems." (Just "poems"))
       `shouldEqual` Right [ [ "x" ] ]
-  it "writes the understood conjunction on joined modifiers in parentheses"
+  it "writes the understood conjunction on joined modifiers as x"
     $ deferred \_ →
-        joinerMarks mentalMoralMuscular `shouldEqual` Right [ [ "(and)" ] ]
+        joinerMarks mentalMoralMuscular `shouldEqual` Right [ [ "x" ] ]
+  it "writes x on a compound complement, and a written \"and\" as written"
+    $ deferred \_ →
+        conjunctionsOf roadLongDryAndDusty `shouldEqual` Right
+          [ [ "and", "x" ] ]
+  it "writes the gallery's compound complement's \"and\" as written"
+    $ deferred \_ →
+        conjunctionsOf roadLongAndDusty `shouldEqual` Right [ [ "and" ] ]
   where
   gapText _ =
     (gapWith conjunct { joiner: Understood "and", item: "John" }).joiner
@@ -100,6 +123,36 @@ joinerMarks analysis = map (map marks) (drawn fixtureSettings analysis)
   marks drawing = Array.filter understoodMark
     (Array.mapMaybe drawnText drawing.primitives)
   understoodMark text = text == "x" || text == "(and)"
+
+-- | Every conjunction each drawing writes, understood or not, sorted.
+conjunctionsOf ∷ Analysis → Either String (Array (Array String))
+conjunctionsOf analysis = map (map marks) (drawn fixtureSettings analysis)
+  where
+  marks drawing = Array.sort
+    (Array.filter conjunctionMark (Array.mapMaybe drawnText drawing.primitives))
+  conjunctionMark text = Array.elem text [ "x", "(and)", "and" ]
+
+-- | "The road was long, dry, and dusty.": a compound complement with an
+-- | understood conjunction, then a written one.
+roadLongDryAndDusty ∷ Analysis
+roadLongDryAndDusty = oneClause "The road was long, dry, and dusty."
+  (phrase "road" [ Article "The" ])
+  ( complementedOf
+      ( Single
+          ( partWith { words: NonEmptyArray.singleton "was", modifiers: [] }
+              Nothing
+              (Just (Subjective attributes))
+          )
+      )
+      Nothing
+      Nothing
+      []
+  )
+  where
+  attributes = coordinatedOf Nothing (adjectiveOf "long" [])
+    ( NonEmptyArray.cons' (understood "and" (adjectiveOf "dry" []))
+        [ conjunction "and" (adjectiveOf "dusty" []) ]
+    )
 
 joinedPredicates ∷ String → Maybe String → Analysis
 joinedPredicates sentence object = analysisOf sentence []

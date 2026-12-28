@@ -84,8 +84,11 @@ Scan checks done:
     closed).
   - Coordinated modifiers (C12 on HL p. 39, C13 on *Key* p. 45): the
     slants stand side by side under the word, a dotted line crosses
-    between neighboring slants a little below the word's line, and each
-    conjunction ("x" if understood) is written above it in its gap. In
+    from the first slant to the last about one and a half tall letters
+    below the word's line (G4b), and each conjunction ("x" if
+    understood) stands on it in its gap. The last slant is one stroke
+    from the line through the dotted line, its word where it would start
+    unjoined; the others' words start below the dotted line. In
     C12 "The" hangs apart, outside the dotted line, so the article is
     not shared by a coordination; it is an ordinary modifier of
     "powers".
@@ -237,8 +240,7 @@ list and the references on 2026-12-05.
 | Shared modifier on a compound predicate | S03 |
 | Shared modifier on a compound object | C19 |
 | Correlative | C11 |
-| Understood joiner, drawn "x" | C19 (subject and direct object), C23, S01, S02 |
-| Understood joiner, drawn "(and)" | C12 (joined modifiers) |
+| Understood joiner, drawn "x" | C12 (joined modifiers), C19 (subject and direct object), C23, S01, S02 |
 | Appositive, simple | C20, C21, C22 |
 | Appositive, compound | C23, S05 |
 | Possessive, simple | C20, C23, C25 |

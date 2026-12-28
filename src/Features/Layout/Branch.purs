@@ -36,7 +36,7 @@ import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Fork (ForkParts)
 import Features.Layout.ForkPlaced as ForkPlaced
 import Features.Layout.Parts as Parts
-import Features.Layout.Hanging (Hanging, branchRole, hungSlant)
+import Features.Layout.Hanging (Hanging, branchRole, hungSlantReaching)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Style (Style)
 import Features.Layout.ClauseLevel (dependentClause)
@@ -46,14 +46,13 @@ import Features.Layout.Lowering
   ( HangConjunct
   , Lowering
   , PrepareConjunct
+  , eachTime
+  , stepReach
   , unlowered
   )
 import Features.Layout.Phrase (Measures, hungPhrase, preparedPhrase)
 import Features.Layout.PortFloor (clausePort, portBelow)
-import Features.Layout.Precision
-  ( Precision
-  , withoutSteps
-  )
+import Features.Layout.Precision (Precision, withoutSteps)
 import Features.Layout.Slot
   ( SlotParts
   , centeredSlotFragmentWith
@@ -134,16 +133,18 @@ measuresOf within below =
 
 -- | Each conjunct of a coordination made ready, given each conjunct's
 -- | share of the steps (`Features.Layout.Within`): a phrase settled once
--- | and hung at each step tried with its objects kept (R2), any other
--- | hung once.
+-- | and hung at each step tried with its objects kept (R2), a slant hung
+-- | each time it is asked, as it is asked, any other hung once.
 preparedIn ∷ Within → Array Precision → PrepareConjunct
 preparedIn within shares index hanging branch = case branch of
   Phrase phrase → preparedPhrase measures within.style hanging phrase
+  Slant _ → pure (eachTime reaching)
   _ → hungOnce branch
   where
   conjunct = atPrecision within (conjunctPrecision within shares index)
   measures = measuresOf conjunct Nothing
   hungOnce other = unlowered <$> hangBelow Nothing conjunct hanging other
+  reaching lowering = hangBelow lowering conjunct hanging branch
 
 -- | A part on a line at y = 0 from the origin (`Features.Layout.Parts`).
 partMeasured
@@ -222,19 +223,20 @@ branchAt within roleOf attachment branch =
     OrdinaryStart → UnderWords within.lineRole
     LoweredStart → BesideDivider within.lineRole
 
--- | Any branch, hung as told, a phrase's object lowered as a coordination
--- | asks, if it does (P2-T04b ruling 4, R1), or beneath its clause's port
--- | floor (`Features.Layout.PortFloor`).
+-- | Any branch, hung as told, a phrase's object lowered and a slant
+-- | reaching as a coordination asks (P2-T04b ruling 4, R1; G4b), or a
+-- | phrase beneath its clause's port floor (`Features.Layout.PortFloor`).
 hangBelow
   ∷ Maybe Lowering → Within → Hanging → Branch → Either LayoutFailure Fragment
 hangBelow below within hanging branch = case branch of
-  Slant slant → hungSlant (hangBelow Nothing unhinted) within.style hanging
-    slant
+  Slant slant → hungSlantReaching dependent within.style reach hanging slant
   Phrase phrase → hungPhrase (phraseMeasures phrase) within.style hanging
     phrase
   Coordination coordination → coordinationHung within hanging coordination
   where
   unhinted = atPrecision within (withoutSteps within.precision)
+  dependent = hangBelow Nothing unhinted
+  reach = stepReach below
   phraseMeasures phrase =
     measuresOf within (portBelow within.portRequest.floor phrase below)
 

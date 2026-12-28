@@ -11,7 +11,6 @@
 -- | at the end of its line, it only opens.
 module Features.Notation.Appositives
   ( joinerLabel
-  , forkJoinerLabel
   , appositionOf
   ) where
 
@@ -39,18 +38,14 @@ import Domain.Grammar.Modifier
   , NounModifier
   )
 
--- | A written conjunction as written; an understood one in parentheses
--- | (owner decision 8).
+-- | A written conjunction as written; an understood one as x, on a fork,
+-- | a compound complement and joined modifiers alike, as the *Key*
+-- | prints it (p. 50 no. 12; pp. 33, 38, 44, 46, 60, 62, 71; owner,
+-- | 2026-12-16).
 joinerLabel ∷ Joiner → String
 joinerLabel joiner = case joiner of
   Conjunction word → word
-  Understood word → "(" <> word <> ")"
-
--- | Forks mark an understood conjunction with x, as in the *Key*,
--- | p. 50 no. 12.
-forkJoinerLabel ∷ Joiner → String
-forkJoinerLabel (Understood _) = "x"
-forkJoinerLabel joiner = joinerLabel joiner
+  Understood _ → "x"
 
 -- | The appositive of a noun drawn in the role given, whose part meets
 -- | its line on the sides given, each modifier hung by the function
@@ -82,7 +77,7 @@ forkOf branchOf role sides compound =
   }
   where
   gapOf gap =
-    { joiner: forkJoinerLabel gap.joiner
+    { joiner: joinerLabel gap.joiner
     , conjunct: conjunctOf branchOf gap.item
     }
 

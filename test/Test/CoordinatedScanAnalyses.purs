@@ -8,12 +8,14 @@ module Test.CoordinatedScanAnalyses
   ( corridor
   , wandered
   , smallCases
+  , joinedPhrases
   ) where
 
 import Prelude
 
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Maybe (Maybe(..))
+import Data.String (joinWith)
 import Domain.Grammar (Analysis)
 import Domain.Grammar.Modifier as Modifier
 import Test.Analyses
@@ -65,27 +67,35 @@ wandered = analysisOf sentence [] clause
 -- | the first's object, long enough to reach past the second's slant,
 -- | must pass below the second phrase, and its preposition is long enough
 -- | that its own step lies a short way above where it clears.
+-- | The four-letter first prepositions start their own step lower than
+-- | the three-letter ones, so their second preposition is longer, that
+-- | their scans still run past a band period now that the last phrase
+-- | hangs from the line itself (G4b).
 smallCases ∷ Array Analysis
 smallCases =
   [ twoPhrases "for" "apples" "beside" "me"
   , twoPhrases "off" "apples" "around" "us"
-  , twoPhrases "into" "apples" "beside" "me"
-  , twoPhrases "upon" "apples" "around" "us"
+  , twoPhrases "into" "apples" "alongside" "me"
+  , twoPhrases "upon" "apples" "underneath" "us"
   ]
 
 -- | "I sat" with the two phrases given, "and" between them.
 twoPhrases ∷ String → String → String → String → Analysis
-twoPhrases first firstObject second secondObject =
+twoPhrases = joinedPhrases "and"
+
+-- | "I sat" with the two phrases given, the joiner given between them.
+joinedPhrases ∷ String → String → String → String → String → Analysis
+joinedPhrases joiner first firstObject second secondObject =
   analysisOf sentence [] clause
   where
-  sentence = "I sat " <> first <> " " <> firstObject <> " and " <> second
-    <> " "
-    <> secondObject
-    <> "."
+  sentence =
+    joinWith " "
+      [ "I sat", first, firstObject, joiner, second, secondObject ]
+      <> "."
   clause = clauseOf (phrase "I" []) (verb "sat" []) Nothing
     [ verbsCoordinated (onVerb (prepPhrase first (phrase firstObject [])))
         ( NonEmptyArray.singleton
-            (conjunction "and" (onVerb (prepPhrase second object)))
+            (conjunction joiner (onVerb (prepPhrase second object)))
         )
     ]
   object = phrase secondObject []

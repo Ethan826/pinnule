@@ -50,12 +50,13 @@ import Domain.Extent
   )
 import Domain.Geometry (Box, Offset(..), Point, Units, displace)
 import Domain.Reserve (fitClear)
-import Domain.Primitive (Primitive, Segment)
+import Domain.Primitive (Label, Primitive, Segment)
 import Domain.Shear (Ray, ShelfInterval, moveRay, moveShelf)
 import Domain.Translation
   ( translatePrimitive
   , translateSegment
   , translateCornerPoint
+  , translateLabel
   , translatedBox
   )
 import JS.BigInt (BigInt)
@@ -117,9 +118,11 @@ instance Show Pending where
     <> show pending.clause
     <> ")"
 
--- | A coordination's dashed line and the stretches of its conjuncts'
--- | slants it crosses.
-type Crossing = { line ∷ Segment, slants ∷ Array Segment }
+-- | A coordination's dashed line, the stretches of its conjuncts' slants
+-- | it crosses, and the conjunctions standing on it, in order from the
+-- | left, whose descenders may cross it as a word's cross its line.
+type Crossing =
+  { line ∷ Segment, slants ∷ Array Segment, labels ∷ Array Label }
 
 -- | A fragment with no ports, rays, shelf or pending clauses.
 unconnected ∷ Drawn → Fragment
@@ -239,4 +242,5 @@ translateCrossing ∷ Offset → Crossing → Crossing
 translateCrossing offset crossing =
   { line: translateSegment offset crossing.line
   , slants: map (translateSegment offset) crossing.slants
+  , labels: map (translateLabel offset) crossing.labels
   }

@@ -543,8 +543,25 @@ have even gaps when their lines are bare. Content may deepen an
 individual gap in a stack of four or more. Labels beside an arm may
 slide toward the inner line to clear the stroke. An understood
 conjunction is written "x", as the *Key* writes it in C19 (scan page
-n59). Joined modifiers still write an understood conjunction in
-parentheses, "(and)".
+n59), and so on a compound complement and on joined modifiers.
+
+Joined modifiers (G4b; 44 groups found in the *Key*, among them pp. 33,
+38, 44, 45, 87) stand side by side, each on its own slant. One dashed
+line runs from the first slant to the last and no further, its center
+about 1.5 tall letters below the line's lower edge (39 measured, median
+1.53). Each conjunction stands on it, in its own gap, as a word on its
+line; the gaps of a group are about equal, whatever the conjunction.
+Every word but the last starts below the dashed line. The last starts
+where it would if it were not joined, its slant one stroke through the
+dashed line. Pinnule stands the dashed line's center half the line's
+stroke and 1.5 tall letters below the line's center, or deeper where a
+label's letters would otherwise come within a hair of the font's
+descent below the line; gives every gap the largest room any of them
+needs; and centers each label in the room left over. No original shows
+a last conjunct whose own word has a modifier ("young and very old");
+Pinnule hangs it below the dashed line as it hangs every other conjunct
+(owner's ruling R13, 2026-12-27). A modifier of a whole phrase hangs
+below its junction and does not count.
 
 An opening fork with a correlative or a relative clause pending on one
 of its lines keeps the earlier frame with heavy 3:4 arms. The

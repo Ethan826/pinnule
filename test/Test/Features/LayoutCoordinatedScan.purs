@@ -54,9 +54,9 @@ layoutCoordinatedScanSpec ∷ Spec Unit
 layoutCoordinatedScanSpec =
   describe "Features.Layout, coordinated phrases' least depth" do
     it "gives the corridor's first phrase the least step at the joiner gap" do
-      withFixed \style → firstClears style corridor false
+      withFixed \style → firstClears style corridor andRoom false
     it "widens the gap for in awe and takes the first step that clears it" do
-      withFixed \style → firstClears style wandered true
+      withFixed \style → firstClears style wandered orRoom true
     it "scans the corridor's phrase past a band period, reusing objects" do
       withFixed \style → either fail
         (_ `shouldEqual` [ true ])
@@ -86,11 +86,19 @@ smallSpans style analysis = do
   where
   inBound span = span > periodSteps && span <= smallSpan
 
--- | Each higher step fails at the width drawn. The three-letter joiner
--- | needs 4143 at the stated slope and fixed metric
--- | (LayoutCoordinatedSpacing works the glyph and stroke margins).
-firstClears ∷ Style → Analysis → Boolean → Aff Unit
-firstClears style analysis needsWidth = either fail assert do
+-- | The room "and" needs at the fixed metric, 980 + 2880 + 0, and "or",
+-- | 980 + 1920 + 0 (`Test.Features.LayoutCoordinatedSpacing` works the
+-- | clearances).
+andRoom ∷ Int
+andRoom = 3860
+
+orRoom ∷ Int
+orRoom = 2900
+
+-- | Each higher step fails at the width drawn, the joiner's room or, where
+-- | the phrase needs it, wider.
+firstClears ∷ Style → Analysis → Int → Boolean → Aff Unit
+firstClears style analysis room needsWidth = either fail assert do
   coordination ← onlyCoordination analysis
   laid ← laidOf style coordination
   faults ← scanFaultsAt style Nothing (hangingOf coordination) coordination
@@ -99,6 +107,6 @@ firstClears style analysis needsWidth = either fail assert do
   assert { laid, faults } = do
     let width = Array.head laid.gaps
     isJust (join (Array.head laid.steps)) `shouldEqual` true
-    map (_ >= fromInt 4143) width `shouldEqual` Just true
-    map (_ > fromInt 4143) width `shouldEqual` Just needsWidth
+    map (_ >= fromInt room) width `shouldEqual` Just true
+    map (_ > fromInt room) width `shouldEqual` Just needsWidth
     faults `shouldEqual` []

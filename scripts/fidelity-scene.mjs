@@ -17,6 +17,7 @@ import { chainsOf, forkPointsOf, lineOf, overlapsOf, segmentsOf,
   trianglesOf } from "./fidelity-strokes.mjs"
 import { attached, forkReach, withDashedLines }
   from "./fidelity-attach.mjs"
+import { joinsAGroup, slantsJoinedTo } from "./fidelity-joins.mjs"
 
 /** How far a slanted text's baseline may stand from its slant, above or
  * below, in tall letters: a word at or under its slant is still on it, and
@@ -75,9 +76,6 @@ const carrierOf = (frame, segments, units) => nearest(segments.filter(
   const reach = distanceToSegment(middle, segment)
   return reach <= standingReach * units.tall ? reach : null
 })
-
-const jointsOn = (segment, chains) => chains.flatMap((chain) => chain.joints)
-  .filter((joint) => distanceToSegment(joint, segment) <= touchTolerance)
 
 /** The box between a fork's point and its corners, `reach` wider on every
  * side, as its dashed line may stand that far off (forkReach, R20). */
@@ -148,15 +146,15 @@ export const sceneOf = (drawing, glyphs) => {
     words: slantedWords.filter(({ segment }) =>
       chain.segments.includes(segment)).map(({ frame }) => frame) }))
   const dashedIds = new Set(level.filter((segment) =>
-    jointsOn(segment, chains).length >= 2).map((segment) => segment.id))
+    joinsAGroup(slantsJoinedTo(segment, chains))).map((segment) =>
+    segment.id))
   for (const frame of frames.filter((one) => one.posture === "level")) {
     const line = standOn(frame, candidates, units)
     if (line === undefined) errors.push(`${nameOfText(frame)} on no line`)
     else line.texts.push(frame)
   }
   const joinedDashed = candidates.filter((line) =>
-    dashedIds.has(line.segment.id)).map((line) => ({ ...line,
-    joints: jointsOn(line.segment, chains) }))
+    dashedIds.has(line.segment.id))
   const lines = candidates.filter((line) => !dashedIds.has(line.segment.id) &&
     line.texts.length > 0)
   const rest = candidates.filter((line) => !dashedIds.has(line.segment.id) &&

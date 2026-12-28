@@ -23,6 +23,7 @@ module Features.Layout.Hanging
   , Hung
   , principalOf
   , hungSlant
+  , hungSlantReaching
   , dependentsFrom
   , pastLeg
   , branchRole
@@ -130,11 +131,24 @@ hungSlant
   → Hanging
   → { role ∷ Role, word ∷ String, dependents ∷ Array Branch }
   → Either LayoutFailure Fragment
-hungSlant hang style hanging slant = do
+hungSlant hang style hanging slant =
+  hungSlantReaching hang style (fromInt 0) hanging slant
+
+-- | The slant, as `hungSlant` hangs it, reaching at least the length
+-- | given: a joined group's last slant drawn through its dashed line
+-- | (`Features.Layout.CoordinationHanging`).
+hungSlantReaching
+  ∷ HangBranch
+  → Style
+  → Units
+  → Hanging
+  → { role ∷ Role, word ∷ String, dependents ∷ Array Branch }
+  → Either LayoutFailure Fragment
+hungSlantReaching hang style least hanging slant = do
   size ← measured (sizeOf style slant.word)
   hung ← dependentsFrom hang style (principalOf style ModifierWord hanging size)
     slant.dependents
-  withDependents style hanging slant.word size hung
+  withDependents style hanging slant.word size { hung, least }
 
 -- | Each dependent hung in turn below the ones before it.
 dependentsFrom
@@ -157,15 +171,15 @@ withDependents
   → Hanging
   → String
   → TextSize
-  → Hung
+  → { hung ∷ Hung, least ∷ Units }
   → Either LayoutFailure Fragment
-withDependents style hanging word size hung = overlayClear style
+withDependents style hanging word size { hung, least } = overlayClear style
   "a leg below the dependents"
   principal.anchors
   (NonEmptyArray.cons' principal hung.fragments)
   where
   extension = extensionOf style
-  reach = maybe (fromInt 0) (pastLeg extension) hung.lastSteps
+  reach = max least (maybe (fromInt 0) (pastLeg extension) hung.lastSteps)
   principal = slantAt style hanging reach word size
 
 -- | The next dependent, on its own leg, both in the principal's role.

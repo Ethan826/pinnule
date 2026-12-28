@@ -8,6 +8,7 @@ module Test.Program.EmbedFont (embedFontSpec) where
 
 import Prelude
 
+import Data.Foldable (foldl)
 import Data.Map as Map
 import Data.String (Pattern(..), Replacement(..), replace)
 import Data.Tuple (Tuple(..), fst)
@@ -66,15 +67,19 @@ embedFontSpec = describe "render --embed-font" do
             <> " embedded font does not cover\n"
         , exit: 1
         }
-  it "refuses an uncovered understood joiner as uncovered, with it" do
-    disk ← understoodOn <$> diskWithEmbedding <*> understoodJoiner
+  it "refuses an uncovered conjunction as uncovered, with it" do
+    disk ← joinerOn <$> diskWithEmbedding <*> joinedWith writtenJoiner
     outcomeOf disk [ "render", "u.json", "--embed-font" ]
       `shouldEqual`
         { stdout: ""
-        , stderr: "alternatives[0]: \"(日本)\" holds U+65E5, which the"
+        , stderr: "alternatives[0]: \"日本\" holds U+65E5, which the"
             <> " embedded font does not cover\n"
         , exit: 1
         }
+  it "draws an understood joiner it cannot cover as x, with it" do
+    disk ← joinerOn <$> diskWithEmbedding <*> joinedWith understoodJoiner
+    (outcomeOf disk [ "render", "u.json", "--embed-font" ]).exit
+      `shouldEqual` 0
   it "refuses that word as unmeasurable without the switch" do
     disk ← diskWithEmbedding
     outcomeOf (wordOn disk "日本") [ "render", "w.json" ]
@@ -165,18 +170,35 @@ wordOn disk word = Map.insert "w.json" (loveConquersWith withWord) disk
     , subject = nounPhrase word "noun" []
     }
 
--- | The gallery's joined modifiers with "日本" as their
--- | understood conjunction. The parenthesized word is drawn in full.
-understoodJoiner ∷ Aff String
-understoodJoiner = liftEffect do
+-- | The gallery's joined modifiers with each text given in place of one
+-- | of theirs.
+joinedWith ∷ Array (Tuple Pattern String) → Aff String
+joinedWith edits = liftEffect do
   text ← readTextFile UTF8 "docs/gallery/coordinated-adjectives.json"
-  pure (replace understood (Replacement "{ \"understood\": \"日本\" }") text)
+  pure (foldl edited text edits)
   where
-  understood = Pattern "{ \"understood\": \"and\" }"
+  edited text (Tuple pattern replacement) =
+    replace pattern (Replacement replacement) text
+
+-- | "日本" written as the conjunction of the second gap, in the sentence
+-- | as in the tree, drawn in full.
+writtenJoiner ∷ Array (Tuple Pattern String)
+writtenJoiner =
+  [ Tuple (Pattern "{ \"conjunction\": \"and\" }")
+      "{ \"conjunction\": \"日本\" }"
+  , Tuple (Pattern "moral, and muscular") "moral, 日本 muscular"
+  ]
+
+-- | "日本" as the understood conjunction of the first gap, drawn as x.
+understoodJoiner ∷ Array (Tuple Pattern String)
+understoodJoiner =
+  [ Tuple (Pattern "{ \"understood\": \"and\" }")
+      "{ \"understood\": \"日本\" }"
+  ]
 
 -- | The disk with `u.json` holding the analysis.
-understoodOn ∷ Disk → String → Disk
-understoodOn disk analysis = Map.insert "u.json" analysis disk
+joinerOn ∷ Disk → String → Disk
+joinerOn disk analysis = Map.insert "u.json" analysis disk
 
 exitFor ∷ Disk → Array String → String → Int
 exitFor disk switches word =

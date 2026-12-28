@@ -17,6 +17,7 @@ module Features.Layout.LineShapes
   ( boxPolygon
   , hangingSlants
   , modifierSlants
+  , straightOf
   ) where
 
 import Prelude
@@ -76,6 +77,17 @@ modifierSlants apexes height primitives = slantsOnFrom slants hanging hanging
   leavesTheLine segment = startsAt (toBigInt height) segment
     && not (Array.elem (xOf segment.from) (map toBigInt apexes))
 
+-- | A primitive's straight strokes: a segment, or a corner's two.
+straightOf ∷ Primitive → Array Segment
+straightOf primitive = case primitive of
+  SegmentPrimitive segment → [ segment ]
+  CornerPrimitive corner → bothOf (cornerSegments corner)
+  PolylinePrimitive path → polylineSegments path
+  LabelPrimitive _ → []
+  CurvePrimitive _ → []
+  where
+  bothOf parts = [ parts.first, parts.second ]
+
 -- | An arm and its reflection share a start when opening, or an end
 -- | when closing. Tucking preserves the reflection.
 forkArm ∷ Array Segment → Segment → Boolean
@@ -107,17 +119,6 @@ slantsOnFrom slants found frontier =
   next = Array.filter runsOn slants
   runsOn segment = Array.elem segment.from ends
     && not (Array.elem segment found)
-
--- | A primitive's straight strokes: a segment, or a corner's two.
-straightOf ∷ Primitive → Array Segment
-straightOf primitive = case primitive of
-  SegmentPrimitive segment → [ segment ]
-  CornerPrimitive corner → bothOf (cornerSegments corner)
-  PolylinePrimitive path → polylineSegments path
-  LabelPrimitive _ → []
-  CurvePrimitive _ → []
-  where
-  bothOf parts = [ parts.first, parts.second ]
 
 -- | Whether the stroke starts on the line at the height given.
 startsAt ∷ BigInt → Segment → Boolean

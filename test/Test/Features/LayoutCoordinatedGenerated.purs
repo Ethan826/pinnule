@@ -1,12 +1,14 @@
 -- | Bounds, clearance and the dashed lines' crossings over generated
 -- | analyses with coordinated modifiers (P2-T04b), each written as JSON v2
 -- | and decoded back, validated, turned into diagrams by notation and laid
--- | out, with the fixed metric and the fixtures' settings and with EB
--- | Garamond and the reference settings: coordinations of two to five
--- | adjectives, attributive nouns, adverbs and phrases, phrases nested in
--- | them, beside other modifiers (`Test.CoordinatedAnalysisGenerators`).
--- | Every sample pairs a random analysis with one whose coordinations both
--- | have five conjuncts.
+-- | out, with the fixed metric inked below the base (`Test.CoordinatedInk`)
+-- | and the fixtures' settings and with EB Garamond and the reference
+-- | settings: coordinations of two to five adjectives, attributive nouns,
+-- | adverbs and phrases, phrases nested in them, beside other modifiers
+-- | (`Test.CoordinatedAnalysisGenerators`). Every sample pairs a random
+-- | analysis with one whose coordinations both have five conjuncts. The
+-- | analyses with each feature forced are checked in
+-- | `Test.Features.LayoutCoordinatedForced`.
 module Test.Features.LayoutCoordinatedGenerated
   ( layoutCoordinatedGenerated
   ) where
@@ -27,13 +29,13 @@ import Test.CoordinatedAnalysisGenerators
   ( genCoordinated
   , genManyCoordinated
   )
-import Test.CoordinationChecks (dashedFaults, dashedLines)
-import Test.CoordinationLayout (Checked, checkedAll, checkedFixed)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
+import Test.CoordinatedInk (inkedMetrics, inkedStyle)
+import Test.CoordinationChecks (coordinatedFaults, dashedLines)
+import Test.CoordinationLayout (Checked, checkedAll)
+import Test.Features.LayoutCoordinatedForced (forcedChecks)
 import Test.Format.AnalysisOutcome (decodedAnalysis)
 import Test.GaramondLayout (garamondSettings, withGaramond)
 import Test.LayoutFixtures (drawn, fixtureSettings)
-import Test.Metrics (referenceMetrics)
 import Test.QuickCheck (Result, quickCheckGen', (===))
 import Test.QuickCheck.Gen (Gen, randomSample')
 import Test.Sampled (SampledGroup, Sizes, property, sampled)
@@ -66,7 +68,7 @@ layoutCoordinatedGenerated =
           (fixedHolds <$> genPair)
       , sampled pairSizes "bounds, clearance and crossings hold in EB Garamond"
           garamondProperty
-      ]
+      ] <> forcedChecks
   }
   where
   linesInEvery size = do
@@ -87,10 +89,12 @@ lineCount analysis =
 
 fixedHolds ∷ Tuple Analysis Analysis → Result
 fixedHolds (Tuple many random) = faultsOrReasons
-  (traverse (throughFormat >=> checkedFixed fixtureSettings) [ many, random ])
+  (inkedStyle unit >>= drawnBoth)
   (namedBy [ many, random ] fixedFaults)
   where
-  fixedFaults = faultsOf referenceMetrics fixtureSettings.textGap
+  drawnBoth style = traverse (throughFormat >=> checkedAll style)
+    [ many, random ]
+  fixedFaults = faultsOf inkedMetrics fixtureSettings.textGap
 
 garamondHolds ∷ TextMetrics → Style → Tuple Analysis Analysis → Result
 garamondHolds metrics style (Tuple many random) = faultsOrReasons
@@ -127,6 +131,4 @@ faultsOrReasons outcome faults = either failed found outcome
 -- | Bounds, clearance and dashed-line faults, under the metrics and the
 -- | text gap.
 faultsOf ∷ TextMetrics → Units → Checked → Array String
-faultsOf metrics textGap checked = boundsFaults metrics checked.drawing
-  <> clearanceFaults metrics textGap checked.drawing
-  <> dashedFaults metrics checked.crossings checked.drawing
+faultsOf = coordinatedFaults

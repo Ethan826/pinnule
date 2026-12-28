@@ -29,13 +29,14 @@ import Data.Array as Array
 import Data.Either (Either, either)
 import Domain.Geometry (Units)
 import Domain.Grammar (Analysis)
-import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Class (liftEffect)
 import Features.Layout.Style (Style)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
-import Test.GaramondLayout (drawnAll, garamondSettings, withGaramond)
-import Test.LayoutFixtures (drawn, fixtureSettings)
+import Features.Layout (Crossed)
+import Test.CoordinationChecks (drawingFaults)
+import Test.CoordinationLayout (checkedAll, checkedFixed)
+import Test.GaramondLayout (garamondSettings, withGaramond)
+import Test.LayoutFixtures (fixtureSettings)
 import Test.Metrics (referenceMetrics)
 import Test.QuickCheck (Result, mkSeed, quickCheckGen', (===))
 import Test.QuickCheck.Gen (Gen, evalGen, randomSample', vectorOf)
@@ -62,9 +63,10 @@ import Test.Spec.Assertions (shouldEqual)
 setSizes ∷ Sizes
 setSizes = { small: 3, full: 30 }
 
--- | How a drawing is made: with the fixed metric, or in EB Garamond.
+-- | How a drawing is made, with the crossings layout records: with the
+-- | fixed metric, or in EB Garamond.
 type Drawer =
-  { draw ∷ Analysis → Either String (Array Drawing)
+  { draw ∷ Analysis → Either String (Array Crossed)
   , metrics ∷ TextMetrics
   , textGap ∷ Units
   }
@@ -150,14 +152,17 @@ roundTripFaults analysis = decodedFault <> either identity (const []) checked
 
 fixed ∷ Drawer
 fixed =
-  { draw: drawn fixtureSettings
+  { draw: checkedFixed fixtureSettings
   , metrics: referenceMetrics
   , textGap: fixtureSettings.textGap
   }
 
 garamond ∷ TextMetrics → Style → Drawer
 garamond metrics style =
-  { draw: drawnAll style, metrics, textGap: (garamondSettings unit).textGap }
+  { draw: checkedAll style
+  , metrics
+  , textGap: (garamondSettings unit).textGap
+  }
 
 -- | Seeds the generated sets are drawn from as well as random ones,
 -- | after the owner's check found seed 1643522806 failing (S1): fixed, so
@@ -196,7 +201,7 @@ unexercised drawer inputs = Array.filter (not <<< shown) possessiveAdverbForms
   where
   shown form = Array.any (showsOf form) inputs
   showsOf form input = input.form == form && completes drawer input
-    && either (const false) (Array.any (exercises form))
+    && either (const false) (Array.any (exercises form <<< _.drawing))
       (drawer.draw input.analysis)
 
 -- | Every input of the set drawn, faultless, with its form's connectors.
@@ -228,10 +233,9 @@ faultsOfTagged drawer input = map named
     | otherwise = Array.concatMap faultsOf drawings
   named fault = input.form <> " (" <> input.analysis.sentence <> "): "
     <> fault
-  faultsOf drawing = boundsFaults drawer.metrics drawing
-    <> clearanceFaults drawer.metrics drawer.textGap drawing
-    <> connectorFaultsOf drawer.metrics drawing
-    <> countFaults (Array.length (connectorsOf drawing))
+  faultsOf checked = drawingFaults drawer.metrics drawer.textGap checked
+    <> connectorFaultsOf drawer.metrics checked.drawing
+    <> countFaults (Array.length (connectorsOf checked.drawing))
   countFaults found
     | found == input.connectors = []
     | otherwise = countFault found input.connectors

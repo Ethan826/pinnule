@@ -26,7 +26,8 @@ import Domain.Primitive
 import Test.Deferred (deferred)
 import Test.Features.LayoutRelativesGenerated (faultsOfTagged, fixed)
 import Test.Generators (at)
-import Test.LayoutFixtures (box, drawn, fixtureSettings)
+import Test.CoordinationLayout (checkedFixed)
+import Test.LayoutFixtures (box, fixtureSettings)
 import Test.PossessiveAdverbAnalyses (depotIsAPlace)
 import Test.PossessiveAdverbExercised (exercises)
 import Test.Spec (Spec, describe, it)
@@ -44,7 +45,10 @@ possessiveAdverbWitnessSpec =
       $ deferred \_ →
           Array.null
             ( faultsOfTagged
-                (fixed { draw = const (drawn fixtureSettings depotIsAPlace) })
+                ( fixed
+                    { draw = const (checkedFixed fixtureSettings depotIsAPlace)
+                    }
+                )
                 depot { analysis = depotIsAPlace { sentence = "A depot." } }
             )
             `shouldEqual` false

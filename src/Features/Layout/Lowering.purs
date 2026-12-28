@@ -13,18 +13,22 @@ module Features.Layout.Lowering
   , HangConjunct
   , PrepareConjunct
   , afresh
+  , eachTime
+  , stepReach
   , unlowered
   , loweredFloor
   ) where
 
 import Prelude
 
+import Domain.Slope (modifierDimensions)
+
 import Data.Either (Either)
 import Data.Maybe (Maybe(..))
 import Domain.Diagram (Branch)
 import Domain.Extent (Extent)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Point, Units)
+import Domain.Geometry (Point, Units, times)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Hanging (Hanging)
 import Features.Layout.ObjectCache (Kept, Objects)
@@ -76,6 +80,22 @@ afresh hang index hanging branch = pure { hang: hungAfresh, within: unknown }
   where
   hungAfresh lowering objects = { value: _, objects }
     <$> hang index lowering hanging branch
+
+-- | A conjunct hung anew each time it is asked, as it is asked: a slant,
+-- | which a lowering from a step asks to reach that step (`stepReach`).
+eachTime ∷ (Maybe Lowering → Either LayoutFailure Fragment) → Lowerable
+eachTime hang = { hang: hungAsAsked, within: unknown }
+  where
+  hungAsAsked lowering objects = { value: _, objects } <$> hang lowering
+
+-- | How long a slant asked to hang so must be, at least: a lowering from
+-- | a step asks it to reach that step down the modifier lattice, as a
+-- | joined group's last slant reaches its dashed line
+-- | (`Features.Layout.CoordinationHanging`); any other asks nothing.
+stepReach ∷ Maybe Lowering → Units
+stepReach lowering = case lowering of
+  Just (FromStep steps) → times modifierDimensions.length steps
+  _ → mempty
 
 -- | A conjunct hung once, the same however it is asked to hang.
 unlowered ∷ Fragment → Lowerable

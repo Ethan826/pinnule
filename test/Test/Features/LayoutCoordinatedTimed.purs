@@ -26,10 +26,19 @@
 -- |
 -- | | Test | Largest count at the base | Ceiling | Base ratio | K |
 -- | |---|---|---|---|---|
--- | | up to 25 words, fixed metric | 436 | 880 | 0.515 | 2 |
+-- | | up to 25 words, fixed metric | 436 | 880 | 1.96 | 6 |
 -- | | up to 25 words, EB Garamond | 436 | 880 | 0.769 | 3 |
 -- | | the largest, fixed metric | 4040 | 8100 | 20.5 | 62 |
 -- | | the largest, EB Garamond | 4040 | 8100 | 25.1 | 76 |
+-- |
+-- | The first row's base was 0.515, and K 2, until G4b (owner's ruling
+-- | R14, 2026-12-27). G4b draws joined modifiers with the print's narrower
+-- | gaps, so the conjuncts of the fixed metric's sample meet more often
+-- | and the depth scan starts more often: 9 scans for 1 over the sample.
+-- | Each step costs what it did and no word is measured twice, so the
+-- | ceiling stays, and the ratio measured then, 1.96, is the new base. K
+-- | is three times it, rounded up, by the rule above. The other rows
+-- | stand as they were.
 -- |
 -- | A failure names each analysis over its ceiling, with its count, and
 -- | gives the ratio measured. No time on the clock is asserted (P3-T01b
@@ -86,7 +95,7 @@ rounds = 3
 -- | significant figures; and each K, three times the base ratio rounded
 -- | up (the table in the header).
 shortFixed ∷ Bounded
-shortFixed = { analyses: shortSample, ceiling: 880, mostRatio: 2.0 }
+shortFixed = { analyses: shortSample, ceiling: 880, mostRatio: 6.0 }
 
 shortGaramond ∷ Bounded
 shortGaramond = { analyses: shortSample, ceiling: 880, mostRatio: 3.0 }

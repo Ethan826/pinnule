@@ -31,40 +31,41 @@
 -- |
 -- | Every box here is computed from the drawing's primitives and the
 -- | metric alone, apart from layout's own code. Touching is not crossing.
+-- | A conjunction layout records on a dashed line is compared by its ink,
+-- | and with its own dashed line by its letters above the base alone,
+-- | since its descenders cross that line as a word's cross its line
+-- | (`Test.RecordedLabels`). A recorded dashed line is no label's own
+-- | line by position: a label no record answers meets it with its whole
+-- | box. Each recorded line answers one stroke, so an exact copy of it
+-- | meets every label with its whole box too. A recorded conjunction's
+-- | ink box must not overlap a descender box of another label either,
+-- | which may reach below that label's box (G4b, ruling R22). The bounds
+-- | half is in `Test.BoundsChecks`.
 module Test.DrawingChecks
-  ( boundsFaults
+  ( module Test.BoundsChecks
   , clearanceFaults
+  , clearanceFaultsWith
   ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Foldable (maximum, minimum)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Geometry
-  ( Box
-  , Point(..)
-  , Units
-  , maxCorner
-  , minCorner
-  , toBigInt
-  )
-import Domain.Primitive
-  ( Curve
-  , Drawing
-  , Label
-  , Segment
-  , rightward
-  , segmentBounds
-  )
+import Data.Foldable (any)
+import Data.Maybe (Maybe(..), isJust, maybe)
+import Data.Tuple (Tuple(..), snd)
+import Domain.Fragment (Crossing)
+import Domain.Geometry (Units, toBigInt)
+import Domain.Primitive (Drawing, Label, Segment)
 import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
-import JS.BigInt as BigInt
-import Test.CurveShapes (curveInk)
-import Test.DescenderChecks (legsNearDescenders, nearDescenders)
+import Test.BoundsChecks (boundsFaults, boundsFaultsWith)
+import Test.DescenderChecks
+  ( legsNearDescenders
+  , nearDescenders
+  , overDescenders
+  )
 import Test.DrawingShapes
-  ( Shape
-  , bodyOf
+  ( bodyOf
   , joinsOf
   , curveOf
   , labelOf
@@ -80,51 +81,59 @@ import Test.DrawingShapes
 import Test.Metrics (advanceIn)
 import Test.OwnLeg (ownLegs)
 import Test.OwnLine (Crossers, zoneCrossers)
-import Test.Overlap (Polygon, partsPerUnit)
+import Test.RecordedLabels
+  ( Answered
+  , answeredIn
+  , lastWordsIn
+  , recordedMetrics
+  )
 import Test.SlantWordPairs (wordOverlaps)
 
--- | A required box in whole units.
-type Corners = { least ∷ Vertex, greatest ∷ Vertex }
-
-type Vertex = { x ∷ BigInt, y ∷ BigInt }
-
--- | Labels with no exact box, and required boxes the bounds do not hold.
-boundsFaults ∷ TextMetrics → Drawing → Array String
-boundsFaults metrics drawing = unplaced <> outside
-  where
-  labels = Array.mapMaybe labelOf drawing.primitives
-  segments = Array.concatMap segmentsOf drawing.primitives
-  joins = map placedJoin (Array.concatMap joinsOf drawing.primitives)
-  unplaced = Array.mapMaybe unplacedFault
-    (map textOf labels <> joins)
-  textOf label = placedText (metricsFor metrics drawing label) label
-  required = map segmentRequirement segments
-    <> Array.mapMaybe joinRequirement joins
-    <> Array.mapMaybe requiredLabel labels
-    <> map curveRequirement (Array.mapMaybe curveOf drawing.primitives)
-  outside = Array.mapMaybe (outsideFault drawing.bounds) required
-  requiredLabel label = labelRequirement (metricsFor metrics drawing label)
-    label
+-- | A label, the metrics it is compared with, and the dashed line it
+-- | stands on, if layout records it there.
+type Measured =
+  { label ∷ Label
+  , metrics ∷ TextMetrics
+  , owner ∷ Maybe Answered
+  , lastOn ∷ Maybe Answered
+  }
 
 -- | Strokes crossing text boxes, and text boxes overlapping, in a drawing
 -- | laid out with the given text gap.
 clearanceFaults ∷ TextMetrics → Units → Drawing → Array String
-clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
+clearanceFaults = clearanceFaultsWith []
+
+-- | The same, each conjunction recorded with a dashed line compared by
+-- | its ink, and with that line by its letters above the base.
+clearanceFaultsWith
+  ∷ Array Crossing → TextMetrics → Units → Drawing → Array String
+clearanceFaultsWith recorded metrics textGap drawing =
+  unplaced <> crossings <> overlaps
   where
   segments = Array.concatMap segmentsOf drawing.primitives
   labels = Array.mapMaybe labelOf drawing.primitives
+  measured = Array.zipWith measuredOf
+    (Array.zip (answeredIn recorded segments labels) lastWords)
+    labels
+  lastWords = lastWordsIn metrics (toBigInt textGap) recorded segments
+    labels
+  measuredOf (Tuple owner lastOn) label =
+    { label
+    , metrics: recordedMetrics (metricsFor metrics drawing label) owner label
+    , owner
+    , lastOn
+    }
   strokes = map placedStroke segments
   joins = map placedJoin (Array.concatMap joinsOf drawing.primitives)
-  texts = map textOf labels
-  textOf label = placedText (metricsAt label) label
-  metricsAt = metricsFor metrics drawing
+  texts = map textOf measured
+  textOf item = placedText item.metrics item.label
   unplaced = Array.mapMaybe unplacedFault (strokes <> joins <> texts)
   curves = map placedCurve (Array.mapMaybe curveOf drawing.primitives)
-  crossings = Array.concatMap labelCrossings labels <> joinCrossings
+  crossings = Array.concatMap labelCrossings measured <> joinCrossings
     <> curveCrossings
-  labelCrossings label = crossingsOf (metricsAt label) (toBigInt textGap)
+  labelCrossings item = crossingsOf item (toBigInt textGap)
+    (map _.line recorded)
     segments
-    label
   joinCrossings = do
     join ← joins
     text ← texts
@@ -133,117 +142,62 @@ clearanceFaults metrics textGap drawing = unplaced <> crossings <> overlaps
     curve ← curves
     text ← texts
     meetFault " crosses " curve text
-  overlaps = wordOverlaps metricsAt (toBigInt textGap) segments labels
+  overlaps =
+    wordOverlaps (toBigInt textGap) segments
+      (map labelMetrics measured)
+      <> recordedOverDescenders measured
+  labelMetrics item = { label: item.label, metrics: item.metrics }
+
+-- | Each recorded conjunction's ink box overlapping a descender box of
+-- | another label, which may reach below that label's own box (G4b,
+-- | ruling R22).
+recordedOverDescenders ∷ Array Measured → Array String
+recordedOverDescenders measured = do
+  Tuple at item ← Array.filter (isJust <<< _.owner <<< snd) indexed
+  Tuple otherAt other ← indexed
+  if at == otherAt then []
+  else overDescenders (placedText item.metrics item.label) other.metrics
+    other.label
+  where
+  indexed = Array.mapWithIndex Tuple measured
 
 -- | Each stroke crossing the label: its own line and the slants hanging
 -- | from it are checked against the body, every other stroke against the
 -- | whole box; and each slant hanging from a level label's own line, or
 -- | stroke carrying one on below where it stops, that comes near one of
--- | its descenders.
+-- | its descenders. A conjunction recorded on a dashed line meets that
+-- | line with its body alone, and so does the word on its last slant. A
+-- | recorded dashed line is no label's carrier by its position: only a
+-- | record (`Test.RecordedLabels`) lets a label's descenders cross it, so
+-- | a label no record answers meets that line with its whole box. The
+-- | slants hanging from it, and the strokes carrying them on, are found
+-- | and checked as for any other carrier, against the body and a hair
+-- | from each descender.
 crossingsOf
-  ∷ TextMetrics → BigInt → Array Segment → Label → Array String
-crossingsOf metrics textGap segments label =
+  ∷ Measured → BigInt → Array Segment → Array Segment → Array String
+crossingsOf { label, metrics, owner, lastOn } textGap dashed segments =
   Array.concat (Array.mapWithIndex faultsAt segments) <> descenderFaults
   where
   faultsAt position segment =
-    meetFault " crosses " (placedStroke segment) (boxAt position)
+    meetFault " crosses " (placedStroke segment) (boxAt position segment)
   text = placedText metrics label
   body = text { polygon = bodyOf metrics label }
   crossers = maybe noneCross crossersOf (advanceIn metrics label.text)
   noneCross = { carrier: Nothing, hanging: [], continuing: [] } ∷ Crossers
   crossersOf advance = zoneCrossers { label, advance, textGap } segments
+  carrierExempt = Array.filter (not <<< onDashed)
+    (Array.fromFoldable crossers.carrier)
+  onDashed position =
+    any (flip Array.elem dashed) (Array.index segments position)
   legs = ownLegs label crossers segments
-  exempt = Array.fromFoldable crossers.carrier <> crossers.hanging <> legs
-  boxAt position = if Array.elem position exempt then body else text
+  exempt = carrierExempt <> crossers.hanging <> legs
+  boxAt position _
+    | Array.elem position exempt || ownLine position = body
+    | otherwise = text
+  ownLine position = answers owner position || answers lastOn position
+  answers line position = (line >>= _.at) == Just position
   strokesAt = Array.mapMaybe (Array.index segments)
   descenderFaults =
     nearDescenders metrics label
       (strokesAt (crossers.hanging <> crossers.continuing))
       <> legsNearDescenders metrics label (strokesAt legs)
-
--- | A join's exact polygon rounded outward to whole units, which the
--- | bounds must hold.
-joinRequirement ∷ Shape → Maybe { name ∷ String, corners ∷ Corners }
-joinRequirement shape = requirementOf <$> shape.polygon
-  where
-  requirementOf polygon =
-    { name: shape.name, corners: roundedOutward polygon }
-
--- | A curve's ink box (`Test.CurveShapes`), which the bounds must hold.
-curveRequirement ∷ Curve → { name ∷ String, corners ∷ Corners }
-curveRequirement curve =
-  { name: "ink box of curve " <> show curve.from <> " " <> show curve.to
-  , corners: curveInk curve
-  }
-
--- | T01's box for a segment.
-segmentRequirement ∷ Segment → { name ∷ String, corners ∷ Corners }
-segmentRequirement segment =
-  { name: "segment bounds " <> show segment.from <> " " <> show segment.to
-  , corners: cornersOf (segmentBounds segment)
-  }
-
--- | Ruling 4's box for a label: its exact corners (oracle parts) rounded
--- | outward to units, and for a slanted label grown by the allowance.
-labelRequirement
-  ∷ TextMetrics → Label → Maybe { name ∷ String, corners ∷ Corners }
-labelRequirement metrics label =
-  requirementOf <$> shape.polygon <*> advanceIn metrics label.text
-  where
-  shape = placedText metrics label
-  allowance advance
-    | label.direction == rightward = zero
-    | otherwise = allowanceFor advance
-  requirementOf polygon advance =
-    { name: "text box of " <> show label.text
-    , corners: grown (allowance advance) (roundedOutward polygon)
-    }
-
--- | ceil(advance × 873 / 10,000,000) + 1.
-allowanceFor ∷ BigInt → BigInt
-allowanceFor advance = one + ceilingDivide
-  (advance * BigInt.fromInt 873)
-  (BigInt.fromInt 10000000)
-
-roundedOutward ∷ Polygon → Corners
-roundedOutward polygon =
-  { least: { x: floorParts (lowest _.x), y: floorParts (lowest _.y) }
-  , greatest: { x: ceilParts (highest _.x), y: ceilParts (highest _.y) }
-  }
-  where
-  lowest coordinate = fromMaybe zero (minimum (map coordinate polygon))
-  highest coordinate = fromMaybe zero (maximum (map coordinate polygon))
-  floorParts value = value / partsPerUnit
-  ceilParts value = ceilingDivide value partsPerUnit
-
-grown ∷ BigInt → Corners → Corners
-grown amount corners =
-  { least: { x: corners.least.x - amount, y: corners.least.y - amount }
-  , greatest:
-      { x: corners.greatest.x + amount, y: corners.greatest.y + amount }
-  }
-
--- | `div` on `BigInt` rounds down for a positive divisor.
-ceilingDivide ∷ BigInt → BigInt → BigInt
-ceilingDivide value divisor = negate (negate value / divisor)
-
-cornersOf ∷ Box → Corners
-cornersOf box =
-  { least: vertexOf (minCorner box), greatest: vertexOf (maxCorner box) }
-
-vertexOf ∷ Point → Vertex
-vertexOf (Point point) = { x: toBigInt point.x, y: toBigInt point.y }
-
-outsideFault
-  ∷ Box → { name ∷ String, corners ∷ Corners } → Maybe String
-outsideFault bounds required =
-  if contains (cornersOf bounds) required.corners then Nothing
-  else Just fault
-  where
-  fault = required.name <> " leaves the bounds " <> show bounds
-
-contains ∷ Corners → Corners → Boolean
-contains outer inner = outer.least.x <= inner.least.x
-  && outer.least.y <= inner.least.y
-  && inner.greatest.x <= outer.greatest.x
-  && inner.greatest.y <= outer.greatest.y

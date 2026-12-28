@@ -32,12 +32,11 @@ import Data.Foldable (for_)
 import Data.String (joinWith)
 import Data.Traversable (traverse)
 import Data.Variant (Variant)
-import Domain.Primitive (Drawing)
 import Domain.Geometry (fromInt)
 import Domain.TextMetrics (MeasureErrors, TextMetrics)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
-import Features.Layout (layout)
+import Features.Layout (Crossed, layoutCrossings)
 import Features.Layout.Failure (PlacementErrors)
 import Features.Layout.Style
   ( Settings
@@ -60,7 +59,7 @@ import Program.Render
   )
 import Runtime.Files (failureReason, readBytes)
 import Test.AnalysisJson (clearThinkingJson, coldRainJson, loveConquersJson)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
+import Test.CoordinationChecks (drawingFaults)
 import Test.FontDisk (garamondDrawerFiles)
 import Test.Fonts (ebGaramondMetrics)
 import Test.Spec (Spec, describe, it)
@@ -206,11 +205,13 @@ faultsOf metrics preview = do
   where
   alternatives valid = NonEmptyArray.toArray (diagrams valid)
   drawnWith style diagram =
-    lmap show (layout style diagram ∷ Either (Variant LayoutErrors) Drawing)
+    lmap show
+      (layoutCrossings style diagram ∷ Either (Variant LayoutErrors) Crossed)
 
-checksOf ∷ TextMetrics → Drawing → Array String
-checksOf metrics drawing = boundsFaults metrics drawing
-  <> clearanceFaults metrics (previewSettings unit).textGap drawing
+-- | Bounds, clearance and dashed-line faults, each oracle told the
+-- | crossings layout recorded.
+checksOf ∷ TextMetrics → Crossed → Array String
+checksOf metrics = drawingFaults metrics (previewSettings unit).textGap
 
 checkedStyle ∷ TextMetrics → Either (Variant (StyleErrors ())) Style
 checkedStyle metrics = mkStyle metrics (previewSettings unit)

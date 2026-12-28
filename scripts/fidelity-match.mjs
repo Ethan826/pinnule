@@ -12,6 +12,7 @@ import { FidelityError } from "./fidelity-svg.mjs"
 import { levelSpan, nameOfText } from "./fidelity-frames.mjs"
 import { isNear, ordered, touchTolerance } from "./fidelity-geometry.mjs"
 import { parenthesisErrors } from "./fidelity-appositives.mjs"
+import { slantsJoinedTo } from "./fidelity-joins.mjs"
 
 const fail = (message) => { throw new FidelityError(message) }
 
@@ -188,16 +189,18 @@ const matchForks = (scene, take, errors) => {
 }
 
 const matchJoined = (scene, slants, take, errors, groups) => {
+  const chains = slants.map((slant) => slant.chain)
   const dashes = scene.joinedDashed.map((dashed) => {
-    const members = slants.filter((slant) => slant.chain.joints.some(
-      (joint) => dashed.joints.includes(joint)))
+    const joined = slantsJoinedTo(dashed.segment, chains)
+    const members = slants.filter((slant) => joined.some((one) =>
+      one.chain === slant.chain))
     const hang = members[0]?.chain.hang
     const on = hang?.kind === "line"
       ? wordAt(hang.line, hang.x, scene.forks, groups) : null
     const claim = take((part) => part.role ===
       "joined modifiers dashed line" && part.on === on,
     `joined modifiers dashed line on ${on}`)
-    if (claim !== null && claim.part.gaps !== dashed.joints.length - 1) {
+    if (claim !== null && claim.part.gaps !== joined.length - 1) {
       errors.push(`joined modifiers on ${on}: gaps not as listed`)
     }
     return { ...claim, dashed, on, line: hang?.line, members }

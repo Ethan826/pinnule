@@ -3,7 +3,8 @@
 -- | compounds as forks, drawn with the reference settings, which put each
 -- | level word on its line so its descenders cross it, and the fixed
 -- | metric with descenders: four of the generators' five letters descend,
--- | some with ink well past their advance on either side. The oracle
+-- | and "g" and "y", which the coordinated generators add, some with ink
+-- | well past their advance on either side. The oracle
 -- | checks every slant hanging from a level word's line against that
 -- | word's boxes.
 module Test.Features.LayoutDescendersGenerated
@@ -21,16 +22,16 @@ import Data.Tuple (Tuple(..))
 import Data.Variant (Variant)
 import Domain.Geometry (fromInt)
 import Domain.Grammar (Analysis)
-import Domain.Primitive (Drawing)
 import Domain.TextMetrics (TextMetrics)
 import Effect.Class (liftEffect)
+import Features.Layout (Crossed)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import Features.Notation (diagrams)
 import Test.Analyses (validated)
 import Test.CompoundAnalysisGenerators (genCompounds)
 import Test.CoordinatedAnalysisGenerators (genCoordinated)
-import Test.DrawingChecks (boundsFaults, clearanceFaults)
-import Test.LayoutFixtures (laidOut)
+import Test.CoordinationChecks (drawingFaults)
+import Test.CoordinationLayout (checkedOf)
 import Test.Metrics (Ink, descendingMetrics)
 import Test.PhraseAnalysisGenerators (genPhrases)
 import Test.QuickCheck (Result, mkSeed, quickCheckGenWithSeed, (===))
@@ -62,10 +63,12 @@ sizes = { small: 4, full: 100 }
 regressionSizes ∷ Sizes
 regressionSizes = { small: 1, full: 1 }
 
--- | Ink for four of the five letters the generators write words from
--- | (`Test.LayoutGenerators.genLongWord`; M has none): a from before its
+-- | Ink for six of the seven letters the generators write words from
+-- | (`Test.LayoutGenerators`, `genLongWord` and `genInkedWord`; M has
+-- | none): a from before its
 -- | origin to past its advance, x within it, é shallow and from well
--- | before its origin, W from its middle to 240 past its advance. No ink
+-- | before its origin, W from its middle to 240 past its advance, g and y
+-- | deeper than the font's descent, as EB Garamond's are. No ink
 -- | reaches more than 240 past an advance: ink reaching 270 past the end
 -- | of the last word on a fork's upper line meets the arm leaving the
 -- | line's end, which layout does not move. EB Garamond's combining low
@@ -78,6 +81,8 @@ inks =
   , Tuple "x" { left: 0, right: 960, depth: 200 }
   , Tuple "é" { left: -600, right: 400, depth: 60 }
   , Tuple "W" { left: 400, right: 1200, depth: 250 }
+  , Tuple "g" { left: 0, right: 960, depth: 500 }
+  , Tuple "y" { left: -200, right: 900, depth: 500 }
   ]
 
 metrics ∷ TextMetrics
@@ -91,16 +96,17 @@ holds analysis = either failed found (drawingsOf analysis)
   failed reason = [ reason ] === []
   found drawings = Array.concatMap faultsOf drawings === []
 
-drawingsOf ∷ Analysis → Either String (Array Drawing)
+drawingsOf ∷ Analysis → Either String (Array Crossed)
 drawingsOf analysis = do
   style ← lmap show checked
   valid ← lmap show (validated analysis)
-  traverse (laidOut style) (NonEmptyArray.toArray (diagrams valid))
+  traverse (checkedOf style) (NonEmptyArray.toArray (diagrams valid))
   where
   checked =
     mkStyle metrics (settingsAt (fromInt 1600))
       ∷ Either (Variant (StyleErrors ())) Style
 
-faultsOf ∷ Drawing → Array String
-faultsOf drawing = boundsFaults metrics drawing
-  <> clearanceFaults metrics (fromInt 225) drawing
+-- | Bounds, clearance and dashed-line faults, each oracle told the
+-- | crossings layout recorded.
+faultsOf ∷ Crossed → Array String
+faultsOf = drawingFaults metrics (fromInt 225)

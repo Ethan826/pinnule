@@ -1199,9 +1199,9 @@ hangs from the stretch of line that stands for the whole predicate.
 "Anxious wives, sisters, and mothers wait for the news." No conjunction
 is written between *wives* and *sisters*, but *and* is understood there.
 The analysis names it with `understood`. The diagram marks it with an
-*x* on a fork, as Reed and Kellogg do here. On joined modifiers it
-writes the word in parentheses, *(and)*. The check skips the understood
-word when it compares the analysis with the sentence.
+*x* on a fork, as Reed and Kellogg do here, and the same *x* on a
+compound complement and on joined modifiers. The check skips the
+understood word when it compares the analysis with the sentence.
 
 <!-- example: understood-joiner -->
 ```json
@@ -1279,11 +1279,16 @@ parts of a compound are: several adjectives, adverbs or phrases that
 describe the word together. Pinnule calls them coordinated modifiers and
 writes them as one modifier, `coordinated`, holding the joined
 modifiers as its `conjuncts` and a joiner for each gap. The diagram
-hangs each on its own slant from the word, side by side; one dashed line
-crosses the slants a little below the word's line, and each gap's
-conjunction is written above it, *(and)* for an understood one. A
-modifier that describes the word on its own hangs outside the dashed
-line.
+hangs each on its own slant from the word, side by side. One dashed line
+crosses the slants about one and a half tall letters below the word's
+line, and each gap's conjunction stands on it, *x* for an understood
+one. The last modifier's word starts where it would if it hung alone;
+the others start below the dashed line. If the last modifier's own word
+has a modifier, as *very* in "young and very old", or an adverb on the
+preposition of a last phrase, it starts below the dashed line as the
+others do; no printed diagram shows one. A modifier of a whole phrase
+hangs below the phrase's horizontal line and does not count. A modifier
+that describes the word on its own hangs outside the dashed line.
 
 ### Coordinated adjectives
 
@@ -1332,7 +1337,7 @@ its own.
 }
 ```
 
-![The on a slant under powers, then mental, moral and muscular on three slants side by side, a dashed line crossing them with (and) and and above it](gallery/coordinated-adjectives-panel.svg)
+![The on a slant under powers, then mental, moral and muscular on three slants side by side, a dashed line crossing them with x and and standing on it](gallery/coordinated-adjectives-panel.svg)
 
 ### Coordinated adverbs
 
@@ -1371,7 +1376,7 @@ its own.
 }
 ```
 
-![deliberately and presumptuously on two slants side by side under sin, a dashed line crossing them with and above it](gallery/coordinated-adverbs-panel.svg)
+![deliberately and presumptuously on two slants side by side under sin, a dashed line crossing them with and standing on it](gallery/coordinated-adverbs-panel.svg)
 
 ### Coordinated phrases
 
@@ -1453,7 +1458,7 @@ phrase's slant, so the two never cross.
 }
 ```
 
-![from and of on slants side by side under came, a dashed line crossing them with and above it; parentage on of's horizontal, land on from's horizontal below it](gallery/coordinated-phrases-panel.svg)
+![from and of on slants side by side under came, a dashed line crossing them with and standing on it; parentage on of's horizontal, land on from's horizontal below it](gallery/coordinated-phrases-panel.svg)
 
 ## Name
 

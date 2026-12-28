@@ -37,7 +37,10 @@ import Domain.Slope (tickDimensions)
 
 -- | The constants of layout. `textGap` is the space from a Primary line's
 -- | center to the text baseline. Other strokes keep the same edge gap.
--- | `hangGap` sets the minimum drop for legs and joined modifiers' labels;
+-- | `hangGap` sets the minimum drop for legs (`Features.Layout.Leg`);
+-- | joined modifiers' labels take their drop from the supporting line's
+-- | edge, the tall letter, the font's descent and the text gap (G4b,
+-- | `Features.Layout.CoordinationSpacing`);
 -- | `wordPadding` sets the initial arrangement of a slot's words;
 -- | solved line stretches use half a tall letter (G2d ruling 1).
 -- | `attachmentGap` is
@@ -176,7 +179,7 @@ tickRise tallLetter halfWidth length = times fall steps
   steps = divideRoundingDown (rise <> fromInt (lattice / 2)) lattice
 
 -- | G2b rulings 2, 4 and 5 set the divider heights, text gap and slant
--- | extension. The hang gap for legs and coordinations stays at Primary
+-- | extension. The hang gap for legs stays at Primary
 -- | width / 2 + 3/8 em. Fractions of the em are rounded up.
 -- | The family is the serif stack alone; a drawing in a configured font
 -- | names it first (`fontFamilyFor`).

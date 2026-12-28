@@ -10,6 +10,8 @@ module Features.Layout.CoordinationRow
   , gapUsed
   , gapAtLeast
   , belowAll
+  , bandBelow
+  , bottomOf
   , rebased
   ) where
 
@@ -80,7 +82,15 @@ gapAtLeast style placed width part =
 -- | A band below the lowest point of those placed: an object whose top
 -- | lies below it occupies none of their bands.
 belowAll ∷ Style → Placed → Units
-belowAll style placed = placed.bottom <> (settingsOf style).bandHeight
+belowAll style placed = bandBelow style placed.bottom
+
+-- | A band below the lowest point given.
+bandBelow ∷ Style → Units → Units
+bandBelow style bottom = bottom <> (settingsOf style).bandHeight
+
+-- | The lowest point the fragment draws.
+bottomOf ∷ Fragment → Units
+bottomOf fragment = yOf (maxCorner fragment.bounds)
 
 -- | The rows moved so that the first stands at no offset.
 rebased ∷ NonEmptyArray Placement → NonEmptyArray Placement
@@ -128,10 +138,6 @@ offsetWith placed width fitted =
 spacedBefore ∷ Placed → Units → Units
 spacedBefore placed width =
   (NonEmptyArray.head placed.rows).offset <> negateUnits width
-
--- | The lowest point the fragment draws.
-bottomOf ∷ Fragment → Units
-bottomOf fragment = yOf (maxCorner fragment.bounds)
 
 yOf ∷ Point → Units
 yOf (Point point) = point.y

@@ -268,13 +268,17 @@ short dashed line. Analysis: [correlative.json](correlative.json).
 
 "The mental, moral, and muscular powers are improved by use." (*Higher
 Lessons*, 20.3; corpus C12.) Three adjectives describe *powers* together.
-Each hangs on its own slant, side by side; one dashed line crosses from
-the first slant to the last a little below the line, and each gap's
-conjunction is written above it, *(and)* where the sentence leaves it out.
+Each hangs on its own slant, side by side. One dashed line crosses from
+the first slant to the last, about one and a half tall letters below the
+line, and each gap's conjunction stands on it: *x* where the sentence
+leaves it out, as the *Key* writes it. The last word starts where it
+would if it hung alone; the others start below the dashed line. A last
+word with a modifier of its own, as in "young and very old", starts
+below the dashed line too; a modifier of a whole phrase does not count.
 *The* is not part of the coordination, so it hangs outside it. Analysis:
 [coordinated-adjectives.json](coordinated-adjectives.json).
 
-![powers and are improved on the baseline; The on a slant under powers, then mental, moral and muscular on three slants side by side, a dashed line crossing them, (and) and and written above it between the slants; by use under the verb](coordinated-adjectives-panel.svg)
+![powers and are improved on the baseline; The on a slant under powers, then mental, moral and muscular on three slants side by side, a dashed line crossing them with x and and standing on it between the slants; by use under the verb](coordinated-adjectives-panel.svg)
 
 ## Coordinated adverbs
 
@@ -283,7 +287,7 @@ conjunction is written above it, *(and)* where the sentence leaves it out.
 hang side by side under *sin*, joined by the dashed line. Analysis:
 [coordinated-adverbs.json](coordinated-adverbs.json).
 
-![men and sin on the baseline, Some under men; deliberately and presumptuously on two slants side by side under sin, a dashed line crossing them with and written above it](coordinated-adverbs-panel.svg)
+![men and sin on the baseline, Some under men; deliberately and presumptuously on two slants side by side under sin, a dashed line crossing them with and standing on it](coordinated-adverbs-panel.svg)
 
 ## Coordinated phrases
 
@@ -294,7 +298,7 @@ dashed line; the first phrase's object, *land*, hangs lower than the
 second's, below the foot of *of*'s slant, as Reed and Kellogg draw it.
 Analysis: [coordinated-phrases.json](coordinated-phrases.json).
 
-![hero and came on the baseline; The and of the Book of Job under hero; from and of on slants side by side under came, a dashed line crossing them with and above it; parentage on of's horizontal, and land on from's horizontal below it](coordinated-phrases-panel.svg)
+![hero and came on the baseline; The and of the Book of Job under hero; from and of on slants side by side under came, a dashed line crossing them with and standing on it; parentage on of's horizontal, and land on from's horizontal below it](coordinated-phrases-panel.svg)
 
 ## Name
 

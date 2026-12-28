@@ -1,15 +1,19 @@
--- | What a coordination of modifiers draws once its conjuncts are placed
--- | (`Features.Layout.Coordination`; P2-T04b ruling 2): each conjunct's
--- | slant from the line down to where the conjunct hangs, the conjunct,
--- | one dashed line at the dashed line's depth from the first slant to
--- | the last, and each gap's label upright above it, centered in the room
--- | its gap leaves (`Features.Layout.CoordinationSpacing`). The dashed
--- | line ends where it meets the first and the last slant's center line,
--- | to the nearer whole unit outward. It is recorded with its own
--- | conjuncts' slants, the only strokes it may cross.
+-- | What joined modifiers draw once their conjuncts are placed
+-- | (`Features.Layout.Coordination`; G4b step 6): each conjunct before
+-- | the last with its slant from the line down to where it hangs, the
+-- | last as it hangs from the line, its slant one stroke through the
+-- | dashed line; one dashed line at its depth from the first slant to the
+-- | last; and each gap's conjunction standing on it, its left clearance
+-- | and half the room its gap leaves from the left slant
+-- | (`Features.Layout.CoordinationGaps`). The dashed line ends where it
+-- | meets the first and the last slant's center line, to the nearer whole
+-- | unit outward. It is recorded with the strokes of its own conjuncts'
+-- | slants, the only strokes it may cross, the last one's as one stroke,
+-- | and with the conjunctions standing on it (`Domain.Fragment`,
+-- | `Crossing`). A last conjunct whose own word has a modifier is drawn
+-- | as the others are (owner's ruling R13).
 module Features.Layout.CoordinationDraw
-  ( Gap
-  , Placement
+  ( Placement
   , Frame
   , drawnCoordination
   ) where
@@ -37,13 +41,14 @@ import Domain.Geometry
   , times
   )
 import Domain.Primitive
-  ( Primitive(..)
+  ( Label
+  , Primitive(..)
   , Segment
-  , cornerSegments
-  , polylineSegments
   , rightward
   , segmentBounds
   )
+import Features.Layout.CoordinationGaps (Gap)
+import Features.Layout.CoordinationHanging (splitRows)
 import Features.Layout.CoordinationSpacing
   ( Margins
   , hangingSteps
@@ -53,6 +58,7 @@ import Features.Layout.CoordinationSpacing
   )
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Hanging (Hanging)
+import Features.Layout.LineShapes (straightOf)
 import Features.Layout.Reserved (overlayClear)
 import Features.Layout.Slant (lineFragment)
 import Features.Layout.StrokePolygon (levelPolygon)
@@ -63,16 +69,22 @@ import Features.Layout.TextBox
   , levelTextPolygon
   )
 
--- | A gap's label, measured, and the least width the gap needs.
-type Gap = { text ∷ String, size ∷ TextSize, width ∷ Units }
-
 -- | A conjunct placed: how far right of the first it hangs, and its
 -- | fragment moved there.
 type Placement = { offset ∷ Units, fragment ∷ Fragment }
 
--- | Where the coordination hangs, its margins, and the role of its
--- | dashed line.
-type Frame = { hanging ∷ Hanging, margins ∷ Margins, joinerRole ∷ Role }
+-- | Where the coordination hangs, its margins, the role of its dashed
+-- | line, and whether its last conjunct hangs below that line as the
+-- | others do (owner's ruling R13).
+type Frame =
+  { hanging ∷ Hanging
+  , margins ∷ Margins
+  , joinerRole ∷ Role
+  , lastBelow ∷ Boolean
+  }
+
+-- | A gap's label where it stands, with its size.
+type PlacedLabel = { label ∷ Label, size ∷ TextSize }
 
 -- | Each conjunct after its slant from the line, then the dashed line,
 -- | then the labels; refused if a shape of one meets a ray of another,
@@ -87,19 +99,23 @@ drawnCoordination
 drawnCoordination style frame gaps rows = overlayClear style
   "a conjunct lowered among the conjuncts"
   anchors
-  ( NonEmptyArray.appendArray (rows >>= withUpper)
-      (Array.cons dashed labels)
+  ( NonEmptyArray.appendArray
+      (NonEmptyArray.snoc' conjunctFragments dashed)
+      labels
   )
   where
   anchors = anchorsOf frame.hanging rows
-  withUpper row = NonEmptyArray.cons'
-    (lineFragment style anchors (upperSlant style frame row))
-    [ row.fragment ]
-  crossed = NonEmptyArray.toArray rows >>= conjunctSlants style frame
+  { below, fromLine } = splitRows frame.lastBelow rows
+  withUpper row =
+    [ lineFragment style anchors (upperSlant style frame row), row.fragment ]
+  conjunctFragments = (below >>= withUpper) <> map _.fragment fromLine
+  crossed = (below >>= conjunctSlants style frame)
+    <> (fromLine >>= slantFromLine frame)
   dashed = crossingFragment style anchors (dashedLine style frame rows)
-    crossed
-  labels = Array.zipWith (gapLabel style frame anchors) gaps
+    { slants: crossed, labels: map _.label placed }
+  placed = Array.zipWith (gapLabel style frame) gaps
     (Array.zip (NonEmptyArray.init rows) (NonEmptyArray.tail rows))
+  labels = map (labelFragment style anchors) placed
 
 -- | Each slant's attachment on the line: the first is the coordination's.
 anchorsOf ∷ Hanging → NonEmptyArray Placement → Anchors
@@ -132,12 +148,23 @@ conjunctSlants style frame row =
   where
   upper = upperSlant style frame row
 
+-- | A conjunct's slant from the line, one stroke through the dashed line.
+slantFromLine ∷ Frame → Placement → Array Segment
+slantFromLine frame row = startingAt (alongLine frame.hanging row.offset)
+  row.fragment
+
 -- | The dashed line drawn, recorded with the slants it may cross, its
--- | own conjuncts' alone (`Domain.Fragment`, `crossings`; review round
--- | 3, F4).
-crossingFragment ∷ Style → Anchors → Segment → Array Segment → Fragment
-crossingFragment style anchors line slants =
-  (levelFragment style anchors line) { crossings = [ { line, slants } ] }
+-- | own conjuncts' alone, and the labels standing on it
+-- | (`Domain.Fragment`, `crossings`; review round 3, F4).
+crossingFragment
+  ∷ Style
+  → Anchors
+  → Segment
+  → { slants ∷ Array Segment, labels ∷ Array Label }
+  → Fragment
+crossingFragment style anchors line { slants, labels } =
+  (levelFragment style anchors line)
+    { crossings = [ { line, slants, labels } ] }
 
 -- | Each straight stroke the fragment draws from the point: where a
 -- | conjunct hangs, its own slant, or the slant of its corner.
@@ -146,17 +173,6 @@ startingAt point fragment =
   Array.filter startsThere (Array.concatMap straightOf fragment.primitives)
   where
   startsThere segment = segment.from == point
-
--- | A primitive's straight strokes: a segment, or a corner's two.
-straightOf ∷ Primitive → Array Segment
-straightOf primitive = case primitive of
-  SegmentPrimitive segment → [ segment ]
-  CornerPrimitive corner → bothOf (cornerSegments corner)
-  PolylinePrimitive path → polylineSegments path
-  LabelPrimitive _ → []
-  CurvePrimitive _ → []
-  where
-  bothOf parts = [ parts.first, parts.second ]
 
 -- | The dashed line from the first slant to the last at its depth.
 dashedLine ∷ Style → Frame → NonEmptyArray Placement → Segment
@@ -176,20 +192,26 @@ dashedLine style frame rows =
 
 -- | The label of the gap between two rows, on the labels' baseline,
 -- | where its gap's width puts it.
-gapLabel
-  ∷ Style → Frame → Anchors → Gap → Tuple Placement Placement → Fragment
-gapLabel style frame anchors gap (Tuple left right) =
-  labelFragment style anchors gap start
+gapLabel ∷ Style → Frame → Gap → Tuple Placement Placement → PlacedLabel
+gapLabel style frame gap (Tuple left right) =
+  { label:
+      { text: gap.text
+      , start
+      , fontSize: (settingsOf style).fontSize
+      , direction: rightward
+      }
+  , size: gap.size
+  }
   where
   width = right.offset <> negateUnits left.offset
-  offset = labelOffset frame.margins width gap.size.advance
+  offset = labelOffset gap.clearances width gap.size.advance
   start = displace (alongLine frame.hanging left.offset)
     (Offset { x: offset, y: labelBaseline frame.margins })
 
 -- | A level label at its start, with its exact box.
-labelFragment ∷ Style → Anchors → Gap → Point → Fragment
-labelFragment style anchors gap start = unconnected
-  { bounds: levelTextBox gap.size start
+labelFragment ∷ Style → Anchors → PlacedLabel → Fragment
+labelFragment style anchors { label, size } = unconnected
+  { bounds: levelTextBox size label.start
   , anchors
   , primitives: [ LabelPrimitive label ]
   , shapes: [ polygon ]
@@ -198,13 +220,7 @@ labelFragment style anchors gap start = unconnected
   , crossings: []
   }
   where
-  polygon = levelTextPolygon gap.size start
-  label =
-    { text: gap.text
-    , start
-    , fontSize: (settingsOf style).fontSize
-    , direction: rightward
-    }
+  polygon = levelTextPolygon size label.start
 
 -- | A level stroke, with its exact rectangle.
 levelFragment ∷ Style → Anchors → Segment → Fragment

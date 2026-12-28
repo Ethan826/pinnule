@@ -26,7 +26,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..), note)
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), maybe)
 import Data.Traversable (sequence, traverse)
 import Domain.Diagram (Branch(..), CoordinationBranch)
 import Domain.Fragment (Fragment)
@@ -42,7 +42,13 @@ import Domain.Geometry
   )
 import Features.Layout.Branch (conjunctHang, conjunctPrepared)
 import Features.Layout.Coordination (DepthRule(..), hungCoordination)
-import Features.Layout.CoordinationSpacing (hangingSteps, lineDepth, marginsOf)
+import Features.Layout.CoordinationSpacing
+  ( Margins
+  , edgeSteps
+  , hangingSteps
+  , lineDepth
+  , marginsOf
+  )
 import Features.Layout.Hanging (Hanging, branchRole)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Lowering
@@ -69,6 +75,8 @@ type Context =
   , real ∷ HangConjunct
   , hanging ∷ Hanging
   , below ∷ Hanging
+  , last ∷ Int
+  , lastFromLine ∷ Boolean
   , laid ∷ Laid
   , drawn ∷ Fragment
   , forced ∷ Array Fragment
@@ -91,6 +99,8 @@ contextOf style hanging coordination = do
     , real
     , hanging
     , below
+    , last: context.last
+    , lastFromLine: context.lastFromLine
     , laid: { steps, gaps: gapsOf drawn }
     , drawn
     , forced
@@ -98,8 +108,20 @@ contextOf style hanging coordination = do
   where
   items = Array.mapWithIndex indexed conjuncts
   prepared = conjunctPrepared (Exact []) style
-  hungFor item lowering = lmap show (real item.index lowering below item.branch)
-  forcedOf item step = hungFor item (map FromStep step)
+  hungFor item lowering = lmap show
+    (real item.index lowering (hangingFor context item.index) item.branch)
+  context =
+    { hanging
+    , below
+    , last: Array.length conjuncts - 1
+    , lastFromLine: maybe true unmodified (Array.last conjuncts)
+    }
+  forcedOf item step = hungFor item (forcedLowering item step)
+  forcedLowering item step
+    | fromLine context item.index = lastLowering style hanging coordination
+        item.branch
+        step
+    | otherwise = map FromStep step
   ownOf item = hungFor item Nothing
   below = belowOf style coordination hanging
   real = conjunctHang (Exact []) style
@@ -118,7 +140,7 @@ forcedHang ∷ Context → HangConjunct
 forcedHang context index lowering _ branch =
   case Array.index context.forced index of
     Just fragment → Right fragment
-    Nothing → context.real index lowering context.below branch
+    Nothing → context.real index lowering (hangingFor context index) branch
 
 -- | As `forcedHang`, but the conjunct given hung as the fragment given.
 replacing ∷ Context → Int → Fragment → HangConjunct
@@ -130,7 +152,7 @@ replacing context replaced fragment index lowering hanging branch
 hungAt ∷ Context → Int → Maybe Lowering → Either String Fragment
 hungAt context index lowering = do
   branch ← note missing (Array.index context.conjuncts index)
-  lmap show (context.real index lowering context.below branch)
+  lmap show (context.real index lowering (hangingFor context index) branch)
   where
   missing = "no conjunct " <> show index
 
@@ -153,8 +175,47 @@ gapsOf fragment = Array.zipWith widthOf points (Array.drop 1 points)
   points = fragment.anchors.attachments
   widthOf (Point left) (Point right) = right.x <> negateUnits left.x
 
--- | Where layout hangs each conjunct from: the attachment moved down the
--- | slant to the dashed line's lattice point.
+-- | Where the conjunct at the index hangs from: the last from the line,
+-- | as it would unjoined, unless its own word has a modifier (owner's
+-- | ruling R13); any other below the dashed line (G4b).
+hangingFor ∷ ∀ r. FromLine (below ∷ Hanging | r) → Int → Hanging
+hangingFor context index
+  | fromLine context index = context.hanging
+  | otherwise = context.below
+
+type FromLine r =
+  { hanging ∷ Hanging, last ∷ Int, lastFromLine ∷ Boolean | r }
+
+-- | Whether the conjunct at the index hangs from the line itself.
+fromLine ∷ ∀ r. FromLine r → Int → Boolean
+fromLine context index = context.lastFromLine && index == context.last
+
+-- | Whether a slant's word, or a phrase's preposition, has no modifier.
+-- | Those of the whole phrase, below its junction, do not count.
+unmodified ∷ Branch → Boolean
+unmodified branch = case branch of
+  Slant slant → Array.null slant.dependents
+  Phrase phrase → Array.null phrase.dependents
+  Coordination _ → true
+
+-- | How the last conjunct is hung afresh: a phrase at the step layout
+-- | chose for it, any other slant asked to reach the first step at or
+-- | below the dashed line's lower edge, as layout asks it.
+lastLowering
+  ∷ Style
+  → Hanging
+  → CoordinationBranch
+  → Branch
+  → Maybe Units
+  → Maybe Lowering
+lastLowering style hanging coordination branch step = case branch of
+  Phrase _ → map FromStep step
+  _ → Just (FromStep edge)
+  where
+  edge = edgeSteps (marginsAt style hanging coordination)
+
+-- | Where layout hangs each conjunct before the last from: the
+-- | attachment moved down the slant to the dashed line's lattice point.
 belowOf ∷ Style → CoordinationBranch → Hanging → Hanging
 belowOf style coordination hanging = hanging
   { attachment = moved, support = UnderDash edge }
@@ -164,10 +225,16 @@ belowOf style coordination hanging = hanging
     { x: times modifierDimensions.run steps
     , y: times modifierDimensions.fall steps
     }
-  margins = marginsOf style hanging.role coordination.joinerRole
+  margins = marginsAt style hanging coordination
   steps = hangingSteps margins
   edge = lineDepth margins <> margins.halfConnector
     <> negateUnits (times modifierDimensions.fall steps)
+
+-- | The margins of the coordination hanging as given.
+marginsAt ∷ Style → Hanging → CoordinationBranch → Margins
+marginsAt style hanging coordination = marginsOf style hanging.support
+  hanging.role
+  coordination.joinerRole
 
 -- | The coordination hung from the origin, under words, in its own role.
 hangingOf ∷ CoordinationBranch → Hanging

@@ -38,8 +38,8 @@ data Joiner
   = Conjunction String
   -- | A conjunction the sentence leaves out, which the analysis names:
   -- | "and" between "wives" and "sisters" in "Anxious wives, sisters, and
-  -- | mothers wait for the news." It is drawn in parentheses, "(and)"
-  -- | (owner decision 8), and is not a written word.
+  -- | mothers wait for the news." It is drawn as "x", as the *Key* prints
+  -- | it (owner, 2026-12-16), and is not a written word.
   | Understood String
 
 derive instance Eq Joiner

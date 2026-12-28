@@ -4,15 +4,22 @@
 -- | adverb beside a coordination of two to five adverbs and phrases, each
 -- | phrase's object carrying an article and, while levels remain, a phrase
 -- | of its own, so phrases nest inside the conjuncts; joiners written or
--- | understood; words of 1 to 30 code points, written out as the sentence
--- | so that every analysis validates (an understood joiner is not
--- | written). `genManyCoordinated` gives both coordinations five
--- | conjuncts.
+-- | understood; words of 1 to 30 code points, among them "g" and "y",
+-- | which descend (`Test.LayoutGenerators`, `genInkedWord`), written out
+-- | as the sentence so that every analysis validates (an understood
+-- | joiner is not written). `genManyCoordinated` gives both coordinations
+-- | five conjuncts; `Test.CoordinatedForcedGenerators` builds on the
+-- | generators exported here.
 module Test.CoordinatedAnalysisGenerators
   ( fewestConjuncts
   , mostConjuncts
   , genCoordinated
   , genManyCoordinated
+  , genAdjective
+  , genNounConjunct
+  , genVerbModifiers
+  , sentenceOf
+  , analysisFrom
   ) where
 
 import Prelude
@@ -38,7 +45,7 @@ import Domain.Grammar.NounWords (nominalWords)
 import Domain.Grammar.VerbModifier (VerbModifier)
 import Domain.Grammar.VerbModifier as VerbModifier
 import Test.Compounds (simpleClause)
-import Test.LayoutGenerators (genLongWord)
+import Test.LayoutGenerators (genInkedWord)
 import Test.QuickCheck.Gen (Gen, chooseInt, frequency, oneOf, vectorOf)
 
 -- | The fewest and the most conjuncts a generated coordination has.
@@ -66,13 +73,13 @@ genManyCoordinated = analysisWith mostConjuncts mostConjuncts
 -- | The subject's coordination of `nouns` conjuncts and the verb's of
 -- | `verbs`, each beside another modifier.
 analysisWith ∷ Int → Int → Gen Analysis
-analysisWith nouns verbs = analysisOf <$> genSentence
+analysisWith nouns verbs = analysisFrom <$> genSentence
   where
-  genSentence = sentenceOf <$> genSubject nouns <*> genLongWord
+  genSentence = sentenceOf <$> genSubject nouns <*> genInkedWord
     <*> genVerbModifiers verbs
 
 genSubject ∷ Int → Gen NounPhrase
-genSubject count = subjectOf <$> genLongWord <*> genLongWord
+genSubject count = subjectOf <$> genInkedWord <*> genInkedWord
   <*> genAdjective
   <*> genNounCoordination count
   where
@@ -113,16 +120,16 @@ genGaps count genItem = NonEmptyArray.cons' <$> genGap <*> vectorOf
 -- | A written conjunction or an understood one.
 genJoiner ∷ Gen Joiner
 genJoiner = oneOf
-  (NonEmptyArray.cons' (Conjunction <$> genLongWord) [ understood ])
+  (NonEmptyArray.cons' (Conjunction <$> genInkedWord) [ understood ])
   where
-  understood = Understood <$> genLongWord
+  understood = Understood <$> genInkedWord
 
 -- | An adjective with up to one adverb, an attributive noun or a phrase.
 genNounConjunct ∷ Gen NounModifier
 genNounConjunct = frequency (NonEmptyArray.cons' adjectives [ nouns, phrases ])
   where
   adjectives = Tuple 2.0 genAdjective
-  nouns = Tuple 1.0 (Modifier.AttributiveNoun <$> genLongWord)
+  nouns = Tuple 1.0 (Modifier.AttributiveNoun <$> genInkedWord)
   phrases = Tuple 2.0 (Modifier.Prepositional <$> genPhrase deepestPhrase)
 
 -- | An adverb with up to one adverb, or a phrase.
@@ -135,7 +142,7 @@ genVerbConjunct = oneOf (NonEmptyArray.cons' adverbs [ phrases ])
 -- | A phrase whose object has an article and, while levels remain, half
 -- | the time a phrase of its own.
 genPhrase ∷ Int → Gen PrepPhrase
-genPhrase levels = phraseOf <$> genLongWord <*> genLongWord <*> genLongWord
+genPhrase levels = phraseOf <$> genInkedWord <*> genInkedWord <*> genInkedWord
   <*> genNested levels
   where
   phraseOf preposition head article nested = PrepPhrase
@@ -160,13 +167,13 @@ genMaybeNested levels = chooseInt 0 1 >>= flip vectorOf genShorter
   genShorter = Modifier.Prepositional <$> genPhrase (levels - 1)
 
 genAdjective ∷ Gen NounModifier
-genAdjective = adjectiveOf <$> genLongWord <*> genAdverbs
+genAdjective = adjectiveOf <$> genInkedWord <*> genAdverbs
   where
   adjectiveOf word modifiers =
     Modifier.Adjective (AdjectivePhrase { word, modifiers })
 
 genAdverb ∷ Gen AdverbPhrase
-genAdverb = adverbOf <$> genLongWord <*> genAdverbs
+genAdverb = adverbOf <$> genInkedWord <*> genAdverbs
   where
   adverbOf word modifiers = AdverbPhrase { word, modifiers }
 
@@ -174,11 +181,11 @@ genAdverb = adverbOf <$> genLongWord <*> genAdverbs
 genAdverbs ∷ Gen (Array AdverbPhrase)
 genAdverbs = chooseInt 0 1 >>= flip vectorOf genPlain
   where
-  genPlain = Modifier.plainAdverb <$> genLongWord
+  genPlain = Modifier.plainAdverb <$> genInkedWord
 
 -- | The sentence with its tree's written words in tree order.
-analysisOf ∷ Sentence → Analysis
-analysisOf sentence =
+analysisFrom ∷ Sentence → Analysis
+analysisFrom sentence =
   { sentence: joinWith " " (wordsOf sentence) <> "."
   , alternatives: NonEmptyArray.singleton sentence
   }

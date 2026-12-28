@@ -110,32 +110,37 @@ alongTheLineSpec =
           map (wordFromLanding "ab")
             (drawnWith inkBesideFigure withModifiedObject)
             `shouldEqual` Right (Just (whole 928))
-    it "spaces a coordination's slants 4143 apart, with no descenders"
+    it "spaces a coordination's slants 3861 apart, with no descenders"
       $ deferred \_ →
-          -- The word advances 10560 and the group spans 8311, so
-          -- its first attachment is ceil((10560 - 8311)/2) = 1125.
+          -- "and" keeps 1084 from m's slant and may end 103 past n's
+          -- (G4b; `Test.Features.LayoutPrintObjects` works them at these
+          -- settings), so m and n stand 1084 + 2880 - 103 = 3861 apart,
+          -- and o 4029 past n. The word advances 10560 and the group
+          -- spans 7890, so its first attachment is ceil((10560 - 7890) /
+          -- 2) = 1335.
           map (relativeXs "xxxxgxxxxxg")
-            (drawnWith [] (subjectWith coordinated))
-            `shouldEqual` Right (Just [ whole 1125, whole 5268, whole 9436 ])
+            (drawnWith [] (subjectWith "xxxxgxxxxxg" coordinated))
+            `shouldEqual` Right (Just [ whole 1335, whole 5196, whole 9225 ])
     it "moves a coordination whole when only its last slant meets a g"
       $ deferred \_ → do
           -- Relative to the word, the first g lies 3840 to 4800, which
-          -- the centered slant at 5268 clears (from 4800 + 133 = 4933).
-          -- The last g lies 9600 to 10560, and the centered o at 9436
-          -- stands over its ink. o clears it at 9600 - 216 = 9384 or at
-          -- 10560 + 133 = 10693, so the whole group moves 52 left, the
-          -- nearer side (G4c ruling 2), while the second stays at or past
-          -- 4933. Its first two slants are then 1125 - 52 = 1073 and
-          -- 5268 - 52 = 5216, with their spacing intact.
-          map (map (Array.take 2) <<< relativeXs "xxxxgxxxxxg")
-            (drawnWith gInk (subjectWith coordinated))
-            `shouldEqual` Right (Just [ whole 1073, whole 5216 ])
-          faultsOf gInk (subjectWith coordinated) `shouldEqual` Right []
+          -- the centered slant at 5196 clears (from 4800 + 133 = 4933).
+          -- The last g lies 8640 to 9600, and the centered o at 9225
+          -- stands over its ink, so the whole group moves to the nearest
+          -- place where every slant clears (G4c ruling 2): 263 left,
+          -- where the second stands at 4933, just clear of the first g.
+          -- Its first two slants are then 1335 - 263 = 1072 and 5196 -
+          -- 263 = 4933, with their spacing intact.
+          map (map (Array.take 2) <<< relativeXs "xxxxgxxxxgx")
+            (drawnWith gInk (subjectWith "xxxxgxxxxgx" coordinated))
+            `shouldEqual` Right (Just [ whole 1072, whole 4933 ])
+          faultsOf gInk (subjectWith "xxxxgxxxxgx" coordinated)
+            `shouldEqual` Right []
     it "clears a deep g with a coordination's slants below its dashed line"
       $ deferred \_ →
-          -- g's box runs from 6160 to 7120 and 5000 down. The upper
-          -- slants clear it; the second's continuation below the dashed
-          -- line would cross it where the coordination is not moved.
+          -- g's box runs from 6160 to 7120 and 5000 down. The first
+          -- slant's continuation below the dashed line and the last
+          -- slant, one stroke from the line, both clear it.
           faultsOf [ deepInk "g" 0 960 5000 ]
             ( clause
                 { words: NonEmptyArray.singleton "xxxxxxg"
@@ -187,10 +192,10 @@ adverbAtJunction ∷ Diagram
 adverbAtJunction = phraseWith "ab" []
   [ Slant { role: Secondary, word: "m", dependents: [] } ]
 
--- | A clause whose subject is "xxxxgxxxxxg" with the branches given.
-subjectWith ∷ Array Branch → Diagram
-subjectWith branches = clause
-  { words: NonEmptyArray.singleton "xxxxgxxxxxg"
+-- | A clause whose subject is the word given with the branches given.
+subjectWith ∷ String → Array Branch → Diagram
+subjectWith word branches = clause
+  { words: NonEmptyArray.singleton word
   , branches
   , appositive: Nothing
   , clauses: []

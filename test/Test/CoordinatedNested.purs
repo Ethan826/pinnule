@@ -12,18 +12,18 @@
 -- |
 -- | The rule is checked on the drawing directly (continuation round 2,
 -- | F5), not by laying the nested coordination out again. Its conjuncts
--- | hang from one height: the point where its first slant leaves "hero"'s
--- | line in the drawing, the attachment its dashed line is recorded with,
--- | moved down the slant to the dashed line's lattice point. The first
--- | phrase's line lies there plus 4 units for each step the drawing
--- | records for its junction; the last conjunct, which nothing lowers, is
--- | hung alone from that height at the step the drawing records for it,
--- | and its lowest point taken.
+-- | before the last hang from one height: the point where its first
+-- | slant leaves "hero"'s line in the drawing, the attachment its dashed
+-- | line is recorded with, moved down the slant to the dashed line's
+-- | lattice point. The first phrase's line lies there plus 4 units for
+-- | each step the drawing records for its junction; the last conjunct,
+-- | which nothing lowers, is hung alone from "hero"'s line where its
+-- | recorded slant starts, as it would hang unjoined (G4b), at the step
+-- | the drawing records for it, and its lowest point taken.
 module Test.CoordinatedNested
   ( Nested
   , nestedLaid
-  , nested
-  , nestedInCompound
+  , module Test.CoordinatedNestedAnalyses
   ) where
 
 import Prelude
@@ -49,11 +49,10 @@ import Domain.Geometry
   , negateUnits
   , times
   )
-import Domain.Grammar (Analysis, NounPhrase)
-import Domain.Grammar.Modifier (PrepPhrase(..))
+import Domain.Grammar (Analysis)
 import Features.Layout.Branch (conjunctHang)
 import Features.Layout.CoordinationSpacing (hangingSteps, lineDepth, marginsOf)
-import Features.Layout.Hanging (Hanging)
+import Features.Layout.Hanging (Hanging, branchRole)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Precision (Precision(..), coordinationConjuncts)
 import Features.Layout.Style
@@ -65,19 +64,10 @@ import Features.Layout.Style
   )
 import Domain.Slope (modifierDimensions)
 import Features.Notation (diagrams)
-import Test.Analyses
-  ( adjective
-  , analysisOf
-  , clauseOf
-  , phrase
-  , validated
-  , verb
-  )
-import Test.Compounds (conjunction, coordinatedOf, nominalOf)
-import Test.CoordinatedAnalyses (nounsCoordinated, verbsCoordinated)
+import Test.Analyses (validated)
 import Test.CoordinatedContext (contextOf, hangingOf)
+import Test.CoordinatedNestedAnalyses (nested, nestedInCompound)
 import Test.CoordinatedScan (scanSpans)
-import Test.PhraseAnalyses (onNoun, onVerb, prepPhrase, the)
 
 -- | Whether the outer phrase is lowered, how far the top of the nested
 -- | coordination's first object lies below the lowest point of the
@@ -97,19 +87,21 @@ nestedLaid style analysis = do
     (innerOf outer)
   context ← contextOf style (hangingOf outer) outer
   spans ← scanSpans style outer
-  attachment ← note "no dashed line of the nested coordination"
-    (innerAttachment context.drawn)
+  ends ← note "no dashed line of the nested coordination"
+    (innerAttachments context.drawn)
   let
     conjuncts = coordinationConjuncts inner
     count = Array.length conjuncts
     steps = Array.slice 1 (1 + count) context.drawn.junctions
-    hanging = conjunctsHanging style inner
-      ((hangingOf outer) { attachment = attachment })
+    onLine = onObjectLine outer
+    hanging = conjunctsHanging style inner (onLine ends.first)
   first ← note "no step for the first nested phrase" (Array.head steps)
   lastStep ← note "no step for the last nested phrase" (Array.last steps)
   lastConjunct ← note "no last nested conjunct" (Array.last conjuncts)
   last ← lmap show
-    (conjunctHang (Exact [ lastStep ]) style 0 Nothing hanging lastConjunct)
+    ( conjunctHang (Exact [ lastStep ]) style 0 Nothing (onLine ends.last)
+        lastConjunct
+    )
   pure
     { lowered: map (_ > 0) spans == [ true ]
     , below: wordsTop style hanging first <> negateUnits (bottomOf last)
@@ -117,14 +109,25 @@ nestedLaid style analysis = do
         <> sixteenthOfEm (settingsOf style)
     }
 
--- | Where the coordination's conjuncts hang from: its attachment moved
--- | down the slant to its dashed line's lattice point.
+-- | A slant of the nested coordination hanging from "hero"'s line, the
+-- | outer phrase's object line, in the role of what it hangs from, at
+-- | the point given.
+onObjectLine ∷ CoordinationBranch → Point → Hanging
+onObjectLine outer attachment =
+  { attachment
+  , role: branchRole (Coordination outer)
+  , support: UnderWords (branchRole (Coordination outer))
+  }
+
+-- | Where the coordination's conjuncts before the last hang from: its
+-- | attachment moved down the slant to its dashed line's lattice point.
 conjunctsHanging ∷ Style → CoordinationBranch → Hanging → Hanging
 conjunctsHanging style coordination hanging =
   hanging
     { attachment = displace hanging.attachment down, support = UnderDash edge }
   where
-  margins = marginsOf style hanging.role coordination.joinerRole
+  margins = marginsOf style hanging.support hanging.role
+    coordination.joinerRole
   steps = hangingSteps margins
   edge = lineDepth margins <> margins.halfConnector
     <> negateUnits (times modifierDimensions.fall steps)
@@ -175,65 +178,18 @@ coordinationOf branch = case branch of
   Coordination coordination → Just coordination
   _ → Nothing
 
--- | Where the nested coordination's first slant starts in the outer
--- | coordination's drawing, hung from the origin: the start of the first
--- | slant recorded with a dashed line that is not the outer's own.
-innerAttachment ∷ Fragment → Maybe Point
-innerAttachment drawn = Array.findMap nestedStart drawn.crossings
+-- | Where the nested coordination's first and last slants start in the
+-- | outer coordination's drawing, hung from the origin: the starts of the
+-- | first and last strokes recorded with a dashed line that is not the
+-- | outer's own, the last conjunct's slant one stroke from the line.
+innerAttachments ∷ Fragment → Maybe { first ∷ Point, last ∷ Point }
+innerAttachments drawn = Array.findMap nestedEnds drawn.crossings
   where
   outerStart = Array.last drawn.crossings >>= firstStart
   firstStart crossing = _.from <$> Array.head crossing.slants
-  nestedStart crossing = case firstStart crossing of
-    Just start | Just start /= outerStart → Just start
-    _ → Nothing
+  lastStart crossing = _.from <$> Array.last crossing.slants
+  nestedEnds crossing = case firstStart crossing, lastStart crossing of
+    Just first, Just last | Just first /= outerStart → endsOf first last
+    _, _ → Nothing
+  endsOf first last = Just { first, last }
 
--- | "She came to the hero from a strange land and of a strange parentage
--- | and with gifts."
-nested ∷ Analysis
-nested = cameWith sentence (prepPhrase "to" hero)
-  where
-  sentence = "She came to the hero from a strange land and of a strange "
-    <> "parentage and with gifts."
-
--- | "She came to the hero from a strange land and of a strange parentage
--- | and the heroine and with gifts.": "hero" the first noun of a compound
--- | object (review round 4, F2).
-nestedInCompound ∷ Analysis
-nestedInCompound = cameWith sentence toBoth
-  where
-  sentence = "She came to the hero from a strange land and of a strange "
-    <> "parentage and the heroine and with gifts."
-  toBoth = PrepPhrase
-    { preposition: { word: "to", modifiers: [] }
-    , object: nominalOf
-        ( coordinatedOf Nothing hero
-            (NonEmptyArray.singleton (conjunction "and" heroine))
-        )
-        []
-    , phraseModifiers: []
-    }
-  heroine = phrase "heroine" [ the "the" ]
-
--- | "She came" with the phrase given and "with gifts" coordinated on
--- | "came".
-cameWith ∷ String → PrepPhrase → Analysis
-cameWith sentence toHero = analysisOf sentence [] clause
-  where
-  clause = clauseOf (phrase "She" []) (verb "came" []) Nothing
-    [ verbsCoordinated (onVerb toHero)
-        (NonEmptyArray.singleton (conjunction "and" (onVerb withGifts)))
-    ]
-  withGifts = prepPhrase "with" (phrase "gifts" [])
-
--- | "the hero" with C14's coordinated phrases.
-hero ∷ NounPhrase
-hero = phrase "hero" [ the "the", coordinated ]
-  where
-  coordinated = nounsCoordinated (onNoun (prepPhrase "from" (strange "land")))
-    ( NonEmptyArray.singleton
-        (conjunction "and" (onNoun (prepPhrase "of" (strange "parentage"))))
-    )
-
--- | A noun with "a" and "strange".
-strange ∷ String → NounPhrase
-strange noun = phrase noun [ the "a", adjective "strange" ]

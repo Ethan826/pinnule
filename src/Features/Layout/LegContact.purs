@@ -30,9 +30,8 @@ import Prelude
 import Domain.Slope (modifierDimensions, cornerPartsPerUnit)
 
 import Data.Array as Array
-import Data.Either (either)
 import Data.Foldable (minimum)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Maybe (fromMaybe, maybe)
 import Data.Tuple (Tuple(..))
 import Domain.Diagram (Role(..))
 import Domain.Extent (CornerPoint)
@@ -49,17 +48,11 @@ import Domain.Geometry
   , times
   , toBigInt
   )
-import Domain.Primitive (Label, Primitive(..), Segment, slantDirection)
+import Domain.Primitive (Segment)
 import Features.Layout.Descenders (forbiddenShifts)
+import Features.Layout.SlantedInk (slantedInkOf)
 import Features.Layout.StrokePolygon (levelPolygon)
-import Features.Layout.Style
-  ( Style
-  , descendersOf
-  , settingsOf
-  , sixteenthOfEm
-  , strokeFor
-  )
-import Features.Layout.TextBox (slantedDescenderPolygon)
+import Features.Layout.Style (Style, settingsOf, sixteenthOfEm, strokeFor)
 import JS.BigInt as BigInt
 
 -- | Where the leg meets the slant, which leaves the branch given at its
@@ -67,7 +60,7 @@ import JS.BigInt as BigInt
 -- | ink of the branch's slanted words, or its foot (R8).
 legContactOf ∷ Style → Fragment → Segment → Point
 legContactOf style branch slant =
-  contactOn (legClears style (inkOf style branch)) slant
+  contactOn (legClears style (slantedInkOf style branch)) slant
 
 -- | The slant's middle if its leg clears, otherwise the nearest point
 -- | whose leg does, or the foot. Only a middle that does not clear asks
@@ -126,22 +119,6 @@ stepsDown slant step = displace slant.from
   )
   where
   count = fromInt step
-
--- | The descender boxes of the branch's slanted words, as polygons in
--- | corner parts.
-inkOf ∷ Style → Fragment → Array (Array CornerPoint)
-inkOf style branch =
-  Array.concatMap glyphsOf (Array.mapMaybe slantedLabel branch.primitives)
-  where
-  glyphsOf label = either (const [])
-    (map (slantedDescenderPolygon label.start))
-    (descendersOf style label.text)
-
-slantedLabel ∷ Primitive → Maybe Label
-slantedLabel primitive = case primitive of
-  LabelPrimitive label | label.direction == slantDirection →
-    Just label
-  _ → Nothing
 
 -- | Whether a level leg reaching left from the contact past every box
 -- | keeps the margin from each.

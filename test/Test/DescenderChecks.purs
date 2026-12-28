@@ -9,13 +9,22 @@
 -- | A relative possessive's leg onto a slanted label's own line keeps the
 -- | same margin from that label's descender boxes, turned with the label
 -- | (P3-T02c, owner ruling R7; the leg found by `Test.OwnLeg`).
-module Test.DescenderChecks (nearDescenders, legsNearDescenders) where
+-- |
+-- | A box given, a recorded conjunction's ink box, must not overlap a
+-- | descender box of another label, which may reach below that label's
+-- | own box (G4b, ruling R22).
+module Test.DescenderChecks
+  ( nearDescenders
+  , legsNearDescenders
+  , descenderShapes
+  , overDescenders
+  ) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (either)
-import Data.Maybe (maybe)
+import Data.Maybe (Maybe(..), maybe)
 import Domain.Geometry (Point(..), toBigInt)
 import Domain.Primitive
   ( Label
@@ -27,7 +36,7 @@ import Domain.Primitive
 import Domain.TextMetrics (TextMetrics)
 import JS.BigInt (BigInt)
 import JS.BigInt as BigInt
-import Test.DrawingShapes (placedStroke)
+import Test.DrawingShapes (Shape, meetFault, placedStroke)
 import Test.Overlap (Polygon, inParts, strokeRectangle, unitAtScale)
 import Test.OverlapMargin (apartBy, apartByFigure)
 
@@ -55,6 +64,19 @@ legsNearDescenders metrics label strokes = do
   stroke ← strokes
   Array.filter (tooNear (marginOf label) descender stroke)
     [ faultOf (marginOf label) label stroke descender ]
+
+-- | Each descender box of the label, measured by the metrics given, that
+-- | the box given overlaps, as a fault naming both. Touching is not
+-- | overlapping.
+overDescenders ∷ Shape → TextMetrics → Label → Array String
+overDescenders box metrics label = do
+  descender ← descenderShapes metrics label
+  meetFault " overlaps " box
+    { name: "the descender of " <> show descender.character
+        <> " in label "
+        <> show label.text
+    , polygon: Just descender.polygon
+    }
 
 -- | An em / 16 at the label's font size, rounded up.
 marginOf ∷ Label → BigInt

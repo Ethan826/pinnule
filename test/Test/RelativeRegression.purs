@@ -65,7 +65,8 @@ seeded _ = Array.filter isPhraseObject
 -- | Its faults drawn, and the facts of its port.
 pinnedFaults ∷ Drawer → Array String
 pinnedFaults drawer = faultsOfTagged drawer phraseObject
-  <> either pure (Array.concatMap (portFactsOf drawer.metrics relatives))
+  <> either pure
+    (Array.concatMap (portFactsOf drawer.metrics relatives <<< _.drawing))
     (drawer.draw phraseObject.analysis)
   where
   relatives =

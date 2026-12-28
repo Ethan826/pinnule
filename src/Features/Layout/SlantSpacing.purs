@@ -11,6 +11,7 @@ module Features.Layout.SlantSpacing
   , attachmentSpacing
   , spacingBetween
   , dropBelowLine
+  , strokeEdge
   ) where
 
 import Prelude
@@ -151,13 +152,21 @@ spacingBetween style before after = max settings.attachmentGap
     (times (2 * length) reach <> times length width)
     (2 * fall)
 
--- | The existing drop for coordinated labels and for a leg below words.
+-- | The drop for a leg below words: the hang gap, or the font's descent
+-- | below the line and a hair, if deeper. Joined modifiers' labels no
+-- | longer use it (`Features.Layout.CoordinationSpacing`).
 dropBelowLine ∷ Style → Role → Units
 dropBelowLine style role = max settings.hangGap
   (descent <> negateUnits (textGapFor style role) <> sixteenthOfEm settings)
   where
   settings = settingsOf style
   descent = (fontOf style).descent
+
+-- | Half the stroke a slant hangs from, rounded up: the line's, in the
+-- | line's own role; a leg's, in the branch's role; a dash's given edge.
+strokeEdge ∷ Style → Support → Role → Units
+strokeEdge style UnderLeg role = halfStroke style role
+strokeEdge style support _ = edgeOf style support
 
 -- | G2b rulings 5 and 6. Measure from the supporting line's edge.
 startTenths ∷ SlantWord → Int
@@ -222,10 +231,6 @@ clearanceStep triangle style support role (Offset base) = divideRoundingUp
   edge = strokeEdge style support role
   stroke = times length edge <> times run (fontOf style).ascent
   required = max stroke (descenderFloor triangle style support stroke)
-
-strokeEdge ∷ Style → Support → Role → Units
-strokeEdge style UnderLeg role = halfStroke style role
-strokeEdge style support _ = edgeOf style support
 
 descenderFloor ∷ Dimensions → Style → Support → Units → Units
 descenderFloor triangle style (UnderWords role) _ =

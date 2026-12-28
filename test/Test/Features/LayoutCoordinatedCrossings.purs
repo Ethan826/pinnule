@@ -42,6 +42,7 @@ import Test.CoordinatedDrawings (firstConjunct)
 import Test.CoordinationChecks (dashedFaults, dashedLines)
 import Test.CoordinationLayout (Checked, checkedAll, checkedFixed)
 import Test.Deferred (deferred)
+import Test.Features.LayoutCoordinatedRecords (layoutCoordinatedRecordsSpec)
 import Test.GaramondLayout (garamondSettings, withGaramond)
 import Test.Generators (at)
 import Test.LayoutFixtures (fixtureSettings, level, line)
@@ -55,24 +56,30 @@ type Strokes = { light ∷ Stroke, dashed ∷ Stroke }
 layoutCoordinatedCrossingsSpec ∷ Spec Unit
 layoutCoordinatedCrossingsSpec =
   describe "Features.Layout, coordinated modifiers' crossings" do
-    it "records C12's three slants, each above and below, with its line" do
-      withChecked mentalMoralMuscular \strokes checked → do
-        let
-          p = firstConjunct checked.drawing
-          upper x =
-            { from: at x 0, to: at (x + 1287) 2184, stroke: strokes.light }
-          recordedIn crossing = flip Array.elem crossing.slants <<< upper
-          shown crossing =
-            { line: crossing.line
-            , uppers: map (recordedIn crossing) [ p, p + 6063, p + 10206 ]
-            , slants: Array.length crossing.slants
-            }
-        map shown checked.crossings `shouldEqual`
-          [ { line: dashedAt strokes (p + 1259) (p + 11466)
-            , uppers: [ true, true, true ]
-            , slants: 6
-            }
-          ]
+    it "records C12's slants, the first two split and the last one stroke"
+      do
+        withChecked mentalMoralMuscular \strokes checked → do
+          let
+            p = firstConjunct checked.drawing
+            upper x =
+              { from: at x 0, to: at (x + 1056) 1792, stroke: strokes.light }
+            recordedIn crossing = flip Array.elem crossing.slants <<< upper
+            lastFrom crossing = map _.from (Array.last crossing.slants)
+            shown crossing =
+              { line: crossing.line
+              , uppers: map (recordedIn crossing) [ p, p + 3860 ]
+              , last: lastFrom crossing
+              , slants: Array.length crossing.slants
+              , labels: map _.text crossing.labels
+              }
+          map shown checked.crossings `shouldEqual`
+            [ { line: dashedAt strokes (p + 1034) (p + 7720 + 1035)
+              , uppers: [ true, true ]
+              , last: Just (at (p + 7720) 0)
+              , slants: 5
+              , labels: [ "x", "and" ]
+              }
+            ]
     it "rejects a dashed line crossing another coordination's slant" do
       withChecked twoCoordinations \strokes checked →
         either fail (_ `shouldEqual` { drawn: [], planted: 1 })
@@ -87,7 +94,8 @@ layoutCoordinatedCrossingsSpec =
             , level "x" (p + 4000) 2200
             ]
           planted = drawing { primitives = drawing.primitives <> extra }
-          faults = dashedFaults referenceMetrics checked.crossings
+          faults = dashedFaults referenceMetrics fixtureSettings.textGap
+            checked.crossings
         Array.length (faults planted) `shouldEqual` 2
         faults drawing `shouldEqual` []
     it "reports diagonals planted across C12's dashed line, not its slants" do
@@ -97,20 +105,23 @@ layoutCoordinatedCrossingsSpec =
           p = firstConjunct drawing
           through = line strokes.light (p + 7000) 1338 (p + 8200) 2938
           fromLine = line strokes.light (p + 3000) 0 (p + 4800) 2400
-          shaped = line strokes.light (p + 3000) 0 (p + 4287) 2184
+          shaped = line strokes.light (p + 3000) 0 (p + 4056) 1792
           planted extra = drawing { primitives = drawing.primitives <> extra }
-          faults = dashedFaults referenceMetrics checked.crossings
+          faults = dashedFaults referenceMetrics fixtureSettings.textGap
+            checked.crossings
         map (Array.length <<< faults <<< planted)
           [ [ through ], [ fromLine ], [ shaped ], [ through, fromLine ] ]
           `shouldEqual` [ 1, 1, 1, 2 ]
     it "crosses nothing with C12 to C15's dashed lines but their slants" do
       deferred \_ → for_ coordinated \analysis →
-        either fail (allClear referenceMetrics)
+        either fail (allClear referenceMetrics fixtureSettings.textGap)
           (checkedFixed fixtureSettings analysis)
     it "crosses nothing but their slants in EB Garamond" $ deferred \_ →
       withGaramond (garamondSettings unit) \metrics style →
         for_ coordinated \analysis →
-          either fail (allClear metrics) (checkedAll style analysis)
+          either fail (allClear metrics (garamondSettings unit).textGap)
+            (checkedAll style analysis)
+    layoutCoordinatedRecordsSpec
   where
   coordinated =
     [ mentalMoralMuscular
@@ -118,11 +129,11 @@ layoutCoordinatedCrossingsSpec =
     , heroOfTheBook
     , sortOfGunpowder
     ]
-  allClear metrics drawings = map (faultsIn metrics) drawings
+  allClear metrics textGap drawings = map (faultsIn metrics textGap) drawings
     `shouldEqual` map (const { lines: 1, faults: [] }) drawings
-  faultsIn metrics checked =
+  faultsIn metrics textGap checked =
     { lines: Array.length (dashedLines checked.drawing)
-    , faults: dashedFaults metrics checked.crossings checked.drawing
+    , faults: dashedFaults metrics textGap checked.crossings checked.drawing
     }
 
 -- | The faults of the drawing of two coordinations as laid, and how many
@@ -144,7 +155,7 @@ plantedFaults strokes checked first second =
   , planted: Array.length (faults crossings drawing)
   }
   where
-  faults = dashedFaults referenceMetrics
+  faults = dashedFaults referenceMetrics fixtureSettings.textGap
   planted = across strokes first.line
   drawing = checked.drawing
     { primitives = checked.drawing.primitives <> [ SegmentPrimitive planted ]
@@ -210,7 +221,7 @@ onlyOne items = case items of
   [ item ] → Just item
   _ → Nothing
 
--- | The dashed line at C12's depth, from one x to another.
+-- | The dashed line at C12's depth, 75 + 1680, from one x to another.
 dashedAt ∷ Strokes → Int → Int → Segment
 dashedAt strokes from to =
-  { from: at from 2138, to: at to 2138, stroke: strokes.dashed }
+  { from: at from 1755, to: at to 1755, stroke: strokes.dashed }

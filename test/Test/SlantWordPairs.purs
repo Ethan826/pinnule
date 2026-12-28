@@ -22,19 +22,22 @@ type Word =
   , crossers ∷ Maybe Crossers
   }
 
+-- | Each pair of labels that overlap, each label with the metrics it is
+-- | compared by.
 wordOverlaps
-  ∷ (Label → TextMetrics) → BigInt → Array Segment → Array Label → Array String
-wordOverlaps metricsAt textGap segments labels =
+  ∷ BigInt
+  → Array Segment
+  → Array { label ∷ Label, metrics ∷ TextMetrics }
+  → Array String
+wordOverlaps textGap segments labels =
   Array.concatMap fault (pairs (map wordOf labels))
   where
-  wordOf label =
+  wordOf { label, metrics } =
     { level: label.direction == rightward
-    , full: placedText (metricsAt label) label
-    , short: placedText (shortMetrics label) label
-    , crossers: crossersFor label <$> advanceIn (metricsAt label) label.text
+    , full: placedText metrics label
+    , short: placedText (metrics { ascent = metrics.tallLetter }) label
+    , crossers: crossersFor label <$> advanceIn metrics label.text
     }
-  shortMetrics label = (metricsAt label)
-    { ascent = (metricsAt label).tallLetter }
   crossersFor label advance = zoneCrossers { label, advance, textGap } segments
   fault pair = meetFault " overlaps "
     (comparedWith pair.second pair.first)

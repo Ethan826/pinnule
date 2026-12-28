@@ -71,7 +71,8 @@ faultsBeside drawer = taggedFaults drawer besideJoined
 
 taggedFaults ∷ Drawer → Tagged → Array String
 taggedFaults drawer tagged = faultsOfTagged drawer tagged
-  <> either pure (Array.concatMap (portFactsOf drawer.metrics relatives))
+  <> either pure
+    (Array.concatMap (portFactsOf drawer.metrics relatives <<< _.drawing))
     (drawer.draw tagged.analysis)
   where
   relatives =

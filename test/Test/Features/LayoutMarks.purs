@@ -4,12 +4,11 @@ module Test.Features.LayoutMarks (layoutMarksSpec) where
 import Prelude
 
 import Data.Array as Array
-import Data.Array.NonEmpty as NonEmptyArray
 import Data.Bifunctor (lmap)
 import Data.Either (Either(..), either, note)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Variant (Variant)
-import Domain.Diagram (Branch(..), Diagram(..), Divider(..), Part(..), Role(..))
+import Domain.Diagram (Branch(..), Diagram, Role(..))
 import Domain.Geometry (Offset(..), Point, displace, fromInt)
 import Domain.Primitive (Drawing, Label, Pattern(..), Segment, strokePattern)
 import Domain.TextMetrics (TextMetrics, mkLength)
@@ -21,8 +20,9 @@ import Test.Deferred (deferred)
 import Test.Features.LayoutDividerMarks (dividers, heights)
 import Test.DrawingChecks (clearanceFaults)
 import Test.ForkReading (labelNamed, xOf, yOf)
-import Test.LayoutDiagrams (isLevel, isSlantedLabel, segmentsOf, slotOf)
+import Test.LayoutDiagrams (isLevel, isSlantedLabel, segmentsOf)
 import Test.LayoutFixtures (laidOut)
+import Test.MarksDiagrams (joined, joinedLast, modifier, phrase, sentence)
 import Test.Metrics (advanceIn, fixedMetrics)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -53,10 +53,15 @@ layoutMarksSpec = describe "G2b print marks at 16000 units per em" do
         readSlant drawing "on" \reading →
           either fail (atJunction reading (whole 750) 11200)
             (objectLine drawing)
-  it "measures the joined preposition from the lower edge of the dash"
+  it "measures an earlier joined preposition from the lower edge of the dash"
     $ deferred \_ → withMarks metric joined \drawing →
         readSlant drawing "on" \reading →
           either fail (fromDash drawing reading 11200) (findDash drawing)
+  it "measures the last joined preposition from the line, as if unjoined"
+    $ deferred \_ → withMarks metric joinedLast \drawing →
+        readSlant drawing "on" \reading →
+          either fail (atJunction reading (whole 750) 11200)
+            (objectLine drawing)
   it "takes the first step clearing a deeper descent" $ deferred \_ →
     withMarks deep (modified Primary) \drawing →
       readSlant drawing "bright" (clearsAtFirst 11200 (24000 - 2250 + 1000))
@@ -101,37 +106,6 @@ layoutMarksSpec = describe "G2b print marks at 16000 units per em" do
     )
       `shouldEqual` true
 
-sentence ∷ Role → Array Branch → Diagram
-sentence role branches = ClauseDiagram
-  { role
-  , first: Plain ((slotOf "stone" []) { branches = branches })
-  , rest:
-      [ { divider: SubjectPredicate role, slot: Plain (slotOf "rests" []) } ]
-  }
-
-modifier ∷ String → Array Branch → Branch
-modifier word dependents = Slant { role: Secondary, word, dependents }
-
-phrase ∷ Branch
-phrase = Phrase
-  { role: Secondary
-  , preposition: "on"
-  , object: Plain (slotOf "sand" [])
-  , dependents: []
-  , phraseDependents: []
-  }
-
-joined ∷ Diagram
-joined = sentence Primary
-  [ Coordination
-      { role: Secondary
-      , joinerRole: Connector
-      , first: modifier "still" []
-      , rest: NonEmptyArray.singleton
-          { joiner: "and", branch: phrase }
-      }
-  ]
-
 withMarks ∷ TextMetrics → Diagram → (Drawing → Aff Unit) → Aff Unit
 withMarks metrics diagram check = either fail check do
   style ← lmap show checked
@@ -148,8 +122,14 @@ readSlant ∷ Drawing → String → (Reading → Aff Unit) → Aff Unit
 readSlant drawing word check = either fail check do
   label ← note ("missing slanted label " <> word) (labelNamed word drawing)
   unless (isSlantedLabel label) (Left "slanted label has the wrong direction")
+  -- A conjunct hung below a dashed line has a stroke above it on the
+  -- same line; its own stroke is the one that starts lowest.
   segment ← note ("missing slant for " <> word)
-    (Array.find (carries label) (segmentsOf drawing))
+    ( Array.last
+        ( Array.sortWith (yOf <<< _.from)
+            (Array.filter (carries label) segments)
+        )
+    )
   pure
     { label
     , carrier: segment
@@ -157,6 +137,7 @@ readSlant drawing word check = either fail check do
     , normal: normalAt segment label
     }
   where
+  segments = segmentsOf drawing
   carries label segment =
     alongAt segment.from segment.to >=
       alongAt segment.from label.start

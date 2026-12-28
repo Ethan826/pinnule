@@ -6,6 +6,7 @@ module Domain.Translation
   , translateSegment
   , translatedBox
   , translateCornerPoint
+  , translateLabel
   ) where
 
 import Prelude
@@ -48,6 +49,9 @@ translateCornerPoint (Offset offset) point =
   where
   inCornerParts units = toBigInt units * cornerPartsPerUnit
 
+translateLabel ∷ Offset → Label → Label
+translateLabel offset label = label { start = displace label.start offset }
+
 translateCurve ∷ Offset → Curve → Curve
 translateCurve offset curve = curve
   { from = displace curve.from offset
@@ -69,6 +73,3 @@ translatePolyline offset path = path
   , secondCorner = displace path.secondCorner offset
   , to = displace path.to offset
   }
-
-translateLabel ∷ Offset → Label → Label
-translateLabel offset label = label { start = displace label.start offset }

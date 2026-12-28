@@ -228,8 +228,8 @@ type PhraseBranch =
 
 -- | Branches joined by conjunctions, each on its own slant from the same
 -- | line, side by side in order, one dashed line crossing from the
--- | first's slant to the last's with each gap's label above it (notation
--- | reference, section 2.13; HL p. 39).
+-- | first's slant to the last's with each gap's label standing on it
+-- | (notation reference, section 2.13; *Key* pp. 33, 38, 44, 45).
 type CoordinationBranch =
   { -- | How heavy every conjunct's slant is drawn: `Secondary` for
     -- | "mental" in "The mental, moral, and muscular powers" (section 2).
@@ -239,7 +239,7 @@ type CoordinationBranch =
   , -- | The first conjunct: "mental" in the same phrase (2.13).
     first ∷ Branch
   , -- | Each later conjunct with the label of the gap before it:
-    -- | "(and)" and "moral", "and" and "muscular" (decision 8).
+    -- | "x" and "moral", "and" and "muscular" (owner, 2026-12-16).
     rest ∷ NonEmptyArray { joiner ∷ String, branch ∷ Branch }
   }
 

@@ -14,6 +14,8 @@ module Test.CoordinatedTimingCases
   , applesNested
   , applesNestedAtProductionSize
   , applesDrawn
+  , applesJoinedDrawn
+  , analysisDrawn
   ) where
 
 import Prelude
@@ -68,12 +70,20 @@ applesNestedAtProductionSize count = applesAt referenceFontSize metrics
 -- | "I sat for apples and by me.", nested the levels given, drawn with
 -- | the metric given at the reference settings: "drawn", or why not.
 applesDrawn ∷ TextMetrics → Int → String
-applesDrawn = applesAt (fromInt 1600)
+applesDrawn metrics levels = drawnAt (fromInt 1600) metrics (applesTo levels)
 
 applesAt ∷ Units → TextMetrics → Int → String
-applesAt fontSize metrics levels = either identity (const "drawn") do
+applesAt fontSize metrics levels = drawnAt fontSize metrics (applesTo levels)
+
+-- | The analysis drawn with the metric given at the reference settings:
+-- | "drawn", or why not.
+analysisDrawn ∷ TextMetrics → Analysis → String
+analysisDrawn = drawnAt (fromInt 1600)
+
+drawnAt ∷ Units → TextMetrics → Analysis → String
+drawnAt fontSize metrics analysis = either identity (const "drawn") do
   style ← lmap show styled
-  valid ← lmap show (validated (applesTo levels))
+  valid ← lmap show (validated analysis)
   traverse_ (laidOut style) (NonEmptyArray.toArray (diagrams valid))
   where
   styled ∷ Either Refusal Style
@@ -83,33 +93,47 @@ applesAt fontSize metrics levels = either identity (const "drawn") do
 -- | "apples" but the deepest the same coordination again, the levels given
 -- | in all.
 applesTo ∷ Int → Analysis
-applesTo levels = analysisOf sentence [] clause
+applesTo = applesJoinedTo "and"
+
+-- | "I sat for apples <joiner> by me.", nested the levels given, drawn
+-- | with the metric given at the reference settings: "drawn", or why not.
+applesJoinedDrawn ∷ TextMetrics → String → Int → String
+applesJoinedDrawn metrics joiner levels =
+  drawnAt (fromInt 1600) metrics (applesJoinedTo joiner levels)
+
+-- | `applesTo` with every conjunction the one given.
+applesJoinedTo ∷ String → Int → Analysis
+applesJoinedTo joiner levels = analysisOf sentence [] clause
   where
   clause = clauseOf (phrase "I" []) (verb "sat" []) Nothing
-    [ verbsCoordinated (onVerb (prepPhrase "for" (applesBelow levels 1)))
-        (NonEmptyArray.singleton (conjunction "and" (onVerb byMe)))
+    [ verbsCoordinated (onVerb (prepPhrase "for" (applesBelow nesting 1)))
+        (NonEmptyArray.singleton (conjunction joiner (onVerb byMe)))
     ]
+  nesting = { joiner, levels }
   sentence = joinWith " " (opening <> closing) <> "."
   opening = [ "I", "sat" ] <> repeated [ "for", "apples" ]
-  closing = repeated [ "and", "by", "me" ]
+  closing = repeated [ joiner, "by", "me" ]
   repeated words = Array.concat (Array.replicate levels words)
+
+-- | The conjunction of every level, and how many levels there are.
+type Nesting = { joiner ∷ String, levels ∷ Int }
 
 -- | "apples" at the level given, holding the next level's coordination
 -- | unless it is the deepest.
-applesBelow ∷ Int → Int → NounPhrase
-applesBelow levels level
-  | level >= levels = phrase "apples" []
-  | otherwise = applesHolding (nestedBelow levels level)
+applesBelow ∷ Nesting → Int → NounPhrase
+applesBelow nesting level
+  | level >= nesting.levels = phrase "apples" []
+  | otherwise = applesHolding (nestedBelow nesting level)
 
 -- | "apples" holding the coordination given.
 applesHolding ∷ NounModifier → NounPhrase
 applesHolding coordination = phrase "apples" [ coordination ]
 
 -- | The coordination on "apples" at the level given.
-nestedBelow ∷ Int → Int → NounModifier
-nestedBelow levels level = nounsCoordinated
-  (onNoun (prepPhrase "for" (applesBelow levels (level + 1))))
-  (NonEmptyArray.singleton (conjunction "and" (onNoun byMe)))
+nestedBelow ∷ Nesting → Int → NounModifier
+nestedBelow nesting level = nounsCoordinated
+  (onNoun (prepPhrase "for" (applesBelow nesting (level + 1))))
+  (NonEmptyArray.singleton (conjunction nesting.joiner (onNoun byMe)))
 
 byMe ∷ PrepPhrase
 byMe = prepPhrase "by" (phrase "me" [])

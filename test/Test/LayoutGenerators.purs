@@ -7,6 +7,7 @@
 module Test.LayoutGenerators
   ( genLongDiagram
   , genLongWord
+  , genInkedWord
   , genNestedDiagram
   , deepest
   , mostDependents
@@ -17,6 +18,7 @@ module Test.LayoutGenerators
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Foldable (maximum)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
@@ -41,13 +43,22 @@ import Test.QuickCheck.Gen
   , vectorOf
   )
 
--- | A word of 1 to 30 letters.
+-- | A word of 1 to 30 letters. The seeds other generated checks pin
+-- | (`Test.RelativeRegression`) depend on these five letters.
 genLongWord ∷ Gen String
-genLongWord = do
+genLongWord = wordOf (NonEmptyArray.cons' 'a' [ 'M', 'x', 'é', 'W' ])
+
+-- | A word of 1 to 30 letters, among them "g" and "y", which descend in
+-- | EB Garamond, so that words cross the lines below them (G4b).
+genInkedWord ∷ Gen String
+genInkedWord =
+  wordOf (NonEmptyArray.cons' 'a' [ 'M', 'x', 'é', 'W', 'g', 'y' ])
+
+-- | A word of 1 to 30 of the letters given.
+wordOf ∷ NonEmptyArray Char → Gen String
+wordOf letters = do
   length ← oneOf (NonEmptyArray.cons' (chooseInt 1 3) [ chooseInt 1 30 ])
-  fromCharArray <$> vectorOf length genLetter
-  where
-  genLetter = elements (NonEmptyArray.cons' 'a' [ 'M', 'x', 'é', 'W' ])
+  fromCharArray <$> vectorOf length (elements letters)
 
 -- | Any of the three roles.
 genRole ∷ Gen Role

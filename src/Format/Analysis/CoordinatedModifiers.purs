@@ -1,9 +1,11 @@
 -- | Coordinated modifiers in JSON v2 (P2-T04b ruling 1): under a noun's
 -- | or a verb's modifiers, `{ "coordinated": { "conjuncts": [...],
 -- | "joiners": [...] } }`, two or more conjuncts and one joiner per gap
--- | (`Format.Analysis.Conjuncts`). What no printed diagram shows is
--- | refused at its path, each with what else fails: an article as a
--- | conjunct, a coordination inside a conjunct, and a correlative.
+-- | (`Format.Analysis.Conjuncts`). Three things are refused at their
+-- | path, each with what else fails: an article as a conjunct and a
+-- | coordination inside a conjunct, which no printed diagram shows; and a
+-- | correlative, which the *Key* prints ("both great and small", p. 104)
+-- | but layout does not draw yet.
 module Format.Analysis.CoordinatedModifiers
   ( coordinatedKey
   , coordinatedModifiers

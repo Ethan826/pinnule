@@ -126,11 +126,17 @@ layoutPrintObjectsSpec = describe "Features.Layout, printed phrase objects" do
         let difference = xOf line.to - xOf line.from - advance - twice inset
         pure (inset > one && difference >= whole (-2) && difference <= whole 2)
     grown `shouldEqual` Just true
-  -- The previous article-to-dash distances are 3906 − 400 = 3506
-  -- and 14113 − 400 = 13713, at depth 2413. G2d translates the
-  -- group intact and centers its attachments and the two words.
+  -- The dashed line stands 75 + 1680 = 1755 down (G4b). Its labels'
+  -- base lies 1755 − 188 = 1567 down, so "and" keeps ceil((66 × 1567 +
+  -- 130 × 100 + 65 × 75) / 112) = 1084 from the slant on its left and
+  -- may end ceil((17875 − 66 × 447) / 112) = −103 from the one on its
+  -- right: both gaps are 1084 + 2880 − 103 = 3861. The first slant
+  -- stands 2085 right of the article's; the dash runs from 1034 past it
+  -- to 1035 past the last, 2085 + 1034 = 3119 and 2085 + 7722 + 1035 =
+  -- 10842 from the article's slant. G2d translates the group intact and
+  -- centers its attachments and the two words.
   checkMain drawing = mainFacts drawing `shouldEqual`
-    Just { centered: true, distances: map whole [ 3506, 13713, 2413 ] }
+    Just { centered: true, distances: map whole [ 3119, 10842, 1755 ] }
   relatives =
     { clauses: [ { verb: "referred", relative: "which" } ], port: AtLineEnd }
 
