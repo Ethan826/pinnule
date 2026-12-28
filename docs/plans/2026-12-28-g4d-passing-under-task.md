@@ -1,7 +1,8 @@
 # G4d: an earlier phrase passing under a later one
 
-Draft, 2026-12-28. The owner chose the rule across a divider on that day, from a sheet
-of originals beside two prototypes; the task is not yet approved. Roles as in G4b and
+Approved by the owner, 2026-12-28, who chose the rule across a divider on the same day
+from a sheet of originals beside two prototypes. The Claude steps may cost $60 in all;
+past that the coordinator stops and asks. Roles as in G4b and
 G4c: Claude implements and corrects, Codex reviews first and holds the gate.
 
 T is a tall letter (`Style.tallLetterOf`), a hair is 1/16 em, and a step is one step of
@@ -128,9 +129,9 @@ were a claim about the scan that nobody could prove, and are now part of the pro
 1. (Owner, 2026-12-28) Within a stretch, pass under wherever it shortens the line.
 2. (Owner, 2026-12-28) Across the subject divider, only where the line would otherwise be
    more than one and a half times as long.
-3. (For the owner, with this task) The same rule holds across every divider, the object's
-   and the complement's too.
-4. (For the owner, with this task) Layout may take up to three times today's processor time
+3. (Owner, 2026-12-28) The same rule holds across every divider, the object's
+   and the complement's too. The survey found no original for the complement's.
+4. (Owner, 2026-12-28) Layout may take up to three times today's processor time
    on any one analysis of the corpus.
 5. (Coordinator) No target, ledger entry or script changes.
 6. (Coordinator) The coordinator refreshes the hashes in
