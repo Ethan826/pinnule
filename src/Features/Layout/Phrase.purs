@@ -29,6 +29,7 @@ module Features.Layout.Phrase
   ( Measures
   , hungPhrase
   , preparedPhrase
+  , readyPhrase
   ) where
 
 import Prelude
@@ -50,6 +51,7 @@ import Features.Layout.Hanging
   )
 import Features.Layout.Lowering (Lowerable, Lowering)
 import Features.Layout.LineDescenders (boxesOnLine)
+import Features.Layout.LineMeasure (Ready)
 import Features.Layout.ObjectCache
   ( Kept
   , keptObject
@@ -73,6 +75,7 @@ import Features.Layout.PhraseParts
   , drawn
   , lineDrawn
   )
+import Features.Layout.PhraseRigid (rigidWith)
 import Features.Layout.PhraseSearch (searchedParts)
 import Features.Layout.Precision (Precision)
 import Features.Layout.Slant (SlantWord(..), slantWord)
@@ -117,7 +120,17 @@ hungPhrase measures style hanging phrase =
 -- | the first failure in tree order to settle it.
 preparedPhrase
   ∷ Measures → Style → Hanging → PhraseBranch → Either LayoutFailure Lowerable
-preparedPhrase measures style hanging phrase = do
+preparedPhrase measures style hanging phrase = _.lowerable <$> readyPhrase
+  measures
+  style
+  hanging
+  phrase
+
+-- | The phrase settled as `preparedPhrase` settles it, with the shapes of
+-- | its object and horizontal hung at its own step (G4d).
+readyPhrase
+  ∷ Measures → Style → Hanging → PhraseBranch → Either LayoutFailure Ready
+readyPhrase measures style hanging phrase = do
   size ← measured (sizeOf style phrase.preposition)
   objectSize ← objectWordsSize style phrase.object
   let principal = principalOf style PrepositionWord hanging size
@@ -131,7 +144,11 @@ preparedPhrase measures style hanging phrase = do
     search = searchOf measures style settled
       { objectSize, object }
     known = knownOf style hanging phrase size
-  pure (lowerableWith style measures.precision object.rise search known)
+  pure
+    { lowerable: lowerableWith style measures.precision object.rise search
+        known
+    , rigid: rigidWith style measures.precision object.rise search
+    }
   where
   measurePart within = measures.slotAt within hanging.role
 

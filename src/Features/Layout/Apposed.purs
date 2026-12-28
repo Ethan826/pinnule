@@ -104,6 +104,7 @@ apposedLine found = lineOf <$> found
     { fragment: apposed.parts.fragment
     , gaps: apposed.gaps
     , words: Just apposed.parts.words.bounds
+    , branches: apposed.parts.branches
     }
 
 -- | The noun, then the appositive's fork in its parentheses, on the same

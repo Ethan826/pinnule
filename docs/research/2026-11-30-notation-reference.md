@@ -199,6 +199,21 @@ line where it is shorter: the divider stands 0.95 to 1.2 tall letters
 from the slant, and the word starts past the divider's lower end at
 1.2 tall letters, plus 0.2. A compound subject and a subject with an
 appositive or a relative clause keep the ordinary line (G4c).
+Where two phrases follow one another, the print runs the earlier
+phrase's slant further down and puts its object under the later one:
+within a stretch nearly always (*Key* p. 45 s. 12, "period" under
+"China"), across a divider about as often as not (p. 44 s. 4, 12 and
+14, p. 57 s. 15 under; p. 45 s. 12 and 15, p. 50 s. 11, p. 55 s. 2
+level), across an object's tick too (p. 58, p. 109). Pinnule passes a
+phrase under within its stretch wherever that shortens the line, and
+across dividers only where the line would otherwise be more than one
+and a half times as long, every phrase of the line or none (G4d). Each
+phrase is hung with its object a band below what stands in its way,
+then raised to the first step of its junction at which it fits clear
+of everything to its right; the line is then solved again with those
+steps. A slot with an appositive of its own or a relative clause,
+joined modifiers, a fork's shared modifiers and the phrases on an
+object's own line stay side by side.
 The *Key* p. 57, sentence 14, hangs a simple appositive's modifiers
 under its own word inside the parentheses. The complete sequence of
 words and parentheses is centered, preserving each modifier's place

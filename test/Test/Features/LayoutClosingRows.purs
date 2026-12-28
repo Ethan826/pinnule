@@ -127,7 +127,7 @@ stretchFrom
   ∷ Int → Int → Int → Array { band ∷ Int, right ∷ Int } → StretchContent
 stretchFrom left span least bands =
   { stretch: Centered { span: big span, least: big least }
-  , part: { fragment, words: Nothing, gaps: [] }
+  , part: { fragment, words: Nothing, gaps: [], branches: [] }
   }
   where
   origin = Point { x: fromInt 0, y: fromInt 0 }

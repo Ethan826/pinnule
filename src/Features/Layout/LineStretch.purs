@@ -222,6 +222,7 @@ wordClearance style first last = case first.leaning, last.leaning of
 movedPart ∷ Units → Measured → Measured
 movedPart distance part = part
   { fragment = shift distance part.fragment
+  , branches = map (shift distance) part.branches
   , gaps = map (movedGap distance) part.gaps
   , words = map (translatedBox (Offset { x: distance, y: mempty })) part.words
   }

@@ -56,8 +56,7 @@ import Domain.Shear (Heading(..), shearPoint)
 import Domain.TextMetrics (TextMetrics)
 import Features.Layout.Branch (partFragment)
 import Features.Layout.Connector (ConnectorErrors, withPendingOn)
-import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.Line (Measured, WordStart, lineOf)
+import Features.Layout.Line (Measured, MeasurePart, lineOf)
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 import Features.Layout.StrokePolygon (levelPolygon)
 import JS.BigInt as BigInt
@@ -119,16 +118,14 @@ after plans = Array.mapWithIndex continuation plans
     | index == 0 = SubjectPredicate Primary
     | otherwise = DirectObject Primary
 
--- | Each slot as measured beforehand, with its pending clause.
-measureFrom
-  ∷ Style
-  → Array Measured
-  → WordStart
-  → Int
-  → Part
-  → Either LayoutFailure Measured
-measureFrom style parts _ index part =
-  maybe (partFragment style Primary part) Right (Array.index parts index)
+-- | Each slot as measured beforehand, with its pending clause, and no
+-- | phrase made ready to pass under another (G4d).
+measureFrom ∷ Style → Array Measured → MeasurePart
+measureFrom style parts = { part: measuredAt, ready: unready }
+  where
+  measuredAt _ index part =
+    maybe (partFragment style Primary part) Right (Array.index parts index)
+  unready _ _ _ _ = Nothing
 
 -- | The slot measured, with its clause pending at its anchor if it has
 -- | one; `Nothing` if it has one and no anchor under the word is found.

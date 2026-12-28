@@ -42,6 +42,11 @@
 -- | the most any band needs; a step at which it is already wider than the
 -- | scan looks for is passed unhung. That bound prunes the steps as in
 -- | branch and bound, and chooses the step the scan chose before.
+-- |
+-- | A line raising a phrase it hung low under the next (G4d,
+-- | `Features.Layout.UnderRaise`) runs the same scan with a least gap of
+-- | nothing, and passes its blocked steps unhung, by rule
+-- | (`Features.Layout.UnderBlocked`).
 module Features.Layout.CoordinationDepth
   ( Gaps
   , clearestPhrase
@@ -59,8 +64,13 @@ import Features.Layout.Lowering (Contained, Lowerable, Lowering(..))
 import Features.Layout.ObjectCache (Kept, Objects, noObjects)
 
 -- | How wide the gap after the phrase is: as hung, and at the least for a
--- | phrase that draws the part given.
-type Gaps = { gapOf ∷ Fragment → Units, atLeast ∷ Contained → Units }
+-- | phrase that draws the part given; and the steps passed over by rule,
+-- | unhung (G4d's blocked steps; none for a coordination).
+type Gaps =
+  { gapOf ∷ Fragment → Units
+  , atLeast ∷ Contained → Units
+  , blocked ∷ Units → Boolean
+  }
 
 -- | What the scan holds throughout: the gap's widths, its least width,
 -- | the width the phrase hung at the bound settles on, the phrase hung
@@ -141,6 +151,7 @@ scanned scanning scan = case stepped scanning scan of
 stepped ∷ Scanning → Scan → Stepped
 stepped scanning scan
   | scan.step >= scanning.last = Ended (settledOn scanning scan)
+  | scanning.gaps.blocked scan.step = Ruled scan.objects
   | otherwise = steppedAt scanning scan
 
 -- | What a step to try comes to, the part known of the phrase there

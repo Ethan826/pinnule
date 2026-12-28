@@ -11,14 +11,17 @@ module Features.Layout.Within
   , topOf
   , atTop
   , nestedIn
+  , asAsked
   , atPrecision
   , conjunctPrecision
   , sharesOf
   ) where
 
+import Data.Maybe (Maybe(..))
 import Domain.Diagram (CoordinationBranch, Role(..))
 import Features.Layout.Coordination (DepthRule(..))
-import Features.Layout.LineMeasure (WordStart(..))
+import Features.Layout.LineMeasure (Asked, Lowered, WordStart(..))
+import Features.Layout.Lowering (Lowering)
 import Features.Layout.PortFloor (PortRequest, initialRequest)
 import Features.Layout.Precision
   ( Precision(..)
@@ -35,7 +38,10 @@ import Features.Layout.Style (Style)
 -- | `wordStart` is read only where a slot hangs its branches
 -- | (`Features.Layout.BranchSlot`) and where one is hung from its words
 -- | (`Features.Layout.Branch`); both pass it on as ordinary, so it never
--- | reaches below the slot's last branch.
+-- | reaches below the slot's last branch. `lowered`, how far down the
+-- | slot's branches are asked to hang (G4d), is read where the slot
+-- | hangs them, which gives each its own `lowering`; the branch hung
+-- | passes on neither.
 type Within =
   { rule ∷ DepthRule
   , precision ∷ Precision
@@ -43,6 +49,8 @@ type Within =
   , portRequest ∷ PortRequest
   , lineRole ∷ Role
   , wordStart ∷ WordStart
+  , lowered ∷ Lowered
+  , lowering ∷ Maybe Lowering
   }
 
 -- | Measured exactly where coordinations scan.
@@ -58,12 +66,20 @@ atTop precision style =
   , portRequest: initialRequest
   , lineRole: Primary
   , wordStart: OrdinaryStart
+  , lowered: []
+  , lowering: Nothing
   }
 
 -- | Measured at the precision inside a phrase's object, where every
 -- | coordination hangs its phrases below all to their right.
 nestedIn ∷ Within → Precision → Within
 nestedIn within precision = within { rule = BelowAll, precision = precision }
+
+-- | Measured as a line asks: its last branch's word starting, and its
+-- | branches hung, as told (G4c, G4d).
+asAsked ∷ Within → Asked → Within
+asAsked within asked =
+  within { wordStart = asked.start, lowered = asked.lowered }
 
 -- | Measured at the precision, the rule unchanged.
 atPrecision ∷ Within → Precision → Within

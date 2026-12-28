@@ -5,7 +5,8 @@
 -- | everything placed to the phrase's right
 -- | (`Features.Layout.Coordination`); and a conjunct ready to be hung so,
 -- | again and again, reusing the objects it has measured (owner ruling
--- | R2, `Features.Layout.ObjectCache`).
+-- | R2, `Features.Layout.ObjectCache`). A line asks the same of a phrase
+-- | it passes under the next (G4d, `Features.Layout.UnderLine`).
 module Features.Layout.Lowering
   ( Lowering(..)
   , Lowerable

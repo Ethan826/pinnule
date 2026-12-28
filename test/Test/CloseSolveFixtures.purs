@@ -35,7 +35,12 @@ import Domain.TextMetrics (mkLength, noLength)
 import Features.Layout.Branch (lineMeasure)
 import Features.Layout.CloseWindow (Window, closeFit, windowOf)
 import Features.Layout.Dividers (dividerFragment)
-import Features.Layout.Line (MeasurePart, WordStart(..), linePlanAt)
+import Features.Layout.Line
+  ( MeasurePart
+  , WordStart(..)
+  , linePlanAt
+  , ordinarily
+  )
 import Features.Layout.LinePlacement (solvedWidth, solvedWith)
 import Features.Layout.LineStretch (StretchContent, clearancesWith, contentOf)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
@@ -91,7 +96,7 @@ linesOf style measure rows = do
 -- | measured, and the frame's rows.
 candidateOf ∷ Style → MeasurePart → Rows → Either String Candidate
 candidateOf style measure rows = do
-  measured ← lmap show (traverseWithIndex (measure OrdinaryStart) parts)
+  measured ← lmap show (traverseWithIndex (measure.part ordinarily) parts)
   contents ← lmap show
     (traverseWithIndex (contentOf style Primary mempty) measured)
   lowered ← loweredContent style measure
@@ -122,7 +127,7 @@ attachmentOf style measure = do
 -- | The crowded subject measured lowered, as the line holds it.
 loweredContent ∷ Style → MeasurePart → Either String StretchContent
 loweredContent style measure = lmap show
-  ( measure LoweredStart 0 (Plain crowdedSlot)
+  ( measure.part { start: LoweredStart, lowered: [] } 0 (Plain crowdedSlot)
       >>= contentOf style Primary mempty 0
   )
 
@@ -147,11 +152,12 @@ widthAtLeast width _ =
 -- | shapes from the distances given past its last attachment, from 300
 -- | to 400 below the line.
 withBox ∷ Style → { from ∷ Int, to ∷ Int } → MeasurePart
-withBox style past start index part = case start of
-  LoweredStart → boxed <$> measured
-  OrdinaryStart → measured
+withBox style past = usual { part = boxedPart }
   where
-  measured = lineMeasure style Primary start index part
+  usual = lineMeasure style Primary
+  boxedPart asked index part = case asked.start of
+    LoweredStart → map boxed (usual.part asked index part)
+    OrdinaryStart → usual.part asked index part
   boxed found = found
     { fragment = found.fragment
         { shapes = found.fragment.shapes

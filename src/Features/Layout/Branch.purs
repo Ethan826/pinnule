@@ -19,8 +19,7 @@ import Prelude
 import Data.Either (Either)
 import Data.Maybe (Maybe(..))
 import Domain.Diagram
-  ( Baseline
-  , Branch(..)
+  ( Branch(..)
   , CoordinationBranch
   , Fork
   , Part(..)
@@ -39,9 +38,9 @@ import Features.Layout.Parts as Parts
 import Features.Layout.Hanging (Hanging, branchRole, hungSlantReaching)
 import Features.Layout.Leg (Support(..))
 import Features.Layout.Style (Style)
-import Features.Layout.ClauseLevel (dependentClause)
-import Features.Layout.CenteredPort (hasCenteredPort)
-import Features.Layout.Line (Measured, MeasurePart, WordStart(..), lineOf)
+import Features.Layout.BranchReady (phraseReady)
+import Features.Layout.Line (Measured, MeasurePart, WordStart(..))
+import Features.Layout.LineMeasure (ordinarily)
 import Features.Layout.Lowering
   ( HangConjunct
   , Lowering
@@ -51,7 +50,8 @@ import Features.Layout.Lowering
   , unlowered
   )
 import Features.Layout.Phrase (Measures, hungPhrase, preparedPhrase)
-import Features.Layout.PortFloor (clausePort, portBelow)
+import Features.Layout.PortFloor (portBelow)
+import Features.Layout.RelativeAt (relativeClauseWith)
 import Features.Layout.Precision (Precision, withoutSteps)
 import Features.Layout.Slot
   ( SlotParts
@@ -60,6 +60,7 @@ import Features.Layout.Slot
   )
 import Features.Layout.Within
   ( Within
+  , asAsked
   , atPrecision
   , atTop
   , conjunctPrecision
@@ -86,15 +87,14 @@ slotFragment style slot = _.fragment <$> partMeasured (topOf style) branchRole
 -- | each branch in its own role, drawn exactly, with the stretches of the
 -- | line it leaves undrawn.
 partFragment ∷ Style → Role → Part → Either LayoutFailure Measured
-partFragment style role = lineMeasure style role OrdinaryStart 0
+partFragment style role = (lineMeasure style role).part ordinarily 0
 
 -- | How a clause's line in the role given measures its parts, each on
 -- | the line at y = 0 from the origin, its last branch's word starting
--- | as the line asks (G4c).
+-- | and its phrases hung as the line asks (G4c, G4d), and makes them
+-- | ready to hang.
 lineMeasure ∷ Style → Role → MeasurePart
-lineMeasure style role start _ = partMeasured
-  ((topOf style) { lineRole = role, wordStart = start })
-  branchRole
+lineMeasure style role = measuresIn ((topOf style) { lineRole = role })
 
 -- | A conjunct hung afresh for the exact scan (owner ruling R2).
 conjunctHang ∷ Precision → Style → HangConjunct
@@ -130,6 +130,13 @@ measuresOf within below =
   unhinted = atPrecision within (withoutSteps within.precision)
   objectAt precision role =
     partAt ((nestedIn within precision) { lineRole = role }) (const role)
+
+-- | How a line measures its parts where the branches stand as given.
+measuresIn ∷ Within → MeasurePart
+measuresIn within = { part: measured, ready: const readied }
+  where
+  readied = phraseReady measuresOf within branchRole
+  measured asked _ = partMeasured (asAsked within asked) branchRole
 
 -- | Each conjunct of a coordination made ready, given each conjunct's
 -- | share of the steps (`Features.Layout.Within`): a phrase settled once
@@ -171,7 +178,10 @@ partAt within roleOf at part =
 -- | the function gives it.
 slotMeasures ∷ SlotMeasure → Within → (Branch → Role) → SlotMeasures
 slotMeasures measureSlot within roleOf =
-  { noun: slotAt measureSlot { branchAt, relativeClauseAt } within roleOf
+  { noun: slotAt measureSlot
+      { branchAt, relativeClauseAt: relativeClauseWith measuresIn }
+      within
+      roleOf
   , fork: forkThere
   , precision: within.precision
   , style: within.style
@@ -186,37 +196,25 @@ forkAt
 forkAt within roleOf height fork =
   ForkPlaced.forkAt recursion within.precision within.style height fork
   where
-  recursion = { part, partAt: partThere, branch, roleOf }
+  recursion = { part, partAt: partThere, ready, branch, roleOf }
   onFork precision = (atPrecision within precision)
-    { lineRole = fork.role, wordStart = OrdinaryStart }
-  startingAs start precision = (onFork precision) { wordStart = start }
-  part start precision = partMeasured (startingAs start precision) roleOf
-  partThere start precision =
-    partMeasuredAt (startingAs start precision) roleOf
+    { lineRole = fork.role, wordStart = OrdinaryStart, lowered = [] }
+  startingAs asked precision = asAsked (onFork precision) asked
+  part asked precision = partMeasured (startingAs asked precision) roleOf
+  partThere asked precision =
+    partMeasuredAt (startingAs asked precision) roleOf
+  ready precision = phraseReady measuresOf (onFork precision) roleOf
   branch precision = branchAt (onFork precision) roleOf
 
--- | A relative clause measured as the sentence's clause is, then made its
--- | own level by its port's kind (`Features.Layout.ClauseLevel`).
-relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
-relativeClauseAt style baseline =
-  dependentClause style baseline.role (clausePort baseline)
-    (hasCenteredPort baseline)
-    beneath
-  where
-  beneath floor = lineOf style baseline.role (measuredBeneath floor)
-    baseline.first
-    baseline.rest
-  measuredBeneath floor start _ = partMeasured (within floor start) branchRole
-  within request start = (topOf style)
-    { portRequest = request, lineRole = baseline.role, wordStart = start }
-
 -- | A branch under a slot's words, in the supplied role, its word
--- | starting as the slot asks (G4c); what hangs from it measured as
--- | usual.
+-- | starting as the slot asks (G4c), hung as far down as the slot asks
+-- | (G4d); what hangs from it measured as usual.
 branchAt
   ∷ Within → (Branch → Role) → Point → Branch → Either LayoutFailure Fragment
-branchAt within roleOf attachment branch =
-  hangBelow Nothing (within { wordStart = OrdinaryStart }) hanging branch
+branchAt within roleOf attachment branch = hangBelow within.lowering
+  (within { wordStart = OrdinaryStart, lowering = Nothing })
+  hanging
+  branch
   where
   hanging = { attachment, role: roleOf branch, support }
   support = case within.wordStart of

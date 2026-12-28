@@ -1,0 +1,170 @@
+-- | G4d steps 2 and 3: which phrases on a line may pass under what
+-- | follows them, and each hung low beneath it. A phrase may move if it
+-- | hangs from a plain slot with no appositive of its own and no
+-- | relative clause at any depth (`Domain.Diagram.Clauses`); an
+-- | appositive inside its object does not matter. Joined modifiers never
+-- | move, nor does anything on a fork, but both stand in the way like
+-- | any branch.
+-- |
+-- | From the last part to the first, and in each from its last branch to
+-- | its first, a phrase with something in the way to its right is hung
+-- | with its object an em / 16 below a depth one band below the lowest
+-- | point of all that stands in its way as now hung
+-- | (`Features.Layout.Lowering`, `Beneath`). Within a stretch, only the
+-- | later branches of the phrase's own slot stand in its way; across
+-- | dividers, every branch and fork after it on the line does. A divider
+-- | or a bare word is no reason to move.
+module Features.Layout.UnderLow
+  ( Reach(..)
+  , Place
+  , Pending
+  , Low
+  , lowHung
+  , setAt
+  ) where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Either (Either)
+import Data.Foldable (foldM, maximum)
+import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
+import Domain.Diagram (Branch(..), Part(..), Slot)
+import Domain.Diagram.Clauses (slotHoldsClause)
+import Domain.Fragment (Fragment)
+import Domain.Geometry (Point(..), Units, fromInt)
+import Features.Layout.CoordinationRow (bandBelow, bottomOf)
+import Features.Layout.Failure (LayoutFailure)
+import Features.Layout.LineMeasure (Lowered, Measured, Ready, ReadyPhrase)
+import Features.Layout.Lowering (Lowering(..))
+import Features.Layout.ObjectCache (Kept, noObjects)
+import Features.Layout.Style (Style)
+
+-- | What stands in a phrase's way: the later branches of its own slot,
+-- | or everything after it on the line.
+data Reach = InStretch | AcrossDividers
+
+derive instance Eq Reach
+
+-- | A branch's place: its part's index on the line, and its index among
+-- | the slot's branches.
+type Place = { part ∷ Int, branch ∷ Int }
+
+-- | A phrase hung low: where it hangs, made ready, and the depth its
+-- | object lies below.
+type Pending = { place ∷ Place, ready ∷ Ready, depth ∷ Units }
+
+-- | How far down each part's branches hang, and each phrase hung low, in
+-- | the order they were hung.
+type Low = { lowered ∷ Array Lowered, pending ∷ Array Pending }
+
+-- | Where the hanging stands: the lowest point of each branch of each
+-- | part as now hung, a fork's as one, and what is hung low so far.
+type Hanging = { bottoms ∷ Array (Array Units), low ∷ Low }
+
+-- | What step 3 reads: the style, the reach, how phrases are made ready,
+-- | the line's parts, and each as measured on the line.
+type Line =
+  { style ∷ Style
+  , reach ∷ Reach
+  , ready ∷ ReadyPhrase
+  , parts ∷ Array Part
+  , measured ∷ Array Measured
+  }
+
+-- | Each phrase that may move and has something in its way hung low, or
+-- | the first failure to hang one.
+lowHung ∷ Line → Either LayoutFailure Low
+lowHung line = _.low <$> foldM (hungAt line) started (placesOf line.parts)
+  where
+  started =
+    { bottoms: Array.zipWith bottomsOf line.parts line.measured
+    , low: { lowered: map unlowered line.measured, pending: [] }
+    }
+  unlowered measured = map (const Nothing) measured.branches
+
+-- | The array of arrays with the value at the place.
+setAt ∷ ∀ a. Place → a → Array (Array a) → Array (Array a)
+setAt place value outer = fromMaybe outer
+  (Array.modifyAt place.part setInner outer)
+  where
+  setInner inner = fromMaybe inner (Array.updateAt place.branch value inner)
+
+-- | Every branch that may move, from the last part to the first, and in
+-- | each from its last branch to its first.
+placesOf ∷ Array Part → Array Place
+placesOf parts = Array.reverse (Array.concat (Array.mapWithIndex inPart parts))
+  where
+  inPart part slotPart = case slotPart of
+    Plain slot | movesIn slot → phrasesOf part slot
+    _ → []
+  phrasesOf part slot =
+    Array.catMaybes (Array.mapWithIndex (phraseAt part) slot.branches)
+  phraseAt part branch slotBranch = case slotBranch of
+    Phrase _ → Just (placeAt part branch)
+    _ → Nothing
+  placeAt part branch = { part, branch }
+
+-- | Whether a slot's phrases may move: no appositive of its own, and no
+-- | relative clause at any depth.
+movesIn ∷ Slot → Boolean
+movesIn slot = isNothing slot.appositive && not (slotHoldsClause slot)
+
+-- | The lowest point of each branch of the part as measured: a fork's
+-- | whole fragment as one, and nothing for a bare word.
+bottomsOf ∷ Part → Measured → Array Units
+bottomsOf part measured = case part of
+  Plain _ → map bottomOf measured.branches
+  Forked _ → [ bottomOf measured.fragment ]
+
+-- | The phrase at the place hung low beneath what stands in its way, if
+-- | anything does.
+hungAt ∷ Line → Hanging → Place → Either LayoutFailure Hanging
+hungAt line hanging place = maybe (pure hanging)
+  (hungBeneath line hanging place)
+  (bandBelow line.style <$> lowestInWay line.reach hanging.bottoms place)
+
+-- | The phrase made ready where the part's measuring attached it and hung
+-- | with its object below the depth.
+hungBeneath
+  ∷ Line → Hanging → Place → Units → Either LayoutFailure Hanging
+hungBeneath line hanging place depth = case readied of
+  Just found → found >>= hungWith
+  Nothing → pure hanging
+  where
+  readied = do
+    part ← Array.index line.parts place.part
+    measured ← Array.index line.measured place.part
+    branch ← Array.index measured.branches place.branch
+    line.ready place.part part place.branch (levelOf branch)
+  hungWith ready = recorded hanging { place, ready, depth } <$>
+    ready.lowerable.hang (Just (Beneath depth)) noObjects
+
+-- | The hanging with the phrase hung low recorded.
+recorded ∷ Hanging → Pending → Kept Fragment → Hanging
+recorded hanging pending hung =
+  { bottoms: setAt pending.place (bottomOf hung.value) hanging.bottoms
+  , low:
+      { lowered: setAt pending.place (Just (Beneath pending.depth))
+          hanging.low.lowered
+      , pending: Array.snoc hanging.low.pending pending
+      }
+  }
+
+-- | The lowest point of everything in the phrase's way, if anything is.
+lowestInWay ∷ Reach → Array (Array Units) → Place → Maybe Units
+lowestInWay reach bottoms place = maximum (ownLater <> beyond)
+  where
+  own = fromMaybe [] (Array.index bottoms place.part)
+  ownLater = Array.drop (place.branch + 1) own
+  beyond = case reach of
+    InStretch → []
+    AcrossDividers → later
+  later = Array.concat (Array.drop (place.part + 1) bottoms)
+
+-- | The point at the attachment's height and x = 0, where a phrase is
+-- | made ready before it is moved to where it stands.
+levelOf ∷ Fragment → Point
+levelOf branch = Point { x: fromInt 0, y: yOf branch.anchors.left }
+  where
+  yOf (Point point) = point.y

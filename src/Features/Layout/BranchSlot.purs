@@ -34,7 +34,7 @@ type SlotRecursion =
 
 -- | A slot measured at its line's height, then moved along x. Its last
 -- | branch's word starts where the measuring asks (G4c), every other
--- | branch's as usual.
+-- | branch's as usual; each branch hangs as far down as asked (G4d).
 slotAt
   ∷ SlotMeasure
   → SlotRecursion
@@ -52,7 +52,10 @@ slotAt measureSlot recursion within roleOf (Point point) slot =
       roleOf
       attachment
   startingAt index precision = (atPrecision within precision)
-    { wordStart = startOf index }
+    { wordStart = startOf index
+    , lowered = []
+    , lowering = join (Array.index within.lowered index)
+    }
   startOf index
     | index == Array.length slot.branches - 1 = within.wordStart
     | otherwise = OrdinaryStart

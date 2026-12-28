@@ -193,7 +193,9 @@ scannedWith ready = do
     (ready.hang (Just (Beneath (boundBelow ownStep))) noObjects)
   last ← note "no junction" (Array.head deepest.value.junctions)
   kept ← lmap show
-    ( clearestPhrase { gapOf: neverLeast, atLeast: ruleNothingOut } least
+    ( clearestPhrase
+        { gapOf: neverLeast, atLeast: ruleNothingOut, blocked: const false }
+        least
         (boundBelow ownStep)
         ready
     )

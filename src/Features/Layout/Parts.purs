@@ -17,7 +17,7 @@ import Domain.Geometry (Offset(..), Point(..), Units, fromInt)
 import Features.Layout.Apposed (SlotMeasures, apposedLine, slotWithGaps)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Fork (ForkParts)
-import Features.Layout.ForkPlaced (forkLine, forkLowered)
+import Features.Layout.PartLines (forkLine, forkLowered)
 import Features.Layout.Line (Measured)
 import Features.Layout.Slot (SlotParts, movedSlot)
 

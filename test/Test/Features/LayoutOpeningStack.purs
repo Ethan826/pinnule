@@ -108,7 +108,11 @@ sharedFit witness = do
   content style index =
     if index == 0 then pieceAt style 0 1 else pieceAt style 1200 2400
   pieceAt style top bottom =
-    { fragment: boxFragment style 0 top 6000 bottom, gaps: [], words: Nothing }
+    { fragment: boxFragment style 0 top 6000 bottom
+    , gaps: []
+    , words: Nothing
+    , branches: []
+    }
   separationAt apex =
     { apex, atApex: gap apex, oneUnitNearer: gap (apex <> fromInt (-1)) }
   gap apex = apex <> fromInt (witness.forkEdge - (witness.right + 400))
@@ -173,7 +177,11 @@ short style = piece style 0 1
 
 piece ∷ Style → Int → Int → Measured
 piece style top bottom =
-  { fragment: boxFragment style 0 top 400 bottom, gaps: [], words: Nothing }
+  { fragment: boxFragment style 0 top 400 bottom
+  , gaps: []
+  , words: Nothing
+  , branches: []
+  }
 
 stackingOf ∷ Style → Sides → Array Int → Stacking
 stackingOf style sides advances =
