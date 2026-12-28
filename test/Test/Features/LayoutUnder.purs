@@ -35,6 +35,7 @@ import Test.UnderFixtures
   , subjectLine
   , todayMeasure
   )
+import Test.UnderMeasures (closeTakenLines, keptGiven)
 
 layoutUnderSpec ∷ Spec Unit
 layoutUnderSpec = describe "G4d an earlier phrase passing under" do
@@ -70,11 +71,13 @@ layoutUnderSpec = describe "G4d an earlier phrase passing under" do
     $ deferred \_ →
         map2 crossed (planned crossing) (plannedToday crossing)
           `shouldEqual` Right { deeper: true, thirdShorter: true }
+  -- Today's line takes its close line on both lines, so the line given
+  -- is not the ordinary line; on the second, crossing fails too.
   it "keeps the line given when a candidate fails to measure"
     $ deferred \_ →
-        map2 eq (plannedWith refusingLowered noRows within)
-          (plannedToday within)
-          `shouldEqual` Right true
+        map keptWhenRefused closeTakenLines
+          `shouldEqual` Array.replicate 2
+            { kept: Right true, close: Right true }
   it "passes a phrase under on a conjunct's line as on the clause's"
     $ deferred \_ →
         map stepsOfIn
@@ -85,12 +88,14 @@ layoutUnderSpec = describe "G4d an earlier phrase passing under" do
   it "passes a phrase under on a relative clause's line" $ deferred \_ →
     map stepsOfIn (drawnUnder (subjectLine (Plain holdingPair) predicate))
       `shouldEqual` map (_.junctions >>> Array.head) (planned within)
+  -- "in", the subject's last modifier, crosses the divider; refusing
+  -- the close line's start leaves the line wider.
   it "keeps a moved phrase's step in the first slot on the close line"
     $ deferred \_ →
         { closeTaken: map2 wider
-            (plannedWith refusingStart noRows closing)
-            (planned closing)
-        , kept: map2 deeperFirst (planned closing) (plannedToday closing)
+            (plannedWith refusingStart noRows crossing)
+            (planned crossing)
+        , kept: map2 deeperFirst (planned crossing) (plannedToday crossing)
         }
           `shouldEqual` { closeTaken: Right true, kept: Right true }
   where
@@ -108,13 +113,6 @@ layoutUnderSpec = describe "G4d an earlier phrase passing under" do
     }
   holdingPair = (slotWith "s" [])
     { clauses = [ relativeOf (slotWith "w" pair) ] }
-  closing = subjectLine
-    ( Plain
-        ( slotWith "a"
-            [ phrase "in" "ab", slant "m", slant "n", slant "o" ]
-        )
-    )
-    [ Plain (slotWith "v" [ slant "p" ]) ]
   noRows = const []
   wide _ =
     [ { first: Boundary 0, last: Boundary 2, bound: BigInt.fromInt 100000 } ]
@@ -162,6 +160,13 @@ crossing = subjectLine (Plain (slotWith "s" [ phrase "in" "xxxxxxxxxxxx" ]))
   [ Plain (slotWith "v" [ phrase "on" "yyyyyyyyyyyy" ])
   , Plain (slotWith "o" [ slant "p", slant "q", slant "r" ])
   ]
+
+-- | Whether the line planned refusing every measuring that lowers a
+-- | branch is today's, and narrower than the ordinary line.
+keptWhenRefused
+  ∷ Diagram → { kept ∷ Either String Boolean, close ∷ Either String Boolean }
+keptWhenRefused diagram =
+  keptGiven diagram (plannedWith refusingLowered (const []) diagram)
 
 passedUnder
   ∷ Plan

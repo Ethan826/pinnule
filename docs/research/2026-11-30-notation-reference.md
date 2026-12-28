@@ -212,8 +212,9 @@ phrase is hung with its object a band below what stands in its way,
 then raised to the first step of its junction at which it fits clear
 of everything to its right; the line is then solved again with those
 steps. A slot with an appositive of its own or a relative clause,
-joined modifiers, a fork's shared modifiers and the phrases on an
-object's own line stay side by side.
+joined modifiers, a fork's shared modifiers, a phrase whose object
+holds its relative clause's port, and the phrases on an object's own
+line stay side by side.
 The *Key* p. 57, sentence 14, hangs a simple appositive's modifiers
 under its own word inside the parentheses. The complete sequence of
 words and parentheses is centered, preserving each modifier's place

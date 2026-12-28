@@ -3,8 +3,10 @@
 -- | hangs from a plain slot with no appositive of its own and no
 -- | relative clause at any depth (`Domain.Diagram.Clauses`); an
 -- | appositive inside its object does not matter. Joined modifiers never
--- | move, nor does anything on a fork, but both stand in the way like
--- | any branch.
+-- | move, nor does anything on a fork, nor a phrase whose object holds
+-- | its relative clause's port (`Features.Layout.PortFloor`): raising it
+-- | could set it above its port's floor, and no original shows one
+-- | moving. Each stands in the way like any branch.
 -- |
 -- | From the last part to the first, and in each from its last branch to
 -- | its first, a phrase with something in the way to its right is hung
@@ -38,6 +40,7 @@ import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.LineMeasure (Lowered, Measured, Ready, ReadyPhrase)
 import Features.Layout.Lowering (Lowering(..))
 import Features.Layout.ObjectCache (Kept, noObjects)
+import Features.Layout.PortFloor (holdsPort)
 import Features.Layout.Style (Style)
 
 -- | What stands in a phrase's way: the later branches of its own slot,
@@ -101,7 +104,7 @@ placesOf parts = Array.reverse (Array.concat (Array.mapWithIndex inPart parts))
   phrasesOf part slot =
     Array.catMaybes (Array.mapWithIndex (phraseAt part) slot.branches)
   phraseAt part branch slotBranch = case slotBranch of
-    Phrase _ → Just (placeAt part branch)
+    Phrase phrase | not (holdsPort phrase.object) → Just (placeAt part branch)
     _ → Nothing
   placeAt part branch = { part, branch }
 

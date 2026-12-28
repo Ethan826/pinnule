@@ -13,9 +13,11 @@ module Test.UnderFixtures
   , planned
   , plannedToday
   , plannedWith
+  , plannedIn
   , todayMeasure
   , refusingLowered
   , refusingStart
+  , refusingStartOf
   , relativeOf
   , fixedStyle
   , drawnUnder
@@ -50,6 +52,7 @@ import Features.Layout.Branch (lineMeasure)
 import Features.Layout.Failure (PlacementErrors, reservedCrossed)
 import Features.Layout.Line (MeasurePart, WordStart(..), linePlanAt)
 import Features.Layout.LineStretch (StretchContent)
+import Features.Layout.Settings (Settings)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
 import Domain.TextMetrics (MeasureErrors)
 import JS.BigInt (BigInt)
@@ -121,8 +124,22 @@ plannedWith
   → (Array StretchContent → Array Clearance)
   → Diagram
   → Either String Plan
-plannedWith measuring rows (ClauseDiagram baseline) = do
-  style ← fixedStyle unit
+plannedWith measuring rows diagram =
+  plannedIn (settingsAt (fromInt 1600)) measuring rows diagram
+
+-- | The clause's line in the settings given, measured as the function
+-- | given measures it, under the frame's rows given.
+plannedIn
+  ∷ Settings
+  → (Style → Role → MeasurePart)
+  → (Array StretchContent → Array Clearance)
+  → Diagram
+  → Either String Plan
+plannedIn settings measuring rows (ClauseDiagram baseline) = do
+  style ← lmap show
+    ( mkStyle referenceMetrics settings
+        ∷ Either (Variant (StyleErrors ())) Style
+    )
   plan ← lmap show
     ( linePlanAt style baseline.role mempty false rows
         (measuring style baseline.role)
@@ -147,9 +164,15 @@ refusingLowered style role = usual { part = refused }
 -- | The line's measuring, refusing every measuring of the close line's
 -- | lowered start, so that the close line is never taken.
 refusingStart ∷ Style → Role → MeasurePart
-refusingStart style role = usual { part = refused }
+refusingStart style role = refusingStartOf lineMeasure style role
+
+-- | The measuring given, refusing every measuring of the close line's
+-- | lowered start.
+refusingStartOf
+  ∷ (Style → Role → MeasurePart) → Style → Role → MeasurePart
+refusingStartOf measuring style role = usual { part = refused }
   where
-  usual = lineMeasure style role
+  usual = measuring style role
   refused asked index part = case asked.start of
     LoweredStart → Left refusal
     OrdinaryStart → usual.part asked index part

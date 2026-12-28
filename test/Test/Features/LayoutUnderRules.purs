@@ -10,11 +10,13 @@ import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
+import Data.Monoid (power)
 import Domain.Diagram
   ( Apposition(..)
   , Branch(..)
   , Diagram
   , Part(..)
+  , Port(..)
   , Role(..)
   , Sides(..)
   )
@@ -22,6 +24,7 @@ import Domain.Extent (noExtent)
 import Domain.Fragment (Fragment, unconnected)
 import Domain.Geometry (Point(..), Units, boxOf, fromInt)
 import Effect.Class (liftEffect)
+import Features.Layout.Branch (lineMeasure)
 import Features.Layout.CoordinationDepth (clearestPhrase)
 import Features.Layout.Lowering (Lowering(..))
 import Features.Layout.UnderBlocked (isBlocked)
@@ -40,6 +43,7 @@ import Test.UnderFixtures
   , slotWith
   , subjectLine
   )
+import Test.UnderMeasures (countedHangs, unblocked)
 
 layoutUnderRulesSpec ∷ Spec Unit
 layoutUnderRulesSpec = describe "G4d which phrases pass under" do
@@ -49,8 +53,13 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   it "keeps a slot with an appositive of its own" $ deferred \_ →
     moves (subjectLine (Plain withAppositive) predicate) `shouldEqual` Right
       false
+  -- The phrases' objects are long enough that passing one under the
+  -- other would shorten the line with the clause too, as the control's.
   it "keeps a slot holding a clause" $ deferred \_ →
-    moves (subjectLine (Plain withClause) predicate) `shouldEqual` Right false
+    { held: moves (subjectLine (Plain withClause) predicate)
+    , control: moves (subjectLine (Plain (slotWith "s" longPair)) predicate)
+    }
+      `shouldEqual` { held: Right false, control: Right true }
   it "keeps joined modifiers, and moves the phrase after them alone"
     $ deferred \_ →
         moves
@@ -62,6 +71,15 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     moves
       ( subjectLine
           (Plain (slotWith "s" [ phraseOn "of" (slotWith "x" pair) ]))
+          predicate
+      )
+      `shouldEqual` Right false
+  it "keeps a phrase holding its clause's port" $ deferred \_ →
+    moves
+      ( subjectLine
+          ( Plain
+              (slotWith "s" [ phraseOn "in" holdingPort, phrase "on" "y" ])
+          )
           predicate
       )
       `shouldEqual` Right false
@@ -93,14 +111,33 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   it "counts the words measured for a line nested three clauses deep" do
     counted ← liftEffect (countedDrawing nested)
     counted `shouldEqual` { outcome: "drawn", calls: 77 }
+  -- Each slot holding a clause holds the pair too, which never moves.
+  it "counts the words measured where each clause's slot holds phrases"
+    do
+      counted ← liftEffect (countedDrawing nestedWithPairs)
+      counted `shouldEqual` { outcome: "drawn", calls: 101 }
+  -- Without the blocked steps, the scan hangs "in" at each of them.
+  it "counts the hangs of the phrases on one line" do
+    hangs ← liftEffect (countedHangs lineMeasure control)
+    withoutBlocked ← liftEffect (countedHangs (unblocked lineMeasure) control)
+    { hangs, withoutBlocked } `shouldEqual`
+      { hangs: { outcome: "planned", calls: 8 }
+      , withoutBlocked: { outcome: "planned", calls: 47 }
+      }
   where
+  control = subjectLine (Plain (slotWith "s" pair)) predicate
+  nestedWithPairs = subjectLine
+    (Plain (holdingPair (holdingPair (holdingPair (slotWith "w" pair)))))
+    predicate
+  holdingPair inner = (slotWith "s" pair) { clauses = [ relativeOf inner ] }
   pair = [ phrase "in" "atmosphere", phrase "on" "y" ]
   predicate = [ Plain (slotWith "v" []) ]
   withAppositive = (slotWith "s" pair)
     { appositive = Just
         (SimpleApposition { words: NonEmptyArray.singleton "t", branches: [] })
     }
-  withClause = (slotWith "s" pair)
+  longPair = [ phrase "in" (power "x" 24), phrase "on" (power "y" 24) ]
+  withClause = (slotWith "s" longPair)
     { clauses = [ relativeOf (slotWith "b" []) ] }
   joined = Coordination
     { role: Secondary
@@ -118,6 +155,7 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     , correlative: Nothing
     , shared: pair
     }
+  holdingPort = (slotWith "atmosphere" []) { port = LineEnd }
   daisy = (slotWith "daisy" [])
     { appositive = Just
         ( SimpleApposition

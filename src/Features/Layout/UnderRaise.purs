@@ -8,9 +8,11 @@
 -- | included, an em / 16 apart, needs no further distance: the scan of
 -- | `Features.Layout.CoordinationDepth` with a least gap of nothing,
 -- | bounded by the depth it was hung low beneath. If no step does, it
--- | takes the step that scan settles on. The steps chosen here decide
--- | nothing about clearance: the line is measured and solved again with
--- | them (`Features.Layout.UnderLine`).
+-- | takes the step that scan settles on. Later parts' words are not
+-- | checked here: they stand above the line, where no phrase hung below
+-- | it can reach them. The steps chosen here decide nothing about
+-- | clearance: the line is measured and solved again with them, and that
+-- | solve checks every pair of parts (`Features.Layout.UnderLine`).
 module Features.Layout.UnderRaise (raisedSteps) where
 
 import Prelude
