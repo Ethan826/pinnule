@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,4 +30,5 @@ jobs:
       - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
       - run: cd base && node scripts/build.mjs
       - run: cd g4d && node scripts/build.mjs
-      - run: python3 g4d/timing.py ${{ matrix.shard }} 4
+      - run: python3 g4d/timing.py ${{ matrix.shard }} 1
+      - run: cd g4d && python3 profile.py
