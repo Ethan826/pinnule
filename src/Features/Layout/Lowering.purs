@@ -41,6 +41,8 @@ import JS.BigInt (BigInt)
 -- | lie an em / 16 below.
 data Lowering = FromStep Units | Beneath Units
 
+derive instance Eq Lowering
+
 -- | A conjunct ready to hang: hung, lowered as asked if it is, given the
 -- | objects measured so far, with those it measured besides; and, hung
 -- | from a step of its junction, a part of what it surely draws there, if

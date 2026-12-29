@@ -11,6 +11,7 @@ module Features.Layout.LineMeasure
   , Ready
   , ReadyPhrase
   , Rigid
+  , Way(..)
   , WordStart(..)
   , ordinarily
   ) where
@@ -79,8 +80,19 @@ type ReadyPhrase =
 -- | How a line measures its part at the index given, as asked.
 type MeasureAsked = Asked → Int → Part → Either LayoutFailure Measured
 
--- | How a line measures its parts, and makes their phrases ready.
-type MeasurePart = { part ∷ MeasureAsked, ready ∷ ReadyPhrase }
+-- | How a line measures its parts, makes their phrases ready, and goes
+-- | about passing them under the next (G4d).
+type MeasurePart = { part ∷ MeasureAsked, ready ∷ ReadyPhrase, way ∷ Way }
+
+-- | How a line passes its phrases under the next (G4d): by the
+-- | shortcuts, which choose the same steps, or plainly, as the tests
+-- | compare them. The shortcuts pass a step that what the phrase surely
+-- | draws there already rules out (`Features.Layout.PhraseBound`), reuse
+-- | each phrase's objects from one hanging to the next, and a part
+-- | measured as asked before.
+data Way = Shortcuts | Plainly
+
+derive instance Eq Way
 
 -- | Measured as usual: the word where it starts, nothing lowered.
 ordinarily ∷ Asked

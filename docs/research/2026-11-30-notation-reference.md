@@ -210,8 +210,14 @@ across dividers only where the line would otherwise be more than one
 and a half times as long, every phrase of the line or none (G4d). Each
 phrase is hung with its object a band below what stands in its way,
 then raised to the first step of its junction at which it fits clear
-of everything to its right; the line is then solved again with those
-steps. A slot with an appositive of its own or a relative clause,
+of everything to its right. Some steps are passed over by rule, unhung:
+those at which its object and horizontal, moved rigidly down the slant
+from its own step, would meet a shape to its right, even where the
+phrase measured there would fit. Where no step fits, the phrase takes
+the earliest unblocked step whose fit is no worse than at the lowest
+step tried, and failing that the lowest, blocked or not. The line is
+then solved again with those steps, and that solve alone decides
+clearance. A slot with an appositive of its own or a relative clause,
 joined modifiers, a fork's shared modifiers, a phrase whose object
 holds its relative clause's port, and the phrases on any line of a
 phrase's object, plain or compound and at any depth, stay side by side;

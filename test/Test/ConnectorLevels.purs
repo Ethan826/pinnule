@@ -57,6 +57,7 @@ import Domain.TextMetrics (TextMetrics)
 import Features.Layout.Branch (partFragment)
 import Features.Layout.Connector (ConnectorErrors, withPendingOn)
 import Features.Layout.Line (Measured, MeasurePart, lineOf)
+import Features.Layout.LineMeasure (Way(..))
 import Features.Layout.Style (Style, settingsOf, strokeFor)
 import Features.Layout.StrokePolygon (levelPolygon)
 import JS.BigInt as BigInt
@@ -121,7 +122,8 @@ after plans = Array.mapWithIndex continuation plans
 -- | Each slot as measured beforehand, with its pending clause, and no
 -- | phrase made ready to pass under another (G4d).
 measureFrom ∷ Style → Array Measured → MeasurePart
-measureFrom style parts = { part: measuredAt, ready: unready }
+measureFrom style parts =
+  { part: measuredAt, ready: unready, way: Shortcuts }
   where
   measuredAt _ index part =
     maybe (partFragment style Primary part) Right (Array.index parts index)

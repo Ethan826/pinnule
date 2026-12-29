@@ -7,6 +7,8 @@
 module Test.UnderMeasures
   ( readyOnlyIn
   , countedHangs
+  , countedMeasurings
+  , plainly
   , unblocked
   , deepDividerSettings
   , closeTakenLines
@@ -22,7 +24,7 @@ import Domain.Geometry (fromInt)
 import Effect (Effect)
 import Features.Layout.Branch (lineMeasure)
 import Features.Layout.Line (MeasurePart)
-import Features.Layout.LineMeasure (Ready)
+import Features.Layout.LineMeasure (Ready, Way(..))
 import Features.Layout.Settings (MarkLength(..), Settings)
 import Features.Layout.Style (Style, settingsAt)
 import Test.Counted (Counted, countedCalls)
@@ -103,6 +105,39 @@ unblocked measuring style role = usual { ready = readyUnblocked }
 deepDividerSettings ∷ Unit → Settings
 deepDividerSettings _ = (settingsAt (fromInt 1600))
   { subjectDividerDrop = HundredthsOfTallLetter 350 }
+
+-- | The measuring given, passing phrases under plainly, with none of
+-- | the shortcuts (`Features.Layout.LineMeasure`, `Way`).
+plainly ∷ (Style → Role → MeasurePart) → Style → Role → MeasurePart
+plainly measuring style role = (measuring style role) { way = Plainly }
+
+-- | The line planned as the measuring given measures it, each measuring
+-- | of the part at the index given counted: each lays out all the part
+-- | holds, joined modifiers among it.
+countedMeasurings
+  ∷ Int → (Style → Role → MeasurePart) → Diagram → Effect Counted
+countedMeasurings only measuring diagram = countedCalls outcomeOf
+  where
+  outcomeOf count = either identity (const "planned")
+    (plannedWith (countingPart count only measuring) (const []) diagram)
+
+-- | The measuring given, each measuring of the part at the index given
+-- | counted.
+countingPart
+  ∷ (String → String)
+  → Int
+  → (Style → Role → MeasurePart)
+  → Style
+  → Role
+  → MeasurePart
+countingPart count only measuring style role = usual { part = counted }
+  where
+  usual = measuring style role
+  counted asked index part
+    | index == only = countedThere asked index part
+    | otherwise = usual.part asked index part
+  countedThere asked index part =
+    const (usual.part asked index part) (count "part")
 
 -- | The measuring given, each hang of a phrase it makes ready counted.
 countingHangs

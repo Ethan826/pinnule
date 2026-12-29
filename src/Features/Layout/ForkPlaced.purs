@@ -32,7 +32,7 @@ import Features.Layout.ForkArm (ArmLayout, printArms)
 import Features.Layout.ForkRows (Wall, printedWallRows, wallRows)
 import Features.Layout.InPlace (forkHolds)
 import Features.Layout.Line (LinePlan, Measured, linePlanAt)
-import Features.Layout.LineMeasure (Asked, MeasurePart, Ready)
+import Features.Layout.LineMeasure (Asked, MeasurePart, Ready, Way(..))
 import Features.Layout.LineStretch (StretchContent)
 import Features.Layout.Precision
   ( ForkPrecisions
@@ -123,7 +123,8 @@ conjunctLine placing arms index height conjunct =
 -- | its parts at their shares of the steps, and makes their phrases
 -- | ready (G4d).
 lineMeasuring ∷ Placing → Int → Units → MeasurePart
-lineMeasuring placing index base = { part: partAtShare, ready: readyAtShare }
+lineMeasuring placing index base =
+  { part: partAtShare, ready: readyAtShare, way: Shortcuts }
   where
   shareAt at = precisionAt (lineShares placing index) at
   partAtShare start at = measure start (shareAt at)

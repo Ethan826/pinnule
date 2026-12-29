@@ -13,7 +13,10 @@
 -- | These steps are passed over by rule. Nothing here claims that
 -- | hanging the phrase there would be refused: an object measured lower
 -- | down can stand a few units from its rigid copy, so hanging it might
--- | once in a while clear a step this passes over.
+-- | once in a while clear a step this passes over. Nor is the bound kept
+-- | from them: where no step serves, the phrase takes the step the scan
+-- | settles on, the bound if no other, blocked or not (ruling R26), and
+-- | the line's last solve alone decides clearance.
 module Features.Layout.UnderBlocked
   ( Blocked
   , blockedBy

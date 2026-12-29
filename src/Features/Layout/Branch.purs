@@ -41,7 +41,7 @@ import Features.Layout.Leg (Support(..))
 import Features.Layout.Style (Style)
 import Features.Layout.BranchReady (phraseReady)
 import Features.Layout.Line (Measured, MeasurePart, WordStart(..))
-import Features.Layout.LineMeasure (ordinarily)
+import Features.Layout.LineMeasure (Way(..), ordinarily)
 import Features.Layout.Lowering
   ( HangConjunct
   , Lowering
@@ -134,7 +134,8 @@ measuresOf within below =
 
 -- | How a line measures its parts where the branches stand as given.
 measuresIn ∷ Within → MeasurePart
-measuresIn within = { part: measured, ready: const readied }
+measuresIn within =
+  { part: measured, ready: const readied, way: Shortcuts }
   where
   readied = phraseReady measuresOf within branchRole
   measured asked _ = partMeasured (asAsked within asked) branchRole

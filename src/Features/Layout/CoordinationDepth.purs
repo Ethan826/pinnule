@@ -25,34 +25,30 @@
 -- | between the gap's width and the depth is reached in that one round,
 -- | and no second round is run.
 -- |
--- | Bounds (owner ruling R2): the scan hangs the phrase once at its own
--- | step, once at the bound, and once at each step between, at most
--- | (bound's step - own step - 1) times, each a call in tail position, so
--- | it ends. Every hanging after the first reuses the objects measured
--- | before it (`Features.Layout.ObjectCache`): the object is measured in
+-- | Bounds (owner ruling R2): the scan hangs the phrase at its own step,
+-- | at the bound, and at most once at each step between, each a call in
+-- | tail position, so it ends. Each hanging reuses the objects measured
+-- | before it (`Features.Layout.ObjectCache`): an object is measured in
 -- | place at most once for each residue of its step modulo the band
--- | period and each precision, every other step moved there by band
--- | shift.
--- |
--- | Most steps are not hung at all (owner ruling R2 of the continuation,
--- | where scans of thousands of steps, each hung, took up to 83 s): where
--- | a part of what the phrase surely draws at a step is known without
--- | hanging it (`Features.Layout.PhraseBound`), the gap that part alone
--- | needs is no wider than the phrase's own, since Kennedy's fit takes
--- | the most any band needs; a step at which it is already wider than the
--- | scan looks for is passed unhung. That bound prunes the steps as in
--- | branch and bound, and chooses the step the scan chose before.
+-- | period and each precision. Most steps are not hung at all (R2 of the
+-- | continuation): where a part of what the phrase surely draws at a
+-- | step is known without hanging it (`Features.Layout.PhraseBound`), the
+-- | gap that part alone needs is no wider than the phrase's own, so a
+-- | step at which it is already wider than the scan looks for is passed
+-- | unhung, as in branch and bound, and the scan chooses the same step.
 -- |
 -- | A line raising a phrase it hung low under the next (G4d,
 -- | `Features.Layout.UnderRaise`) runs the same scan with a least gap of
 -- | nothing, and passes its blocked steps unhung, by rule
--- | (`Features.Layout.UnderBlocked`). A step asked for is only the least
--- | the phrase's junction may take, so a phrase hung whose junction lies
--- | at a blocked step is passed over too: never taken as clear, nor kept
--- | as the earliest no wider than the bound's (coordinator's ruling R23).
+-- | (`Features.Layout.UnderBlocked`), whether or not the phrase hung
+-- | there would fit. A phrase hung whose junction lies at a blocked step
+-- | is passed over too: never taken as clear, nor kept as the earliest
+-- | no wider than the bound's (ruling R23). Where no step serves, the
+-- | phrase hung at the bound is taken, blocked or not (ruling R26).
 module Features.Layout.CoordinationDepth
   ( Gaps
   , clearestPhrase
+  , clearestPhraseFrom
   ) where
 
 import Prelude
@@ -103,16 +99,27 @@ data Stepped
 -- | The phrase hung at its own step if its gap is the least there,
 -- | otherwise at the first step after it at which it is, and if there is
 -- | none, at the first at which its gap is no wider than at the bound,
--- | its object an em / 16 below the depth given; with every object the
--- | scan measured.
+-- | a blocked step never either; failing all, hung at the bound, its
+-- | object an em / 16 below the depth given, blocked or not. With every
+-- | object the scan measured.
 clearestPhrase
   ∷ Gaps
   → Units
   → Units
   → Lowerable
   → Either LayoutFailure (Kept Fragment)
-clearestPhrase gaps least bound lowerable =
-  lowerable.hang Nothing noObjects >>= fromOwn
+clearestPhrase = clearestPhraseFrom noObjects
+
+-- | `clearestPhrase`, the objects measured before it reused (G4d).
+clearestPhraseFrom
+  ∷ Objects
+  → Gaps
+  → Units
+  → Units
+  → Lowerable
+  → Either LayoutFailure (Kept Fragment)
+clearestPhraseFrom objects gaps least bound lowerable =
+  lowerable.hang Nothing objects >>= fromOwn
   where
   fromOwn own
     | clearAtOwn own.value = Right own

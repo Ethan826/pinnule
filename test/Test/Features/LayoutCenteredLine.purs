@@ -29,6 +29,7 @@ import Test.Features.LayoutUnder (layoutUnderSpec)
 import Test.Features.LayoutUnderCrossing (layoutUnderCrossingSpec)
 import Test.Features.LayoutUnderObjects (layoutUnderObjectsSpec)
 import Test.Features.LayoutUnderRules (layoutUnderRulesSpec)
+import Test.Features.LayoutUnderWork (layoutUnderWorkSpec)
 import Test.LayoutDiagrams
   ( clause
   , slotOf
@@ -52,6 +53,7 @@ layoutCenteredLineSpec = do
   layoutUnderRulesSpec
   layoutUnderCrossingSpec
   layoutUnderObjectsSpec
+  layoutUnderWorkSpec
 
 centeredLineSpec ∷ Spec Unit
 centeredLineSpec = describe "G2d centered line" do

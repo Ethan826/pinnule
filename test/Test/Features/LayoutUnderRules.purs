@@ -6,7 +6,6 @@ module Test.Features.LayoutUnderRules (layoutUnderRulesSpec) where
 
 import Prelude
 
-import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
@@ -20,15 +19,9 @@ import Domain.Diagram
   , Role(..)
   , Sides(..)
   )
-import Domain.Extent (noExtent)
-import Domain.Fragment (Fragment, unconnected)
-import Domain.Geometry (Point(..), Units, boxOf, fromInt)
+import Domain.Geometry (fromInt)
 import Effect.Class (liftEffect)
 import Features.Layout.Branch (lineMeasure)
-import Features.Layout.CoordinationDepth (clearestPhrase)
-import Features.Layout.Descenders (Forbidden)
-import Features.Layout.Lowering (Lowering(..))
-import Features.Layout.UnderBlocked (isBlocked)
 import Features.Layout.UnderLine (crossesAt)
 import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
@@ -44,7 +37,13 @@ import Test.UnderFixtures
   , slotWith
   , subjectLine
   )
-import Test.UnderMeasures (countedHangs, unblocked)
+import Test.UnderMeasures (countedHangs, plainly, unblocked)
+import Test.UnderScans
+  ( scannedIn
+  , scannedSettling
+  , scannedTo
+  , settlesPastThree
+  )
 
 layoutUnderRulesSpec ∷ Spec Unit
 layoutUnderRulesSpec = describe "G4d which phrases pass under" do
@@ -115,27 +114,39 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     $ deferred \_ →
         map (scannedIn ownBlocked identity) [ [ 2 ], [] ]
           `shouldEqual` [ Just (fromInt 4), Just (fromInt 4) ]
+  -- Steps 2 to 10, the own step to the bound, are all blocked and none
+  -- has no gap: the phrase takes the bound, blocked as it is (R26).
+  it "takes the bound, blocked, where no step serves" $ deferred \_ →
+    scannedIn allBlocked identity [] `shouldEqual` Just (fromInt 10)
+  -- Each count is ten fewer than before G4d's shortcuts (66, 77, 101):
+  -- the phrases' objects are reused from one hanging to the next.
   it "counts the words measured for one line" do
     counted ← liftEffect
       (countedDrawing (subjectLine (Plain (slotWith "s" pair)) predicate))
-    counted `shouldEqual` { outcome: "drawn", calls: 66 }
+    counted `shouldEqual` { outcome: "drawn", calls: 56 }
   -- A slot holding a clause is never measured again, so the clauses
   -- around the line that moves add only their own words.
   it "counts the words measured for a line nested three clauses deep" do
     counted ← liftEffect (countedDrawing nested)
-    counted `shouldEqual` { outcome: "drawn", calls: 77 }
+    counted `shouldEqual` { outcome: "drawn", calls: 67 }
   -- Each slot holding a clause holds the pair too, which never moves.
   it "counts the words measured where each clause's slot holds phrases"
     do
       counted ← liftEffect (countedDrawing nestedWithPairs)
-      counted `shouldEqual` { outcome: "drawn", calls: 101 }
-  -- Without the blocked steps, the scan hangs "in" at each of them.
+      counted `shouldEqual` { outcome: "drawn", calls: 91 }
+  -- Without the blocked steps, the scan hangs "in" at each of them that
+  -- what it surely draws there does not rule out; plainly, at each.
   it "counts the hangs of the phrases on one line" do
     hangs ← liftEffect (countedHangs lineMeasure control)
     withoutBlocked ← liftEffect (countedHangs (unblocked lineMeasure) control)
-    { hangs, withoutBlocked } `shouldEqual`
-      { hangs: { outcome: "planned", calls: 8 }
-      , withoutBlocked: { outcome: "planned", calls: 47 }
+    plain ← liftEffect (countedHangs (plainly lineMeasure) control)
+    plainUnblocked ← liftEffect
+      (countedHangs (unblocked (plainly lineMeasure)) control)
+    { hangs, withoutBlocked, plain, plainUnblocked } `shouldEqual`
+      { hangs: { outcome: "planned", calls: 5 }
+      , withoutBlocked: { outcome: "planned", calls: 12 }
+      , plain: { outcome: "planned", calls: 8 }
+      , plainUnblocked: { outcome: "planned", calls: 47 }
       }
   where
   control = subjectLine (Plain (slotWith "s" pair)) predicate
@@ -179,67 +190,8 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     predicate
   holding inner = (slotWith "s" []) { clauses = [ relativeOf inner ] }
   ownBlocked = { after: fromInt (-1), before: fromInt 2 }
+  allBlocked = { after: fromInt (-1), before: fromInt 9 }
 
 -- | Whether the line's phrases stand otherwise than on today's line.
 moves ∷ Diagram → Either String Boolean
 moves diagram = (/=) <$> planned diagram <*> plannedToday diagram
-
--- | The step the scan of `clearestPhrase` takes for a phrase whose own
--- | step is 2, hung at the bound at step 10, whose gap is the least at
--- | the steps given alone, steps 4 and 5 blocked.
-scannedTo ∷ Array Int → Maybe Units
-scannedTo = scannedSettling identity
-
--- | A hanging asked for step 3 that settles at step 4.
-settlesPastThree ∷ Units → Units
-settlesPastThree step
-  | step == fromInt 3 = fromInt 4
-  | otherwise = step
-
--- | As `scannedTo`, the phrase asked for a step from it on hung at the
--- | step the function gives.
-scannedSettling ∷ (Units → Units) → Array Int → Maybe Units
-scannedSettling = scannedIn { after: fromInt 1, before: fromInt 4 }
-
--- | As `scannedSettling`, the steps inside the interval given from the
--- | phrase's own step blocked.
-scannedIn ∷ Forbidden → (Units → Units) → Array Int → Maybe Units
-scannedIn interval settle clear = case scanned of
-  Right kept → Array.head kept.value.junctions
-  Left _ → Nothing
-  where
-  scanned = clearestPhrase
-    { gapOf, atLeast: const mempty, blocked: isBlocked blocked }
-    mempty
-    mempty
-    { hang: hungAt, within: unknown }
-  blocked = { own: fromInt 2, forbidden: [ interval ] }
-  gapOf fragment
-    | Array.any (atClear fragment) clear = mempty
-    | otherwise = fromInt 1
-  atClear fragment step = Array.head fragment.junctions == Just (fromInt step)
-  hungAt lowering objects = pure { value: atStep (stepFor lowering), objects }
-  unknown _ _ objects = pure { value: Nothing, objects }
-  stepFor lowering = case lowering of
-    Nothing → fromInt 2
-    Just (FromStep steps) → settle steps
-    Just (Beneath _) → fromInt 10
-
--- | A fragment that draws nothing, its one junction at the step.
-atStep ∷ Units → Fragment
-atStep step = unconnected
-  { bounds: boxOf origin origin
-  , anchors:
-      { left: origin
-      , right: origin
-      , attachments: []
-      , marked: { first: origin, last: origin }
-      }
-  , primitives: []
-  , shapes: []
-  , extent: noExtent
-  , junctions: [ step ]
-  , crossings: []
-  }
-  where
-  origin = Point { x: fromInt 0, y: fromInt 0 }

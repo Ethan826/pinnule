@@ -30,7 +30,7 @@ import Features.Layout.ForkRows (printedWallRows)
 import Features.Layout.ForkStack (stackedEvenLast)
 import Features.Layout.ForkWritten (spacingOf)
 import Features.Layout.InPlace (forkHolds)
-import Features.Layout.Line (Measured, linePlanAt)
+import Features.Layout.Line (Measured, Way(..), linePlanAt)
 import Features.Layout.Precision (Precision(..))
 import Features.Layout.Style (Style, settingsOf)
 import Features.Layout.Within (topOf)
@@ -209,7 +209,7 @@ measuredAt sides style heights = do
     { fragment = lower band (negateUnits (height index)) line.fragment }
   measured index slot = linePlanAt style Primary (height index) (closes sides)
     (printedWallRows (wall index))
-    { part: const (const (partAt index)), ready: unready }
+    { part: const (const (partAt index)), ready: unready, way: Shortcuts }
     (Plain slot)
     []
   unready _ _ _ _ = Nothing

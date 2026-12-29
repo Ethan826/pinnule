@@ -13,50 +13,52 @@
 -- | (`Features.Layout.UnderLow`), solves the line, raises each phrase
 -- | again on that solve's positions (`Features.Layout.UnderRaise`), then
 -- | measures its parts again with the steps chosen and solves the line
--- | with the same rows as any other: that solve alone decides what is
--- | drawn, so no step chosen can cause a collision. The line moved
--- | within stretches is taken if it is strictly shorter. If crossing
--- | would move any phrase further, the line moved across dividers is
--- | tried whether or not that was taken, and drawn only where the line
--- | kept so far would otherwise be more than one and a half times as
--- | long: all its phrases cross, or none does. A candidate that fails to
--- | measure, or has no solution, leaves the line kept so far.
+-- | with the same rows as any other (`Features.Layout.UnderSolve`): that
+-- | solve alone decides what is drawn, so no step chosen can cause a
+-- | collision. The line moved within stretches is taken if it is
+-- | strictly shorter. If crossing would move any phrase further, the line
+-- | moved across dividers is tried whether or not that was taken, and
+-- | drawn only where the line kept so far would otherwise be more than
+-- | one and a half times as long: all its phrases cross, or none does. A
+-- | candidate that fails to measure, or has no solution, leaves the line
+-- | kept so far. By the shortcuts (`Features.Layout.LineMeasure`, `Way`),
+-- | the attempt across dividers reuses the phrases the attempt within
+-- | stretches made ready, with their objects, and the parts it measured.
 -- |
 -- | A slot that holds a clause is never measured again, so the work
 -- | cannot multiply through nested clauses.
-module Features.Layout.UnderLine (Under, underLine, crossesAt) where
+module Features.Layout.UnderLine
+  ( module Solve
+  , underLine
+  , crossesAt
+  ) where
 
 import Prelude
 
 import Data.Array as Array
-import Data.Either (Either, hush)
+import Data.Either (either, hush)
 import Data.Foldable (any)
-import Data.Maybe (Maybe, fromMaybe, isJust, maybe, maybe')
-import Data.TraversableWithIndex (traverseWithIndex)
-import Domain.Diagram (Part)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Geometry (Units, times)
-import Features.Layout.CloseLine (Line, closerLine)
-import Features.Layout.Failure (LayoutFailure)
-import Features.Layout.LineMeasure
-  ( Lowered
-  , Measured
-  , WordStart(..)
+import Features.Layout.CloseLine (closerLine)
+import Features.Layout.LinePlacement (Solved, solvedWidth)
+import Features.Layout.UnderLow
+  ( Low
+  , Pending
+  , Place
+  , Reach(..)
+  , lowHung
   )
-import Features.Layout.LinePlacement (Solved, solvedWidth, solvedWith)
-import Features.Layout.LineStretch (StretchContent, clearances)
-import Features.Layout.UnderLow (Low, Place, Reach(..), lowHung)
 import Features.Layout.UnderRaise (raisedSteps)
-
--- | What the line is solved from (`Features.Layout.CloseLine`), its
--- | parts, each as measured as usual, the line solved from them, and
--- | how a part measured again becomes content of the line.
-type Under =
-  { line ∷ Line
-  , parts ∷ Array Part
-  , measured ∷ Array Measured
-  , ordinary ∷ Solved
-  , contentAt ∷ Int → Measured → Either LayoutFailure StretchContent
-  }
+import Features.Layout.UnderSolve (Under) as Solve
+import Features.Layout.UnderSolve
+  ( Remeasured
+  , Tried
+  , Under
+  , shortcut
+  , solvedAt
+  , untried
+  )
 
 -- | The line crossing dividers is drawn only where the line kept so far
 -- | is more than this many halves of it: one and a half times as long
@@ -67,10 +69,12 @@ crossingHalves = 3
 -- | The line drawn: the one given, or a candidate that passes phrases
 -- | under the next and is taken.
 underLine ∷ Under → Solved → Solved
-underLine under given = crossedFrom under withinStretch (narrower given)
+underLine under given =
+  crossedFrom under withinStretch tried.remeasured (narrower given)
   where
-  withinStretch = lowFor under InStretch
-  narrower = maybe identity shorterOf (withinStretch >>= candidate under)
+  withinStretch = lowFor under InStretch []
+  tried = maybe (untried []) (candidate under []) withinStretch
+  narrower = maybe identity shorterOf tried.solved
 
 -- | Whether a line kept at the first width gives way to one crossing at
 -- | the second: twice the first more than three times the second.
@@ -79,15 +83,16 @@ crossesAt kept crossing = times 2 kept > times crossingHalves crossing
 
 -- | The line moved across dividers, where crossing moves some phrase
 -- | further and it is short enough; the line kept so far otherwise.
-crossedFrom ∷ Under → Maybe Low → Solved → Solved
-crossedFrom under withinStretch kept =
-  crossedWith (lowFor under AcrossDividers)
+crossedFrom ∷ Under → Maybe Low → Remeasured → Solved → Solved
+crossedFrom under withinStretch remeasured kept =
+  crossedWith (lowFor under AcrossDividers (shortcut under earlier))
   where
+  earlier = maybe [] _.pending withinStretch
   crossedWith across
     | movesFurther withinStretch across = crossedOver across
     | otherwise = kept
-  crossedOver across =
-    maybe kept (crossingOver kept) (across >>= candidate under)
+  crossedOver across = maybe kept (crossingOver kept)
+    (across >>= _.solved <<< candidate under remeasured)
 
 -- | The candidate, if it is strictly shorter than the line kept.
 shorterOf ∷ Solved → Solved → Solved
@@ -118,53 +123,41 @@ depthAt low place = low >>= found
   found hung = _.depth <$> Array.find (samePlace <<< _.place) hung.pending
   samePlace other = other.part == place.part && other.branch == place.branch
 
--- | Every phrase that may move hung low as the reach says, if none fails.
-lowFor ∷ Under → Reach → Maybe Low
-lowFor under reach = hush
+-- | Every phrase that may move hung low as the reach says, those an
+-- | earlier attempt made ready reused, if none fails.
+lowFor ∷ Under → Reach → Array Pending → Maybe Low
+lowFor under reach earlier = hush
   ( lowHung
       { style: under.line.style
       , reach
       , ready: under.line.measure.ready
       , parts: under.parts
       , measured: under.measured
+      , earlier
       }
   )
 
 -- | Steps 3 to 5: the line with the phrases hung low solved, each raised
 -- | on its positions, and the line solved again with the steps chosen,
 -- | its close line tried with them; nothing if no phrase moves or a step
--- | fails.
-candidate ∷ Under → Low → Maybe Solved
-candidate under low = do
-  _ ← Array.head low.pending
-  lowSolved ← solvedAt under low.lowered
-  steps ← hush (raisedSteps style under.line.dividers lowSolved low)
-  finished ← solvedAt under steps
-  pure (closerLine (under.line { lowered = firstOf steps }) finished)
+-- | fails. With the parts measured again so far, for the next attempt.
+candidate ∷ Under → Remeasured → Low → Tried
+candidate under remeasured low = case Array.head low.pending of
+  Nothing → untried remeasured
+  Just _ → raisedFrom (solvedAt under remeasured low.lowered)
   where
   style = under.line.style
+  raisedFrom lowTried = maybe (untried lowTried.remeasured)
+    (raisedOn lowTried.remeasured)
+    lowTried.solved
+  raisedOn kept lowSolved = either (const (untried kept)) (finished kept)
+    ( raisedSteps style under.line.measure.way under.line.dividers
+        lowSolved
+        low
+    )
+  finished kept steps = closed steps (solvedAt under kept steps)
+  closed steps found = found
+    { solved = closerLine (under.line { lowered = firstOf steps })
+        <$> found.solved
+    }
   firstOf steps = fromMaybe [] (Array.index steps 0)
-
--- | The line solved with its parts' branches hung as given, every part
--- | none of whose branches moves as it was measured; nothing if a part
--- | fails to measure or no placement meets the rows.
-solvedAt ∷ Under → Array Lowered → Maybe Solved
-solvedAt under steps = do
-  contents ← hush (traverseWithIndex contentFor under.parts)
-  solvedWith rowsOf { contents, clauses: [] }
-  where
-  line = under.line
-  rowsOf contents = clearances line.style contents line.dividers
-    <> line.rows contents
-  contentFor index part
-    | any isJust (loweredAt index) = measuredAgain index part
-    | otherwise = asMeasured index part
-  asMeasured index part = maybe' (remeasured index part) pure
-    (Array.index under.ordinary.prepared.contents index)
-  remeasured index part _ = measuredAgain index part
-  loweredAt index = fromMaybe [] (Array.index steps index)
-  measuredAgain index part =
-    line.measure.part
-      { start: OrdinaryStart, lowered: loweredAt index }
-      index
-      part >>= under.contentAt index

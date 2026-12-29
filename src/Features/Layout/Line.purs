@@ -35,6 +35,7 @@ import Features.Layout.LineMeasure
   , MeasureAsked
   , MeasurePart
   , Measured
+  , Way(..)
   , WordStart(..)
   , ordinarily
   ) as Measure

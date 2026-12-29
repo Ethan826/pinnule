@@ -32,7 +32,8 @@ import Prelude
 import Data.Array as Array
 import Data.Either (Either)
 import Data.Foldable (foldM, maximum)
-import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe, maybe')
+import Data.Traversable (sequence)
 import Domain.Diagram (Branch(..), Part(..), Slot)
 import Domain.Diagram.Clauses (slotHoldsClause)
 import Domain.Fragment (Fragment)
@@ -41,7 +42,7 @@ import Features.Layout.CoordinationRow (bandBelow, bottomOf)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.LineMeasure (Lowered, Measured, Ready, ReadyPhrase)
 import Features.Layout.Lowering (Lowering(..))
-import Features.Layout.ObjectCache (Kept, noObjects)
+import Features.Layout.ObjectCache (Kept, Objects, noObjects)
 import Features.Layout.PortFloor (holdsPort)
 import Features.Layout.Style (Style)
 
@@ -55,9 +56,10 @@ derive instance Eq Reach
 -- | the slot's branches.
 type Place = { part ∷ Int, branch ∷ Int }
 
--- | A phrase hung low: where it hangs, made ready, and the depth its
--- | object lies below.
-type Pending = { place ∷ Place, ready ∷ Ready, depth ∷ Units }
+-- | A phrase hung low: where it hangs, made ready, the depth its object
+-- | lies below, and the objects measured in hanging it.
+type Pending =
+  { place ∷ Place, ready ∷ Ready, depth ∷ Units, objects ∷ Objects }
 
 -- | How far down each part's branches hang, and each phrase hung low, in
 -- | the order they were hung.
@@ -68,13 +70,16 @@ type Low = { lowered ∷ Array Lowered, pending ∷ Array Pending }
 type Hanging = { bottoms ∷ Array (Array Units), low ∷ Low }
 
 -- | What step 3 reads: the style, the reach, how phrases are made ready,
--- | the line's parts, and each as measured on the line.
+-- | the line's parts, each as measured on the line, and the phrases an
+-- | earlier attempt on the line hung low, made ready alike, whose
+-- | readiness and objects are reused.
 type Line =
   { style ∷ Style
   , reach ∷ Reach
   , ready ∷ ReadyPhrase
   , parts ∷ Array Part
   , measured ∷ Array Measured
+  , earlier ∷ Array Pending
   }
 
 -- | Each phrase that may move and has something in its way hung low, or
@@ -133,26 +138,41 @@ hungAt line hanging place = maybe (pure hanging)
 -- | with its object below the depth.
 hungBeneath
   ∷ Line → Hanging → Place → Units → Either LayoutFailure Hanging
-hungBeneath line hanging place depth = case readied of
-  Just found → found >>= hungWith
-  Nothing → pure hanging
+hungBeneath line hanging place depth =
+  maybe' readiedNow (pure <<< Just) (readiedBefore line place) >>= hungOr
   where
+  hungOr = maybe (pure hanging) hungWith
+  readiedNow _ = map (map fresh) (sequence readied)
   readied = do
     part ← Array.index line.parts place.part
     measured ← Array.index line.measured place.part
     branch ← Array.index measured.branches place.branch
     line.ready place.part part place.branch (levelOf branch)
-  hungWith ready = recorded hanging { place, ready, depth } <$>
-    ready.lowerable.hang (Just (Beneath depth)) noObjects
+  fresh ready = { value: ready, objects: noObjects }
+  hungWith found = recorded hanging place depth found.value <$>
+    found.value.lowerable.hang (Just (Beneath depth)) found.objects
+
+-- | The phrase at the place as an earlier attempt made it ready, with
+-- | the objects it measured, if it did.
+readiedBefore ∷ Line → Place → Maybe (Kept Ready)
+readiedBefore line place = keptOf <$>
+  Array.find (samePlace place <<< _.place) line.earlier
+  where
+  keptOf pending = { value: pending.ready, objects: pending.objects }
+
+-- | Whether two places are one.
+samePlace ∷ Place → Place → Boolean
+samePlace place other =
+  place.part == other.part && place.branch == other.branch
 
 -- | The hanging with the phrase hung low recorded.
-recorded ∷ Hanging → Pending → Kept Fragment → Hanging
-recorded hanging pending hung =
-  { bottoms: setAt pending.place (bottomOf hung.value) hanging.bottoms
+recorded ∷ Hanging → Place → Units → Ready → Kept Fragment → Hanging
+recorded hanging place depth ready hung =
+  { bottoms: setAt place (bottomOf hung.value) hanging.bottoms
   , low:
-      { lowered: setAt pending.place (Just (Beneath pending.depth))
-          hanging.low.lowered
-      , pending: Array.snoc hanging.low.pending pending
+      { lowered: setAt place (Just (Beneath depth)) hanging.low.lowered
+      , pending: Array.snoc hanging.low.pending
+          { place, ready, depth, objects: hung.objects }
       }
   }
 
