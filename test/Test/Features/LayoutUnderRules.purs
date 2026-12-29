@@ -26,6 +26,7 @@ import Domain.Geometry (Point(..), Units, boxOf, fromInt)
 import Effect.Class (liftEffect)
 import Features.Layout.Branch (lineMeasure)
 import Features.Layout.CoordinationDepth (clearestPhrase)
+import Features.Layout.Descenders (Forbidden)
 import Features.Layout.Lowering (Lowering(..))
 import Features.Layout.UnderBlocked (isBlocked)
 import Features.Layout.UnderLine (crossesAt)
@@ -102,6 +103,18 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     $ deferred \_ →
         map scannedTo [ [ 3, 5, 6 ], [ 6 ], [ 4, 7 ] ]
           `shouldEqual` [ Just (fromInt 3), Just (fromInt 6), Just (fromInt 7) ]
+  -- Asked for step 3, which is free, the phrase settles at step 4,
+  -- inside the interval, where it would clear; step 6 clears after it.
+  it "passes over a phrase that settles in a blocked step it was not asked"
+    $ deferred \_ →
+        scannedSettling settlesPastThree [ 4, 6 ]
+          `shouldEqual` Just (fromInt 6)
+  -- Steps 2 and 3, the phrase's own and the next, are blocked; step 4
+  -- is the first no wider than the bound's, where none is the least.
+  it "takes a blocked own step neither as clear nor as the earliest"
+    $ deferred \_ →
+        map (scannedIn ownBlocked identity) [ [ 2 ], [] ]
+          `shouldEqual` [ Just (fromInt 4), Just (fromInt 4) ]
   it "counts the words measured for one line" do
     counted ← liftEffect
       (countedDrawing (subjectLine (Plain (slotWith "s" pair)) predicate))
@@ -165,6 +178,7 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   nested = subjectLine (Plain (holding (holding (holding (slotWith "w" pair)))))
     predicate
   holding inner = (slotWith "s" []) { clauses = [ relativeOf inner ] }
+  ownBlocked = { after: fromInt (-1), before: fromInt 2 }
 
 -- | Whether the line's phrases stand otherwise than on today's line.
 moves ∷ Diagram → Either String Boolean
@@ -174,7 +188,23 @@ moves diagram = (/=) <$> planned diagram <*> plannedToday diagram
 -- | step is 2, hung at the bound at step 10, whose gap is the least at
 -- | the steps given alone, steps 4 and 5 blocked.
 scannedTo ∷ Array Int → Maybe Units
-scannedTo clear = case scanned of
+scannedTo = scannedSettling identity
+
+-- | A hanging asked for step 3 that settles at step 4.
+settlesPastThree ∷ Units → Units
+settlesPastThree step
+  | step == fromInt 3 = fromInt 4
+  | otherwise = step
+
+-- | As `scannedTo`, the phrase asked for a step from it on hung at the
+-- | step the function gives.
+scannedSettling ∷ (Units → Units) → Array Int → Maybe Units
+scannedSettling = scannedIn { after: fromInt 1, before: fromInt 4 }
+
+-- | As `scannedSettling`, the steps inside the interval given from the
+-- | phrase's own step blocked.
+scannedIn ∷ Forbidden → (Units → Units) → Array Int → Maybe Units
+scannedIn interval settle clear = case scanned of
   Right kept → Array.head kept.value.junctions
   Left _ → Nothing
   where
@@ -183,8 +213,7 @@ scannedTo clear = case scanned of
     mempty
     mempty
     { hang: hungAt, within: unknown }
-  blocked =
-    { own: fromInt 2, forbidden: [ { after: fromInt 1, before: fromInt 4 } ] }
+  blocked = { own: fromInt 2, forbidden: [ interval ] }
   gapOf fragment
     | Array.any (atClear fragment) clear = mempty
     | otherwise = fromInt 1
@@ -193,7 +222,7 @@ scannedTo clear = case scanned of
   unknown _ _ objects = pure { value: Nothing, objects }
   stepFor lowering = case lowering of
     Nothing → fromInt 2
-    Just (FromStep steps) → steps
+    Just (FromStep steps) → settle steps
     Just (Beneath _) → fromInt 10
 
 -- | A fragment that draws nothing, its one junction at the step.

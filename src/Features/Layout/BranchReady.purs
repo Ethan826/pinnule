@@ -20,11 +20,12 @@ import Features.Layout.LineMeasure (Ready, WordStart(..))
 import Features.Layout.Lowering (Lowering)
 import Features.Layout.Phrase (Measures, readyPhrase)
 import Features.Layout.Precision (branchPrecisions, precisionAt)
-import Features.Layout.Within (Within, atPrecision)
+import Features.Layout.Within (Within, atPrecision, passes)
 
 -- | The phrase at the index among the part's slot's branches, made
 -- | ready attached at the point, measured as the function given measures
--- | a phrase; nothing for any other branch, or a fork.
+-- | a phrase; nothing for any other branch, or a fork, or on a line
+-- | whose phrases may not pass under (`Features.Layout.Within`).
 phraseReady
   ∷ (Within → Maybe Lowering → Measures)
   → Within
@@ -34,8 +35,8 @@ phraseReady
   → Point
   → Maybe (Either LayoutFailure Ready)
 phraseReady measuresOf within roleOf part index attachment = case part of
-  Plain slot → branchReady slot
-  Forked _ → Nothing
+  Plain slot | passes within → branchReady slot
+  _ → Nothing
   where
   branchReady slot = Array.index slot.branches index >>= readyIn slot
   readyIn slot branch = case branch of

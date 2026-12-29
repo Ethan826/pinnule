@@ -2,11 +2,13 @@
 -- | a later one, drawn with the fixed metric at 1600 and the reference
 -- | settings: a line's width and its phrases' junction steps as the line
 -- | measures them (`Features.Layout.Branch.lineMeasure`), and as it
--- | measures them with no phrase made ready to move, today's line.
+-- | measures them with no phrase made ready to move on any line it
+-- | holds, today's line.
 module Test.UnderFixtures
   ( Plan
   , phrase
   , phraseOn
+  , phraseOnPart
   , slant
   , slotWith
   , subjectLine
@@ -48,12 +50,13 @@ import Domain.Optimization.LineWidths (Clearance)
 import Domain.Primitive (Drawing)
 import Effect (Effect)
 import Features.Layout (layout)
-import Features.Layout.Branch (lineMeasure)
+import Features.Layout.Branch (lineMeasure, measuresIn)
 import Features.Layout.Failure (PlacementErrors, reservedCrossed)
 import Features.Layout.Line (MeasurePart, WordStart(..), linePlanAt)
 import Features.Layout.LineStretch (StretchContent)
 import Features.Layout.Settings (Settings)
 import Features.Layout.Style (Style, StyleErrors, mkStyle, settingsAt)
+import Features.Layout.Within (Passing(..), topOf)
 import Domain.TextMetrics (MeasureErrors)
 import JS.BigInt (BigInt)
 import Test.Counted (Counted, countedCalls, countingWith)
@@ -70,13 +73,7 @@ phrase preposition object = phraseOn preposition (slotWith object [])
 
 -- | A phrase on the object given.
 phraseOn ∷ String → Slot → Branch
-phraseOn preposition object = Phrase
-  { role: Secondary
-  , preposition
-  , dependents: []
-  , object: Plain object
-  , phraseDependents: []
-  }
+phraseOn preposition object = phraseOnPart preposition (Plain object)
 
 -- | A plain modifier.
 slant ∷ String → Branch
@@ -107,15 +104,26 @@ subjectLine first later = ClauseDiagram
 planned ∷ Diagram → Either String Plan
 planned diagram = plannedWith lineMeasure (const []) diagram
 
--- | The clause's line with no phrase made ready to move: today's line.
+-- | The clause's line with no phrase made ready to move on any line it
+-- | holds: today's line.
 plannedToday ∷ Diagram → Either String Plan
 plannedToday diagram = plannedWith todayMeasure (const []) diagram
 
--- | The line's measuring with no phrase made ready to move.
+-- | The line's measuring with no phrase made ready to move, on it or on
+-- | any line it holds: a conjunct's, a clause's or an object's.
 todayMeasure ∷ Style → Role → MeasurePart
-todayMeasure style role = (lineMeasure style role) { ready = unready }
-  where
-  unready _ _ _ _ = Nothing
+todayMeasure style role =
+  measuresIn ((topOf style) { lineRole = role, passing = NeverPasses })
+
+-- | A phrase on the part given as its object.
+phraseOnPart ∷ String → Part → Branch
+phraseOnPart preposition object = Phrase
+  { role: Secondary
+  , preposition
+  , dependents: []
+  , object
+  , phraseDependents: []
+  }
 
 -- | The clause's line measured as the function given measures it, under
 -- | the frame's rows given.

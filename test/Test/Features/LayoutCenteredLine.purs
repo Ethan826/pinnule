@@ -27,6 +27,7 @@ import Test.Features.LayoutCenteredExtensions (centeredExtensionsSpec)
 import Test.Features.LayoutCloseSpecs (layoutCloseSpecs)
 import Test.Features.LayoutUnder (layoutUnderSpec)
 import Test.Features.LayoutUnderCrossing (layoutUnderCrossingSpec)
+import Test.Features.LayoutUnderObjects (layoutUnderObjectsSpec)
 import Test.Features.LayoutUnderRules (layoutUnderRulesSpec)
 import Test.LayoutDiagrams
   ( clause
@@ -50,6 +51,7 @@ layoutCenteredLineSpec = do
   layoutUnderSpec
   layoutUnderRulesSpec
   layoutUnderCrossingSpec
+  layoutUnderObjectsSpec
 
 centeredLineSpec ∷ Spec Unit
 centeredLineSpec = describe "G2d centered line" do

@@ -6,7 +6,9 @@
 -- | move, nor does anything on a fork, nor a phrase whose object holds
 -- | its relative clause's port (`Features.Layout.PortFloor`): raising it
 -- | could set it above its port's floor, and no original shows one
--- | moving. Each stands in the way like any branch.
+-- | moving. Each stands in the way like any branch. No phrase on any line
+-- | of a phrase's object moves either: there none is made ready
+-- | (`Features.Layout.Within`, `Passing`).
 -- |
 -- | From the last part to the first, and in each from its last branch to
 -- | its first, a phrase with something in the way to its right is hung

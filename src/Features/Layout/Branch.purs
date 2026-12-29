@@ -8,6 +8,7 @@ module Features.Layout.Branch
   , slotFragment
   , partFragment
   , lineMeasure
+  , measuresIn
   , conjunctHang
   , conjunctPrepared
   , nestedCoordination

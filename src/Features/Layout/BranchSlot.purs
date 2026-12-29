@@ -29,7 +29,7 @@ type SlotMeasure =
 type SlotRecursion =
   { branchAt ∷
       Within → (Branch → Role) → Point → Branch → Either LayoutFailure Fragment
-  , relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
+  , relativeClauseAt ∷ Within → Baseline → Either LayoutFailure Fragment
   }
 
 -- | A slot measured at its line's height, then moved along x. Its last
@@ -63,7 +63,7 @@ slotAt measureSlot recursion within roleOf (Point point) slot =
     { measure
     , roleOf
     , lineRole: within.lineRole
-    , clause: recursion.relativeClauseAt within.style
+    , clause: recursion.relativeClauseAt within
     }
   moved parts =
     { fragment: shift point.x parts.fragment
