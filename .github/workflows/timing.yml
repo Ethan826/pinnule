@@ -1,0 +1,33 @@
+name: corpus-timing
+
+# Throwaway, on a ci/ branch only, never on main.
+on:
+  push:
+    branches: ["ci/timing-**"]
+
+permissions:
+  contents: read
+
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: g4d
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 6b0e7a7091cbd586d05b8394a99e901dbffef4de
+          path: base
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.6.0
+      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
+      - run: cd base && node scripts/build.mjs
+      - run: cd g4d && node scripts/build.mjs
+      - run: python3 g4d/timing.py ${{ matrix.shard }} 4
