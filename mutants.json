@@ -1,0 +1,73 @@
+[
+ {
+  "name": "control",
+  "edits": [],
+  "expect": ""
+ },
+ {
+  "name": "row 1",
+  "edits": [
+   {
+    "file": "src/Features/Layout/Within.purs",
+    "from": "  _ → OnObject",
+    "to": "  _ → Passes"
+   }
+  ],
+  "expect": "keeps the phrases on a compound object's conjunct side by side"
+ },
+ {
+  "name": "row 2",
+  "edits": [
+   {
+    "file": "src/Features/Layout/Branch.purs",
+    "from": "    { lineRole = fork.role, wordStart = OrdinaryStart, lowered = [] }",
+    "to": "    { lineRole = fork.role, wordStart = OrdinaryStart, lowered = [], passing = (nestedIn within precision).passing }"
+   }
+  ],
+  "expect": "passes a phrase under on a compound"
+ },
+ {
+  "name": "row 3",
+  "edits": [
+   {
+    "file": "src/Features/Layout/Branch.purs",
+    "from": "    partAt ((nestedIn within precision) { lineRole = role }) (const role)",
+    "to": "    partAt ((nestedIn within precision) { lineRole = role, passing = within.passing }) (const role)"
+   }
+  ],
+  "expect": "counts the words measured for compound objects three and four deep"
+ },
+ {
+  "name": "row 4",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationDepth.purs",
+    "from": "  Right kept | blockedAt scanning.gaps kept.value → Ruled kept.objects",
+    "to": "  Right kept | false → Ruled kept.objects"
+   }
+  ],
+  "expect": "passes over a phrase that settles in a blocked step it was not asked"
+ },
+ {
+  "name": "row 5",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationDepth.purs",
+    "from": "  clearAtOwn own = not (blockedAt gaps own) && gaps.gapOf own <= least",
+    "to": "  clearAtOwn own = gaps.gapOf own <= least"
+   }
+  ],
+  "expect": "takes a blocked own step neither as clear nor as the earliest"
+ },
+ {
+  "name": "row 6",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationDepth.purs",
+    "from": "    | blockedAt gaps fragment = Nothing",
+    "to": "    | false = Nothing"
+   }
+  ],
+  "expect": "takes a blocked own step neither as clear nor as the earliest"
+ }
+]
