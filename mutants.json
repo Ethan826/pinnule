@@ -1,0 +1,150 @@
+[
+ {
+  "name": "control",
+  "edits": [],
+  "expect": ""
+ },
+ {
+  "name": "row 1",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderBound.purs",
+    "from": "    | again index = wordsAlone under.line.style content",
+    "to": "    | again index = const (Just content) (wordsAlone under.line.style content)"
+   }
+  ],
+  "expect": "lets C10 and C14 cross, their bound passing and below their width"
+ },
+ {
+  "name": "row 2",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderLine.purs",
+    "from": "  | boundRefuses under kept = kept",
+    "to": "  | false && boundRefuses under kept = kept"
+   }
+  ],
+  "expect": "counts the hangs where a refused crossing is skipped by its bound"
+ },
+ {
+  "name": "row 3",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderLine.purs",
+    "from": "(not <<< crossesAt (solvedWidth kept))",
+    "to": "(const true)"
+   }
+  ],
+  "expect": "draws each generated line as plainly, where no attempt is skipped"
+ },
+ {
+  "name": "row 4",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "    Shortcuts → withinThere",
+    "to": "    Shortcuts → if true then unknown else withinThere"
+   }
+  ],
+  "expect": "bounds H09's crossing line below its width, too low to skip it"
+ },
+ {
+  "name": "row 5",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationDepth.purs",
+    "from": "scanned (scanningOf deepest.value) (scanFrom own deepest)",
+    "to": "scanned (scanningOf (if blockedAt gaps deepest.value then own else deepest.value)) (scanFrom own deepest)"
+   }
+  ],
+  "expect": "takes the bound, blocked, where no step serves"
+ },
+ {
+  "name": "row 6",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "[ fitMoved hair part.bands part.along part.extent standing.extent",
+    "to": "[ fitMoved hair part.bands (part.along <> part.along) part.extent standing.extent"
+   }
+  ],
+  "expect": "never needs more from what a phrase surely draws than from it"
+ },
+ {
+  "name": "row 7",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "furtherAtLeast style right part = foldl max mempty",
+    "to": "furtherAtLeast style right part = sixteenthOfEm (settingsOf style) <> foldl max mempty"
+   }
+  ],
+  "expect": "chooses the same steps by the shortcuts as plainly"
+ },
+ {
+  "name": "row 8",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderSolve.purs",
+    "from": "found.index == index && found.lowered == lowered",
+    "to": "found.index == index && found.lowered == lowered && false"
+   }
+  ],
+  "expect": "counts the times joined modifiers are laid out on a line"
+ },
+ {
+  "name": "row 9",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "    | way == Shortcuts = objects",
+    "to": "    | way == Shortcuts && false = objects"
+   }
+  ],
+  "expect": "counts the words measured for one line"
+ },
+ {
+  "name": "c4 row 1",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderBlocked.purs",
+    "from": "(fit banded.hair extent standing)",
+    "to": "(fit mempty extent standing)"
+   }
+  ],
+  "expect": "passes over by the bands a step the exact shapes leave, not the next"
+ },
+ {
+  "name": "c4 row 2",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "passedOver step = isBlocked exactly step || bandsBlock banded step",
+    "to": "passedOver step = isBlocked exactly step || bandsBlock banded step && false"
+   }
+  ],
+  "expect": "bounds H09's crossing line below its width, too low to skip it"
+ },
+ {
+  "name": "c4 row 3",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "passedOver step = isBlocked exactly step || bandsBlock banded step",
+    "to": "passedOver step = isBlocked exactly step || (way == Shortcuts && bandsBlock banded step)"
+   }
+  ],
+  "expect": "counts the hangs of the phrases on one line"
+ },
+ {
+  "name": "c4 row 4",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRaise.purs",
+    "from": "passedOver step = isBlocked exactly step || bandsBlock banded step",
+    "to": "passedOver step = isBlocked exactly step || (way == Shortcuts && bandsBlock banded step)"
+   }
+  ],
+  "expect": "counts the hangs where a refused crossing is skipped by its bound"
+ }
+]
