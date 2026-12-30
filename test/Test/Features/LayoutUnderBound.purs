@@ -5,7 +5,11 @@
 -- | hangs counted; and C10 and C14, where the bound passes, still
 -- | crossing. The skip itself is counted on H09's stand-in
 -- | (`Test.Features.LayoutUnderWork`).
-module Test.Features.LayoutUnderBound (layoutUnderBoundSpec) where
+module Test.Features.LayoutUnderBound
+  ( layoutUnderBoundSpec
+  , widthsIn
+  , corpusDiagram
+  ) where
 
 import Prelude
 

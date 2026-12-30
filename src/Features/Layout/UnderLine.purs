@@ -25,6 +25,15 @@
 -- | the attempt across dividers reuses the phrases the attempt within
 -- | stretches made ready, with their objects, and the parts it measured.
 -- |
+-- | Three layers is the limit for a subject's phrase (owner, ruling R35;
+-- | `Features.Layout.UnderLayers`): the attempt across dividers is not
+-- | made, the plain way or by the shortcuts, on a line where a phrase
+-- | before the subject divider that may move has more than two phrases
+-- | after it. The print passes it under with two (*Key* p. 44 s. 4 and
+-- | 14, p. 57 s. 15) and keeps it level with three (p. 45 s. 12); so C15
+-- | now stands as the print has it. It is a count over the diagram, made
+-- | before anything is hung or solved for the attempt.
+-- |
 -- | By the shortcuts too, the attempt across dividers is skipped, before
 -- | any phrase is hung low for it, where a bound from below on its
 -- | finished width (`Features.Layout.UnderBound`) already fails 3:2
@@ -57,6 +66,7 @@ import Features.Layout.CloseLine (closerLine)
 import Features.Layout.LineMeasure (Way(..))
 import Features.Layout.LinePlacement (Solved, solvedWidth)
 import Features.Layout.UnderBound (crossingBound)
+import Features.Layout.UnderLayers (layersRefuse)
 import Features.Layout.UnderLow
   ( Low
   , Pending
@@ -127,10 +137,12 @@ withinStretches under given =
   tried = maybe (untried []) (candidate under []) low
   narrower = maybe identity shorterOf tried.solved
 
--- | The line kept so far, at once where the bound on the crossing line's
--- | width already fails 3:2; otherwise the line crossing is tried.
+-- | The line kept so far, at once where a subject's phrase would stand
+-- | in more than three layers, or the bound on the crossing line's width
+-- | already fails 3:2; otherwise the line crossing is tried.
 crossedFrom ∷ Under → Maybe Low → Remeasured → Solved → Solved
 crossedFrom under withinStretch remeasured kept
+  | layersRefuse under.parts (map _.divider under.line.dividers) = kept
   | boundRefuses under kept = kept
   | otherwise = crossingTried under withinStretch remeasured kept
 

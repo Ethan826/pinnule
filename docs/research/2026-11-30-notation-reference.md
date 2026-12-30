@@ -225,6 +225,17 @@ holds its relative clause's port, and the phrases on any line of a
 phrase's object, plain or compound and at any depth, stay side by side;
 a relative clause inside such an object passes its own line's phrases
 under as any clause does (G4d review 1).
+Three layers is the limit for a subject's phrase (G4d R35): no phrase
+of a line crosses a divider where a phrase before the subject divider,
+one that may move, has more than two phrases after it, counted as they
+hang from the line's own words, joined modifiers and a fork's conjunct
+lines included, but not a phrase inside another's object nor a plain
+modifier. The print passes the subject's phrase under with two after it
+(p. 44 s. 4 and 14, p. 57 s. 15) and keeps it level with three (p. 45
+s. 12), so C15's "gunpowder" now stands level, as the print has it,
+while "period" still passes under "China". Moving within a stretch is
+unchanged, and so is crossing an object's tick on a line whose subject
+has no such phrase (p. 58 s. 9 stacks four there).
 The *Key* p. 57, sentence 14, hangs a simple appositive's modifiers
 under its own word inside the parentheses. The complete sequence of
 words and parentheses is centered, preserving each modifier's place

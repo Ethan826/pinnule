@@ -78,13 +78,12 @@ layoutUnderWorkSpec = describe "G4d shortcuts" do
         , plain: { outcome: "planned", calls: 4 }
         , words: { outcome: "drawn", calls: 51 }
         }
-  -- The predicate, which holds joined modifiers, is measured once as
-  -- usual, then again for each attempt's low and finished line, five
-  -- times plainly; the attempt across dividers asks for it as the one
-  -- within did, so by the shortcuts it is laid out three times.
+  -- The object, holding joined modifiers, is measured as usual, then for
+  -- each attempt's low and finished line: five times plainly. The attempt
+  -- across asks for it as the one within did: three by the shortcuts.
   it "counts the times joined modifiers are laid out on a line" do
-    shortcut ← liftEffect (countedMeasurings 1 lineMeasure joinedLine)
-    plain ← liftEffect (countedMeasurings 1 (plainly lineMeasure) joinedLine)
+    shortcut ← liftEffect (countedMeasurings 2 lineMeasure joinedLine)
+    plain ← liftEffect (countedMeasurings 2 (plainly lineMeasure) joinedLine)
     { shortcut, plain } `shouldEqual`
       { shortcut: { outcome: "planned", calls: 3 }
       , plain: { outcome: "planned", calls: 5 }
@@ -145,11 +144,12 @@ predicate =
   poem = slotWith "poem"
     [ slant "the", slant "noblest", phrase "of" "antiquity" ]
 
--- | As C15: a predicate holding a phrase and joined modifiers after it.
+-- | As C15, "of gunpowder" on a verb so that it crosses (ruling R35).
 joinedLine ∷ Diagram
-joinedLine = subjectLine
-  (Plain (slotWith "sort" [ slant "A", phrase "of" "gunpowder" ]))
-  [ Plain (slotWith "used" [ phraseOn "at" period, joined ]) ]
+joinedLine = subjectLine (Plain (slotWith "sort" [ slant "A" ]))
+  [ Plain (slotWith "was" [ phrase "of" "gunpowder" ])
+  , Plain (slotWith "used" [ phraseOn "at" period, joined ])
+  ]
   where
   period = slotWith "period" [ slant "an", slant "early" ]
   joined = Coordination

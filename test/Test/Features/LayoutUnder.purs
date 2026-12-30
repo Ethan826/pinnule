@@ -18,6 +18,7 @@ import Features.Layout.Branch (lineMeasure)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
 import Test.Features.LayoutUnderBound (layoutUnderBoundSpec)
+import Test.Features.LayoutUnderLayers (layoutUnderLayersSpec)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 import Test.UnderChecks (clearAndHigher, stepsOfIn)
@@ -38,11 +39,13 @@ import Test.UnderFixtures
   )
 import Test.UnderMeasures (closeTakenLines, keptGiven)
 
--- | These specs, then those of the bound on crossing.
+-- | These specs, then those of the bound on crossing and of the three
+-- | layers.
 layoutUnderSpec ∷ Spec Unit
 layoutUnderSpec = do
   passingSpec
   layoutUnderBoundSpec
+  layoutUnderLayersSpec
 
 passingSpec ∷ Spec Unit
 passingSpec = describe "G4d an earlier phrase passing under" do
