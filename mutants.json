@@ -186,7 +186,7 @@
    {
     "file": "src/Features/Layout/UnderLayers.purs",
     "from": "ownLater = maybe 0 (laterPhrases place.branch)",
-    "to": "ownLater = maybe 0 (const (const 0))"
+    "to": "ownLater = maybe 0 (laterPhrases (place.branch + 1))"
    }
   ],
   "expect": "counts a third phrase joined, in the subject's slot or past a tick"
