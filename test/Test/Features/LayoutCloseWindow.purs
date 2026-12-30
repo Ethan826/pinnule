@@ -201,7 +201,7 @@ firstRow ∷ Style → { placed ∷ Fragment, next ∷ Fragment } → Maybe BigI
 firstRow style pair = map _.bound (Array.find firstPair rows)
   where
   content fragment =
-    { part: { fragment, gaps: [], words: Nothing }
+    { part: { fragment, gaps: [], words: Nothing, branches: [] }
     , stretch: Centered { span: toBigInt (fromInt 2500), least: zero }
     }
   rows = clearancesWith (closeFit style window) style

@@ -11,19 +11,20 @@
 -- | alone, the occupied-band fit is replaced by the least distance of at
 -- | least 0.95 tall letters at which every shape of the slot keeps an em
 -- | / 16 from the divider's stroke (`Features.Layout.CloseWindow`), and
--- | the line is solved again with every other part as measured. The
+-- | the line is solved again with every other part as measured. A slot
+-- | whose phrases pass under the next (G4d) keeps their steps. The
 -- | close line is taken only if its solve succeeds, the divider stands
 -- | in no forbidden interval and no more than 1.2 tall letters from the
 -- | last attachment, and the line is strictly shorter; otherwise the
 -- | ordinary line stands. A slot holding a clause is never measured a
 -- | second time, so the work cannot multiply through nested clauses.
-module Features.Layout.CloseLine (Line, closerLine) where
+module Features.Layout.CloseLine (Line, closerLine, closeMayApply) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (hush)
-import Data.Maybe (Maybe(..), fromMaybe, isNothing)
+import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
 import Domain.Diagram (Divider(..), Part(..), Role, Slot)
 import Domain.Diagram.Clauses (slotHoldsClause)
 import Domain.Geometry (Units, fromBigInt)
@@ -35,7 +36,7 @@ import Features.Layout.CloseWindow
   , closeFit
   , windowOf
   )
-import Features.Layout.LineMeasure (MeasurePart, WordStart(..))
+import Features.Layout.LineMeasure (Lowered, MeasurePart, WordStart(..))
 import Features.Layout.LinePlacement (Solved, solvedWidth, solvedWith)
 import Features.Layout.LineStretch
   ( DividerContent
@@ -46,8 +47,9 @@ import Features.Layout.LineStretch
 import Features.Layout.Style (Style)
 
 -- | What a line is solved from: the style, its role and height, the rows
--- | its frame adds, how it measures its parts, its first part, and its
--- | dividers standing at x = 0.
+-- | its frame adds, how it measures its parts, its first part, how far
+-- | down that part's branches hang (G4d), and its dividers standing at
+-- | x = 0.
 type Line =
   { style ∷ Style
   , lineRole ∷ Role
@@ -55,6 +57,7 @@ type Line =
   , rows ∷ Array StretchContent → Array Clearance
   , measure ∷ MeasurePart
   , first ∷ Part
+  , lowered ∷ Lowered
   , dividers ∷ Array DividerContent
   }
 
@@ -63,12 +66,21 @@ type Line =
 closerLine ∷ Line → Solved → Solved
 closerLine line ordinary = fromMaybe ordinary (closeSolved line ordinary)
 
+-- | Whether the close line may apply to the line, whatever its first
+-- | part's branches: step 2, below.
+closeMayApply ∷ Line → Boolean
+closeMayApply line = maybe false (closeApplies line.first)
+  (Array.head line.dividers)
+
 -- | The close line, solved and checked, or nothing.
 closeSolved ∷ Line → Solved → Maybe Solved
 closeSolved line ordinary = do
   divider ← Array.head line.dividers
   guard (closeApplies line.first divider)
-  measured ← hush (line.measure LoweredStart 0 line.first)
+  measured ← hush
+    ( line.measure.part { start: LoweredStart, lowered: line.lowered } 0
+        line.first
+    )
   content ← hush (contentOf line.style line.lineRole line.height 0 measured)
   window ← windowOf line.style content.part divider.fragment
   contents ← Array.updateAt 0 content ordinary.prepared.contents

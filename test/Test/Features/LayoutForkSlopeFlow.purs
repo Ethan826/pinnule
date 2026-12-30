@@ -135,6 +135,7 @@ measuredAt style heights = NonEmptyArray.cons' (measured 0) [ measured 1 ]
     { fragment: boxFragment style 0 0 spanEnd 1
     , gaps: []
     , words: wordsAt (Array.index heights index # fold)
+    , branches: []
     }
 
 wordsAt ∷ Units → Maybe Box

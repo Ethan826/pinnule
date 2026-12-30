@@ -199,6 +199,45 @@ line where it is shorter: the divider stands 0.95 to 1.2 tall letters
 from the slant, and the word starts past the divider's lower end at
 1.2 tall letters, plus 0.2. A compound subject and a subject with an
 appositive or a relative clause keep the ordinary line (G4c).
+Where two phrases follow one another, the print runs the earlier
+phrase's slant further down and puts its object under the later one:
+within a stretch nearly always (*Key* p. 45 s. 12, "period" under
+"China"), across a divider about as often as not (p. 44 s. 4, 12 and
+14, p. 57 s. 15 under; p. 45 s. 12 and 15, p. 50 s. 11, p. 55 s. 2
+level), across an object's tick too (p. 58, p. 109). Pinnule passes a
+phrase under within its stretch wherever that shortens the line, and
+across dividers only where the line would otherwise be more than one
+and a half times as long, every phrase of the line or none (G4d). Each
+phrase is hung with its object a band below what stands in its way,
+then raised to the first step of its junction at which it fits clear
+of everything to its right below the line: later branches, forks and
+dividers, and the ray and shelf of a relative clause pending on a later
+slot (G4d R37), though not later words. Some steps are passed over by
+rule, unhung: those at which its object and horizontal, moved rigidly down the slant
+from its own step, would meet a shape to its right, as exact shapes
+with no margin, or, measured in bands, would not fit what stands to its
+right by the hair (G4d R32), even where the phrase measured there would
+fit. Where no step fits, the phrase takes
+the earliest unblocked step whose fit is no worse than at the lowest
+step tried, and failing that the lowest, blocked or not. The line is
+then solved again with those steps, and that solve alone decides
+clearance. A slot with an appositive of its own or a relative clause,
+joined modifiers, a fork's shared modifiers, a phrase whose object
+holds its relative clause's port, and the phrases on any line of a
+phrase's object, plain or compound and at any depth, stay side by side;
+a relative clause inside such an object passes its own line's phrases
+under as any clause does (G4d review 1).
+Three layers is the limit for a subject's phrase (G4d R35): no phrase
+of a line crosses a divider where a phrase before the subject divider,
+one that may move, has more than two phrases after it, counted as they
+hang from the line's own words, joined modifiers and a fork's conjunct
+lines included, but not a phrase inside another's object nor a plain
+modifier. The print passes the subject's phrase under with two after it
+(p. 44 s. 4 and 14, p. 57 s. 15) and keeps it level with three (p. 45
+s. 12), so C15's "gunpowder" now stands level, as the print has it,
+while "period" still passes under "China". Moving within a stretch is
+unchanged, and so is crossing an object's tick on a line whose subject
+has no such phrase (p. 58 s. 9 stacks four there).
 The *Key* p. 57, sentence 14, hangs a simple appositive's modifiers
 under its own word inside the parentheses. The complete sequence of
 words and parentheses is centered, preserving each modifier's place

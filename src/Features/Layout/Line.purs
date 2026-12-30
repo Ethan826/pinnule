@@ -3,13 +3,17 @@
 -- | bands and reservations give the rows of the exact integer program.
 -- | The line itself is drawn by whoever holds it, less its fork gaps.
 -- | Where a subject's last modifier may stand close beside the divider,
--- | the shorter of the two lines is drawn (G4c, `Features.Layout.CloseLine`).
+-- | the shorter of the two lines is drawn (G4c, `Features.Layout.CloseLine`),
+-- | and where an earlier phrase may pass under a later one, the line so
+-- | drawn if it is short enough (G4d, `Features.Layout.UnderLine`); a line
+-- | whose clauses are already placed keeps the line it has.
 module Features.Layout.Line
   ( module Measure
   , lineOf
   , lineAt
   , LinePlan
   , linePlanAt
+  , lineUnderAt
   , linePieces
   ) where
 
@@ -27,19 +31,25 @@ import Features.Layout.CloseLine (closerLine)
 import Features.Layout.Dividers (dividerFragment)
 import Features.Layout.Failure (LayoutFailure, reservedCrossed)
 import Features.Layout.LineMeasure
-  ( Gap
+  ( Asked
+  , Gap
+  , MeasureAsked
   , MeasurePart
   , Measured
+  , Way(..)
   , WordStart(..)
+  , ordinarily
   ) as Measure
 import Features.Layout.LineMeasure
   ( Gap
   , MeasurePart
   , Measured
-  , WordStart(..)
+  , ordinarily
   )
+import Features.Layout.UnderLine (Under, underLine)
 import Features.Layout.LinePlacement
-  ( Solved
+  ( ClausePiece
+  , Solved
   , extendedSolution
   , renderedLine
   , solvedWidth
@@ -101,26 +111,46 @@ linePlanAt
   → Array Continuation
   → Either LayoutFailure LinePlan
 linePlanAt style lineRole height holdClauses rows measure first rest = do
-  measured ← traverseWithIndex (measure OrdinaryStart) allParts
-  contents ← traverseWithIndex (contentOf style lineRole height)
-    (terminalMarks measured)
+  found ← lineUnderAt style lineRole height holdClauses rows measure first
+    rest
+  note (centeredRefusal unit)
+    ( planOf found.under.line.dividers
+        (drawnOf found.clauses found.under)
+    )
+
+-- | What the line is solved from, its ordinary line solved
+-- | (`Features.Layout.UnderLine`, `Under`), and its clauses placed, if
+-- | it holds them; or the first failure.
+lineUnderAt
+  ∷ Style
+  → Role
+  → Units
+  → Boolean
+  → (Array StretchContent → Array Clearance)
+  → MeasurePart
+  → Part
+  → Array Continuation
+  → Either LayoutFailure { under ∷ Under, clauses ∷ Array ClausePiece }
+lineUnderAt style lineRole height holdClauses rows measure first rest = do
+  measured ← traverseWithIndex (measure.part ordinarily) allParts
+  contents ← traverseWithIndex contentAt measured
   prepared ←
     if holdClauses then prepareClauses style lineRole height contents dividers
     else unheld contents
-  ordinary ← note impossible (solvedWith ordinaryRows prepared)
-  note impossible (planOf dividers (closerLine line ordinary))
+  ordinary ← note (centeredRefusal unit) (solvedWith ordinaryRows prepared)
+  pure
+    { under: { line, parts: allParts, measured, ordinary, contentAt }
+    , clauses: prepared.clauses
+    }
   where
-  line = { style, lineRole, height, rows, measure, first, dividers }
+  line =
+    { style, lineRole, height, rows, measure, first, lowered: [], dividers }
+  contentAt index part = contentOf style lineRole height index
+    (terminalMark (Array.length allParts) index part)
   ordinaryRows contents = clearances style contents dividers
     <> rows contents
   allParts = Array.cons first (map _.slot rest)
-  dividers = map standing rest
-  standing continuation =
-    { divider: continuation.divider
-    , fragment: dividerFragment style
-        { divider: continuation.divider, height, lineRole }
-    }
-  impossible = reservedCrossed { placement: "a centered line" }
+  dividers = dividersOf style lineRole height rest
   unheld contents = pure { contents, clauses: [] }
 
 -- | The line from the left end to the right, less its gaps, in order,
@@ -140,6 +170,30 @@ linePieces left right gaps =
   pieces = Array.filter hasLength
     (Array.snoc cut.pieces { from: cut.from, to: right })
   hasLength piece = piece.from < piece.to
+
+-- | The refusal of a centered line no placement meets.
+centeredRefusal ∷ Unit → LayoutFailure
+centeredRefusal _ = reservedCrossed { placement: "a centered line" }
+
+-- | The line drawn: the close line where it is taken, then phrases
+-- | passed under the next where that is taken (G4c, G4d); a line whose
+-- | clauses are already placed keeps the line it has.
+drawnOf ∷ Array ClausePiece → Under → Solved
+drawnOf clauses under =
+  if Array.null clauses then underLine under given else given
+  where
+  given = closerLine under.line under.ordinary
+
+-- | The dividers between the parts, each standing at x = 0.
+dividersOf
+  ∷ Style → Role → Units → Array Continuation → Array DividerContent
+dividersOf style lineRole height rest = map standing rest
+  where
+  standing continuation =
+    { divider: continuation.divider
+    , fragment: dividerFragment style
+        { divider: continuation.divider, height, lineRole }
+    }
 
 -- | The solved line drawn, at its own width or wider.
 planOf ∷ Array DividerContent → Solved → Maybe LinePlan
@@ -161,14 +215,15 @@ planOf dividers solved = do
 -- | from a following divider. The terminal stretch has no such
 -- | divider: its own right floor is the port itself, as it was before
 -- | G2d. The solve moves that port with the content (ruling 12).
-terminalMarks ∷ Array Measured → Array Measured
-terminalMarks parts = maybe parts identity
-  (Array.modifyAt (Array.length parts - 1) trim parts)
+terminalMark ∷ Int → Int → Measured → Measured
+terminalMark count index measured =
+  if index == count - 1 then trimmed measured else measured
+
+-- | The part's last mark at its right end, if that end is a port.
+trimmed ∷ Measured → Measured
+trimmed part =
+  if Array.elem original.right part.fragment.ports then atEnd else part
   where
-  trim part
-    | Array.elem part.fragment.anchors.right part.fragment.ports = atEnd part
-    | otherwise = part
-  atEnd part = part { fragment = part.fragment { anchors = anchors } }
-    where
-    original = part.fragment.anchors
-    anchors = original { marked = original.marked { last = original.right } }
+  original = part.fragment.anchors
+  anchors = original { marked = original.marked { last = original.right } }
+  atEnd = part { fragment = part.fragment { anchors = anchors } }

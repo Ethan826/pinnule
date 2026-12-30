@@ -13,6 +13,8 @@ module Features.Layout.PhraseParts
   , lineEnds
   , objectDrawn
   , leastObjectShift
+  , connectedObject
+  , lineOf
   ) where
 
 import Prelude
@@ -142,11 +144,23 @@ leastObjectShift ∷ Style → Role → Units
 leastObjectShift style role =
   objectInset style role <> negateUnits (settingsOf style).wordPadding
 
+-- | The object as drawn at the junction, connected again where centered.
 connectedObject ∷ Style → Parts → Either LayoutFailure Fragment
 connectedObject style parts =
   case parts.phrase.object, centeredAt style parts of
     Plain slot, Just found → reconnectObject style slot.port parts.object found
     _, _ → pure (shiftedObject style parts)
+
+-- | The slant and the horizontal, the horizontal ending at the point.
+lineOf ∷ Style → Parts → Point → Line
+lineOf style parts end =
+  { attachment
+  , junction: stepsFrom attachment parts.steps
+  , slantEnd: stepsFrom attachment (parts.steps <> tailSteps style)
+  , end
+  }
+  where
+  attachment = parts.hanging.attachment
 
 shiftedObject ∷ Style → Parts → Fragment
 shiftedObject style parts = shift (exceptionalShift style parts)
@@ -178,16 +192,6 @@ exceptionalShift style parts = objectShift style parts <> figureMove parts
 objectEnd ∷ Style → Parts → Point
 objectEnd style parts = displace parts.object.fragment.anchors.right
   (Offset { x: exceptionalShift style parts, y: fromInt 0 })
-
-lineOf ∷ Style → Parts → Point → Line
-lineOf style parts end =
-  { attachment
-  , junction: stepsFrom attachment parts.steps
-  , slantEnd: stepsFrom attachment (parts.steps <> tailSteps style)
-  , end
-  }
-  where
-  attachment = parts.hanging.attachment
 
 objectShift ∷ Style → Parts → Units
 objectShift style parts = maybe fitWithInset (max fitWithInset) receiving

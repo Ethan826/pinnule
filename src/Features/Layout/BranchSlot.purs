@@ -29,12 +29,12 @@ type SlotMeasure =
 type SlotRecursion =
   { branchAt ∷
       Within → (Branch → Role) → Point → Branch → Either LayoutFailure Fragment
-  , relativeClauseAt ∷ Style → Baseline → Either LayoutFailure Fragment
+  , relativeClauseAt ∷ Within → Baseline → Either LayoutFailure Fragment
   }
 
 -- | A slot measured at its line's height, then moved along x. Its last
 -- | branch's word starts where the measuring asks (G4c), every other
--- | branch's as usual.
+-- | branch's as usual; each branch hangs as far down as asked (G4d).
 slotAt
   ∷ SlotMeasure
   → SlotRecursion
@@ -52,7 +52,10 @@ slotAt measureSlot recursion within roleOf (Point point) slot =
       roleOf
       attachment
   startingAt index precision = (atPrecision within precision)
-    { wordStart = startOf index }
+    { wordStart = startOf index
+    , lowered = []
+    , lowering = join (Array.index within.lowered index)
+    }
   startOf index
     | index == Array.length slot.branches - 1 = within.wordStart
     | otherwise = OrdinaryStart
@@ -60,7 +63,7 @@ slotAt measureSlot recursion within roleOf (Point point) slot =
     { measure
     , roleOf
     , lineRole: within.lineRole
-    , clause: recursion.relativeClauseAt within.style
+    , clause: recursion.relativeClauseAt within
     }
   moved parts =
     { fragment: shift point.x parts.fragment

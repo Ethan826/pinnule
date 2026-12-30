@@ -25,26 +25,30 @@
 -- | between the gap's width and the depth is reached in that one round,
 -- | and no second round is run.
 -- |
--- | Bounds (owner ruling R2): the scan hangs the phrase once at its own
--- | step, once at the bound, and once at each step between, at most
--- | (bound's step - own step - 1) times, each a call in tail position, so
--- | it ends. Every hanging after the first reuses the objects measured
--- | before it (`Features.Layout.ObjectCache`): the object is measured in
+-- | Bounds (owner ruling R2): the scan hangs the phrase at its own step,
+-- | at the bound, and at most once at each step between, each a call in
+-- | tail position, so it ends. Each hanging reuses the objects measured
+-- | before it (`Features.Layout.ObjectCache`): an object is measured in
 -- | place at most once for each residue of its step modulo the band
--- | period and each precision, every other step moved there by band
--- | shift.
+-- | period and each precision. Most steps are not hung at all (R2 of the
+-- | continuation): where a part of what the phrase surely draws at a
+-- | step is known without hanging it (`Features.Layout.PhraseBound`), the
+-- | gap that part alone needs is no wider than the phrase's own, so a
+-- | step at which it is already wider than the scan looks for is passed
+-- | unhung, as in branch and bound, and the scan chooses the same step.
 -- |
--- | Most steps are not hung at all (owner ruling R2 of the continuation,
--- | where scans of thousands of steps, each hung, took up to 83 s): where
--- | a part of what the phrase surely draws at a step is known without
--- | hanging it (`Features.Layout.PhraseBound`), the gap that part alone
--- | needs is no wider than the phrase's own, since Kennedy's fit takes
--- | the most any band needs; a step at which it is already wider than the
--- | scan looks for is passed unhung. That bound prunes the steps as in
--- | branch and bound, and chooses the step the scan chose before.
+-- | A line raising a phrase it hung low under the next (G4d,
+-- | `Features.Layout.UnderRaise`) runs the same scan with a least gap of
+-- | nothing, and passes its blocked steps unhung, by rule
+-- | (`Features.Layout.UnderBlocked`), whether or not the phrase hung
+-- | there would fit. A phrase hung whose junction lies at a blocked step
+-- | is passed over too: never taken as clear, nor kept as the earliest
+-- | no wider than the bound's (ruling R23). Where no step serves, the
+-- | phrase hung at the bound is taken, blocked or not (ruling R26).
 module Features.Layout.CoordinationDepth
   ( Gaps
   , clearestPhrase
+  , clearestPhraseFrom
   ) where
 
 import Prelude
@@ -59,8 +63,13 @@ import Features.Layout.Lowering (Contained, Lowerable, Lowering(..))
 import Features.Layout.ObjectCache (Kept, Objects, noObjects)
 
 -- | How wide the gap after the phrase is: as hung, and at the least for a
--- | phrase that draws the part given.
-type Gaps = { gapOf ∷ Fragment → Units, atLeast ∷ Contained → Units }
+-- | phrase that draws the part given; and the steps passed over by rule,
+-- | unhung (G4d's blocked steps; none for a coordination).
+type Gaps =
+  { gapOf ∷ Fragment → Units
+  , atLeast ∷ Contained → Units
+  , blocked ∷ Units → Boolean
+  }
 
 -- | What the scan holds throughout: the gap's widths, its least width,
 -- | the width the phrase hung at the bound settles on, the phrase hung
@@ -90,20 +99,32 @@ data Stepped
 -- | The phrase hung at its own step if its gap is the least there,
 -- | otherwise at the first step after it at which it is, and if there is
 -- | none, at the first at which its gap is no wider than at the bound,
--- | its object an em / 16 below the depth given; with every object the
--- | scan measured.
+-- | a blocked step never either; failing all, hung at the bound, its
+-- | object an em / 16 below the depth given, blocked or not. With every
+-- | object the scan measured.
 clearestPhrase
   ∷ Gaps
   → Units
   → Units
   → Lowerable
   → Either LayoutFailure (Kept Fragment)
-clearestPhrase gaps least bound lowerable =
-  lowerable.hang Nothing noObjects >>= fromOwn
+clearestPhrase = clearestPhraseFrom noObjects
+
+-- | `clearestPhrase`, the objects measured before it reused (G4d).
+clearestPhraseFrom
+  ∷ Objects
+  → Gaps
+  → Units
+  → Units
+  → Lowerable
+  → Either LayoutFailure (Kept Fragment)
+clearestPhraseFrom objects gaps least bound lowerable =
+  lowerable.hang Nothing objects >>= fromOwn
   where
   fromOwn own
-    | gaps.gapOf own.value <= least = Right own
+    | clearAtOwn own.value = Right own
     | otherwise = lowered own
+  clearAtOwn own = not (blockedAt gaps own) && gaps.gapOf own <= least
   lowered own = deepestAfter own >>= scannedFrom own.value
   deepestAfter own = lowerable.hang (Just (Beneath bound)) own.objects
   scannedFrom own deepest =
@@ -122,6 +143,7 @@ clearestPhrase gaps least bound lowerable =
     , lowerable
     }
   noWider deepest fragment
+    | blockedAt gaps fragment = Nothing
     | gaps.gapOf fragment <= gaps.gapOf deepest = Just fragment
     | otherwise = Nothing
 
@@ -141,6 +163,7 @@ scanned scanning scan = case stepped scanning scan of
 stepped ∷ Scanning → Scan → Stepped
 stepped scanning scan
   | scan.step >= scanning.last = Ended (settledOn scanning scan)
+  | scanning.gaps.blocked scan.step = Ruled scan.objects
   | otherwise = steppedAt scanning scan
 
 -- | What a step to try comes to, the part known of the phrase there
@@ -171,12 +194,20 @@ soughtWidth ∷ Scanning → Scan → Units
 soughtWidth scanning scan =
   maybe scanning.settled (const scanning.least) scan.earliest
 
--- | The phrase hung at the step: passed if its gap is wider than the
--- | least, otherwise the scan's end.
+-- | The phrase hung at the step: passed over unkept if its junction,
+-- | which may lie past the step asked for, is blocked (G4d review 1,
+-- | F2); passed if its gap is wider than the least; otherwise the
+-- | scan's end.
 steppedHung ∷ Scanning → Either LayoutFailure (Kept Fragment) → Stepped
 steppedHung scanning hung = case hung of
+  Right kept | blockedAt scanning.gaps kept.value → Ruled kept.objects
   Right kept | scanning.gaps.gapOf kept.value > scanning.least → Passed kept
   _ → Ended hung
+
+-- | Whether the phrase as hung stands at a blocked step: its junction's,
+-- | not the step it was asked for.
+blockedAt ∷ Gaps → Fragment → Boolean
+blockedAt gaps fragment = gaps.blocked (stepOf fragment)
 
 -- | The phrase hung from the scan's step, with the objects given.
 hungFrom

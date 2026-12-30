@@ -7,16 +7,13 @@
 module Features.Layout.ForkPlaced
   ( Recursion
   , forkAt
-  , plainLine
-  , forkLine
-  , forkLowered
   ) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (Either)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe, fromMaybe)
 import Data.Array.NonEmpty as NonEmptyArray
 import Domain.Diagram (Branch, Conjunct, Fork, Part(..), Role, closes)
 import Domain.Fragment (Fragment, lower)
@@ -34,7 +31,8 @@ import Features.Layout.Fork (ConjunctPlan, ForkParts, forkParts)
 import Features.Layout.ForkArm (ArmLayout, printArms)
 import Features.Layout.ForkRows (Wall, printedWallRows, wallRows)
 import Features.Layout.InPlace (forkHolds)
-import Features.Layout.Line (LinePlan, Measured, WordStart, linePlanAt)
+import Features.Layout.Line (LinePlan, Measured, linePlanAt)
+import Features.Layout.LineMeasure (Asked, MeasurePart, Ready, Way(..))
 import Features.Layout.LineStretch (StretchContent)
 import Features.Layout.Precision
   ( ForkPrecisions
@@ -43,16 +41,17 @@ import Features.Layout.Precision
   , precisionAt
   )
 import Features.Layout.ClauseLevel (conjunctLevel)
-import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, halfStroke, settingsOf, sixteenthOfEm)
 
 -- | How the caller measures a part on a line at y = 0, and at the height
--- | given, and hangs a branch from a point, each at a precision, and the
+-- | given, makes a phrase of a part's slot ready, attached at a point
+-- | (G4d), and hangs a branch from a point, each at a precision, and the
 -- | role each branch is drawn in.
 type Recursion =
-  { part ∷ WordStart → Precision → Part → Either LayoutFailure Measured
-  , partAt ∷
-      WordStart → Precision → Units → Part → Either LayoutFailure Measured
+  { part ∷ Asked → Precision → Part → Either LayoutFailure Measured
+  , partAt ∷ Asked → Precision → Units → Part → Either LayoutFailure Measured
+  , ready ∷
+      Precision → Part → Int → Point → Maybe (Either LayoutFailure Ready)
   , branch ∷ Precision → Point → Branch → Either LayoutFailure Fragment
   , roleOf ∷ Branch → Role
   }
@@ -99,27 +98,6 @@ forkAt recursion precision style base fork = forkParts measures style fork
     , inPlace: placing.inPlace
     }
 
--- | A slot's measuring as a line's: its fragment, nothing undrawn.
-plainLine
-  ∷ Either LayoutFailure SlotParts → Either LayoutFailure Measured
-plainLine found = plainMeasured <$> found
-
--- | A fork's measuring as a line's.
-forkLine ∷ Either LayoutFailure ForkParts → Either LayoutFailure Measured
-forkLine found = forkMeasured <$> found
-
--- | A fork's measuring as a line's, lowered to the height given, its
--- | extent built anew there.
-forkLowered
-  ∷ Style
-  → Units
-  → Either LayoutFailure ForkParts
-  → Either LayoutFailure Measured
-forkLowered style height found = loweredLine <<< forkMeasured <$> found
-  where
-  loweredLine measured =
-    measured { fragment = lowered style height measured.fragment }
-
 -- | A conjunct's line at its share of the steps, with its pending
 -- | clauses placed at this stopping level (P3-T02b ruling 5).
 conjunctLine
@@ -131,7 +109,7 @@ conjunctLine
   → Either LayoutFailure ConjunctPlan
 conjunctLine placing arms index height conjunct =
   finished <$> linePlanAt style placing.role base closing rows
-    partAtShare
+    (lineMeasuring placing index base)
     (Plain conjunct.first)
     conjunct.rest
   where
@@ -139,12 +117,21 @@ conjunctLine placing arms index height conjunct =
   base = if placing.inPlace then placing.base <> height else mempty
   closing = closes placing.fork.sides
   rows = rowsAt placing arms index base
-  partAtShare start at =
-    measure start (precisionAt (lineShares placing index) at)
+  finished = planFor placing base
+
+-- | How the conjunct's line at the index, at the height given, measures
+-- | its parts at their shares of the steps, and makes their phrases
+-- | ready (G4d).
+lineMeasuring ∷ Placing → Int → Units → MeasurePart
+lineMeasuring placing index base =
+  { part: partAtShare, ready: readyAtShare, way: Shortcuts }
+  where
+  shareAt at = precisionAt (lineShares placing index) at
+  partAtShare start at = measure start (shareAt at)
+  readyAtShare at = placing.recursion.ready (shareAt at)
   measure start =
     if placing.inPlace then atHeight start else placing.recursion.part start
   atHeight start share = placing.recursion.partAt start share base
-  finished = planFor placing base
 
 rowsAt
   ∷ Placing
@@ -230,14 +217,6 @@ sharedWhereDrawn recursion style base precision attachment branch =
     <$> recursion.branch precision (displace attachment down) branch
   where
   down = Offset { x: fromInt 0, y: base }
-
-plainMeasured ∷ SlotParts → Measured
-plainMeasured parts =
-  { fragment: parts.fragment, gaps: [], words: Just parts.words.bounds }
-
-forkMeasured ∷ ForkParts → Measured
-forkMeasured found =
-  { fragment: found.parts.fragment, gaps: found.gaps, words: Nothing }
 
 -- | The fragment lowered by the distance, its extent built anew there.
 lowered ∷ Style → Units → Fragment → Fragment

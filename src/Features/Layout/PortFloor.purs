@@ -17,6 +17,7 @@ module Features.Layout.PortFloor
   , lowestMet
   , deeperFloor
   , clausePort
+  , holdsPort
   , PortRequest
   , initialRequest
   ) where
@@ -87,6 +88,12 @@ clausePort baseline =
   parts = Array.cons baseline.first (map _.slot (Array.take 1 baseline.rest))
   drawnApart port = port == SlantMiddle || isRaised port
 
+-- | Whether the part's own stretch, or a conjunct's, holds the port.
+holdsPort ∷ Part → Boolean
+holdsPort part = case part of
+  Plain slot → slot.port == LineEnd
+  Forked fork → Array.any conjunctHolds (conjunctsOf fork)
+
 -- | A lowering asked for, joined with the floor: beneath the lower of
 -- | the two depths; a step a coordination chose is kept.
 beneath ∷ Maybe Lowering → Units → Maybe Lowering
@@ -107,12 +114,6 @@ isRaised ∷ Port → Boolean
 isRaised port = case port of
   RaisedSlant _ → true
   _ → false
-
--- | Whether the part's own stretch, or a conjunct's, holds the port.
-holdsPort ∷ Part → Boolean
-holdsPort part = case part of
-  Plain slot → slot.port == LineEnd
-  Forked fork → Array.any conjunctHolds (conjunctsOf fork)
 
 -- | A fork's conjuncts in order.
 conjunctsOf ∷ Fork → Array Conjunct

@@ -25,12 +25,12 @@ import Features.Layout.Branch (measuresOf)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.ForkArm (ArmLayout(..), stackDetails)
 import Features.Layout.ForkHeights (MeasureAt, Settled, settledConjuncts)
-import Features.Layout.ForkPlaced (plainLine)
+import Features.Layout.PartLines (plainLine)
 import Features.Layout.ForkRows (printedWallRows)
 import Features.Layout.ForkStack (stackedEvenLast)
 import Features.Layout.ForkWritten (spacingOf)
 import Features.Layout.InPlace (forkHolds)
-import Features.Layout.Line (Measured, linePlanAt)
+import Features.Layout.Line (Measured, Way(..), linePlanAt)
 import Features.Layout.Precision (Precision(..))
 import Features.Layout.Style (Style, settingsOf)
 import Features.Layout.Within (topOf)
@@ -91,7 +91,11 @@ fourWithContent sides = do
   style ← checkedStyle fixtureSettings
   let
     measured bottom =
-      { fragment: boxFragment style 0 0 400 bottom, gaps: [], words: Nothing }
+      { fragment: boxFragment style 0 0 400 bottom
+      , gaps: []
+      , words: Nothing
+      , branches: []
+      }
     pieces = NonEmptyArray.cons' (measured 1)
       [ measured 7000, measured 1, measured 1 ]
     stacking =
@@ -205,9 +209,10 @@ measuredAt sides style heights = do
     { fragment = lower band (negateUnits (height index)) line.fragment }
   measured index slot = linePlanAt style Primary (height index) (closes sides)
     (printedWallRows (wall index))
-    (const (const (partAt index)))
+    { part: const (const (partAt index)), ready: unready, way: Shortcuts }
     (Plain slot)
     []
+  unready _ _ _ _ = Nothing
   partAt index part = plainLine
     ( (measuresOf (topOf style) Nothing).slotAt (Exact []) Primary
         (Point { x: mempty, y: height index })

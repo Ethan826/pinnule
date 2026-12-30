@@ -5,7 +5,8 @@
 -- | everything placed to the phrase's right
 -- | (`Features.Layout.Coordination`); and a conjunct ready to be hung so,
 -- | again and again, reusing the objects it has measured (owner ruling
--- | R2, `Features.Layout.ObjectCache`).
+-- | R2, `Features.Layout.ObjectCache`). A line asks the same of a phrase
+-- | it passes under the next (G4d, `Features.Layout.UnderLine`).
 module Features.Layout.Lowering
   ( Lowering(..)
   , Lowerable
@@ -39,6 +40,8 @@ import JS.BigInt (BigInt)
 -- | The least step of the junction, or the depth the object's top must
 -- | lie an em / 16 below.
 data Lowering = FromStep Units | Beneath Units
+
+derive instance Eq Lowering
 
 -- | A conjunct ready to hang: hung, lowered as asked if it is, given the
 -- | objects measured so far, with those it measured besides; and, hung

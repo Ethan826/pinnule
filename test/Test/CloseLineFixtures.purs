@@ -157,17 +157,22 @@ widthWith style measure first rest = lmap show
 
 -- | The line's measuring, refusing every lowered measurement.
 refusing ∷ Style → MeasurePart
-refusing style start index part = case start of
-  LoweredStart → Left refusal
-  OrdinaryStart → lineMeasure style Primary start index part
+refusing style = usual { part = refused }
   where
+  usual = lineMeasure style Primary
+  refused asked index part = case asked.start of
+    LoweredStart → Left refusal
+    OrdinaryStart → usual.part asked index part
   refusal = reservedCrossed { placement: "a test's refusal" }
 
 -- | The line's measuring, the lowered one of the part given instead.
 replacing ∷ Style → Part → MeasurePart
-replacing style lowered start index part = case start of
-  LoweredStart → lineMeasure style Primary start index lowered
-  OrdinaryStart → lineMeasure style Primary start index part
+replacing style lowered = usual { part = replaced }
+  where
+  usual = lineMeasure style Primary
+  replaced asked index part = case asked.start of
+    LoweredStart → usual.part asked index lowered
+    OrdinaryStart → usual.part asked index part
 
 fixedStyle ∷ Unit → Either String Style
 fixedStyle _ = lmap show

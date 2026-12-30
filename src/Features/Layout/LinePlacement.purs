@@ -130,6 +130,7 @@ assemble parts pieces =
   { fragment: overlayAll anchors pieces
   , gaps: Array.concatMap _.gaps parts
   , words: Nothing
+  , branches: []
   }
   where
   first = (NonEmptyArray.head pieces).anchors

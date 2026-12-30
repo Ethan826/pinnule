@@ -63,6 +63,7 @@ boundBeside style = do
     { fragment: boxFragment style 0 (-200) 1001 300
     , gaps: []
     , words: Nothing
+    , branches: []
     }
   box = map inParts
     [ { x: 0, y: -200 }

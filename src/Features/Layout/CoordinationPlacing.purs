@@ -130,6 +130,7 @@ clearestBefore
 clearestBefore style placed width ready = _.value <$> clearestPhrase
   { gapOf: gapUsed style placed width
   , atLeast: gapAtLeast style placed width
+  , blocked: const false
   }
   width
   (belowAll style placed)

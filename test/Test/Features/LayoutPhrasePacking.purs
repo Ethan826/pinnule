@@ -68,8 +68,10 @@ layoutPhrasePackingSpec = describe "Features.Layout, packing phrases" do
         map extentsAgree (phraseFragment onlyIn) `shouldEqual` Right true
   where
   fittedClear = { faults: [], fitted: true, widened: true }
-  twoPhrases =
-    subjectWith [ phrase "in" "atmosphere" [], phrase "on" "y" [] ]
+  -- G4d passes "in atmosphere" under "on y" where that shortens the
+  -- line; under so long a subject it cannot, and the two stand side by side.
+  twoPhrases = (subjectWith [ phrase "in" "atmosphere" [], phrase "on" "y" [] ])
+    # withSubjectWord "entertainmententertainmententertainment"
   onlyIn = phrase "in" "atmosphere" [ plain "only" ]
 
 -- | The reference settings at 1600, made when a check asks for them, not
@@ -114,6 +116,16 @@ subjectWith branches = ClauseDiagram
   , rest:
       [ { divider: SubjectPredicate Primary, slot: Plain (wordSlot "was") } ]
   }
+
+-- | The clause with its subject's word replaced by the one given.
+withSubjectWord ∷ String → Diagram → Diagram
+withSubjectWord word (ClauseDiagram baseline) = ClauseDiagram
+  baseline { first = renamed baseline.first }
+  where
+  renamed part = case part of
+    Plain slot → Plain (wordsOf slot)
+    other → other
+  wordsOf slot = slot { words = NonEmptyArray.singleton word }
 
 -- | The clearance faults; whether the second branch attaches exactly
 -- | where ruling 5 puts it; and whether that is further than
