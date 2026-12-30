@@ -14,6 +14,7 @@ module Features.Layout.UnderSolve
   , solvedAt
   , untried
   , shortcut
+  , lineRows
   ) where
 
 import Prelude
@@ -24,6 +25,7 @@ import Data.Foldable (any)
 import Data.FoldableWithIndex (foldWithIndexM)
 import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe')
 import Domain.Diagram (Part)
+import Domain.Optimization.LineWidths (Clearance)
 import Features.Layout.CloseLine (Line)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.LineMeasure
@@ -78,17 +80,22 @@ shortcut under reused
   | under.line.measure.way == Shortcuts = reused
   | otherwise = []
 
+-- | The rows of the line for the contents given: every pair's, and those
+-- | its frame adds.
+lineRows ∷ Under → Array StretchContent → Array Clearance
+lineRows under contents = clearances line.style contents line.dividers
+  <> line.rows contents
+  where
+  line = under.line
+
 -- | The line solved from the contents measured, under the same rows as
 -- | any other, with the parts measured again.
 solvedFrom ∷ Under → Measuring → Tried
 solvedFrom under found =
-  { solved: solvedWith rowsOf { contents: found.contents, clauses: [] }
+  { solved: solvedWith (lineRows under)
+      { contents: found.contents, clauses: [] }
   , remeasured: found.remeasured
   }
-  where
-  line = under.line
-  rowsOf contents = clearances line.style contents line.dividers
-    <> line.rows contents
 
 -- | The contents with the part at the index added, its branches hung as
 -- | the steps say.

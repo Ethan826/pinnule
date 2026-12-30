@@ -13,6 +13,7 @@ module Features.Layout.Line
   , lineAt
   , LinePlan
   , linePlanAt
+  , lineUnderAt
   , linePieces
   ) where
 
@@ -110,18 +111,37 @@ linePlanAt
   → Array Continuation
   → Either LayoutFailure LinePlan
 linePlanAt style lineRole height holdClauses rows measure first rest = do
+  found ← lineUnderAt style lineRole height holdClauses rows measure first
+    rest
+  note (centeredRefusal unit)
+    ( planOf found.under.line.dividers
+        (drawnOf found.clauses found.under)
+    )
+
+-- | What the line is solved from, its ordinary line solved
+-- | (`Features.Layout.UnderLine`, `Under`), and its clauses placed, if
+-- | it holds them; or the first failure.
+lineUnderAt
+  ∷ Style
+  → Role
+  → Units
+  → Boolean
+  → (Array StretchContent → Array Clearance)
+  → MeasurePart
+  → Part
+  → Array Continuation
+  → Either LayoutFailure { under ∷ Under, clauses ∷ Array ClausePiece }
+lineUnderAt style lineRole height holdClauses rows measure first rest = do
   measured ← traverseWithIndex (measure.part ordinarily) allParts
   contents ← traverseWithIndex contentAt measured
   prepared ←
     if holdClauses then prepareClauses style lineRole height contents dividers
     else unheld contents
-  ordinary ← note impossible (solvedWith ordinaryRows prepared)
-  note impossible
-    ( planOf dividers
-        ( drawnOf prepared.clauses
-            { line, parts: allParts, measured, ordinary, contentAt }
-        )
-    )
+  ordinary ← note (centeredRefusal unit) (solvedWith ordinaryRows prepared)
+  pure
+    { under: { line, parts: allParts, measured, ordinary, contentAt }
+    , clauses: prepared.clauses
+    }
   where
   line =
     { style, lineRole, height, rows, measure, first, lowered: [], dividers }
@@ -131,7 +151,6 @@ linePlanAt style lineRole height holdClauses rows measure first rest = do
     <> rows contents
   allParts = Array.cons first (map _.slot rest)
   dividers = dividersOf style lineRole height rest
-  impossible = reservedCrossed { placement: "a centered line" }
   unheld contents = pure { contents, clauses: [] }
 
 -- | The line from the left end to the right, less its gaps, in order,
@@ -151,6 +170,10 @@ linePieces left right gaps =
   pieces = Array.filter hasLength
     (Array.snoc cut.pieces { from: cut.from, to: right })
   hasLength piece = piece.from < piece.to
+
+-- | The refusal of a centered line no placement meets.
+centeredRefusal ∷ Unit → LayoutFailure
+centeredRefusal _ = reservedCrossed { placement: "a centered line" }
 
 -- | The line drawn: the close line where it is taken, then phrases
 -- | passed under the next where that is taken (G4c, G4d); a line whose

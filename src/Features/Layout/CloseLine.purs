@@ -18,13 +18,13 @@
 -- | last attachment, and the line is strictly shorter; otherwise the
 -- | ordinary line stands. A slot holding a clause is never measured a
 -- | second time, so the work cannot multiply through nested clauses.
-module Features.Layout.CloseLine (Line, closerLine) where
+module Features.Layout.CloseLine (Line, closerLine, closeMayApply) where
 
 import Prelude
 
 import Data.Array as Array
 import Data.Either (hush)
-import Data.Maybe (Maybe(..), fromMaybe, isNothing)
+import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
 import Domain.Diagram (Divider(..), Part(..), Role, Slot)
 import Domain.Diagram.Clauses (slotHoldsClause)
 import Domain.Geometry (Units, fromBigInt)
@@ -65,6 +65,12 @@ type Line =
 -- | ordinary line given.
 closerLine ∷ Line → Solved → Solved
 closerLine line ordinary = fromMaybe ordinary (closeSolved line ordinary)
+
+-- | Whether the close line may apply to the line, whatever its first
+-- | part's branches: step 2, below.
+closeMayApply ∷ Line → Boolean
+closeMayApply line = maybe false (closeApplies line.first)
+  (Array.head line.dividers)
 
 -- | The close line, solved and checked, or nothing.
 closeSolved ∷ Line → Solved → Maybe Solved

@@ -59,10 +59,10 @@ layoutUnderWorkSpec = describe "G4d shortcuts" do
     $ deferred \_ →
         map bounded (fixedStyle unit) `shouldEqual` pure
           { checked: 1008, over: 0, ruling: 630 }
-  -- "of war" is hung low under the compound predicate and raised, and
-  -- the line crossing is refused: four hangs, where the plain way, as
-  -- before the shortcuts, hangs it at every free step, ten in all.
-  it "counts the hangs while a crossing is raised and refused" do
+  -- The bound on the line crossing fails 3:2, so "of war" is never hung
+  -- and 51 words are measured, not 163 (`Features.Layout.UnderBound`);
+  -- plainly, with no skip, it is hung at every free step, ten in all.
+  it "counts the hangs where a refused crossing is skipped by its bound" do
     hangs ← liftEffect (countedHangs lineMeasure crossingRefused)
     plain ← liftEffect (countedHangs (plainly lineMeasure) crossingRefused)
     words ← liftEffect (countedDrawing crossingRefused)
@@ -74,9 +74,9 @@ layoutUnderWorkSpec = describe "G4d shortcuts" do
     }
       `shouldEqual`
         { refused: pure true
-        , hangs: { outcome: "planned", calls: 4 }
+        , hangs: { outcome: "planned", calls: 0 }
         , plain: { outcome: "planned", calls: 10 }
-        , words: { outcome: "drawn", calls: 163 }
+        , words: { outcome: "drawn", calls: 51 }
         }
   -- The predicate, which holds joined modifiers, is measured once as
   -- usual, then again for each attempt's low and finished line, five

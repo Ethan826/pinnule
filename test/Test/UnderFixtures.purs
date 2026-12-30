@@ -16,6 +16,7 @@ module Test.UnderFixtures
   , plannedToday
   , plannedWith
   , plannedIn
+  , plannedStyled
   , todayMeasure
   , refusingLowered
   , refusingStart
@@ -143,11 +144,22 @@ plannedIn
   → (Array StretchContent → Array Clearance)
   → Diagram
   → Either String Plan
-plannedIn settings measuring rows (ClauseDiagram baseline) = do
+plannedIn settings measuring rows diagram = do
   style ← lmap show
     ( mkStyle referenceMetrics settings
         ∷ Either (Variant (StyleErrors ())) Style
     )
+  plannedStyled style measuring rows diagram
+
+-- | The clause's line in the style given, measured as the function given
+-- | measures it, under the frame's rows given.
+plannedStyled
+  ∷ Style
+  → (Style → Role → MeasurePart)
+  → (Array StretchContent → Array Clearance)
+  → Diagram
+  → Either String Plan
+plannedStyled style measuring rows (ClauseDiagram baseline) = do
   plan ← lmap show
     ( linePlanAt style baseline.role mempty false rows
         (measuring style baseline.role)

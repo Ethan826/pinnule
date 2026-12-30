@@ -24,6 +24,7 @@ module Features.Layout.UnderLow
   , Pending
   , Low
   , lowHung
+  , placesOf
   , setAt
   ) where
 

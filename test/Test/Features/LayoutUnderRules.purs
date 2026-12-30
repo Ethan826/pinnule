@@ -118,8 +118,8 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   -- has no gap: the phrase takes the bound, blocked as it is (R26).
   it "takes the bound, blocked, where no step serves" $ deferred \_ →
     scannedIn allBlocked identity [] `shouldEqual` Just (fromInt 10)
-  -- Each count is ten fewer than before G4d's shortcuts (66, 77, 101):
-  -- the phrases' objects are reused from one hanging to the next.
+  -- Ten fewer than before G4d's shortcuts (66, 77, 101), and two more
+  -- fewer nested, where the bound skips a clause line's crossing.
   it "counts the words measured for one line" do
     counted ← liftEffect
       (countedDrawing (subjectLine (Plain (slotWith "s" pair)) predicate))
@@ -128,12 +128,12 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   -- around the line that moves add only their own words.
   it "counts the words measured for a line nested three clauses deep" do
     counted ← liftEffect (countedDrawing nested)
-    counted `shouldEqual` { outcome: "drawn", calls: 67 }
+    counted `shouldEqual` { outcome: "drawn", calls: 65 }
   -- Each slot holding a clause holds the pair too, which never moves.
   it "counts the words measured where each clause's slot holds phrases"
     do
       counted ← liftEffect (countedDrawing nestedWithPairs)
-      counted `shouldEqual` { outcome: "drawn", calls: 91 }
+      counted `shouldEqual` { outcome: "drawn", calls: 89 }
   -- Without the blocked steps, the scan hangs "in" at each of them that
   -- what it surely draws there does not rule out; plainly, at each.
   it "counts the hangs of the phrases on one line" do

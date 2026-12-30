@@ -25,11 +25,24 @@
 -- | the attempt across dividers reuses the phrases the attempt within
 -- | stretches made ready, with their objects, and the parts it measured.
 -- |
+-- | By the shortcuts too, the attempt across dividers is skipped, before
+-- | any phrase is hung low for it, where a bound from below on its
+-- | finished width (`Features.Layout.UnderBound`) already fails 3:2
+-- | against the line kept so far (ruling R30). The bound is never more
+-- | than that width, close line and all, for the reason given there, so
+-- | if 2 x kept is no more than 3 x the bound, it is no more than 3 x
+-- | the crossing line's width either, and that line would be refused:
+-- | the skip refuses only what 3:2 would, and changes no drawing. It is
+-- | no filter on the low solve (ruling R6). Plainly, the attempt is
+-- | always made, as the tests compare.
+-- |
 -- | A slot that holds a clause is never measured again, so the work
 -- | cannot multiply through nested clauses.
 module Features.Layout.UnderLine
   ( module Solve
+  , Widths
   , underLine
+  , crossingWidths
   , crossesAt
   ) where
 
@@ -41,7 +54,9 @@ import Data.Foldable (any)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Geometry (Units, times)
 import Features.Layout.CloseLine (closerLine)
+import Features.Layout.LineMeasure (Way(..))
 import Features.Layout.LinePlacement (Solved, solvedWidth)
+import Features.Layout.UnderBound (crossingBound)
 import Features.Layout.UnderLow
   ( Low
   , Pending
@@ -60,6 +75,17 @@ import Features.Layout.UnderSolve
   , untried
   )
 
+-- | What the tests read of a line: the width of the line kept before
+-- | crossing is tried, the bound on the crossing line's finished width,
+-- | and that width, whether or not crossing would be taken, if each is
+-- | found.
+type Widths = { kept ∷ Units, bound ∷ Maybe Units, crossing ∷ Maybe Units }
+
+-- | What the attempt within stretches gives: the phrases hung low for
+-- | it, the parts it measured again, and the line kept after it.
+type StretchTried =
+  { low ∷ Maybe Low, remeasured ∷ Remeasured, kept ∷ Solved }
+
 -- | The line crossing dividers is drawn only where the line kept so far
 -- | is more than this many halves of it: one and a half times as long
 -- | (owner's ruling, G4d ruling 2).
@@ -69,22 +95,49 @@ crossingHalves = 3
 -- | The line drawn: the one given, or a candidate that passes phrases
 -- | under the next and is taken.
 underLine ∷ Under → Solved → Solved
-underLine under given =
-  crossedFrom under withinStretch tried.remeasured (narrower given)
+underLine under given = crossedFrom under within.low within.remeasured
+  within.kept
   where
-  withinStretch = lowFor under InStretch []
-  tried = maybe (untried []) (candidate under []) withinStretch
-  narrower = maybe identity shorterOf tried.solved
+  within = withinStretches under given
+
+-- | The widths the tests read for the line, its close line tried as it
+-- | is drawn (`Features.Layout.Line`).
+crossingWidths ∷ Under → Widths
+crossingWidths under =
+  { kept: solvedWidth within.kept
+  , bound: crossingBound under
+  , crossing: solvedWidth <$>
+      (lowFor under AcrossDividers [] >>= _.solved <<< candidate under [])
+  }
+  where
+  within = withinStretches under (closerLine under.line under.ordinary)
 
 -- | Whether a line kept at the first width gives way to one crossing at
 -- | the second: twice the first more than three times the second.
 crossesAt ∷ Units → Units → Boolean
 crossesAt kept crossing = times 2 kept > times crossingHalves crossing
 
+-- | The attempt within stretches, and the line it leaves kept: its
+-- | candidate if strictly shorter than the line given.
+withinStretches ∷ Under → Solved → StretchTried
+withinStretches under given =
+  { low, remeasured: tried.remeasured, kept: narrower given }
+  where
+  low = lowFor under InStretch []
+  tried = maybe (untried []) (candidate under []) low
+  narrower = maybe identity shorterOf tried.solved
+
+-- | The line kept so far, at once where the bound on the crossing line's
+-- | width already fails 3:2; otherwise the line crossing is tried.
+crossedFrom ∷ Under → Maybe Low → Remeasured → Solved → Solved
+crossedFrom under withinStretch remeasured kept
+  | boundRefuses under kept = kept
+  | otherwise = crossingTried under withinStretch remeasured kept
+
 -- | The line moved across dividers, where crossing moves some phrase
 -- | further and it is short enough; the line kept so far otherwise.
-crossedFrom ∷ Under → Maybe Low → Remeasured → Solved → Solved
-crossedFrom under withinStretch remeasured kept =
+crossingTried ∷ Under → Maybe Low → Remeasured → Solved → Solved
+crossingTried under withinStretch remeasured kept =
   crossedWith (lowFor under AcrossDividers (shortcut under earlier))
   where
   earlier = maybe [] _.pending withinStretch
@@ -93,6 +146,14 @@ crossedFrom under withinStretch remeasured kept =
     | otherwise = kept
   crossedOver across = maybe kept (crossingOver kept)
     (across >>= _.solved <<< candidate under remeasured)
+
+-- | Whether, by the shortcuts, the bound on the crossing line's finished
+-- | width already fails 3:2 against the line kept, so that the crossing
+-- | line would be refused; never plainly.
+boundRefuses ∷ Under → Solved → Boolean
+boundRefuses under kept = under.line.measure.way == Shortcuts
+  && maybe false (not <<< crossesAt (solvedWidth kept))
+    (crossingBound under)
 
 -- | The candidate, if it is strictly shorter than the line kept.
 shorterOf ∷ Solved → Solved → Solved

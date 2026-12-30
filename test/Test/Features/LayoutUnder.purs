@@ -17,6 +17,7 @@ import Domain.Optimization.LineWidths (Location(..))
 import Features.Layout.Branch (lineMeasure)
 import JS.BigInt as BigInt
 import Test.Deferred (deferred)
+import Test.Features.LayoutUnderBound (layoutUnderBoundSpec)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 import Test.UnderChecks (clearAndHigher, stepsOfIn)
@@ -37,8 +38,14 @@ import Test.UnderFixtures
   )
 import Test.UnderMeasures (closeTakenLines, keptGiven)
 
+-- | These specs, then those of the bound on crossing.
 layoutUnderSpec ∷ Spec Unit
-layoutUnderSpec = describe "G4d an earlier phrase passing under" do
+layoutUnderSpec = do
+  passingSpec
+  layoutUnderBoundSpec
+
+passingSpec ∷ Spec Unit
+passingSpec = describe "G4d an earlier phrase passing under" do
   it "passes the earlier of two phrases under the later, the line shorter"
     $ deferred \_ →
         map2 passedUnder (planned within) (plannedToday within)

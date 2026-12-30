@@ -7,6 +7,7 @@
 module Test.UnderMeasures
   ( readyOnlyIn
   , countedHangs
+  , countingHangs
   , countedMeasurings
   , plainly
   , unblocked
