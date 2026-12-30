@@ -36,6 +36,8 @@ module Features.Layout.UnderRaise
 
 import Prelude
 
+import Trial as Trial
+
 import Data.Array as Array
 import Data.Either (Either)
 import Data.Foldable (foldM, foldl, maximum)
@@ -152,12 +154,19 @@ raisedPhrase style way right pending along = do
   _.value <$> clearestPhraseFrom (keptFor rigid.objects)
     { gapOf: furtherNeeded style right
     , atLeast: furtherAtLeast style right
-    , blocked: isBlocked blocked
+    , blocked: \step → isBlocked blocked step || bandsMeet rigid.value step
     }
     mempty
     pending.depth
     (movedAlong way along pending.ready)
   where
+  bandsMeet found step = Trial.any (meets (extentAt found step)) right
+  meets extent standing = maybe false (_ > mempty)
+    (fit (sixteenthOfEm (settingsOf style)) extent standing.extent)
+  extentAt found step = foldl Trial.merge Trial.noExtent
+    (map (Trial.extentOf (settingsOf style).bandHeight <<< map (down found step)) (movedRigid along found).shapes)
+  down found step = translateCornerPoint
+    (Trial.offsetOf (step <> Trial.negateUnits found.step))
   keptFor objects
     | way == Shortcuts = objects
     | otherwise = noObjects
