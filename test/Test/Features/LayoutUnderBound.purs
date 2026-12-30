@@ -65,11 +65,13 @@ layoutUnderBoundSpec = describe "G4d the bound on crossing" do
   it "draws each generated line as plainly, where no attempt is skipped"
     $ deferred \_ →
         map (differingIn generated) (fixedStyle unit) `shouldEqual` Right 0
-  -- What holds on H09 today, not what ruling R30 asks: the crossing
-  -- attempt hangs "of the Trojan war" 40 times, 41 plainly, and is then
-  -- refused, but the bound, which leaves the phrase out, passes 3:2, so
-  -- the attempt is not skipped. Skipped, it would never be hung, since
-  -- moving within its stretch never moves the last of its slot.
+  -- What holds on H09 today, not what ruling R30 asks: the bound, which
+  -- leaves the phrase out, passes 3:2, so the crossing attempt is not
+  -- skipped, and is then refused. Skipped, the phrase would never be
+  -- hung, since moving within its stretch never moves the last of its
+  -- slot. The attempt hangs "of the Trojan war" 4 times, by the
+  -- shortcuts as plainly: 40 and 41 before the steps passed over by the
+  -- bands (ruling R32), each of which failed by the bands alone.
   it "bounds H09's crossing line below its width, too low to skip it"
     $ deferred \_ → withGaramond (garamondSettings unit) \_ style → do
         found ← liftEffect (heldOut "H09")
@@ -81,8 +83,8 @@ layoutUnderBoundSpec = describe "G4d the bound on crossing" do
         , same: found >>= sameBothWays style
         }
           `shouldEqual`
-            { hangs: { outcome: "planned", calls: 40 }
-            , plain: { outcome: "planned", calls: 41 }
+            { hangs: { outcome: "planned", calls: 4 }
+            , plain: { outcome: "planned", calls: 4 }
             , refused: Right (Just { below: true, refuses: false })
             , same: Right true
             }

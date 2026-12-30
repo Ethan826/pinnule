@@ -39,7 +39,8 @@ import Test.UnderFixtures
   )
 import Test.UnderMeasures (countedHangs, plainly, unblocked)
 import Test.UnderScans
-  ( scannedIn
+  ( blockedBothWays
+  , scannedIn
   , scannedSettling
   , scannedTo
   , settlesPastThree
@@ -118,6 +119,12 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   -- has no gap: the phrase takes the bound, blocked as it is (R26).
   it "takes the bound, blocked, where no step serves" $ deferred \_ →
     scannedIn allBlocked identity [] `shouldEqual` Just (fromInt 10)
+  -- One step below its own, step 3, the shape still shares band 0 with
+  -- one beside it, which it does not meet; step 4 is in band 1 (R32).
+  it "passes over by the bands a step the exact shapes leave, not the next"
+    $ deferred \_ →
+        blockedBothWays [ 3, 4 ]
+          `shouldEqual` { exact: [ false, false ], bands: [ true, false ] }
   -- Ten fewer than before G4d's shortcuts (66, 77, 101), and two more
   -- fewer nested, where the bound skips a clause line's crossing.
   it "counts the words measured for one line" do
@@ -136,6 +143,8 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
       counted `shouldEqual` { outcome: "drawn", calls: 89 }
   -- Without the blocked steps, the scan hangs "in" at each of them that
   -- what it surely draws there does not rule out; plainly, at each.
+  -- With them, plainly hangs it 5 times, as the shortcuts do: 8 before
+  -- the steps passed over by the bands (ruling R32).
   it "counts the hangs of the phrases on one line" do
     hangs ← liftEffect (countedHangs lineMeasure control)
     withoutBlocked ← liftEffect (countedHangs (unblocked lineMeasure) control)
@@ -145,7 +154,7 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     { hangs, withoutBlocked, plain, plainUnblocked } `shouldEqual`
       { hangs: { outcome: "planned", calls: 5 }
       , withoutBlocked: { outcome: "planned", calls: 12 }
-      , plain: { outcome: "planned", calls: 8 }
+      , plain: { outcome: "planned", calls: 5 }
       , plainUnblocked: { outcome: "planned", calls: 47 }
       }
   where

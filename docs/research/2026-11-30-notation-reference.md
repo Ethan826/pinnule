@@ -212,8 +212,10 @@ phrase is hung with its object a band below what stands in its way,
 then raised to the first step of its junction at which it fits clear
 of everything to its right. Some steps are passed over by rule, unhung:
 those at which its object and horizontal, moved rigidly down the slant
-from its own step, would meet a shape to its right, even where the
-phrase measured there would fit. Where no step fits, the phrase takes
+from its own step, would meet a shape to its right, as exact shapes
+with no margin, or, measured in bands, would not fit what stands to its
+right by the hair (G4d R32), even where the phrase measured there would
+fit. Where no step fits, the phrase takes
 the earliest unblocked step whose fit is no worse than at the lowest
 step tried, and failing that the lowest, blocked or not. The line is
 then solved again with those steps, and that solve alone decides

@@ -2,13 +2,18 @@
 -- | with the phrases hung low keeps its positions. In the order they
 -- | were hung low, from the last part to the first and in each from its
 -- | last branch to its first, each phrase is hung at the first step of
--- | its junction, from its own step on, that is not blocked
--- | (`Features.Layout.UnderBlocked`) and at which Kennedy's fit of it
--- | against everything to its right, as raised so far, dividers
--- | included, an em / 16 apart, needs no further distance: the scan of
--- | `Features.Layout.CoordinationDepth` with a least gap of nothing,
--- | bounded by the depth it was hung low beneath. A blocked step is
--- | passed over by rule even where the phrase hung there would fit. If
+-- | its junction, from its own step on, that is not blocked and at
+-- | which Kennedy's fit of it against everything to its right, as raised
+-- | so far, dividers included, an em / 16 apart, needs no further
+-- | distance: the scan of `Features.Layout.CoordinationDepth` with a
+-- | least gap of nothing, bounded by the depth it was hung low beneath.
+-- | A step is blocked (`Features.Layout.UnderBlocked`) where the
+-- | phrase's rigid shapes, moved down the slant to it, meet a shape to
+-- | its right as exact shapes with no margin, or, measured in bands, do
+-- | not fit the extent of something to its right by the hair (ruling
+-- | R32). Both hold the plain way as by the shortcuts, so both choose
+-- | the same steps. A blocked step is passed over by rule even where the
+-- | phrase hung there would fit. If
 -- | no step serves, it takes the step that scan settles on: the earliest
 -- | unblocked step no wider than at the bound, or else the bound,
 -- | blocked or not (ruling R26). Later parts' words are not checked
@@ -53,7 +58,7 @@ import Features.Layout.LineStretch (DividerContent)
 import Features.Layout.Lowering (Contained, Lowerable, Lowering(..))
 import Features.Layout.ObjectCache (noObjects)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
-import Features.Layout.UnderBlocked (blockedBy, isBlocked)
+import Features.Layout.UnderBlocked (bandsBlock, blockedBy, isBlocked)
 import Features.Layout.UnderLow (Low, Pending, Place, setAt)
 
 -- | Where the raising stands: every part's branches where they stand on
@@ -148,16 +153,26 @@ raisedPhrase
   → Either LayoutFailure Fragment
 raisedPhrase style way right pending along = do
   rigid ← pending.ready.rigid (keptFor pending.objects)
-  let blocked = blockedBy (movedRigid along rigid.value) (shapesOf right)
+  let
+    moved = movedRigid along rigid.value
+    exactly = blockedBy moved (shapesOf right)
+    banded =
+      { hair: sixteenthOfEm settings
+      , bandHeight: settings.bandHeight
+      , rigid: moved
+      , right: map _.extent right
+      }
+    passedOver step = isBlocked exactly step || bandsBlock banded step
   _.value <$> clearestPhraseFrom (keptFor rigid.objects)
     { gapOf: furtherNeeded style right
     , atLeast: furtherAtLeast style right
-    , blocked: isBlocked blocked
+    , blocked: passedOver
     }
     mempty
     pending.depth
     (movedAlong way along pending.ready)
   where
+  settings = settingsOf style
   keptFor objects
     | way == Shortcuts = objects
     | otherwise = noObjects
