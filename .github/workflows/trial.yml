@@ -29,7 +29,7 @@ jobs:
           node-version: 26.6.0
       - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
       - run: cd base && node scripts/build.mjs
-      - run: cd g4d && sed -i "s/strict: true/strict: false/" spago.yaml && node scripts/build.mjs
+      - run: cd g4d && sed -i "s/strict:.true/strict:\x20false/" spago.yaml && node scripts/build.mjs
       - run: python3 g4d/timing.py ${{ matrix.shard }} 4
 
   compare:
@@ -48,5 +48,5 @@ jobs:
           node-version: 26.6.0
       - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
       - run: cd before && node scripts/build.mjs
-      - run: cd g4d && sed -i "s/strict: true/strict: false/" spago.yaml && node scripts/build.mjs
+      - run: cd g4d && sed -i "s/strict:.true/strict:\x20false/" spago.yaml && node scripts/build.mjs
       - run: python3 g4d/compare.py
