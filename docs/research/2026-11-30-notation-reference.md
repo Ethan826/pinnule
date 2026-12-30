@@ -210,8 +210,10 @@ across dividers only where the line would otherwise be more than one
 and a half times as long, every phrase of the line or none (G4d). Each
 phrase is hung with its object a band below what stands in its way,
 then raised to the first step of its junction at which it fits clear
-of everything to its right. Some steps are passed over by rule, unhung:
-those at which its object and horizontal, moved rigidly down the slant
+of everything to its right below the line: later branches, forks and
+dividers, and the ray and shelf of a relative clause pending on a later
+slot (G4d R37), though not later words. Some steps are passed over by
+rule, unhung: those at which its object and horizontal, moved rigidly down the slant
 from its own step, would meet a shape to its right, as exact shapes
 with no margin, or, measured in bands, would not fit what stands to its
 right by the hair (G4d R32), even where the phrase measured there would

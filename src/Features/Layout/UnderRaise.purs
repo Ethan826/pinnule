@@ -16,9 +16,12 @@
 -- | phrase hung there would fit. If
 -- | no step serves, it takes the step that scan settles on: the earliest
 -- | unblocked step no wider than at the bound, or else the bound,
--- | blocked or not (ruling R26). Later parts' words are not checked
--- | here: they stand above the line, where no phrase hung below it can
--- | reach them. The steps chosen here decide nothing about clearance:
+-- | blocked or not (ruling R26). What stands to its right
+-- | (`Features.Layout.UnderRaising`) is each later slot's branches, not
+-- | its words, which stand above the line where no phrase hung below it
+-- | can reach them, and what that slot's fragment reserves: the ray and
+-- | shelf of a clause pending on it (ruling R37). The
+-- | steps chosen here decide nothing about clearance:
 -- | the line is measured and solved again with them, and that solve
 -- | checks every pair of parts (`Features.Layout.UnderLine`).
 -- |
@@ -44,7 +47,7 @@ import Prelude
 import Data.Array as Array
 import Data.Either (Either)
 import Data.Foldable (foldM, foldl, maximum)
-import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Maybe (Maybe(..), maybe)
 import Domain.Extent (CornerPoint, fit, fitMoved, shiftExtent)
 import Domain.Fragment (Fragment, shift)
 import Domain.Geometry (Offset(..), Point(..), Units, fromBigInt)
@@ -55,19 +58,18 @@ import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.LineMeasure (Lowered, Ready, Rigid, Way(..))
 import Features.Layout.LinePlacement (Solved, placedParts)
 import Features.Layout.LineStretch (DividerContent)
-import Features.Layout.Lowering (Contained, Lowerable, Lowering(..))
+import Features.Layout.Lowering (Contained, Lowerable)
 import Features.Layout.ObjectCache (noObjects)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 import Features.Layout.UnderBlocked (bandsBlock, blockedBy, isBlocked)
-import Features.Layout.UnderLow (Low, Pending, Place, setAt)
-
--- | Where the raising stands: every part's branches where they stand on
--- | the line, a fork as one, the dividers there, and the steps chosen.
-type Raising =
-  { branches ∷ Array (Array Fragment)
-  , dividers ∷ Array Fragment
-  , lowered ∷ Array Lowered
-  }
+import Features.Layout.UnderLow (Low, Pending)
+import Features.Layout.UnderRaising
+  ( Raising
+  , atPlace
+  , raisingOf
+  , recordedAt
+  , rightOf
+  )
 
 -- | The steps each phrase hung low is raised to on the line solved with
 -- | them hung low, or the first failure to hang one.
@@ -81,11 +83,9 @@ raisedSteps
 raisedSteps style way dividers solved low =
   _.lowered <$> foldM (raisedNext style way) started low.pending
   where
-  started = { branches, dividers: placedDividers, lowered: low.lowered }
+  started = raisingOf placed placedDividers low.lowered
   placed = placedParts solved.solution solved.prepared.contents ends
   ends = Array.scanl (+) zero (map _.width solved.solution)
-  branches = map standing placed
-  standing part = maybe [ part.fragment ] (const part.branches) part.words
   placedDividers = Array.zipWith movedTo ends dividers
   movedTo end divider = shift (fromBigInt end) divider.fragment
 
@@ -135,7 +135,7 @@ movedAlong way along ready = { hang: hungThere, within }
 raisedNext
   ∷ Style → Way → Raising → Pending → Either LayoutFailure Raising
 raisedNext style way raising pending = maybe (pure raising) raisedFrom
-  (atPlace raising.branches pending.place)
+  (atPlace raising pending.place)
   where
   raisedFrom low = recordedAt raising pending.place <$>
     raisedPhrase style way (rightOf raising pending.place) pending
@@ -183,36 +183,9 @@ movedRigid along rigid = rigid { shapes = map (map moved) rigid.shapes }
   where
   moved = translateCornerPoint (Offset { x: along, y: mempty })
 
--- | Everything standing to the right of the place: the later branches of
--- | its slot, every part after it, and the dividers after its part.
-rightOf ∷ Raising → Place → Array Fragment
-rightOf raising place = ownLater <> later <> dividers
-  where
-  own = fromMaybe [] (Array.index raising.branches place.part)
-  ownLater = Array.drop (place.branch + 1) own
-  later = Array.concat (Array.drop (place.part + 1) raising.branches)
-  dividers = Array.drop place.part raising.dividers
-
 -- | Every shape the fragments draw.
 shapesOf ∷ Array Fragment → Array (Array CornerPoint)
 shapesOf fragments = Array.concatMap _.shapes fragments
-
--- | The raising with the phrase at the place where it now stands, and
--- | its step recorded.
-recordedAt ∷ Raising → Place → Fragment → Raising
-recordedAt raising place phrase = raising
-  { branches = setAt place phrase raising.branches
-  , lowered = setAt place (Just (FromStep (stepOf phrase))) raising.lowered
-  }
-
--- | The branch at the place, where it stands.
-atPlace ∷ Array (Array Fragment) → Place → Maybe Fragment
-atPlace branches place =
-  Array.index branches place.part >>= flip Array.index place.branch
-
--- | The step a phrase's junction takes, the first its fragment records.
-stepOf ∷ Fragment → Units
-stepOf fragment = fromMaybe mempty (Array.head fragment.junctions)
 
 xOf ∷ Point → Units
 xOf (Point point) = point.x
