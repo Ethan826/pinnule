@@ -62,7 +62,7 @@ import Features.Layout.PhraseLine
   , stepsFrom
   , tailSteps
   )
-import Features.Layout.Slant (slantWord)
+import Features.Layout.PrepositionWord (prepositionWord)
 import Features.Layout.Slot (SlotParts, branchesExtent)
 import Features.Layout.Style (Style, settingsOf, sixteenthOfEm)
 import Features.Layout.TextBox (TextSize)
@@ -105,8 +105,8 @@ drawn style parts = do
     (NonEmptyArray.cons' word (beforeAdverbs <> phraseFragments parts))
   pure (whole { junctions = Array.cons parts.steps object.junctions })
   where
-  word = slantWord style parts.hanging parts.phrase.preposition
-    parts.size
+  word = prepositionWord style parts.hanging parts.phrase parts.size
+    parts.steps
 
 -- | What the junction is checked against: the junction, the slant's and
 -- | the horizontal's ends and where the object's words start.
@@ -234,8 +234,8 @@ prepositionBesideFork style parts = case parts.phrase.object of
     | otherwise → []
   Forked _ → [ word ]
   where
-  word = slantWord style parts.hanging parts.phrase.preposition
-    parts.size
+  word = prepositionWord style parts.hanging parts.phrase parts.size
+    parts.steps
 
 shiftFor ∷ Style → Parts → Figure → Units
 shiftFor style parts = receivingShift style parts.phrase parts.object

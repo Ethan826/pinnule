@@ -78,7 +78,8 @@ import Features.Layout.PhraseParts
 import Features.Layout.PhraseRigid (rigidWith)
 import Features.Layout.PhraseSearch (searchedParts)
 import Features.Layout.Precision (Precision)
-import Features.Layout.Slant (SlantWord(..), slantWord)
+import Features.Layout.PrepositionWord (prepositionWord)
+import Features.Layout.Slant (SlantWord(..))
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, sizeOf)
 import Features.Layout.TextBox (TextSize)
@@ -104,7 +105,7 @@ type Fixed = Settled (object ∷ MeasuredObject)
 
 -- | Whether the phrase has no adverb of its own, and what its
 -- | preposition's word occupies wherever its junction is.
-type Known = { plain ∷ Boolean, centered ∷ Boolean, word ∷ Extent }
+type Known = { plain ∷ Boolean, centered ∷ Boolean, word ∷ Units → Extent }
 
 -- | The phrase, in the role it hangs in, or the first failure in tree
 -- | order to lay it out.
@@ -158,10 +159,8 @@ knownOf ∷ Style → Hanging → PhraseBranch → TextSize → Known
 knownOf style hanging phrase size =
   { plain: Array.null phrase.phraseDependents
   , centered: isJust (centerableSlot phrase)
-  , word: word.extent
+  , word: _.extent <<< prepositionWord style hanging phrase size
   }
-  where
-  word = slantWord style hanging phrase.preposition size
 
 -- | The phrase hung from its search, lowered as asked, with the objects
 -- | measured so far; and what it surely draws hung from a step, if that

@@ -91,6 +91,7 @@ junctionOf style settled objectSize =
   , support: hanging.support
   , preposition: settled.size
   , object: objectSize
+  , moves: Array.null settled.phrase.dependents
   , floor: max pastAdverbs (if modified then belowPreposition else none)
   }
   where

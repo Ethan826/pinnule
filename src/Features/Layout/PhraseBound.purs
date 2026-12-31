@@ -54,7 +54,7 @@ objectWithin
   ∷ Style
   → Precision
   → Maybe Units
-  → { plain ∷ Boolean, centered ∷ Boolean, word ∷ Extent }
+  → { plain ∷ Boolean, centered ∷ Boolean, word ∷ Units → Extent }
   → Search
   → (Contained → Boolean)
   → Units
@@ -68,7 +68,7 @@ objectWithin style precision rise phrase search rulesOut steps objects =
   takenAt height = takesStep style (floored height).input steps
   floored = flooredFor style (Just (FromStep steps)) search
   knownLine step = withKnownLine
-    (merge phrase.word (leastLines style search phrase.centered step))
+    (merge (phrase.word step) (leastLines style search phrase.centered step))
   withKnownLine extent
     | rulesOut (fixedPart extent) = ruled extent
     | otherwise = objectWithWord style precision extent search steps objects

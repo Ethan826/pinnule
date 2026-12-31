@@ -57,8 +57,9 @@ import Features.Layout.Slant
   , prepositionEnd
   , wordBoxAt
   , wordOffset
-  , wordPolygonAt
+  , wordPolygonDown
   )
+import Features.Layout.PrepositionWord (wordShift)
 import Features.Layout.SlantSpacing (Support)
 import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
@@ -88,6 +89,7 @@ type JunctionInput =
   , support ∷ Support
   , preposition ∷ TextSize
   , object ∷ TextSize
+  , moves ∷ Boolean
   , floor ∷ Units
   }
 
@@ -202,7 +204,11 @@ clearAt style input drawn =
   where
   hair = sixteenthOfEm (settingsOf style)
   textMargin = hair <> angleAllowance input.preposition
-  box = wordPolygonAt style PrepositionWord (anchorOf input) input.preposition
+  box = wordPolygonDown style (anchorOf input) down input.preposition
+  down
+    | input.moves = wordShift style (anchorOf input) input.preposition
+        drawn.steps
+    | otherwise = fromInt 0
   stroke = strokeFor style input.role
   horizontal = { from: drawn.junction, to: drawn.end, stroke }
   slant = { from: input.attachment, to: drawn.slantEnd, stroke }
@@ -224,8 +230,12 @@ wordsAt style input drawn = levelTextPolygon input.object start
 -- | lies an em / 16 above both the line's top and the words' top: then
 -- | both clear it along the upright axis.
 lowestBound ∷ Style → JunctionInput → Units
-lowestBound style input = divideRoundingUp depth modifierDimensions.fall
+lowestBound style input =
+  if input.moves then max unmoved (times 2 unmoved <> negateUnits carrying)
+  else unmoved
   where
+  carrying = carryingSteps style input
+  unmoved = divideRoundingUp depth modifierDimensions.fall
   settings = settingsOf style
   box = wordBoxAt style PrepositionWord (anchorOf input) input.preposition
   boxBottom = yOf (maxCorner box)

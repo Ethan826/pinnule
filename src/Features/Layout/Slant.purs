@@ -7,7 +7,8 @@ module Features.Layout.Slant
   ( SlantAnchor
   , slantDisplacement
   , slantAt
-  , slantWord
+  , slantWordDown
+  , wordPolygonDown
   , lineFragment
   , wordFragment
   , wordBoxAt
@@ -93,11 +94,12 @@ slantAt style anchor reach word size =
 -- | The word of a slant attached at the point, without the slant: a
 -- | phrase's preposition, whose slant is drawn as one line with its
 -- | horizontal (`Features.Layout.Phrase`).
-slantWord ∷ Style → SlantAnchor → String → TextSize → Fragment
-slantWord style anchor word size = wordFragment style anchors start size word
+slantWordDown ∷ Style → SlantAnchor → Units → String → TextSize → Fragment
+slantWordDown style anchor down word size =
+  wordFragment style anchors start size word
   where
   anchors = anchorsAt anchor.attachment
-  start = wordStart style PrepositionWord anchor
+  start = displace (wordStart style PrepositionWord anchor) (stepsDown down)
 
 -- | The box `slantAt` gives the word of a slant attached at the point.
 wordBoxAt ∷ Style → SlantWord → SlantAnchor → TextSize → Box
@@ -109,6 +111,17 @@ wordBoxAt style kind anchor size = slantedTextBox size
 wordPolygonAt ∷ Style → SlantWord → SlantAnchor → TextSize → Array CornerPoint
 wordPolygonAt style kind anchor size = slantedTextPolygon size
   (wordStart style kind anchor)
+
+-- | The exact rectangle of a preposition moved the steps given down.
+wordPolygonDown ∷ Style → SlantAnchor → Units → TextSize → Array CornerPoint
+wordPolygonDown style anchor down size = slantedTextPolygon size
+  (displace (wordStart style PrepositionWord anchor) (stepsDown down))
+
+stepsDown ∷ Units → Offset
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }
 
 -- | A slanted stroke alone, with the anchors given.
 lineFragment ∷ Style → Anchors → Segment → Fragment
