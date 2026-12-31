@@ -13,20 +13,18 @@ jobs:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3]
-        weight: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: new
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: bb7a9f455d3c3d9047210bf17111139568d73d8d
+          ref: 0588ac3e810940adaa11399730f006e491c5d12e
           path: base
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.6.0
       - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
-      - run: sed -i 's/^heightForWidth = 2$/heightForWidth = ${{ matrix.weight }}/' new/src/Features/Layout/CoordinationDepth.purs && grep '^heightForWidth =' new/src/Features/Layout/CoordinationDepth.purs
       - run: (cd base && node scripts/build.mjs) & (cd new && node scripts/build.mjs) & wait
       - run: |
           node new/render-shard.mjs $PWD/base base.json ${{ matrix.shard }} 4 || true

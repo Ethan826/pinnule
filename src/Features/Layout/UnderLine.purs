@@ -100,7 +100,7 @@ type StretchTried =
 -- | is more than this many halves of it: one and a half times as long
 -- | (owner's ruling, G4d ruling 2).
 crossingHalves ∷ Int
-crossingHalves = 3
+crossingHalves = 7
 
 -- | The line drawn: the one given, or a candidate that passes phrases
 -- | under the next and is taken.
@@ -125,7 +125,7 @@ crossingWidths under =
 -- | Whether a line kept at the first width gives way to one crossing at
 -- | the second: twice the first more than three times the second.
 crossesAt ∷ Units → Units → Boolean
-crossesAt kept crossing = times 2 kept > times crossingHalves crossing
+crossesAt kept crossing = times 4 kept > times crossingHalves crossing
 
 -- | The attempt within stretches, and the line it leaves kept: its
 -- | candidate if strictly shorter than the line given.

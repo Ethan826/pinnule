@@ -151,7 +151,7 @@ clearestPhraseFrom objects gaps least bound lowerable =
 
 -- | How many units of height one unit of the gap's width must save (G4e).
 heightForWidth ∷ Int
-heightForWidth = 2
+heightForWidth = 1
 
 -- | `clearestPhrase`, then raised to a step before the one it takes if
 -- | the height saved is worth the width the gap grows by: of all steps,
