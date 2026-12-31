@@ -32,16 +32,13 @@ import Domain.Diagram (Role)
 import Domain.Extent (CornerPoint)
 import Domain.Geometry
   ( Offset(..)
-  , Point(..)
+  , Point
   , Units
   , displace
-  , divideRoundingUp
   , fromInt
-  , maxCorner
   , negateUnits
   , times
   )
-import Domain.Primitive (strokeWidth)
 import Features.Layout.Clearance (clearBeyond)
 import Features.Layout.JunctionSearch
   ( Probe
@@ -51,15 +48,14 @@ import Features.Layout.JunctionSearch
   , searched
   )
 import Features.Layout.ObjectInset (objectInset)
+import Features.Layout.PrepositionWord (clearStep)
 import Features.Layout.Slant
   ( SlantAnchor
   , SlantWord(..)
   , prepositionEnd
-  , wordBoxAt
   , wordOffset
-  , wordPolygonDown
+  , wordPolygonAt
   )
-import Features.Layout.PrepositionWord (wordShift)
 import Features.Layout.SlantSpacing (Support)
 import Features.Layout.StrokeJoin (levelJoinPolygon)
 import Features.Layout.StrokePolygon
@@ -68,7 +64,6 @@ import Features.Layout.StrokePolygon
   )
 import Features.Layout.Style
   ( Style
-  , fontOf
   , settingsOf
   , sixteenthOfEm
   , strokeFor
@@ -89,7 +84,6 @@ type JunctionInput =
   , support ∷ Support
   , preposition ∷ TextSize
   , object ∷ TextSize
-  , moves ∷ Boolean
   , floor ∷ Units
   }
 
@@ -204,11 +198,7 @@ clearAt style input drawn =
   where
   hair = sixteenthOfEm (settingsOf style)
   textMargin = hair <> angleAllowance input.preposition
-  box = wordPolygonDown style (anchorOf input) down input.preposition
-  down
-    | input.moves = wordShift style (anchorOf input) input.preposition
-        drawn.steps
-    | otherwise = fromInt 0
+  box = wordPolygonAt style PrepositionWord (anchorOf input) input.preposition
   stroke = strokeFor style input.role
   horizontal = { from: drawn.junction, to: drawn.end, stroke }
   slant = { from: input.attachment, to: drawn.slantEnd, stroke }
@@ -231,19 +221,7 @@ wordsAt style input drawn = levelTextPolygon input.object start
 -- | both clear it along the upright axis.
 lowestBound ∷ Style → JunctionInput → Units
 lowestBound style input =
-  if input.moves then max unmoved (times 2 unmoved <> negateUnits carrying)
-  else unmoved
-  where
-  carrying = carryingSteps style input
-  unmoved = divideRoundingUp depth modifierDimensions.fall
-  settings = settingsOf style
-  box = wordBoxAt style PrepositionWord (anchorOf input) input.preposition
-  boxBottom = yOf (maxCorner box)
-  depth = boxBottom <> negateUnits (yOf input.attachment)
-    <> sixteenthOfEm settings
-    <> textGapFor style input.role
-    <> (fontOf style).ascent
-    <> strokeWidth (strokeFor style input.role)
+  clearStep style (anchorOf input) input.preposition
 
 anchorOf ∷ JunctionInput → SlantAnchor
 anchorOf input =
@@ -254,6 +232,3 @@ stepsDown steps = Offset
   { x: times modifierDimensions.run steps
   , y: times modifierDimensions.fall steps
   }
-
-yOf ∷ Point → Units
-yOf (Point point) = point.y

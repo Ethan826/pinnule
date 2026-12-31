@@ -8,7 +8,6 @@ module Features.Layout.Slant
   , slantDisplacement
   , slantAt
   , slantWordDown
-  , wordPolygonDown
   , lineFragment
   , wordFragment
   , wordBoxAt
@@ -111,11 +110,6 @@ wordBoxAt style kind anchor size = slantedTextBox size
 wordPolygonAt ∷ Style → SlantWord → SlantAnchor → TextSize → Array CornerPoint
 wordPolygonAt style kind anchor size = slantedTextPolygon size
   (wordStart style kind anchor)
-
--- | The exact rectangle of a preposition moved the steps given down.
-wordPolygonDown ∷ Style → SlantAnchor → Units → TextSize → Array CornerPoint
-wordPolygonDown style anchor down size = slantedTextPolygon size
-  (displace (wordStart style PrepositionWord anchor) (stepsDown down))
 
 stepsDown ∷ Units → Offset
 stepsDown steps = Offset

@@ -58,7 +58,6 @@ input =
   , support: UnderWords Primary
   , preposition: sized 2
   , object: sized 5
-  , moves: true
   , floor: fromInt floorSteps
   }
 
