@@ -132,6 +132,11 @@ the skill: the primitives Format serializes are Domain types.
   the input or approves a named extension. Before saying that no example
   exists, look at the pages and list them: a text search of the scans
   misses diagrams.
+- A new or changed drawing rule applies to approved designs and plans that
+  are not built yet. Check each one against the print, and correct it with
+  the owner, before drafting the next task from it. The compound sentence
+  was designed on 2026-12-06 with a slanted connector that HL p. 134 rules
+  out, and the check of 2026-12-16 covered only what was already drawn.
 - Originals beside proposals. A task that changes a drawing opens with
   crops of the originals beside the proposed drawing, and so does every
   preview sent to the owner. Exact arithmetic serves the look: where the

@@ -49,8 +49,7 @@ Scan checks done:
     closing) | feelings"; in the default order the compound complement
     comes last, after the backslash, as an opening fork.
   - Lessons 29 to 31 have no prepositional phrase as subjective
-    complement (open item 1, ruled: refused by name in P3-T01, moved to
-    "Later").
+    complement (open item 1: refused by name in P3-T01; P3-T03 draws it).
 
 - D08 to D16 (P3-T02), 2026-12-09: HL pp. 102 to 106 (scans n117 to
   n121). Wording matches all nine. Printed diagrams (G3 settled):
@@ -81,8 +80,11 @@ Scan checks done:
   - D15 (60.3, p. 105): no printed diagram; "The connecting pronoun that
     is omitted" (explanation of 60.1), so the understood relative is
     "(that)".
-  - The *Key*'s pages for Lessons 59 and 60 were not viewed; the lesson
-    diagrams above cover each construct.
+  - The *Key*'s pages for Lessons 59 and 60 (pp. 75 to 78) were viewed on
+    2026-12-16 and again on 2026-12-29. They print D09, D10, D12, D14 and D15.
+    They differ from HL in where "when" lands (p. 78 s. 14, after the verb),
+    and they show where an object relative's connector lands (p. 75 s. 6,
+    before the word).
 
 **Contamination.** No sentence below, corpus or held-out, appears in
 `skills/pinnule-analysis/`, the grammar primer or the gallery (searched
@@ -116,10 +118,11 @@ Scan checks done:
 | D22 | HL 40.16 | We should learn to govern ourselves. | infinitive on a pedestal as object | P3-T03 |
 | D23 | HL 41.4 | For us to know our faults is profitable. | infinitive with an assumed subject after "for" | P3-T03 |
 | D24 | HL 41.7 | It is easy to find fault. | infinitive as appositive of expletive "it", on a pedestal in parentheses | P3-T03 |
-| D25 | HL 41.12 | He made me wait. | bare infinitive as objective complement, "(to)" understood (reading C) | P3-T03 |
+| D25 | HL 41.12 | He made me wait. | bare infinitive as objective complement, its slant empty (reading C; *Key* p. 64) | P3-T03 |
 | D26 | HL 41.13 | We found the report to be true. | infinitive as objective complement (reading C) | P3-T03 |
 | D27 | HL 41.14 | He commanded the bridge to be lowered. | reading C, as the *Key* draws it (p. 64) | P3-T03 |
 | D61 | HL 40.9 | These apples are not ripe enough to eat. | infinitive modifying an adverb | P3-T03 |
+| D62 | HL 48.10 | To discover the true nature of comets has hitherto proved beyond the power of science. | prepositional phrase as subjective complement, on a pedestal; infinitive subject on a pedestal (*Key* p. 74) | P3-T03 |
 | D28 | HL 42.7 | This sentence is not too difficult for me to analyze. | pedestal on a phrase's horizontal (*Key* p. 65) | P3-T03 |
 | D29 | HL 37.1 | Hearing a step, I turned. | participle with an object | P3-T04 |
 | D30 | HL 37.2 | The fat of the body is fuel laid away for use. | participle modifying a complement noun | P3-T04 |
@@ -129,7 +132,7 @@ Scan checks done:
 | D34 | HL 38.1 | We receive good by doing good. | gerund as a phrase's object, no pedestal | P3-T06 |
 | D35 | HL 38.6 | Your writing that letter so neatly secured the position. | gerund phrase as subject on a pedestal; possessive | P3-T06 |
 | D36 | HL 38.7 | We should avoid injuring the feelings of others. | gerund phrase as object | P3-T06 |
-| D37 | HL 38.10 | The cackling of geese saved Rome. | gerund with an article and a phrase | P3-T06 |
+| D37 | HL 38.10 | The cackling of geese saved Rome. | a noun in "ing", drawn plain, beside the gerunds D34 to D36 (*Key* p. 61) | P3-T06 |
 | D38 | HL 44.1 | The loveliest things in life, Tom, are but shadows. | nominative of address | P3-T07 |
 | D39 | HL 46.5 | Oh! a dainty plant is the ivy green! | interjection; transposed order | P3-T07 |
 | D40 | HL 44.11 | The teacher being sick, there was no school Friday. | absolute phrase; expletive "there"; adverbial noun | P3-T07 |
@@ -212,21 +215,21 @@ Their references are written and scan-checked before P3-T12's run.
 | Row | Rows that fill it |
 |---|---|
 | subjective complement: adjective, noun, compound, after a verb other than "be", shared by a compound predicate | D01, D02, D03, D04, D05 |
-| subjective complement: phrase | none found in Lessons 29 to 31; open item 1 |
+| subjective complement: phrase | D62 (none in Lessons 29 to 31; open item 1) |
 | objective complement: noun, adjective, compound | D06, D07, D12 |
 | indirect object; adverbial noun | D17, D18, D43; D17, D40 |
 | infinitive: modifier of a noun, of an adjective, of an adverb | D19; D20; D61 |
 | infinitive on a pedestal: subject, complement, object, appositive, on a phrase's horizontal | D21; D21; D22, D42; D24; D28 |
 | infinitive: assumed subject; without "to"; readings A, B, C | D23; D25; DS01, DS02, D25 to D27 |
 | participle: simple, with an object, compound, as complement | D20, D30; D29; D33; D31, D32 |
-| gerund: as a phrase's object, on a pedestal, with a possessive, with an article | D34; D35, D36; D35; D37 |
+| gerund: as a phrase's object, on a pedestal, with a possessive; a plain noun in "ing" | D34; D35, D36; D35; D37 |
 | relative clause: subject, object, phrase object, stranded preposition, "whose", "where", "when", omitted relative, omitted antecedent, nested | D08; D09, DS03; D11; D10; D12; D13; D14; D15; D16; DS07, D51 |
 | connector and clause placement cases from the review | DS03 to DS10 |
 | adverb clause: conjunctive adverb, mere conjunction, comparison, manner, condition | D46; D47; D48; D49; D50 |
 | noun clause: subject, object, complement, appositive, on a phrase's horizontal | D52; D53; D54; D55; D56 |
 | compound sentence: written conjunction, understood conjunction, with a relative clause above | D57, D58; D59; DS10 |
 | coordinated relative clauses (G1) | D60 |
-| understood words: subject, verb in comparison, "to" | D42, D43; D48; D25 |
+| understood words: subject, verb in comparison | D42, D43; D48 |
 | independent elements: address, interjection, expletive, absolute, independent infinitive | D38; D39; D40, D41; D40; D45 |
 | interrogative and transposed order | D44, D56; D12, D39 |
 
@@ -238,8 +241,9 @@ Their references are written and scan-checked before P3-T12's run.
 - HL 59.14 and 59.15 ("It is to you that I speak"): a cleft construction
   that Reed and Kellogg treat specially; left for a later decision.
 - HL 63.14 and 63.20 ("so cold that", "the oftener ... the better"):
-  correlative clause pairs; noted for P3-T08 if its scan check shows them
-  drawn as ordinary adverb clauses.
+  correlative clause pairs. The *Key* hangs the clause from the adverb by a
+  dashed leg (p. 81 s. 14). P3-T08 takes the form (owner, 2026-12-29), and
+  its task adds a sentence for it to this corpus.
 - HL 71.3, 71.6, 72.2, 72.14 (quoted sentences as noun clauses): quoted
   speech waits for the smart-quote work in Phase 4.
 - HL 44.15 (a parenthetical exclamation inside the sentence): no
@@ -256,7 +260,10 @@ Their references are written and scan-checked before P3-T12's run.
 1. A prepositional phrase as subjective complement ("is in the house"):
    the design's `Attribute` allows it, and no sentence in Lessons 29 to
    31 has one (scan check, 2026-12-06). Ruled (owner, 2026-12-06):
-   P3-T01 refuses it by name and it moves to "Later".
+   P3-T01 refuses it by name and it moves to "Later". Changed (owner,
+   2026-12-31): *Key* p. 74 s. 10 prints one on a pedestal, so P3-T03
+   draws it (D62). A phrase as objective complement stays refused, because
+   that sentence does not show one.
 2. Infinitives modifying adjectives and adverbs (D20, D61) extend the design's `InfinitiveModifier`, which names
    nouns and verbs; P3-T03's task file adds the adjective and adverb
    positions.

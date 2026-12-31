@@ -2,6 +2,33 @@
 
 Status: approved by the owner, 2026-12-06, after the builder check and two adversarial passes.
 
+## Corrections from the print (2026-12-29)
+
+This design was approved before the owner made the *Key* the model for every
+drawing (2026-12-16). The parts not yet built were checked against *Key* pp. 58 to
+98 on 2026-12-29. The sections below now say what the print shows. Page and
+sentence numbers are the *Key*'s unless they say HL; T is the height of a tall
+letter.
+
+| Construct | This design said | The print, and the rule now |
+|---|---|---|
+| Compound sentence | a slanted connector with a label | a stepped dashed line, "not slanting" (HL p. 134; pp. 91 to 97) |
+| Adverb clause | the connector lands at the right end of the verb's line | it lands at the start of the verb in about 28 of 39 clauses, else at the end; the end is used only where the start does not fit |
+| Clause of an adverb ("so cold that") | not covered | a dashed leg from the adverb's slant, then the connector (pp. 80 to 82, 95) |
+| Participle | a break between slanted and level letters | the letters turn one by one around the corner (pp. 59 to 61) |
+| Gerund | the participle's break rule | the word breaks before "ing", with a hyphen |
+| Pedestal stem | under the middle of the raised line | clear of the raised line's modifiers; for a clause, under its verb |
+| Phrase as subjective complement ("proved beyond the power of science") | in the grammar, but no drawing given; refused since P3-T01 | on a pedestal after the slanted divider (p. 74 s. 10; explained in HL Lesson 48) |
+| "To" omitted ("made me wait") | "(to)" on the slant | an empty slant (p. 64 s. 12 and 15) |
+| Absolute phrase | open | below the main line (five of six) |
+| Coordinated relatives; two clauses under one connective; an adverb clause with a compound sentence | refused | drawn as printed (p. 94 s. 3; p. 96 s. 10; p. 94 s. 5) |
+
+The owner settled the choices the print left open on 2026-12-29, and added
+the phrase as complement on 2026-12-31. Two
+procedures are not designed yet: placing a clause under a stepped connector,
+and landing a connector at a verb's start. Each needs its own procedure and
+adversarial review before its task is drafted.
+
 ## Intent
 
 Phase 2 draws simple sentences whose parts nest: modifiers of modifiers,
@@ -101,8 +128,7 @@ Decided with the owner after the builder check (2026-12-06):
     complement or appositive slot or on a phrase's horizontal; with an
     assumed subject ("For us to know our faults is profitable"); the
     three readings of verb + noun + infinitive (decision 4); "to"
-    omitted after verbs like "bid" and "let", drawn as an understood
-    word;
+    omitted after verbs like "bid" and "let", drawn as an empty slant;
   - pedestals (2.11): a stem with an inverted-V foot, raising a phrase or
     clause above any baseline slot or phrase horizontal;
   - relative (adjective) clauses (2.19; HL Lessons 59 and 60): the
@@ -115,12 +141,14 @@ Decided with the owner after the builder check (2026-12-06):
     conjunctive adverb ("when") on a line in three parts, a mere
     conjunction ("because") on a line wholly dotted (HL 64.6); clauses of
     comparison with understood words ("Gold is heavier than iron");
+    clauses that belong to an adverb ("so cold that the mercury froze");
   - noun clauses (HL Lessons 71 and 72): a clause on a pedestal in any
     noun slot, its introductory word ("that", "whether") on its own short
     line above, as printed;
   - compound sentences and compound clauses (HL Lessons 76 and 78): two or
-    more clause baselines stacked and joined by a dotted line carrying the
-    conjunction, with an understood conjunction where none is written;
+    more clause baselines stacked and joined by a stepped dashed line
+    with the conjunction on its level part, or an understood conjunction
+    where none is written;
   - understood elements (2.20): any omitted word the analysis records,
     drawn as itself in parentheses ("(you)", "(do)", "(that)"), decision
     0002;
@@ -247,13 +275,13 @@ still hold.
 | Sheared coordinates, u = x − 3y/4, so every connector is vertical | Affine shear (any linear-algebra text); intersections are preserved under an invertible affine map | Faithful |
 | Pedestal height: the least rise at which the raised content clears what is below it | Kennedy's `fit` on the transposed axis, upward | Adapted: the same fit, offset upward |
 | The connector's strip reserved among the antecedent's attachments | Kennedy's `fit` and `merge` over extents (the strip is one more item with an extent) | Adapted (existing packing; a new item kind) |
-| Text along a bent path (participles, gerunds) | SVG 1.1 / SVG 2 `textPath` (W3C) for output; per-glyph advances from the configured font's metrics | Faithful for output; the rule for where the word breaks at the corner is invented (see "Bent and stepped text") |
+| Text along a bent path (participles, gerunds) | SVG 1.1 / SVG 2 `textPath` (W3C) for output; per-glyph advances from the configured font's metrics | Faithful for output; the letters turn around the corner as the *Key* prints them (see "Bent and stepped text") |
 | Rotated glyph boxes on a (3, 4) slant, checked exactly | Rotation by the rational matrix ((3, −4), (4, 3)) / 5 | Faithful (exact rational arithmetic) |
 | UD → grammar mapping for Phase 3 relations | Top-down tree transduction (Engelfriet 1977), as in Phase 2; UD v2 relation definitions (`acl:relcl`, `xcomp`, `ccomp`, `csubj`, `advcl`, `iobj`, `cop`, `mark`, `obl:npmod`, `obl:tmod`, `vocative`, `discourse`, `expl`, `parataxis`; empty nodes) | Adapted: the rule set is ours, per relation |
 | Word preservation with understood words | Multiset equality over written words (existing `validate`), understood words excluded | Faithful (existing) |
 
-Invented: the word-break rule for bent text. Everything else is adapted
-from a published source or from Phase 2's reviewed components. The
+Nothing here is invented since the corrections of 2026-12-29. Each part is
+adapted from a published source or from Phase 2's reviewed components. The
 adapted components with new claims (ports and the connector, the
 pedestal fit, bent text clearance, the bridge's new rules) go to
 adversarial review before approval; its report is attached below.
@@ -361,12 +389,13 @@ construct.
 
 ### Connectors in sheared coordinates
 
-Three things are joined by a dotted connector: a relative clause to its
-antecedent (2.19), an adverb clause to its principal verb (2.19), and a
-lower clause of a compound sentence or compound clause to the clause
-above it (HL 76). Each connector has an **anchor** (in the fragment that
-receives the clause), a **port** (in the clause), and, for adverb clauses
-and compound sentences, a **label** ("because", "when", "and").
+Two things are joined by a slanted dashed connector: a relative clause to
+its antecedent (2.19), and an adverb clause to its principal verb, or to
+the adverb it belongs to (2.19). The clauses of a compound sentence are
+joined by a stepped line instead ("Compound sentences and compound
+clauses", below). Each connector has an **anchor** (in the fragment that
+receives the clause), a **port** (in the clause), and, for adverb
+clauses, a **label** ("because", "when").
 
 - **Direction.** Every connector runs along the slant direction (3, 4),
   down and to the right, parallel to the modifier slants. On HL p. 103
@@ -384,9 +413,12 @@ and compound sentences, a **label** ("because", "when", "and").
 
 ### Ports and anchors
 
-- **The port** is the right end of the line that holds the relative word
-  (or the clause's verb, for an adverb clause or a lower clause of a
-  compound sentence), as on p. 103. Inside its own clause, that line is
+- **An adverb clause's port** is at the start of its verb, just right of
+  the subject divider, or at the verb's end where the start does not fit.
+  The rest of this list describes relative clauses. Where their connectors
+  land is corrected by task G5 (`2026-12-16-print-geometry-design.md`).
+- **The port** is the right end of the line that holds the relative word,
+  as on HL p. 103. Inside its own clause, that line is
   lengthened until the port's upward ray clears every stroke and label
   of the clause, which means a fit of the ray against the clause's own
   extent in u. For a subject relative ("They that touch pitch", HL 59.1)
@@ -401,9 +433,15 @@ and compound sentences, a **label** ("because", "when", "and").
   wide in u as the label needs. Tranche 8 (the first labeled connector)
   extends the oracle to labeled connectors before it lands. (R2-10.)
 - **Uniqueness.** A relative clause has one relative word (the grammar
-  invariant). An adverb clause's port is at its verb, or at the merged
-  segment when its predicate is compound. An adverb clause whose clause
-  is itself compound is refused until G1 is settled. (R2-12.)
+  invariant). An adverb clause's port is at its verb, or on the merged
+  segment when its predicate is compound (p. 82 s. 5). Where one
+  connective governs two clauses, the connector goes to the first, and a
+  stepped line joins the second to it (p. 96 s. 10). (R2-12.)
+- **A clause that belongs to an adverb** ("so", "as", "more", "there") hangs
+  from that adverb's slant: a level dashed leg runs left from the slant,
+  and the connector goes down from the leg's end (p. 81 s. 14). A clause
+  after a comparative adjective leaves the adjective's own line
+  (p. 81 s. 18).
 
 ### Rays, the shelf, and where pending clauses stop
 
@@ -449,24 +487,25 @@ and compound sentences, a **label** ("because", "when", "and").
   level's own extent and rays, earlier clauses, and earlier connectors
   and labels. The connector then runs from the anchor to the port inside
   the two rays.
-- **Compound sentences and compound clauses.** A lower clause is a
-  pending attachment of the clause above it, anchored under that clause's
-  verb, with the conjunction as the connector's label (an understood one
-  in parentheses). The shelf and the order then cover a relative clause
-  of the upper clause too ("The man who called left, and his wife
-  stayed"): "left" is spaced past the right edge of "who called".
-  Phase 2's fork stacking, which never moves conjuncts sideways, does not
-  apply to clauses. (R2-2.)
-- **Refused until designed (G1):**
-  - coordinated relative clauses (HL 78.3);
-  - two relative clauses on one antecedent ("the man that I met who lives
-    here"; the oracle's same-anchor mode fails every configuration);
-  - an adverb clause shared by the predicates of a compound sentence
-    (HL 78, second diagram);
-  - a compound clause under one connective.
-
-  Each is refused by name in the format and the bridge until tranche 10
-  designs it with its own oracle. (R2-9.)
+- **Compound sentences and compound clauses.** A dashed line goes down from
+  the upper verb, runs level, and goes down to the lower verb. It steps to
+  the right or to the left. The conjunction stands on the level part, "x"
+  where it is understood; "Either" stands above "or" there, joined to it by
+  a short dashed line (p. 92 s. 9). Each line is as heavy as the other,
+  because the clauses are equal in rank (HL p. 134). A clause
+  that only interrupts the sentence ("who can doubt it?") stands apart with
+  no line (p. 92 s. 15). How far
+  down the lower clause stands, and which way the line steps, need a
+  procedure with its own oracle before P3-T10; the slanted connector's
+  shelf and rays do not cover it.
+- **Coordinated relative clauses** (p. 94 s. 3): one slanted connector from
+  the antecedent to each clause, all parallel, with stepped lines between
+  the clauses for the conjunctions.
+- **An adverb clause with a compound sentence** hangs from the first clause
+  alone (p. 94 s. 5).
+- **Refused by name:** two relative clauses on one antecedent with no
+  conjunction ("the man that I met who lives here"). *Key* pp. 58 to 98
+  show none, and the oracle's same-anchor mode fails. (R2-9.)
 
 *Claims* for the review:
 
@@ -476,8 +515,8 @@ and compound sentences, a **label** ("because", "when", "and").
 - (c) measuring a subtree never depends on its eventual position;
 - (d) each clause sits at the least lattice drop the stated constraints
   allow;
-- (e) a lower clause of a compound sentence obeys (a) to (d) like any
-  pending clause.
+- (e) withdrawn on 2026-12-29: a compound sentence's clauses are not
+  pending clauses. P3-T10's procedure states its own claims.
 
 No minimality beyond the stated constraints is claimed.
 
@@ -489,8 +528,23 @@ No minimality beyond the stated constraints is claimed.
 - **The stem's column is reserved first.** The raised fragment reserves
   a vertical ray downward from its stem point before its own modifiers
   and pending clauses are placed, so they pack around the stem. The stem
-  point is under the middle of the raised fragment's line unless tranche
-  3's scan check shows otherwise. (R2-7.)
+  point is as near the middle of the raised line as its modifiers allow,
+  and moves left to stand clear of them: the median is 0.38 of the way
+  along (n = 37; p. 63 s. 12 is an extreme case). Under a noun clause it
+  stands below the clause's verb (pp. 86 to 90). (R2-7.)
+- **Sizes, measured on the *Key*:** the foot is 2.8 T wide (n = 37) and
+  about 1.3 T high (n = 64). The rise is seldom under 2.4 T for a phrase
+  (median 2.8, n = 44) or 4.3 T for a clause (median 5.4, n = 25). A
+  modifier that hangs past the end of the slot's line does not raise the
+  phrase (p. 59 s. 9).
+- **A prepositional phrase as subjective complement** stands on a pedestal
+  after the slanted divider (p. 74 s. 10, "has hitherto proved beyond the
+  power of science"). Its preposition's slant rises above the raised line,
+  and the stem stands under the object, left of the object's modifiers. A
+  phrase as objective complement stays refused until an original is found.
+- **Joined phrases** share one pedestal: a dashed line joins the tops of
+  their slants, and the stem stands under the lowest (p. 59 s. 14,
+  p. 66 s. 14).
 - **The rise** is the least upward offset at which the raised fragment's
   extent, with its stem ray, clears the slot's own content (its line and
   the foot) by the gap, and at least a minimum stem height (an em ratio
@@ -507,27 +561,20 @@ No minimality beyond the stated constraints is claimed.
 
 ### Bent and stepped text
 
-- A participle's word is written along its broken line: the first
-  graphemes on the slant, the rest on the horizontal (2.9). A gerund's
-  word is split the same way across the step of its stepped line (2.10),
-  with the step's upper part in the place of the slant.
-- **The break rule is invented** (no source states one):
-  - text on the slant starts at the slant's usual text offset a (as
-    `Slant.purs`), and graphemes go on the slant while a plus the
-    advance of the prefix, measured as one string, stays within the
-    slant's length L, an em ratio;
-  - L grows to hold the first grapheme, so a wide first letter never
-    overruns the corner;
-  - a word of one grapheme goes wholly on the horizontal, leaving the
-    slant bare;
-  - the horizontal's text starts a corner gap c after the corner, with c
-    at least 4(g + ascent)/5 plus the clearance, where g is the text gap
-    and ascent the font's, so the last slanted glyph's upper corner
-    cannot reach the first horizontal one;
-  - no kerning is applied across the break.
-
-  The owner judges L and c (above the floor) from previews before they
-  are fixed. (F-E, R2-14.)
+- **A participle's** word follows its broken line around the corner. The
+  first letters stand along the slant, the last stand level, and those
+  between turn one by one (p. 59 s. 5). P3-T04 measures the curve on the
+  scans before its procedure is written: how many letters turn, and where
+  the turn starts. This replaces the hard break and its corner gap (F-E,
+  R2-14).
+- **A gerund's** line steps down once, and its word breaks before "ing",
+  with a hyphen at the end of the upper part ("injur-ing", p. 60 s. 7).
+  A few in the print break elsewhere without one ("turning", p. 74
+  s. 11); the owner chose the one rule on 2026-12-29. A possessive or an
+  adjective hangs from the upper part. Adverbs, objects and the stem belong
+  to the lower (p. 61 s. 8 and 9).
+- A word in "ing" with an article and an "of" phrase is a plain noun with
+  no step ("The cackling of geese", p. 61 s. 10).
 - Glyph boxes on a (3, 4) slant are exact: the rotation ((3, −4), (4,
   3)) / 5 is rational. The renderer's own glyph placement is not exact,
   so the existing angle allowance (`TextBox.purs`) applies, as for every
@@ -535,12 +582,16 @@ No minimality beyond the stated constraints is claimed.
 
 ### Independent elements
 
-- Each sits on its own line, unconnected, placed as the *Key* places it
-  (interjections above the diagram, a nominative of address to its left;
-  notation reference, open question 5). The scan check for that tranche
-  settles the absolute phrase, which the *Key* draws two ways (open
-  question 6); the task file records the choice with its pages. An
-  independent element places its own pending clauses below its own line
+- Each stands on its own light line, unconnected to the diagram:
+  - an address, or an infinitive or participle phrase used independently,
+    to the left of the subject and about level with it (p. 67 s. 1, 5 and
+    9; p. 68 s. 13), or to the right when it ends the sentence (p. 65
+    s. 2);
+  - an interjection, "well", "now" or the expletive "there" above the main
+    line (p. 67 s. 6 to 8; p. 69 s. 1 and 5);
+  - an absolute phrase below the main line (p. 65 s. 9; p. 67 s. 4 and 10;
+    p. 68 s. 11; p. 69 s. 2). One stands to the left (p. 61 s. 14).
+- An independent element places its own pending clauses below its own line
   (R2-11).
 
 ## The parser bridge
@@ -561,7 +612,7 @@ No minimality beyond the stated constraints is claimed.
 - **`xcomp` under a verb with an `obj`** (decision 6, as R&K use it in HL
   41):
   - an infinitival `xcomp` (with "to", or bare as in "made me wait" and
-    "saw the leaves stir", where the bridge records the understood "to")
+    "saw the leaves stir", where the bridge leaves "to" absent)
     gives readings A and C, both, every time;
   - a participial one ("found him sleeping", `VerbForm=Part`) gives the
     participle as objective complement (HL 37), one reading;
@@ -582,7 +633,6 @@ No minimality beyond the stated constraints is claimed.
 - **Understood words the parse does determine:**
   - an imperative (`Mood=Imp`) with no subject gets the understood
     "you";
-  - a bare infinitive under `xcomp` gets the understood "to";
   - an empty node becomes an understood word with its `FORM`, or its
     `CopyOf` in `MISC`. With neither it is refused. The copied form is
     drawn as given: "(eat)" where R&K would write "(eats)", a recorded
@@ -614,7 +664,8 @@ No minimality beyond the stated constraints is claimed.
    "where"/"when", an omitted antecedent.
 3. **Pedestals, infinitives and indirect objects** (HL 35, 40 to 42):
    indirect objects and adverbial nouns, infinitives as modifiers and on
-   pedestals, assumed subjects, readings A, B and C.
+   pedestals, assumed subjects, readings A, B and C; a prepositional
+   phrase as subjective complement.
 4. **Participles** (HL 37 to 39): bent text, participle phrases,
    compound participles, participles as complements.
 5. **The stress sentence**: its reference analysis, the rulings it needs
@@ -686,8 +737,8 @@ oracle named for it exists.
 | P4 | Measuring a subtree never depends on where it ends up | Structural: ports, rays, the shelf and pending clauses are relative; rays are never cut off at a consuming level's depth (R2-5) |
 | P5 | Each clause sits at the least lattice drop the stated constraints allow | Argument, not yet checked. Kennedy's `fit` is minimal per column (existing tests). Nothing is claimed about the order of placement, and the shelf trades width for safety |
 | P6 | No raised fragment or stem overlaps anything, and each stands at the least rise allowed | Argument, not yet checked: the stem's ray is reserved first (R2-7), the rise is against the slot's own content (R2-13); property test and oracle in tranche 3 |
-| P7 | Bent text's measured boxes are exact, and the clearance oracle checks them with the existing angle allowance | Rational rotation ((3, −4), (4, 3)) / 5; the corner-gap floor 4(g + ascent)/5 (R2-14); tranche 4 tests, including a wide first letter and a one-grapheme word |
-| P8 | Compound-sentence clauses never overlap | Now a case of P3: a lower clause is a pending attachment of the clause above (R2-2). Phase 2's fork stacking claim does not apply |
+| P7 | Bent text's measured boxes are exact, and the clearance oracle checks them with the existing angle allowance | Withdrawn on 2026-12-29 for letters that turn around the corner. P3-T04's procedure states and checks its own claim |
+| P8 | Compound-sentence clauses never overlap | Withdrawn on 2026-12-29: the stepped line needs its own procedure, claim and oracle (P3-T10) |
 | B1 | The bridge places every token exactly once or refuses | Existing alignment check plus new fixtures (tranche 11) |
 | B2 | The bridge never emits an analysis `validate` rejects | Existing: `validate` runs on every bridge output |
 | B3 | An `obj` + infinitival `xcomp` (with or without "to") gives exactly readings A and C; a participial, adjectival or nominal one gives one objective-complement reading | Fixtures (tranche 11), HL 41.12 to 41.15 among them |
@@ -703,7 +754,7 @@ oracle named for it exists.
 | Rays are held beside the extent, not in its bands | Folding them into bands makes fits undefined and bounding them breaks P4 (R2-5) | Every placement must compare rays; tranche 2 lists the placements that are not band fits (R2-4) |
 | Drops are multiples of 4 units | Keeps both connector ends on integer points (R2-6) | A clause sits up to 3 units lower than the least real drop |
 | Pending clauses stop at pedestals and fork conjuncts | Otherwise a strip crosses the pedestal's baseline or a lower conjunct (F-B, F-C) | A relative clause on a word inside a raised infinitive phrase hangs under that phrase, above the pedestal's foot, so the pedestal rises higher |
-| Coordinated relative clauses, two relative clauses on one antecedent, a shared adverb clause over a compound sentence, a compound clause under one connective: all refused until tranche 10 | Placement not yet designed (G1) | HL 78.3 and "the man that I met who lives here" are refused until then |
+| Two relative clauses on one antecedent with no conjunction are refused; the other three forms once refused here are printed, and P3-T10 draws them (2026-12-29) | No original for the first | "the man that I met who lives here" |
 | The bridge refuses free relatives, omitted relatives and `parataxis` | The parse does not determine the analysis (R2-15, 16, 18) | "I'll eat what you cook" from a parser is refused; the skill can still analyze it |
 
 ### Soundness pass (inputs that should be refused or drawn safely)
@@ -737,8 +788,8 @@ oracle named for it exists.
 - A relative clause inside a relative clause ("the man that owns the
   dog that bit me"): the inner clause is placed below the outer one by
   the same rule.
-- Coordinated relative clauses, HL 78.3: not drawable until G1 is
-  settled; refused by name until then.
+- Coordinated relative clauses, HL 78.3: refused by name until P3-T10
+  draws them as p. 94 s. 3 does.
 
 ### Distinguishing examples
 
@@ -827,7 +878,7 @@ text checks are named.
 | R2-13 | The pedestal rise depends on neighbors; slot width is not its extent | minor | Accepted. Rise against the slot's own content; packed by actual extent |
 | R2-14 | The bent-text rule is undefined or unsafe at the edges | minor | Accepted. Graphemes, start offset counted, L grows for the first grapheme, one-grapheme words on the horizontal, corner-gap floor, gerunds covered, angle allowance kept |
 | R2-15 | Free relatives are mislabeled as relative clauses | major (anti-goal) | Accepted. Refused by name |
-| R2-16 | No bridge rule for omitted relatives, imperative "you" or bare "to" | missing case | Accepted. Omitted relatives refused; "(you)" from `Mood=Imp`; "(to)" for a bare `xcomp` |
+| R2-16 | No bridge rule for omitted relatives, imperative "you" or bare "to" | missing case | Accepted. Omitted relatives refused; "(you)" from `Mood=Imp`; "(to)" for a bare `xcomp`. Changed on 2026-12-29: a bare `xcomp` leaves its slant empty |
 | R2-17 | B3 misses participial and bare `xcomp`; "believe him to be" may be reading B | missing case | Partly accepted. Participial and bare forms added. The B worry is not borne out: HL 41.13 ("found the report to be true") and 41.15 ("saw the leaves stir") are objective complements, reading C (HL text checked) |
 | R2-18 | `parataxis` mislabels parentheticals | minor | Accepted. Refused by name |
 | R2-19 | Empty nodes carry their form in FORM or `CopyOf`, not the enhanced graph | minor | Accepted. FORM or `CopyOf`, else refused; inflection limitation recorded |
@@ -841,8 +892,9 @@ coordinates at any anchor depth.
 
 ### Open items
 
-- **G1:** placing coordinated relative clauses with fanned connectors
-  (tranche 10, with its own oracle).
+- **G1:** placing coordinated relative clauses. The print answers how they
+  look (parallel connectors, p. 94 s. 3); the placing procedure is still
+  to be written, with its own oracle (tranche 10).
 - **G2:** the ray member and its comparison in every placement
   (tranche 2 designs it, with the list of non-band placements, R2-4 and
   R2-5).
