@@ -49,6 +49,7 @@ module Features.Layout.CoordinationDepth
   ( Gaps
   , clearestPhrase
   , clearestPhraseFrom
+  , tradedPhrase
   ) where
 
 import Prelude
@@ -57,7 +58,8 @@ import Data.Array as Array
 import Data.Either (Either(..), either)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Domain.Fragment (Fragment)
-import Domain.Geometry (Units, fromInt)
+import Domain.Geometry (Units, fromInt, times)
+import Domain.Slope (modifierDimensions)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Lowering (Contained, Lowerable, Lowering(..))
 import Features.Layout.ObjectCache (Kept, Objects, noObjects)
@@ -146,6 +148,55 @@ clearestPhraseFrom objects gaps least bound lowerable =
     | blockedAt gaps fragment = Nothing
     | gaps.gapOf fragment <= gaps.gapOf deepest = Just fragment
     | otherwise = Nothing
+
+-- | How many units of height one unit of the gap's width must save (G4e).
+heightForWidth ∷ Int
+heightForWidth = 2
+
+-- | `clearestPhrase`, then raised to a step before the one it takes if
+-- | the height saved is worth the width the gap grows by: of all steps,
+-- | the one with the least height plus weighted gap, the first of equals.
+tradedPhrase
+  ∷ Gaps
+  → Units
+  → Units
+  → Lowerable
+  → Either LayoutFailure (Kept Fragment)
+tradedPhrase gaps least bound lowerable =
+  clearestPhrase gaps least bound lowerable >>= fromClearest
+  where
+  fromClearest kept = do
+    own ← lowerable.hang Nothing kept.objects
+    traded gaps lowerable (stepOf kept.value) (stepOf own.value)
+      { value: kept.value, objects: own.objects }
+
+-- | The best phrase of those from the step to the last, given the best
+-- | so far; a loop, each step a call in tail position.
+traded
+  ∷ Gaps
+  → Lowerable
+  → Units
+  → Units
+  → Kept Fragment
+  → Either LayoutFailure (Kept Fragment)
+traded gaps lowerable last step best
+  | step >= last = Right best
+  | otherwise =
+      case tried of
+        Left failure → Left failure
+        Right next → traded gaps lowerable last (nextStep step) next
+      where
+      tried = lowerable.within rulesOut step best.objects >>= hungUnless
+      sought = costOf (stepOf best.value) (gaps.gapOf best.value)
+      costOf at gap = times modifierDimensions.fall at
+        <> times heightForWidth gap
+      rulesOut part = costOf step (gaps.atLeast part) >= sought
+      hungUnless known = case known.value of
+        Just part | rulesOut part → Right best { objects = known.objects }
+        _ → better <$> lowerable.hang (Just (FromStep step)) known.objects
+      better kept
+        | costOf (stepOf kept.value) (gaps.gapOf kept.value) < sought = kept
+        | otherwise = best { objects = kept.objects }
 
 -- | The phrase at the first step from the one given to the last at which
 -- | its gap is the least, otherwise the earliest no wider than the

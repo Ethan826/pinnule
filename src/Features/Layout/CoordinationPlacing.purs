@@ -23,7 +23,7 @@ import Data.Maybe (Maybe(..), maybe')
 import Domain.Diagram (Branch(..))
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Units)
-import Features.Layout.CoordinationDepth (clearestPhrase)
+import Features.Layout.CoordinationDepth (tradedPhrase)
 import Features.Layout.CoordinationDraw (Placement)
 import Features.Layout.CoordinationHanging (Prepared)
 import Features.Layout.CoordinationRow
@@ -127,7 +127,7 @@ hungAsItIs ready = _.value <$> ready.lowerable.hang Nothing ready.objects
 -- | its object occupies is one of theirs.
 clearestBefore
   ∷ Style → Placed → Units → Lowerable → Either LayoutFailure Fragment
-clearestBefore style placed width ready = _.value <$> clearestPhrase
+clearestBefore style placed width ready = _.value <$> tradedPhrase
   { gapOf: gapUsed style placed width
   , atLeast: gapAtLeast style placed width
   , blocked: const false
