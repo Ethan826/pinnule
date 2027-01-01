@@ -1,0 +1,554 @@
+[
+ {
+  "suite": "spec",
+  "name": "part filter dropped",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "(Array.filter (eq label <<< _.part) entries)",
+    "entries"
+   ]
+  ],
+  "expect": "runs in each part exactly the tests the list gives it"
+ },
+ {
+  "suite": "spec",
+  "name": "leaf name alone",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "joinWith \" » \" (parentSuiteName path <> [ name ])",
+    "joinWith \" » \" (Array.take 0 (parentSuiteName path) <> [ name ])"
+   ]
+  ],
+  "expect": "names the same leaf under two describes as two tests"
+ },
+ {
+  "suite": "spec",
+  "name": "leaf name alone, choice",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "joinWith \" » \" (parentSuiteName path <> [ name ])",
+    "joinWith \" » \" (Array.take 0 (parentSuiteName path) <> [ name ])"
+   ]
+  ],
+  "expect": "knows a test by its describes and itself, not its own name alone"
+ },
+ {
+  "suite": "spec",
+  "name": "labels exchanged",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "labels = [ \"1\", \"2\", \"3\", \"4\" ]",
+    "labels = [ \"1\", \"2\", \"4\", \"3\" ]"
+   ]
+  ],
+  "expect": "has the four parts, in order"
+ },
+ {
+  "suite": "spec",
+  "name": "value trimmed",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "Array.find (eq text) labels",
+    "Array.find (eq (String.trim text)) labels"
+   ]
+  ],
+  "expect": "reads only the four parts, exactly as written"
+ },
+ {
+  "suite": "spec",
+  "name": "newline always faulted",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "  | list == \"\" || isJust",
+    "  | list == \"x\" && isJust"
+   ]
+  ],
+  "expect": "passes the list and the spec with no defect"
+ },
+ {
+  "suite": "spec",
+  "name": "malformed line let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "maybe [ malformed ] partFault",
+    "maybe (Array.take 0 [ malformed ]) partFault"
+   ]
+  ],
+  "expect": "refuses a line that is not a part, a tab and a name"
+ },
+ {
+  "suite": "spec",
+  "name": "blank lines dropped",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "  pieces = split (Pattern \"\\n\") list",
+    "  pieces = Array.filter (_ /= \"\") (split (Pattern \"\\n\") list)"
+   ]
+  ],
+  "expect": "refuses a blank line"
+ },
+ {
+  "suite": "spec",
+  "name": "newline never faulted",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "  | list == \"\" || isJust",
+    "  | list /= \"x\" || isJust"
+   ]
+  ],
+  "expect": "refuses a list that does not end in a newline"
+ },
+ {
+  "suite": "spec",
+  "name": "part outside let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "    | otherwise = [ outside entry ]",
+    "    | otherwise = Array.take 0 [ outside entry ]"
+   ]
+  ],
+  "expect": "refuses a part outside 1 to 4"
+ },
+ {
+  "suite": "spec",
+  "name": "listed twice let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "map listedTwice (duplicates",
+    "map listedTwice (Array.take 0 $ duplicates"
+   ]
+  ],
+  "expect": "refuses a name listed twice"
+ },
+ {
+  "suite": "spec",
+  "name": "empty part let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "foldMap (emptyPart entries) labels",
+    "foldMap (emptyPart entries) (Array.take 0 labels)"
+   ]
+  ],
+  "expect": "refuses a part the list gives no test"
+ },
+ {
+  "suite": "spec",
+  "name": "named twice let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "map namedTwice (duplicates names)",
+    "map namedTwice (Array.take 0 (duplicates names))"
+   ]
+  ],
+  "expect": "refuses a spec with the same full name twice"
+ },
+ {
+  "suite": "spec",
+  "name": "unlisted let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "map unlisted (Array.filter",
+    "map unlisted (Array.take 0 $ Array.filter"
+   ]
+  ],
+  "expect": "refuses a test in the spec that the list does not hold"
+ },
+ {
+  "suite": "spec",
+  "name": "absent let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "map absent (Array.filter",
+    "map absent (Array.take 0 $ Array.filter"
+   ]
+  ],
+  "expect": "refuses a listed name that is not in the spec"
+ },
+ {
+  "suite": "spec",
+  "name": "every test written",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "(namesWhere passed results)",
+    "(namesWhere (passed || const true) results)"
+   ]
+  ],
+  "expect": "writes only the tests that ran and passed, one a line"
+ },
+ {
+  "suite": "spec",
+  "name": "newline written for nothing",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "namesFile results = foldMap (_ <> \"\\n\")",
+    "namesFile results = append \"\\n\" $ foldMap (_ <> \"\\n\")"
+   ]
+  ],
+  "expect": "writes nothing when no test passed"
+ },
+ {
+  "suite": "spec",
+  "name": "pending let through",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "map refusal (NonEmptyArray.fromArray (namesWhere isNothing results))",
+    "map refusal (NonEmptyArray.fromArray (Array.take 0 (namesWhere isNothing results)))"
+   ]
+  ],
+  "expect": "refuses a pending test, by name"
+ },
+ {
+  "suite": "spec",
+  "name": "every test called pending",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "(namesWhere isNothing results)",
+    "(namesWhere (isNothing || const true) results)"
+   ]
+  ],
+  "expect": "refuses no run without a pending test"
+ },
+ {
+  "suite": "main",
+  "name": "first character read",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "Array.find (eq text) labels",
+    "Array.find (eq (String.take 1 text)) labels"
+   ]
+  ],
+  "expect": "refuses the part \"1x\", exit 2"
+ },
+ {
+  "suite": "main",
+  "name": "fast tier let through",
+  "edits": [
+   [
+    "test/Main.purs",
+    "run.tier /= \"slow\"",
+    "run.tier == \"x\""
+   ]
+  ],
+  "expect": "refuses a part with the fast tier, exit 2"
+ },
+ {
+  "suite": "main",
+  "name": "missing list not refused",
+  "edits": [
+   [
+    "test/Main.purs",
+    "if present then chosenFrom",
+    "if present || true then chosenFrom"
+   ]
+  ],
+  "expect": "refuses a part when there is no list, exit 2"
+ },
+ {
+  "suite": "main",
+  "name": "list's refusals ignored",
+  "edits": [
+   [
+    "test/Main.purs",
+    "either refuseAll (runPart spec part)",
+    "either (const (pure unit) <<< refuseAll) (runPart spec part)"
+   ]
+  ],
+  "expect": "refuses a part whose list has a malformed line, exit 2"
+ },
+ {
+  "suite": "main",
+  "name": "unlisted let through, main",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "map unlisted (Array.filter",
+    "map unlisted (Array.take 0 $ Array.filter"
+   ]
+  ],
+  "expect": "refuses every part when a slow test is not in the list, exit 2"
+ },
+ {
+  "suite": "whole",
+  "name": "only failure refused, cancelled",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return result === \"success\"",
+    "return result !== \"failure\""
+   ]
+  ],
+  "expect": "refuses a part whose result is cancelled"
+ },
+ {
+  "suite": "whole",
+  "name": "only failure refused, skipped",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return result === \"success\"",
+    "return result !== \"failure\""
+   ]
+  ],
+  "expect": "refuses a part whose result is skipped"
+ },
+ {
+  "suite": "whole",
+  "name": "no result refused",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return result === \"success\"",
+    "return true || result === \"success\""
+   ]
+  ],
+  "expect": "refuses a part whose result is failure"
+ },
+ {
+  "suite": "whole",
+  "name": "part missing from needs",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return [`${job} is not among the jobs slow-whole needs`]",
+    "return []"
+   ]
+  ],
+  "expect": "refuses a part missing from needs"
+ },
+ {
+  "suite": "whole",
+  "name": "extra job let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "filter((job) => !jobs.includes(job))",
+    "filter((job) => false && !jobs.includes(job))"
+   ]
+  ],
+  "expect": "refuses a job in needs that is no part"
+ },
+ {
+  "suite": "whole",
+  "name": "array taken for an object",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "value !== null && !Array.isArray(value)",
+    "value !== null"
+   ]
+  ],
+  "expect": "refuses needs that is unset or not an object of jobs"
+ },
+ {
+  "suite": "whole",
+  "name": "missing file read as empty",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "if (text === undefined) return [`${jobOf(part)} wrote no",
+    "if (false) return [`${jobOf(part)} wrote no"
+   ]
+  ],
+  "expect": "refuses a missing file"
+ },
+ {
+  "suite": "whole",
+  "name": "empty file let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "if (text === \"\") return",
+    "if (false) return"
+   ]
+  ],
+  "expect": "refuses an empty file"
+ },
+ {
+  "suite": "whole",
+  "name": "file newline let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "  if (!text.endsWith(\"\\n\")) {\n    return [`${fileOf",
+    "  if (false) {\n    return [`${fileOf"
+   ]
+  ],
+  "expect": "refuses a file without its final newline"
+ },
+ {
+  "suite": "whole",
+  "name": "blank line let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "line === \"\" || /[\\t\\r]/",
+    "/[\\t\\r]/"
+   ]
+  ],
+  "expect": "refuses a blank line"
+ },
+ {
+  "suite": "whole",
+  "name": "name twice let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "...duplicates(names)\n",
+    "...duplicates([])\n"
+   ]
+  ],
+  "expect": "refuses a name written twice"
+ },
+ {
+  "suite": "whole",
+  "name": "name not run let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "expected.filter((name) => !names.includes(name))",
+    "expected.filter((name) => false)"
+   ]
+  ],
+  "expect": "refuses a name the part did not run"
+ },
+ {
+  "suite": "whole",
+  "name": "unlisted name let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "filter((name) => !expected.includes(name))",
+    "filter((name) => !expected.includes(name) && listed.has(name))"
+   ]
+  ],
+  "expect": "refuses a name the list does not hold"
+ },
+ {
+  "suite": "whole",
+  "name": "another part's name let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "filter((name) => !expected.includes(name))",
+    "filter((name) => !expected.includes(name) && !listed.has(name))"
+   ]
+  ],
+  "expect": "refuses a name in another part's file"
+ },
+ {
+  "suite": "whole",
+  "name": "list line let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "  if (entry === undefined) {\n    return [",
+    "  if (entry === undefined) {\n    return [].concat([]) || ["
+   ]
+  ],
+  "expect": "refuses a line that is not a part, a tab and a name"
+ },
+ {
+  "suite": "whole",
+  "name": "list part let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return parts.includes(entry.part)",
+    "return true || parts.includes(entry.part)"
+   ]
+  ],
+  "expect": "refuses a part outside 1 to 4"
+ },
+ {
+  "suite": "whole",
+  "name": "listed twice let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "...duplicates(entries.map((entry) => entry.name))",
+    "...duplicates([])"
+   ]
+  ],
+  "expect": "refuses a name listed twice"
+ },
+ {
+  "suite": "whole",
+  "name": "empty part let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    ".filter((part) => !entries.some((entry) => entry.part === part))",
+    ".filter((part) => false)"
+   ]
+  ],
+  "expect": "refuses a part the list gives no test"
+ },
+ {
+  "suite": "whole",
+  "name": "list newline let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "text === \"\" || text.endsWith(\"\\n\")",
+    "true"
+   ]
+  ],
+  "expect": "refuses a list without its final newline"
+ },
+ {
+  "suite": "whole",
+  "name": "two lines exchanged",
+  "edits": [
+   [
+    "test/fixtures/slow-tests.txt",
+    "1\tDomain.Extent, fitBelow » agrees with a brute-force search over offsets\n4\tDomain.Geometry arithmetic » rounds down to the greatest multiple at or below, at any size\n",
+    "4\tDomain.Geometry arithmetic » rounds down to the greatest multiple at or below, at any size\n1\tDomain.Extent, fitBelow » agrees with a brute-force search over offsets\n"
+   ]
+  ],
+  "expect": "reads the repository's list with no fault, sorted by name"
+ },
+ {
+  "suite": "whole",
+  "name": "always exit 0",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return findings.length === 0 ? 0 : 1",
+    "return 0"
+   ]
+  ],
+  "expect": "fails a directory with a part's file missing, exit 1"
+ },
+ {
+  "suite": "whole",
+  "name": "always exit 1",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return findings.length === 0 ? 0 : 1",
+    "return 1"
+   ]
+  ],
+  "expect": "passes a directory with every part's file, exit 0"
+ }
+]
