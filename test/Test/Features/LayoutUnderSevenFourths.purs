@@ -18,7 +18,7 @@ import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), maybe)
 import Data.Traversable (traverse)
 import Domain.Diagram (Diagram)
-import Domain.Geometry (Point(..), Units, toBigInt)
+import Domain.Geometry (Point(..), Units, toBigInt, fromInt)
 import Domain.Primitive (Drawing, Label, Segment)
 import Effect (Effect)
 import Effect.Class (liftEffect)
@@ -64,6 +64,13 @@ layoutUnderSevenFourthsSpec = describe "G4e crossing at seven fourths" do
         read ← liftEffect (sentences [ "C15" ])
         map (\diagram → diagram >>= chinaBeforeOther style) read
           `shouldEqual` [ Right true ]
+  -- Before G4e the lines under "China" and "period" lay 10601 and 13401
+  -- below the sentence's line, "China" below "other".
+  it "hangs C15's 'China' and 'period' less deep than before G4e"
+    $ deferred \_ → withGaramond (garamondSettings unit) \_ style → do
+        read ← liftEffect (sentences [ "C15" ])
+        map (\diagram → diagram >>= shallowerThanBefore style) read
+          `shouldEqual` [ Right { china: true, period: true } ]
 
 -- | The first alternative's diagram of each sentence: from the Phase 2
 -- | corpus, or, for an ID starting with H, from the held-out analyses.
@@ -103,6 +110,22 @@ chinaBeforeOther style diagram = do
   line ← found "China's line" (lineUnder drawing china)
   slant ← found "other's slant" (slantBeside drawing other)
   pure (endsBefore (rightEnd line) (heightOf line) slant)
+
+-- | Whether the level lines under "China" and "period" lie less far down
+-- | than before G4e.
+shallowerThanBefore
+  ∷ Style → Diagram → Either String { china ∷ Boolean, period ∷ Boolean }
+shallowerThanBefore style diagram = do
+  drawing ← laidOut style diagram
+  china ← heightUnder drawing "China"
+  period ← heightUnder drawing "period"
+  pure { china: china < fromInt 10601, period: period < fromInt 13401 }
+
+-- | The height of the level line under the label.
+heightUnder ∷ Drawing → String → Either String Units
+heightUnder drawing text = do
+  label ← found ("the label " <> text) (labelIn drawing text)
+  heightOf <$> found ("the line of " <> text) (lineUnder drawing label)
 
 -- | The value, or a failure that names what is missing.
 found ∷ ∀ a. String → Maybe a → Either String a
