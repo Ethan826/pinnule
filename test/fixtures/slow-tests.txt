@@ -1,0 +1,135 @@
+4	Domain.Curve » gives a strictly convex envelope holding the same squares
+1	Domain.Curve » holds a square of the stroke's width around each sample
+3	Domain.Curve » holds every sample in the centerline bounds, each side met
+1	Domain.Extent, fitBelow » agrees with a brute-force search over offsets
+4	Domain.Geometry arithmetic » rounds down to the greatest multiple at or below, at any size
+4	Domain.Geometry arithmetic » rounds up to the least multiple at or above, at any size
+4	Domain.Geometry » Box » has an associative Semigroup
+1	Domain.Geometry » Box » holds both boxes
+2	Domain.Geometry » Box » is commutative
+3	Domain.Geometry » Box » is idempotent
+1	Domain.Geometry » Box » reaches its greatest corner from its least by its width and height
+1	Domain.Geometry » Point and Offset » displacing by the offset between two points reaches the second
+3	Domain.Geometry » Point and Offset » displacing twice is displacing by the sum
+4	Domain.Geometry » Point and Offset » offsets have a lawful Monoid
+3	Domain.Geometry » Point and Offset » the offset from a point to itself is empty
+3	Domain.Geometry » Units » has a lawful Semigroup and Monoid
+4	Domain.Geometry » Units » negates exactly
+3	Domain.Geometry » Units » the generator reaches past 2^53 in both directions
+1	Domain.Primitive » mkDirection » accepts every other pair and keeps it
+4	Domain.Primitive » segmentBounds » does not depend on the order of the ends
+2	Domain.Shear and Domain.Fragment, moving the reserved » a moved fragment's pending anchors move, their clauses stay
+1	Domain.Shear and Domain.Fragment, moving the reserved » a moved fragment's ports move by the offset
+2	Domain.Shear and Domain.Fragment, moving the reserved » a moved fragment's shelf moves by 15411760 dx - 9081930 dy
+2	Domain.Shear and Domain.Fragment, moving the reserved » lowering by dy shifts the shelf and the rays by -33 dy / 56 in u
+3	Domain.Shear and Domain.Fragment, moving the reserved » lowering by whole bands shifts the shelf by the move, not bands
+4	Domain.Shear and Domain.Fragment, moving the reserved » moves ray starts by 15411760 dx - 9081930 dy in u and 15411760 dy in y
+4	Domain.Shear and Domain.Fragment, moving the reserved » moving twice is moving once by the sum
+1	Domain.Shear and Domain.Fragment, moving the reserved » overlaying keeps every member of each, in order
+2	Domain.Shear and Domain.Fragment, moving the reserved » sheared lengths have a lawful Semigroup and Monoid
+1	Domain.Shear and Domain.Fragment, moving the reserved » shifting along x moves u by 15411760 dx alone
+2	Domain.Shear, each allowed connector slope » level moves change u by their whole length
+3	Domain.Shear, each allowed connector slope » reach matches the corners of the stroke
+2	Domain.Shear, each allowed connector slope » shear keeps u along the slope
+4	Domain.Shear, each allowed connector slope » whole points and scaled corners agree
+2	Exact dual simplex » agrees with rational vertices
+2	Exact dual simplex » uses lawful exact rational arithmetic
+1	Features.Compare, generated » a verb's first word replaced gives exactly its path
+2	Features.Compare, generated » an analysis has no differences from itself
+1	Features.FromDependencies, generated » decodes and maps every damaged text to a value or a failure
+2	Features.FromDependencies, generated » maps every generated tree to a valid analysis or a refusal
+4	Features.FromDependencies, generated » maps every tree with redrawn heads to a valid analysis or a refusal
+3	Features.FromDependencies, generated » the trees reach both an analysis and a refusal
+4	Features.FromDependencies, the round trip » maps each printed analysis back to itself
+3	Features.FromDependencies, the round trip » the generator emits every feature required
+2	Features.Layout geometry » slantDisplacement » uses the first whole step of (33, 56) covering the span
+2	Features.Layout geometry » text boxes » a slanted box holds the corners rotated by the printed angle
+1	Features.Layout geometry » text boxes » a slanted box holds the exact corners, for any advance and start
+4	Features.Layout, a compound object's rise in place » hangs its junction deep enough for its rise where it is drawn
+1	Features.Layout, a compound object's rise in place » measures a greater exact rise for the generated compound objects
+4	Features.Layout, a fork's spacings » Features.Layout, a fork's stack » stacks closing conjuncts at the least even lattice depth
+1	Features.Layout, a fork's spacings » Features.Layout, a fork's stack » stacks each conjunct at the least offset its margins allow
+4	Features.Layout, a fork's spacings » Features.Layout, a fork's stack » takes the first equal gap that clears all three pairs and floors
+4	Features.Layout, coordinated phrases' depth by brute force » draws the small cases as the slow scan does, none clearing higher
+2	Features.Layout, coordinated phrases' depth by brute force » finds none clearing near the chosen steps in EB Garamond
+2	Features.Layout, coordinated phrases' depth by brute force » finds none clearing near the chosen steps, the fixed metric
+2	Features.Layout, coordinated phrases' depth by brute force » finds none near it in generated five-conjunct analyses
+1	Features.Layout, coordinated phrases' depth by brute force » finds none near the chosen step in generated analyses
+2	Features.Layout, coordinated phrases' depth by brute force » hangs a lowered phrase's nested coordination below all where drawn
+4	Features.Layout, coordinated phrases' depth by brute force » hangs it below all where drawn in EB Garamond
+3	Features.Layout, generated complements » bounds and clearance hold in EB Garamond
+3	Features.Layout, generated complements » bounds and clearance hold with the fixed metric
+4	Features.Layout, generated complements » generates every form of complement
+1	Features.Layout, generated compound appositives » counts a dropped joiner whose text another shares
+2	Features.Layout, generated compound appositives » does not use a level word to count a fork joiner
+3	Features.Layout, generated compound appositives » draws each whole and faultless in EB Garamond
+1	Features.Layout, generated compound appositives » draws each whole and faultless with the fixed metric
+1	Features.Layout, generated compound appositives » emits every host, count and sharing, read back
+2	Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold in EB Garamond
+2	Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold with the fixed metric
+4	Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold, forced, fixed metric inked
+4	Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold, forced, in EB Garamond
+2	Features.Layout, generated coordinated modifiers » draws two dashed lines in every generated analysis
+2	Features.Layout, generated coordinated modifiers » forces every feature into every forced analysis
+2	Features.Layout, generated coordinated modifiers » reports each kind of overlap planted, forced
+3	Features.Layout, generated coordinated modifiers, work bounded » lays out each analysis of up to 25 words within bounds, EB Garamond
+2	Features.Layout, generated coordinated modifiers, work bounded » lays out each analysis of up to 25 words within bounds, fixed metric
+3	Features.Layout, generated coordinated modifiers, work bounded » lays out each of the largest analyses within bounds, EB Garamond
+4	Features.Layout, generated coordinated modifiers, work bounded » lays out each of the largest analyses within bounds, fixed metric
+4	Features.Layout, generated forks » bounds and clearance hold in EB Garamond
+3	Features.Layout, generated forks » bounds and clearance hold with the fixed metric
+4	Features.Layout, generated forks » every many-conjunct analysis has a subject of five or more
+4	Features.Layout, generated forks » reads the opening joiner's x beside a nested correlative
+3	Features.Layout, generated legs » bounds and clearance hold in EB Garamond
+4	Features.Layout, generated legs » bounds and clearance hold over diagrams of every role
+3	Features.Layout, generated legs » bounds and clearance hold with the fixed metric
+3	Features.Layout, generated legs » every boundary analysis reaches four levels and three dependents
+4	Features.Layout, generated names and appositives » bounds and clearance hold in EB Garamond
+3	Features.Layout, generated names and appositives » bounds and clearance hold with the fixed metric
+2	Features.Layout, generated names and appositives » every boundary analysis holds each construct at its limit
+4	Features.Layout, generated phrases » bounds and clearance hold in EB Garamond
+3	Features.Layout, generated phrases » bounds and clearance hold with the fixed metric
+3	Features.Layout, generated phrases » every boundary analysis is four phrases deep, both adverbs at each
+3	Features.Layout, generated phrases » keeps the R13 fixed-metric phrase witness
+2	Features.Layout, generated relative clauses » checks every form, each drawn and faultless
+2	Features.Layout, generated relative clauses » draws every input in EB Garamond, faultless
+4	Features.Layout, generated relative clauses » draws every input with the fixed metric, faultless
+1	Features.Layout, generated relative clauses » draws the sets of three fixed seeds, both metrics
+2	Features.Layout, generated relative clauses » keeps a long clause clear in EB Garamond
+2	Features.Layout, generated relative clauses » keeps a long clause on a one-word subject clear
+1	Features.Layout, generated relative clauses » round-trips every input through JSON and check
+2	Features.Layout, generated relative clauses » shows each P3-T02c form's geometry, both metrics
+4	Features.Layout, generated » bounds and clearance hold in EB Garamond, over generated analyses
+3	Features.Layout, generated » bounds and clearance hold in EB Garamond, with long words
+2	Features.Layout, generated » bounds hold every required box, over generated analyses
+3	Features.Layout, generated » bounds hold with words of up to 30 code points
+4	Features.Layout, generated » clearance holds with words of up to 30 code points
+3	Features.Layout, generated » no stroke crosses a text box and no text boxes overlap
+2	Features.Layout, generated » the long diagrams put every role on baselines, dividers and slants
+3	Features.Layout, generated, with descenders » coordinated modifiers clear the descenders
+3	Features.Layout, generated, with descenders » forks' lines clear their descenders
+1	Features.Layout, generated, with descenders » keeps the R13 phrase descender witness
+2	Features.Layout, generated, with descenders » phrases clear the descenders on their lines
+3	Features.Layout, joined phrases traded up » takes the least score on generated groups, as the scorer does
+3	Features.Layout, joined phrases traded up, laid out » draws generated groups where the unpruned scorer does
+1	Features.Layout, joined phrases traded up, laid out » draws the named groups where the unpruned scorer does
+4	Features.Layout, the depth scan's measurements » measures 401 times with a coordination nested, band height 401
+3	Features.Layout, the depth scan's measurements » measures 50 times with a coordination nested, band height 400
+4	Features.Layout, the depth scan's measurements » measures a compound object 401 times, its rise among them, at 401
+3	Features.Layout, the depth scan's measurements » measures a compound object 50 times, its rise among them, at 400
+4	Features.Layout, the depth scan's measurements » measures each precision 401 times at a band height of 401
+2	Features.Layout, the depth scan's measurements » measures each precision 50 times at a band height of 400
+2	Features.Layout.Connector, generated » places every clause uncrossed, on the lattice, anchor to port
+2	Features.Layout.Connector, generated » the generator reaches two depths, three clauses, a slant under
+1	Features.Notation, generated » draws each word once, in its slot and order, with dividers
+3	Features.Validate, generated » accepts every generated analysis and keeps it
+3	Features.Validate, generated » removes each word of a tree that has three words or more
+2	Features.Validate, generated » reports the missing word when any one word leaves the tree
+1	Features.Validate, generated » reports the surplus word when the tree gains any one word
+3	Features.Validate, generated » the generator reaches every shape of the slice
+3	Features.Validate, generated » the one-word edits reach every kind
+4	Format.Json, the decoding applicative » is a lawful Functor, Apply and Applicative
+4	Shortest line, generated » matches exhaustive widths and offsets
+1	Shortest line, generated » matches exhaustive widths with an empty middle band
+4	slanted text for each allowed slope » bounds hold exact corners and rotated ink
+4	slanted text for each allowed slope » has the exact four corners in order
