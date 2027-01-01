@@ -66,7 +66,7 @@ import JS.BigInt (BigInt)
 import Test.Analyses (adverb, analysisOf, clauseOf, phrase, validated, verb)
 import Test.Compounds (conjunction)
 import Test.CoordinatedAnalyses (verbsCoordinated)
-import Test.CoordinatedScanAnalyses (corridor, smallCases)
+import Test.CoordinatedScanAnalyses (corridor, pastPeriodCases)
 import Test.Deferred (deferred)
 import Test.DrawingShapes (segmentsOf)
 import Test.GaramondLayout (garamondSettings, withGaramond)
@@ -93,11 +93,11 @@ layoutCoordinatedDepthSpec =
       withGaramond (garamondSettings unit) \_ style →
         for_ loweredInGaramond (least style)
   where
-  lowered = [ corridor ] <> Array.take 1 smallCases
+  lowered = [ corridor ] <> Array.take 1 pastPeriodCases
   -- G4e: in EB Garamond the corridor and the small cases with "apples"
   -- now hang at their own step, a wider gap costing less than the fall
   -- they saved; the two with "pineapples" are still lowered.
-  loweredInGaramond = Array.drop 2 smallCases
+  loweredInGaramond = Array.drop 2 pastPeriodCases
 
 -- | The fixed metric's style, or a failure, the check run when the test
 -- | runs.

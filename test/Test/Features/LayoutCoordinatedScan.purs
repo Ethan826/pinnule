@@ -34,7 +34,7 @@ import Effect.Aff (Aff)
 import Features.Layout.Style (Style)
 import Test.CoordinatedContext (hangingOf)
 import Test.CoordinatedScan (laidOf, scanFaultsAt, scanSpans)
-import Test.CoordinatedScanAnalyses (joinedPhrases, smallCases, wandered)
+import Test.CoordinatedScanAnalyses (joinedPhrases, pastPeriodCases, wandered)
 import Test.CoordinationsIn (onlyCoordination)
 import Test.Deferred (deferred)
 import Test.LayoutFixtures (referenceStyle)
@@ -72,7 +72,7 @@ layoutCoordinatedScanSpec =
     it "scans each small case past a band period and within the bound" do
       withFixed \style → either fail
         (\found → found `shouldEqual` map (_ { within = true }) found)
-        (traverse (smallSpans style) smallCases)
+        (traverse (smallSpans style) pastPeriodCases)
   where
   pastPeriods = map (_ > 2 * periodSteps)
   farDown = joinedPhrases "and" "upon" "pineapples" "underneath" "us"

@@ -17,7 +17,9 @@
 -- |   figure below the junction: the figure clears the moved word.
 -- | - The junction found from a floor, for a plain object, a fork and a
 -- |   compound appositive: the step the search found before G4e, kept
--- |   here. Read from the moved word, the search finds others.
+-- |   here. While the move is capped at s - b, a search read from the
+-- |   moved word finds these same steps (coordinator's ruling R16), so
+-- |   this pins the search's result, not which place it reads.
 module Test.Features.LayoutPrepositionClear
   ( layoutPrepositionClearSpec
   ) where

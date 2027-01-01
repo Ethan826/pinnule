@@ -412,8 +412,10 @@ modified word's line and continues a little below the horizontal leaving
 it to the right. The word starts at least 1.7 tall letters down the
 slant and ends at least 1.3 before the object's line; on a longer slant
 it stands about midway, as in the *Key* (medians 2.06 and 1.70), moving
-down by half the extra steps, rounded down, but never below where it
-clears the object's line and words whatever is drawn. A preposition with
+down by the lesser of half the steps past the least, rounded down, and
+the steps past the one at which it clears the object's line and words
+whatever is drawn; so it keeps at least the clearance it has at that
+step. A preposition with
 an adverb of its own keeps its word at the least (G4e). Joined phrases
 stand further apart where that saves at least as much height as it adds
 width (G4e, p. 45 s. 15). The object words and the group of modifier attachments

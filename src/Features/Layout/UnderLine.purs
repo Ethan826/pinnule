@@ -125,10 +125,11 @@ crossingWidths under =
 
 -- | The skip, on widths: whether, the way given, the bound on the
 -- | crossing line's width, if found, refuses it against the line kept at
--- | the width given.
-refusedByBound ∷ Way → Units → Maybe Units → Boolean
+-- | the width given. The bound is asked for only by the shortcuts, so
+-- | that plainly it is never solved.
+refusedByBound ∷ Way → Units → (Unit → Maybe Units) → Boolean
 refusedByBound way kept bound =
-  way == Shortcuts && maybe false (skipsAt kept) bound
+  way == Shortcuts && maybe false (skipsAt kept) (bound unit)
 
 -- | The final choice, on lines of any kind measured by the function
 -- | given: the crossing line, if the line kept is more than seven fourths
@@ -176,7 +177,7 @@ crossingTried under withinStretch remeasured kept =
 boundRefuses ∷ Under → Solved → Boolean
 boundRefuses under kept = refusedByBound under.line.measure.way
   (solvedWidth kept)
-  (crossingBound under)
+  (\_ → crossingBound under)
 
 -- | The candidate, if it is strictly shorter than the line kept.
 shorterOf ∷ Solved → Solved → Solved

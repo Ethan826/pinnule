@@ -24,6 +24,7 @@ import Effect.Class (liftEffect)
 import Features.Layout.Branch (lineMeasure)
 import Features.Layout.LineMeasure (Way(..))
 import Features.Layout.UnderLine (chosenBy, refusedByBound)
+import Partial.Unsafe (unsafeCrashWith)
 import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -211,16 +212,18 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
 
 -- | Against a crossing line, or its bound, 200 wide, the line kept at the
 -- | width given: whether the line's skip refuses it by the shortcuts and
--- | plainly, and the width of the line its final choice draws.
+-- | plainly, and the width of the line its final choice draws. Plainly
+-- | the bound must never be asked for: asking crashes the test.
 throughBoth
   ∷ Units → { skipped ∷ Boolean, plainly ∷ Boolean, taken ∷ Units }
 throughBoth kept =
-  { skipped: refusedByBound Shortcuts kept (Just crossing)
-  , plainly: refusedByBound Plainly kept (Just crossing)
+  { skipped: refusedByBound Shortcuts kept (\_ → Just crossing)
+  , plainly: refusedByBound Plainly kept neverAsked
   , taken: chosenBy identity kept crossing
   }
   where
   crossing = fromInt 200
+  neverAsked _ = unsafeCrashWith "the bound was asked for plainly"
 
 -- | Whether the line's phrases stand otherwise than on today's line.
 moves ∷ Diagram → Either String Boolean

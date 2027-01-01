@@ -35,7 +35,7 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Features.Layout.Style (Style)
 import Test.CoordinatedAnalysisGenerators (genCoordinated)
-import Test.CoordinatedScanAnalyses (corridor, smallCases, wandered)
+import Test.CoordinatedScanAnalyses (corridor, pastPeriodCases, wandered)
 import Test.CoordinationsIn (allCoordinations)
 import Test.Deferred (deferred)
 import Test.LayoutFixtures (referenceStyle)
@@ -80,7 +80,7 @@ layoutCoordinatedTradeGroups =
       ]
   }
   where
-  named = [ corridor, wandered ] <> smallCases
+  named = [ corridor, wandered ] <> pastPeriodCases
 
 -- | The trade's step and the scorer's on one generated script.
 agreeing ∷ Gen Result
