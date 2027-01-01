@@ -1,6 +1,8 @@
 # CI-3: mutants, timing and drawings, run by hand on GitHub
 
-Approved by the owner, 2027-01-01, as one of three tasks run in this order: the slow tier
+The owner approved the CI task as one task (dfb5cea) and its split in three, 2027-01-01. Points
+that differ from the approved text and that the owner has settled are marked with that date.
+The three run in this order: the slow tier
 (CI-1), the landing script (CI-2), the workflows run by hand (CI-3). The Claude steps may cost
 $40 for all three together; past that the coordinator stops and asks. Claude implements and
 corrects, Codex reviews first and holds the gate.
@@ -42,10 +44,13 @@ one runner. After one unmeasured pass, each analysis runs six times for each com
 
 - The time is the process's own user and system processor time, which it reports on exit.
 - Each commit's figure is the median, less the median of starting the program and drawing
-  nothing. A base figure under 0.1 s counts as 0.1 s, since smaller ones were noise in G4e.
+  nothing. A base figure under 0.1 s counts as 0.1 s, since smaller ones were noise in G4e
+  (owner, 2027-01-01).
 - An analysis fails if the new figure is more than the limit times the base figure.
 - Each analysis must end with the same status in every run of both commits. If not, it fails.
 - Reading no analysis is a failure.
+- The script's header says that it misses any slowdown below the limit, and, for a base figure
+  under 0.1 s, any below the limit times 0.1 s.
 
 ## Drawings
 
@@ -54,10 +59,13 @@ The input is a base commit. The analyses are all those either commit has, in the
 folder, since it gives several files.
 
 - It lists the drawings that differ, and uploads both versions of each.
-- These are failures: an analysis that only one commit has, one that fails to draw in either, a
-  file that only one gives, and no analysis at all. A difference alone is only reported.
-- It can also run `npm run gallery` on the new commit and upload what it writes, since agents
-  no longer run that command on the owner's machine.
+- These are failures: an analysis that only one commit has, one that only one commit draws, a
+  file that only one gives, and no analysis at all. An analysis that both commits refuse, as
+  `DS11` is meant to be, must be refused in the same words, or that is a failure too. A difference alone is only
+  reported.
+- It can also run `npm run gallery` on the new commit and upload what it writes, since nobody
+  runs that command on the owner's machine now. (The coordinator added this at the split. The
+  owner is to settle it before CI-3 opens.)
 
 ## Tests
 
@@ -68,7 +76,7 @@ folder, since it gives several files.
 | A missing, doubled or extra result fails the final job | the results counted only when present |
 | Timing, on scripted samples: just past the limit fails, just under passes | the commits exchanged; the mean for the median; the first pass counted; the start not taken off; an analysis left out |
 | An analysis whose status differs in one run fails | the status ignored |
-| An analysis or a file on one side only, in each direction; a failed drawing; no analyses | two failed drawings read as the same |
+| An analysis or a file on one side only, in each direction; a drawing that only one commit refuses; two refusals in different words; the same refusal in both let through; no analyses | every refusal read as the same; every refusal read as a failure |
 | A changed drawing is listed, with both versions | only the new one kept |
 
 ## After the handoff, by the coordinator on GitHub
@@ -84,6 +92,10 @@ triggers are removed before the commit that lands, and each is started once by h
   to GitHub and returns the failures, with their messages.
 - A reviewer reads the results from GitHub, recorded as rulings, and runs nothing.
 - Never push. Never edit AGENTS.md; the coordinator does.
+- The coordinator pushes each step's tree with the `check` job alone first, which takes three
+  minutes, and starts the other jobs once it passes.
+- No test here can be watched to fail before its code exists. The mutants run on GitHub stand in
+  for that. One counts as caught only if the named test fails on its own assertion.
 - Keep every existing gate as strict as it is: no allowlist, skipped test or lower floor.
 - List in the handoff, for each new test, one change to the code that should make it fail. The
   coordinator runs these on GitHub and records the assertion that caught each.

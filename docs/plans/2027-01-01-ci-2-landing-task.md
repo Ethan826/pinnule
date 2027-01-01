@@ -1,6 +1,8 @@
 # CI-2: a landing script and a pre-push hook
 
-Approved by the owner, 2027-01-01, as one of three tasks run in this order: the slow tier
+The owner approved the CI task as one task (dfb5cea) and its split in three, 2027-01-01. Points
+that differ from the approved text and that the owner has settled are marked with that date.
+The three run in this order: the slow tier
 (CI-1), the landing script (CI-2), the workflows run by hand (CI-3). The Claude steps may cost
 $40 for all three together; past that the coordinator stops and asks. Claude implements and
 corrects, Codex reviews first and holds the gate.
@@ -11,7 +13,8 @@ Needs CI-1 on `main` first, for the names of its jobs.
 
 Nothing but the coordinator's memory now stops a commit from landing without a green run or a
 second reader. Add a script that lands a commit only when both are shown, and a `pre-push` hook
-that makes the same checks on any push to `main` (owner, 2027-01-01).
+that makes the same checks on any push to `main`, and runs the denylist on a push to any branch
+(owner, 2027-01-01).
 
 ## The checks
 
@@ -24,7 +27,9 @@ One module makes them, for the script and the hook alike. Each names what it fou
 3. **CI.** Of the runs of `ci.yml` whose head is this same commit, count those started by a push to a
    `ci/` branch. At least one has passed, with exactly the seven jobs of CI-1, each once and
    each `success`. None has failed, in any attempt: a rerun that passes does not clear a red
-   attempt. None is still running. A canceled run counts neither way. Every page of GitHub's
+   attempt. None is still running, and none was canceled (owner, 2027-01-01): `ci.yml` cancels a
+   run when its branch is pushed again, and a job may have failed before that. Every page of
+   GitHub's
    answer is read, and an answer that cannot be read is a refusal.
 4. **Second reader.** The record below exists for this same commit.
 
@@ -51,7 +56,9 @@ it says so, exits with failure, and prints the command that finishes the job.
 
 `.githooks/pre-push` reads every line git gives it. For each that updates `refs/heads/main`, on
 any remote, it checks the commit being pushed, whatever local `main` is, and it refuses a
-deletion. Other branches pass untouched.
+deletion. For any other branch it makes check 2 alone, on every commit beyond `origin/main`
+(owner, 2027-01-01). On that day eight throwaway commits made with `git commit-tree`, which runs
+no hook, reached GitHub without it. They were clean.
 
 ## Provenance
 
@@ -80,10 +87,10 @@ is tested with its complete message, and passes once its one defect is removed.
 | A commit that meets all four lands, and both `main`s move | a script that refuses everything |
 | Each broken condition alone is refused, and neither `main` moves | the push before the checks |
 | Denylisted text in a middle commit, and in a middle message, with a clean tip and a clean checkout | only the tip, or only the checkout, searched |
-| No run; a run on another commit; a run started by hand; a red first attempt under a green second; an older red run on the second page; a job missing, extra, doubled or skipped; an unreadable answer | the newest run alone read |
+| No run; a run on another commit; a run started by hand; a canceled run beside a green one; a red first attempt under a green second; an older red run on the second page; a job missing, extra, doubled or skipped; an unreadable answer | the newest run alone read |
 | A report on another commit, with two verdicts, or with the verdict only quoted in its text; a report changed after it was recorded; a note on the parent; each missing option | the note's presence alone checked |
 | Local `main` diverged; GitHub's `main` moved after the fetch; the local update failing after the push | success reported in the last case |
-| The hook: `main` as the second ref; a source other than local `main`; a deletion; another remote; a `ci/` branch let through | only the first line read |
+| The hook: `main` as the second ref; a source other than local `main`; a deletion; another remote; a clean `ci/` branch let through; a `ci/` branch with denylisted text in a middle commit, or in a message, refused | only the first line read; only `main` checked |
 
 ## After the handoff, by the coordinator
 
@@ -96,6 +103,10 @@ Run everything on GitHub, update AGENTS.md, and land this task with its own scri
   to GitHub and returns the failures, with their messages.
 - A reviewer reads the results from GitHub, recorded as rulings, and runs nothing.
 - Never push. Never edit AGENTS.md; the coordinator does.
+- The coordinator pushes each step's tree with the `check` job alone first, which takes three
+  minutes, and starts the other jobs once it passes.
+- No test here can be watched to fail before its code exists. The mutants run on GitHub stand in
+  for that. One counts as caught only if the named test fails on its own assertion.
 - Keep every existing gate as strict as it is: no allowlist, skipped test or lower floor.
 - List in the handoff, for each new test, one change to the code that should make it fail. The
   coordinator runs these on GitHub and records the assertion that caught each.

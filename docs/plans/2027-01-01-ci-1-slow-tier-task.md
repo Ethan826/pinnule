@@ -89,6 +89,9 @@ tests would become reachable from the fast tier and the tier gate would fail.
 - `check`, both tiers and the seven jobs on a `ci/` branch, three times. Each part must finish
   within 20 minutes each time, or the assignment goes back (owner, 2027-01-01; it was 16
   until a slow runner took 17).
+- The approved task also sent the assignment back if the four parts' times added up to over 15
+  percent more than the undivided run's. The owner dropped that on 2027-01-01. The four jobs
+  took 2934 s together and the undivided job 2872 s, on different runners.
 - Three trials that must turn `slow-whole` or a part red: a test deleted from `Test.Tier.Slow`,
   a part's upload removed, and a part that fails.
 - The coordinator updates AGENTS.md, "Landing through CI", with the new jobs.

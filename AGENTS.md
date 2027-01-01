@@ -72,7 +72,10 @@ in bulk. No test is too small to count. An agent in a tarlatan session
 writes the code and its tests and runs neither; the coordinator pushes the
 result to a `ci/` branch and returns what fails. These stay local: reading
 and editing, `npm run format`, `npm run denylist`, and cropping the scans
-and setting them beside drawings to look at.
+and setting them beside drawings to look at. `.claude/settings.json` denies
+these commands to every Claude session here, the coordinator's included. It
+reads a command as typed, so a script that runs one gets past it, and it
+does not bind Codex.
 
 The tests have two tiers (P2-T04e): `npm run test`, the fast tier, and
 `npm run test:slow`. `verify` runs both. Run `npm run format` before a
