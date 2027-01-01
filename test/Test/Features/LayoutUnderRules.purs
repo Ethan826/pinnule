@@ -19,10 +19,12 @@ import Domain.Diagram
   , Role(..)
   , Sides(..)
   )
-import Domain.Geometry (fromInt)
+import Domain.Geometry (Units, fromInt)
 import Effect.Class (liftEffect)
 import Features.Layout.Branch (lineMeasure)
-import Features.Layout.UnderLine (crossesAt)
+import Features.Layout.LineMeasure (Way(..))
+import Features.Layout.UnderLine (chosenBy, refusedByBound)
+import Partial.Unsafe (unsafeCrashWith)
 import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -91,12 +93,16 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
           predicate
       )
       `shouldEqual` Right true
-  it "does not cross at one and a half times, and crosses one unit past"
+  -- 350 against 200 is exactly 7/4: the line's skip refuses the crossing
+  -- line and its final choice keeps the line; one unit more, neither
+  -- does. 3/2 in either would cross at 350. Plainly nothing is skipped.
+  it "does not cross at seven fourths, and crosses one unit past"
     $ deferred \_ →
-        [ crossesAt (fromInt 300) (fromInt 200)
-        , crossesAt (fromInt 301) (fromInt 200)
-        ]
-          `shouldEqual` [ false, true ]
+        map throughBoth [ fromInt 350, fromInt 351 ]
+          `shouldEqual`
+            [ { skipped: true, plainly: false, taken: fromInt 350 }
+            , { skipped: false, plainly: false, taken: fromInt 200 }
+            ]
   -- The phrase's own step is 2; steps 4 and 5 lie inside the open
   -- interval from 1 to 4 steps below it.
   it "tries a step at either end of a blocked interval, and none inside"
@@ -125,12 +131,14 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     $ deferred \_ →
         blockedBothWays [ 3, 4 ]
           `shouldEqual` { exact: [ false, false ], bands: [ true, false ] }
-  -- Ten fewer than before G4d's shortcuts (66, 77, 101), and two more
-  -- fewer nested, where the bound skips a clause line's crossing.
+  -- Before G4d's shortcuts, 66, 77 and 101. Two fewer than by 3:2 here:
+  -- the line kept is 6401 wide and the crossing line's bound 4160, which
+  -- passes 3:2 and fails 7:4, so the crossing is skipped (G4e); nested,
+  -- the bound skips a clause line's crossing by either.
   it "counts the words measured for one line" do
     counted ← liftEffect
       (countedDrawing (subjectLine (Plain (slotWith "s" pair)) predicate))
-    counted `shouldEqual` { outcome: "drawn", calls: 56 }
+    counted `shouldEqual` { outcome: "drawn", calls: 54 }
   -- A slot holding a clause is never measured again, so the clauses
   -- around the line that moves add only their own words.
   it "counts the words measured for a line nested three clauses deep" do
@@ -143,8 +151,9 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
       counted `shouldEqual` { outcome: "drawn", calls: 89 }
   -- Without the blocked steps, the scan hangs "in" at each of them that
   -- what it surely draws there does not rule out; plainly, at each.
-  -- With them, plainly hangs it 5 times, as the shortcuts do: 8 before
-  -- the steps passed over by the bands (ruling R32).
+  -- With them, plainly hangs it 5 times: 8 before the steps passed over
+  -- by the bands (ruling R32). By the shortcuts once fewer, the line's
+  -- crossing skipped by its bound at 7:4, as in the count above (G4e).
   it "counts the hangs of the phrases on one line" do
     hangs ← liftEffect (countedHangs lineMeasure control)
     withoutBlocked ← liftEffect (countedHangs (unblocked lineMeasure) control)
@@ -152,8 +161,8 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     plainUnblocked ← liftEffect
       (countedHangs (unblocked (plainly lineMeasure)) control)
     { hangs, withoutBlocked, plain, plainUnblocked } `shouldEqual`
-      { hangs: { outcome: "planned", calls: 5 }
-      , withoutBlocked: { outcome: "planned", calls: 12 }
+      { hangs: { outcome: "planned", calls: 4 }
+      , withoutBlocked: { outcome: "planned", calls: 11 }
       , plain: { outcome: "planned", calls: 5 }
       , plainUnblocked: { outcome: "planned", calls: 47 }
       }
@@ -200,6 +209,21 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   holding inner = (slotWith "s" []) { clauses = [ relativeOf inner ] }
   ownBlocked = { after: fromInt (-1), before: fromInt 2 }
   allBlocked = { after: fromInt (-1), before: fromInt 9 }
+
+-- | Against a crossing line, or its bound, 200 wide, the line kept at the
+-- | width given: whether the line's skip refuses it by the shortcuts and
+-- | plainly, and the width of the line its final choice draws. Plainly
+-- | the bound must never be asked for: asking crashes the test.
+throughBoth
+  ∷ Units → { skipped ∷ Boolean, plainly ∷ Boolean, taken ∷ Units }
+throughBoth kept =
+  { skipped: refusedByBound Shortcuts kept (\_ → Just crossing)
+  , plainly: refusedByBound Plainly kept neverAsked
+  , taken: chosenBy identity kept crossing
+  }
+  where
+  crossing = fromInt 200
+  neverAsked _ = unsafeCrashWith "the bound was asked for plainly"
 
 -- | Whether the line's phrases stand otherwise than on today's line.
 moves ∷ Diagram → Either String Boolean

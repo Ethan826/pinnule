@@ -206,8 +206,11 @@ within a stretch nearly always (*Key* p. 45 s. 12, "period" under
 14, p. 57 s. 15 under; p. 45 s. 12 and 15, p. 50 s. 11, p. 55 s. 2
 level), across an object's tick too (p. 58, p. 109). Pinnule passes a
 phrase under within its stretch wherever that shortens the line, and
-across dividers only where the line would otherwise be more than one
-and a half times as long, every phrase of the line or none (G4d). Each
+across dividers only where the line would otherwise be more than 7/4 as
+long, every phrase of the line or none (G4d; 7/4 in place of 3/2 since
+G4e, which keeps C25 and H06 level and passes C10, C14 and H10 under,
+as the print does, and keeps C09 level where the print passes it
+under). Each
 phrase is hung with its object a band below what stands in its way,
 then raised to the first step of its junction at which it fits clear
 of everything to its right below the line: later branches, forks and
@@ -406,7 +409,17 @@ horizontal line representing the principal word. Under the latter are
 drawn the lines which represent the modifiers of the principal word." The
 preposition is written along the slant; the slant descends from the
 modified word's line and continues a little below the horizontal leaving
-it to the right. The object words and the group of modifier attachments
+it to the right. The word starts at least 1.7 tall letters down the
+slant and ends at least 1.3 before the object's line; on a longer slant
+it stands about midway, as in the *Key* (medians 2.06 and 1.70), moving
+down by the lesser of half the steps past the least, rounded down, and
+the steps past the one at which it clears the object's line and words
+whatever is drawn; so it keeps at least the clearance it has at that
+step. It never moves up: where the object's line is no further down than
+that step, the word stays where it was. A preposition with
+an adverb of its own keeps its word at the least (G4e). Joined phrases
+stand further apart where that saves more height than it adds width, and
+stay as they were where the two are equal (G4e, p. 45 s. 15). The object words and the group of modifier attachments
 are centered on the horizontal (Key pp. 42–44, G2c); a group that must
 move to clear a descender moves to the nearer side (G4c). One adverb of the
 whole phrase hangs from two light solid strokes meeting below and to

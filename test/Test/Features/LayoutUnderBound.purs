@@ -6,9 +6,12 @@
 -- | crossing. The skip itself is counted on H09's stand-in
 -- | (`Test.Features.LayoutUnderWork`).
 module Test.Features.LayoutUnderBound
-  ( layoutUnderBoundSpec
+  ( Crossed
+  , layoutUnderBoundSpec
   , widthsIn
   , corpusDiagram
+  , crossedOf
+  , heldOut
   ) where
 
 import Prelude
@@ -56,7 +59,7 @@ import Test.UnderMeasures (countingHangs, plainly)
 type Summary = { failed ∷ Int, bounded ∷ Int, unbounded ∷ Int, over ∷ Int }
 
 -- | Of a line that crosses: whether the bound is no more than the
--- | crossing line's width, whether it passes 3:2, and whether the line
+-- | crossing line's width, whether it passes 7:4, and whether the line
 -- | drawn is the crossing line.
 type Crossed = { below ∷ Boolean, passes ∷ Boolean, crossed ∷ Boolean }
 
@@ -69,14 +72,12 @@ layoutUnderBoundSpec = describe "G4d the bound on crossing" do
   it "draws each generated line as plainly, where no attempt is skipped"
     $ deferred \_ →
         map (differingIn generated) (fixedStyle unit) `shouldEqual` Right 0
-  -- What holds on H09 today, not what ruling R30 asks: the bound, which
-  -- leaves the phrase out, passes 3:2, so the crossing attempt is not
-  -- skipped, and is then refused. Skipped, the phrase would never be
-  -- hung, since moving within its stretch never moves the last of its
-  -- slot. The attempt hangs "of the Trojan war" 4 times, by the
-  -- shortcuts as plainly: 40 and 41 before the steps passed over by the
-  -- bands (ruling R32), each of which failed by the bands alone.
-  it "bounds H09's crossing line below its width, too low to skip it"
+  -- The bound leaves the phrase out. On H09 it passed 3:2, so that the
+  -- crossing attempt was made and then refused; it fails 7:4 (G4e), so
+  -- the attempt is skipped and its phrase never hung, where plainly "of
+  -- the Trojan war" is hung 4 times: 41 before the steps passed over by
+  -- the bands (ruling R32), each of which failed by the bands alone.
+  it "bounds H09's crossing line below its width, and skips it"
     $ deferred \_ → withGaramond (garamondSettings unit) \_ style → do
         found ← liftEffect (heldOut "H09")
         hangs ← liftEffect (countedHangsIn style lineMeasure found)
@@ -87,11 +88,19 @@ layoutUnderBoundSpec = describe "G4d the bound on crossing" do
         , same: found >>= sameBothWays style
         }
           `shouldEqual`
-            { hangs: { outcome: "planned", calls: 4 }
+            { hangs: { outcome: "planned", calls: 0 }
             , plain: { outcome: "planned", calls: 4 }
-            , refused: Right (Just { below: true, refuses: false })
+            , refused: Right (Just { below: true, refuses: true })
             , same: Right true
             }
+  -- The line kept is 14185 wide, the bound 7586 and the crossing line
+  -- 8325: the bound passes 7:4, so the attempt is made, and the crossing
+  -- line, which would pass 3:2, is refused.
+  it "bounds a line's crossing below its width, too low to skip it"
+    $ deferred \_ →
+        map (crossedOnLine tooLow) (fixedStyle unit)
+          `shouldEqual` Right
+            (Right { below: true, passes: true, crossed: false })
   it "lets C10 and C14 cross, their bound passing and below their width"
     $ deferred \_ → withGaramond (garamondSettings unit) \_ style → do
         corpus ← liftEffect sharedCorpus
@@ -113,6 +122,13 @@ generated = do
   where
   lineOf subject verb object = subjectLine (Plain (slotWith "s" subject))
     (Array.cons (Plain (slotWith "v" verb)) object)
+
+-- | "in xxxx" before "v" with "on y" and "o" with two modifiers.
+tooLow ∷ Diagram
+tooLow = subjectLine (Plain (slotWith "s" [ phrase "in" "xxxx" ]))
+  [ Plain (slotWith "v" [ phrase "on" "y" ])
+  , Plain (slotWith "o" [ slant "p", slant "q" ])
+  ]
 
 -- | The widths the tests read for each line, in the style given.
 widthsOfAll ∷ Array Diagram → Style → Array (Either String Widths)
@@ -169,7 +185,7 @@ sameBothWays style diagram = (==) <$> plannedIn lineMeasure
   plannedIn measuring = plannedStyled style measuring (const []) diagram
 
 -- | Whether the bound is no more than the crossing line's width, and
--- | whether it already fails 3:2 against the line kept, if both are
+-- | whether it already fails 7:4 against the line kept, if both are
 -- | found.
 boundRefuses ∷ Widths → Maybe { below ∷ Boolean, refuses ∷ Boolean }
 boundRefuses widths = refusing <$> widths.bound <*> widths.crossing
@@ -179,8 +195,12 @@ boundRefuses widths = refusing <$> widths.bound <*> widths.crossing
 
 -- | Of the corpus line with the ID, as `Crossed` says.
 crossedIn ∷ Style → Array CorpusFile → String → Either String Crossed
-crossedIn style corpus id = do
-  diagram ← corpusDiagram corpus id
+crossedIn style corpus id =
+  corpusDiagram corpus id >>= flip crossedOnLine style
+
+-- | Of the line, as `Crossed` says.
+crossedOnLine ∷ Diagram → Style → Either String Crossed
+crossedOnLine diagram style = do
   widths ← widthsIn style diagram
   plan ← plannedStyled style lineMeasure (const []) diagram
   pure (crossedOf widths plan)

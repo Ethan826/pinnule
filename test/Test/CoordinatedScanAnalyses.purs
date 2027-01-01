@@ -8,6 +8,7 @@ module Test.CoordinatedScanAnalyses
   ( corridor
   , wandered
   , smallCases
+  , pastPeriodCases
   , joinedPhrases
   ) where
 
@@ -70,13 +71,28 @@ wandered = analysisOf sentence [] clause
 -- | The four-letter first prepositions start their own step lower than
 -- | the three-letter ones, so their second preposition is longer, that
 -- | their scans still run past a band period now that the last phrase
--- | hangs from the line itself (G4b).
+-- | hangs from the line itself (G4b). These are the slow tier's brute
+-- | force's inputs (`Test.Features.LayoutCoordinatedOracles`), as before
+-- | G4e.
 smallCases ∷ Array Analysis
 smallCases =
   [ twoPhrases "for" "apples" "beside" "me"
   , twoPhrases "off" "apples" "around" "us"
   , twoPhrases "into" "apples" "alongside" "me"
   , twoPhrases "upon" "apples" "underneath" "us"
+  ]
+
+-- | The small cases whose first phrase is still lowered, and whose scans
+-- | still run past a band period, since G4e: with "apples" the
+-- | four-letter ones now hang at their own step, a wider gap costing less
+-- | than the fall it saves (`Features.Layout.CoordinationTrade`), so
+-- | their first object is "pineapples" here.
+pastPeriodCases ∷ Array Analysis
+pastPeriodCases =
+  [ twoPhrases "for" "apples" "beside" "me"
+  , twoPhrases "off" "apples" "around" "us"
+  , twoPhrases "into" "pineapples" "alongside" "me"
+  , twoPhrases "upon" "pineapples" "underneath" "us"
   ]
 
 -- | "I sat" with the two phrases given, "and" between them.

@@ -8,6 +8,7 @@ module Features.Layout.Slant
   , slantDisplacement
   , slantAt
   , slantWord
+  , slantWordLowered
   , lineFragment
   , wordFragment
   , wordBoxAt
@@ -67,12 +68,8 @@ type SlantAnchor = { attachment ∷ Point, role ∷ Role, support ∷ Support }
 
 -- | Enough whole steps along the modifier slant to cover a span.
 slantDisplacement ∷ Units → Offset
-slantDisplacement span = Offset
-  { x: times modifierDimensions.run steps
-  , y: times modifierDimensions.fall steps
-  }
-  where
-  steps = divideRoundingUp span modifierDimensions.length
+slantDisplacement span =
+  stepsDown (divideRoundingUp span modifierDimensions.length)
 
 -- | A slant and its word, measured at the size given, placed as given.
 slantAt
@@ -94,10 +91,18 @@ slantAt style anchor reach word size =
 -- | phrase's preposition, whose slant is drawn as one line with its
 -- | horizontal (`Features.Layout.Phrase`).
 slantWord ∷ Style → SlantAnchor → String → TextSize → Fragment
-slantWord style anchor word size = wordFragment style anchors start size word
+slantWord style anchor = slantWordLowered style anchor mempty
+
+-- | The word `slantWord` gives, the steps given further down its slant,
+-- | its anchors still at the attachment (G4e,
+-- | `Features.Layout.PrepositionPlace`).
+slantWordLowered
+  ∷ Style → SlantAnchor → Units → String → TextSize → Fragment
+slantWordLowered style anchor steps word size =
+  wordFragment style anchors start size word
   where
   anchors = anchorsAt anchor.attachment
-  start = wordStart style PrepositionWord anchor
+  start = displace (wordStart style PrepositionWord anchor) (stepsDown steps)
 
 -- | The box `slantAt` gives the word of a slant attached at the point.
 wordBoxAt ∷ Style → SlantWord → SlantAnchor → TextSize → Box
@@ -169,3 +174,10 @@ anchorsAt point =
 wordStart ∷ Style → SlantWord → SlantAnchor → Point
 wordStart style kind anchor = displace anchor.attachment
   (wordOffset style anchor.role anchor.support kind)
+
+-- | `steps` whole steps down the modifier slant.
+stepsDown ∷ Units → Offset
+stepsDown steps = Offset
+  { x: times modifierDimensions.run steps
+  , y: times modifierDimensions.fall steps
+  }

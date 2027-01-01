@@ -7,7 +7,7 @@
 -- | phrase inside an object do not. A line whose subject has no phrase
 -- | still crosses an object's tick with three after the first. Each
 -- | line's control differs from it in that alone, and every line, kept
--- | or not, would cross by 3:2 alone. The fixed metric at 1600, and C15
+-- | or not, would cross by 7:4 alone. The fixed metric at 1600, and C15
 -- | in EB Garamond.
 module Test.Features.LayoutUnderLayers (layoutUnderLayersSpec) where
 
@@ -44,7 +44,7 @@ import Test.UnderFixtures
   )
 import Test.UnderMeasures (plainly)
 
--- | Of a line: whether its crossing line passes 3:2 against the line
+-- | Of a line: whether its crossing line passes 7:4 against the line
 -- | kept before crossing, and which of the two is drawn: "crossing",
 -- | "kept" or "neither".
 type Layered = { passes ∷ Boolean, drawn ∷ String }
@@ -195,7 +195,7 @@ verbLine subject = subjectLine (Plain (slotWith "s" subject))
   ]
 
 onY ∷ Branch
-onY = phrase "on" (power "y" 4)
+onY = phrase "on" (power "y" 8)
 
 atZ ∷ Branch
 atZ = phrase "at" "z"

@@ -78,7 +78,8 @@ import Features.Layout.PhraseParts
 import Features.Layout.PhraseRigid (rigidWith)
 import Features.Layout.PhraseSearch (searchedParts)
 import Features.Layout.Precision (Precision)
-import Features.Layout.Slant (SlantWord(..), slantWord)
+import Features.Layout.PrepositionPlace (placedWord)
+import Features.Layout.Slant (SlantWord(..))
 import Features.Layout.Slot (SlotParts)
 import Features.Layout.Style (Style, sizeOf)
 import Features.Layout.TextBox (TextSize)
@@ -103,8 +104,9 @@ type Measures =
 type Fixed = Settled (object ∷ MeasuredObject)
 
 -- | Whether the phrase has no adverb of its own, and what its
--- | preposition's word occupies wherever its junction is.
-type Known = { plain ∷ Boolean, centered ∷ Boolean, word ∷ Extent }
+-- | preposition's word occupies with its junction at a step.
+type Known =
+  { plain ∷ Boolean, centered ∷ Boolean, word ∷ Units → Extent }
 
 -- | The phrase, in the role it hangs in, or the first failure in tree
 -- | order to lay it out.
@@ -153,15 +155,16 @@ readyPhrase measures style hanging phrase = do
   measurePart within = measures.slotAt within hanging.role
 
 -- | What is known of the phrase wherever its junction is: whether it has
--- | no adverb of its own, and what its preposition's word occupies.
+-- | no adverb of its own, and what its preposition's word occupies with
+-- | the junction at a step, as drawn there (G4e).
 knownOf ∷ Style → Hanging → PhraseBranch → TextSize → Known
 knownOf style hanging phrase size =
   { plain: Array.null phrase.phraseDependents
   , centered: isJust (centerableSlot phrase)
-  , word: word.extent
+  , word: wordAt
   }
   where
-  word = slantWord style hanging phrase.preposition size
+  wordAt steps = (placedWord style { hanging, phrase, size } steps).extent
 
 -- | The phrase hung from its search, lowered as asked, with the objects
 -- | measured so far; and what it surely draws hung from a step, if that

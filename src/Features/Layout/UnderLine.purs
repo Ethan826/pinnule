@@ -19,7 +19,8 @@
 -- | strictly shorter. If crossing would move any phrase further, the line
 -- | moved across dividers is tried whether or not that was taken, and
 -- | drawn only where the line kept so far would otherwise be more than
--- | one and a half times as long: all its phrases cross, or none does. A
+-- | seven fourths as long (G4e; 3/2 before): all its phrases cross, or
+-- | none does. A
 -- | candidate that fails to measure, or has no solution, leaves the line
 -- | kept so far. By the shortcuts (`Features.Layout.LineMeasure`, `Way`),
 -- | the attempt across dividers reuses the phrases the attempt within
@@ -36,23 +37,27 @@
 -- |
 -- | By the shortcuts too, the attempt across dividers is skipped, before
 -- | any phrase is hung low for it, where a bound from below on its
--- | finished width (`Features.Layout.UnderBound`) already fails 3:2
+-- | finished width (`Features.Layout.UnderBound`) already fails 7:4
 -- | against the line kept so far (ruling R30). The bound is never more
 -- | than that width, close line and all, for the reason given there, so
--- | if 2 x kept is no more than 3 x the bound, it is no more than 3 x
+-- | if 4 x kept is no more than 7 x the bound, it is no more than 7 x
 -- | the crossing line's width either, and that line would be refused:
--- | the skip refuses only what 3:2 would, and changes no drawing. It is
--- | no filter on the low solve (ruling R6). Plainly, the attempt is
--- | always made, as the tests compare.
+-- | the skip refuses only what 7:4 would, and changes no drawing. Both
+-- | the skip and the final choice ask `crossesAt`, the one comparison
+-- | (`Features.Layout.UnderRatio`).
+-- | It is no filter on the low solve (ruling R6). Plainly, the attempt
+-- | is always made, as the tests compare.
 -- |
 -- | A slot that holds a clause is never measured again, so the work
 -- | cannot multiply through nested clauses.
 module Features.Layout.UnderLine
   ( module Solve
+  , module Ratio
   , Widths
   , underLine
   , crossingWidths
-  , crossesAt
+  , refusedByBound
+  , chosenBy
   ) where
 
 import Prelude
@@ -61,7 +66,7 @@ import Data.Array as Array
 import Data.Either (either, hush)
 import Data.Foldable (any)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
-import Domain.Geometry (Units, times)
+import Domain.Geometry (Units)
 import Features.Layout.CloseLine (closerLine)
 import Features.Layout.LineMeasure (Way(..))
 import Features.Layout.LinePlacement (Solved, solvedWidth)
@@ -75,6 +80,8 @@ import Features.Layout.UnderLow
   , lowHung
   )
 import Features.Layout.UnderRaise (raisedSteps)
+import Features.Layout.UnderRatio (crossesAt, skipsAt, takesCrossingAt) as Ratio
+import Features.Layout.UnderRatio (skipsAt, takesCrossingAt)
 import Features.Layout.UnderSolve (Under) as Solve
 import Features.Layout.UnderSolve
   ( Remeasured
@@ -96,12 +103,6 @@ type Widths = { kept ∷ Units, bound ∷ Maybe Units, crossing ∷ Maybe Units 
 type StretchTried =
   { low ∷ Maybe Low, remeasured ∷ Remeasured, kept ∷ Solved }
 
--- | The line crossing dividers is drawn only where the line kept so far
--- | is more than this many halves of it: one and a half times as long
--- | (owner's ruling, G4d ruling 2).
-crossingHalves ∷ Int
-crossingHalves = 3
-
 -- | The line drawn: the one given, or a candidate that passes phrases
 -- | under the next and is taken.
 underLine ∷ Under → Solved → Solved
@@ -122,10 +123,21 @@ crossingWidths under =
   where
   within = withinStretches under (closerLine under.line under.ordinary)
 
--- | Whether a line kept at the first width gives way to one crossing at
--- | the second: twice the first more than three times the second.
-crossesAt ∷ Units → Units → Boolean
-crossesAt kept crossing = times 2 kept > times crossingHalves crossing
+-- | The skip, on widths: whether, the way given, the bound on the
+-- | crossing line's width, if found, refuses it against the line kept at
+-- | the width given. The bound is asked for only by the shortcuts, so
+-- | that plainly it is never solved.
+refusedByBound ∷ Way → Units → (Unit → Maybe Units) → Boolean
+refusedByBound way kept bound =
+  way == Shortcuts && maybe false (skipsAt kept) (bound unit)
+
+-- | The final choice, on lines of any kind measured by the function
+-- | given: the crossing line, if the line kept is more than seven fourths
+-- | as long.
+chosenBy ∷ ∀ line. (line → Units) → line → line → line
+chosenBy widthOf kept crossing
+  | takesCrossingAt (widthOf kept) (widthOf crossing) = crossing
+  | otherwise = kept
 
 -- | The attempt within stretches, and the line it leaves kept: its
 -- | candidate if strictly shorter than the line given.
@@ -139,7 +151,7 @@ withinStretches under given =
 
 -- | The line kept so far, at once where a subject's phrase would stand
 -- | in more than three layers, or the bound on the crossing line's width
--- | already fails 3:2; otherwise the line crossing is tried.
+-- | already fails 7:4; otherwise the line crossing is tried.
 crossedFrom ∷ Under → Maybe Low → Remeasured → Solved → Solved
 crossedFrom under withinStretch remeasured kept
   | layersRefuse under.parts (map _.divider under.line.dividers) = kept
@@ -160,12 +172,12 @@ crossingTried under withinStretch remeasured kept =
     (across >>= _.solved <<< candidate under remeasured)
 
 -- | Whether, by the shortcuts, the bound on the crossing line's finished
--- | width already fails 3:2 against the line kept, so that the crossing
+-- | width already fails 7:4 against the line kept, so that the crossing
 -- | line would be refused; never plainly.
 boundRefuses ∷ Under → Solved → Boolean
-boundRefuses under kept = under.line.measure.way == Shortcuts
-  && maybe false (not <<< crossesAt (solvedWidth kept))
-    (crossingBound under)
+boundRefuses under kept = refusedByBound under.line.measure.way
+  (solvedWidth kept)
+  (\_ → crossingBound under)
 
 -- | The candidate, if it is strictly shorter than the line kept.
 shorterOf ∷ Solved → Solved → Solved
@@ -173,12 +185,10 @@ shorterOf found kept
   | solvedWidth found < solvedWidth kept = found
   | otherwise = kept
 
--- | The crossing line, if the line kept is more than one and a half
--- | times as long.
+-- | The crossing line, if the line kept is more than seven fourths as
+-- | long.
 crossingOver ∷ Solved → Solved → Solved
-crossingOver kept crossing
-  | crossesAt (solvedWidth kept) (solvedWidth crossing) = crossing
-  | otherwise = kept
+crossingOver = chosenBy solvedWidth
 
 -- | Whether crossing hangs some phrase low that the stretch alone does
 -- | not, or deeper.

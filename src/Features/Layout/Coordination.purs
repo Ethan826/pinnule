@@ -31,6 +31,10 @@
 -- | step if so placed its extent clears theirs at the gap's width, and
 -- | otherwise at the first step of its junction after that at which it
 -- | does, every step tried in turn (`Features.Layout.CoordinationDepth`).
+-- | A phrase hung higher with a wider gap after it then takes that
+-- | hanging's place where the fall of its junction plus the gap is less;
+-- | on a tie the scan's hanging stays (G4e,
+-- | `Features.Layout.CoordinationTrade`).
 -- | The scan ends, at the latest, where the object lies a band and an
 -- | em / 16 below the lowest point of everything placed to its right.
 -- | Each conjunct is made ready once by the function the caller passes,

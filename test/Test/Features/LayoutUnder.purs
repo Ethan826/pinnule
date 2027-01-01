@@ -11,6 +11,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Foldable (or)
 import Data.Maybe (Maybe(..))
+import Data.Monoid (power)
 import Domain.Diagram (Diagram, Part(..), Role(..), Sides(..))
 import Domain.Geometry (fromInt)
 import Domain.Optimization.LineWidths (Location(..))
@@ -84,7 +85,7 @@ passingSpec = describe "G4d an earlier phrase passing under" do
   it "crosses the divider when moving within the stretch is not taken"
     $ deferred \_ →
         map2 crossed (planned crossing) (plannedToday crossing)
-          `shouldEqual` Right { deeper: true, thirdShorter: true }
+          `shouldEqual` Right { deeper: true, sevenFourths: true }
   -- Today's line takes its close line on both lines, so the line given
   -- is not the ordinary line; on the second, crossing fails too.
   it "keeps the line given when a candidate fails to measure"
@@ -102,14 +103,15 @@ passingSpec = describe "G4d an earlier phrase passing under" do
   it "passes a phrase under on a relative clause's line" $ deferred \_ →
     map stepsOfIn (drawnUnder (subjectLine (Plain holdingPair) predicate))
       `shouldEqual` map (_.junctions >>> Array.head) (planned within)
-  -- "in", the subject's last modifier, crosses the divider; refusing
-  -- the close line's start leaves the line wider.
+  -- "in", the subject's last modifier, crosses the divider under "qq";
+  -- refusing the close line's start leaves the line wider, 7253 for 4387.
   it "keeps a moved phrase's step in the first slot on the close line"
     $ deferred \_ →
         { closeTaken: map2 wider
-            (plannedWith refusingStart noRows crossing)
-            (planned crossing)
-        , kept: map2 deeperFirst (planned crossing) (plannedToday crossing)
+            (plannedWith refusingStart noRows underModifier)
+            (planned underModifier)
+        , kept: map2 deeperFirst (planned underModifier)
+            (plannedToday underModifier)
         }
           `shouldEqual` { closeTaken: Right true, kept: Right true }
   where
@@ -175,6 +177,12 @@ crossing = subjectLine (Plain (slotWith "s" [ phrase "in" "xxxxxxxxxxxx" ]))
   , Plain (slotWith "o" [ slant "p", slant "q", slant "r" ])
   ]
 
+-- | "in" on a word of 20 x's, crossing under the verb's one modifier.
+underModifier ∷ Diagram
+underModifier = subjectLine
+  (Plain (slotWith "s" [ phrase "in" (power "x" 20) ]))
+  [ Plain (slotWith "v" [ slant "qq" ]) ]
+
 -- | Whether the line planned refusing every measuring that lowers a
 -- | branch is today's, and narrower than the ordinary line.
 keptWhenRefused
@@ -200,10 +208,10 @@ deeperFirst found today =
   Array.index found.junctions 0 > Array.index today.junctions 0
 
 -- | Whether some phrase hangs deeper than today, and the line is less
--- | than two thirds as long.
-crossed ∷ Plan → Plan → { deeper ∷ Boolean, thirdShorter ∷ Boolean }
+-- | than four sevenths as long.
+crossed ∷ Plan → Plan → { deeper ∷ Boolean, sevenFourths ∷ Boolean }
 crossed found today =
   { deeper: or (Array.zipWith (>) found.junctions today.junctions)
-  , thirdShorter: BigInt.fromInt 3 * found.width < BigInt.fromInt 2 *
+  , sevenFourths: BigInt.fromInt 7 * found.width < BigInt.fromInt 4 *
       today.width
   }

@@ -59,7 +59,7 @@ layoutUnderWorkSpec = describe "G4d shortcuts" do
     $ deferred \_ →
         map bounded (fixedStyle unit) `shouldEqual` pure
           { checked: 1008, over: 0, ruling: 630 }
-  -- The bound on the line crossing fails 3:2, so "of war" is never hung
+  -- The bound on the line crossing fails 7:4, so "of war" is never hung
   -- and 51 words are measured, not 163 (`Features.Layout.UnderBound`);
   -- plainly, with no skip, at every free step: four, ten before R32.
   it "counts the hangs where a refused crossing is skipped by its bound" do
