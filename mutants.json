@@ -1,0 +1,372 @@
+[
+ {
+  "suite": "whole",
+  "name": "only failure refused, cancelled",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return result === \"success\"",
+    "return result !== \"failure\""
+   ]
+  ],
+  "expect": "refuses a part whose result is cancelled"
+ },
+ {
+  "suite": "whole",
+  "name": "only failure refused, skipped",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return result === \"success\"",
+    "return result !== \"failure\""
+   ]
+  ],
+  "expect": "refuses a part whose result is skipped"
+ },
+ {
+  "suite": "whole",
+  "name": "no result refused",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return result === \"success\"",
+    "return true || result === \"success\""
+   ]
+  ],
+  "expect": "refuses a part whose result is failure"
+ },
+ {
+  "suite": "whole",
+  "name": "part missing from needs",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return [`${job} is not among the jobs slow-whole needs`]",
+    "return []"
+   ]
+  ],
+  "expect": "refuses a part missing from needs"
+ },
+ {
+  "suite": "whole",
+  "name": "extra job let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "filter((job) => !jobs.includes(job))",
+    "filter((job) => false && !jobs.includes(job))"
+   ]
+  ],
+  "expect": "refuses a job in needs that is no part"
+ },
+ {
+  "suite": "whole",
+  "name": "array taken for an object",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "value !== null && !Array.isArray(value)",
+    "value !== null"
+   ]
+  ],
+  "expect": "refuses needs that is unset or not an object of jobs"
+ },
+ {
+  "suite": "whole",
+  "name": "missing file read as empty",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "if (text === undefined) return [`${jobOf(part)} wrote no",
+    "text ??= \"\"\n  if (false) return [`${jobOf(part)} wrote no"
+   ]
+  ],
+  "expect": "refuses a job's directory without its file"
+ },
+ {
+  "suite": "whole",
+  "name": "empty file let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "if (text === \"\") return",
+    "if (false) return"
+   ]
+  ],
+  "expect": "refuses an empty file"
+ },
+ {
+  "suite": "whole",
+  "name": "file newline let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "  if (!text.endsWith(\"\\n\")) {\n    return [`${fileOf",
+    "  if (false) {\n    return [`${fileOf"
+   ]
+  ],
+  "expect": "refuses a file without its final newline"
+ },
+ {
+  "suite": "whole",
+  "name": "blank line let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "line === \"\" || /[\\t\\r]/",
+    "/[\\t\\r]/"
+   ]
+  ],
+  "expect": "refuses a blank line"
+ },
+ {
+  "suite": "whole",
+  "name": "name twice let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "...duplicates(names)\n",
+    "...duplicates([])\n"
+   ]
+  ],
+  "expect": "refuses a name written twice"
+ },
+ {
+  "suite": "whole",
+  "name": "name not run let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "expected.filter((name) => !names.includes(name))",
+    "expected.filter((name) => false)"
+   ]
+  ],
+  "expect": "refuses a name the part did not run"
+ },
+ {
+  "suite": "whole",
+  "name": "unlisted name let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "filter((name) => !expected.includes(name))",
+    "filter((name) => !expected.includes(name) && listed.has(name))"
+   ]
+  ],
+  "expect": "refuses a name the list does not hold"
+ },
+ {
+  "suite": "whole",
+  "name": "another part's name let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "filter((name) => !expected.includes(name))",
+    "filter((name) => !expected.includes(name) && !listed.has(name))"
+   ]
+  ],
+  "expect": "refuses a name in another part's file"
+ },
+ {
+  "suite": "whole",
+  "name": "list line let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "  if (entry === undefined) {\n    return [",
+    "  if (entry === undefined) {\n    return [].concat([]) || ["
+   ]
+  ],
+  "expect": "refuses a line that is not a part, a tab and a name"
+ },
+ {
+  "suite": "whole",
+  "name": "list part let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return parts.includes(entry.part)",
+    "return true || parts.includes(entry.part)"
+   ]
+  ],
+  "expect": "refuses a part outside 1 to 4"
+ },
+ {
+  "suite": "whole",
+  "name": "listed twice let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "...duplicates(entries.map((entry) => entry.name))",
+    "...duplicates([])"
+   ]
+  ],
+  "expect": "refuses a name listed twice"
+ },
+ {
+  "suite": "whole",
+  "name": "empty part let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    ".filter((part) => !entries.some((entry) => entry.part === part))",
+    ".filter((part) => false)"
+   ]
+  ],
+  "expect": "refuses a part the list gives no test"
+ },
+ {
+  "suite": "whole",
+  "name": "list newline let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "text === \"\" || text.endsWith(\"\\n\")",
+    "true"
+   ]
+  ],
+  "expect": "refuses a list without its final newline"
+ },
+ {
+  "suite": "whole",
+  "name": "two lines exchanged",
+  "edits": [
+   [
+    "test/fixtures/slow-tests.txt",
+    "1\tDomain.Extent, fitBelow » agrees with a brute-force search over offsets\n4\tDomain.Geometry arithmetic » rounds down to the greatest multiple at or below, at any size\n",
+    "4\tDomain.Geometry arithmetic » rounds down to the greatest multiple at or below, at any size\n1\tDomain.Extent, fitBelow » agrees with a brute-force search over offsets\n"
+   ]
+  ],
+  "expect": "reads the repository's list with no fault, sorted by name"
+ },
+ {
+  "suite": "whole",
+  "name": "always exit 0",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return findings.length === 0 ? 0 : 1",
+    "return 0"
+   ]
+  ],
+  "expect": "fails a directory with a job's directory missing, exit 1"
+ },
+ {
+  "suite": "whole",
+  "name": "always exit 1",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "return findings.length === 0 ? 0 : 1",
+    "return 1"
+   ]
+  ],
+  "expect": "passes a directory with each job's directory and file, exit 0"
+ },
+ {
+  "suite": "whole",
+  "name": "missing directory read as empty",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "    return [`there is no directory ${job}, so ${job} uploaded nothing`]\n",
+    "    return fileFindings(part, undefined, entries)\n"
+   ]
+  ],
+  "expect": "refuses a job's directory that is missing"
+ },
+ {
+  "suite": "whole",
+  "name": "other names in a job's directory let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "      .filter((name) => name !== fileOf(part))\n",
+    "      .filter((name) => false)\n"
+   ]
+  ],
+  "expect": "refuses another part's file in a job's directory"
+ },
+ {
+  "suite": "whole",
+  "name": "only slow- names refused in a job's directory",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "      .filter((name) => name !== fileOf(part))\n",
+    "      .filter((name) => name !== fileOf(part) && name.startsWith(\"slow-\"))\n"
+   ]
+  ],
+  "expect": "refuses an extra file beside the right one"
+ },
+ {
+  "suite": "whole",
+  "name": "strays let through",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "    .filter((name) => !(jobs.includes(name) && isObject(tree[name])))\n",
+    "    .filter((name) => false)\n"
+   ]
+  ],
+  "expect": "refuses an extra directory or file beside the jobs' directories"
+ },
+ {
+  "suite": "whole",
+  "name": "files read from any job's directory: refuses two jobs that exchange",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "  const file = directory[fileOf(part)]\n",
+    "  const file = Object.values(globalThis.tree).find((d) =>\n    isObject(d) && fileOf(part) in d)?.[fileOf(part)]\n  directory = { [fileOf(part)]: file }\n"
+   ],
+   [
+    "scripts/slow-whole.mjs",
+    "  const { faults, entries } = readList(list)\n  if (faults.length > 0) return",
+    "  globalThis.tree = tree\n  const { faults, entries } = readList(list)\n  if (faults.length > 0) return"
+   ]
+  ],
+  "expect": "refuses two jobs that exchanged their parts and files"
+ },
+ {
+  "suite": "whole",
+  "name": "files read from any job's directory: fails a directory with two job",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "  const file = directory[fileOf(part)]\n",
+    "  const file = Object.values(globalThis.tree).find((d) =>\n    isObject(d) && fileOf(part) in d)?.[fileOf(part)]\n  directory = { [fileOf(part)]: file }\n"
+   ],
+   [
+    "scripts/slow-whole.mjs",
+    "  const { faults, entries } = readList(list)\n  if (faults.length > 0) return",
+    "  globalThis.tree = tree\n  const { faults, entries } = readList(list)\n  if (faults.length > 0) return"
+   ]
+  ],
+  "expect": "fails a directory with two jobs' files exchanged, exit 1"
+ },
+ {
+  "suite": "whole",
+  "name": "names not run let through, swap",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "expected.filter((name) => !names.includes(name))",
+    "expected.filter((name) => false)"
+   ]
+  ],
+  "expect": "refuses two jobs that exchanged their parts, not their files' names"
+ },
+ {
+  "suite": "whole",
+  "name": "directories not read",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    ": readFileSync(path, \"utf8\")]",
+    ": readFileSync(path, \"utf8\")].map((v) => isObject(v) ? {} : v)"
+   ]
+  ],
+  "expect": "passes a directory with each job's directory and file, exit 0"
+ }
+]
