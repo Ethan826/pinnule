@@ -13,7 +13,7 @@ letter.
 | Construct | This design said | The print, and the rule now |
 |---|---|---|
 | Compound sentence | a slanted connector with a label | a stepped dashed line, "not slanting" (HL p. 134; pp. 91 to 97) |
-| Adverb clause | the connector lands at the right end of the verb's line | it lands at the start of the verb in about 28 of 39 clauses, else at the end; the end is used only where the start does not fit |
+| Adverb clause | the connector lands at the right end of the verb's line | at the start of the verb in 38 clauses, its end in 11 and the complement in 6, on pp. 80 to 86 and 94 to 97 (listed under "Ports and anchors"); the end is used only where the start does not fit, and the complement where the clause compares an adjective |
 | Clause of an adverb ("so cold that") | not covered | a dashed leg from the adverb's slant, then the connector (pp. 80 to 82, 95) |
 | Participle | a break between slanted and level letters | the letters turn one by one around the corner (pp. 59 to 61) |
 | Gerund | the participle's break rule | the word breaks before "ing", with a hyphen |
@@ -24,9 +24,9 @@ letter.
 | Coordinated relatives; two clauses under one connective; an adverb clause with a compound sentence | refused | drawn as printed (p. 94 s. 3; p. 96 s. 10; p. 94 s. 5) |
 
 The owner settled the choices the print left open on 2026-12-29, and added
-the phrase as complement on 2026-12-31. Two
+the phrase as complement and the landing at a complement on 2026-12-31. Two
 procedures are not designed yet: placing a clause under a stepped connector,
-and landing a connector at a verb's start. Each needs its own procedure and
+and landing a connector at a verb's start or a complement's. Each needs its own procedure and
 adversarial review before its task is drafted.
 
 ## Intent
@@ -415,7 +415,28 @@ clauses, a **label** ("because", "when").
 
 - **An adverb clause's port** is at the start of its verb, just right of
   the subject divider, or at the verb's end where the start does not fit.
-  The rest of this list describes relative clauses. Where their connectors
+  - Where the clause compares an adjective ("as good as he was great", "heavier
+    than iron"), the port is at the complement instead, because the connecting
+    word modifies that adjective (HL p. 112: "*Than* modifies *heavy*
+    (understood)"). It stands just right of the slanted divider, or at the
+    complement's end where that does not fit (owner, 2026-12-31). A comparison
+    of an adverb keeps the verb ("faster than", p. 95 s. 7).
+  - The count, sentence by sentence (2026-12-31; L is a lesson where a page
+    holds two):
+    - start of the verb: p. 80 s. 2, 4, 5, 6, 7, 9; p. 81 s. 14, 17 and L64
+      s. 1, 2; p. 82 s. 3, 4, 5, 8, 9, 10; p. 83 s. 11, 14 and L65 s. 1, 2;
+      p. 84 s. 5, 7, 8; p. 85 s. 10 to 13; p. 86 s. 14; p. 94 s. 5, 6; p. 95
+      s. 7 (twice), 8; p. 96 s. 10; p. 97 s. 11 (four times);
+    - end of the verb: p. 80 s. 8; p. 81 s. 19; p. 82 s. 7; p. 83 s. 12, 13,
+      15; p. 84 s. 3, 4, 6; p. 85 s. 9; p. 96 s. 9;
+    - complement, before its word: p. 80 s. 10, 11; p. 81 s. 16, 18; after it:
+      p. 81 s. 13, 15.
+  - The corpus rows beside their originals: D46 (HL p. 110), D47 (HL p. 114),
+    D49 (p. 81 L64 s. 1) and D50 (p. 83 L65 s. 1) land at the start, and D48
+    (HL p. 112) at the complement. D51 is an exception: p. 96 s. 9 lands at
+    the end of "eats", where this rule may take the start. P3-T08's task shows
+    the owner both.
+- The rest of this list describes relative clauses. Where their connectors
   land is corrected by task G5 (`2026-12-16-print-geometry-design.md`).
 - **The port** is the right end of the line that holds the relative word,
   as on HL p. 103. Inside its own clause, that line is
@@ -433,15 +454,16 @@ clauses, a **label** ("because", "when").
   wide in u as the label needs. Tranche 8 (the first labeled connector)
   extends the oracle to labeled connectors before it lands. (R2-10.)
 - **Uniqueness.** A relative clause has one relative word (the grammar
-  invariant). An adverb clause's port is at its verb, or on the merged
+  invariant). An adverb clause's port is at its verb or complement, or on the merged
   segment when its predicate is compound (p. 82 s. 5). Where one
   connective governs two clauses, the connector goes to the first, and a
   stepped line joins the second to it (p. 96 s. 10). (R2-12.)
 - **A clause that belongs to an adverb** ("so", "as", "more", "there") hangs
   from that adverb's slant: a level dashed leg runs left from the slant,
   and the connector goes down from the leg's end (p. 81 s. 14). A clause
-  after a comparative adjective leaves the adjective's own line
-  (p. 81 s. 18).
+  after a comparative adjective leaves the adjective's own line where it
+  stands on one (p. 81 s. 13 and 18), and hangs from its slant by the same
+  leg where it stands on a slant (p. 81 s. 16, "a higher degree").
 
 ### Rays, the shelf, and where pending clauses stop
 

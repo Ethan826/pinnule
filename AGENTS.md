@@ -52,6 +52,15 @@ passes. The repository is public, so whatever a `ci/` branch holds is
 published. Agents in a tarlatan session never push; they run the tests
 below.
 
+Before anything lands on `main`, documents included, the coordinator has a
+fresh agent read the work, as the `retrospective` skill's "The second reader"
+describes, and tells the owner its verdict. For a change to a drawing rule,
+the reader also gets the scans and the coordinator's notes, and the
+coordinator sets each corpus sentence the rule governs beside its original and
+shows the owner every exception. If the verdict is FAILURE STANDS, the
+coordinator checks the evidence and talks to the owner before landing (owner,
+2026-12-31).
+
 The tests have two tiers (P2-T04e): run `npm run test`, the fast tier,
 while iterating and once per mutant; run `npm run test:slow` once before
 a handoff and report its result. `verify` runs both.
