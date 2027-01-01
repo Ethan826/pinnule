@@ -1,0 +1,28 @@
+name: mutants
+
+# Throwaway, on a ci/ branch only, never on main: each mutant of mutants.json
+# alone on its own runner, killed only if its named spec fails.
+on:
+  push:
+    branches: ["ci/mutants-**"]
+
+permissions:
+  contents: read
+
+jobs:
+  mutant:
+    name: ${{ matrix.index }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.6.0
+      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
+      - run: node scripts/build.mjs
+      - run: node mutant.mjs ${{ matrix.index }}

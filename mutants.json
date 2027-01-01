@@ -1,0 +1,248 @@
+[
+ {
+  "name": "control",
+  "expect": "",
+  "edits": []
+ },
+ {
+  "name": "half rounded up",
+  "expect": "moves half of s - c",
+  "edits": [
+   {
+    "file": "src/Features/Layout/PrepositionPlace.purs",
+    "from": "half = divideRoundingDown",
+    "to": "half = divideRoundingUp"
+   }
+  ]
+ },
+ {
+  "name": "cap left out",
+  "expect": "stays above b",
+  "edits": [
+   {
+    "file": "src/Features/Layout/PrepositionPlace.purs",
+    "from": "max mempty (min half clear)",
+    "to": "max mempty half"
+   }
+  ]
+ },
+ {
+  "name": "all of s - c",
+  "expect": "moves half of s - c",
+  "edits": [
+   {
+    "file": "src/Features/Layout/PrepositionPlace.purs",
+    "from": "half = divideRoundingDown (below (carryingSteps style anchor size)) 2",
+    "to": "half = below (carryingSteps style anchor size)"
+   }
+  ]
+ },
+ {
+  "name": "adverb fields confused",
+  "expect": "holds the word of a preposition",
+  "edits": [
+   {
+    "file": "src/Features/Layout/PrepositionPlace.purs",
+    "from": "placing.phrase.dependents",
+    "to": "placing.phrase.phraseDependents"
+   }
+  ]
+ },
+ {
+  "name": "known part at the old place",
+  "expect": "a part holding it as drawn",
+  "edits": [
+   {
+    "file": "src/Features/Layout/Phrase.purs",
+    "from": "(placedWord style { hanging, phrase, size } steps).extent",
+    "to": "(placedWord style { hanging, phrase, size } mempty).extent"
+   }
+  ]
+ },
+ {
+  "name": "search reads the moved word",
+  "expect": "finds the junction it found",
+  "edits": [
+   {
+    "file": "src/Features/Layout/PhraseParts.purs",
+    "from": "word = searchedWord style parts",
+    "to": "word = drawnWord style parts"
+   }
+  ]
+ },
+ {
+  "name": "whole-phrase figure from the old place",
+  "expect": "hangs an adverb of the whole phrase",
+  "edits": [
+   {
+    "file": "src/Features/Layout/AdverbOffset.purs",
+    "from": "word = drawnWord style parts",
+    "to": "word = drawnWord style (parts { steps = mempty })"
+   }
+  ]
+ },
+ {
+  "name": "bound > for >=",
+  "expect": "passes a request whose bound",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationTrade.purs",
+    "from": ">= scan.best.score",
+    "to": "> scan.best.score"
+   }
+  ]
+ },
+ {
+  "name": "equal replaces",
+  "expect": "keeps the settled hanging against an equal",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationTrade.purs",
+    "from": "found.score < scan.best.score",
+    "to": "found.score <= scan.best.score"
+   }
+  ]
+ },
+ {
+  "name": "gap doubled",
+  "expect": "takes the first of two equal",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationTrade.purs",
+    "from": "<> gaps.gapOf fragment",
+    "to": "<> gaps.gapOf fragment <> gaps.gapOf fragment"
+   }
+  ]
+ },
+ {
+  "name": "own step hung again",
+  "expect": "passes a request whose bound",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationTrade.purs",
+    "from": "  | scan.step == stepOf trading.own = reusedWeighed trading trading.own scan\n",
+    "to": ""
+   }
+  ]
+ },
+ {
+  "name": "settled request hung again",
+  "expect": "reuses the settled hanging",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationTrade.purs",
+    "from": "  | Just scan.step == trading.settled.request =\n      reusedWeighed trading trading.settled.fragment scan\n",
+    "to": ""
+   }
+  ]
+ },
+ {
+  "name": "ratio 3:2",
+  "expect": "does not cross at seven fourths",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRatio.purs",
+    "from": "crossingQuarters = 7",
+    "to": "crossingQuarters = 3"
+   },
+   {
+    "file": "src/Features/Layout/UnderRatio.purs",
+    "from": "quarters = 4\n",
+    "to": "quarters = 2\n"
+   }
+  ]
+ },
+ {
+  "name": "ratio >=",
+  "expect": "does not cross at seven fourths",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderRatio.purs",
+    "from": "times quarters kept >",
+    "to": "times quarters kept >="
+   }
+  ]
+ },
+ {
+  "name": "skip bypasses the ratio",
+  "expect": "does not cross at seven fourths",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderLine.purs",
+    "from": "maybe false (skipsAt kept) bound",
+    "to": "maybe false (\\least -> not (kept <> kept > least <> least <> least)) bound"
+   }
+  ]
+ },
+ {
+  "name": "choice bypasses the ratio",
+  "expect": "does not cross at seven fourths",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderLine.purs",
+    "from": "  | takesCrossingAt (widthOf kept) (widthOf crossing) = crossing",
+    "to": "  | widthOf kept <> widthOf kept > widthOf crossing <> widthOf crossing <> widthOf crossing = crossing"
+   }
+  ]
+ },
+ {
+  "name": "layer count left out",
+  "expect": "keeps C15 level by its count",
+  "edits": [
+   {
+    "file": "src/Features/Layout/UnderLine.purs",
+    "from": "  | layersRefuse under.parts (map _.divider under.line.dividers) = kept\n",
+    "to": ""
+   }
+  ]
+ },
+ {
+  "name": "no trade",
+  "expect": "less deep than before",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationPlacing.purs",
+    "from": "import Features.Layout.CoordinationTrade (tradedPhrase)",
+    "to": "import Features.Layout.CoordinationDepth (clearestPhrase)"
+   },
+   {
+    "file": "src/Features/Layout/CoordinationPlacing.purs",
+    "from": "<$> tradedPhrase",
+    "to": "<$> clearestPhrase"
+   }
+  ]
+ },
+ {
+  "name": "label a step lower",
+  "expect": "starts the label where it did",
+  "edits": [
+   {
+    "file": "src/Features/Layout/Slant.purs",
+    "from": "(stepsDown steps)",
+    "to": "(stepsDown (steps <> divideRoundingUp size.ascent 1000000))"
+   }
+  ]
+ },
+ {
+  "name": "scored at the step asked",
+  "expect": "scores a request where it lands",
+  "edits": [
+   {
+    "file": "src/Features/Layout/CoordinationTrade.purs",
+    "from": "  found = bestOf trading.gaps kept.value\n",
+    "to": "  found = { fragment: kept.value, score: fallOf scan.step <> trading.gaps.gapOf kept.value }\n"
+   }
+  ]
+ },
+ {
+  "name": "objects fitted beside the old place",
+  "expect": "clears a fork's words",
+  "edits": [
+   {
+    "file": "src/Features/Layout/PhraseParts.purs",
+    "from": "  word = drawnWord style parts\n\n-- | The preposition's word where it stood",
+    "to": "  word = searchedWord style parts\n\n-- | The preposition's word where it stood"
+   }
+  ]
+ }
+]
