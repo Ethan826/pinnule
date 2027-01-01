@@ -129,13 +129,14 @@ farBelow context bound = bound
 settledOf ∷ Found → Hung
 settledOf found
   | found.own.gap <= found.least = found.own
-  | otherwise = fromMaybe earliestOrBound
-      (Array.find atLeast found.requests)
-  where
-  atLeast hung = hung.gap <= found.least
-  noWider hung = hung.gap <= found.deepest.gap
-  earliestOrBound = fromMaybe found.deepest
-    (Array.find noWider (Array.cons found.own found.requests))
+  | otherwise =
+      fromMaybe earliestOrBound
+        (Array.find atLeast found.requests)
+      where
+      atLeast hung = hung.gap <= found.least
+      noWider hung = hung.gap <= found.deepest.gap
+      earliestOrBound = fromMaybe found.deepest
+        (Array.find noWider (Array.cons found.own found.requests))
 
 -- | The first of least score among the settled hanging and the phrase
 -- | hung from each step from its own to the settled one's, the last left

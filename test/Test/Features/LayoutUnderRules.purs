@@ -130,12 +130,14 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     $ deferred \_ →
         blockedBothWays [ 3, 4 ]
           `shouldEqual` { exact: [ false, false ], bands: [ true, false ] }
-  -- Ten fewer than before G4d's shortcuts (66, 77, 101), and two more
-  -- fewer nested, where the bound skips a clause line's crossing.
+  -- Before G4d's shortcuts, 66, 77 and 101. Two fewer than by 3:2 here:
+  -- the line kept is 6401 wide and the crossing line's bound 4160, which
+  -- passes 3:2 and fails 7:4, so the crossing is skipped (G4e); nested,
+  -- the bound skips a clause line's crossing by either.
   it "counts the words measured for one line" do
     counted ← liftEffect
       (countedDrawing (subjectLine (Plain (slotWith "s" pair)) predicate))
-    counted `shouldEqual` { outcome: "drawn", calls: 56 }
+    counted `shouldEqual` { outcome: "drawn", calls: 54 }
   -- A slot holding a clause is never measured again, so the clauses
   -- around the line that moves add only their own words.
   it "counts the words measured for a line nested three clauses deep" do
@@ -148,8 +150,9 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
       counted `shouldEqual` { outcome: "drawn", calls: 89 }
   -- Without the blocked steps, the scan hangs "in" at each of them that
   -- what it surely draws there does not rule out; plainly, at each.
-  -- With them, plainly hangs it 5 times, as the shortcuts do: 8 before
-  -- the steps passed over by the bands (ruling R32).
+  -- With them, plainly hangs it 5 times: 8 before the steps passed over
+  -- by the bands (ruling R32). By the shortcuts once fewer, the line's
+  -- crossing skipped by its bound at 7:4, as in the count above (G4e).
   it "counts the hangs of the phrases on one line" do
     hangs ← liftEffect (countedHangs lineMeasure control)
     withoutBlocked ← liftEffect (countedHangs (unblocked lineMeasure) control)
@@ -157,8 +160,8 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
     plainUnblocked ← liftEffect
       (countedHangs (unblocked (plainly lineMeasure)) control)
     { hangs, withoutBlocked, plain, plainUnblocked } `shouldEqual`
-      { hangs: { outcome: "planned", calls: 5 }
-      , withoutBlocked: { outcome: "planned", calls: 12 }
+      { hangs: { outcome: "planned", calls: 4 }
+      , withoutBlocked: { outcome: "planned", calls: 11 }
       , plain: { outcome: "planned", calls: 5 }
       , plainUnblocked: { outcome: "planned", calls: 47 }
       }

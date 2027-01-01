@@ -120,9 +120,10 @@ layoutPrepositionClearSpec =
 -- | Floors from 5 steps above b to `farPast` steps past it, and one far
 -- | down the slant.
 floors ∷ Style → Array Units
-floors style = map (\past → bOf style <> fromInt past)
-  (Array.range nearFloor farPast)
-  <> [ fromInt floor ]
+floors style =
+  map (\past → bOf style <> fromInt past)
+    (Array.range nearFloor farPast)
+    <> [ fromInt floor ]
 
 -- | How many steps above b the floors start: a negative count.
 nearFloor ∷ Int

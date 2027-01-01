@@ -11,6 +11,7 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Foldable (or)
 import Data.Maybe (Maybe(..))
+import Data.Monoid (power)
 import Domain.Diagram (Diagram, Part(..), Role(..), Sides(..))
 import Domain.Geometry (fromInt)
 import Domain.Optimization.LineWidths (Location(..))
@@ -102,14 +103,15 @@ passingSpec = describe "G4d an earlier phrase passing under" do
   it "passes a phrase under on a relative clause's line" $ deferred \_ →
     map stepsOfIn (drawnUnder (subjectLine (Plain holdingPair) predicate))
       `shouldEqual` map (_.junctions >>> Array.head) (planned within)
-  -- "in", the subject's last modifier, crosses the divider; refusing
-  -- the close line's start leaves the line wider.
+  -- "in", the subject's last modifier, crosses the divider under "qq";
+  -- refusing the close line's start leaves the line wider, 7253 for 4387.
   it "keeps a moved phrase's step in the first slot on the close line"
     $ deferred \_ →
         { closeTaken: map2 wider
-            (plannedWith refusingStart noRows crossing)
-            (planned crossing)
-        , kept: map2 deeperFirst (planned crossing) (plannedToday crossing)
+            (plannedWith refusingStart noRows underModifier)
+            (planned underModifier)
+        , kept: map2 deeperFirst (planned underModifier)
+            (plannedToday underModifier)
         }
           `shouldEqual` { closeTaken: Right true, kept: Right true }
   where
@@ -174,6 +176,12 @@ crossing = subjectLine (Plain (slotWith "s" [ phrase "in" "xxxxxxxxxxxx" ]))
   [ Plain (slotWith "v" [ phrase "on" "yyyyyyyyyyyy" ])
   , Plain (slotWith "o" [ slant "p", slant "q", slant "r" ])
   ]
+
+-- | "in" on a word of 20 x's, crossing under the verb's one modifier.
+underModifier ∷ Diagram
+underModifier = subjectLine
+  (Plain (slotWith "s" [ phrase "in" (power "x" 20) ]))
+  [ Plain (slotWith "v" [ slant "qq" ]) ]
 
 -- | Whether the line planned refusing every measuring that lowers a
 -- | branch is today's, and narrower than the ordinary line.

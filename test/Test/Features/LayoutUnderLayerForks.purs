@@ -5,7 +5,7 @@
 -- | on the first conjunct of a compound object, a phrase on its second
 -- | conjunct is the third, and the line keeps what it had; a plain
 -- | modifier there is not, and the line crosses. Both lines would cross
--- | by 3:2 alone. The fixed metric at 1600.
+-- | by 7:4 alone. The fixed metric at 1600.
 module Test.Features.LayoutUnderLayerForks (layoutUnderLayerForksSpec) where
 
 import Prelude
@@ -33,7 +33,7 @@ import Test.UnderFixtures
   , subjectLine
   )
 
--- | Of a line: whether its crossing line passes 3:2 against the line
+-- | Of a line: whether its crossing line passes 7:4 against the line
 -- | kept before crossing, and which of the two is drawn: "crossing",
 -- | "kept" or "neither".
 type Layered = { passes ∷ Boolean, drawn ∷ String }

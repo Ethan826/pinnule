@@ -56,17 +56,17 @@ import Test.UnderMeasures
 
 layoutUnderCrossingSpec ∷ Spec Unit
 layoutUnderCrossingSpec = describe "G4d phrases crossing dividers" do
-  -- Today's line is 58919 wide, and has no close line. The crossing line
-  -- is 37187 wide with its close line, which passes (3 x 37187 < 2 x
-  -- 58919), and is not taken without it: with no close line on any
-  -- line, today's line is kept.
+  -- Today's line is 41259 wide, with a close line or without. The
+  -- crossing line is 22447 wide with its close line, which passes (7 x
+  -- 22447 < 4 x 41259), and 25493 without it, which does not: with no
+  -- close line on any line, today's line is kept.
   it "crosses only where the finished widths are short enough"
     $ deferred \_ →
-        { finished: map2 deeperFirst (planned longObject)
-            (plannedToday longObject)
+        { finished: map2 deeperFirst (planned longVerb)
+            (plannedToday longVerb)
         , beforeClose: map2 deeperFirst
-            (plannedWith refusingStart none longObject)
-            (plannedWith (refusingStartOf todayMeasure) none longObject)
+            (plannedWith refusingStart none longVerb)
+            (plannedWith (refusingStartOf todayMeasure) none longVerb)
         }
           `shouldEqual` { finished: Right true, beforeClose: Right false }
   -- Here the subject divider reaches below "in"'s object at its own step,
@@ -127,23 +127,11 @@ within = subjectLine (Plain (slotWith "s" pair)) [ Plain (slotWith "v" []) ]
 pair ∷ Array Branch
 pair = [ phrase "in" "atmosphere", phrase "on" "y" ]
 
--- | Each slot with one phrase at most, the object's word 33 letters
--- | long, so that only the crossing line's close line makes it short
--- | enough to cross.
-longObject ∷ Diagram
-longObject = longOf 33
-
-longOf ∷ Int → Diagram
-longOf = longOf2 12
-
-longOf2 ∷ Int → Int → Diagram
-longOf2 m n = longOf3 m 12 n
-
-longOf3 ∷ Int → Int → Int → Diagram
-longOf3 m k n = subjectLine (Plain (slotWith "s" [ phrase "in" (power "x" m) ]))
-  [ Plain (slotWith "v" [ phrase "on" (power "y" k) ])
-  , Plain (slotWith (power "o" n) [ slant "p", slant "q", slant "r" ])
-  ]
+-- | "in" reaching under the modifier of a verb 20 letters long, so that
+-- | only the crossing line's close line makes it short enough to cross.
+longVerb ∷ Diagram
+longVerb = subjectLine (Plain (slotWith "s" [ phrase "in" (power "x" 20) ]))
+  [ Plain (slotWith (power "v" 20) [ slant "qq" ]) ]
 
 -- | "in" reaching under the long verb alone, "on y" past it.
 dividerOnly ∷ Diagram
