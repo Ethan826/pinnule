@@ -2,7 +2,7 @@
 -- | ruling R1, P2-T04b review rounds 1 to 3): as high as its own line's
 -- | actual crossings allow, at the gap's width used at placement. Joined
 -- | phrases trade the depth settled here for a wider gap where that saves
--- | at least as much height as it adds width (G4e, `CoordinationTrade`),
+-- | more height than it adds width (G4e, `CoordinationTrade`),
 -- | told which request gave the hanging settled on, so as to reuse it.
 -- |
 -- | The caller (`Features.Layout.Coordination`) gives the gap's width as

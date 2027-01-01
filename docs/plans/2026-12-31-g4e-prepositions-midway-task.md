@@ -96,8 +96,9 @@ Any other change, or one of these unchanged, needs a reason in the handoff.
 ## Task review
 
 Codex reviewed `2b309c6` (2026-12-31, `myc93nvs-pau13g`, F1 to F11) and asked for changes.
-All are taken up here. None changes a ruling of the owner's. F2 found a wrong count: the
-owner was told that 7/4 is right in eight of nine sentences, and it is seven of eight.
+All are taken up here. None changes a ruling of the owner's, except that step 4 now lets
+a tie keep the settled hanging, where ruling 2 let it move (found on 2027-01-01). F2 found a wrong
+count: the owner was told that 7/4 is right in eight of nine sentences, and it is seven of eight.
 The owner confirmed 7/4 with the corrected count on the same day.
 
 ## Restrictions
@@ -116,6 +117,9 @@ The owner confirmed 7/4 with the corrected count on the same day.
 2. Joined phrases stand further apart where that saves at least as much height as it adds
    width. Two for one was offered and not taken: C15 improves less with it, and H06's joined
    phrases do not change.
+   Changed by the owner, 2027-01-01: only where it saves more height than it adds width.
+   On a tie the phrase stays as it was. The revision after the task review had already
+   written the tie that way (step 4), and the owner was not told then.
 3. 7/4 replaces 3/2 at every divider, in place of G4d's ruling 2.
 
 ## Rulings by the coordinator

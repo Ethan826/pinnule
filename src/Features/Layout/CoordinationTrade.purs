@@ -1,9 +1,10 @@
 -- | G4e: a joined phrase before the last hung higher, with a wider gap
--- | after it, where that saves at least as much height as it adds width
--- | (owner's ruling 2 of 2026-12-31: one unit of height for one of
--- | width). In C15 "China" hangs below "other", so "period" hangs lower
--- | still; p. 45 s. 15 of the *Key* stands its joined phrases 5.73 tall
--- | letters apart, level, where its other groups stand 2.87 to 4.26.
+-- | after it, where that saves more height than it adds width (owner's
+-- | ruling 2 of 2026-12-31: one unit of height for one of width; on a
+-- | tie the phrase stays, ruled 2027-01-01). In C15 "China" hangs below
+-- | "other", so "period" hangs lower still; p. 45 s. 15 of the *Key*
+-- | stands its joined phrases 5.73 tall letters apart, level, where its
+-- | other groups stand 2.87 to 4.26.
 -- |
 -- | `Features.Layout.CoordinationDepth` first settles on a hanging as it
 -- | always has: the highest whose gap is the least, or the earliest no

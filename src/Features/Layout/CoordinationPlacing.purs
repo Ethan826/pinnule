@@ -125,7 +125,7 @@ hungAsItIs ready = _.value <$> ready.lowerable.hang Nothing ready.objects
 -- | `Features.Layout.CoordinationDepth`), and no lower than its object a
 -- | band and an em / 16 below the lowest point of them all, where no band
 -- | its object occupies is one of theirs; or higher, with a wider gap,
--- | where that saves at least as much height as it adds width (G4e,
+-- | where that saves more height than it adds width (G4e,
 -- | `Features.Layout.CoordinationTrade`).
 clearestBefore
   ∷ Style → Placed → Units → Lowerable → Either LayoutFailure Fragment
