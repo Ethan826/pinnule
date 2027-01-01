@@ -1,8 +1,12 @@
 -- | What a step further down its slant moves rigidly in a phrase (G4d,
 -- | `Features.Layout.UnderBlocked`): its object, as drawn at the
 -- | junction, and the horizontal the object stands on, the phrase hung at
--- | its own step. The preposition's word and the slant above the junction
--- | stay where they are, and the slant grows.
+-- | its own step. The slant above the junction stays where it is, and
+-- | grows. The preposition's word is not among these shapes: it moves
+-- | down with the junction on a longer slant, by no more than half as
+-- | many steps (G4e, `Features.Layout.PrepositionPlace`), so it is not
+-- | rigid with the object, and the line's last solve, with the phrase
+-- | hung where it is drawn, alone decides whether it clears.
 module Features.Layout.PhraseRigid (rigidWith) where
 
 import Prelude

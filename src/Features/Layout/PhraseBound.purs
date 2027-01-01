@@ -21,6 +21,11 @@
 -- | The measurings are the cache's own, the ones hanging the phrase there
 -- | would make. G2c first uses the minimum line and word extent at the
 -- | same step. This bound can pass a step without measuring the object.
+-- |
+-- | The preposition's word is part of it too, where the phrase draws it
+-- | with the junction at that step: on a longer slant further down than
+-- | where the search checks it (G4e, `Features.Layout.PrepositionPlace`).
+-- | The caller gives the word's extent as a function of the step.
 module Features.Layout.PhraseBound
   ( objectWithin
   ) where
@@ -47,14 +52,14 @@ import Features.Layout.TextBox (levelTextPolygon)
 
 -- | What a phrase drawn at the precision, its object rising the height
 -- | given if that is known, with no adverb of its own if `plain`, its
--- | preposition's word occupying the extent given wherever its junction
--- | is, surely draws hung from the step, if that can be known; with the
--- | objects measured so far.
+-- | preposition's word occupying the extent given for its junction's
+-- | step, surely draws hung from the step, if that can be known; with
+-- | the objects measured so far.
 objectWithin
   ∷ Style
   → Precision
   → Maybe Units
-  → { plain ∷ Boolean, centered ∷ Boolean, word ∷ Extent }
+  → { plain ∷ Boolean, centered ∷ Boolean, word ∷ Units → Extent }
   → Search
   → (Contained → Boolean)
   → Units
@@ -68,7 +73,7 @@ objectWithin style precision rise phrase search rulesOut steps objects =
   takenAt height = takesStep style (floored height).input steps
   floored = flooredFor style (Just (FromStep steps)) search
   knownLine step = withKnownLine
-    (merge phrase.word (leastLines style search phrase.centered step))
+    (merge (phrase.word step) (leastLines style search phrase.centered step))
   withKnownLine extent
     | rulesOut (fixedPart extent) = ruled extent
     | otherwise = objectWithWord style precision extent search steps objects

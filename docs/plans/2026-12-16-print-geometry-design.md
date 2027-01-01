@@ -174,6 +174,11 @@ p. 57 s. 14, beside trial builds):
 
 - A preposition's word starts 1.7 tall letters along its slant, and its
   object's line lies 1.3 past the word: the print's lower quartile.
+  G4e (owner, 2026-12-31) supersedes this on longer slants: 1.7 and 1.3
+  stay the least, and where the slant is longer the word moves down by half
+  the extra steps, rounded down, no further than the step at which it
+  clears whatever is drawn, toward the print's medians of 2.06 and 1.70. A
+  preposition with an adverb of its own keeps its word at the least.
 - The tail past the object's line moves from G2b to G2c, which makes room for
   it.
 

@@ -6,9 +6,12 @@
 -- | crossing. The skip itself is counted on H09's stand-in
 -- | (`Test.Features.LayoutUnderWork`).
 module Test.Features.LayoutUnderBound
-  ( layoutUnderBoundSpec
+  ( Crossed
+  , layoutUnderBoundSpec
   , widthsIn
   , corpusDiagram
+  , crossedOf
+  , heldOut
   ) where
 
 import Prelude
@@ -56,7 +59,7 @@ import Test.UnderMeasures (countingHangs, plainly)
 type Summary = { failed ∷ Int, bounded ∷ Int, unbounded ∷ Int, over ∷ Int }
 
 -- | Of a line that crosses: whether the bound is no more than the
--- | crossing line's width, whether it passes 3:2, and whether the line
+-- | crossing line's width, whether it passes 7:4, and whether the line
 -- | drawn is the crossing line.
 type Crossed = { below ∷ Boolean, passes ∷ Boolean, crossed ∷ Boolean }
 
@@ -169,7 +172,7 @@ sameBothWays style diagram = (==) <$> plannedIn lineMeasure
   plannedIn measuring = plannedStyled style measuring (const []) diagram
 
 -- | Whether the bound is no more than the crossing line's width, and
--- | whether it already fails 3:2 against the line kept, if both are
+-- | whether it already fails 7:4 against the line kept, if both are
 -- | found.
 boundRefuses ∷ Widths → Maybe { below ∷ Boolean, refuses ∷ Boolean }
 boundRefuses widths = refusing <$> widths.bound <*> widths.crossing

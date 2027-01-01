@@ -38,8 +38,11 @@
 -- | in every measuring. Every other pair is the same in both. So every
 -- | placement of the crossing line, ordinary or close, meets the bound's
 -- | rows and own widths, and the shortest of the bound's is no longer.
--- | Where even the bound fails 3:2 against the line kept so far, then,
--- | so would the crossing line: skipping it refuses only what 3:2 would.
+-- | Where even the bound fails 7:4 against the line kept so far, then,
+-- | so would the crossing line: skipping it refuses only what 7:4 would
+-- | (G4e; 3:2 before). The bound is only a width: `crossesAt`, in
+-- | `Features.Layout.UnderLine`, is the one comparison, for the skip and
+-- | the line's final choice alike.
 -- | Where the bound has no solution, or a part is not a centered
 -- | stretch, there is no bound, and the crossing line is tried.
 module Features.Layout.UnderBound (crossingBound) where

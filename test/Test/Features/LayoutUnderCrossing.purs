@@ -221,9 +221,9 @@ bothDeeper found today = deeperFirst found today
   && Array.index found.junctions 1 > Array.index today.junctions 1
 
 -- | Whether the first phrase hangs deeper than today, and the line is
--- | less than two thirds as long.
+-- | less than four sevenths as long.
 crossedShorter ∷ Plan → Plan → { deeper ∷ Boolean, shorter ∷ Boolean }
 crossedShorter found today =
   { deeper: deeperFirst found today
-  , shorter: BigInt.fromInt 3 * found.width < BigInt.fromInt 2 * today.width
+  , shorter: BigInt.fromInt 7 * found.width < BigInt.fromInt 4 * today.width
   }

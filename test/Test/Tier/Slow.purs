@@ -30,6 +30,9 @@ import Test.Features.LayoutComplementsGenerated
   ( layoutComplementsGenerated
   )
 import Test.Features.LayoutCoordinatedGenerated (layoutCoordinatedGenerated)
+import Test.Features.LayoutCoordinatedTradeGenerated
+  ( layoutCoordinatedTradeGenerated
+  )
 import Test.Features.LayoutConnectorsGenerated (layoutConnectorsGenerated)
 import Test.Features.LayoutCoordinatedOracles (layoutCoordinatedOraclesSpec)
 import Test.Features.LayoutCoordinatedTimed (layoutCoordinatedTimedSpec)
@@ -96,6 +99,7 @@ groups =
   , layoutForksGenerated
   , within "Features.Layout, a fork's spacings" layoutForkStackLeast
   , layoutCoordinatedGenerated
+  , layoutCoordinatedTradeGenerated
   , layoutDescendersGenerated
   , layoutAppositivesGenerated
   , layoutComplementsGenerated

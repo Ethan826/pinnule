@@ -71,8 +71,6 @@ import Test.Features.LayoutForkWorked (layoutForkWorkedSpec)
 import Test.Features.LayoutForks (layoutForksSpec)
 import Test.Features.LayoutForksGenerated (layoutForksGenerated)
 import Test.Features.LayoutGeometry (layoutGeometrySpec)
-import Test.Features.LayoutJunctionFloor (layoutJunctionFloorSpec)
-import Test.Features.LayoutJunctions (layoutJunctionsSpec)
 import Test.Features.LayoutLegRoles (layoutLegRolesSpec)
 import Test.Features.LayoutLegs (layoutLegsSpec)
 import Test.Features.LayoutLegsGenerated (layoutLegsGenerated)
@@ -132,6 +130,7 @@ import Test.SharedSpec (sharedSpec)
 import Test.SkillRun.Specs (skillRunSpecs)
 import Test.Spec (Spec)
 import Test.Tier.FastDomain (fastDomainSpec)
+import Test.Tier.FastPhraseSteps (fastPhraseStepsSpec)
 import Test.Tier.FastSampled (smallGroup)
 import Test.TimingSpec (timingSpec)
 
@@ -193,7 +192,7 @@ fastSpec = do
   layoutLegRolesSpec
   smallGroup layoutLegsGenerated
   layoutPhrasesSpec
-  layoutJunctionsSpec
+  fastPhraseStepsSpec
   layoutPhrasePackingSpec
   layoutPhraseAdverbsSpec
   layoutPhraseInsetSpec
@@ -214,7 +213,6 @@ fastSpec = do
   layoutForkSpacingSpec
   layoutForkWorkedSpec
   layoutForkLinkSpec
-  layoutJunctionFloorSpec
   layoutObjectCacheSpec
   layoutCoordinatedSpacingSpec
   layoutCoordinatedSpec

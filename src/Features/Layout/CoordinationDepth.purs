@@ -1,7 +1,8 @@
 -- | How deep a phrase among coordinated modifiers hangs its object (owner
 -- | ruling R1, P2-T04b review rounds 1 to 3): as high as its own line's
--- | actual crossings allow, at the gap's width actually used at
--- | placement.
+-- | actual crossings allow, at the gap's width used at placement. Joined
+-- | phrases trade the depth settled here for a wider gap where that saves
+-- | at least as much height as it adds width (G4e, `CoordinationTrade`).
 -- |
 -- | The caller (`Features.Layout.Coordination`) gives the width of the
 -- | gap after the phrase that Kennedy's fit settles on for the phrase as
@@ -30,12 +31,11 @@
 -- | tail position, so it ends. Each hanging reuses the objects measured
 -- | before it (`Features.Layout.ObjectCache`): an object is measured in
 -- | place at most once for each residue of its step modulo the band
--- | period and each precision. Most steps are not hung at all (R2 of the
--- | continuation): where a part of what the phrase surely draws at a
--- | step is known without hanging it (`Features.Layout.PhraseBound`), the
--- | gap that part alone needs is no wider than the phrase's own, so a
--- | step at which it is already wider than the scan looks for is passed
--- | unhung, as in branch and bound, and the scan chooses the same step.
+-- | period and each precision. Where a part of what the phrase surely
+-- | draws at a step is known without hanging it (`PhraseBound`), the gap that
+-- | part alone needs is no wider than the phrase's own, so a step at
+-- | which it is already wider than the scan looks for is passed unhung,
+-- | as in branch and bound, and the scan chooses the same step.
 -- |
 -- | A line raising a phrase it hung low under the next (G4d,
 -- | `Features.Layout.UnderRaise`) runs the same scan with a least gap of
@@ -49,6 +49,7 @@ module Features.Layout.CoordinationDepth
   ( Gaps
   , clearestPhrase
   , clearestPhraseFrom
+  , stepOf
   ) where
 
 import Prelude
@@ -147,6 +148,10 @@ clearestPhraseFrom objects gaps least bound lowerable =
     | gaps.gapOf fragment <= gaps.gapOf deepest = Just fragment
     | otherwise = Nothing
 
+-- | The step a phrase's junction takes, the first its fragment records.
+stepOf ∷ Fragment → Units
+stepOf fragment = fromMaybe (fromInt 0) (Array.head fragment.junctions)
+
 -- | The phrase at the first step from the one given to the last at which
 -- | its gap is the least, otherwise the earliest no wider than the
 -- | bound's, otherwise the phrase at the bound; a loop, each step a call
@@ -239,10 +244,6 @@ passed scanning kept scan =
   noWider
     | scanning.gaps.gapOf kept.value <= scanning.settled = Just kept.value
     | otherwise = Nothing
-
--- | The step a phrase's junction takes, the first its fragment records.
-stepOf ∷ Fragment → Units
-stepOf fragment = fromMaybe (fromInt 0) (Array.head fragment.junctions)
 
 -- | The step after the one the phrase's junction takes.
 nextStep ∷ Units → Units

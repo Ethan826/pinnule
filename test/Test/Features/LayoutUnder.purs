@@ -84,7 +84,7 @@ passingSpec = describe "G4d an earlier phrase passing under" do
   it "crosses the divider when moving within the stretch is not taken"
     $ deferred \_ →
         map2 crossed (planned crossing) (plannedToday crossing)
-          `shouldEqual` Right { deeper: true, thirdShorter: true }
+          `shouldEqual` Right { deeper: true, sevenFourths: true }
   -- Today's line takes its close line on both lines, so the line given
   -- is not the ordinary line; on the second, crossing fails too.
   it "keeps the line given when a candidate fails to measure"
@@ -200,10 +200,10 @@ deeperFirst found today =
   Array.index found.junctions 0 > Array.index today.junctions 0
 
 -- | Whether some phrase hangs deeper than today, and the line is less
--- | than two thirds as long.
-crossed ∷ Plan → Plan → { deeper ∷ Boolean, thirdShorter ∷ Boolean }
+-- | than four sevenths as long.
+crossed ∷ Plan → Plan → { deeper ∷ Boolean, sevenFourths ∷ Boolean }
 crossed found today =
   { deeper: or (Array.zipWith (>) found.junctions today.junctions)
-  , thirdShorter: BigInt.fromInt 3 * found.width < BigInt.fromInt 2 *
+  , sevenFourths: BigInt.fromInt 7 * found.width < BigInt.fromInt 4 *
       today.width
   }

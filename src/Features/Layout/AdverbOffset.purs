@@ -39,7 +39,7 @@ import Features.Layout.Leg (Support(..))
 import Features.Layout.ObjectCenter (centerableSlot)
 import Features.Layout.PhraseLine (lineFragments, stepsFrom)
 import Features.Layout.PhraseParts (Parts, PhraseAdverb, lineEnds, objectDrawn)
-import Features.Layout.Slant (slantWord)
+import Features.Layout.PrepositionPlace (drawnWord)
 import Features.Layout.StrokePolygon (levelPolygon)
 import Features.Layout.Style
   ( Style
@@ -165,7 +165,7 @@ fixedShapes style parts = do
     parts.ofPreposition.fragments
   pure (wordShapes <> dependents)
   where
-  word = slantWord style parts.hanging parts.phrase.preposition parts.size
+  word = drawnWord style parts
 
 finished ∷ Search → Parts → Parts
 finished search parts = parts { ofPhrase = map measured parts.ofPhrase }
