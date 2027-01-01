@@ -20,12 +20,21 @@ module Test.Features.LayoutPrepositionPlace
 
 import Prelude
 
+import Data.Array as Array
 import Data.Either (either)
 import Data.Lazy (force)
 import Data.Maybe (Maybe(..), isJust)
 import Domain.Diagram (Branch(..), Part(..), PhraseBranch, Role(..))
 import Domain.Extent (Extent, merge)
-import Domain.Geometry (Point(..), Units, fromInt, negateUnits, times)
+import Domain.Fragment (Fragment)
+import Domain.Geometry
+  ( Point(..)
+  , Units
+  , displace
+  , fromInt
+  , negateUnits
+  , times
+  )
 import Effect.Aff (Aff)
 import Features.Layout.Branch (conjunctPrepared)
 import Features.Layout.Hanging (Hanging)
@@ -39,11 +48,12 @@ import Features.Layout.PrepositionPlace
   , placedWord
   , wordSteps
   )
-import Features.Layout.Slant (slantWord)
+import Features.Layout.Slant (SlantWord(..), wordOffset)
 import Features.Layout.SlantSpacing (Support(..))
 import Features.Layout.Style (Style)
 import Features.Layout.TextBox (TextSize)
 import Test.Deferred (deferred)
+import Test.DrawingShapes (labelOf)
 import Test.LayoutFixtures (referenceStyle)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -52,9 +62,11 @@ import Test.UnderFixtures (slant, slotWith)
 layoutPrepositionPlaceSpec ∷ Spec Unit
 layoutPrepositionPlaceSpec =
   describe "Features.Layout, a preposition's word on a longer slant" do
+    -- Where the word stood before G4e: the attachment moved by the
+    -- word's offset along the slant, computed apart from the drawing.
     it "starts the label where it did with the junction at c" $ withStyle
-      \style → (placedWord style (placing []) (least style usual)).primitives
-        `shouldEqual` (slantWord style anchor "in" usual).primitives
+      \style → labelStarts (placedWord style (placing []) (least style usual))
+        `shouldEqual` [ legacyStart style ]
     -- s - c is 2k and 2k + 1, k past any room b - c leaves, so the cap,
     -- s - b, is at least k + 3 more than the move.
     it "moves half of s - c, rounded down, even and odd" $ withStyle \style →
@@ -122,6 +134,15 @@ phraseWith dependents phraseDependents =
   , object: Plain (slotWith "x" [])
   , phraseDependents
   }
+
+-- | The starts of the fragment's labels.
+labelStarts ∷ Fragment → Array Point
+labelStarts fragment = map _.start (Array.mapMaybe labelOf fragment.primitives)
+
+-- | Where the word of "in" under the anchor started before G4e.
+legacyStart ∷ Style → Point
+legacyStart style = displace anchor.attachment
+  (wordOffset style anchor.role anchor.support PrepositionWord)
 
 -- | c for the size.
 least ∷ Style → TextSize → Units

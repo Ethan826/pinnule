@@ -10,8 +10,12 @@
 -- | - "She spoke beneath Oz and softly": nothing to the right
 -- |   crosses "Oz"'s object, so the phrase hangs at its own step, exactly
 -- |   as when no lowering is ever asked;
--- | - the corridor and "I sat for apples and beside me."
--- |   (`Test.CoordinatedScanAnalyses`): the first phrase is lowered, and
+-- | - the corridor and "I sat for apples and beside me." with the fixed
+-- |   metric, and "I sat into pineapples and alongside me." and "I sat
+-- |   upon pineapples and underneath us." in EB Garamond, where G4e's
+-- |   trade (`Features.Layout.CoordinationTrade`) leaves the other two
+-- |   at their own step (`Test.CoordinatedScanAnalyses`): the first
+-- |   phrase is lowered, and
 -- |   its conjunct drawn with its junction forced to the step chosen is
 -- |   the same drawing, while one step higher the stated margin fails:
 -- |   its extent no longer ends an em / 16 before the next conjunct's in
@@ -87,9 +91,13 @@ layoutCoordinatedDepthSpec =
         withFixed \style → for_ lowered (least style)
     it "lowers them no further than they must in EB Garamond" $ deferred \_ →
       withGaramond (garamondSettings unit) \_ style →
-        for_ lowered (least style)
+        for_ loweredInGaramond (least style)
   where
   lowered = [ corridor ] <> Array.take 1 smallCases
+  -- G4e: in EB Garamond the corridor and the small cases with "apples"
+  -- now hang at their own step, a wider gap costing less than the fall
+  -- they saved; the two with "pineapples" are still lowered.
+  loweredInGaramond = Array.drop 2 smallCases
 
 -- | The fixed metric's style, or a failure, the check run when the test
 -- | runs.

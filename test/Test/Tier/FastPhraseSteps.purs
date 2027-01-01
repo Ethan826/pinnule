@@ -11,7 +11,9 @@ import Test.Features.LayoutCoordinatedTradeGenerated
   )
 import Test.Features.LayoutJunctionFloor (layoutJunctionFloorSpec)
 import Test.Features.LayoutJunctions (layoutJunctionsSpec)
+import Test.Features.LayoutPrepositionClear (layoutPrepositionClearSpec)
 import Test.Features.LayoutPrepositionPlace (layoutPrepositionPlaceSpec)
+import Test.Features.LayoutUnderDividers (layoutUnderDividersSpec)
 import Test.Features.LayoutUnderSevenFourths (layoutUnderSevenFourthsSpec)
 import Test.Spec (Spec)
 import Test.Tier.FastSampled (smallGroup)
@@ -21,6 +23,8 @@ fastPhraseStepsSpec = do
   layoutJunctionsSpec
   layoutJunctionFloorSpec
   layoutPrepositionPlaceSpec
+  layoutPrepositionClearSpec
   layoutCoordinatedTradeSpec
   smallGroup layoutCoordinatedTradeGenerated
   layoutUnderSevenFourthsSpec
+  layoutUnderDividersSpec

@@ -131,9 +131,18 @@ pair = [ phrase "in" "atmosphere", phrase "on" "y" ]
 -- | long, so that only the crossing line's close line makes it short
 -- | enough to cross.
 longObject ∷ Diagram
-longObject = subjectLine (Plain (slotWith "s" [ phrase "in" (power "x" 12) ]))
-  [ Plain (slotWith "v" [ phrase "on" (power "y" 12) ])
-  , Plain (slotWith (power "o" 33) [ slant "p", slant "q", slant "r" ])
+longObject = longOf 33
+
+longOf ∷ Int → Diagram
+longOf = longOf2 12
+
+longOf2 ∷ Int → Int → Diagram
+longOf2 m n = longOf3 m 12 n
+
+longOf3 ∷ Int → Int → Int → Diagram
+longOf3 m k n = subjectLine (Plain (slotWith "s" [ phrase "in" (power "x" m) ]))
+  [ Plain (slotWith "v" [ phrase "on" (power "y" k) ])
+  , Plain (slotWith (power "o" n) [ slant "p", slant "q", slant "r" ])
   ]
 
 -- | "in" reaching under the long verb alone, "on y" past it.

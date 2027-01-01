@@ -22,7 +22,9 @@
 -- | below on its score. A request whose bound is no smaller than the
 -- | best score is passed over unhung, as in branch and bound (Land and
 -- | Doig, 1960). The phrase hung at its own step, and the settled
--- | hanging, are reused, never hung again; so are the objects measured.
+-- | hanging, are reused, never hung again: the settled one at the scan's
+-- | end and at the request that gave it, where the depth scan asked for a
+-- | step above the one its junction took. So are the objects measured.
 module Features.Layout.CoordinationTrade
   ( tradedPhrase
   , scoreOf
@@ -35,15 +37,22 @@ import Data.Maybe (Maybe(..))
 import Domain.Fragment (Fragment)
 import Domain.Geometry (Units, fromInt, times)
 import Domain.Slope (modifierDimensions)
-import Features.Layout.CoordinationDepth (Gaps, clearestPhraseFrom, stepOf)
+import Features.Layout.CoordinationDepth (settledPhraseFrom)
+import Features.Layout.CoordinationSettled (Gaps, Settled, stepOf)
 import Features.Layout.Failure (LayoutFailure)
 import Features.Layout.Lowering (Contained, Lowerable, Lowering(..))
 import Features.Layout.ObjectCache (Kept, Objects, noObjects)
 
 -- | What the trade holds throughout: the gaps, how the phrase is hung,
--- | the phrase hung at its own step, and the scan's end.
+-- | the phrase hung at its own step, the hanging the depth scan settled
+-- | on, with the step it was requested from, and the scan's end.
 type Trading =
-  { gaps ∷ Gaps, lowerable ∷ Lowerable, own ∷ Fragment, end ∷ Units }
+  { gaps ∷ Gaps
+  , lowerable ∷ Lowerable
+  , own ∷ Fragment
+  , settled ∷ Settled
+  , end ∷ Units
+  }
 
 -- | The best hanging so far and its score.
 type Best = { fragment ∷ Fragment, score ∷ Units }
@@ -64,12 +73,17 @@ tradedPhrase
   → Either LayoutFailure (Kept Fragment)
 tradedPhrase gaps least bound lowerable = do
   own ← lowerable.hang Nothing noObjects
-  settled ← clearestPhraseFrom own.objects gaps least bound
+  settled ← settledPhraseFrom own.objects gaps least bound
     (reusing own lowerable)
   requested
-    { gaps, lowerable, own: own.value, end: stepOf settled.value }
+    { gaps
+    , lowerable
+    , own: own.value
+    , settled: settled.value
+    , end: stepOf settled.value.fragment
+    }
     { step: stepOf own.value
-    , best: bestOf gaps settled.value
+    , best: bestOf gaps settled.value.fragment
     , objects: settled.objects
     }
 
@@ -86,11 +100,14 @@ requested trading scan = case stepped trading scan of
   Done result → result
 
 -- | What the scan's step comes to: the end; the phrase hung at its own
--- | step, reused; or the request made.
+-- | step, or the settled hanging at the step it was requested from,
+-- | reused; or the request made.
 stepped ∷ Trading → Scan → Stepped
 stepped trading scan
   | scan.step >= trading.end = ended scan
-  | scan.step == stepOf trading.own = ownWeighed trading scan
+  | scan.step == stepOf trading.own = reusedWeighed trading trading.own scan
+  | Just scan.step == trading.settled.request =
+      reusedWeighed trading trading.settled.fragment scan
   | otherwise = requestAt trading scan
 
 -- | The phrase, its hanging at its own step the one given, with the
@@ -106,9 +123,13 @@ reusing own lowerable = lowerable { hang = hung }
 ended ∷ Scan → Stepped
 ended scan = Done (Right (keptBest scan))
 
--- | The scan moved past the phrase's own step, its hanging there reused.
-ownWeighed ∷ Trading → Scan → Stepped
-ownWeighed trading scan = Next (weighed trading scan (ownKept trading scan))
+-- | The scan moved past its step, the hanging given, made there already,
+-- | reused.
+reusedWeighed ∷ Trading → Fragment → Scan → Stepped
+reusedWeighed trading fragment scan =
+  Next (weighed trading scan reused)
+  where
+  reused = { value: fragment, objects: scan.objects }
 
 -- | The request at the scan's step, the part known there taken first.
 requestAt ∷ Trading → Scan → Stepped
@@ -151,10 +172,6 @@ failed failure = Done (Left failure)
 
 bestOf ∷ Gaps → Fragment → Best
 bestOf gaps fragment = { fragment, score: scoreOf gaps fragment }
-
--- | The phrase hung at its own step, with the objects measured so far.
-ownKept ∷ Trading → Scan → Kept Fragment
-ownKept trading scan = { value: trading.own, objects: scan.objects }
 
 keptBest ∷ Scan → Kept Fragment
 keptBest scan = { value: scan.best.fragment, objects: scan.objects }

@@ -22,7 +22,8 @@ import Domain.Diagram
 import Domain.Geometry (Units, fromInt)
 import Effect.Class (liftEffect)
 import Features.Layout.Branch (lineMeasure)
-import Features.Layout.UnderLine (skipsAt, takesCrossingAt)
+import Features.Layout.LineMeasure (Way(..))
+import Features.Layout.UnderLine (chosenBy, refusedByBound)
 import Test.Deferred (deferred)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -91,14 +92,15 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
           predicate
       )
       `shouldEqual` Right true
-  -- 350 against 200 is exactly 7/4: the skip refuses the crossing line
-  -- and the final choice keeps the line; one unit more, neither does.
+  -- 350 against 200 is exactly 7/4: the line's skip refuses the crossing
+  -- line and its final choice keeps the line; one unit more, neither
+  -- does. 3/2 in either would cross at 350. Plainly nothing is skipped.
   it "does not cross at seven fourths, and crosses one unit past"
     $ deferred \_ →
         map throughBoth [ fromInt 350, fromInt 351 ]
           `shouldEqual`
-            [ { skipped: true, taken: false }
-            , { skipped: false, taken: true }
+            [ { skipped: true, plainly: false, taken: fromInt 350 }
+            , { skipped: false, plainly: false, taken: fromInt 200 }
             ]
   -- The phrase's own step is 2; steps 4 and 5 lie inside the open
   -- interval from 1 to 4 steps below it.
@@ -204,14 +206,18 @@ layoutUnderRulesSpec = describe "G4d which phrases pass under" do
   ownBlocked = { after: fromInt (-1), before: fromInt 2 }
   allBlocked = { after: fromInt (-1), before: fromInt 9 }
 
--- | Against a crossing line, or its bound, 200 wide: whether the skip
--- | refuses it and whether the final choice takes it, the line kept at
--- | the width given.
-throughBoth ∷ Units → { skipped ∷ Boolean, taken ∷ Boolean }
+-- | Against a crossing line, or its bound, 200 wide, the line kept at the
+-- | width given: whether the line's skip refuses it by the shortcuts and
+-- | plainly, and the width of the line its final choice draws.
+throughBoth
+  ∷ Units → { skipped ∷ Boolean, plainly ∷ Boolean, taken ∷ Units }
 throughBoth kept =
-  { skipped: skipsAt kept (fromInt 200)
-  , taken: takesCrossingAt kept (fromInt 200)
+  { skipped: refusedByBound Shortcuts kept (Just crossing)
+  , plainly: refusedByBound Plainly kept (Just crossing)
+  , taken: chosenBy identity kept crossing
   }
+  where
+  crossing = fromInt 200
 
 -- | Whether the line's phrases stand otherwise than on today's line.
 moves ∷ Diagram → Either String Boolean

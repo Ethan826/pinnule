@@ -56,6 +56,8 @@ module Features.Layout.UnderLine
   , Widths
   , underLine
   , crossingWidths
+  , refusedByBound
+  , chosenBy
   ) where
 
 import Prelude
@@ -121,6 +123,21 @@ crossingWidths under =
   where
   within = withinStretches under (closerLine under.line under.ordinary)
 
+-- | The skip, on widths: whether, the way given, the bound on the
+-- | crossing line's width, if found, refuses it against the line kept at
+-- | the width given.
+refusedByBound ∷ Way → Units → Maybe Units → Boolean
+refusedByBound way kept bound =
+  way == Shortcuts && maybe false (skipsAt kept) bound
+
+-- | The final choice, on lines of any kind measured by the function
+-- | given: the crossing line, if the line kept is more than seven fourths
+-- | as long.
+chosenBy ∷ ∀ line. (line → Units) → line → line → line
+chosenBy widthOf kept crossing
+  | takesCrossingAt (widthOf kept) (widthOf crossing) = crossing
+  | otherwise = kept
+
 -- | The attempt within stretches, and the line it leaves kept: its
 -- | candidate if strictly shorter than the line given.
 withinStretches ∷ Under → Solved → StretchTried
@@ -157,8 +174,9 @@ crossingTried under withinStretch remeasured kept =
 -- | width already fails 7:4 against the line kept, so that the crossing
 -- | line would be refused; never plainly.
 boundRefuses ∷ Under → Solved → Boolean
-boundRefuses under kept = under.line.measure.way == Shortcuts
-  && maybe false (skipsAt (solvedWidth kept)) (crossingBound under)
+boundRefuses under kept = refusedByBound under.line.measure.way
+  (solvedWidth kept)
+  (crossingBound under)
 
 -- | The candidate, if it is strictly shorter than the line kept.
 shorterOf ∷ Solved → Solved → Solved
@@ -169,9 +187,7 @@ shorterOf found kept
 -- | The crossing line, if the line kept is more than seven fourths as
 -- | long.
 crossingOver ∷ Solved → Solved → Solved
-crossingOver kept crossing
-  | takesCrossingAt (solvedWidth kept) (solvedWidth crossing) = crossing
-  | otherwise = kept
+crossingOver = chosenBy solvedWidth
 
 -- | Whether crossing hangs some phrase low that the stretch alone does
 -- | not, or deeper.
