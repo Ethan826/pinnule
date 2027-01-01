@@ -232,7 +232,7 @@ describe("tier gate, the format and gallery scripts (P2-T04f)", () => {
 describe("Test.Main, the tier it runs", () => {
   const mainUrl = pathToFileURL(resolve("output/Test.Main/index.js")).href
   const runMain = (tier) => {
-    const environment = { ...process.env }
+    const environment = { ...process.env, PINNULE_TEST_PART: undefined }
     delete environment.PINNULE_TEST_TIER
     if (tier !== undefined) environment.PINNULE_TEST_TIER = tier
     return spawnSync(process.execPath, ["--input-type=module", "-e",
