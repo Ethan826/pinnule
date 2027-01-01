@@ -107,7 +107,7 @@ settledPhraseFrom objects gaps least bound lowerable =
   lowerable.hang Nothing objects >>= fromOwn
   where
   fromOwn own
-    | clearAtOwn own.value = Right (own { value = unrequested own.value })
+    | clearAtOwn own.value = Right (unrequestedKept own)
     | otherwise = lowered own
   clearAtOwn own = not (blockedAt gaps own) && gaps.gapOf own <= least
   lowered own = deepestAfter own >>= scannedFrom own.value
@@ -188,7 +188,11 @@ steppedHung
 steppedHung scanning scan hung = case hung of
   Right kept | blockedAt scanning.gaps kept.value → Ruled kept.objects
   Right kept | scanning.gaps.gapOf kept.value > scanning.least → Passed kept
-  _ → Ended (requestedAt scan <$> hung)
+  _ → endedAt scan hung
+
+-- | The scan's end at its step: the phrase as hung there, or the failure.
+endedAt ∷ Scan → Either LayoutFailure (Kept Fragment) → Stepped
+endedAt scan hung = Ended (requestedAt scan <$> hung)
 
 -- | Whether the phrase as hung stands at a blocked step: its junction's,
 -- | not the step it was asked for.
@@ -201,8 +205,7 @@ hungFrom
 hungFrom scanning scan objects =
   scanning.lowerable.hang (Just (FromStep scan.step)) objects
 
--- | The scan moved past a step ruled out unhung, with the objects
--- | measured.
+-- | The scan past a step ruled out unhung, with the objects measured.
 ruledOut ∷ Scan → Objects → Scan
 ruledOut scan objects = scan { step = nextStep scan.step, objects = objects }
 
@@ -225,9 +228,9 @@ passed scanning kept scan =
   }
   where
   noWider
-    | scanning.gaps.gapOf kept.value <= scanning.settled =
-        Just (requestedAt scan kept).value
+    | scanning.gaps.gapOf kept.value <= scanning.settled = Just requested.value
     | otherwise = Nothing
+  requested = requestedAt scan kept
 
 -- | The phrase hung from the scan's step, that step recorded.
 requestedAt ∷ Scan → Kept Fragment → Kept Settled
@@ -237,6 +240,9 @@ requestedAt scan kept =
 -- | A phrase hung at its own step or at the bound, no step requested.
 unrequested ∷ Fragment → Settled
 unrequested fragment = { fragment, request: Nothing }
+
+unrequestedKept ∷ Kept Fragment → Kept Settled
+unrequestedKept own = own { value = unrequested own.value }
 
 -- | The step after the one the phrase's junction takes.
 nextStep ∷ Units → Units

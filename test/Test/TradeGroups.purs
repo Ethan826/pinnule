@@ -150,8 +150,9 @@ traded context index found settled = foldl lesser settled <$> traverse
   candidateAt step
     | step == found.own.step = pure found.own
     | Just step == settled.request = pure settled
-    | otherwise = maybe (requestedAt context index step) pure
-        (Array.find (requestFor step) found.requests)
+    | otherwise = requested step
+  requested step = maybe (requestedAt context index step) pure
+    (Array.find (requestFor step) found.requests)
   requestFor step hung = hung.request == Just step
   lesser best next
     | scoreOf next < scoreOf best = next
@@ -167,7 +168,8 @@ stepsBetween first last = unfoldr next first
   where
   next step
     | step >= last = Nothing
-    | otherwise = Just (Tuple step (step <> fromInt 1))
+    | otherwise = Just (withNext step)
+  withNext step = Tuple step (step <> fromInt 1)
 
 -- | The index of each phrase among the conjuncts but the last.
 phrasesBeforeLast ∷ Context → Array Int
