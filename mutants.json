@@ -1,0 +1,14 @@
+[
+ {
+  "suite": "whole",
+  "name": "missing file read as empty",
+  "edits": [
+   [
+    "scripts/slow-whole.mjs",
+    "if (text === undefined) return [`${jobOf(part)} wrote no",
+    "text ??= \"\"\n  if (false) return [`${jobOf(part)} wrote no"
+   ]
+  ],
+  "expect": "refuses a missing file"
+ }
+]
