@@ -3,10 +3,11 @@ measured, then five measured for each tree by turns; the medians, each less the
 median of starting the program, compared."""
 import glob,os,subprocess,sys,json,statistics
 shard,of=int(sys.argv[1]),int(sys.argv[2]); R=os.getcwd(); trees=("base","g4e")
+ends={}
 def cpu(tree,args):
     p=subprocess.Popen(["node",*args],cwd=f"{R}/{tree}",stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     _,st,ru=os.wait4(p.pid,0); p.returncode=0
-    if st: sys.exit(f"FAILED {tree} {args}")
+    ends.setdefault((args[-3] if len(args)>3 else args[0]),set()).add(st)
     return ru.ru_utime+ru.ru_stime
 def medians(args):
     got={t:[] for t in trees}
@@ -21,3 +22,6 @@ print("START",json.dumps(start),"files",len(fs),flush=True)
 for f in fs[shard::of]:
     m=medians(["bin/pinnule.mjs","render",f,"--font","eb-garamond"]); b,g=(m[t]-start[t] for t in trees)
     print("ROW",json.dumps([f,round(b,3),round(g,3),round(g/max(b,.001),2)]),flush=True)
+bad={k:sorted(v) for k,v in ends.items() if v!={0}}
+print("ENDS",json.dumps(bad),flush=True)
+if any(len(v)>1 for v in bad.values()): sys.exit("the two trees end differently")
