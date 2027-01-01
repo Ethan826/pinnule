@@ -234,6 +234,7 @@ describe("Test.Main, the tier it runs", () => {
   const runMain = (tier) => {
     const environment = { ...process.env }
     delete environment.PINNULE_TEST_TIER
+    delete environment.PINNULE_TEST_PART
     if (tier !== undefined) environment.PINNULE_TEST_TIER = tier
     return spawnSync(process.execPath, ["--input-type=module", "-e",
       `(await import(${JSON.stringify(mainUrl)})).main()`],
