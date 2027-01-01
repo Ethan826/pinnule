@@ -5,6 +5,15 @@
 -- | runs. After the run it prints how long each top-level describe took,
 -- | slowest first (ruling 3), and writes the name of every test it ran to
 -- | `.build/tests/<tier>.txt`.
+-- |
+-- | PINNULE_TEST_PART, `1` to `4`, runs one part of the slow tier alone
+-- | (CI-1): the tests `test/fixtures/slow-tests.txt` gives it, chosen by
+-- | Test.SlowParts and run by Test.PartRunner. Any other value, or a part
+-- | with the fast tier, is refused with status 2 before any test runs, and
+-- | so is a list or a spec that the choice refuses; scripts/build.mjs
+-- | refuses the same values first, in the same words. A part writes the
+-- | tests that ran and passed to `.build/tests/slow-<part>.txt`, and fails
+-- | if any test was pending.
 module Test.Main (main, tierSpec) where
 
 import Prelude
@@ -15,15 +24,10 @@ import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Ref as Ref
-import Node.Encoding (Encoding(..))
-import Node.FS.Perms (all, mkPerms)
-import Node.FS.Sync (mkdir', writeTextFile)
 import Node.Process (exit', lookupEnv)
+import Test.PartRunner (refuse, runChosen, runSlowPart, writeNames)
 import Test.Spec (Spec)
 import Test.Spec.Console (write)
-import Test.Spec.Reporter (consoleReporter)
-import Test.Spec.Runner.Node (runSpecAndGetResults)
-import Test.Spec.Runner.Node.Config (fromCommandLine)
 import Test.Spec.Summary (successful)
 import Test.Tier.Fast (fastSpec)
 import Test.Tier.Slow (slowSpec)
@@ -36,26 +40,16 @@ import Test.Timing
   , timingReport
   )
 
--- | Where each tier writes the names of the tests it ran.
-namesDirectory ∷ String
-namesDirectory = ".build/tests"
-
--- | The status for a run with no tier, or one this module does not know.
-unknownTierStatus ∷ Int
-unknownTierStatus = 2
-
--- | Runs the tier the environment names.
+-- | Runs the tier the environment names, or the part of the slow tier.
 main ∷ Effect Unit
-main = lookupEnv "PINNULE_TEST_TIER" >>= maybe refuse chosen
+main = do
+  tier ← lookupEnv "PINNULE_TEST_TIER"
+  part ← lookupEnv "PINNULE_TEST_PART"
+  maybe (refuse tierMessage) (chosen part) (tier >>= named)
   where
-  chosen tier = maybe refuse (launchAff_ <<< run tier) (tierSpec tier)
-  run tier spec = do
-    config ← fromCommandLine
-    record ← liftEffect (Ref.new [])
-    results ← runSpecAndGetResults config [ consoleReporter ]
-      (timed record spec)
-    measured ← liftEffect (Ref.read record)
-    liftEffect (finish tier results measured)
+  named name = map (withTier name) (tierSpec name)
+  withTier name spec = { tier: name, spec }
+  chosen value run = maybe (whole run) (inPart run) value
 
 -- | The spec a tier name runs, if it names a tier.
 tierSpec ∷ String → Maybe (Spec Unit)
@@ -63,19 +57,34 @@ tierSpec "fast" = Just fastSpec
 tierSpec "slow" = Just slowSpec
 tierSpec _ = Nothing
 
+-- | The whole tier, every test in it.
+whole ∷ { tier ∷ String, spec ∷ Spec Unit } → Effect Unit
+whole run = launchAff_ do
+  record ← liftEffect (Ref.new [])
+  results ← runChosen identity (timed record run.spec)
+  measured ← liftEffect (Ref.read record)
+  liftEffect (finishWhole run.tier results measured)
+
+-- | One part of the slow tier, once the value, the list and the spec
+-- | allow it.
+inPart ∷ { tier ∷ String, spec ∷ Spec Unit } → String → Effect Unit
+inPart run value
+  | run.tier /= "slow" = refuse fastPartMessage
+  | otherwise = runSlowPart run.spec value
+
 -- | Prints the timing report, writes the test names, and exits 0 if every
 -- | test passed, 1 if not.
-finish ∷ String → Results → Array Measured → Effect Unit
-finish tier results measured = do
+finishWhole ∷ String → Results → Array Measured → Effect Unit
+finishWhole tier results measured = do
   write (timingReport tier (describeTimings results measured))
-  mkdir' namesDirectory { recursive: true, mode: mkPerms all all all }
-  writeTextFile UTF8 (namesDirectory <> "/" <> tier <> ".txt") names
+  writeNames tier (joinWith "\n" (testNames results) <> "\n")
   exit' (if successful results then 0 else 1)
-  where
-  names = joinWith "\n" (testNames results) <> "\n"
 
-refuse ∷ Effect Unit
-refuse = do
-  write "Set PINNULE_TEST_TIER to fast or slow, as `npm run test` and "
-  write "`npm run test:slow` do (scripts/build.mjs . test <tier>).\n"
-  exit' unknownTierStatus
+tierMessage ∷ String
+tierMessage = "Set PINNULE_TEST_TIER to fast or slow, as `npm run test` "
+  <> "and `npm run test:slow` do (scripts/build.mjs . test <tier>).\n"
+
+-- | In the words of scripts/build.mjs, which refuses the same values.
+fastPartMessage ∷ String
+fastPartMessage = "PINNULE_TEST_PART names a part of the slow tier; "
+  <> "unset it to run the fast tier.\n"

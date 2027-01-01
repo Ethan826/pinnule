@@ -20,6 +20,14 @@
 // Spago's test command recompiles only what changed, which after the
 // build is nothing.
 //
+// PINNULE_TEST_PART, `1` to `4`, runs one part of the slow tier (CI-1).
+// Test.Main refuses any other value, and a part with the fast tier, with
+// status 2, but Spago 1.0.4 turns a test process's nonzero exit into its
+// own status 1 (CI-1 review, F1). So a test run or a run of a tier refuses
+// them here too, with status 2 and Test.Main's words, before Spago starts.
+// The part is read from the environment only where this script is run as
+// a program, and the test process is given the part `build` was given.
+//
 //   node scripts/build.mjs [root] [build | test [fast|slow] | run fast|slow]
 //   (defaults: the current directory, build)
 
@@ -49,14 +57,33 @@ export const pruneOutput = (root) => {
 /** The tiers a test run may name (P2-T04e ruling 1). */
 export const tiers = ["fast", "slow"]
 
-/** The environment naming a test run's tier, which Test.Main reads. */
-export const tierEnvironment = (tier) =>
-  tier === undefined ? {} : { PINNULE_TEST_TIER: tier }
+/** The environment naming a test run's tier and part, which Test.Main
+ * reads; a part not given is taken out of it. */
+export const tierEnvironment = (tier, part = undefined) => ({
+  ...(tier === undefined ? {} : { PINNULE_TEST_TIER: tier }),
+  PINNULE_TEST_PART: part,
+})
+
+/** The parts of the slow tier a test run may name (CI-1). */
+export const parts = ["1", "2", "3", "4"]
+
+/** Why a tier may not run with the part given, in Test.Main's words. */
+export const partRefusalOf = (tier, part) => {
+  if (part === undefined) return undefined
+  if (tier !== "slow") {
+    return "PINNULE_TEST_PART names a part of the slow tier; unset it to " +
+      "run the fast tier."
+  }
+  return parts.includes(part)
+    ? undefined
+    : "Set PINNULE_TEST_PART to 1, 2, 3 or 4, or unset it to run the " +
+      `whole slow tier; it is ${JSON.stringify(part)}.`
+}
 
 /** The spago command each of this script's commands runs. */
 const spagoCommands = { build: "build", test: "test", run: "test" }
 
-const refusalOf = (command, tier) => {
+const refusalOf = (command, tier, part) => {
   if (!Object.hasOwn(spagoCommands, command)) {
     return `unknown command ${command}; expected build, test or run`
   }
@@ -64,14 +91,16 @@ const refusalOf = (command, tier) => {
   if (tier === undefined) return undefined
   if (command === "build") return "a tier names a test run, not a build"
   return tiers.includes(tier)
-    ? undefined
+    ? partRefusalOf(tier, part)
     : `unknown tier ${tier}; expected ${tiers.join(" or ")}`
 }
 
 /** Prune, unless running a tier over a fresh build, then run a strict
- * spago command in a root; returns its status. */
-export const build = (root, command = "build", tier = undefined) => {
-  const refusal = refusalOf(command, tier)
+ * spago command in a root; returns its status. A test run's part, if
+ * any, is the last argument. */
+export const build = (root, command = "build", tier = undefined,
+  part = undefined) => {
+  const refusal = refusalOf(command, tier, part)
   if (refusal !== undefined) {
     console.error(refusal)
     return 2
@@ -80,7 +109,7 @@ export const build = (root, command = "build", tier = undefined) => {
   const result = spawnSync("spago", [spagoCommands[command]], {
     cwd: root,
     stdio: "inherit",
-    env: { ...spagoEnvironment(root), ...tierEnvironment(tier) },
+    env: { ...spagoEnvironment(root), ...tierEnvironment(tier, part) },
   })
   if (result.error) console.error(result.error.message)
   return result.status ?? 1
@@ -88,5 +117,5 @@ export const build = (root, command = "build", tier = undefined) => {
 
 if (import.meta.main) {
   process.exit(build(resolve(process.argv[2] ?? "."), process.argv[3],
-    process.argv[4]))
+    process.argv[4], process.env.PINNULE_TEST_PART))
 }
