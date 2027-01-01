@@ -1,7 +1,10 @@
 -- | The slow tier (P2-T04e ruling 1), `npm run test:slow`: brute-force
 -- | oracles and generated properties at their full sample sizes, and any
 -- | describe the timing report shows over 10 s. `npm run verify` runs it,
--- | so it gates every landing; run it once before a handoff.
+-- | so it gates every landing; run it once before a handoff. CI runs it in
+-- | four parts (CI-1): `test/fixtures/slow-tests.txt` gives every test
+-- | here its part, so a test added, renamed or removed here changes that
+-- | list too, or every part refuses to run.
 module Test.Tier.Slow (slowSpec) where
 
 import Prelude
