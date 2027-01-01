@@ -41,11 +41,16 @@ commit, normally in CI.
 
 ### Landing through CI
 
-`.github/workflows/ci.yml` runs `verify`'s three parts, `check`, `test` and
-`test:slow`, on separate GitHub runners (owner, 2026-12-25), because other
-work on the owner's machine slows them and spoils the checks that read a
-clock. The coordinator pushes the commit to a `ci/` branch, waits for all
-three jobs to pass, then fast-forwards `main` to that same commit, without
+`.github/workflows/ci.yml` runs `verify`'s three parts on separate GitHub
+runners (owner, 2026-12-25), because other work on the owner's machine slows
+them and spoils the checks that read a clock. It has seven jobs: `check`,
+`test`, `slow-1` to `slow-4`, which share out `test:slow`, and `slow-whole`,
+which fails unless each of the four ran exactly its tests (CI-1). A slow test
+that is added, renamed or deleted changes `test/fixtures/slow-tests.txt` in
+the same commit, or every part refuses to run. Each part should finish within
+20 minutes (owner, 2027-01-01).
+The coordinator pushes the commit to a `ci/` branch, waits for all
+seven jobs to pass, then fast-forwards `main` to that same commit, without
 a merge commit. A push to `main` starts no run, so nothing goes to `main`
 that has not passed on a `ci/` branch. A red job is a failure to fix, never one to rerun until it
 passes. The repository is public, so whatever a `ci/` branch holds is

@@ -87,7 +87,8 @@ tests would become reachable from the fast tier and the tier gate would fail.
 ## After the handoff, by the coordinator on GitHub
 
 - `check`, both tiers and the seven jobs on a `ci/` branch, three times. Each part must finish
-  within 16 minutes each time, or the assignment goes back.
+  within 20 minutes each time, or the assignment goes back (owner, 2027-01-01; it was 16
+  until a slow runner took 17).
 - Three trials that must turn `slow-whole` or a part red: a test deleted from `Test.Tier.Slow`,
   a part's upload removed, and a part that fails.
 - The coordinator updates AGENTS.md, "Landing through CI", with the new jobs.
