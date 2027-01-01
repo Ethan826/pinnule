@@ -13,7 +13,7 @@ letter.
 | Construct | This design said | The print, and the rule now |
 |---|---|---|
 | Compound sentence | a slanted connector with a label | a stepped dashed line, "not slanting" (HL p. 134; pp. 91 to 97) |
-| Adverb clause | the connector lands at the right end of the verb's line | at the start of the verb in 38 clauses, its end in 11 and the complement in 6, on pp. 80 to 86 and 94 to 97 (listed under "Ports and anchors"); the end is used only where the start does not fit, and the complement where the clause compares an adjective |
+| Adverb clause | the connector lands at the right end of the verb's line | at the start of the verb in 38 clauses, its end in 12 and the complement in 5, on pp. 80 to 86 and 94 to 97 (listed under "Ports and anchors"); the end is used only where the start does not fit, and the complement where the connecting word modifies it |
 | Clause of an adverb ("so cold that") | not covered | a dashed leg from the adverb's slant, then the connector (pp. 80 to 82, 95) |
 | Participle | a break between slanted and level letters | the letters turn one by one around the corner (pp. 59 to 61) |
 | Gerund | the participle's break rule | the word breaks before "ing", with a hyphen |
@@ -137,7 +137,8 @@ Decided with the owner after the builder check (2026-12-06):
     object, object of a preposition, possessive "whose", conjunctive
     adverb "where"/"when" whose line is in two parts); an omitted
     relative as an understood word; an omitted antecedent;
-  - adverb clauses (2.19; HL Lessons 63 to 65), verb to verb: a
+  - adverb clauses (2.19; HL Lessons 63 to 65), joined
+    where "Ports and anchors" says: a
     conjunctive adverb ("when") on a line in three parts, a mere
     conjunction ("because") on a line wholly dotted (HL 64.6); clauses of
     comparison with understood words ("Gold is heavier than iron");
@@ -391,7 +392,7 @@ construct.
 
 Two things are joined by a slanted dashed connector: a relative clause to
 its antecedent (2.19), and an adverb clause to its principal verb, or to
-the adverb it belongs to (2.19). The clauses of a compound sentence are
+the adverb or comparative adjective it belongs to (2.19). The clauses of a compound sentence are
 joined by a stepped line instead ("Compound sentences and compound
 clauses", below). Each connector has an **anchor** (in the fragment that
 receives the clause), a **port** (in the clause), and, for adverb
@@ -415,22 +416,32 @@ clauses, a **label** ("because", "when").
 
 - **An adverb clause's port** is at the start of its verb, just right of
   the subject divider, or at the verb's end where the start does not fit.
-  - Where the clause compares an adjective ("as good as he was great", "heavier
-    than iron"), the port is at the complement instead, because the connecting
-    word modifies that adjective (HL p. 112: "*Than* modifies *heavy*
+  - Where the connecting word modifies the clause's own complement, written or
+    understood ("as good as he was great", "heavier than iron"), the port is at
+    that complement instead (HL p. 112: "*Than* modifies *heavy*
     (understood)"). It stands just right of the slanted divider, or at the
-    complement's end where that does not fit (owner, 2026-12-31). A comparison
-    of an adverb keeps the verb ("faster than", p. 95 s. 7).
+    complement's end where that does not fit (owner, 2026-12-31). A clause
+    with no complement keeps the verb: "faster than" (p. 95 s. 7), and "so cold
+    as to freeze" (p. 81 s. 15), whose understood words are a verb, "would
+    indicate or require" (HL p. 113).
+  - An exception: in "The oftener I see it, the better I like it" (HL p. 113
+    s. 20) the connector crosses the clause's line and ends at the adverb. Its
+    lower part is the slant of "The", joined to "oftener" by a level leg. The
+    corpus leaves the sentence out. P3-T08's task shows it to the owner.
   - The count, sentence by sentence (2026-12-31; L is a lesson where a page
     holds two):
     - start of the verb: p. 80 s. 2, 4, 5, 6, 7, 9; p. 81 s. 14, 17 and L64
       s. 1, 2; p. 82 s. 3, 4, 5, 8, 9, 10; p. 83 s. 11, 14 and L65 s. 1, 2;
       p. 84 s. 5, 7, 8; p. 85 s. 10 to 13; p. 86 s. 14; p. 94 s. 5, 6; p. 95
       s. 7 (twice), 8; p. 96 s. 10; p. 97 s. 11 (four times);
-    - end of the verb: p. 80 s. 8; p. 81 s. 19; p. 82 s. 7; p. 83 s. 12, 13,
-      15; p. 84 s. 3, 4, 6; p. 85 s. 9; p. 96 s. 9;
+    - end of the verb: p. 80 s. 8; p. 81 s. 15, 19; p. 82 s. 7; p. 83 s. 12,
+      13, 15; p. 84 s. 3, 4, 6; p. 85 s. 9; p. 96 s. 9;
     - complement, before its word: p. 80 s. 10, 11; p. 81 s. 16, 18; after it:
-      p. 81 s. 13, 15.
+      p. 81 s. 13.
+  - Seven more land at a complement on pages not counted in full: before its
+    word, p. 98 s. 4, p. 102 s. 4 (twice), p. 104 s. 11 and 12, p. 106 s. 1;
+    after it, p. 103 s. 10. Pages 87 to 93 and 98 to 113 hold other adverb
+    clauses, which are not counted here.
   - The corpus rows beside their originals: D46 (HL p. 110), D47 (HL p. 114),
     D49 (p. 81 L64 s. 1) and D50 (p. 83 L65 s. 1) land at the start, and D48
     (HL p. 112) at the complement. D51 is an exception: p. 96 s. 9 lands at
