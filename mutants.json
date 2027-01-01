@@ -1,0 +1,146 @@
+[
+ {
+  "suite": "build",
+  "name": "bad part accepted",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "return parts.includes(part)",
+    "return true || parts.includes(part)"
+   ]
+  ],
+  "expect": "refuses the slow part \"5\" to run, exit 2"
+ },
+ {
+  "suite": "build",
+  "name": "first character read",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "return parts.includes(part)",
+    "return parts.includes(part.trim()[0])"
+   ]
+  ],
+  "expect": "refuses the slow part \"1x\" to run, exit 2"
+ },
+ {
+  "suite": "build",
+  "name": "test command not checked",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "? partRefusalOf(tier, part)",
+    "? (command === \"run\" ? partRefusalOf(tier, part) : undefined)"
+   ]
+  ],
+  "expect": "refuses the slow part \"5\" to test, exit 2"
+ },
+ {
+  "suite": "build",
+  "name": "fast tier accepted",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "if (tier !== \"slow\") {",
+    "if (tier === \"x\") {"
+   ]
+  ],
+  "expect": "refuses a part with the fast tier, exit 2"
+ },
+ {
+  "suite": "build",
+  "name": "part checked for a build",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "  if (tier === undefined) return undefined\n  if (command",
+    "  if (tier === undefined) return partRefusalOf(\"slow\", part)\n  if (command"
+   ]
+  ],
+  "expect": "lets a good part, or a part with a build, reach Spago"
+ },
+ {
+  "suite": "build",
+  "name": "part not passed on",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "  PINNULE_TEST_PART: part,\n",
+    ""
+   ]
+  ],
+  "expect": "names the tier and part in PINNULE_TEST_TIER and _PART"
+ },
+ {
+  "suite": "main",
+  "name": "the two programs' words differ",
+  "edits": [
+   [
+    "scripts/build.mjs",
+    "or unset it to run the ",
+    "or unset it to use the "
+   ]
+  ],
+  "expect": "refuses the part \"5\", exit 2"
+ },
+ {
+  "suite": "main",
+  "name": "pending ends in 0",
+  "edits": [
+   [
+    "test/Test/PartRunner.purs",
+    "successful results && isNothing pending",
+    "successful results && (isNothing pending || true)"
+   ]
+  ],
+  "expect": "fails a part with a pending test and writes only the one passed"
+ },
+ {
+  "suite": "main",
+  "name": "pending not printed",
+  "edits": [
+   [
+    "test/Test/PartRunner.purs",
+    "traverse_ write pending",
+    "traverse_ (const (pure unit)) pending"
+   ]
+  ],
+  "expect": "fails a part with a pending test and writes only the one passed"
+ },
+ {
+  "suite": "main",
+  "name": "pending written as run",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "(namesWhere passed results)",
+    "(namesWhere (passed || isNothing) results)"
+   ]
+  ],
+  "expect": "fails a part with a pending test and writes only the one passed"
+ },
+ {
+  "suite": "main",
+  "name": "every test called pending",
+  "edits": [
+   [
+    "test/Test/SlowParts.purs",
+    "(namesWhere isNothing results)",
+    "(namesWhere (isNothing || const true) results)"
+   ]
+  ],
+  "expect": "passes a part with no pending test, exit 0"
+ },
+ {
+  "suite": "main",
+  "name": "always 1",
+  "edits": [
+   [
+    "test/Test/PartRunner.purs",
+    "isNothing pending then 0 else 1",
+    "isNothing pending then 1 else 1"
+   ]
+  ],
+  "expect": "passes a part with no pending test, exit 0"
+ }
+]
