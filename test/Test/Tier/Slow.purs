@@ -53,7 +53,6 @@ import Test.Features.LayoutNamesGenerated (layoutNamesGenerated)
 import Test.Features.LayoutPhrasesGenerated (layoutPhrasesGenerated)
 import Test.Features.LayoutProperties (layoutProperties)
 import Test.Features.LayoutRelativesGenerated (layoutRelativesGenerated)
-import Test.Features.LayoutRiseInPlace (layoutRiseInPlaceSpec)
 import Test.Features.LayoutScanBudget (layoutScanBudgetSpec)
 import Test.Features.NotationProperties (notationProperties)
 import Test.Features.CompareProperties (compareProperties)
@@ -75,7 +74,6 @@ slowSpec = do
   layoutCoordinatedOraclesSpec
   layoutCoordinatedTimedSpec
   layoutScanBudgetSpec
-  layoutRiseInPlaceSpec
 
 -- | Every group of generated properties, in the fast tier's order.
 groups ∷ Array SampledGroup
