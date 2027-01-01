@@ -243,7 +243,9 @@ Their references are written and scan-checked before P3-T12's run.
 - HL 63.14 and 63.20 ("so cold that", "the oftener ... the better"):
   correlative clause pairs. The *Key* hangs the clause from the adverb by a
   dashed leg (p. 81 s. 14). P3-T08 takes the form (owner, 2026-12-29), and
-  its task adds a sentence for it to this corpus.
+  its task adds a sentence for it to this corpus. 63.20 differs: its
+  connector ends at the adverb, below the clause's line (HL p. 113), an
+  exception that the design lists under "Ports and anchors".
 - HL 71.3, 71.6, 72.2, 72.14 (quoted sentences as noun clauses): quoted
   speech waits for the smart-quote work in Phase 4.
 - HL 44.15 (a parenthetical exclamation inside the sentence): no

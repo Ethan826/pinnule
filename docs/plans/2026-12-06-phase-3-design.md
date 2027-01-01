@@ -13,7 +13,7 @@ letter.
 | Construct | This design said | The print, and the rule now |
 |---|---|---|
 | Compound sentence | a slanted connector with a label | a stepped dashed line, "not slanting" (HL p. 134; pp. 91 to 97) |
-| Adverb clause | the connector lands at the right end of the verb's line | at the start of the verb in 38 clauses, its end in 12 and the complement in 5, on pp. 80 to 86 and 94 to 97 (listed under "Ports and anchors"); the end is used only where the start does not fit, and the complement where the connecting word modifies it |
+| Adverb clause | the connector lands at the right end of the verb's line | at the start of the verb in 38 clauses, its end in 12 and the complement in 5, on pp. 80 to 86 and 94 to 97 (listed under "Ports and anchors"); the complement where the connecting word modifies it. The rule takes the start unless it does not fit, which is the owner's choice (2026-12-31): the print sometimes uses the end where the start is free |
 | Clause of an adverb ("so cold that") | not covered | a dashed leg from the adverb's slant, then the connector (pp. 80 to 82, 95) |
 | Participle | a break between slanted and level letters | the letters turn one by one around the corner (pp. 59 to 61) |
 | Gerund | the participle's break rule | the word breaks before "ing", with a hyphen |
@@ -416,6 +416,11 @@ clauses, a **label** ("because", "when").
 
 - **An adverb clause's port** is at the start of its verb, just right of
   the subject divider, or at the verb's end where the start does not fit.
+  - Preferring the start is the owner's choice (2026-12-31), because the print
+    uses it most. The print does not use the end only where the start is
+    blocked. In three of its twelve clauses the start is free: p. 81 s. 19,
+    p. 82 s. 7 and p. 96 s. 9. In two more only the frame of the page is in the
+    way: p. 83 s. 15 and p. 84 s. 6. This rule may take the start in all five.
   - Where the connecting word modifies the clause's own complement, written or
     understood ("as good as he was great", "heavier than iron"), the port is at
     that complement instead (HL p. 112: "*Than* modifies *heavy*
@@ -444,9 +449,9 @@ clauses, a **label** ("because", "when").
     clauses, which are not counted here.
   - The corpus rows beside their originals: D46 (HL p. 110), D47 (HL p. 114),
     D49 (p. 81 L64 s. 1) and D50 (p. 83 L65 s. 1) land at the start, and D48
-    (HL p. 112) at the complement. D51 is an exception: p. 96 s. 9 lands at
-    the end of "eats", where this rule may take the start. P3-T08's task shows
-    the owner both.
+    (HL p. 112) at the complement. D51 (p. 96 s. 9) lands at the end of
+    "eats", one of the five above. P3-T08's task shows the owner the print and
+    Pinnule's drawing side by side.
 - The rest of this list describes relative clauses. Where their connectors
   land is corrected by task G5 (`2026-12-16-print-geometry-design.md`).
 - **The port** is the right end of the line that holds the relative word,

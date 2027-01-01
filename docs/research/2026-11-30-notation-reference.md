@@ -767,8 +767,10 @@ made up of two parts. The upper part represents *where* as a conjunction
 connecting the adjective clause to *place*, and the lower part represents
 it as an adverb modifying *are deposited*").
 
-Adverb clauses are attached the same way but verb to verb: HL Lesson 63,
-sentence 1, "When pleasure calls, we listen" (p. 110 viewed): "The line
+Adverb clauses are attached the same way, usually verb to verb. Some hang
+from an adverb or a comparative adjective, and some land at a complement:
+see "Ports and anchors" in `docs/plans/2026-12-06-phase-3-design.md`. In HL
+Lesson 63, sentence 1, "When pleasure calls, we listen" (p. 110 viewed): "The line
 representing *when* is made up of three parts", a solid slant under
 "listen", a dotted middle, and a solid part on the clause verb, which
 R&K place "for convenience ... above its principal line instead of below
