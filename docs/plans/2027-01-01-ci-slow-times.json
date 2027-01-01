@@ -1,0 +1,1082 @@
+[
+ {
+  "name": "Domain.Geometry » Units » the generator reaches past 2^53 in both directions",
+  "seconds": [
+   0.8,
+   1.4
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Geometry » Units » has a lawful Semigroup and Monoid",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Geometry » Units » negates exactly",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Geometry » Point and Offset » offsets have a lawful Monoid",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Geometry » Point and Offset » displacing by the offset between two points reaches the second",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Geometry » Point and Offset » the offset from a point to itself is empty",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Geometry » Point and Offset » displacing twice is displacing by the sum",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Geometry » Box » has an associative Semigroup",
+  "seconds": [
+   0.0,
+   0.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Geometry » Box » is commutative",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Geometry » Box » is idempotent",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Geometry » Box » holds both boxes",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Geometry » Box » reaches its greatest corner from its least by its width and height",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Geometry arithmetic » rounds up to the least multiple at or above, at any size",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Geometry arithmetic » rounds down to the greatest multiple at or below, at any size",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Exact dual simplex » uses lawful exact rational arithmetic",
+  "seconds": [
+   0.1,
+   0.1
+  ],
+  "part": 2
+ },
+ {
+  "name": "Exact dual simplex » agrees with rational vertices",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Shortest line, generated » matches exhaustive widths and offsets",
+  "seconds": [
+   3.3,
+   8.3
+  ],
+  "part": 4
+ },
+ {
+  "name": "Shortest line, generated » matches exhaustive widths with an empty middle band",
+  "seconds": [
+   4.2,
+   7.4
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Primitive » mkDirection » accepts every other pair and keeps it",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Primitive » segmentBounds » does not depend on the order of the ends",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Curve » holds every sample in the centerline bounds, each side met",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Curve » holds a square of the stroke's width around each sample",
+  "seconds": [
+   0.1,
+   0.1
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Curve » gives a strictly convex envelope holding the same squares",
+  "seconds": [
+   0.2,
+   0.3
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Extent, fitBelow » agrees with a brute-force search over offsets",
+  "seconds": [
+   0.1,
+   0.1
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Validate, generated » the generator reaches every shape of the slice",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Validate, generated » the one-word edits reach every kind",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Validate, generated » removes each word of a tree that has three words or more",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Validate, generated » accepts every generated analysis and keeps it",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Validate, generated » reports the missing word when any one word leaves the tree",
+  "seconds": [
+   0.1,
+   0.2
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Validate, generated » reports the surplus word when the tree gains any one word",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Notation, generated » draws each word once, in its slot and order, with dividers",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout geometry » slantDisplacement » uses the first whole step of (33, 56) covering the span",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout geometry » text boxes » a slanted box holds the exact corners, for any advance and start",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout geometry » text boxes » a slanted box holds the corners rotated by the printed angle",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "slanted text for each allowed slope » has the exact four corners in order",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "slanted text for each allowed slope » bounds hold exact corners and rotated ink",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated » bounds hold every required box, over generated analyses",
+  "seconds": [
+   1.1,
+   1.7
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated » no stroke crosses a text box and no text boxes overlap",
+  "seconds": [
+   1.3,
+   1.8
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated » the long diagrams put every role on baselines, dividers and slants",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated » bounds hold with words of up to 30 code points",
+  "seconds": [
+   0.5,
+   0.8
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated » clearance holds with words of up to 30 code points",
+  "seconds": [
+   0.7,
+   1.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated » bounds and clearance hold in EB Garamond, over generated analyses",
+  "seconds": [
+   9.5,
+   14.3
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated » bounds and clearance hold in EB Garamond, with long words",
+  "seconds": [
+   33.3,
+   40.1
+  ],
+  "part": 3
+ },
+ {
+  "name": "Format.Json, the decoding applicative » is a lawful Functor, Apply and Applicative",
+  "seconds": [
+   0.0,
+   0.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated legs » every boundary analysis reaches four levels and three dependents",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated legs » bounds and clearance hold with the fixed metric",
+  "seconds": [
+   2.9,
+   4.6
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated legs » bounds and clearance hold in EB Garamond",
+  "seconds": [
+   15.7,
+   25.5
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated legs » bounds and clearance hold over diagrams of every role",
+  "seconds": [
+   15.2,
+   21.2
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated phrases » every boundary analysis is four phrases deep, both adverbs at each",
+  "seconds": [
+   0.0,
+   0.1
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated phrases » bounds and clearance hold with the fixed metric",
+  "seconds": [
+   67.5,
+   96.2
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated phrases » keeps the R13 fixed-metric phrase witness",
+  "seconds": [
+   0.2,
+   0.3
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated phrases » bounds and clearance hold in EB Garamond",
+  "seconds": [
+   88.5,
+   137.3
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated names and appositives » every boundary analysis holds each construct at its limit",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated names and appositives » bounds and clearance hold with the fixed metric",
+  "seconds": [
+   6.0,
+   9.2
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated names and appositives » bounds and clearance hold in EB Garamond",
+  "seconds": [
+   97.0,
+   125.8
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated forks » every many-conjunct analysis has a subject of five or more",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated forks » bounds and clearance hold with the fixed metric",
+  "seconds": [
+   20.3,
+   40.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated forks » reads the opening joiner's x beside a nested correlative",
+  "seconds": [
+   2.1,
+   3.3
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated forks » bounds and clearance hold in EB Garamond",
+  "seconds": [
+   31.0,
+   59.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, a fork's spacings » Features.Layout, a fork's stack » stacks each conjunct at the least offset its margins allow",
+  "seconds": [
+   0.1,
+   0.2
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, a fork's spacings » Features.Layout, a fork's stack » stacks closing conjuncts at the least even lattice depth",
+  "seconds": [
+   0.1,
+   0.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, a fork's spacings » Features.Layout, a fork's stack » takes the first equal gap that clears all three pairs and floors",
+  "seconds": [
+   0.1,
+   0.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » draws two dashed lines in every generated analysis",
+  "seconds": [
+   73.6,
+   7.5
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold with the fixed metric",
+  "seconds": [
+   0.0,
+   90.4
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold in EB Garamond",
+  "seconds": [
+   67.2,
+   112.1
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » forces every feature into every forced analysis",
+  "seconds": [
+   13.1,
+   19.5
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold, forced, fixed metric inked",
+  "seconds": [
+   33.5,
+   44.5
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » bounds, clearance and crossings hold, forced, in EB Garamond",
+  "seconds": [
+   41.5,
+   60.8
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers » reports each kind of overlap planted, forced",
+  "seconds": [
+   33.1,
+   50.6
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, joined phrases traded up » takes the least score on generated groups, as the scorer does",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, joined phrases traded up, laid out » draws the named groups where the unpruned scorer does",
+  "seconds": [
+   3.2,
+   5.2
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, joined phrases traded up, laid out » draws generated groups where the unpruned scorer does",
+  "seconds": [
+   10.0,
+   31.4
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated, with descenders » phrases clear the descenders on their lines",
+  "seconds": [
+   29.1,
+   31.5
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated, with descenders » keeps the R13 phrase descender witness",
+  "seconds": [
+   0.1,
+   0.2
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, generated, with descenders » coordinated modifiers clear the descenders",
+  "seconds": [
+   75.8,
+   103.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated, with descenders » forks' lines clear their descenders",
+  "seconds": [
+   38.7,
+   40.4
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated compound appositives » emits every host, count and sharing, read back",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, generated compound appositives » draws each whole and faultless with the fixed metric",
+  "seconds": [
+   2.1,
+   2.9
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, generated compound appositives » draws each whole and faultless in EB Garamond",
+  "seconds": [
+   3.7,
+   5.8
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated compound appositives » counts a dropped joiner whose text another shares",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, generated compound appositives » does not use a level word to count a fork joiner",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated complements » generates every form of complement",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated complements » bounds and clearance hold with the fixed metric",
+  "seconds": [
+   6.7,
+   9.3
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated complements » bounds and clearance hold in EB Garamond",
+  "seconds": [
+   27.9,
+   40.1
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.FromDependencies, generated » the trees reach both an analysis and a refusal",
+  "seconds": [
+   0.1,
+   0.2
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.FromDependencies, generated » maps every generated tree to a valid analysis or a refusal",
+  "seconds": [
+   0.0,
+   0.1
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.FromDependencies, generated » maps every tree with redrawn heads to a valid analysis or a refusal",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.FromDependencies, generated » decodes and maps every damaged text to a value or a failure",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.FromDependencies, the round trip » the generator emits every feature required",
+  "seconds": [
+   0.1,
+   0.1
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.FromDependencies, the round trip » maps each printed analysis back to itself",
+  "seconds": [
+   1.2,
+   1.6
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Compare, generated » an analysis has no differences from itself",
+  "seconds": [
+   0.0,
+   0.1
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Compare, generated » a verb's first word replaced gives exactly its path",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » sheared lengths have a lawful Semigroup and Monoid",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » a moved fragment's ports move by the offset",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » moves ray starts by 15411760 dx - 9081930 dy in u and 15411760 dy in y",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » a moved fragment's shelf moves by 15411760 dx - 9081930 dy",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » a moved fragment's pending anchors move, their clauses stay",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » lowering by dy shifts the shelf and the rays by -33 dy / 56 in u",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » lowering by whole bands shifts the shelf by the move, not bands",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » shifting along x moves u by 15411760 dx alone",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » moving twice is moving once by the sum",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Shear and Domain.Fragment, moving the reserved » overlaying keeps every member of each, in order",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Domain.Shear, each allowed connector slope » shear keeps u along the slope",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Shear, each allowed connector slope » level moves change u by their whole length",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Domain.Shear, each allowed connector slope » whole points and scaled corners agree",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Domain.Shear, each allowed connector slope » reach matches the corners of the stroke",
+  "seconds": [
+   0.0,
+   0.0
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout.Connector, generated » the generator reaches two depths, three clauses, a slant under",
+  "seconds": [
+   3.7,
+   6.1
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout.Connector, generated » places every clause uncrossed, on the lattice, anchor to port",
+  "seconds": [
+   54.8,
+   84.9
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » checks every form, each drawn and faultless",
+  "seconds": [
+   27.5,
+   42.2
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » draws every input with the fixed metric, faultless",
+  "seconds": [
+   26.3,
+   47.4
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » draws every input in EB Garamond, faultless",
+  "seconds": [
+   130.1,
+   164.3
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » keeps a long clause on a one-word subject clear",
+  "seconds": [
+   3.1,
+   4.4
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » keeps a long clause clear in EB Garamond",
+  "seconds": [
+   8.1,
+   11.5
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » draws the sets of three fixed seeds, both metrics",
+  "seconds": [
+   458.0,
+   693.2
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » round-trips every input through JSON and check",
+  "seconds": [
+   0.7,
+   1.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, generated relative clauses » shows each P3-T02c form's geometry, both metrics",
+  "seconds": [
+   6.1,
+   9.0
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » draws the small cases as the slow scan does, none clearing higher",
+  "seconds": [
+   1.6,
+   2.6
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » finds none clearing near the chosen steps, the fixed metric",
+  "seconds": [
+   0.3,
+   0.5
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » finds none clearing near the chosen steps in EB Garamond",
+  "seconds": [
+   0.3,
+   0.5
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » finds none near the chosen step in generated analyses",
+  "seconds": [
+   1.6,
+   0.4
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » finds none near it in generated five-conjunct analyses",
+  "seconds": [
+   2.1,
+   0.8
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » hangs a lowered phrase's nested coordination below all where drawn",
+  "seconds": [
+   6.4,
+   9.4
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, coordinated phrases' depth by brute force » hangs it below all where drawn in EB Garamond",
+  "seconds": [
+   6.2,
+   9.0
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers, work bounded » lays out each analysis of up to 25 words within bounds, fixed metric",
+  "seconds": [
+   22.9,
+   33.1
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers, work bounded » lays out each analysis of up to 25 words within bounds, EB Garamond",
+  "seconds": [
+   51.7,
+   75.9
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers, work bounded » lays out each of the largest analyses within bounds, fixed metric",
+  "seconds": [
+   58.0,
+   91.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, generated coordinated modifiers, work bounded » lays out each of the largest analyses within bounds, EB Garamond",
+  "seconds": [
+   97.6,
+   152.2
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, the depth scan's measurements » measures each precision 50 times at a band height of 400",
+  "seconds": [
+   5.1,
+   7.9
+  ],
+  "part": 2
+ },
+ {
+  "name": "Features.Layout, the depth scan's measurements » measures each precision 401 times at a band height of 401",
+  "seconds": [
+   5.7,
+   9.1
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, the depth scan's measurements » measures 50 times with a coordination nested, band height 400",
+  "seconds": [
+   5.6,
+   8.7
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, the depth scan's measurements » measures 401 times with a coordination nested, band height 401",
+  "seconds": [
+   7.0,
+   10.6
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, the depth scan's measurements » measures a compound object 50 times, its rise among them, at 400",
+  "seconds": [
+   11.2,
+   16.8
+  ],
+  "part": 3
+ },
+ {
+  "name": "Features.Layout, the depth scan's measurements » measures a compound object 401 times, its rise among them, at 401",
+  "seconds": [
+   26.5,
+   41.3
+  ],
+  "part": 4
+ },
+ {
+  "name": "Features.Layout, a compound object's rise in place » measures a greater exact rise for the generated compound objects",
+  "seconds": [
+   1.3,
+   2.0
+  ],
+  "part": 1
+ },
+ {
+  "name": "Features.Layout, a compound object's rise in place » hangs its junction deep enough for its rise where it is drawn",
+  "seconds": [
+   15.9,
+   24.4
+  ],
+  "part": 4
+ }
+]

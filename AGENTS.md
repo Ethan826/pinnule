@@ -49,8 +49,7 @@ three jobs to pass, then fast-forwards `main` to that same commit, without
 a merge commit. A push to `main` starts no run, so nothing goes to `main`
 that has not passed on a `ci/` branch. A red job is a failure to fix, never one to rerun until it
 passes. The repository is public, so whatever a `ci/` branch holds is
-published. Agents in a tarlatan session never push; they run the tests
-below.
+published. Agents in a tarlatan session never push.
 
 Before anything lands on `main`, documents included, the coordinator has a
 fresh agent read the work, as the `retrospective` skill's "The second reader"
@@ -61,12 +60,21 @@ shows the owner every exception. If the verdict is FAILURE STANDS, the
 coordinator checks the evidence and talks to the owner before landing (owner,
 2026-12-31).
 
-The tests have two tiers (P2-T04e): run `npm run test`, the fast tier,
-while iterating and once per mutant; run `npm run test:slow` once before
-a handoff and report its result. `verify` runs both.
-Run `npm run format` before a handoff. After any change to drawings, run
-`npm run gallery` (it writes the gallery, previews and plain fixtures
-itself); never copy drawings by hand (P2-T04f).
+Builds and tests run on GitHub, never on the owner's machine (owner,
+2027-01-01), because many agent sessions share it. This covers `build`, `check`, both test tiers, single
+specs and script tests, `gallery`, mutants, timing, and drawing the corpus
+in bulk. No test is too small to count. An agent in a tarlatan session
+writes the code and its tests and runs neither; the coordinator pushes the
+result to a `ci/` branch and returns what fails. These stay local: reading
+and editing, `npm run format`, `npm run denylist`, and cropping the scans
+and setting them beside drawings to look at.
+
+The tests have two tiers (P2-T04e): `npm run test`, the fast tier, and
+`npm run test:slow`. `verify` runs both. Run `npm run format` before a
+handoff. After any change to drawings the coordinator has
+`npm run gallery` run on GitHub and brings its files back (it writes the
+gallery, previews and plain fixtures itself); never copy drawings by hand
+(P2-T04f).
 `verify` runs `check` (strict build, purs-tidy, layout, imports, negative
 cases, fonts, style, vendored skills) and `test` (the PureScript specs and the
 gates' own tests).
