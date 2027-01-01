@@ -20,46 +20,66 @@ shortens them.
 
 | Fact | Evidence |
 |---|---|
-| A preposition stands about midway: 2.06 T from the line's edge to the word and 1.70 T from the word to the object's line | medians of 637 on the *Key*; 10th to 90th percentile 1.29 to 2.85 and 0.88 to 2.68 |
-| Joined slants stand 2.87 to 4.26 T apart | the *Key*'s measured groups, all but one |
-| One group stands 5.73 T apart, and its two phrases hang level | p. 45 s. 15 (H06) |
-| In C15 the print's gap is 3.13 T. "China" clears "other" because "other" hangs further along its line | p. 45 s. 12 |
+| A preposition stands about midway: 2.06 T from the line's edge to the word and 1.70 T from the word to the object's line | medians of 637 on the *Key*; 10th to 90th percentile 1.29 to 2.85 and 0.88 to 2.68 (`2026-12-16-print-proportions.md`, "Prepositions, measured 2026-12-17") |
+| Joined slants stand 2.87 to 4.26 T apart | the *Key*'s measured groups, all but one (the G4b task, "The originals") |
+| One group stands 5.73 T apart, and its two phrases hang level | p. 45 s. 15 (H06; the G4b task) |
+| In C15 the print's gap is 3.13 T. "China" clears "other" because "other" hangs further along its line | p. 45 s. 12 (`joined-measured.json`, j 38, in the coordinator's `geometry-design/g4/`) |
 | A subject's phrase stays level in C25, H06 and H09, and passes under in C10, C14 and H10 | the *Key*'s drawings of these sentences |
 
 The sheet of every changed sentence is `g4e-final.png` in
 `~/Desktop/pinnule-state/geometry-design/g4e/`. S02 and S05 are invented and have no
-original. The implementer needs neither the sheet nor the prototype.
+original. The implementer needs neither the sheet nor the prototype. The files that change:
+
+- corpus: C08, C09, C10, C14, C15, S02, S05, H04, H05, H06, H10;
+- gallery: adverb-of-preposition, compound-phrase-object, coordinated-phrases,
+  phrase-on-noun; preview: mixed-phase-2. Each draws one of the sentences above.
+
+Any other change, or one of these unchanged, needs a reason in the handoff.
 
 ## The procedure
 
-1. **The word.** The least step with room for the word (`prepositionEnd`) leaves 1.7 T
-   before it and 1.3 T after. Call it c. `Junction.lowestBound` gives a step b at which the
-   word, where it stands today, clears the object's line and words whatever is drawn. With
-   the junction at a step s, the word moves down by the lesser of half of s - c, rounded
-   down, and s - b, and never up. So it stays as clear as at b, and moving it never asks
-   for a deeper junction. The junction search stays as it is. A preposition with an adverb
-   of its own does not move, because its legs are settled from it.
-2. **Every other reader of the word's place uses the same function:** the drawing, the fit
-   of a compound object beside the slant, the depth of an adverb of the whole phrase, and
-   the known part in `PhraseBound`, which becomes a function of the step.
-3. **Joined phrases.** `clearestPhrase` finds a step for each phrase but the last, as today.
-   Then every step from the phrase's own to that one is considered, and the phrase takes
-   the one with the least sum of height (the junction's fall) and gap width, the first of
-   equals. A step is passed over unhung where `atLeast` of its known part already makes
-   the sum no smaller than the best so far. Keep the phrase as first hung at its own step
-   from `clearestPhrase`; the prototype hung it again, and a test that counts measurements
-   caught that. `UnderRaise` keeps `clearestPhrase` as it is.
-4. **Passing under across a divider** is drawn only where the line would otherwise be more
-   than 7/4 as long, in place of 3/2. `UnderBound` skips by the same comparison.
+1. **The word.** c is the least step with room for the word (`prepositionEnd`), nominally
+   1.7 T before it and 1.3 T after. b is the step `Junction.lowestBound` gives, at which
+   the word, where it stands today, clears the object's line and words whatever is drawn.
+   With the junction drawn at a step s, the word moves down by the lesser of half of s - c,
+   rounded down, and s - b, and never up. A phrase whose `dependents` (adverbs of the
+   preposition alone) are not empty keeps its word where it is, because its legs are
+   settled from it. `phraseDependents` (adverbs of the whole phrase) do not hold it.
+2. **The junction search keeps the word where it is today**, in every check it makes. So
+   for one phrase, attachment, measured object and requested floor, it finds the step it
+   finds today. A whole drawing can still differ: what is fitted to the word can move, and
+   then ask for another floor. That the moved word is clear as drawn is checked apart, by
+   the polygon tests.
+3. **Every other reader of the word's place uses the same function** of the drawn step: the
+   drawing, the fit of a compound object beside the slant, the depth of an adverb of the
+   whole phrase, and the known part in `PhraseBound`.
+4. **Joined phrases.** Conjuncts are placed from the last to the first, as today. For each
+   phrase before the last, `clearestPhrase` settles on a hanging, whose actual step is the
+   scan's end. Its score is the fall of its actual junction, in layout units, plus
+   `gapUsed`. Then each step from the phrase's own up to the end, the end left out, is
+   requested in turn.
+   - A hanging is scored by the step its junction actually takes, even past the end. It
+     replaces the best only if its score is strictly smaller, so the first of equals stands
+     among the requests, and the settled hanging stands against an equal.
+   - A request is passed over unhung where the known part exists, by today's rule for when
+     it does, and the requested step's fall plus `atLeast` is no smaller than the best
+     score. That sum is a bound from below, since a junction never rises above its request.
+   - The phrase hung at its own step, the settled hanging and the objects measured are
+     reused, never hung again. The prototype hung its own step twice, and "measures the
+     conjuncts before the last once" caught it.
+   - `UnderRaise` keeps `clearestPhrase` and its blocked steps as they are.
+5. **Passing under across a divider** is drawn only where the line would otherwise be more
+   than 7/4 as long, in place of 3/2. `UnderBound` only gives a width, and
+   `UnderLine.crossesAt` stays the one comparison, for the skip and the final choice.
 
 ## Provenance
 
 | Component | Source | Fidelity |
 |---|---|---|
-| The word midway | the medians above | Faithful: equal shares keep the print's difference of 0.36 T as one of 0.4 T |
+| The word midway | the medians above | Adapted: 1.7 T and 1.3 T are the nominal least (rounding, a descender or a divider can lower the start), so an uncapped equal split leaves 0.4 T more before the word than after, where the print's medians differ by 0.36 |
 | A wider gap for a higher phrase | p. 45 s. 15 | Adapted: the print does it there, and in C15 makes the room another way |
 | One of height for one of width | None | Owner's choice |
-| 7/4 | None: fitted to nine sentences | Owner's choice |
+| 7/4 | None: fitted to eight sentences, and right in seven | Owner's choice |
 | The scan with a bound | Branch and bound (Land and Doig, 1960), as in `CoordinationDepth` | Reused |
 
 ## Claims, and what backs them
@@ -68,9 +88,17 @@ original. The implementer needs neither the sheet nor the prototype.
 |---|---|
 | Sixteen files of 108 change, in eleven sentences | The fourth trial of the prototype, drawn on GitHub beside `0588ac3` |
 | C15 is shorter and "China" stands left of "other" | The same |
-| 7/4 agrees with the print in eight of nine sentences | Ratios with the words moved: 1.81, 1.79 and 2.68 where the print passes under (C10, C14, H10), and 1.72 and 1.73 where it stays level (C25, H06). H09 stays level too. C15 is held level by the count of phrases. C09 is missed, as today |
-| Layout takes at most three times `main`'s time | One pass on GitHub: H04 1.9 times, C15 1.7, H10 1.7. A single pass cannot time drawings that take under 0.1 s (one read 3.4 times); the landing check times each several times |
+| 7/4 agrees with the print in seven of the eight sentences that have a subject's phrase and later ones | The line kept over the line crossing, words moved: C10 1.81, C14 1.79 and H10 2.68, where the print passes under; C25 1.72 and H06 1.73, where it stays level. H09 stays level. C15 is held level by the count of phrases. C09 is missed: it stays level, and the print passes under |
+| Layout takes at most three times `main`'s processor time on any one analysis (owner, G4d ruling 4) | Not shown yet. One pass on GitHub: H04 1.9 times, C15 1.7, H10 1.7, and noise on drawings under 0.1 s. The landing check below shows it |
+| The fidelity ledger stands as it is | `scripts/fidelity.mjs` on the prototype: 811 measurements, 2 departures, 0 findings, as on `main`. It does not measure where a preposition starts |
 | No generated sentence gains a fault | The prototype passes all 132 slow tests, the generated sentences among them |
+
+## Task review
+
+Codex reviewed `2b309c6` (2026-12-31, `myc93nvs-pau13g`, F1 to F11) and asked for changes.
+All are taken up here. None changes a ruling of the owner's. F2 found a wrong count: the
+owner was told that 7/4 is right in eight of nine sentences, and it is seven of eight.
+The owner confirmed 7/4 with the corrected count on the same day.
 
 ## Restrictions
 
@@ -94,23 +122,35 @@ original. The implementer needs neither the sheet nor the prototype.
 
 4. No target, ledger entry or script changes.
 5. The coordinator refreshes the hashes in `test/fixtures/p2-t05-svg-baseline.json`.
-6. Test tiers, mutants and timing run on GitHub. The implementer builds, and runs chosen
-   specs by the command under Rules.
+6. The implementer builds, and runs chosen specs by the command under Rules, each new one
+   seen to fail first. It lists each mutant as a file, the text to replace and the spec
+   that should catch it, and runs none. After the handoff the coordinator runs them on
+   GitHub, with both test tiers, and records each result with the assertion that caught it
+   as a ruling, before the first review. A mutant that survives goes back as a correction.
+7. Timing, by the coordinator on GitHub: every analysis that the trial drew (108),
+   against `db0b6c4`, each tree in its own process on one runner. One unmeasured pass, then
+   five measured for each tree by turns. Compare the median processor time of each, less the
+   program's start. The limit is 3.0 on every analysis.
+8. The coordinator runs the fidelity check and compares its departures by name.
 
 ## Tests
 
 | Fact | A counterexample the test must catch |
 |---|---|
-| At its least step a preposition stands where it does today | the word moved by a step |
-| With an even and an odd number of extra steps the word moves half, rounded down | rounded up; all of the extra |
-| A preposition with an adverb of its own does not move | the exclusion left out |
-| The moved word clears the object's line and words, and a compound object's upper line, by an independent polygon test | the fit reading the old place |
-| The known part in `PhraseBound` lies within what the phrase draws at that step | the old place used there |
-| Moving the word never deepens a junction: every junction's step is the one found with the word fixed | the cap at s - b left out (the third trial's fault: a step of 2903 for 2000) |
-| A joined phrase takes the step with the least sum, the first of equals | the last of equals; the weight doubled |
-| The scan with its bound and without it choose the same step, on generated groups | the bound made strict on the wrong side |
-| At exactly 7/4 the line does not cross, and one unit more crosses | the comparison made `>=`; 3/2 |
-| C25, H06, H09 and C15 keep the subject's phrase level, and C10, C14 and H10 pass it under | 3/2 |
+| With s = c, the label starts where it does today | the word moved by a step |
+| The exact move in four cases: s - c even, s - c odd, s below b, and the cap active with a move still left | rounded up; all of s - c; the cap left out |
+| A preposition's own adverb holds its word, on a phrase that moves without it. An adverb of the whole phrase does not, and its figure still clears the moved word | the two fields confused; the figure's depth read from the old place |
+| The word as drawn clears the object's line and words, by an independent polygon test, with the cap active | the cap left out |
+| The same beside a fork and beside a compound appositive, each where the old place would allow a closer fit | the fit reading the old place |
+| With the phrase, its object and its floor fixed, the junction found is today's, by a reference kept in the test | the search reading the moved word (the third trial's fault: step 2903 for 2000) |
+| At a step where the word moves, a known part exists and its word lies within the phrase as drawn | the old place used there; a bound that is always nothing |
+| A joined phrase takes the least score, by an exhaustive scorer written in the test, on generated groups in the slow tier and fixed ones in the fast. The cases include both ends, an exact tie, and a request that lands deeper | the last of equals; the gap's weight doubled; the requested step scored for the actual one |
+| A request whose bound equals the best is not hung, and one that improves on it is; the count of hangs is as expected | `>=` changed to `>`; a strict improvement skipped; the own step hung again |
+| At exactly 7/4 (350 against 200) the line does not cross, and at 351 it does, through the skip and the final choice together | the comparison made `>=`; 3/2 in either |
+| The same rule at an object's and a complement's divider | the subject's divider alone |
+| The subject's phrase stays level in C09, C25, H06, H09. It passes under in C10, C14, H10 | 3/2, which C25 and H06 must catch |
+| C15 stays level by its count of phrases, with a control that reaches the widths | the count left out |
+| In C15 "China"'s line ends left of "other"'s slant, and "China" and "period" hang less deep than today | the wider gap left out |
 
 Existing tests that state the old arrangement, from the fast tier on the prototype (17
 fail):
@@ -121,6 +161,13 @@ fail):
   widths are short enough", "counts a third phrase joined", "keeps a moved phrase's step in
   the first slot on the close line" and "bounds H09's crossing line below its width". Give
   each a line on the right side of 7/4, so that it still tests what it names.
+- Widths compared with two thirds: `crossed` in `LayoutUnder` and `crossedShorter` in
+  `LayoutUnderCrossing`, used by "crosses the divider when moving within the stretch is not
+  taken", "raises a crossing phrase only as far as the divider lets it" and "raises a
+  crossing phrase clear of a stretch beyond the next". They can pass and still test the old
+  limit, so change them to four sevenths. Keep what each line is for: the attempt within
+  the stretch not taken, the divider as the only obstacle, and the obstacle beyond the next
+  stretch. The first shares `crossing` with the close-line test above.
 - The least depth of joined phrases: "lowers them no further than they must", "gives the
   corridor's first phrase the least step", "scans the corridor's phrase past a band period"
   and "scans each small case past a band period". The scans still need cases that pass a
@@ -129,7 +176,9 @@ fail):
   phrases on one line" and "measures the conjuncts before the last once". The last must
   pass unchanged.
 
-All 132 slow tests pass on the prototype unchanged, and must still pass unchanged.
+All 132 slow tests pass on the prototype unchanged, and must still pass unchanged. The
+coordinated scan's oracle looks only above the chosen step, so it cannot replace the
+scorer above. A generated property is registered in the slow tier, as `tiers.mjs` asks.
 
 Each kept fixture of a changed drawing is rewritten by `npm run gallery`. List each changed
 test in the handoff with its reason. Never loosen a bound or delete a case.
@@ -138,9 +187,12 @@ test in the handoff with its reason. Never loosen a bound or delete a case.
 
 1. Load `test-first`, `purescript-gotchas`, `purescript-rows-and-newtypes` and
    `readable-functional-code`, and `gate-integrity` for the mutants' evidence.
-2. Build steps 1 and 2 with their tests, then step 3, then step 4.
+2. Build steps 1 to 3 of the procedure with their tests, then step 4, then step 5.
 3. Correct the headers this makes stale: `PhraseBound`, `PhraseRigid`,
-   `CoordinationDepth`, `UnderLine` and `UnderBound`. Run `npm run gallery` and
+   `CoordinationDepth`, `UnderLine` and `UnderBound`. In
+   `2026-11-30-notation-reference.md`, give 7/4 and the moved word. In
+   `2026-12-16-print-geometry-design.md`, note under the ruling of 2026-12-17 on a
+   preposition's start that G4e supersedes it on longer slants. Run `npm run gallery` and
    `npm run format`.
 
 ## Rules
@@ -156,8 +208,8 @@ test in the handoff with its reason. Never loosen a bound or delete a case.
 ## Done when
 
 - `npm run format` changes nothing and `npm run check` passes.
-- The handoff lists every changed drawing, each mutant with the assertion that caught it,
-  and anything left undone.
+- The handoff lists every changed drawing, the mutants as ruling 6 asks, each changed test
+  with its reason, and anything left undone.
 
 The coordinator then runs both test tiers, the mutants and the timing on GitHub, and shows
 the owner any drawing that differs from the approved sheet before landing.
