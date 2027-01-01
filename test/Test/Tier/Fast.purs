@@ -128,6 +128,7 @@ import Test.Program.EmbedFont (embedFontSpec)
 import Test.Runtime.Files (filesSpec)
 import Test.SharedSpec (sharedSpec)
 import Test.SkillRun.Specs (skillRunSpecs)
+import Test.SlowPartsSpec (slowPartsSpec)
 import Test.Spec (Spec)
 import Test.Tier.FastDomain (fastDomainSpec)
 import Test.Tier.FastPhraseSteps (fastPhraseStepsSpec)
@@ -244,5 +245,6 @@ fastSpec = do
   connectorSpecs
   diagramLabelsSpec
   timingSpec
+  slowPartsSpec
   sharedSpec
   skillRunSpecs

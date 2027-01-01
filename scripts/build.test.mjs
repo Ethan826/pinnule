@@ -5,7 +5,10 @@
 // to test modules (seen 2026-11-30: two warnings, exit 0), so the test run
 // goes through the same wrapper with the test strict flag. `run <tier>`
 // runs a tier over the output a build has just made and does not prune
-// it; `test` does.
+// it; `test` does. A part of the slow tier that Test.Main would refuse is
+// refused here with status 2 and the same words, in a root that does not
+// exist, so that Spago, which would make the status 1, cannot be what
+// refused (CI-1 review, F1).
 //
 // Each case runs in a fixture workspace (scripts/fixture-workspace.mjs)
 // that builds offline, asserts the warning it planted is the reason for
@@ -48,6 +51,22 @@ const run = (root, command) => {
   return { status: result.status, output: result.stdout + result.stderr }
 }
 
+/** A root that does not exist, so that Spago cannot be what refused. */
+const missing = join(tmpdir(), "pinnule-no-such-root")
+
+/** Runs the script with PINNULE_TEST_PART set, by default in the missing
+ * root. */
+const withPart = (command, tier, part, root = missing) =>
+  spawnSync("node", ["scripts/build.mjs", root, command, tier]
+    .filter((arg) => arg !== undefined),
+  { encoding: "utf8", env: { ...process.env, PINNULE_TEST_PART: part } })
+
+const refusedBeforeSpago = (result, message) => {
+  assert.equal(result.stderr, message)
+  assert.equal(result.stdout, "")
+  assert.equal(result.status, 2, result.stderr)
+}
+
 const failsTwiceOnlyFor = (command, path, { warned, clean, code }) => {
   const root = fixtureWorkspace({ [path]: warned })
   const cleanRoot = fixtureWorkspace({ [path]: clean })
@@ -80,17 +99,54 @@ describe("strict build", () => {
       registryOf(readFileSync("spago.yaml", "utf8")))
   })
 
-  it("names the tier for the test run in PINNULE_TEST_TIER", () => {
-    assert.deepEqual(tierEnvironment("slow"), { PINNULE_TEST_TIER: "slow" })
-    assert.deepEqual(tierEnvironment(undefined), {})
+  it("names the tier and part in PINNULE_TEST_TIER and _PART", () => {
+    assert.deepEqual(tierEnvironment("slow", "2"),
+      { PINNULE_TEST_TIER: "slow", PINNULE_TEST_PART: "2" })
+    assert.deepEqual(tierEnvironment("slow"),
+      { PINNULE_TEST_TIER: "slow", PINNULE_TEST_PART: undefined })
+    assert.deepEqual(tierEnvironment(undefined),
+      { PINNULE_TEST_PART: undefined })
   })
 
   it("refuses an unknown tier, or a tier for a build, before building", () => {
-    const missing = join(tmpdir(), "pinnule-no-such-root")
     assert.equal(build(missing, "test", "medium"), 2)
     assert.equal(build(missing, "build", "fast"), 2)
     assert.equal(build(missing, "run"), 2)
     assert.equal(build(missing, "run", "medium"), 2)
+  })
+
+  for (const [command, value] of [["run", ""], ["run", "0"], ["run", "5"],
+    ["run", "1x"], ["test", "5"]]) {
+    it(`refuses the slow part ${JSON.stringify(value)} to ${command}, ` +
+      "exit 2", () => {
+      refusedBeforeSpago(withPart(command, "slow", value),
+        "Set PINNULE_TEST_PART to 1, 2, 3 or 4, or unset it to run the " +
+        `whole slow tier; it is ${JSON.stringify(value)}.\n`)
+    })
+  }
+
+  it("refuses a part with the fast tier, exit 2", () => {
+    for (const [command, value] of [["run", "1"], ["test", "1"],
+      ["run", "5"]]) {
+      refusedBeforeSpago(withPart(command, "fast", value),
+        "PINNULE_TEST_PART names a part of the slow tier; unset it to run " +
+        "the fast tier.\n")
+    }
+  })
+
+  it("lets a good part, or a part with a build, reach Spago", () => {
+    for (const args of [["run", "slow", "1"], ["test", "slow", "4"],
+      ["build", undefined, "5"]]) {
+      const root = mkdtempSync(join(tmpdir(), "pinnule-part-"))
+      try {
+        const result = withPart(...args, root)
+        assert.doesNotMatch(result.stderr, /PINNULE_TEST_PART/)
+        assert.ok(existsSync(join(root, ".build/home")),
+          `${args.join(" ")} did not reach Spago: ${result.stderr}`)
+      } finally {
+        rmSync(root, { recursive: true, force: true })
+      }
+    }
   })
 
   it("runs a tier over the built output, and a test prunes it", () => {
