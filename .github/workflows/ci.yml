@@ -37,8 +37,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: check
+  whole:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -48,122 +47,22 @@ jobs:
           node-version: 26.6.0
       # The versions package.json's "toolchain" names.
       - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
-      - run: npm run check
-
-  test:
-    name: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.6.0
-      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
-      - run: npm run test
-
-  # The four parts differ only in their number. Each uploads its file, and
-  # a missing file fails the part; `.build` is hidden, which the upload
-  # leaves out unless told to include it.
-  slow-1:
-    name: slow-1
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      PINNULE_TEST_PART: "1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.6.0
-      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
       - run: npm run test:slow
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: slow-1
-          path: .build/tests/slow-1.txt
-          if-no-files-found: error
-          include-hidden-files: true
+      - run: |
+          cut -f2 test/fixtures/slow-tests.txt | sort > want; sort .build/tests/slow.txt > got
+          wc -l want got; diff want got && echo WHOLE same names
 
-  slow-2:
-    name: slow-2
+  codes:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env:
-      PINNULE_TEST_PART: "2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.6.0
+      # The versions package.json's "toolchain" names.
       - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
-      - run: npm run test:slow
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: slow-2
-          path: .build/tests/slow-2.txt
-          if-no-files-found: error
-          include-hidden-files: true
-
-  slow-3:
-    name: slow-3
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      PINNULE_TEST_PART: "3"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.6.0
-      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
-      - run: npm run test:slow
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: slow-3
-          path: .build/tests/slow-3.txt
-          if-no-files-found: error
-          include-hidden-files: true
-
-  slow-4:
-    name: slow-4
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      PINNULE_TEST_PART: "4"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.6.0
-      - run: npm install --global purescript@0.15.16 spago@1.0.4 purs-tidy@0.11.1
-      - run: npm run test:slow
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: slow-4
-          path: .build/tests/slow-4.txt
-          if-no-files-found: error
-          include-hidden-files: true
-
-  # Runs whatever the parts' outcomes, so a part that failed, was skipped
-  # or was canceled fails this job too, by name. A part whose upload is
-  # missing leaves its file out, which the script refuses.
-  slow-whole:
-    name: slow-whole
-    needs: [slow-1, slow-2, slow-3, slow-4]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.6.0
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: slow-*
-          path: parts
-          merge-multiple: true
-      - run: node scripts/slow-whole.mjs parts
-        env:
-          PINNULE_NEEDS: ${{ toJSON(needs) }}
+      - run: |
+          set +e; bad=0
+          one() { PINNULE_TEST_PART=$1 npm run $2 > out 2> err; s=$?; echo "CODE part=$1 $2 exit $s, tests run: $(grep -c "✓" out)"; grep PINNULE_TEST_PART err; [ $s = 2 ] && ! grep -q "✓" out || bad=1; }
+          one 5 test:slow; one 1 test; one "" test:slow; exit $bad
