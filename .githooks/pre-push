@@ -1,0 +1,6 @@
+#!/bin/sh
+# Refuse a push to main that fails the four landing checks, a push of the
+# second reader's notes, and a branch or tag holding denylisted text
+# (CI-2; scripts/pre-push.mjs). `git push --no-verify` skips it, and a
+# clone without `core.hooksPath` has none.
+exec node "$(dirname "$0")/../scripts/pre-push.mjs" "$@"
