@@ -58,7 +58,8 @@ in the report. It refuses a report on another commit. It writes a git note under
 SHA-256, and what the verdict needs:
 
 - `NOTHING` needs no more.
-- `LESSON ONLY` needs `--recorded-in`, a file in the commit's own tree that now holds the lesson.
+- `LESSON ONLY` needs `--recorded-in`, the absolute path of a file, and `--lesson`, the words of
+  the lesson, which that file must contain. The file need not be in the commit.
 - `FAILURE STANDS` needs `--owner-approved`, the owner's words approving the landing after
   being told of the failure, and `--date`.
 
@@ -83,7 +84,8 @@ finishes the job without losing local work.
   is, and refuses a deletion.
 - It refuses any update of `refs/notes/second-reader`, by name or by a mirror push.
 - For any other branch or a tag it makes check 2 alone, on every commit beyond `origin/main`
-  (owner, 2027-01-01). Deleting one passes. On that day eight throwaway commits made with
+  (owner, 2027-01-01). One with no commit beyond `origin/main` passes once its tip's files and
+  an annotated tag's own message do. Deleting one passes. On that day eight throwaway commits made with
   `git commit-tree`, which runs no hook, reached GitHub without it. They were clean.
 
 ## Provenance
@@ -167,7 +169,8 @@ Load `test-first` and `gate-integrity` first.
 ## Changes from the approved text (dfb5cea)
 
 The source text is in `2027-01-01-ci-2-sources.md`. The owner approved every row on
-2027-01-01. The last six answer Codex's second review of the task, `F1` to `F10`.
+2027-01-01. The six from "A red, running or canceled run" to "Nothing on tags" answer Codex's
+second review of the task, `F1` to `F10`. The last two were added while the session was open.
 
 | Approved | Now | Why |
 |---|---|---|
@@ -183,3 +186,5 @@ The source text is in `2027-01-01-ci-2-sources.md`. The owner approved every row
 | The note records what the reader found, where the report is, and its hash | It records the lesson's file too, or the owner's words and date. The landing checks each again | A hand-written note could pass (F6) |
 | The note is never pushed | The hook refuses to push it | Nothing enforced that (F7) |
 | Nothing on tags | The denylist runs on them too | A tag publishes its commits (F8) |
+| For `LESSON ONLY`, a file in the commit that holds the lesson | Any file, by its absolute path, and the words quoted from it | The reader finds the lesson by reading the commit, so the commit cannot already hold it |
+| A branch or tag is refused when there is no commit message to check | One with no commit beyond `origin/main` passes | Otherwise a release tag on a landed commit would be refused |

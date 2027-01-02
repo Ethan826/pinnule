@@ -48,10 +48,10 @@ them and spoils the checks that read a clock. It has seven jobs: `check`,
 which fails unless each of the four ran exactly its tests (CI-1). A slow test
 that is added, renamed or deleted changes `test/fixtures/slow-tests.txt` in
 the same commit, or every part refuses to run. Each part should finish within
-20 minutes (owner, 2027-01-01).
+25 minutes (owner, 2027-01-01).
 The coordinator pushes the commit to a `ci/` branch, waits for all
-seven jobs to pass, then fast-forwards `main` to that same commit, without
-a merge commit. A push to `main` starts no run, so nothing goes to `main`
+seven jobs to pass, then lands that same commit with `scripts/land.mjs`,
+without a merge commit. A push to `main` starts no run, so nothing goes to `main`
 that has not passed on a `ci/` branch. A red job is a failure to fix, never one to rerun until it
 passes. The repository is public, so whatever a `ci/` branch holds is
 published. Agents in a tarlatan session never push.
@@ -64,6 +64,27 @@ coordinator sets each corpus sentence the rule governs beside its original and
 shows the owner every exception. If the verdict is FAILURE STANDS, the
 coordinator checks the evidence and talks to the owner before landing (owner,
 2026-12-31).
+
+Two scripts and a hook enforce this (CI-2). The reader's report ends with
+two lines, `Commit: <full hash>` and `Verdict: <NOTHING, LESSON ONLY or
+FAILURE STANDS>`, and the words `Commit:` and `Verdict:` appear nowhere else
+in it. Record it, then land, once the owner has approved the landing:
+
+```
+node scripts/second-reader.mjs record COMMIT REPORT
+GITHUB_TOKEN=$(gh auth token) node scripts/land.mjs COMMIT
+```
+
+`LESSON ONLY` also needs `--recorded-in`, the absolute path of a file, and
+`--lesson`, words which that file contains. `FAILURE STANDS` needs
+`--owner-approved`, the owner's words, and `--date`. `land.mjs` checks the
+ancestry, the denylist, the CI runs and the verdict, then pushes the commit
+and moves local `main`. It refuses a commit if any run on it from a `ci/`
+branch was red, canceled, run again or is unfinished. So never push twice to
+the same `ci/` branch while its run is going: make a new commit, which needs
+its own run and its own reading. `.githooks/pre-push` makes the same checks
+on any push to `main`, and runs the denylist on every other branch and tag.
+`git push --no-verify` skips the hook; never use it.
 
 Builds and tests run on GitHub, never on the owner's machine (owner,
 2027-01-01), because many agent sessions share it. This covers `build`, `check`, both test tiers, single
