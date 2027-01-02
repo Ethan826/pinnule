@@ -1,0 +1,1438 @@
+[
+ {
+  "suite": "land.test.mjs",
+  "name": "never pushes: NOTHING",
+  "expect": "lands with the verdict NOTHING",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (!push(cwd, commit, fetched)) {",
+    "  if (true) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land.test.mjs",
+  "name": "never pushes: LESSON",
+  "expect": "lands with LESSON ONLY, the lesson's file and its words",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (!push(cwd, commit, fetched)) {",
+    "  if (true) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land.test.mjs",
+  "name": "never pushes: FAILURE",
+  "expect": "lands with FAILURE STANDS, the owner's words and the date",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (!push(cwd, commit, fetched)) {",
+    "  if (true) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land.test.mjs",
+  "name": "never pushes: hook",
+  "expect": "lands through the installed hook, both mains at its hash",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (!push(cwd, commit, fetched)) {",
+    "  if (true) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land.test.mjs",
+  "name": "every event counted",
+  "expect": "lands with a green run beside a failed one started by hand",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  run.event === \"push\" && isText(run.head_branch) &&\n  run.head_branch.startsWith(\"ci/\")",
+    "  isText(run.head_branch)"
+   ]
+  ]
+ },
+ {
+  "suite": "land.test.mjs",
+  "name": "no lease",
+  "expect": "moves nothing when GitHub's main moved after the fetch to a commit between the base and this one",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "    `--force-with-lease=${mainRef}:${fetched}`, \"origin\",",
+    "    \"origin\","
+   ]
+  ]
+ },
+ {
+  "suite": "land.test.mjs",
+  "name": "local ancestry not checked",
+  "expect": "refuses a local main that has diverged, and nothing moves",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (!isAncestor(cwd, local, commit)) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "failed local update passed",
+  "expect": "reports a local update that fails after the push, with the command",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (reason === undefined) {",
+    "  if (true) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "holder ignored",
+  "expect": "reports a local update that fails after the push, with the command",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  const holder = checkoutHolding(cwd, mainRef)",
+    "  const holder = undefined"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "no holder fails",
+  "expect": "updates the ref when no checkout holds main",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  return gitSucceeds(cwd, [\"update-ref\", mainRef, commit, local])",
+    "  return gitSucceeds(cwd, [\"update-ref\", mainRef, commit, commit])"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "moved main not noticed, checked out",
+  "expect": "leaves a checked-out main that moved after the check",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (now !== local) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "moved main not noticed, no checkout",
+  "expect": "leaves a main no checkout holds that moved after the check",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  if (now !== local) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "cached main trusted",
+  "expect": "refuses when the fetch fails, whatever origin/main holds",
+  "edits": [
+   [
+    "scripts/landing-git.mjs",
+    "    : undefined\n\n/** The commits reachable",
+    "    : refOf(cwd, \"refs/remotes/origin/main\")\n\n/** The commits reachable"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "main itself accepted",
+  "expect": "refuses origin's main itself, since nothing lands",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "  if (commit === fetched) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "ancestry not checked",
+  "expect": "refuses a commit that does not descend from origin's main",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "  return isAncestor(cwd, fetched, commit)",
+    "  return true"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "denylist left out",
+  "expect": "refuses denylisted text in the commit",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    denylistCheck({ cwd, tip: commit, commits, needsMessage: true }),\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "CI left out",
+  "expect": "refuses a commit with no run from a ci/ branch",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    await ciCheck({ github, commit, environment }),\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "verdict left out",
+  "expect": "refuses a commit with no verdict recorded",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    secondReaderCheck({ cwd, commit }),\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "fetch URL not checked",
+  "expect": "refuses an origin that is not the repository whose runs are read",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    ...(github.origins.includes(fetch) ? []",
+    "    ...(true ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "different URLs accepted",
+  "expect": "refuses an origin whose fetch and push URLs differ",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    ...(fetch === push ? []",
+    "    ...(true ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "shallow accepted",
+  "expect": "refuses a shallow clone",
+  "edits": [
+   [
+    "scripts/landing-git.mjs",
+    "  gitText(cwd, [\"rev-parse\", \"--is-shallow-repository\"]) !== \"false\"",
+    "  false"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "merges accepted",
+  "expect": "refuses a merge commit, whatever its own content",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "entry.parents.length > 1",
+    "entry.parents.length > 9"
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "tree not read",
+  "expect": "finds text in a file that no new commit changes",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "  const all = [...named(tip, tree ?? []), ...changes.flatMap(",
+    "  const all = [...changes.flatMap("
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "only the tip's changes",
+  "expect": "finds text in a middle commit's file",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "  const changes = commits.map(",
+    "  const changes = commits.slice(0, 1).map("
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "only the tip's message",
+  "expect": "finds text in a middle commit's message",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "    ...commits.map((hash) => ({ type: \"commit\", hash })),",
+    "    ...commits.slice(0, 1).map((hash) => ({ type: \"commit\", hash })),"
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "empty list accepted: missing list",
+  "expect": "refuses a missing list",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "  if (entries.length === 0) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "empty list accepted: list with no entry",
+  "expect": "refuses a list with no entry",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "  if (entries.length === 0) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "unreadable read as empty",
+  "expect": "refuses an object it cannot read",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "    return buffer === undefined\n",
+    "    return false\n"
+   ],
+   [
+    "scripts/landing-denylist.mjs",
+    "textOf(buffer)",
+    "textOf(buffer ?? Buffer.alloc(0))"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: failure",
+  "expect": "refuses a green run beside one that ended as failure",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: timed_out",
+  "expect": "refuses a green run beside one that ended as timed_out",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: skipped",
+  "expect": "refuses a green run beside one that ended as skipped",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: neutral",
+  "expect": "refuses a green run beside one that ended as neutral",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: action_required",
+  "expect": "refuses a green run beside one that ended as action_required",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: stale",
+  "expect": "refuses a green run beside one that ended as stale",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: startup_failure",
+  "expect": "refuses a green run beside one that ended as startup_failure",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "only the first run read: a-word-github-does-not-use-today",
+  "expect": "refuses a green run beside one that ended as a-word-github-does-not-use-today",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  for (const run of counted) {",
+    "  for (const run of counted.slice(0, 1)) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "unfinished accepted",
+  "expect": "refuses a green run beside one that is in_progress",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  if (item.status !== \"completed\") {",
+    "  if (item.status !== \"completed\") return []\n  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "second attempt accepted",
+  "expect": "refuses a run on its second attempt, even a green one",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "run.run_attempt !== 1",
+    "run.run_attempt < 1"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "first page alone",
+  "expect": "refuses a red run on the second page",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    if (items.length === total) return { items }",
+    "    return { items }"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "first page of jobs alone",
+  "expect": "reads a job on the second page of jobs",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    if (items.length === total) return { items }",
+    "    return { items }"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "missing job accepted",
+  "expect": "refuses a job missing",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "    ...ciJobs.filter((name) => !names.includes(name))",
+    "    ...ciJobs.filter((name) => false)"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "extra job accepted",
+  "expect": "refuses a job extra",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "filter((name) => !ciJobs.includes(name))",
+    "filter((name) => false)"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "doubled job accepted",
+  "expect": "refuses a job doubled",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "names.indexOf(name) !== names.lastIndexOf(name)",
+    "false"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "job's ending ignored",
+  "expect": "refuses a job skipped",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "    ...jobs.flatMap((job) => endingFindings(",
+    "    ...[].flatMap((job) => endingFindings("
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "by hand counted",
+  "expect": "refuses a run started by hand",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  run.event === \"push\" && ",
+    "  "
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "any branch counted",
+  "expect": "refuses a run from outside ci/",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  run.head_branch.startsWith(\"ci/\")",
+    "  true"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "other commit counted",
+  "expect": "refuses a run on another commit",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "items.filter((run) => run.head_sha === commit)",
+    "items"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-ci.test.mjs",
+  "name": "no run accepted",
+  "expect": "refuses no run at all",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "  const none = counted.length === 0",
+    "  const none = false"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "one page read",
+  "expect": "passes runs and jobs given one to a page",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    if (items.length > total || body[key].length === 0) {",
+    "    if (true) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "short accepted",
+  "expect": "refuses runs short of total_count",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    if (items.length > total || body[key].length === 0) {",
+    "    if (body[key].length === 0) return { items }\n    if (items.length > total) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "beyond accepted",
+  "expect": "refuses runs beyond total_count",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "items.length === total",
+    "items.length >= total"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "short jobs accepted",
+  "expect": "refuses jobs short of total_count",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    if (items.length > total || body[key].length === 0) {",
+    "    if (body[key].length === 0) return { items }\n    if (items.length > total) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "any status accepted",
+  "expect": "refuses an answer with a status other than 200",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "  if (response.status !== 200) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "bad variable accepted",
+  "expect": "refuses a value that gives no repository",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "github.origins.every(isText)",
+    "true"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "isRun always true",
+  "expect": "refuses a run that cannot be read",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "items.every(isRun)",
+    "items.every(() => true)"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "isJob always true",
+  "expect": "refuses a job that cannot be read",
+  "edits": [
+   [
+    "scripts/landing-ci.mjs",
+    "items.every(isJob)",
+    "items.every(() => true)"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "two verdicts accepted",
+  "expect": "refuses a report with two Verdict: lines",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "text.split(word).length - 1",
+    "1"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "two commits accepted",
+  "expect": "refuses a report with two Commit: lines",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "text.split(word).length - 1",
+    "1"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "verdict found anywhere",
+  "expect": "refuses a report that only quotes them",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "/^Verdict: (.*)$/.exec(lines.at(-1) ?? \"\")",
+    "/Verdict: (NOTHING|LESSON ONLY|FAILURE STANDS)/.exec(text)"
+   ],
+   [
+    "scripts/second-reader-note.mjs",
+    ".exec(lines.at(-2) ?? \"\")",
+    ".exec(lines.find((line) => line.startsWith(\"Commit: \")) ?? \"\")"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "other commit accepted",
+  "expect": "refuses a report on another commit",
+  "edits": [
+   [
+    "scripts/second-reader.mjs",
+    "  if (report.commit !== commit) {",
+    "  if (false) {"
+   ],
+   [
+    "scripts/second-reader-note.mjs",
+    "    ...(report.commit === commit\n",
+    "    ...(true\n"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "missing option accepted",
+  "expect": "refuses LESSON ONLY without --recorded-in",
+  "edits": [
+   [
+    "scripts/second-reader.mjs",
+    "    if (needs.includes(field) && !given) {",
+    "    if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "extra option accepted",
+  "expect": "refuses an option the verdict does not take",
+  "edits": [
+   [
+    "scripts/second-reader.mjs",
+    "    return !needs.includes(field) && given",
+    "    return false"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "empty approval accepted",
+  "expect": "refuses empty words of approval",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "note.ownerApproved.trim() === \"\"",
+    "false"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "any date accepted",
+  "expect": "refuses a date that is no day, or after today",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "    if (!isDay(note.date)) {",
+    "    if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "hash not compared",
+  "expect": "refuses a report changed after it was recorded",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "  if (sha256Of(buffer) !== note.sha256) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "edited hash accepted",
+  "expect": "refuses another SHA-256",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "  if (sha256Of(buffer) !== note.sha256) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "edited commit accepted",
+  "expect": "refuses another commit",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "    ...(note.commit === commit\n",
+    "    ...(true\n"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "edited verdict accepted",
+  "expect": "refuses another verdict, with or without what it needs",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "    ...(report.verdict === note.verdict\n",
+    "    ...(true\n"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "relative path accepted",
+  "expect": "refuses another report, or one not named by an absolute path",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "  if (!isAbsolute(note.report)) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "edited approval accepted",
+  "expect": "refuses empty words of approval",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "note.ownerApproved.trim() === \"\"",
+    "false"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "later date accepted",
+  "expect": "refuses a date that is no day, or after today",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "note.date > today()",
+    "false"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "added field accepted",
+  "expect": "refuses a field removed, one added and one not text",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "filter((field) => !fields.includes(field))",
+    "filter((field) => false)"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "parent's note read",
+  "expect": "refuses a commit whose parent alone has a note",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "\"show\", commit])",
+    "\"show\", commit]) ??\n  gitText(cwd, [\"notes\", `--ref=${notesRef}`, \"show\", `${commit}^`])"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "first line alone",
+  "expect": "refuses a bad main that comes second",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  text.split(\"\\n\").filter((line) => line !== \"\").map(",
+    "  text.split(\"\\n\").filter((line) => line !== \"\").slice(0, 1).map("
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "local main checked: passes",
+  "expect": "passes a good commit while local main is bad",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  return checkMain({ cwd, environment, commit: update.local,",
+    "  const { commitOf } = await import(\"./landing-git.mjs\")\n  return checkMain({ cwd, environment, commit: commitOf(cwd, mainRef),"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "local main checked: refuse",
+  "expect": "refuses a bad commit while local main is good",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  return checkMain({ cwd, environment, commit: update.local,",
+    "  const { commitOf } = await import(\"./landing-git.mjs\")\n  return checkMain({ cwd, environment, commit: commitOf(cwd, mainRef),"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "old hash not compared",
+  "expect": "refuses an old hash that is not the one fetched",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "  if (given !== undefined && given !== fetched) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "deletion of main accepted",
+  "expect": "refuses a deletion of main",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  if (isZeroHash(update.local)) {\n    return { findings: [\"the hook refuses to delete main\"], found: [] }",
+    "  if (isZeroHash(update.local)) {\n    return { findings: [], found: [] }"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "other remote accepted",
+  "expect": "refuses main on another remote",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  if (remoteName !== \"origin\") {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "notes ref let through",
+  "expect": "refuses the notes ref by name",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  if (update.localRef === notesRef || update.remoteRef === notesRef) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "notes under another name",
+  "expect": "refuses the notes ref under another name",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "update.localRef === notesRef || ",
+    ""
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "notes in a mirror",
+  "expect": "refuses the notes ref in a mirror push",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  if (update.localRef === notesRef || update.remoteRef === notesRef) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "middle file not read",
+  "expect": "refuses a ci/ branch with text in a middle commit's file",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "  const changes = commits.map(",
+    "  const changes = commits.slice(0, 1).map("
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "middle message not read",
+  "expect": "refuses a ci/ branch with text in a middle commit's message",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "    ...commits.map((hash) => ({ type: \"commit\", hash })),",
+    "    ...commits.slice(0, 1).map((hash) => ({ type: \"commit\", hash })),"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "tags let through",
+  "expect": "refuses a tag with text in a middle commit",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  return checkBranch({ cwd: context.cwd, name: update.local })",
+    "  if (update.remoteRef.startsWith(\"refs/tags/\")) return { findings: [], found: [] }\n  return checkBranch({ cwd: context.cwd, name: update.local })"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "tag's message not read",
+  "expect": "refuses an annotated tag whose message holds the text",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "typeOf(cwd, name) === \"tag\" ? [name] : []",
+    "[]"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "every branch refused",
+  "expect": "lets a clean ci/ branch through, and its deletion",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  return checkBranch({ cwd: context.cwd, name: update.local })",
+    "  return { findings: [\"no\"], found: [] }"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "merge let through",
+  "expect": "refuses a merge beyond origin/main",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "entry.parents.length > 1",
+    "entry.parents.length > 9"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "shallow let through",
+  "expect": "refuses a branch pushed from a shallow clone",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "  if (history.length > 0) return stopped(history)\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "any ref published",
+  "expect": "refuses a ref that is neither a branch nor a tag",
+  "edits": [
+   [
+    "scripts/pre-push.mjs",
+    "  if (!isPublished(update.remoteRef)) {",
+    "  if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "tag on no commit",
+  "expect": "refuses a tag on no commit",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "  if (commit === undefined) return stopped([`${name} is no commit`])",
+    "  if (commit === undefined) return stopped([])"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "repeated run accepted",
+  "expect": "refuses a run repeated on the next page",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "      if (ids.has(id)) {",
+    "      if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "repeated job accepted",
+  "expect": "refuses a job repeated on the next page",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "      if (ids.has(id)) {",
+    "      if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "changing total accepted",
+  "expect": "refuses a total_count that changes between pages",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    if (body.total_count !== total) {",
+    "    if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "no id accepted",
+  "expect": "refuses a run or a job with no id",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "      if (!Number.isSafeInteger(id)) {",
+    "      if (false) {"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "cut-off named otherwise",
+  "expect": "refuses an answer cut off in its body",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "    return { finding: `GitHub's answer for ${path} was cut off` }",
+    "    return { finding: `GitHub could not be reached for ${path}` }"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "any api accepted",
+  "expect": "refuses an api that is not on http://127.0.0.1",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "  return url !== null && url.protocol",
+    "  return true || url !== null && url.protocol"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "real origin accepted",
+  "expect": "refuses an origin on GitHub, the real ones included",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "realGithub.origins.includes(origin) ||",
+    "false && "
+   ],
+   [
+    "scripts/landing-github.mjs",
+    "    /github\\.com/i.test(origin))",
+    "    true)"
+   ]
+  ]
+ },
+ {
+  "suite": "landing-github.test.mjs",
+  "name": "token sent to any api",
+  "expect": "sends GITHUB_TOKEN to no API but the real one",
+  "edits": [
+   [
+    "scripts/landing-github.mjs",
+    "  ...(github === realGithub && isText(",
+    "  ...(isText("
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "destination not compared",
+  "expect": "refuses main sent to a URL that is not origin's",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    ...(destination === undefined || destination === push ? []",
+    "    ...(true ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push.test.mjs",
+  "name": "one push URL read",
+  "expect": "refuses main to an origin with a second push URL",
+  "edits": [
+   [
+    "scripts/landing-git.mjs",
+    "\"get-url\", \"--push\", \"--all\",",
+    "\"get-url\", \"--push\","
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "several URLs accepted",
+  "expect": "refuses an origin with a second fetch or push URL",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "list.length !== 1",
+    "list.length < 1"
+   ]
+  ]
+ },
+ {
+  "suite": "land-refusals.test.mjs",
+  "name": "grafts accepted",
+  "expect": "refuses a repository with a grafts file",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "      : existsSync(grafts) ?",
+    "      : false ?"
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "replacements read",
+  "expect": "reads the objects themselves, not a local replacement",
+  "edits": [
+   [
+    "scripts/landing-git.mjs",
+    "({ ...process.env, GIT_NO_REPLACE_OBJECTS: \"1\" })",
+    "({ ...process.env })"
+   ]
+  ]
+ },
+ {
+  "suite": "land-denylist.test.mjs",
+  "name": "paths decoded lossily",
+  "expect": "refuses a path that is not valid UTF-8",
+  "edits": [
+   [
+    "scripts/landing-git.mjs",
+    "    return utf8.decode(buffer)",
+    "    return buffer.toString(\"utf8\")"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "message needed for a branch",
+  "expect": "lets a clean branch and a clean tag through",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "    needsMessage: false })",
+    "    needsMessage: true })"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "tag's own message, nothing new",
+  "expect": "refuses a tag whose own message holds the text",
+  "edits": [
+   [
+    "scripts/landing-checks.mjs",
+    "typeOf(cwd, name) === \"tag\" ? [name] : []",
+    "[]"
+   ]
+  ]
+ },
+ {
+  "suite": "pre-push-branches.test.mjs",
+  "name": "tip's files, nothing new",
+  "expect": "refuses a branch whose tip's files hold the text",
+  "edits": [
+   [
+    "scripts/landing-denylist.mjs",
+    "  const all = [...named(tip, tree ?? []), ...changes.flatMap(",
+    "  const all = [...named(tip, commits.length === 0 ? [] : tree ?? []), ...changes.flatMap("
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "no autostash",
+  "expect": "reports a local update that fails after the push, with the command",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "merge --ff-only --autostash",
+    "merge --ff-only"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "diverged, no holder",
+  "expect": "rebases a main no checkout holds that diverged",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  const forward = now === undefined || isAncestor(cwd, now, commit)",
+    "  const forward = true"
+   ]
+  ]
+ },
+ {
+  "suite": "land-local.test.mjs",
+  "name": "diverged, held",
+  "expect": "rebases a checked-out main that diverged",
+  "edits": [
+   [
+    "scripts/land.mjs",
+    "  const forward = now === undefined || isAncestor(cwd, now, commit)",
+    "  const forward = true"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "words not looked for",
+  "expect": "refuses a lesson's file that does not hold the words",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    ".includes(lesson) ? []",
+    ".includes(\"\") ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "relative lesson path accepted",
+  "expect": "refuses a lesson's file named by a relative path",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "  if (!isAbsolute(path)) return",
+    "  if (false) return"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader.test.mjs",
+  "name": "--lesson not needed",
+  "expect": "refuses LESSON ONLY without --lesson",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "\"LESSON ONLY\": [\"recordedIn\", \"lesson\"]",
+    "\"LESSON ONLY\": [\"recordedIn\"]"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "edited lesson's file accepted",
+  "expect": "refuses another lesson's file that exists",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    ".includes(lesson) ? []",
+    ".includes(\"\") ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "edited words accepted",
+  "expect": "refuses other words for the lesson, or empty ones",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    ".includes(lesson) ? []",
+    ".includes(\"\") ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "changed lesson's file accepted",
+  "expect": "refuses a lesson's file changed or deleted after the recording",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    ".includes(lesson) ? []",
+    ".includes(\"\") ? []"
+   ]
+  ]
+ },
+ {
+  "suite": "second-reader-note.test.mjs",
+  "name": "relative lesson path accepted",
+  "expect": "refuses a lesson's path that is relative",
+  "edits": [
+   [
+    "scripts/second-reader-note.mjs",
+    "  if (!isAbsolute(path)) return",
+    "  if (false) return"
+   ]
+  ]
+ }
+]
