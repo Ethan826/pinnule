@@ -186,5 +186,5 @@ second review of the task, `F1` to `F10`. The last two were added while the sess
 | The note records what the reader found, where the report is, and its hash | It records the lesson's file too, or the owner's words and date. The landing checks each again | A hand-written note could pass (F6) |
 | The note is never pushed | The hook refuses to push it | Nothing enforced that (F7) |
 | Nothing on tags | The denylist runs on them too | A tag publishes its commits (F8) |
-| For `LESSON ONLY`, a file in the commit that holds the lesson | Any file, by its absolute path, and the words quoted from it | The reader finds the lesson by reading the commit, so the commit cannot already hold it |
+| `LESSON ONLY` gives the file that now holds the lesson | It gives the file's absolute path and quotes the lesson. The file need not be in the commit | The task's revision had required a file in the commit, and did not list that here. Nobody could meet it, because the reader finds the lesson by reading the commit (F8 of the code's first review) |
 | A branch or tag is refused when there is no commit message to check | One with no commit beyond `origin/main` passes | Otherwise a release tag on a landed commit would be refused |
