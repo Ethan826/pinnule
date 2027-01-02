@@ -1,0 +1,12 @@
+{
+  "source": "https://docs.github.com/en/rest/actions/workflow-runs and https://docs.github.com/en/rest/actions/workflow-jobs",
+  "completed": "completed",
+  "passed": "success",
+  "failed": "failure",
+  "canceled": "cancelled",
+  "timedOut": "timed_out",
+  "skipped": "skipped",
+  "refused": ["failure", "cancelled", "timed_out", "skipped", "neutral", "action_required", "stale", "startup_failure"],
+  "unknown": "a-word-github-does-not-use-today",
+  "unfinished": ["queued", "in_progress", "waiting", "requested", "pending"]
+}
