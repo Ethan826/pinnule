@@ -73,9 +73,10 @@ writes the code and its tests and runs neither; the coordinator pushes the
 result to a `ci/` branch and returns what fails. These stay local: reading
 and editing, `npm run format`, `npm run denylist`, and cropping the scans
 and setting them beside drawings to look at. `.claude/settings.json` denies
-these commands to every Claude session here, the coordinator's included. It
-reads a command as typed, so a script that runs one gets past it, and it
-does not bind Codex.
+build and test commands to every Claude session here, the coordinator's
+included. It reads a command as typed, so a script that runs one gets past
+it, and it does not bind Codex. Where `test-first` asks to watch a test fail,
+a mutant run on GitHub stands in for it.
 
 The tests have two tiers (P2-T04e): `npm run test`, the fast tier, and
 `npm run test:slow`. `verify` runs both. Run `npm run format` before a

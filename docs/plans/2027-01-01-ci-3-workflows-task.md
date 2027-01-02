@@ -1,7 +1,8 @@
 # CI-3: mutants, timing and drawings, run by hand on GitHub
 
-The owner approved the CI task as one task (dfb5cea) and its split in three, 2027-01-01. Points
-that differ from the approved text and that the owner has settled are marked with that date.
+The owner approved the CI task as one task (dfb5cea) and its split in three, 2027-01-01. The
+table at the end gives every point that differs from the approved text. Codex reviews this task
+as it now stands before its session opens.
 The three run in this order: the slow tier
 (CI-1), the landing script (CI-2), the workflows run by hand (CI-3). The Claude steps may cost
 $40 for all three together; past that the coordinator stops and asks. Claude implements and
@@ -34,6 +35,7 @@ alone through the fast tier, and its failing assertion is printed.
 - A mutant is caught only if the run finished and the named test failed. These are failures,
   each told apart: a text that does not occur exactly once, no compile, a crash, a survivor,
   and a mutant caught only by another test.
+- An empty list is a failure.
 - A final job requires one result for each mutant, and a control that passed.
 
 ## Timing
@@ -64,16 +66,17 @@ folder, since it gives several files.
   `DS11` is meant to be, must be refused in the same words, or that is a failure too. A difference alone is only
   reported.
 - It can also run `npm run gallery` on the new commit and upload what it writes, since nobody
-  runs that command on the owner's machine now. (The coordinator added this at the split. The
-  owner is to settle it before CI-3 opens.)
+  runs that command on the owner's machine now.
 
 ## Tests
+
+Each refusal is tested with its complete message, and passes once its one defect is removed.
 
 | Fact | A counterexample the test must catch |
 |---|---|
 | Each outcome of a mutant is told apart | a crash counted as caught; a partial report counted as caught |
 | The same leaf name under two describes is two tests | names compared by leaf |
-| A missing, doubled or extra result fails the final job | the results counted only when present |
+| A missing, doubled or extra result fails the final job, and so does an empty list | the results counted only when present |
 | Timing, on scripted samples: just past the limit fails, just under passes | the commits exchanged; the mean for the median; the first pass counted; the start not taken off; an analysis left out |
 | An analysis whose status differs in one run fails | the status ignored |
 | An analysis or a file on one side only, in each direction; a drawing that only one commit refuses; two refusals in different words; the same refusal in both let through; no analyses | every refusal read as the same; every refusal read as a failure |
@@ -84,6 +87,7 @@ folder, since it gives several files.
 GitHub starts a workflow by hand only once its file is on `main`. So each is first tried from a
 throwaway branch with a temporary push trigger, shown to pass once and to fail once. The
 triggers are removed before the commit that lands, and each is started once by hand afterward.
+The coordinator adds the three workflows to AGENTS.md before landing.
 
 ## Rules for the agents
 
@@ -101,3 +105,15 @@ triggers are removed before the commit that lands, and each is started once by h
   coordinator runs these on GitHub and records the assertion that caught each.
 
 Load `test-first`, `gate-integrity` and `purescript-gotchas` first.
+
+## Changes from the approved text (dfb5cea)
+
+The owner approved these on 2027-01-01.
+
+| Approved | Now | Why |
+|---|---|---|
+| Nothing on very short times | A base time under 0.1 s counts as 0.1 s | Smaller times were mostly noise (owner, 2027-01-01) |
+| The two commits end differently on an analysis | Any one run of either ends differently | One odd run is a fault too |
+| An analysis missing from either side fails | So does one that only one commit draws, a file that only one gives, and two refusals in different words | Two failed drawings could look the same (Codex, F5) |
+| Nothing on the gallery | The workflow can also run `npm run gallery` and upload the result | Nobody runs it on the owner's machine now |
+| A mutant's test is read from the run's output | The runner writes each test's name, outcome and message to a file, and only that is read | Two tests can share a last name (Codex, F8) |

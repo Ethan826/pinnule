@@ -1,7 +1,8 @@
 # CI-2: a landing script and a pre-push hook
 
-The owner approved the CI task as one task (dfb5cea) and its split in three, 2027-01-01. Points
-that differ from the approved text and that the owner has settled are marked with that date.
+The owner approved the CI task as one task (dfb5cea) and its split in three, 2027-01-01. The
+table at the end gives every point that differs from the approved text. Codex reviews this task
+as it now stands before its session opens.
 The three run in this order: the slow tier
 (CI-1), the landing script (CI-2), the workflows run by hand (CI-3). The Claude steps may cost
 $40 for all three together; past that the coordinator stops and asks. Claude implements and
@@ -21,8 +22,8 @@ that makes the same checks on any push to `main`, and runs the denylist on a pus
 One module makes them, for the script and the hook alike. Each names what it found.
 
 1. **Ancestry.** The commit descends from `origin/main`, freshly fetched.
-2. **Denylist.** Every commit being landed passes: the files it adds or changes, and its
-   message. They are read from git's objects and never from the checkout, so text added in one
+2. **Denylist.** All of the commit's files pass, and so does every commit being landed: the
+   files it adds or changes, and its message. They are read from git's objects and never from the checkout, so text added in one
    commit and removed in the next is still found. A missing or empty list is a refusal.
 3. **CI.** Of the runs of `ci.yml` whose head is this same commit, count those started by a push to a
    `ci/` branch. At least one has passed, with exactly the seven jobs of CI-1, each once and
@@ -86,7 +87,7 @@ is tested with its complete message, and passes once its one defect is removed.
 |---|---|
 | A commit that meets all four lands, and both `main`s move | a script that refuses everything |
 | Each broken condition alone is refused, and neither `main` moves | the push before the checks |
-| Denylisted text in a middle commit, and in a middle message, with a clean tip and a clean checkout | only the tip, or only the checkout, searched |
+| Denylisted text in a file that no new commit changes; in a middle commit, and in a middle message, with a clean tip and a clean checkout | only the tip, or only the checkout, searched |
 | No run; a run on another commit; a run started by hand; a canceled run beside a green one; a red first attempt under a green second; an older red run on the second page; a job missing, extra, doubled or skipped; an unreadable answer | the newest run alone read |
 | A report on another commit, with two verdicts, or with the verdict only quoted in its text; a report changed after it was recorded; a note on the parent; each missing option | the note's presence alone checked |
 | Local `main` diverged; GitHub's `main` moved after the fetch; the local update failing after the push | success reported in the last case |
@@ -113,3 +114,16 @@ Run everything on GitHub, update AGENTS.md, and land this task with its own scri
 - Never run `land.mjs` or `second-reader.mjs` against this repository.
 
 Load `test-first` and `gate-integrity` first.
+
+## Changes from the approved text (dfb5cea)
+
+The owner approved these on 2027-01-01.
+
+| Approved | Now | Why |
+|---|---|---|
+| The denylist on the commit's files and every message | Also on what each new commit adds or changes | Text removed by a later commit is still published (Codex, F10) |
+| The newest CI run is green, and no earlier one was red | Every run on the commit is read, each attempt included | A green rerun hides a red attempt (Codex, F9) |
+| Any run of `ci.yml` | At least one green run was started by a push to a `ci/` branch | AGENTS.md already asks for that |
+| The report states the verdict | Its last two lines give the commit and the verdict, and it is read again at the landing | A verdict quoted in the text, or a report on another commit, could pass (Codex, F11) |
+| Nothing on local `main` | It must be an ancestor of the commit | Otherwise GitHub moves and local `main` cannot (Codex, F12) |
+| The hook leaves other branches alone | It runs the denylist on them, and refuses to delete `main` | Eight pushes went out unchecked (owner, 2027-01-01, for the denylist) |
