@@ -9,6 +9,9 @@
 //   node scripts/denylist.mjs staged           the index (pre-commit hook)
 //   node scripts/denylist.mjs message <file>   a commit message (commit-msg)
 //
+// scripts/landing-denylist.mjs runs the same matching on git's objects,
+// for the landing and the pre-push hook (CI-2).
+//
 // Blind spots: binary files are not searched, and a string split across
 // lines or spelled differently is not found.
 
@@ -38,7 +41,9 @@ export const findingsIn = (name, text, entries) =>
 
 const isBinary = (buffer) => buffer.includes(0)
 
-const textOf = (buffer) => isBinary(buffer) ? "" : buffer.toString("utf8")
+/** A file's text, or nothing for a binary file, which is not searched. */
+export const textOf = (buffer) =>
+  isBinary(buffer) ? "" : buffer.toString("utf8")
 
 const treeFiles = (root) =>
   readdirSync(root).filter((name) => !skippedDirectories.has(name))
@@ -66,7 +71,8 @@ const sources = {
   message: (file) => [[file, readFileSync(file, "utf8")]],
 }
 
-const readEntries = () =>
+/** The list's entries; none when the list is missing. */
+export const readEntries = () =>
   existsSync(listPath) ? entriesOf(readFileSync(listPath, "utf8")) : []
 
 if (import.meta.main) {
