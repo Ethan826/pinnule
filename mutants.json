@@ -1,0 +1,1 @@
+[{"suite": "second-reader.test.mjs", "name": "other commit accepted in both places", "expect": "refuses a report on another commit", "edits": [["scripts/second-reader.mjs", "  if (report.commit !== commit) {", "  if (false) {"], ["scripts/second-reader-note.mjs", "    ...(report.commit === commit\n", "    ...(true\n"]]}]
